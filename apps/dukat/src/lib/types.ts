@@ -239,6 +239,8 @@ export type Node = {
 };
 /** A finished block, seen from this computer (Block in node.rs). */
 export type Block = { height: number; time: string; txs: number; signers: number; signed: boolean; ours: boolean };
+/** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed. */
+export type Making = { height: number; step: 0 | 1 | 2; ours: boolean; waiting: number };
 /** The blocks this computer made, up to the height "to". */
 export type Made = { to: number; more: boolean; blocks: { height: number; hash: string }[] };
 export type Backup = { file: string; mb: number; made: number };

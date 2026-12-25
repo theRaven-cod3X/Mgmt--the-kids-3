@@ -13,7 +13,7 @@ A land needs three things: a seed of 1 to 100 letters, a side of 64, 128 or 256 
 5. Three more boards say where it rains, and with that where forests and swamps are.
 6. One last board as big as the land lives for 200 generations. What is still alive on sand, grass, forest or swamp lives on the land.
 
-All of it is counted in whole numbers, so a seed gives the same land on every computer. A world on the chain has a land too: **Make a land from it** takes the world's ID as the seed.
+All of it is counted in whole numbers, so a seed gives the same land on every computer. A world on the chain has a land too: **Show it in World maker** takes the world's ID as the seed.
 
 ## A planet
 

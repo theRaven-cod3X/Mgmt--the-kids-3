@@ -211,6 +211,23 @@ h4{font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 .post{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.post .block{padding:18px 20px 20px}
 .fees{width:100%;margin-top:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}.fees caption{padding-bottom:8px;text-align:start;font-weight:800}.fees :is(th,td){padding:7px 14px 7px 0;text-align:start;box-shadow:0 1px 0 color-mix(in srgb,var(--rule) 45%,transparent)}.fees th{color:var(--quiet);font-weight:600}
 
+/* The match in numbered steps. */
+.match{display:grid;gap:30px;margin-bottom:24px;counter-reset:step}.match section{display:grid;gap:12px;margin:0}
+.match h2{counter-increment:step;font-size:1.5rem}.match h2::before{content:counter(step) ". "}.match h2+*{margin-top:0}
+.carries summary{min-height:32px}.carries:not([open]){padding-block:4px 6px}.world .rest{margin-top:4px}.world .rest .acts{margin-top:4px}
+.ask{background:none;color:var(--hue);text-decoration:underline;text-underline-offset:4px}
+
+/* Hints beside a button, and the guided tour (src/lib/hint.ts). */
+.hint{position:fixed;inset:auto;margin:0;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:10px 14px 12px;border:0;background:var(--here);color:var(--ink);font:700 .96rem/1.4 Nunito,sans-serif;clip-path:var(--steps);--step:3px;overflow-wrap:anywhere}
+.driver-popover.tour{width:min(360px,calc(100vw - 24px));max-width:none;padding:20px 22px;background:var(--here);color:var(--ink);border-radius:0;font-family:Nunito,sans-serif;overflow-wrap:anywhere}
+.tour .driver-popover-title{padding-inline-end:26px;font:400 1.4rem/1.15 "Berkshire Swash",Nunito,serif}:lang(vi) .tour .driver-popover-title{font-family:Nunito;font-weight:700}
+.tour .driver-popover-description{font-size:1rem;font-weight:600}
+.tour .driver-popover-progress-text{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.tour .driver-popover-footer-btn{min-height:40px;padding:7px 16px 9px;border:0;border-radius:0;background:var(--ink);color:#FFF4DC;font:800 1rem/1.2 Nunito,sans-serif}
+.tour .driver-popover-footer-btn:is(:hover,:focus-visible){background:#4A2D18}.tour .driver-popover-footer-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tour .driver-popover-close-btn,.tour .driver-popover-close-btn:is(:hover,:focus-visible){width:44px;height:40px;color:var(--ink);font-size:24px}
+.tour .driver-popover-arrow{color:var(--here)}.tour .driver-popover-arrow-side-left{border-left-color:var(--here)}.tour .driver-popover-arrow-side-right{border-right-color:var(--here)}.tour .driver-popover-arrow-side-top{border-top-color:var(--here)}.tour .driver-popover-arrow-side-bottom{border-bottom-color:var(--here)}
+
 /* The quests, the ways to look at a room, and the validator's cockpit. */
 .hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .between{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px}

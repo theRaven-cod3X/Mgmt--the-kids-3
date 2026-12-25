@@ -30,24 +30,24 @@
   <div id="table" hidden>
     <p class="lead"><span id="purse"></span> <a href="#how">How the game works</a></p>
     <form id="play" class="block">
-      <h2>Draw your squares</h2>
+      <h2>1. Draw your squares</h2>
       <p class="quiet">Pip gets no more squares than you, and he sees yours only after you have sent them.</p>
       <div class="boards">
         <div><h3 id="small-name">Small board</h3><div class="grid" id="small" role="group" aria-labelledby="small-name"></div></div>
         <div><h3 id="big-name">Big board</h3><div class="grid" id="big" role="group" aria-labelledby="big-name"></div></div>
       </div>
       <div class="acts tools"><button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button><span class="quiet" id="drawn" role="status"></span></div>
-      <fieldset class="pick three"><legend>Your colour</legend>
+      <fieldset class="pick three"><legend>2. Your colour</legend>
         <label class="c1"><input type="radio" name="color" value="1"><span>Red</span></label>
         <label class="c2"><input type="radio" name="color" value="2"><span>Green</span></label>
         <label class="c3"><input type="radio" name="color" value="3" checked><span>Blue</span></label>
       </fieldset>
-      <fieldset class="pick"><legend>Your prophecy: is anything alive after 24 generations?</legend>
+      <fieldset class="pick"><legend>3. Your prophecy: is anything alive after 24 generations?</legend>
         <label><input type="radio" name="guess" value="lives" required><span>Life goes on</span></label>
         <label><input type="radio" name="guess" value="dies" required><span>It dies out</span></label>
       </fieldset>
       <p class="wrong" role="alert" hidden></p>
-      <div class="acts"><button class="go">Play Pip</button></div>
+      <div class="acts"><button class="go" title="You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.">Start the match</button></div>
       <p class="quiet small" id="cost"></p>
     </form>
     <section>
@@ -69,8 +69,8 @@
       <li class="block"><details><summary>How your world grows</summary>
         <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations.</p>
         <p>A world gets wider until it is 512 × 512. From there it can live on for ever: each round puts new squares on a quarter of the board, and life has to go on for at least 18,000 more generations. Each round is harder to find than the last, so its fee is higher.</p>
-        <p>Asking is not enough: a computer has to look for the board, and on a small chain that is often your own. <b>Grow it</b> asks and starts your computer in one go. When it has found the board, press <b>Hand it in</b>.</p>
-        <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you close the request before that, the fee comes back to you.</p></details></li>
+        <p>Asking is not enough: a computer has to look for the board, and on a small chain that is often your own. <b>Grow it</b> asks and starts your computer in one go. When it has found the board, press <b>Finish growing</b>.</p>
+        <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you take the request back before that, the fee comes back to you.</p></details></li>
       <li class="block"><details><summary>How your world opens a planet</summary>
         <p>A world of 256 × 256 is big enough to open a planet in the <a href="realm.html">big world</a>: 16,384 × 16,384 squares, with several continents and oceans between them. Your board is its first land, and that land is yours. What still lives on it lives there too.</p>
         <p>You give the planet its name and set a fee aside. Your computer then tries planets until one has at least six big continents, which often takes less than a minute. When the planet opens, half of the fee is burned, and half goes to Pip’s purse.</p>
@@ -78,7 +78,7 @@
       <li class="block"><details><summary>How your world earns</summary>
         <p>Every payment on this chain travels in a world and uses up one generation that the validators have checked. It pays a small carrying fee. The longer your world has lived, the bigger your part of it: from 20% to 50%. Pip’s purse gets 20% and helps worlds to grow. The validators get 30%, and what is left is burned.</p>
         <p>When nothing new happens on the board any more, the world rests. Fees can then wait for it to grow, for up to 30 days. The coins themselves always arrive at once.</p>
-        <p>You can let it grow by itself. When your part of the waiting fees covers the cost, it asks for a bigger board and pays from the deposit you gave it.</p></details></li>
+        <p>With <b>Grow automatically</b> it asks by itself. When your part of the waiting fees covers the cost, it wants a bigger board and pays from the deposit you gave it.</p></details></li>
       <li class="block"><details><summary>What a stake is for</summary>
         <p>Whoever wants to hand in answers first puts at least <span data-rule="minStake">1</span> DUKT behind the world. Only coins are staked, never the NFT or points. The coins come back whenever the player takes them.</p>
         <p>A wrong answer burns <span data-rule="burned">5</span>% of the stake. Pip never touches it. A stake earns nothing by itself: only a right answer is paid.</p></details></li>
@@ -88,7 +88,7 @@
     </ul>
   </section>
   <section>
-    <h2>Worlds that want something</h2>
+    <h2>Help others grow</h2>
     <p class="quiet" id="rule"></p>
     <ul class="list worlds" id="asked"></ul>
   </section>
@@ -127,7 +127,7 @@
 <dialog id="grow" aria-labelledby="grow-title"><form method="dialog">
   <h2 id="grow-title">Ask for a bigger board</h2>
   <p id="grow-words"></p>
-  <p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+  <p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can take the request and the fee back until then.</p>
   <label class="tick"><input type="checkbox" name="mine" checked><span>My computer looks for it</span></label>
   <p class="quiet" id="grow-mine"></p>
   <p class="wrong" role="alert" hidden></p>
@@ -153,7 +153,7 @@
 </form></dialog>
 
 <dialog id="join" aria-labelledby="join-title"><form method="dialog">
-  <h2 id="join-title">Stake behind this world</h2>
+  <h2 id="join-title">Start the search</h2>
   <p class="quiet" id="join-words"></p>
   <label>How many DUKT<input name="amount" required inputmode="decimal" autocomplete="off"></label>
   <p class="wrong" role="alert" hidden></p>

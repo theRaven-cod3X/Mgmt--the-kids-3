@@ -392,7 +392,7 @@ sends($('join').querySelector('form'), (f) => [{ do: 'join_world', world: chosen
 /** After a stake: this computer begins to look at once. */
 const looks = (id) => async (block, fee) => {
   await search(id);
-  tell('Your computer is looking', 'When it has found the board, press “Hand it in” on the world. ' + landed(block, fee));
+  tell('Your computer is looking', 'When it has found the board, press “Finish growing” on the world. ' + landed(block, fee));
 };
 sends($('give').querySelector('form'), (f) => [{ do: 'give_world', world: chosen.id, to: f.to }, 'Given']);
 
@@ -467,10 +467,10 @@ function work(w, planet = false) {
   const quietly = (act) => async () => { try { await act(); } catch (e) { tell('Not done', whyNot(e)); } };
   if (!s) {
     box.append(el('p', { textContent: planet ? 'Your computer can look for the planet. It often takes less than a minute.' : 'You are in. Your computer can look for the board now.' }));
-    button('Start looking', 'go', quietly(() => search(w.id, planet)));
+    button('Start the search', 'go', quietly(() => search(w.id, planet)));
   } else if (s.found) {
-    box.append(el('p', { textContent: (planet ? 'The planet is found.' : 'The board is found.') + ' It waits here until you hand it in.' }), el('p', { className: 'quiet', textContent: 'Found after ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
-    button('Hand it in', 'go', press({ do: planet ? 'find_planet' : 'solve_world', world: w.id, nonce: s.nonce }, planet ? opened : solved));
+    box.append(el('p', { textContent: (planet ? 'The planet is found.' : 'The board is found.') + ' It waits here until you sign it.' }), el('p', { className: 'quiet', textContent: 'Found after ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
+    button(planet ? 'Open its planet' : 'Finish growing', 'go', press({ do: planet ? 'find_planet' : 'solve_world', world: w.id, nonce: s.nonce }, planet ? opened : solved));
   } else {
     box.append(el('p', { textContent: 'Looking. ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
     if (!planet) box.append(el('p', { textContent: 'Each try plays a new board, which has to live for ' + count(w.asked.target) + ' generations.' }));
@@ -520,7 +520,7 @@ function card(w) {
   const text = el('div', {}, el('h3', { textContent: name(w.id) }));
   const line = (words, className = 'quiet') => text.append(el('p', { className, textContent: words }));
   const acts = el('div', { className: 'acts' });
-  const button = (words, act, className = '') => acts.append(el('button', { type: 'button', textContent: words, className, onclick: act }));
+  const button = (words, act, className = '', title = '') => acts.append(el('button', { type: 'button', textContent: words, className, title, onclick: act }));
   if (!w.settled) {
     line('Pip answers in the next block.');
     return el('li', { className: 'block world' }, picture(w), text);
@@ -541,16 +541,16 @@ function card(w) {
     text.append(work(w, true) || '');
   }
   if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
-  if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go');
-  if (mine && w.next) button('Grow it', () => askToGrow(w), w.opens ? '' : 'go');
-  if (page.me && w.asked && !w.stake) button(mine ? 'Look for the board' : 'Join with a stake', () => stake(w), 'go');
-  button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
-  if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
-  if (w.sought?.mine) button('Stop looking for its planet', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'));
-  if (mine && w.asked) button('Close the request', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'));
-  if (mine && w.carries && number(w.carries.earned) !== '0') button('Collect ' + nice(w.carries.earned) + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'));
-  if (mine && w.carries?.cost) button(w.carries.automatic ? 'Add to the deposit' : 'Let it grow by itself', () => automate(w));
-  if (mine && w.carries?.automatic) button('Pause growing by itself', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
+  if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
+  if (mine && w.next) button('Grow it', () => askToGrow(w), w.opens ? '' : 'go', 'Asks for a bigger board on which life goes on longer. Your computer then searches for it. You see the fee first.');
+  if (page.me && w.asked && !w.stake) button(mine ? 'Start the search' : 'Help it grow', () => stake(w), 'go', 'You stake a little, and your computer searches for the bigger board. If it finds one first, the fee is yours.');
+  button('Watch its life', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } }, '', 'Plays the whole life of this world. It costs nothing.');
+  if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'), '', 'Without it you cannot finish a search here.');
+  if (w.sought?.mine) button('Take the planet request back', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
+  if (mine && w.asked) button('Take the request back', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
+  if (mine && w.carries && number(w.carries.earned) !== '0') button('Collect ' + nice(w.carries.earned) + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'), '', 'Brings what this world has earned into your wallet.');
+  if (mine && w.carries?.cost) button(w.carries.automatic ? 'Add to the deposit' : 'Grow automatically', () => automate(w), '', 'The world asks for bigger boards by itself and pays from a deposit. You can stop at any time.');
+  if (mine && w.carries?.automatic) button('Stop growing automatically', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
   if (mine && !w.asked) button('Give it away', () => form('give', w));
   if (acts.childElementCount) text.append(acts);
   return el('li', { className: 'block world' }, picture(w), text);
