@@ -39,6 +39,7 @@ export function landscape(canvas, land, items = []) {
 export const MAP = { ...TOP, home: '#D8683A', road: '#F0DFB6', market: '#FFF3DD', dike: '#2C62B4', wall: '#4A4038', spikes: '#7A4F2B', other: '#6A3F86' };
 const BUNTING = ['#C8352F', '#FFF6E2', '#2C62B4', '#F0B63A', '#3F8F4B'];
 const PIECE = 200; // pixels, for the land outside the window
+const GRACE = 6; // milliseconds that models get at least, however long the rest of a picture takes
 const BUDGET = 16; // milliseconds in which new models may be drawn before the picture goes out without the rest
 /** Each home keeps its own look: the colours, the roof and what grows beside it. */
 export const variant = (city, i) => Math.floor(luck(i.x, i.y, city.folk?.seed ?? 3) * 12);
@@ -93,6 +94,7 @@ export class Picture {
     this.shapes = new Map(); // models by name and side
     this.prints = new Map(); // and as they look from here
     this.rest = []; // pieces of the land outside the window that still have to be drawn
+    this.jobs = new Map(); // models that are being drawn
     this.unfinished = false; // some models still have to be drawn
   }
   fit() {
@@ -172,15 +174,23 @@ export class Picture {
     const snow = this.light.season.name === 'Winter', key = `${name} ${turn}${snow ? ' snow' : ''}`, look = `${this.step} ${this.q}`;
     let print = this.prints.get(key);
     if (print?.look !== look) {
-      if (!must && performance.now() > this.until) this.unfinished = true;
-      else {
+      let job = this.jobs.get(key);
+      const end = must ? Infinity : Math.max(this.until, this.grace ||= performance.now() + GRACE);
+      if (job?.look !== look && performance.now() < end) {
         let shape = this.shapes.get(key);
         if (!shape) { shape = make().turned(turn); this.shapes.set(key, shape); if (this.shapes.size > 400) this.shapes.delete(this.shapes.keys().next().value); }
         const f = this.step / FINE, c = document.createElement('canvas'), tall = Math.max(...shape.tops()) * this.cube;
         c.width = Math.ceil((shape.wide + shape.deep) * f / 2) + 4; c.height = Math.ceil((shape.wide + shape.deep) * f * this.q / 2 + tall) + 4;
         const x = Math.round(shape.deep * f / 2) + 2, y = Math.ceil(tall) + 2;
-        shape.draw(c.getContext('2d'), x, y, f, this.q, this.cube, snow);
-        this.prints.delete(key); print = { c, x, y, look, step: this.step, q: this.q };
+        job = { look, print: { c, x, y, look, step: this.step, q: this.q }, rows: shape.paint(c.getContext('2d'), x, y, f, this.q, this.cube, snow) };
+        this.jobs.set(key, job); if (this.jobs.size > 40) this.jobs.delete(this.jobs.keys().next().value);
+      }
+      let done = false;
+      if (job?.look === look) while (!done && performance.now() < end) ({ done } = job.rows.next());
+      if (!done) this.unfinished = true;
+      else {
+        const { c } = job.print;
+        this.jobs.delete(key); this.prints.delete(key); print = job.print;
         this.prints.set(key, print);
         this.weight = (this.weight || 0) + c.width * c.height;
         while (this.weight > 48e6 && this.prints.size > 1) { const [old, p] = this.prints.entries().next().value; this.prints.delete(old); this.weight -= p.c.width * p.c.height; }
@@ -301,15 +311,22 @@ export class Picture {
     }
     cut(0, 0, width, edge); cut(0, height - edge, width, edge); cut(0, edge, edge, canvas.height); cut(width - edge, edge, edge, canvas.height);
   }
-  /** Draws the pieces of the land that have come into the window. */
+  /** Draws the pieces of the land that have come into the window. After a jump there can be many. Then a few are drawn at a
+   * time, and the others are plain grass for a moment. */
   uncover() {
-    const { canvas } = this, x = this.edge - Math.round(this.ox - this.from[0]), y = this.edge - Math.round(this.oy - this.from[1]);
-    this.rest = this.rest.filter((r) => { const seen = r[0] < x + canvas.width && r[0] + r[2] > x && r[1] < y + canvas.height && r[1] + r[3] > y; if (seen) this.lay(r); return !seen; });
+    const { canvas } = this, x = this.edge - Math.round(this.ox - this.from[0]), y = this.edge - Math.round(this.oy - this.from[1]), end = performance.now() + BUDGET, p = this.floor.getContext('2d');
+    let some = false;
+    this.rest = this.rest.filter((r) => {
+      if (!(r[0] < x + canvas.width && r[0] + r[2] > x && r[1] < y + canvas.height && r[1] + r[3] > y)) return true;
+      if (!some || performance.now() < end) { some = true; this.lay(r); return false; }
+      p.fillStyle = this.terrain.grass; p.fillRect(...r); this.unfinished = true;
+      return true;
+    });
   }
   /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water, gifts, host, me }, where `gifts` are what guests left, `host` is the mayor of a city that somebody visits, and `me` is the player's own figure, { x, y, way, look }, or nothing. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
   draw(city, mark, walkers = [], look = {}) {
     this.light = daylight(city.minutes, look.night);
-    this.stage = city.best; this.unfinished = false; this.until = performance.now() + BUDGET;
+    this.stage = city.best; this.unfinished = false; this.until = performance.now() + BUDGET; this.grace = 0;
     this.set(); this.ground(city, look.water);
     const p = this.pen, things = [], season = this.light.season.name, time = look.motion ? look.time : 0;
     p.drawImage(this.floor, Math.round(this.ox - this.from[0]) - this.edge, Math.round(this.oy - this.from[1]) - this.edge);

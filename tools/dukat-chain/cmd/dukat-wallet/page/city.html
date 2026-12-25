@@ -33,6 +33,7 @@
     </div>
     <button type="button" id="show-tip" data-tip="Show Pip’s advice" hidden>Tip</button>
     <button type="button" class="calls" id="calls" hidden><canvas id="caller" width="96" height="96" aria-hidden="true"></canvas><span id="calls-word"></span></button>
+    <button type="button" class="calls" id="speech" data-open="verdict-box" hidden>Your people speak about you</button>
   </div>
   <p class="told" id="told" role="status"></p>
   <div class="eyes" role="group" aria-label="View">
@@ -174,7 +175,16 @@
   <p class="quiet small" id="beer"></p>
   <div class="acts"><button type="button" id="feast"></button></div>
   <h3>The book of the city</h3>
+  <div class="acts" id="heard" hidden><button type="button" data-open="verdict-box">What your people said about you</button></div>
   <ul class="tales" id="years"></ul>
+</dialog>
+<dialog id="verdict-box" aria-labelledby="verdict-title">
+  <header><h2 id="verdict-title">Under the linden they say</h2><button type="button" data-close>Done</button></header>
+  <p id="verdict-word"></p>
+  <ul class="tales voices" id="praise"></ul>
+  <h3 id="misses-title">What they miss</h3>
+  <ul class="tales voices" id="misses"></ul>
+  <p class="quiet">It costs nothing and you lose nothing by it. They speak once for each size of the city.</p>
 </dialog>
 <dialog id="folk-box" aria-labelledby="folk-title">
   <header><h2 id="folk-title" tabindex="-1">Citizens</h2><button type="button" data-close>Done</button></header>

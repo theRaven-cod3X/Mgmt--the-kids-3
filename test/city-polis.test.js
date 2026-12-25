@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const page = '../tools/dukat-chain/cmd/dukat-wallet/page/';
-const { GOODS, HOMES, KINDS, SIZE, build, doing, fresh, hinder, pass, people, room, wide } = await import(page + 'city-rules.js');
+const { GOODS, HOMES, KINDS, SIZE, build, doing, fresh, hinder, pass, people, read, room, wide } = await import(page + 'city-rules.js');
 const { ADVISERS, LAWS, LAW_DAYS, TOLLS, TROUBLES, answer, borders, chain, counsel, decree, judge, letCome, listened, polisOf, wet } = await import(page + 'polis.js');
 
 const DAY = 1440;
@@ -76,6 +76,10 @@ test('a law changes the numbers it names, rarely, and each has something good an
 test('two advisers speak at a few moments, once each, and the people judge their mayor once per size', () => {
   const c = village(), said = counsel(c); assert.equal(said.moment, 'law'); assert.ok(said.stoic && said.cynic && ADVISERS.stoic.name); listened(c, 'law'); assert.notEqual(counsel(c)?.moment, 'law');
   const goods = { ...c.goods }; assert.match(judge(c), /mayor/); assert.equal(judge(c), null); assert.deepEqual(c.goods, goods);
+  assert.deepEqual([c.polis.verdict.stage, c.polis.verdict.read, c.polis.verdict.bad], [1, false, []]); assert.ok(c.polis.verdict.good.includes('bread') && read(JSON.stringify(c)));
+  c.goods.grain = 0; for (const i of c.items) if (i.kind === 'home') i.mood = 10; c.best = 2; assert.match(judge(c), /But: Too many of us are unhappy\. The grain is gone\./);
+  for (const verdict of [null, {}, { ...c.polis.verdict, good: ['<b>'] }, { ...c.polis.verdict, stage: 9 }]) assert.equal(read(JSON.stringify({ ...c, polis: { ...c.polis, verdict } })), null);
+  c.goods.grain = 9;
   c.polis.trouble = { kind: 'wolves', day: 9, yield: false }; assert.equal(counsel(c).moment, 'trouble'); letCome(c, true); assert.equal(c.polis.trouble.yield, true);
   assert.ok(Object.keys(HOMES).length === 3 && KINDS.toll && wide('toll') === 3);
 });

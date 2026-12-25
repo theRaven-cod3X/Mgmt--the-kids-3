@@ -19,7 +19,8 @@ export function sound(p) {
   const number = Number.isFinite, text = (t) => typeof t === 'string';
   return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean'
     && Array.isArray(p.asks) && p.asks.every((a) => ['born', 'move'].includes(a.kind) && [a.x, a.y].every(Number.isInteger)) && (p.trouble === null || (Object.hasOwn(TROUBLES, p.trouble.kind) && number(p.trouble.day) && typeof p.trouble.yield === 'boolean'))
-    && Array.isArray(p.judged) && p.judged.every(number) && Array.isArray(p.heard) && p.heard.every(text) && Array.isArray(p.log) && p.log.every((l) => number(l?.day) && text(l.text)) && (p.last === '' || Object.hasOwn(TROUBLES, p.last)));
+    && Array.isArray(p.judged) && p.judged.every(number) && Array.isArray(p.heard) && p.heard.every(text) && Array.isArray(p.log) && p.log.every((l) => number(l?.day) && text(l.text)) && (p.last === '' || Object.hasOwn(TROUBLES, p.last))
+    && (p.verdict === undefined || (STAGES[p.verdict?.stage] && number(p.verdict.day) && typeof p.verdict.read === 'boolean' && [p.verdict.good, p.verdict.bad].every((l) => Array.isArray(l) && l.every((v) => Object.hasOwn(VOICES, v))))));
 }
 /** What a city keeps about its state. */
 export const polisOf = (city) => (city.polis ||= { seed: hash(city.folk?.seed ?? 1, 'polis'), law: null, changed: 0, toll: 1, shut: 0, worn: false, dry: 0, flood: 0, tides: 0, trouble: null, last: '', asks: [], judged: [], heard: [], log: [] });
@@ -277,19 +278,23 @@ export function counsel(city) {
 }
 export const listened = (city, moment) => { const { heard } = polisOf(city); if (!heard.includes(moment)) heard.push(moment); };
 
+/** What the people can say about their mayor: praise, or what they miss. */
+export const VOICES = {
+  glad: 'We like to live here.', bread: 'Nobody goes to bed hungry.', open: 'Travellers find our door open.', dry: 'Our feet are dry.', word: 'You keep your word.',
+  sad: 'Too many of us are unhappy.', hunger: 'The grain is gone.', shut: 'The gate is closed too long.',
+};
 /** Once when the city reaches a new size, its people say what they think of their mayor. It changes nothing but the story. */
 export function judge(city) {
   const p = polisOf(city), stage = city.best;
   if (!stage || p.judged.includes(stage)) return null;
   const homes = homesOf(city), mood = homes.reduce((n, h) => n + h.mood * h.people, 0) / (people(city) || 1), good = [], bad = [];
-  if (mood >= 60) good.push('we like to live here'); else if (mood < 45) bad.push('too many of us are unhappy');
-  if (city.goods.grain > 0) good.push('nobody goes to bed hungry'); else bad.push('the grain is gone');
-  if (p.shut >= 3) bad.push('the gate is closed too long'); else if (borders(city).way) good.push('travellers find our door open');
-  if (p.dry) good.push('our feet are dry');
-  if ((city.folk?.all || []).some((c) => c.kept)) good.push('you keep your word');
-  const list = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0]);
-  p.judged.push(stage);
-  return note(city, `The people of the new ${STAGES[stage].name.toLowerCase()} speak about their mayor. ${good.length ? `${cap(list(good))}.` : ''}${bad.length ? `${good.length ? ' But' : ''} ${good.length ? list(bad) : cap(list(bad))}.` : ''}`);
+  if (mood >= 60) good.push('glad'); else if (mood < 45) bad.push('sad');
+  if (city.goods.grain > 0) good.push('bread'); else bad.push('hunger');
+  if (p.shut >= 3) bad.push('shut'); else if (borders(city).way) good.push('open');
+  if (p.dry) good.push('dry');
+  if ((city.folk?.all || []).some((c) => c.kept)) good.push('word');
+  p.judged.push(stage); p.verdict = { stage, day: today(city), good, bad, read: false };
+  return note(city, [`The people of the new ${STAGES[stage].name.toLowerCase()} speak about their mayor.`, ...good.map((v) => VOICES[v]), ...bad.map((v, k) => (good.length && !k ? 'But: ' : '') + VOICES[v])].join(' '));
 }
 
 /** city-rules.js calls this once an hour of the city. */

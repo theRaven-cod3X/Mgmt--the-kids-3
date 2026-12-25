@@ -14,7 +14,7 @@ async function examples() {
   const load = name => import(pathToFileURL(path.join(root, name)));
   const { fresh, restore, build, joined, feast, people, holds } = await load('city-rules.js');
   const { folkOf, stir } = await load('folk.js');
-  const { polisOf } = await load('polis.js');
+  const { judge, polisOf } = await load('polis.js');
   const c = fresh();
   folkOf(c, 137); polisOf(c);
   const saves = {};
@@ -64,7 +64,9 @@ async function examples() {
   put('moot', 36, 56);
   put('farm', 51, 66).beast = true;
   stir(c);
+  judge(c); c.polis.verdict.bad = ['shut'];
   save('town');
+  c.polis.verdict.read = true;
   assert.equal(feast(c), null);
   save('festival');
   c.party = 0;
@@ -220,6 +222,9 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         }
       }
       if (scene === 'town') {
+        await click('#speech'); await shot('verdict'); await key('Escape');
+        assert.ok(!await page.isVisible('#speech'), 'the sign goes once the verdict is read');
+        await page.waitForFunction(() => document.activeElement.id === 'hall', null, { timeout: 3000 }); // the keyboard goes on at the city hall
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
         await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list');
