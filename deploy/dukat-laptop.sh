@@ -512,6 +512,11 @@ card() {
 }
 
 # An invitation holds what every node of the chain knows: the first block, the program's checksum and where this node is.
+copied() { # COPY UNFINISHED-FILE WAS-RUNNING
+  rm -rf "$1" "$2"
+  if [ "$3" = 1 ] && ! running; then systemctl --user reset-failed "$UNIT" || true; systemctl --user start "$UNIT"; fi
+}
+
 let_in() {
   local own node address id copy="" was=0 with_copy=0
   [ -f "$MADE_WITH" ] || die "There is no chain here yet."
@@ -539,25 +544,23 @@ PY
   if [ "$with_copy" = 1 ]; then
     [ "$(gb_free)" -gt "$(($(du -sm "$NODE_HOME/data" | cut -f 1) / 512 + 1))" ] || die "There is too little free disk for the blocks of the chain. Nothing was changed."
     copy="$BASE/copy-for-$$"
-    if running; then was=1; systemctl --user stop "$UNIT"; fi
+    # Whatever ends this, also Ctrl-C or a closed window, the copy goes and the node runs as before.
+    if running; then was=1; fi
+    trap "copied $(printf "%q %q" "$copy" "$2.part") $was" EXIT
+    if [ "$was" = 1 ]; then systemctl --user stop "$UNIT"; fi
   fi
   peers add "$node" "$address"
   if [ "$with_copy" = 1 ]; then
     # Quick, because the node stands still. The big file is packed after it runs again.
-    if ! { mkdir -p "$copy" && cp -a --reflink=auto "$NODE_HOME/data" "$NODE_HOME/wasm" "$VERSIONS" "$copy/"; }; then
-      rm -rf "$copy"
-      if [ "$was" = 1 ]; then systemctl --user reset-failed "$UNIT" || true; systemctl --user start "$UNIT"; fi
-      die "The blocks could not be copied. No invitation was written."
-    fi
+    if ! { mkdir -p "$copy" && cp -a --reflink=auto "$NODE_HOME/data" "$NODE_HOME/wasm" "$VERSIONS" "$copy/"; }; then die "The blocks could not be copied. No invitation was written."; fi
     if [ "$was" = 1 ]; then systemctl --user reset-failed "$UNIT" || true; systemctl --user start "$UNIT"; say "The node stood still for a moment and runs again."; fi
   fi
   if ! invite "$NODE_HOME/config/genesis.json" "$(cat "$MADE_WITH")" "$id@$own" "$copy" "$2.part"; then
-    rm -rf "$2.part" "${copy:-$2.part}"
+    rm -f "$2.part"
     die "No invitation was written."
   fi
   mv "$2.part" "$2"
   if [ "$with_copy" = 1 ]; then
-    rm -rf "$copy"
     say "Written: $2 ($(du -m "$2" | cut -f 1) MB). It holds a copy of the chain's blocks, and no key. Give it to the owner of the card soon: the older it is, the longer the way to the newest block."
   else
     again
