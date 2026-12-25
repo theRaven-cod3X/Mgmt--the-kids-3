@@ -218,6 +218,36 @@ A hoplite takes three strikes and holds his place. A strike does not stop his bl
 
 A trip says which defence it met, and the chain plays it against that. The conquest counts if that was the true defence, or the one from before a change in the last hour. If a neighbour came or went in the meantime, the rest of the trip counts and the conquest does not.
 
+## A city to try
+
+`city.html` is a first piece of the city game to come: a city of 24 by 24 squares, drawn at a slant. It is there to find out if building is fun. The browser keeps the city. The chain knows nothing of it, it is worth nothing, and its goods are not the goods of the map room. All its numbers are proposals. They are in `page/city-rules.js`, and `page/city-draw.js` draws the picture.
+
+**The rule of the streets.** It is the Game of Life. A home counts the homes on the eight squares around it. With two or three it is content. With fewer it is lonely, with more it is crowded. A well makes up for a missing neighbour, and a garden for one too many. Signs above the roofs say what is wrong, so nobody has to tell colours apart.
+
+**Food.** Sellers set out from the great market and from every food market with a road to it. They walk 14 squares of road and turn back, not always the same way, and fill the larders of homes up to two squares from the road. A full larder lasts three days. So the player's roads decide who eats.
+
+**Homes grow and decay.**
+
+| Home | People | Needs, besides what the ones before it need |
+| --- | --- | --- |
+| Shack | 3 | nothing |
+| Cottage | 5 | grain |
+| House | 7 | a well up to four squares away |
+| Villa | 9 | olive oil, and content people |
+| Mansion | 12 | wine, and a shrine or a theatre nearby |
+
+Half a day with everything the next one needs, and a home grows a step. A whole day without something it needs, and it falls back one. Without food the people leave, and an empty shack falls to pieces until food comes by again.
+
+**Anger and taxes.** Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work for half a day. A guard from a watch house brings them home. Taxes come in at midnight as gold, most of it from content people in fine homes. Gold is a good, not a coin.
+
+**Goods.** Grain grows on fertile soil, wine and olives on sunny slopes. Lumber comes from beside the forest and stone from the rock. Marble, copper, iron and gold lie in the mountains, where the work is slower. A forge makes bronze from copper. Works need hands, a road to the market and room in the granary.
+
+**Growing.** Camp, village with 30 people, town with 80, city with 160. Each step opens buildings and adds a team of builders. A home takes 35 minutes, the great temple two days. On this page time can run faster. Fourteen goals bring a gift in goods, once each and in no hurry.
+
+**The screen.** The city fills it. The bar on top holds the menu, the town hall, the goals and the speed of time. The menu leaves the city, leads to the other pages, opens the settings and logs out, which means that the pages no longer open Keplr by themselves. Buildings are below in five groups. A road is drawn by moving along.
+
+**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are four distances, three slants and a mini map. Everything works by mouse, touch and keyboard, and the city is also there as a list in words.
+
 ## What the chain does
 
 `dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
