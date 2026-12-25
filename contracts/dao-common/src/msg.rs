@@ -44,7 +44,7 @@ pub mod members {
 
     #[cw_serde]
     pub enum ExecuteMsg {
-        /// The timelock only.
+        /// The timelock only. `remove` must be empty: a vote ends nobody's membership.
         UpdateMembers { add: Vec<String>, remove: Vec<String> },
         /// The timelock only.
         SetRegistrar { registrar: Option<String>, daily_cap: u32 },
@@ -52,8 +52,13 @@ pub mod members {
         SetMaturity { days: u64 },
         /// The registrar: adds members (weight 1), at most `daily_cap` a day, not while paused.
         Register { addrs: Vec<String> },
-        /// The registrar: removes members it added itself (a player erased their account).
+        /// The registrar, not while paused: gives notice to members it added itself (a player erased their account), at
+        /// most 1% of the members a day. Their membership goes on for seven days, and they can object.
         Unregister { addrs: Vec<String> },
+        /// Anyone, not while paused: ends the memberships whose notice nobody answered in time.
+        CarryOut { addrs: Vec<String> },
+        /// Any member, with or without a notice: "I stay." From then on only they, or a jury, end their membership.
+        Stay {},
         /// The juries only: memberships one person held beside their own.
         End { addrs: Vec<String> },
         /// Any member, at any time, paused or not: the right to leave.
@@ -65,7 +70,8 @@ pub mod members {
         /// Anyone: these members have neither voted nor played for a year. No quorum counts them until they do. They
         /// keep every right.
         Sleep { addrs: Vec<String> },
-        /// The Founder, in the founding term: stops the registrar for 7 days at most.
+        /// The Founder, in the founding term: stops the registrar for 7 days at most, and not again for 30 days. Only
+        /// where there is no Senate: its emergency pause stops the registrar too, and there is one pause, not two.
         Pause {},
         Unpause {},
     }
@@ -104,6 +110,16 @@ pub mod members {
         /// What moves to a new chain, in the order of joining. `next` continues the list.
         #[returns(CarryResponse)]
         Carry { after: u64, limit: u32 },
+        /// Members the registrar gave notice to.
+        #[returns(Vec<Notice>)]
+        Notices { start_after: Option<String>, limit: Option<u32> },
+    }
+
+    #[cw_serde]
+    pub struct Notice {
+        pub addr: String,
+        /// From when the membership can be ended, unless the member said "I stay" before.
+        pub ends_from: u64,
     }
 
     #[cw_serde]
@@ -142,6 +158,9 @@ pub mod members {
         /// 0 for founding members.
         pub joined_at: u64,
         pub by_registrar: bool,
+        /// The registrar gave notice: from this moment anyone may end the membership, unless the member objects.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub ends_from: Option<u64>,
     }
     #[cw_serde]
     pub struct MemberResponse {
@@ -208,8 +227,14 @@ pub mod assembly {
         UpdateRules { rules: VoteRules },
         /// The juries only: a member claims that this proposal would break a promise. It waits for the verdict.
         Hold { id: u64 },
-        /// The juries only: the claim is true, false or contested. None: no jury could be drawn.
+        /// The juries only: the claim is true, false or contested. None: no jury was drawn or heard.
         Reviewed { id: u64, verdict: Option<crate::Verdict> },
+        /// The juries only: a member says that this new code cannot wait. Once for each proposal, before its vote. The
+        /// proposal goes on meanwhile.
+        AskUrgent { id: u64 },
+        /// The juries only: may it take the short way? It is one vote then, open at once for seven days, with the
+        /// Charter's quorum and two thirds.
+        Urgent { id: u64, granted: bool },
         /// A sealed ballot on a recall or a censure, while the vote is open. A member may seal another one over it.
         Seal { id: u64, hash: String },
         /// Opens one's sealed ballot once the vote has closed. `salt` is the secret of the seal.
@@ -301,6 +326,12 @@ pub mod assembly {
         /// A vote that a contested review set aside. It is voted again, as a change to the Charter.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub set_aside: Vec<Round>,
+        /// A jury agreed that this new code cannot wait: one vote, and a short wait after it.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub urgent: bool,
+        /// The rules this proposal is voted by: those in force when its deliberation began.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub rules: Option<VoteRules>,
         /// A secret vote: ballots handed in, and ballots opened so far.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub secret: Option<Secret>,
@@ -348,7 +379,15 @@ pub mod timelock {
     #[cw_serde]
     pub enum ExecuteMsg {
         /// The Assembly only: an adopted proposal's actions, counted at `counted_at`.
-        Queue { proposal_id: u64, kind: Kind, counted_at: u64, actions: Vec<Action> },
+        Queue {
+            proposal_id: u64,
+            kind: Kind,
+            counted_at: u64,
+            actions: Vec<Action>,
+            /// New code that a jury found urgent: it waits like an ordinary decision.
+            #[serde(default)]
+            urgent: bool,
+        },
         /// The Assembly only: a jury reviews a decision that still waits. It is not carried out before the verdict.
         Hold { proposal_id: u64 },
         /// The Assembly only: after the verdict, go on or drop it.
@@ -369,6 +408,9 @@ pub mod timelock {
         /// Would these actions be accepted for a proposal of this kind? None when yes.
         #[returns(Option<String>)]
         CheckActions { kind: Kind, actions: Vec<Action> },
+        /// Which vote do these actions need today, and why?
+        #[returns(NeedsResponse)]
+        Needs { actions: Vec<Action> },
         #[returns(YearResponse)]
         Year { denom: String },
         /// Did the Assembly approve code with this checksum?
@@ -392,6 +434,12 @@ pub mod timelock {
         pub approved_code: Vec<String>,
         pub day_secs: u64,
         pub started: u64,
+    }
+    #[cw_serde]
+    pub struct NeedsResponse {
+        pub kind: Kind,
+        /// One sentence for people, when it is more than an ordinary vote.
+        pub why: Option<String>,
     }
     #[cw_serde]
     pub struct QueuedResponse {
@@ -471,6 +519,9 @@ pub mod jury {
         Grant { grant: u64 },
         /// Did what this honour was given for really happen?
         Honour { to: String, honour: Honour, fact: String },
+        /// Is this new code so urgent that it cannot wait for two votes? `reason` says what would happen meanwhile, without
+        /// the details that would help an attacker.
+        Urgent { proposal: u64, reason: String },
         /// Does this mosaic keep the rules for what is written about worlds (Part VIII)?
         Mosaic { term: u32, entry: u32 },
     }
@@ -481,8 +532,13 @@ pub mod jury {
         Open { matter: Matter },
         /// Anyone, once the case's round of the beacon is out: seats the jury by lot.
         Draw { case: u64, signature: Binary },
-        /// A juror's answer, once and final. Contested here means "in between".
-        /// `note` is a sentence of advice, for a panel only.
+        /// A juror's sealed answer: `life::seal` of ("case", the case, the draw, the juror, the answer, the salt), where
+        /// the answer is true, false or contested. A juror may seal another one over it until the opening begins.
+        Seal { case: u64, hash: String },
+        /// Opens one's sealed answer, once the time to seal is over or everyone has sealed. Then it is final.
+        OpenAnswer { case: u64, answer: Verdict, salt: String },
+        /// The answer of a citizens' panel's member, which is public at once and final. Contested here means "in
+        /// between". `note` is a sentence of advice.
         Answer {
             case: u64,
             answer: Verdict,
@@ -508,6 +564,9 @@ pub mod jury {
         Config {},
         #[returns(CaseResponse)]
         Case { id: u64 },
+        /// The seal of a juror's answer, while it is not open.
+        #[returns(Option<String>)]
+        Sealed { case: u64, juror: String },
         /// Newest first.
         #[returns(Vec<CaseResponse>)]
         Cases { before: Option<u64>, limit: Option<u32> },
@@ -559,10 +618,13 @@ pub mod jury {
     pub enum Stage {
         /// Waiting for the round of the beacon, and for somebody to bring it.
         Lot,
+        /// The jurors seal their answers. A panel's members give theirs.
         Open,
-        /// Time is over or the outcome is certain: anyone may close it.
+        /// The jurors open their sealed answers.
+        Opening,
+        /// Time is over or every answer is open: anyone may close it. If too few answered, that draws a second jury once.
         Ready,
-        /// No verdict: nobody was drawn.
+        /// No verdict: nobody was drawn, or two juries in a row stayed silent.
         Lapsed,
         Decided { verdict: Verdict },
     }
@@ -579,6 +641,15 @@ pub mod jury {
         /// Drawn among the first so many who joined.
         pub among: u64,
         pub closes: Option<u64>,
+        /// Until when the jurors seal their answers. A panel seals nothing.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub seal_until: Option<u64>,
+        /// Answers handed in under seal.
+        #[serde(default)]
+        pub sealed: u32,
+        /// The first jury stayed silent, and this is the second one.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub redrawn: bool,
         pub seats: u32,
         pub needed: u32,
         #[serde(rename = "true")]
@@ -595,6 +666,9 @@ pub mod jury {
     pub struct Juror {
         pub addr: String,
         pub answer: Option<Verdict>,
+        /// Handed in an answer that is still sealed.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub sealed: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub note: Option<String>,
     }

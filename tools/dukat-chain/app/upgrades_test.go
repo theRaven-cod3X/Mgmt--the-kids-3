@@ -29,7 +29,8 @@ func TestAChainGoesOnWithANewVersion(t *testing.T) {
 	program := strings.Repeat("ab", 32)
 	next := func(name, program string) object { return object{"upgrade": object{"name": name, "program": program}} }
 	require.Contains(t, d.propose("ordinary", next("Second Version", program)).Log, "up to 30")
-	d.decideByVote(3*day, "ordinary", next("second", program))
+	require.Contains(t, d.propose("ordinary", next("second", program)).Log, "like a change to the Charter")
+	d.decideByVote(14*day, "charter", next("second", program))
 	plan, err := d.Upgrade.GetUpgradePlan(d.ctx())
 	require.NoError(t, err)
 	require.Equal(t, "second", plan.Name)

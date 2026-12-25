@@ -40,21 +40,24 @@ const kept = (b) => { try { return JSON.parse(localStorage.getItem(place(b))) ||
 export const remembers = (b) => kept(b).length > 0;
 
 export const SEALED = 'This browser keeps what is on it. Come back here with the same browser once the vote is closed and open it, or it does not count.';
+const SEALED_ANSWER = 'This browser keeps what is in it. Come back here with the same browser once the time to seal is over and open it, or it does not count.';
 
-/** b: { vote: 'election' | 'proposal', id, stage }. "on" is the ballot paper, or yes, no or abstain. */
+const intentOf = (b, on, salt, how) => (b.vote === 'election' ? { do: how + '_ballot', id: b.id, stage: b.stage, ballot: on, salt }
+  : { do: how + (b.vote === 'case' ? '_answer' : '_vote'), id: b.id, stage: b.stage, choice: on, salt });
+
+/** b: { vote: 'election' | 'proposal' | 'case', id, stage }. "on" is the ballot paper, or yes, no or abstain, or a juror's true, false or between. */
 export function sealed(b, on) {
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) => n.toString(16).padStart(2, '0')).join('');
   localStorage.setItem(place(b), JSON.stringify([{ on, salt }, ...kept(b)].slice(0, 4)));
-  return [b.vote === 'election' ? { do: 'seal_ballot', id: b.id, stage: b.stage, ballot: on, salt } : { do: 'seal_vote', id: b.id, stage: 1, choice: on, salt },
-    () => tell('Your sealed ballot is in', SEALED)];
+  return [intentOf(b, on, salt, 'seal'), () => (b.vote === 'case' ? tell('Your sealed answer is in', SEALED_ANSWER) : tell('Your sealed ballot is in', SEALED))];
 }
 
 export const openSealed = (b) => async (event) => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    const all = kept(b).map(({ on, salt }) => (b.vote === 'election' ? { do: 'open_ballot', id: b.id, stage: b.stage, ballot: on, salt } : { do: 'open_vote', id: b.id, stage: 1, choice: on, salt }));
-    if (!all.length) throw new Error('This browser does not know what was on your ballot. Open it where you sealed it.');
+    const all = kept(b).map(({ on, salt }) => intentOf(b, on, salt, 'open'));
+    if (!all.length) throw new Error('This browser does not know what you sealed. Open it where you sealed it.');
     let fits;
     let why;
     for (const intent of all) { // the newest first. The chain says which one it holds
@@ -65,6 +68,6 @@ export const openSealed = (b) => async (event) => {
       } catch (e) { why ||= e; }
     }
     if (!fits) throw why;
-    await carry(fits, 'Your ballot is open and counts');
+    await carry(fits, b.vote === 'case' ? 'Your answer is open and counts' : 'Your ballot is open and counts');
   } catch (e) { tell('Not done', whyNot(e)); } finally { button.disabled = false; }
 };

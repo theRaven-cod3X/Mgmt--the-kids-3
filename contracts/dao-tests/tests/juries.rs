@@ -8,6 +8,7 @@ use cosmwasm_std::{coin, to_json_binary, Addr, Decimal, Timestamp, Uint128};
 use cw_multi_test::{App, AppResponse, ContractWrapper, Executor};
 use dao_common::msg::assembly::{self, Choice, ProposalResponse, Status};
 use dao_common::msg::jury::{self, Beacon, CaseResponse, Fact, Matter, PayResponse, Stage};
+use dao_common::life::seal;
 use dao_common::msg::{members, timelock};
 use dao_common::{Action, JuryRules, Kind, Verdict, FOUNDING_START};
 use sha2_old::{Digest, Sha256};
@@ -114,22 +115,39 @@ impl Dao {
         self.jury("anyone", jury::ExecuteMsg::Draw { case, signature: sign(c.round).into() }).unwrap();
         self.case(case).jurors.into_iter().map(|j| j.addr).collect()
     }
-    fn answer(&mut self, case: u64, jurors: &[String], answer: Verdict) {
-        for j in jurors {
-            self.jury(j, jury::ExecuteMsg::Answer { case, answer, note: None }).unwrap();
+    fn seal(&mut self, case: u64, juror: &str, answer: Verdict) -> anyhow::Result<AppResponse> {
+        let draw = 1 + u8::from(self.case(case).redrawn);
+        self.jury(juror, jury::ExecuteMsg::Seal { case, hash: seal("case", case, draw, juror, word(answer), &salt()) })
+    }
+    fn open_answer(&mut self, case: u64, juror: &str, answer: Verdict) -> anyhow::Result<AppResponse> {
+        self.jury(juror, jury::ExecuteMsg::OpenAnswer { case, answer, salt: salt() })
+    }
+    /// These jurors seal their answers, the time to seal passes, and they open them.
+    fn answer(&mut self, case: u64, all: &[(&[String], Verdict)]) {
+        for (jurors, answer) in all {
+            for j in *jurors {
+                self.seal(case, j, *answer).unwrap();
+            }
         }
+        let c = self.case(case);
+        if c.stage == Stage::Open {
+            self.wait(c.seal_until.unwrap() - self.now());
+        }
+        for (jurors, answer) in all {
+            for j in *jurors {
+                self.open_answer(case, j, *answer).unwrap();
+            }
+        }
+    }
+    fn close(&mut self, case: u64) -> Stage {
+        self.jury("anyone", jury::ExecuteMsg::Close { case }).unwrap();
+        self.case(case).stage
     }
     /// A whole case: `yes` jurors say true, `no` say false, the others nothing.
     fn verdict(&mut self, case: u64, yes: usize, no: usize) -> Stage {
         let jurors = self.draw(case);
-        self.answer(case, &jurors[..yes], Verdict::True);
-        self.answer(case, &jurors[yes..yes + no], Verdict::False);
-        if self.case(case).stage == Stage::Open {
-            assert!(why(self.jury("anyone", jury::ExecuteMsg::Close { case })).contains("still has time"));
-            self.wait(7 * DAY);
-        }
-        self.jury("anyone", jury::ExecuteMsg::Close { case }).unwrap();
-        self.case(case).stage
+        self.answer(case, &[(&jurors[..yes], Verdict::True), (&jurors[yes..yes + no], Verdict::False)]);
+        self.close(case)
     }
     fn propose(&mut self, kind: Kind, actions: Vec<Action>) -> u64 {
         let msg = assembly::ExecuteMsg::Propose { kind, title: "A decision".into(), summary: String::new(), link: None, actions };
@@ -146,9 +164,11 @@ impl Dao {
         }
     }
     fn adopt(&mut self, id: u64) {
-        self.wait(21 * DAY);
-        self.vote(id);
-        self.wait(14 * DAY);
+        for r in self.proposal(id).rounds {
+            self.wait(r.opens - self.now());
+            self.vote(id);
+            self.wait(r.closes - self.now());
+        }
         self.assembly("m00", assembly::ExecuteMsg::Queue { id }).unwrap();
     }
     fn queued(&self) -> timelock::QueuedResponse {
@@ -160,9 +180,10 @@ impl Dao {
         self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id }, &[])
     }
     fn decide(&mut self, action: Action) -> anyhow::Result<AppResponse> {
-        let id = self.propose(Kind::Ordinary, vec![action]);
+        let needs: timelock::NeedsResponse = self.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::Needs { actions: vec![action.clone()] })?;
+        let id = self.propose(needs.kind, vec![action]);
         self.adopt(id);
-        self.wait(3 * DAY);
+        self.wait(self.queued().ready_at - self.now());
         self.carry_out()
     }
     fn members(&self) -> u64 {
@@ -175,6 +196,16 @@ impl Dao {
     }
 }
 
+fn salt() -> String {
+    "5a".repeat(32)
+}
+fn word(answer: Verdict) -> &'static str {
+    match answer {
+        Verdict::True => "true",
+        Verdict::False => "false",
+        Verdict::Contested => "contested",
+    }
+}
 fn myth(w: &str, value: &str) -> Matter {
     Matter::Fact { world: w.into(), kind: "Myth".into(), value: value.into() }
 }
@@ -210,11 +241,7 @@ fn the_lot_comes_from_a_round_nobody_knew() {
 
     assert!(why(d.jury("anyone", jury::ExecuteMsg::Draw { case: id, signature: sign(c.round).into() })).contains("already drawn"));
     let outside = (0..40).map(|n| format!("m{n:02}")).find(|m| !jurors.contains(m)).unwrap();
-    assert!(why(d.jury(&outside, jury::ExecuteMsg::Answer { case: id, answer: Verdict::True, note: None })).contains("did not draw you"));
-    d.answer(id, &jurors[..1], Verdict::True);
-    assert!(why(d.jury(&jurors[0], jury::ExecuteMsg::Answer { case: id, answer: Verdict::False, note: None })).contains("final"));
-    d.wait(7 * DAY);
-    assert!(why(d.jury(&jurors[1], jury::ExecuteMsg::Answer { case: id, answer: Verdict::True, note: None })).contains("time is over"));
+    assert!(why(d.seal(id, &outside, Verdict::True)).contains("did not draw you"));
 
     // another case in the same second waits for the same round, and still gets another jury
     let mut d = Dao::new();
@@ -233,7 +260,7 @@ fn a_verdict_counts_the_whole_jury() {
     assert_eq!(ask("Icarus", 15, 0), Stage::Decided { verdict: Verdict::True });
     assert_eq!(ask("Sisyphus", 14, 0), Stage::Decided { verdict: Verdict::Contested }, "silence is no yes");
     assert_eq!(ask("Orpheus", 0, 15), Stage::Decided { verdict: Verdict::False });
-    assert_eq!(ask("Medusa", 11, 11), Stage::Decided { verdict: Verdict::Contested }, "certain before the time is over");
+    assert_eq!(ask("Medusa", 11, 11), Stage::Decided { verdict: Verdict::Contested }, "two sides, and neither has its share");
     assert_eq!(d.facts(&world(1)).len(), 4);
     assert!(d.facts(&world(2)).is_empty());
 }
@@ -297,8 +324,8 @@ fn a_review_before_the_vote() {
     let id = d.open("m05", breaks(p)).unwrap();
     let jurors = d.draw(id);
     assert!(!jurors.contains(&"m00".to_string()), "nor does the proposer");
-    d.answer(id, &jurors[..15], Verdict::True);
-    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    d.answer(id, &[(&jurors[..15], Verdict::True)]);
+    d.close(id);
     d.wait(21 * DAY);
     assert_eq!(d.proposal(p).status, Status::Stopped);
     assert!(d.assembly("m01", assembly::ExecuteMsg::Vote { id: p, choice: Choice::Yes }).is_err());
@@ -307,7 +334,7 @@ fn a_review_before_the_vote() {
     let p = d.propose(Kind::Ordinary, vec![add("new")]);
     let opens = d.proposal(p).rounds[0].opens;
     let id = d.open("m05", breaks(p)).unwrap();
-    assert_eq!(d.verdict(id, 5, 5), Stage::Decided { verdict: Verdict::Contested });
+    assert_eq!(d.verdict(id, 7, 6), Stage::Decided { verdict: Verdict::Contested });
     let now = d.proposal(p);
     assert_eq!((now.kind, now.rounds.len(), now.rounds[0].opens), (Kind::Charter, 2, opens), "the vote opens when it was going to");
     assert!(why(d.open("m06", breaks(p))).contains("already looked"));
@@ -416,8 +443,8 @@ fn a_jury_ends_memberships_one_person_holds_twice() {
     let id = d.open("m05", double("m07", &["m08", "m09"])).unwrap();
     let jurors = d.draw(id);
     assert!(["m05", "m07", "m08", "m09"].iter().all(|m| !jurors.contains(&m.to_string())));
-    d.answer(id, &jurors[..15], Verdict::True);
-    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    d.answer(id, &[(&jurors[..15], Verdict::True)]);
+    d.close(id);
     assert_eq!(d.members(), 38);
     let id = d.open("m05", double("m07", &["m10"])).unwrap();
     d.verdict(id, 14, 0);
@@ -450,8 +477,8 @@ fn jurors_who_answered_are_paid_from_a_purse_the_assembly_fills() {
     // Until a vote names an amount, a verdict owes nobody anything.
     let id = d.open("m01", myth(&w, "Icarus")).unwrap();
     let jurors = d.draw(id);
-    d.answer(id, &jurors[..15], Verdict::True);
-    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    d.answer(id, &[(&jurors[..15], Verdict::True)]);
+    d.close(id);
     assert_eq!((d.case(id).pay.u128(), pay(&d, &jurors[0]).owed_to_all.u128()), (0, 0));
     assert!(why(claim(&mut d, &jurors[0])).contains("No pay"));
 
@@ -468,8 +495,7 @@ fn jurors_who_answered_are_paid_from_a_purse_the_assembly_fills() {
     // 15 say true, 3 say false and 7 say nothing: 18 are owed, whatever they answered.
     let id = d.open("m01", myth(&w, "Orpheus")).unwrap();
     let jurors = d.draw(id);
-    d.answer(id, &jurors[..3], Verdict::False);
-    d.answer(id, &jurors[3..18], Verdict::True);
+    d.answer(id, &[(&jurors[..3], Verdict::False), (&jurors[3..18], Verdict::True)]);
     assert_eq!(pay(&d, &jurors[0]).owed.u128(), 0, "nothing is owed before the verdict");
     d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
     assert_eq!(d.case(id).pay.u128(), 2 * ONE);
@@ -505,8 +531,8 @@ fn jurors_who_answered_are_paid_from_a_purse_the_assembly_fills() {
     d.decide(rules(0)).unwrap();
     let id = d.open("m01", myth(&w, "Daedalus")).unwrap();
     let jurors = d.draw(id);
-    d.answer(id, &jurors[..15], Verdict::True);
-    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    d.answer(id, &[(&jurors[..15], Verdict::True)]);
+    d.close(id);
     d.decide(rules(2 * ONE)).unwrap();
     let id = d.open("m01", myth(&w, "Ariadne")).unwrap();
     d.wait(8 * DAY);

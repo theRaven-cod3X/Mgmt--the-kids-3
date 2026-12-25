@@ -7,15 +7,20 @@
 //!   Entropy's beacon (drand). The contract checks the beacon's signature itself, so it does not matter who brings
 //!   it. The jury is drawn from everyone whose vote counted when the case was opened, without the member who brought
 //!   it and the people it is about. The order is `Lot` in dao-common, and anyone can redo it.
-//! - **The verdict.** 25 members have 7 days from the draw. True and false each need 60% of the whole jury, and a
-//!   juror who says nothing counts for neither. Anything else is contested. If nobody can be drawn, or nobody brings
-//!   the beacon's round within those days, the case lapses without a verdict.
+//! - **Sealed answers.** 25 members have 7 days from the draw. In the first 4 each hands in the fingerprint of an answer
+//!   and a secret, and in the last 3 they open them, so nobody follows the others. If everyone has sealed, the opening
+//!   begins at once.
+//! - **The verdict.** True and false each need 60% of the whole jury. Anything else is contested, if the jury was heard:
+//!   more than half of its members answered. Silence is no verdict. The first time a second jury is drawn, by a new
+//!   round of the beacon. If that one stays silent too, or nobody brings the beacon's round in time, the case lapses,
+//!   and everything goes on as if it had not been brought.
+//! - **Urgent repairs.** A jury may say that new code for the DAO cannot wait for the Charter's two votes.
 //! - **The citizens' panel.** Between the two votes on a change to the Charter, 99 members drawn the same way study it
 //!   and publish what they recommend. It advises: most answers win, and the vote goes on whatever it says.
 //! - **The common life** (dao-civic): a jury says whether a grant's work was done, whether what an honour was given for
 //!   happened, and whether a mosaic keeps the rules.
 //! - **Facts are never erased.** The Assembly may put its own verdict on top after a members' initiative.
-//! - Answers are public as soon as they are given, like every ballot here so far.
+//! - A panel's answers and every opened answer are public.
 //! - **Pay for jury duty** (Part IX). When a case closes with a verdict, every juror who answered is owed the amount
 //!   the Assembly voted, as it stood when the case was opened. A juror who said nothing is owed nothing, and what the
 //!   answer was never matters. The pay comes out of this contract's own purse, which only a spend voted by the
@@ -28,8 +33,9 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::jury::*;
+use dao_common::life::{salt_ok, seal};
 use dao_common::msg::{assembly, civic, members};
-use dao_common::{checksum_ok, day_secs, is_home, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY, SUBDENOM};
+use dao_common::{checksum_ok, day_secs, is_home, jury_heard, jury_opening_days, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY, SUBDENOM};
 use drand_verify::{derive_randomness, G2PubkeyRfc, Pubkey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -73,6 +79,23 @@ struct Case {
     no: u32,
     between: u32,
     end: Option<End>,
+    /// Until when answers are sealed. None before the lot, for a panel, and for a jury drawn before answers were sealed.
+    #[serde(default)]
+    seal_until: Option<u64>,
+    #[serde(default)]
+    sealed: u32,
+    /// The first jury stayed silent.
+    #[serde(default)]
+    redrawn: bool,
+}
+impl Case {
+    fn answered(&self) -> u32 {
+        self.yes + self.no + self.between
+    }
+    /// The first jury or the second: a part of the seal, so an answer for one cannot be used in the other.
+    fn draw(&self) -> u8 {
+        1 + u8::from(self.redrawn)
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
@@ -85,6 +108,8 @@ const CONFIG: Item<Config> = Item::new("config");
 const CASES: Map<u64, Case> = Map::new("cases");
 const NEXT: Item<u64> = Item::new("next");
 const SEATS: Map<(u64, &Addr), Option<Verdict>> = Map::new("seats");
+/// Sealed answers that are not open yet.
+const SEALS: Map<(u64, &Addr), String> = Map::new("seals");
 /// The open case each member brought.
 const BROUGHT: Map<&Addr, u64> = Map::new("brought");
 /// Facts before a jury now, or decided. The key is `fact_key`.
@@ -162,6 +187,11 @@ fn round_from(b: &Beacon, at: u64) -> u64 {
     at.saturating_sub(b.genesis).div_ceil(b.period) + 1
 }
 
+/// The round for a lot asked for now. Nobody knows it yet.
+fn next_round(cfg: &Config, now: u64) -> u64 {
+    round_from(&cfg.beacon, now + if cfg.day_secs == REHEARSAL_DAY { REHEARSAL_AHEAD } else { AHEAD })
+}
+
 fn fewest(cfg: &Config) -> u32 {
     if cfg.day_secs == REHEARSAL_DAY { 1 } else { MIN_JURY }
 }
@@ -170,7 +200,7 @@ fn fewest(cfg: &Config) -> u32 {
 fn concerned(deps: Deps, cfg: &Config, matter: &Matter) -> StdResult<Vec<String>> {
     Ok(match matter {
         Matter::Fact { .. } => vec![],
-        Matter::Review { proposal, .. } | Matter::Panel { proposal } => {
+        Matter::Review { proposal, .. } | Matter::Urgent { proposal, .. } | Matter::Panel { proposal } => {
             let p: assembly::ProposalResponse =
                 deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Proposal { id: *proposal })?;
             vec![p.proposer]
@@ -242,6 +272,13 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
             // the Assembly refuses if this is not the time for a review
             msgs.push(call(&cfg.assembly, &assembly::ExecuteMsg::Hold { id: *proposal })?);
         }
+        Matter::Urgent { proposal, reason } => {
+            if reason.trim().is_empty() || reason.chars().count() > 500 {
+                return Err(refused("Say why it cannot wait, in up to 500 letters, and nothing that would help an attacker."));
+            }
+            // the Assembly refuses if it is no new code, or not the time to ask
+            msgs.push(call(&cfg.assembly, &assembly::ExecuteMsg::AskUrgent { id: *proposal })?);
+        }
         Matter::Double { keep, extra } => {
             let mut all: Vec<&String> = extra.iter().chain([keep]).collect();
             all.sort();
@@ -281,7 +318,6 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
     if can_sit < u64::from(fewest(&cfg)) + out.len() as u64 {
         return Err(refused(format!("Too few members can sit on this jury: it needs {}, without you and those it is about.", fewest(&cfg))));
     }
-    let ahead = if cfg.day_secs == REHEARSAL_DAY { REHEARSAL_AHEAD } else { AHEAD };
     let mut rules = cfg.rules.clone();
     if let Matter::Panel { .. } = matter {
         rules = JuryRules { seats: PANEL_SEATS, days: PANEL_DAYS, ..rules };
@@ -290,7 +326,7 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
         matter,
         by: info.sender.clone(),
         opened: now,
-        round: round_from(&cfg.beacon, now + ahead),
+        round: next_round(&cfg, now),
         among: deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::JoinedFor { at: now })?,
         rules,
         closes: None,
@@ -299,6 +335,9 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
         no: 0,
         between: 0,
         end: None,
+        seal_until: None,
+        sealed: 0,
+        redrawn: false,
     };
     NEXT.save(deps.storage, &(id + 1))?;
     CASES.save(deps.storage, id, &case)?;
@@ -332,16 +371,16 @@ fn stage(cfg: &Config, c: &Case, now: u64) -> Stage {
         let last = round_at(&cfg.beacon, c.round) + c.rules.days * cfg.day_secs;
         return if now >= last { Stage::Ready } else { Stage::Lot };
     };
-    let need = jury_threshold(c.seats, c.rules.share);
-    let left = c.seats - c.yes - c.no - c.between;
-    if let Matter::Panel { .. } = c.matter {
-        return if left == 0 || now >= closes { Stage::Ready } else { Stage::Open };
-    }
-    let certain = c.yes >= need || c.no >= need || c.yes.max(c.no) + left < need;
-    if certain || now >= closes {
+    let Some(seal_until) = c.seal_until else {
+        return if c.answered() == c.seats || now >= closes { Stage::Ready } else { Stage::Open };
+    };
+    if now < seal_until && c.sealed < c.seats {
+        Stage::Open
+    } else if c.answered() == c.sealed || !jury_heard(c.seats, c.sealed) || now >= closes {
+        // every answer is open, or too few were handed in for a verdict
         Stage::Ready
     } else {
-        Stage::Open
+        Stage::Opening
     }
 }
 
@@ -353,9 +392,12 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
         _ => return Err(refused("The jury still has time.")),
     }
     let panel = matches!(c.matter, Matter::Panel { .. });
-    let answered = c.yes + c.no + c.between > 0;
-    let verdict = c.closes.filter(|_| answered || !panel).map(|_| {
-        let need = if panel { (c.yes + c.no + c.between) / 2 + 1 } else { jury_threshold(c.seats, c.rules.share) };
+    let heard = if panel { c.answered() > 0 } else { jury_heard(c.seats, c.answered()) };
+    if c.closes.is_some() && !panel && !heard && !c.redrawn {
+        return draw_again(deps, cfg, id, c, now);
+    }
+    let verdict = c.closes.filter(|_| heard).map(|_| {
+        let need = if panel { c.answered() / 2 + 1 } else { jury_threshold(c.seats, c.rules.share) };
         if c.yes >= need {
             Verdict::True
         } else if c.no >= need {
@@ -394,6 +436,9 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
             msgs.push(call(&cfg.members, &members::ExecuteMsg::End { addrs: extra.clone() })?)
         }
         (Matter::Double { .. }, _) => {}
+        (Matter::Urgent { proposal, .. }, verdict) => {
+            msgs.push(call(&cfg.assembly, &assembly::ExecuteMsg::Urgent { id: *proposal, granted: verdict == Some(Verdict::True) })?)
+        }
         (Matter::Panel { proposal }, None) => PANELS.remove(deps.storage, *proposal),
         (Matter::Panel { .. }, _) => {}
         (matter, verdict) => msgs.push(call(common_life(cfg)?, &civic::ExecuteMsg::Judged { matter: matter.clone(), verdict })?),
@@ -411,6 +456,35 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
         .add_attribute("case", id.to_string())
         .add_attribute("verdict", word)
         .add_attribute("jurors_owed", paid.to_string()))
+}
+
+/// Too few jurors answered: once, a second jury is drawn, from the same members and by a round nobody knows yet.
+fn draw_again(deps: DepsMut, cfg: &Config, id: u64, mut c: Case, now: u64) -> StdResult<Response> {
+    let before: Vec<Addr> = SEATS.prefix(id).keys(deps.storage, None, None, Order::Ascending).collect::<StdResult<_>>()?;
+    for juror in &before {
+        SEATS.remove(deps.storage, (id, juror));
+        SEALS.remove(deps.storage, (id, juror));
+    }
+    c.round = next_round(cfg, now);
+    (c.closes, c.seal_until, c.redrawn) = (None, None, true);
+    (c.seats, c.sealed, c.yes, c.no, c.between) = (0, 0, 0, 0, 0);
+    CASES.save(deps.storage, id, &c)?;
+    Ok(Response::new()
+        .add_attribute("action", "draw_again")
+        .add_attribute("case", id.to_string())
+        .add_attribute("round", c.round.to_string()))
+}
+
+/// Writes down a juror's answer. It is final.
+fn answered(deps: DepsMut, cfg: &Config, id: u64, mut c: Case, who: &Addr, answer: Verdict) -> StdResult<Response> {
+    SEATS.save(deps.storage, (id, who), &Some(answer))?;
+    match answer {
+        Verdict::True => c.yes += 1,
+        Verdict::False => c.no += 1,
+        Verdict::Contested => c.between += 1,
+    }
+    CASES.save(deps.storage, id, &c)?;
+    Ok(Response::new().add_messages(took_part(cfg, who)?).add_attribute("action", "answer").add_attribute("case", id.to_string()))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
@@ -446,12 +520,53 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             for j in jurors {
                 SEATS.save(deps.storage, (case, &Addr::unchecked(j)), &None)?;
             }
-            c.closes = Some(now + c.rules.days * cfg.day_secs);
+            let closes = now + c.rules.days * cfg.day_secs;
+            c.closes = Some(closes);
+            if !matches!(c.matter, Matter::Panel { .. }) {
+                c.seal_until = Some(closes - jury_opening_days(c.rules.days) * cfg.day_secs);
+            }
             CASES.save(deps.storage, case, &c)?;
             Ok(Response::new().add_attribute("action", "draw").add_attribute("case", case.to_string()).add_attribute("seats", c.seats.to_string()))
         }
-        ExecuteMsg::Answer { case, answer, note } => {
+        ExecuteMsg::Seal { case, hash } => {
             let mut c = CASES.load(deps.storage, case)?;
+            if !SEATS.has(deps.storage, (case, &info.sender)) {
+                return Err(refused("The lot did not draw you for this jury."));
+            }
+            if c.seal_until.is_none() || stage(&cfg, &c, now) != Stage::Open {
+                return Err(refused("This jury seals no answers now."));
+            }
+            if !checksum_ok(&hash) {
+                return Err(refused("A seal is a SHA-256 fingerprint."));
+            }
+            c.sealed += u32::from(!SEALS.has(deps.storage, (case, &info.sender)));
+            SEALS.save(deps.storage, (case, &info.sender), &hash)?;
+            CASES.save(deps.storage, case, &c)?;
+            let msgs = took_part(&cfg, &info.sender)?;
+            Ok(Response::new().add_messages(msgs).add_attribute("action", "seal").add_attribute("case", case.to_string()))
+        }
+        ExecuteMsg::OpenAnswer { case, answer, salt } => {
+            let c = CASES.load(deps.storage, case)?;
+            if stage(&cfg, &c, now) != Stage::Opening {
+                return Err(refused("Sealed answers are opened in the last days of a jury's time."));
+            }
+            let sealed = SEALS.may_load(deps.storage, (case, &info.sender))?.ok_or_else(|| refused("You have no sealed answer here."))?;
+            let word = match answer {
+                Verdict::True => "true",
+                Verdict::False => "false",
+                Verdict::Contested => "contested",
+            };
+            if !salt_ok(&salt) || seal("case", case, c.draw(), info.sender.as_str(), word, &salt) != sealed {
+                return Err(refused("This does not open your sealed answer."));
+            }
+            SEALS.remove(deps.storage, (case, &info.sender));
+            answered(deps, &cfg, case, c, &info.sender, answer)
+        }
+        ExecuteMsg::Answer { case, answer, note } => {
+            let c = CASES.load(deps.storage, case)?;
+            if c.seal_until.is_some() {
+                return Err(refused("Jurors seal their answers and open them later. Only a panel answers openly."));
+            }
             match SEATS.may_load(deps.storage, (case, &info.sender))? {
                 None => return Err(refused("The lot did not draw you for this jury.")),
                 Some(Some(_)) => return Err(refused("One answer per juror, and it is final.")),
@@ -466,15 +581,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 }
                 NOTES.save(deps.storage, (case, &info.sender), &note)?;
             }
-            SEATS.save(deps.storage, (case, &info.sender), &Some(answer))?;
-            match answer {
-                Verdict::True => c.yes += 1,
-                Verdict::False => c.no += 1,
-                Verdict::Contested => c.between += 1,
-            }
-            CASES.save(deps.storage, case, &c)?;
-            let msgs = took_part(&cfg, &info.sender)?;
-            Ok(Response::new().add_messages(msgs).add_attribute("action", "answer").add_attribute("case", case.to_string()))
+            answered(deps, &cfg, case, c, &info.sender, answer)
         }
         ExecuteMsg::Close { case } => close(deps, &cfg, case, now),
         ExecuteMsg::ClaimPay {} => {
@@ -542,10 +649,11 @@ fn view(deps: Deps, cfg: &Config, id: u64, c: Case, now: u64) -> StdResult<CaseR
         .map(|s| {
             let (addr, answer) = s?;
             let note = NOTES.may_load(deps.storage, (id, &addr))?;
-            Ok(Juror { addr: addr.into(), answer, note })
+            let sealed = SEALS.has(deps.storage, (id, &addr));
+            Ok(Juror { addr: addr.into(), answer, sealed, note })
         })
         .collect::<StdResult<_>>()?;
-    let answers = c.yes + c.no + c.between;
+    let answers = c.answered();
     let needed = if let Matter::Panel { .. } = c.matter { answers / 2 + 1 } else { jury_threshold(c.seats, c.rules.share) };
     Ok(CaseResponse {
         id,
@@ -557,6 +665,9 @@ fn view(deps: Deps, cfg: &Config, id: u64, c: Case, now: u64) -> StdResult<CaseR
         round_at: round_at(&cfg.beacon, c.round),
         among: c.among,
         closes: c.closes,
+        seal_until: c.seal_until,
+        sealed: c.sealed,
+        redrawn: c.redrawn,
         seats: c.seats,
         needed,
         yes: c.yes,
@@ -587,6 +698,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             day_secs: cfg.day_secs,
         }),
         QueryMsg::Case { id } => to_json_binary(&view(deps, &cfg, id, CASES.load(deps.storage, id)?, now)?),
+        QueryMsg::Sealed { case, juror } => to_json_binary(&SEALS.may_load(deps.storage, (case, &deps.api.addr_validate(&juror)?))?),
         QueryMsg::Cases { before, limit } => {
             let cases: Vec<(u64, Case)> = CASES
                 .range(deps.storage, None, before.map(Bound::exclusive), Order::Descending)

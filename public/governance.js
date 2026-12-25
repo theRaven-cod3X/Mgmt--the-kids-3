@@ -127,7 +127,7 @@ const INITIATIVE_SHARE = [0.001, 0.05];
 /** @type {[number, number]} */
 const INITIATIVE_MINIMUM = [1, 10000];
 
-// Rules the Assembly may change by an ordinary vote, within these bounds. The bounds themselves are entrenched:
+// Rules the Assembly may change by a vote, within these bounds: stricter by an ordinary vote, looser like the Charter. The bounds themselves are entrenched:
 // no vote can make the Senate's term other than three years, let a minority pass a law, or a pause last for ever.
 /** @type {Partial<Record<keyof Rules, [number, number]>>} */
 const BOUNDS = {
@@ -150,7 +150,7 @@ export const ENTRENCHED = Object.freeze(['termYears', 'one member one vote', 'no
   'no coins for children, no sale, no pay for play', 'no senator runs a validator', 'contracts are uploaded only by vote']);
 
 /**
- * A change to the rules, as an ordinary vote would make it. Refuses anything entrenched or out of bounds.
+ * A change to the rules, as a vote would make it (loosens() says which one it takes). Refuses anything entrenched or out of bounds.
  * @param {Readonly<Rules>} rules @param {Record<string, unknown>} changes @returns {Readonly<Rules>}
  */
 export function changeRules(rules, changes) {
@@ -185,6 +185,57 @@ export function changeRules(rules, changes) {
   if (next.nominationsCloseDays < next.votingDays + next.runoffDays + 7) throw new Error('Nominations must close early enough for the vote, a runoff and a week to hand over.');
   return Object.freeze(next);
 }
+
+/**
+ * Does a change of the rules loosen what protects the members? Then it is decided like a change to the Charter: two
+ * votes, two thirds each time. A stricter rule stays an ordinary decision. The new rules are compared with the ones in
+ * force, and the first thing that would give way is named. contracts/dao-common/src/guard.rs is the same list.
+ * @param {Readonly<Rules>} next @param {Readonly<Rules>} [now] @returns {string | null}
+ */
+export function loosens(next, now = RULES) {
+  /** @param {'quorum' | 'majority' | 'executionDelayDays'} key */
+  const lower = (key) => /** @type {Majority[]} */ (['ordinary', 'charter', 'recall']).some((k) => next[key][k] < now[key][k]);
+  /** @param {(keyof Rules)[]} keys */
+  const less = (...keys) => keys.some((k) => next[k] < now[k]);
+  /** @param {(keyof Rules)[]} keys */
+  const more = (...keys) => keys.some((k) => next[k] > now[k]);
+  /** @type {[boolean, string][]} */
+  const checks = [
+    [less('opinionDays'), 'less time to discuss a proposal'],
+    [less('votingPeriodDays'), 'less time to vote'],
+    [less('charterGapDays'), 'less time between the two votes on the Charter'],
+    [lower('quorum'), 'a decision by fewer members'],
+    [lower('majority'), 'a decision by a smaller majority'],
+    [lower('executionDelayDays'), 'a shorter wait before a decision is carried out'],
+    [more('initiativeShare', 'initiativeMinimum'), 'more signatures for a members’ initiative'],
+    [less('jurySize'), 'smaller juries'],
+    [less('juryDays'), 'less time for a jury'],
+    [less('verdictShare'), 'a verdict by fewer jurors'],
+    [less('panelSize'), 'a smaller citizens’ panel'],
+    [next.nominationsOpenDays - next.nominationsCloseDays < now.nominationsOpenDays - now.nominationsCloseDays, 'less time to stand for the Senate'],
+    [less('votingDays', 'runoffDays'), 'less time to elect the Senate'],
+    [more('endorsementsToStand'), 'more signatures to stand for the Senate'],
+    [more('termLimit'), 'more terms in a row for a senator'],
+    [more('byElectionDays', 'censureElectionDays'), 'longer empty seats in the Senate'],
+    [more('petitionAnswerDays'), 'a later answer to a petition'],
+    [less('pauseShare'), 'an emergency pause by fewer senators'],
+    [more('pauseDays', 'ratifiedPauseDays'), 'a longer emergency pause'],
+    [less('maturityDays', 'maturityPlayDays'), 'a shorter wait before a new member votes'],
+    [less('sleepDays'), 'members who stop being counted sooner'],
+  ];
+  return checks.find(([looser]) => looser)?.[1] ?? null;
+}
+
+// ---------- What no vote and no key can do alone ----------
+
+/** No vote ends a membership. The game's server may give notice to a member it added: seven days to say "I stay". */
+export const NOTICE_DAYS = 7;
+/** Notices the server may give in a day: 1% of the members, at least one. @param {number} members */
+export const noticesADay = (members) => Math.max(1, Math.floor(members / 100));
+/** More members than this at once join by the Charter's majority. */
+export const JOIN_TOGETHER = 50;
+/** New code that a jury finds urgent is voted once, for this long, by the Charter's quorum and majority. */
+export const URGENT_VOTING_DAYS = 7;
 
 /** @param {number} ms @param {number} years */
 const addYears = (ms, years) => { const d = new Date(ms); d.setUTCFullYear(d.getUTCFullYear() + years); return d.getTime(); };
@@ -309,6 +360,7 @@ export const MAJORITY_OF = Object.freeze({
 /**
  * Where a proposal stands. The Senate's opinion is published and shown with the ballot, but it never stops the
  * vote: when the deliberation time is over, the vote opens, opinion or not. That is what "no veto" means in time.
+ * The rules are the ones in force when its deliberation began. A later change of the rules counts for later proposals.
  * @param {{ kind: ProposalKind, submitted: number }} proposal @param {number} now @param {Readonly<Rules>} [rules]
  * @returns {{ stage: 'deliberation' | 'voting' | 'counted', votingOpens: number, votingCloses: number }}
  */
@@ -455,6 +507,10 @@ export function pauseInForce(pause, now, rules = RULES) {
   if (pause.ratifiedAt != null) return now < pause.ratifiedAt + rules.ratifiedPauseDays * DAY;
   return now < pause.start + rules.pauseDays * DAY;
 }
+/** After a pause has ended, 30 days pass before the next one. Only the Assembly can vote one sooner. */
+export const PAUSE_REST_DAYS = 30;
+/** @param {number | null} lastEnded @param {number} now */
+export const mayPause = (lastEnded, now) => lastEnded === null || now >= lastEnded + PAUSE_REST_DAYS * DAY;
 /** @param {string} action */
 export const pauseCovers = (action) => !['vote', 'count', 'election', 'leave', 'lift-pause'].includes(action);
 
@@ -533,6 +589,19 @@ export function juryThreshold(rules = RULES) {
   if (!Number.isInteger(jurySize) || jurySize < JURY_SEATS[0] || jurySize > JURY_SEATS[1]) throw new Error('Invalid jury size.');
   return ballotsNeeded(jurySize, verdictShare, JURY_SHARE);
 }
+
+/**
+ * The jurors seal their answers first and open them in the last days, so nobody answers to follow the others.
+ * @param {number} [days] the whole time of a jury @returns {number} how many of them are for opening
+ */
+export const juryOpeningDays = (days = RULES.juryDays) => Math.max(1, Math.floor((days * 3) / 7));
+
+/**
+ * Was the jury heard? More than half of its seats have to answer. If not, its silence is no answer: a second jury is
+ * drawn, and if that one is silent too, the case ends without a verdict and what it held goes on.
+ * @param {{ true: number, false: number, between?: number }} votes @param {Readonly<Rules>} [rules]
+ */
+export const juryHeard = ({ true: yes, false: no, between = 0 }, rules = RULES) => (yes + no + between) * 2 > rules.jurySize;
 
 /**
  * Count a jury at the end of deliberation. A contested verdict is valid.

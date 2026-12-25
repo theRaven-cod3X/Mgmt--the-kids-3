@@ -107,15 +107,19 @@ impl Dao {
     fn execute(&mut self, id: u64) -> anyhow::Result<()> {
         self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id }, &[]).map(|_| ())
     }
-    /// Takes one ordinary decision all the way.
+    /// Takes one decision all the way, by the majority it needs.
     fn decide(&mut self, actions: Vec<Action>) -> anyhow::Result<cw_multi_test::AppResponse> {
-        let id = self.propose("founder", Kind::Ordinary, actions)?;
+        let needs: timelock::NeedsResponse = self.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::Needs { actions: actions.clone() })?;
+        let id = self.propose("founder", needs.kind, actions)?;
         self.wait(21);
-        self.vote("alice", id, Choice::Yes)?;
-        self.vote("bob", id, Choice::Yes)?;
-        self.wait(14);
+        for round in 0..self.proposal(id).rounds.len() {
+            self.wait(if round > 0 { 30 } else { 0 });
+            self.vote("alice", id, Choice::Yes)?;
+            self.vote("bob", id, Choice::Yes)?;
+            self.wait(14);
+        }
         self.queue("founder", id)?;
-        self.wait(7);
+        self.wait(14);
         let all: Vec<timelock::QueuedResponse> = self.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::List { start_after: None, limit: Some(100) })?;
         self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id: all.last().unwrap().id }, &[])
     }
@@ -159,7 +163,7 @@ fn a_spend_goes_through_vote_wait_and_timelock() {
 #[test]
 fn nobody_but_the_assembly_reaches_the_timelock() {
     let mut d = Dao::new();
-    let q = timelock::ExecuteMsg::Queue { proposal_id: 9, kind: Kind::Ordinary, counted_at: 0, actions: vec![spend("founder", 1)] };
+    let q = timelock::ExecuteMsg::Queue { proposal_id: 9, kind: Kind::Ordinary, counted_at: 0, actions: vec![spend("founder", 1)], urgent: false };
     assert!(d.app.execute_contract(a("founder"), a(TIMELOCK), &q, &[]).is_err());
     // the member list and the coin refuse everyone but the timelock
     let m = members::ExecuteMsg::UpdateMembers { add: vec!["sybil".into()], remove: vec![] };
@@ -316,26 +320,20 @@ fn migrate_only_to_code_the_assembly_approved() {
     let mut d = Dao::new();
     let code = d.app.store_code(Box::new(ContractWrapper::new(dao_members::execute, dao_members::instantiate, dao_members::query)));
     let info = d.app.wrap().query_wasm_code_info(code).unwrap();
-    let id = d.propose("founder", Kind::Ordinary, vec![Action::Migrate { contract: MEMBERS.into(), code_id: code, msg: to_json_binary(&Empty {}).unwrap() }]).unwrap();
-    d.wait(21);
-    for m in ["founder", "alice", "bob"] {
-        d.vote(m, id, Choice::Yes).unwrap();
+    let approve = Action::ApproveCode { checksum: info.checksum.to_hex() };
+    let move_on = Action::Migrate { contract: MEMBERS.into(), code_id: code, msg: to_json_binary(&Empty {}).unwrap() };
+    for action in [&approve, &move_on] {
+        assert!(d.propose("founder", Kind::Ordinary, vec![action.clone()]).is_err(), "new code needs two thirds, twice");
     }
-    d.wait(14);
-    d.queue("founder", id).unwrap();
-    d.wait(3);
-    let err = d.execute(1).unwrap_err();
+    let err = d.decide(vec![move_on]).unwrap_err();
     assert!(format!("{err:?}").contains("approved by vote"), "{err:?}");
-    // approving it is a decision of its own
-    let ok = d.propose("founder", Kind::Ordinary, vec![Action::ApproveCode { checksum: info.checksum.to_hex() }]).unwrap();
-    assert!(ok > id);
 
     // a new contract is started the same way: only approved code, with the timelock as its admin
     let init = members::InstantiateMsg { timelock: TIMELOCK.into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, jury: None, carried: vec![], founding_until: None, senate: None, chambers: vec![], rehearsal: false };
     let begin = Action::Instantiate { code_id: code, label: "guests".into(), msg: to_json_binary(&init).unwrap() };
     let first = d.decide(vec![begin.clone()]);
     assert!(format!("{:?}", first.unwrap_err()).contains("approved by vote"));
-    d.decide(vec![Action::ApproveCode { checksum: info.checksum.to_hex() }]).unwrap();
+    d.decide(vec![approve]).unwrap();
     let made = d.decide(vec![begin]).unwrap();
     let at = made.events.iter().find(|e| e.ty == "instantiate").unwrap().attributes[0].value.clone();
     let info = d.app.wrap().query_wasm_contract_info(at).unwrap();
@@ -393,7 +391,8 @@ fn licences_reserve_and_training_live_on_our_own_chain() {
     assert_eq!(why(&d, Kind::Charter, stake(500 * ONE)), "");
 
     // a new version of the program has a plain name and an exact checksum
-    assert_eq!(why(&d, Kind::Ordinary, upgrade("v2")), "");
+    assert!(why(&d, Kind::Ordinary, upgrade("v2")).contains("New code"));
+    assert_eq!(why(&d, Kind::Charter, upgrade("v2")), "");
     assert!(why(&d, Kind::Ordinary, upgrade("V 2")).contains("up to 30"));
     assert!(why(&d, Kind::Ordinary, Action::Upgrade { name: "v2".into(), program: "ab".into() }).contains("SHA-256"));
 

@@ -19,7 +19,8 @@ import (
 )
 
 // TestPracticeMembers puts the ten made-up members of "dukat-wallet practice" beside two people. They back what a
-// person proposes and who stands, and two of them stand against her. PRACTICE_MEMBERS=whole stays for an hour more: a
+// person proposes and who stands, and two of them stand against her. PRACTICE_MEMBERS=jury also brings them a case, which
+// takes about ten minutes more. PRACTICE_MEMBERS=whole stays for an hour more: a
 // vote that is lost, one that is won, a jury, and an election up to the first Senate.
 func TestPracticeMembers(t *testing.T) {
 	whole := os.Getenv("PRACTICE_MEMBERS") == "whole"
@@ -98,7 +99,17 @@ func TestPracticeMembers(t *testing.T) {
 		}
 		return against == 2 && all[0]["endorsements"].(float64) >= 10
 	}), "they back Ana, and two stand against her")
+	verdict := func() any {
+		cases := look()["juries"].(answers)["cases"].([]any)
+		return cases[len(cases)-1].(answers)["state"]
+	}
+	if whole || os.Getenv("PRACTICE_MEMBERS") == "jury" {
+		require.Empty(t, signAndSend(t, founder, answers{"do": "open_case", "matter": answers{"fact": answers{"world": world, "kind": "Myth", "value": "Icarus"}}}))
+	}
 	if !whole {
+		if os.Getenv("PRACTICE_MEMBERS") == "jury" {
+			require.True(t, assertWithin(12*time.Minute, func() bool { return verdict() == "decided" }), "they seal, open and close")
+		}
 		return
 	}
 
@@ -106,7 +117,6 @@ func TestPracticeMembers(t *testing.T) {
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{"kind": "ordinary", "title": "Some coins", "summary": "", "action": "pay", "who": name(ana), "amount": "5"}}))
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{"kind": "ordinary", "title": "A prize", "action": "pay", "who": name(ana), "amount": "5",
 		"summary": "Five dukáty for Ana, who wrote the guide that every new member of this chain reads first."}}))
-	require.Empty(t, signAndSend(t, founder, answers{"do": "open_case", "matter": answers{"fact": answers{"world": world, "kind": "Myth", "value": "Icarus"}}}))
 	for time.Now().Before(began.Add(70 * time.Minute)) {
 		for _, c := range candidates() {
 			for _, key := range []*secp256k1.PrivKey{founder, ana} {
@@ -116,10 +126,6 @@ func TestPracticeMembers(t *testing.T) {
 			}
 		}
 		time.Sleep(5 * time.Second)
-	}
-	verdict := func() any {
-		cases := look()["juries"].(answers)["cases"].([]any)
-		return cases[len(cases)-1].(answers)["state"]
 	}
 	require.True(t, assertWithin(10*time.Minute, func() bool { return verdict() == "decided" }), "the jury is drawn, answers and is closed")
 	time.Sleep(time.Until(began.Add(131 * time.Minute)))

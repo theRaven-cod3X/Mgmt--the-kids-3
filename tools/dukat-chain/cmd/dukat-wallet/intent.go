@@ -42,7 +42,7 @@ type intent struct {
 	Text    string   `json:"text,omitempty"` // a statement, reasons, a petition, a panel's advice
 	Link    string   `json:"link,omitempty"`
 	Ballot  string   `json:"ballot,omitempty"` // "3=1,4;14=": seats, and the numbers of the candidates approved
-	Stage   uint8    `json:"stage,omitempty"`  // of an election: 1, or 2 for the runoff
+	Stage   uint8    `json:"stage,omitempty"`  // of an election: 1, or 2 for the runoff. Of a case: 2 for a second jury
 	Salt    string   `json:"salt,omitempty"`   // of a sealed ballot. In the app and the terminal the key makes it
 	Honour  string   `json:"honour,omitempty"`
 	Fact    string   `json:"fact,omitempty"` // what an honour is for, such as jury:7
@@ -117,16 +117,12 @@ func (p *proposal) actions() ([]object, error) {
 			return nil, err
 		}
 		return []object{{"spend": object{"to": to.String(), "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}}}, nil
-	case "add_member", "remove_member":
+	case "add_member":
 		who, err := account(p.Who)
 		if err != nil {
 			return nil, err
 		}
-		add, remove := []string{who.String()}, []string{}
-		if p.Action == "remove_member" {
-			add, remove = remove, add
-		}
-		return []object{{"update_members": object{"add": add, "remove": remove}}}, nil
+		return []object{{"update_members": object{"add": []string{who.String()}, "remove": []string{}}}}, nil
 	case "stake_treasury":
 		n, err := amount(p.Amount)
 		if err != nil {
@@ -199,6 +195,12 @@ func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([
 		return c.comeBack(ctx, from)
 	}
 	msg, err := c.message(ctx, from, in)
+	if err == nil && in.Do == "propose" && in.Proposal.Kind == "ordinary" {
+		var do []object
+		if do, err = in.Proposal.actions(); err == nil {
+			err = c.ordinary(ctx, do)
+		}
+	}
 	return []sdk.Msg{msg}, err
 }
 
@@ -219,6 +221,45 @@ func (c *chain) decision(ctx context.Context, p *proposal) ([]object, error) {
 		}
 	}
 	return p.actions()
+}
+
+// needs is which vote these actions take today, and one sentence that says why. The timelock compares every rule with
+// the one in force. An older chain does not know the question, and then the answer is empty.
+type needs struct {
+	Kind string `json:"kind"`
+	Why  string `json:"why"`
+}
+
+func (c *chain) needs(ctx context.Context, do []object) (n needs, err error) {
+	if len(do) == 0 {
+		return needs{Kind: "ordinary"}, nil
+	}
+	if ok, err := c.has(ctx, senateCode, senateLabel); err != nil || !ok {
+		return n, err
+	}
+	var said struct {
+		Kind string
+		Why  *string
+	}
+	if err := c.ask(ctx, timelockCode, object{"needs": object{"actions": do}}, &said); err != nil {
+		return needs{}, nil // proposing it tells what is wrong with it
+	}
+	if n.Kind = said.Kind; said.Why != nil {
+		n.Why = *said.Why
+	}
+	return n, nil
+}
+
+// ordinary refuses, before anything is signed, what an ordinary vote cannot decide.
+func (c *chain) ordinary(ctx context.Context, do []object) error {
+	n, err := c.needs(ctx, do)
+	if err != nil {
+		return err
+	}
+	if n.Kind == "charter" {
+		return errors.New(n.Why)
+	}
+	return nil
 }
 
 // message writes the chain's message for an intent.
@@ -282,8 +323,12 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
 	}
 	switch in.Do {
-	case "open_case", "draw", "answer", "close_case", "claim_pay":
+	case "open_case", "draw", "seal_answer", "open_answer", "answer", "close_case", "claim_pay":
 		return c.juryMessage(ctx, from, in)
+	case "leave_dao":
+		return c.call(ctx, from, membersCode, object{"leave": object{}})
+	case "stay":
+		return c.call(ctx, from, membersCode, object{"stay": object{}})
 	}
 	if msg, err := c.daoMessage(ctx, from, in); msg != nil || err != nil {
 		return msg, err
@@ -356,6 +401,11 @@ type proposalView struct {
 		Summary string `json:"summary"`
 	} `json:"original,omitempty"` // before the proposer took a senator's wording
 
+	// Rules are the ones in force when its deliberation began. They hold to its end.
+	Rules json.RawMessage `json:"rules,omitempty"`
+	// Urgent: a jury found that this new code cannot wait, so one vote of seven days decides, by the Charter's majority.
+	Urgent bool `json:"urgent,omitempty"`
+
 	State string `json:"state"` // the contract's word for where it stands
 	Round uint8  `json:"round,omitempty"`
 	Mine  string `json:"mine,omitempty"` // this wallet's ballot in the round that is open
@@ -385,7 +435,9 @@ type view struct {
 	Staked     string          `json:"staked,omitempty"`
 	Leaving    []leavingView   `json:"leaving,omitempty"`
 	Member     bool            `json:"member"`
-	Votes      bool            `json:"votes"` // a member's vote counts only after some days
+	Votes      bool            `json:"votes"`              // a member's vote counts only after some days
+	EndsFrom   uint64          `json:"endsFrom,omitempty"` // the game's server gave notice, and only "stay" stops it
+	Rules      *rulesView      `json:"rules,omitempty"`
 	Founder    bool            `json:"founder"`
 	Founding   bool            `json:"founding"`
 	DaySeconds uint64          `json:"daySeconds"`
@@ -399,6 +451,32 @@ type view struct {
 	// Asleep: a member who did nothing for a year. The next thing they do wakes them, and until then they are not counted.
 	Asleep     bool   `json:"asleep,omitempty"`
 	SleepsFrom uint64 `json:"sleepsFrom,omitempty"`
+}
+
+// rulesView holds the rules in force today, the votes' and the timelock's as the contracts return them. A form for a
+// new rule starts from these.
+type rulesView struct {
+	Votes        json.RawMessage `json:"votes"`
+	Timelock     json.RawMessage `json:"timelock"`
+	MaturityDays uint64          `json:"maturityDays"` // before a new member's vote counts
+	DailyCap     uint32          `json:"dailyCap"`     // how many members the game's server may add a day
+	Registrar    bool            `json:"registrar"`    // whether it may add any
+}
+
+func (c *chain) lookAtRules(ctx context.Context, v *view) error {
+	var votes, wait struct{ Rules json.RawMessage }
+	var members struct {
+		MaturityDays uint64 `json:"maturity_days"`
+		DailyCap     uint32 `json:"daily_cap"`
+		Registrar    *string
+	}
+	for code, into := range map[uint64]any{assemblyCode: &votes, timelockCode: &wait, membersCode: &members} {
+		if err := c.ask(ctx, code, object{"config": object{}}, into); err != nil {
+			return err
+		}
+	}
+	v.Rules = &rulesView{votes.Rules, wait.Rules, members.MaturityDays, members.DailyCap, members.Registrar != nil}
+	return nil
 }
 
 const pageOf = 50 // the most the contracts give at once
@@ -419,6 +497,9 @@ func (c *chain) look(ctx context.Context, who sdk.AccAddress) (*view, error) {
 		return nil, plain(err)
 	}
 	if err := c.lookAtAssembly(ctx, who, v); err != nil {
+		return nil, err
+	}
+	if err := c.lookAtRules(ctx, v); err != nil {
 		return nil, err
 	}
 	if err := c.lookAtJuries(ctx, v); err != nil {
@@ -533,7 +614,17 @@ func (c *chain) lookAtAssembly(ctx context.Context, who sdk.AccAddress, v *view)
 		if err := c.ask(ctx, membersCode, object{"member": object{"addr": v.Address}}, &me); err != nil {
 			return err
 		}
-		v.Member = me.Weight != nil
+		if v.Member = me.Weight != nil; v.Member {
+			var about *struct {
+				EndsFrom uint64 `json:"ends_from"`
+			}
+			if err := c.ask(ctx, membersCode, object{"member_info": object{"addr": v.Address}}, &about); err != nil {
+				return err
+			}
+			if about != nil {
+				v.EndsFrom = about.EndsFrom
+			}
+		}
 		if err := c.ask(ctx, membersCode, object{"may_vote": object{"addr": v.Address, "at": v.Time}}, &v.Votes); err != nil {
 			return err
 		}

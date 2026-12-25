@@ -106,15 +106,19 @@ Up to 25 members, drawn by lot, answer one question. [The program's guide](../to
 | Is a fact about a world true? | `dukat-wallet jury fact founder WORLD Myth Icarus` | now |
 | Would a proposal break the Charter? | `dukat-wallet jury review founder 1 "Coins never vote."` | before its vote, or in the wait after it |
 | Does one person hold several memberships? | `dukat-wallet jury double founder KEEP EXTRA` | now |
+| Can new code not wait for two votes? | `dukat-wallet jury urgent founder 1 "It stops the chain."` | before its vote |
 | Draw the jury | `dukat-wallet jury draw founder 1` | after half a minute |
-| Answer, if the lot drew you | `dukat-wallet jury answer second 1 true` | within 7 minutes |
-| Close the case | `dukat-wallet jury close founder 1` | once the outcome is certain |
+| Seal your answer, if the lot drew you | `dukat-wallet jury answer second 1 true` | in the first 4 minutes |
+| Open it | `dukat-wallet jury open second 1` | in the next 3 minutes, or as soon as every juror has sealed |
+| Close the case | `dukat-wallet jury close founder 1` | once every answer is open or the time is over |
 
 `dukat-wallet jury list` shows every case and what comes next. If you think a jury was wrong about a fact, `dukat-wallet propose founder --title "..." --appeal 1 --verdict false` asks the Assembly.
 
 - **You need company.** Whoever brings a case does not sit on its jury, so a practice chain needs at least two members whose votes count. A new member's vote counts after 30 of the Charter's days. For a review of somebody else's proposal it takes three.
 - **To draw a jury, your computer needs the internet for a moment.** `dukat-wallet` asks the League of Entropy's public servers for one number. They see its round and your computer's address, nothing about your wallet. The chain checks the number itself, so it does not matter who brings it.
-- An answer is final, and everyone can see it. Never write about a person's private life in a case.
+- A sealed answer tells nobody anything, and another one replaces it while the jury seals. Once you open it, it is final and everyone can see it. One that stays closed does not count. On the page, only the browser that sealed an answer can open it. A citizens' panel answers openly.
+- If half of a jury or more stays silent, a second one is drawn, once. If that one is silent too, the case ends without a verdict.
+- Never write about a person's private life in a case.
 - A chain that began before there were juries has none. It needs a new chain.
 
 **Pay for jury duty.** It is nothing until the members vote an amount. `dukat-wallet jury list` and the page say what a juror is paid and what the juries' purse holds.

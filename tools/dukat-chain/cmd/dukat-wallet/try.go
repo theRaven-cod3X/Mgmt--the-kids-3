@@ -30,6 +30,10 @@ type tried struct {
 	Why     string     `json:"why,omitempty"` // what stopped it
 	Wait    int64      `json:"wait"`          // seconds between the vote and the moment it is carried out
 	Changes []changing `json:"changes"`
+	// Needs is the vote it takes, "ordinary", "charter" or "recall", and NeedsWhy says in a sentence why it is not an
+	// ordinary one. Only of a draft, and empty on an older chain.
+	Needs    string `json:"needs,omitempty"`
+	NeedsWhy string `json:"needsWhy,omitempty"`
 }
 
 type changing struct {
@@ -42,12 +46,19 @@ type changing struct {
 // try asks for a proposal by its number, or for one that is not sent yet.
 func (c *chain) try(ctx context.Context, id uint64, p *proposal) (*tried, error) {
 	t := trial{Proposal: id}
+	var asks needs
 	if p != nil {
 		do, err := c.decision(ctx, p)
 		if err != nil {
 			return nil, err
 		}
 		t = trial{Kind: p.Kind, Actions: do}
+		if asks, err = c.needs(ctx, do); err != nil {
+			return nil, err
+		}
+		if asks.Kind == "charter" && t.Kind == "ordinary" {
+			t.Kind = "charter" // so that it still shows what it would change
+		}
 	}
 	if t.Proposal == 0 && len(t.Actions) == 0 {
 		return nil, errors.New("this proposal is a statement. It changes nothing on the chain, so there is nothing to try")
@@ -68,7 +79,7 @@ func (c *chain) try(ctx context.Context, id uint64, p *proposal) (*tried, error)
 	case at.Code != 0:
 		return nil, plain(errors.New(at.Log))
 	}
-	var out tried
+	out := tried{Needs: asks.Kind, NeedsWhy: asks.Why}
 	if err := json.Unmarshal(res.Response.Value, &out); err != nil {
 		return nil, err
 	}
@@ -113,6 +124,9 @@ func (x changing) words() string {
 }
 
 func (t *tried) print() {
+	if t.Needs == "charter" {
+		fmt.Println(printable(t.NeedsWhy), "Two votes, two thirds each time: propose it with --charter.")
+	}
 	if !t.Works {
 		fmt.Println("On a copy of the chain it did NOT work:", printable(t.Why))
 		return

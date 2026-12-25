@@ -1,18 +1,18 @@
 {
-  "latest": "ebd66f51dcba",
+  "latest": "54b57b1816ef",
   "editions": [
     {
-      "edition": "ebd66f51dcba",
+      "edition": "54b57b1816ef",
       "date": "2026-12-25",
-      "file": "the-dao-book-ebd66f51dcba.pdf",
-      "sha256": "7a2ffa1448cfddc9e9f57c711e62cc7a45c1807f1898a343d4f1de0b4d1df6f0",
-      "pages": 28,
+      "file": "the-dao-book-54b57b1816ef.pdf",
+      "sha256": "e8fa7393cd549cfff46201e41b5894ed0f88c6a11cfa8caabd145301d5a2807f",
+      "pages": 29,
       "sources": [
         "docs/CHARTER.md",
         "docs/TOKENOMICS.md",
         "docs/CHAIN.md"
       ],
-      "changes": "Planet founders get honour instead of coins. The founder of a planet has its name, its first land and a place in its story. Of every fee there, half is burned and half goes to Pip's purse (Charter, Parts IX and X)."
+      "changes": "Voting is harder to bend. Loosening a rule that protects the members, new code and adding more than 50 members at once need the same majority as a change to the Charter; an urgent repair needs one vote after a jury's yes. A proposal is counted by the rules it began with. No vote ends a membership. Jurors answer under seal, and a silent jury gives no verdict. After an emergency pause only the Assembly can pause again for 30 days. Planet founders get honour instead of coins: of every fee there, half is burned and half goes to Pip's purse. Part I is unchanged, and past editions stay as they are."
     },
     {
       "edition": "c561b922294e",

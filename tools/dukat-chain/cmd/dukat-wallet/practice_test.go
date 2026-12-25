@@ -114,6 +114,17 @@ func TestPracticeMembersSitOnAJury(t *testing.T) {
 	require.Empty(t, alma.next(v, nil))
 	v.Time = 499
 	require.Contains(t, []string{"true", "false", "between"}, alma.next(v, nil)[0].Choice)
+	juries.Cases[0].SealUntil = new(uint64)
+	*juries.Cases[0].SealUntil = 380
+	v.Time = 379
+	require.Equal(t, "seal_answer", alma.next(v, nil)[0].Do)
+	juries.Cases[0].Handed = true
+	require.Empty(t, alma.next(v, nil), "it is in")
+	juries.Cases[0].Stage = "opening"
+	require.Equal(t, "open_answer", alma.next(v, nil)[0].Do)
+	juries.Cases[0] = caseView{ID: 6, Stage: "open", Juror: true, Closes: &closes, Matter: matter{Panel: &panelMatter{2}}}
+	v.Time = 499
+	require.Equal(t, "answer", alma.next(v, nil)[0].Do, "a panel answers openly")
 	juries.Cases[0] = caseView{ID: 5, Stage: "lot", RoundAt: 480}
 	require.Empty(t, jonas.next(v, nil), "a person may draw first")
 	v.Time = 541

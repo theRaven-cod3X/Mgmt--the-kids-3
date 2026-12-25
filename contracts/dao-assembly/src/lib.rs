@@ -8,7 +8,10 @@
 //!   each time.
 //! - **Counting.** One ballot per member per round; abstaining counts for the quorum (10%, or 20% for the Charter and
 //!   recalls), not for the majority (more than half; two thirds for the Charter and recalls). The electorate is the
-//!   members whose vote counted when the round opened (dao-members `electorate`).
+//!   members whose vote counted when the round opened (dao-members `electorate`). A proposal keeps the rules that were in
+//!   force when its deliberation began: no later change of the rules changes its result.
+//! - **Urgent repairs.** New code needs the Charter's majority, twice. If a jury agrees that it cannot wait, one vote
+//!   decides it, open at once for seven days, with the same quorum and two thirds.
 //! - **Review by lot.** Any member may claim that a proposal would break a promise of the Charter, once before its vote
 //!   and once in the wait after it. Everything stops until a jury (dao-jury) answers. True ends the proposal. False
 //!   lets it go on. Contested makes an ordinary proposal a change to the Charter, voted twice; an ordinary vote that
@@ -30,7 +33,7 @@ use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::assembly::*;
 use dao_common::life::{salt_ok, seal, OPENING_DAYS};
 use dao_common::msg::{civic, members, senate, timelock};
-use dao_common::{checksum_ok, day_secs, initiative_threshold, passed, Action, Kind, TimelockRules, Verdict, VoteRules, HANDOVER};
+use dao_common::{checksum_ok, day_secs, initiative_threshold, passed, Action, Kind, TimelockRules, Verdict, VoteRules, HANDOVER, URGENT_VOTING_DAYS};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-assembly";
@@ -72,6 +75,14 @@ struct Proposal {
     sealed: u64,
     opened: u64,
     original: Option<Wording>,
+    /// The rules when deliberation began. A proposal from before this was kept goes by today's.
+    #[serde(default)]
+    rules: Option<VoteRules>,
+    /// A jury was asked if it cannot wait, and agreed.
+    #[serde(default)]
+    urgent_asked: bool,
+    #[serde(default)]
+    urgent: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -85,6 +96,15 @@ struct Review {
 impl Proposal {
     fn ballot(&self, round: u8) -> u8 {
         self.set_aside.len() as u8 + round
+    }
+    fn rules<'a>(&'a self, cfg: &'a Config) -> &'a VoteRules {
+        self.rules.as_ref().unwrap_or(&cfg.rules)
+    }
+    /// Deliberation begins: from here on the proposal keeps today's rules.
+    fn begin(&mut self, cfg: &Config, now: u64) {
+        self.submitted = Some(now);
+        self.rules = Some(cfg.rules.clone());
+        self.rounds = schedule(cfg, self, now);
     }
 }
 
@@ -166,28 +186,29 @@ fn proposes(deps: Deps, cfg: &Config, now: u64, who: &Addr, actions: &[Action]) 
 }
 
 /// Lays out the rounds once deliberation begins.
-fn schedule(cfg: &Config, kind: Kind, submitted: u64) -> Vec<Round> {
-    rounds_from(cfg, kind, submitted + cfg.rules.opinion_days * cfg.day_secs)
+fn schedule(cfg: &Config, p: &Proposal, submitted: u64) -> Vec<Round> {
+    rounds_from(cfg, p, submitted + p.rules(cfg).opinion_days * cfg.day_secs)
 }
 
-fn rounds_from(cfg: &Config, kind: Kind, opens: u64) -> Vec<Round> {
-    let d = cfg.day_secs;
-    let round = |opens: u64| Round { opens, closes: opens + cfg.rules.voting_days * d, electorate: None, yes: 0, no: 0, abstain: 0 };
+fn rounds_from(cfg: &Config, p: &Proposal, opens: u64) -> Vec<Round> {
+    let (d, rules) = (cfg.day_secs, p.rules(cfg));
+    let days = if p.urgent { URGENT_VOTING_DAYS } else { rules.voting_days };
+    let round = |opens: u64| Round { opens, closes: opens + days * d, electorate: None, yes: 0, no: 0, abstain: 0 };
     let first = round(opens);
-    if kind == Kind::Charter {
-        let second = round(first.closes + cfg.rules.charter_gap_days * d);
+    if p.kind == Kind::Charter && !p.urgent {
+        let second = round(first.closes + rules.charter_gap_days * d);
         vec![first, second]
     } else {
         vec![first]
     }
 }
 
-fn round_passed(deps: Deps, cfg: &Config, kind: Kind, r: &Round) -> StdResult<bool> {
+fn round_passed(deps: Deps, cfg: &Config, p: &Proposal, r: &Round) -> StdResult<bool> {
     let n = match r.electorate {
         Some(n) => n,
         None => electorate(deps, cfg, r.opens)?,
     };
-    Ok(passed(&cfg.rules, kind, r.yes, r.no, r.abstain, n))
+    Ok(passed(p.rules(cfg), p.kind, r.yes, r.no, r.abstain, n))
 }
 
 fn status(deps: Deps, cfg: &Config, p: &Proposal, now: u64) -> StdResult<Status> {
@@ -213,7 +234,7 @@ fn status(deps: Deps, cfg: &Config, p: &Proposal, now: u64) -> StdResult<Status>
         if secret(cfg, p) && p.opened < p.sealed && now < r.closes + OPENING_DAYS * cfg.day_secs {
             return Ok(Status::Opening);
         }
-        if !round_passed(deps, cfg, p.kind, r)? {
+        if !round_passed(deps, cfg, p, r)? {
             return Ok(Status::Rejected);
         }
     }
@@ -291,16 +312,17 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 sealed: 0,
                 opened: 0,
                 original: None,
+                rules: None,
+                urgent_asked: false,
+                urgent: false,
             };
             if direct {
-                p.submitted = Some(now);
-                p.rounds = schedule(&cfg, kind, now);
+                p.begin(&cfg, now);
             } else {
                 ENDORSED.save(deps.storage, (id, &info.sender), &())?;
                 p.endorsements = 1;
                 if p.endorsements >= needed {
-                    p.submitted = Some(now);
-                    p.rounds = schedule(&cfg, kind, now);
+                    p.begin(&cfg, now);
                 }
             }
             PROPOSALS.save(deps.storage, id, &p)?;
@@ -321,8 +343,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             ENDORSED.save(deps.storage, (id, &info.sender), &())?;
             p.endorsements += 1;
             if p.endorsements >= p.endorsements_needed {
-                p.submitted = Some(now);
-                p.rounds = schedule(&cfg, p.kind, now);
+                p.begin(&cfg, now);
             }
             PROPOSALS.save(deps.storage, id, &p)?;
             let msgs = took_part(deps.as_ref(), &cfg, &info.sender, None)?;
@@ -439,7 +460,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             p.queued = true;
             PROPOSALS.save(deps.storage, id, &p)?;
-            let call = to_timelock(&cfg, timelock::ExecuteMsg::Queue { proposal_id: id, kind: p.kind, counted_at, actions: p.actions })?;
+            let call = to_timelock(&cfg, timelock::ExecuteMsg::Queue { proposal_id: id, kind: p.kind, counted_at, actions: p.actions, urgent: p.urgent })?;
             Ok(Response::new().add_message(call).add_attribute("action", "queue").add_attribute("id", id.to_string()))
         }
         ExecuteMsg::Hold { id } => {
@@ -490,14 +511,49 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if again && voted {
                 let old = std::mem::take(&mut p.rounds);
                 p.set_aside.extend(old);
-                p.rounds = schedule(&cfg, p.kind, now);
+                p.rounds = schedule(&cfg, &p, now);
                 p.review.before_vote = true; // this question has had its jury
             } else if !voted {
                 // the vote opens when it was going to, but never before the verdict
-                p.rounds = rounds_from(&cfg, p.kind, p.rounds[0].opens.max(now));
+                p.rounds = rounds_from(&cfg, &p, if p.urgent { now } else { p.rounds[0].opens.max(now) });
             }
             PROPOSALS.save(deps.storage, id, &p)?;
             Ok(Response::new().add_messages(msgs).add_attribute("action", "reviewed").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::AskUrgent { id } => {
+            if Some(&info.sender) != cfg.jury.as_ref() {
+                return Err(refused("Only the juries say what is urgent."));
+            }
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            if p.kind != Kind::Charter || p.actions.is_empty() || !p.actions.iter().all(Action::is_code) {
+                return Err(refused("Only new code can be urgent."));
+            }
+            if status(deps.as_ref(), &cfg, &p, now)? != Status::Deliberation {
+                return Err(refused("This is asked before the vote opens."));
+            }
+            if std::mem::replace(&mut p.urgent_asked, true) {
+                return Err(refused("A jury has already been asked if this is urgent."));
+            }
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_attribute("action", "ask_urgent").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::Urgent { id, granted } => {
+            if Some(&info.sender) != cfg.jury.as_ref() {
+                return Err(refused("Only the juries say what is urgent."));
+            }
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            // Once its first vote is open it goes on as it is. A review still looking at it has the last word on when.
+            let before_vote = match status(deps.as_ref(), &cfg, &p, now)? {
+                Status::Deliberation => true,
+                Status::Review => !p.review.after_vote,
+                _ => false,
+            };
+            if granted && before_vote {
+                p.urgent = true;
+                p.rounds = rounds_from(&cfg, &p, now);
+                PROPOSALS.save(deps.storage, id, &p)?;
+            }
+            Ok(Response::new().add_attribute("action", "urgent").add_attribute("id", id.to_string()).add_attribute("urgent", p.urgent.to_string()))
         }
         ExecuteMsg::UpdateRules { rules } => {
             if info.sender != cfg.timelock {
@@ -557,6 +613,8 @@ fn view(deps: Deps, cfg: &Config, id: u64, p: Proposal, now: u64) -> StdResult<P
         status,
         queued: p.queued,
         set_aside: p.set_aside,
+        urgent: p.urgent,
+        rules: p.rules,
         secret,
         original: p.original,
     })

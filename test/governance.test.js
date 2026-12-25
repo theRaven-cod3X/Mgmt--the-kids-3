@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  juryHeard, juryOpeningDays, loosens, mayPause, noticesADay,
   SEATS, RULES, ENTRENCHED, changeRules, termOf, handoverAt, founderRole, electionCalendar, mayStand, initiativeThreshold,
   MAJORITY_OF, proposalStage, tally, charterAdopted, byLot, countSeat, countRunoff, byElectionNeeded, pauseInForce, pauseCovers,
   reviewOutcome, mayVote, isAwake, electorate, petitionDue, executionAt, drawPanel, STARTING_TRAITS, newBoard, growBoard, drawJury, verdictOf, addTrait, rankOf, boardMetadata,
@@ -181,6 +182,18 @@ test('rules change by an ordinary vote only inside entrenched bounds', () => {
   assert.throws(() => changeRules(RULES, { nominationsCloseDays: 30, votingDays: 42 }), /early enough/);
 });
 
+test('loosening a rule that protects the members is told apart from making it stricter', () => {
+  const with_ = (/** @type {Record<string, unknown>} */ changes) => changeRules(RULES, changes);
+  assert.equal(loosens(RULES), null);
+  for (const stricter of [{ opinionDays: 28 }, { quorum: { ordinary: 0.2 } }, { majority: { charter: 0.75 } }, { jurySize: 51 }, { verdictShare: 0.7 }, { initiativeMinimum: 5 },
+    { termLimit: 1 }, { pauseDays: 5 }, { pauseShare: 0.8 }, { maturityDays: 60 }, { executionDelayDays: { ordinary: 7 } }]) assert.equal(loosens(with_(stricter)), null, JSON.stringify(stricter));
+  for (const looser of [{ opinionDays: 20 }, { votingPeriodDays: 7 }, { quorum: { recall: 0.15 } }, { executionDelayDays: { charter: 7 } }, { jurySize: 9 }, { juryDays: 3 }, { verdictShare: 0.55 },
+    { panelSize: 25 }, { initiativeShare: 0.02 }, { votingDays: 14 }, { nominationsOpenDays: 100 }, { endorsementsToStand: 20 }, { termLimit: 3 }, { byElectionDays: 365 },
+    { petitionAnswerDays: 60 }, { pauseShare: 0.6 }, { ratifiedPauseDays: 60 }, { maturityDays: 0 }, { sleepDays: 180 }]) assert.ok(loosens(with_(looser)), JSON.stringify(looser));
+  assert.ok(loosens(with_({ opinionDays: 42, jurySize: 9 })), 'stricter in one thing does not buy a looser one');
+  assert.ok(loosens(RULES, with_({ opinionDays: 28 })), 'and the way back is loosening');
+});
+
 test('lots are drawn the same way by everyone, and differently for a different seed', () => {
   const names = ['a', 'b', 'c', 'd', 'e', 'f'];
   assert.deepEqual(byLot(names, 'round-1'), byLot([...names].reverse(), 'round-1'));
@@ -307,6 +320,19 @@ test('a proposal that may break an entrenched promise is judged by a jury, never
   assert.deepEqual(reviewOutcome('contested', 'ordinary'), { ballot: true, kind: 'charter' }); // only by two thirds, twice
   assert.deepEqual(reviewOutcome('contested', 'censure'), { ballot: true, kind: 'censure' });
   assert.deepEqual(reviewOutcome('false', 'rules'), { ballot: true, kind: 'rules' });
+});
+
+test('a jury that stays silent gives no verdict, and its answers are opened in the last days', () => {
+  assert.equal(juryHeard({ true: 5, false: 4, between: 3 }), false);
+  assert.equal(juryHeard({ true: 5, false: 4, between: 4 }), true, '13 of 25');
+  assert.deepEqual([3, 7, 21].map((d) => juryOpeningDays(d)), [1, 3, 9]);
+});
+
+test('the server gives notice to few members a day, and pauses do not follow each other', () => {
+  assert.deepEqual([1, 199, 1000].map(noticesADay), [1, 1, 10]);
+  assert.equal(mayPause(null, 0), true);
+  assert.equal(mayPause(10 * DAY, 39 * DAY), false);
+  assert.equal(mayPause(10 * DAY, 40 * DAY), true);
 });
 
 test('proof of game for voters: a new member’s vote starts after 30 days and 7 days of play, and the wait is capped', () => {

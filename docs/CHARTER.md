@@ -37,6 +37,7 @@ Some rules may change by vote, but only within fixed limits. A law can never pas
 The **Assembly** is every member of the DAO. It holds the vote: everything the DAO decides, it decides.
 
 - **Membership.** A member is an adult with one account and one wallet. A person may hold only one membership. If a person is found holding more than one, a jury decides it, and the extra memberships end.
+- **How a membership ends.** No vote ends a membership. It ends when the member leaves, when a jury finds that one person holds several, or when the game's server gives notice because the player's account is gone. The server may give notice only to members it added itself, and to at most 1% of the members a day. The member then has 7 days to say that they stay, and after that the server cannot end their membership again.
 - **Members' initiative.** Members can put any question on the ballot themselves, without the Senate. They need the signatures of 1% of members, and at least 10. The Senate must then deliberate on it, and it goes to the vote like any other proposal.
 - **Pseudonyms.** Members vote under their wallet address and may use a made-up name.
 - **When a new member's vote starts (proof of game).** A new member votes once they have been a member for **30 days** and have shared games on **7 different days**. This makes a crowd of fake members slow and costly to build. The Assembly may change these numbers, but never above 90 days and 30 days of play.
@@ -107,12 +108,17 @@ The Founder started the game. In this Charter he wears no crown: **no veto, and 
 |---|---|---|
 | Ordinary decisions, rules within their limits, new kinds of facts about worlds, continuation, discharge | 10% of members | More than half of yes against no |
 | A change to the Charter, or ending the DAO | 20% of members, **in two votes at least 30 days apart** | Two thirds of yes against no, in both votes |
+| Loosening a rule that protects the members, new code for the DAO's contracts or the chain, or adding more than 50 members at once | 20% of members, **in two votes at least 30 days apart** | Two thirds of yes against no, in both votes |
 | Recall of a senator, or censure of the whole Senate | 20% of members | Two thirds of yes against no |
 
 - **Who is counted.** Turnout is measured against the members who may vote and are awake (Part II).
 - **The steps.** A proposal is submitted, the Senate deliberates for up to 21 days, and then the vote is open for 14 days.
+- **Stricter and looser.** A rule that protects the members is, for example, how many must take part, how long a vote or a wait lasts, how much may be spent, or how big a jury is. Making such a rule stricter is an ordinary decision. Making it looser is decided like a change to the Charter.
+- **Urgent repairs.** If a fault in the code cannot wait, any member may ask a jury to say so. If the jury agrees, the new code is decided in one vote, which opens at once and stays open for 7 days. It still needs 20% of members and two thirds of yes, and it is carried out 3 days after the count.
+- **The rules of the day.** A proposal is counted by the rules that were in force when its deliberation began. A later change never turns a lost vote into a won one.
 - **Counting.** Abstaining counts towards the members who took part, not towards the majority. A tie is not a majority.
 - **Review by lot.** Any member may claim that a proposal would break a promise of Part I. A **jury of 25 members drawn by lot** decides; not the Senate, and not the Founder. True means the proposal does not go to the vote. Contested means it may go to the vote, but only as a change to the Charter. False means it goes to the vote as proposed.
+- **How a jury answers.** Jurors hand in their answers sealed and open them together at the end of the jury's time. An answer that is not opened does not count. A jury is heard only if more than half of its members answered. If it is not, a second jury is drawn once. If that one is silent too, there is no verdict, and everything goes on as if nobody had asked.
 - **Secret ballots, open results.** Elections, recalls and censures use secret ballots. Each vote is sealed while the vote is open and revealed when it closes, so nobody can follow the crowd or be pressured to show their vote early. All other votes, every proposal, every opinion and every result are public, for good.
 - **Reasons.** Every proposal and every Senate opinion states its reasons, in plain words.
 - **A wait before acting.** An adopted decision is carried out 3 days after the count, a change to the Charter 14 days after, and a spend from the treasury 7 days after. In that time a review by lot can still be called. A recall takes effect at once. In the founding term the Founder hands an adopted decision over to be carried out. If he has not done so 14 days after the count, any member whose vote counts may, so a lost key stops no decision.
@@ -137,7 +143,7 @@ The Founder started the game. In this Charter he wears no crown: **no veto, and 
 - **Every shared world is one NFT.** A board is minted once, when its first game is shared. A game that is never shared stays on the player's device and is never minted: privacy comes first.
 - **A world grows.** Each time a world is played on, its NFT gains a revision. It never becomes a new token. Every revision points to the one before it, so the world's whole life can be checked and nobody can reorder it. A world only grows: more generations than before.
 - **The kinds of facts.** The Assembly decides which kinds of facts a world can carry. The Founder proposes the first kinds at genesis (*Pattern*, *Myth* and *Epoch*), and the Assembly's first vote confirms or changes them. Each new kind is a proposal like any other.
-- **The facts themselves.** Any member may propose a fact about a world, for example the myth it recalls. A **jury of 25 members drawn by lot** decides it within 7 days: **true** with at least 60% of the jury, **false** with at least 60%, and otherwise **contested**. Contested is an honest answer, not a failure. Any member may take a verdict to the whole Assembly with a members' initiative. The new verdict is added on top, and the old one stays in the record. Facts are never erased.
+- **The facts themselves.** Any member may propose a fact about a world, for example the myth it recalls. A **jury of 25 members drawn by lot** decides it within 7 days: **true** with at least 60% of the jury, **false** with at least 60%, and otherwise **contested**. Contested is an honest answer, not a failure. Silence is not an answer: a jury that is not heard gives no verdict (Part V). Any member may take a verdict to the whole Assembly with a members' initiative. The new verdict is added on top, and the old one stays in the record. Facts are never erased.
 - **Rank.** The longer a world lives and the more of its facts are found true, the higher its rank. **A rank is an honour, not money.** It pays nothing and promises nothing.
 - **What a fact may never contain:** anything personal, anything about a real private person, anything against the law.
 
@@ -246,13 +252,13 @@ Once in every term the members meet to compete. The Games open at the **middle o
 
 ## Part XII. Emergencies
 
-- **Who may pause, and for how long.** Two thirds of the seated senators (in the founding term, the Founder) may pause the game's writes to the chain, to stop an attack or a serious bug. The pause ends by itself after **7 days**.
+- **Who may pause, and for how long.** Two thirds of the seated senators (in the founding term, the Founder) may pause the game's writes to the chain, to stop an attack or a serious bug. The pause ends by itself after **7 days**. After a pause has ended, only the Assembly can pause again for the next 30 days. There is one pause for the whole DAO, not one for each contract.
 - **Longer pauses.** Only the Assembly can ratify a pause, for at most 30 days at a time, and then it must vote again.
 - **What a pause never covers:** voting, counting, elections, lifting the pause, and a member's right to leave.
 
 ## Part XIII. Changing the Charter, going on, and ending
 
-- **Changing the Charter.** Two thirds of the Assembly, in two votes at least 30 days apart. Part I cannot be changed at all.
+- **Changing the Charter.** Two thirds of the Assembly, in two votes at least 30 days apart. Part I cannot be changed at all. New code for the DAO's contracts or for the chain needs the same majority, except for an urgent repair (Part V).
 - **Going on.** Every three years the Senate puts the DAO's continuation to the vote (Part III).
 - **Ending.** Ending the DAO takes the same majority as changing the Charter. If it ends, every NFT stays with its holder, the code stays open for everyone, and anything the DAO holds goes where the last vote decides, for the common good.
 

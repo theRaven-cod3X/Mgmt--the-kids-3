@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 
 use life::{CivicRules, Grant, SenateRules};
 
+pub mod guard;
 pub mod life;
 pub mod msg;
 pub mod proto;
@@ -208,6 +209,20 @@ pub fn maturity_ok(days: u64) -> bool {
 pub const SLEEP_DAYS: u64 = 365;
 /// An emergency pause ends by itself after 7 days (pauseDays).
 pub const PAUSE_DAYS: u64 = 7;
+/// After a pause has ended, nobody but the Assembly pauses again for this long (pauseRestDays).
+pub const PAUSE_REST_DAYS: u64 = 30;
+/// The server may ask to end a membership it made itself. The member has this long to say no (noticeDays).
+pub const NOTICE_DAYS: u64 = 7;
+/// Memberships the server may ask to end in a day: 1% of the members, and at least one.
+pub fn notices_a_day(members: u64) -> u32 {
+    (members / 100).clamp(1, u32::MAX.into()) as u32
+}
+/// An ordinary vote adds this many members at a time, or as many as the registrar may add in a day if that is more.
+pub const JOIN_TOGETHER: usize = 50;
+
+/// An urgent repair of the DAO's own code, once a jury agreed that it cannot wait: one vote that opens at once and
+/// lasts this long, with the Charter's quorum and two thirds, and then the wait of an ordinary decision.
+pub const URGENT_VOTING_DAYS: u64 = 7;
 
 // ---------- juries (public/governance.js; the Charter, Parts II, IV and VIII) ----------
 
@@ -252,6 +267,15 @@ impl JuryRules {
 /// The smallest jury. While the DAO has fewer members than a jury has seats, everyone who can sit does, if they
 /// are this many. A workshop may practise with a single juror.
 pub const MIN_JURY: u32 = 9;
+
+/// The last days of a jury's time are for opening the sealed answers: 3 of 7 (juryOpeningDays).
+pub fn jury_opening_days(days: u64) -> u64 {
+    (days * 3 / 7).max(1)
+}
+/// Was a jury heard? Only if more than half of its seats answered. Silence is no verdict (juryHeard).
+pub fn jury_heard(seats: u32, answered: u32) -> bool {
+    answered * 2 > seats
+}
 
 /// How many of a jury must give the same answer (juryThreshold): 15 of 25.
 pub fn jury_threshold(seats: u32, share: Decimal) -> u32 {
@@ -348,7 +372,8 @@ impl TimelockRules {
 pub enum Action {
     /// Pay from the treasury, inside the yearly ceiling.
     Spend { to: String, amount: Coin },
-    /// Add or remove members. No weight: every member weighs one.
+    /// Add members. No weight: every member weighs one. `remove` stays empty: a vote ends nobody's membership. Only the
+    /// member, a jury (a membership held twice) or an unanswered notice of the server does.
     UpdateMembers { add: Vec<String>, remove: Vec<String> },
     /// Who may add members for the game (the server's key), and how many a day.
     SetRegistrar { registrar: Option<String>, daily_cap: u32 },
@@ -440,7 +465,12 @@ impl Action {
         matches!(self, Action::SetJuryRules { .. } | Action::SetFactKinds { .. } | Action::SetVerdict { .. })
     }
     pub fn needs_senate(&self) -> bool {
-        matches!(self, Action::SetSenateRules { .. } | Action::RecallSenator { .. } | Action::Censure {} | Action::RatifyPause { .. })
+        // ending a pause needs none: where there is no Senate, the pause is the member list's own
+        matches!(self, Action::SetSenateRules { .. } | Action::RecallSenator { .. } | Action::Censure {} | Action::RatifyPause { days: 1.. })
+    }
+    /// New code for the DAO's contracts or for the chain itself.
+    pub fn is_code(&self) -> bool {
+        matches!(self, Action::ApproveCode { .. } | Action::Migrate { .. } | Action::Upgrade { .. })
     }
     pub fn needs_civic(&self) -> bool {
         matches!(self, Action::SetCivicRules { .. } | Action::Programme { .. } | Action::GiveHonour { .. })
