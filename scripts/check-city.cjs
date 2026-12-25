@@ -227,7 +227,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await page.waitForFunction(() => document.activeElement.id === 'hall', null, { timeout: 3000 }); // the keyboard goes on at the city hall
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
-        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list');
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#told'), /^Stray cat\./); await shot('stray'); await click('#menu'); await click('#menu-box [data-open="list-box"]');
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
         // Beyond the last plot there is only open sea, in every direction of the view.
