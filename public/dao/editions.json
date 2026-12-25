@@ -1,6 +1,19 @@
 {
-  "latest": "c561b922294e",
+  "latest": "ebd66f51dcba",
   "editions": [
+    {
+      "edition": "ebd66f51dcba",
+      "date": "2026-12-25",
+      "file": "the-dao-book-ebd66f51dcba.pdf",
+      "sha256": "7a2ffa1448cfddc9e9f57c711e62cc7a45c1807f1898a343d4f1de0b4d1df6f0",
+      "pages": 28,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Planet founders get honour instead of coins. The founder of a planet has its name, its first land and a place in its story. Of every fee there, half is burned and half goes to Pip's purse (Charter, Parts IX and X)."
+    },
     {
       "edition": "c561b922294e",
       "date": "2026-12-25",
