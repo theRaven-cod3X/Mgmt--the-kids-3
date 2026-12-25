@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Tvoj reťazec beží.',
 	'Making the signing key and the card.': 'Vyrábam podpisový kľúč a kartu.',
 	'The card is ready.': 'Karta je hotová.',
-	'This file is too big for an invitation.': 'Tento súbor je na pozvánku priveľký.',
 	'Joining the chain. The node now fetches every block there is.': 'Pripájam sa k reťazcu. Uzol teraz sťahuje všetky bloky.',
 	'This computer belongs to the chain.': 'Tento počítač patrí k reťazcu.',
 	'Your validator is in': 'Tvoj validátor je prijatý',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Pre novú verziu to netreba: tvoj reťazec môže pokračovať s ňou a všetko ostane. V novom reťazci sa začne odznova každý zostatok, vklad aj svet.',
 	'Propose version {0}?': 'Navrhnúť verziu {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Členovia hlasujú presne o tomto programe podľa jeho odtlačku. Keď súhlasia, reťazec určí blok, na ktorom sa zastaví, a každý validátor tam spustí novú verziu.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Potom sa k tomuto reťazcu zatiaľ nebude dať pripojiť nový počítač. Ak má byť validátorom ešte iný, pusti ho dnu skôr.',
 	'Fingerprint (SHA-256)': 'Odtlačok (SHA-256)',
 	'Refuse the new version?': 'Odmietnuť novú verziu?',
 	'Going on without the new version.': 'Pokračuje sa bez novej verzie.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Ten reťazec beží s inou verziou programu. Oba počítače potrebujú rovnakú verziu. Nič sa nezmenilo.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Verzia {0} nevyrobila svoj prvý blok, preto je späť starý program. Reťazec stále čaká na bloku {1} a nič sa nestratilo. Bez novej verzie sa dá pokračovať cez „Podrobnosti“, „Viac“.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Verzia {0} vyrobila bloky a potom sa zastavila. Reťazec už patrí k nej, preto ostáva. Pozri si, čo uzol zapísal, a potom ho spusti.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Tento reťazec od svojho prvého bloku prešiel na novšiu verziu. Nový počítač ho zatiaľ nevie sledovať od začiatku. Nič sa nezmenilo.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Tento reťazec čaká na novú verziu. Najprv pokračuj s ňou. Nič sa nezmenilo.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Na disku je málo voľného miesta pre bloky reťazca. Nič sa nezmenilo.',
+	'This file is too big for an invitation.': 'Tento súbor je na pozvánku priveľký.',
 	'A part of the app is missing. Install it again.': 'Časť aplikácie chýba. Nainštaluj ju znova.',
 	'World {0}': 'Svet {0}'
 };

@@ -11,14 +11,17 @@ use std::{
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::{Mutex, OnceCell};
+use tokio::{
+    io::AsyncWriteExt,
+    sync::{Mutex, OnceCell},
+};
 
 use crate::{parts, program::Alarm};
 
 const UNIT: &str = "dukat-laptop.service";
 const RPC: &str = "http://127.0.0.1:26657";
-/// More than any invitation: the first block with its contracts.
-const MAX_INVITATION: usize = 32 << 20;
+/// More than any invitation of a practice chain, also one that holds a copy of its blocks.
+const MAX_INVITATION: u64 = 20 << 30;
 
 /// Everything the window can have done. Nothing in here deletes a key or a chain.
 #[derive(Debug, Deserialize)]
@@ -45,7 +48,8 @@ pub enum Task {
     Card { name: String, wallet: String, address: String },
     /// Takes the text of a card and writes the invitation to the folder for downloads.
     LetIn { card: String },
-    Accept { invitation: String },
+    /// Joins with the invitation that the window handed over before, piece by piece (`Node::invitation`).
+    Accept,
     NextKey,
     SwapKey,
 }
@@ -238,17 +242,16 @@ impl Node {
             Task::LetIn { card } => {
                 let given: Value = serde_json::from_str(&card).map_err(|_| "this is not a validator's card")?;
                 let name = given["name"].as_str().map(file_name).unwrap_or_default();
-                let at = free_file(&self.downloads, &format!("dukat-invitation-{name}"));
+                // After an upgrade it is an archive, because it brings a copy of the blocks.
+                let ending = if self.chain().join("versions").exists() { "tar.gz" } else { "json" };
+                let at = free_file(&self.downloads, &format!("dukat-invitation-{name}"), ending);
                 let from = self.keep("card", &card).await?;
                 let done = self.script(&["let-in", text(&from)?, text(&at)?], &[]).await;
                 let _ = tokio::fs::remove_file(&from).await;
                 done.map(|_| at.display().to_string())
             }
-            Task::Accept { invitation } => {
-                if invitation.len() > MAX_INVITATION {
-                    return Err("this file is too big for an invitation".into());
-                }
-                let from = self.keep("invitation", &invitation).await?;
+            Task::Accept => {
+                let from = self.given();
                 let done = self.script(&["accept", text(&from)?], &[]).await;
                 let _ = tokio::fs::remove_file(&from).await;
                 done
@@ -256,6 +259,31 @@ impl Node {
             Task::NextKey => self.script(&["next-key"], &[]).await,
             Task::SwapKey => self.script(&["swap-key"], &[]).await,
         }
+    }
+
+    fn given(&self) -> PathBuf {
+        self.base.join("given-invitation")
+    }
+
+    /// Takes one piece of the invitation, which can be too big to pass through the window at once. `at` is where the
+    /// piece begins. A piece at 0 begins a new file, and every other one has to follow the last.
+    pub async fn invitation(&self, at: u64, piece: &[u8]) -> Result<(), String> {
+        let _one = self.busy.try_lock().map_err(|_| "something else is still being done with the node")?;
+        if at + piece.len() as u64 > MAX_INVITATION {
+            return Err("this file is too big for an invitation".into());
+        }
+        let path = self.given();
+        let no = |e: std::io::Error| format!("{} cannot be written: {e}", path.display());
+        tokio::fs::create_dir_all(&self.base).await.map_err(no)?;
+        let mut file = tokio::fs::OpenOptions::new().create(true).append(true).open(&path).await.map_err(no)?;
+        if at == 0 {
+            file.set_len(0).await.map_err(no)?;
+        }
+        if file.metadata().await.map_err(no)?.len() != at {
+            return Err("a piece of the invitation is missing. Pick the file again".into());
+        }
+        file.write_all(piece).await.map_err(no)?;
+        file.flush().await.map_err(no)
     }
 
     /// Writes what the window handed over to a file of this app, for the script to read. It is public data.
@@ -515,9 +543,9 @@ fn file_name(name: &str) -> String {
     name.chars().take(32).map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect()
 }
 
-fn free_file(dir: &Path, name: &str) -> PathBuf {
+fn free_file(dir: &Path, name: &str, ending: &str) -> PathBuf {
     (1..)
-        .map(|n| dir.join(if n == 1 { format!("{name}.json") } else { format!("{name}-{n}.json") }))
+        .map(|n| dir.join(if n == 1 { format!("{name}.{ending}") } else { format!("{name}-{n}.{ending}") }))
         .find(|p| !p.exists())
         .unwrap_or_else(|| dir.join(name))
 }
@@ -769,6 +797,30 @@ mod tests {
         assert_eq!(install(&["dukat1b", "dukat1c"]).await.unwrap(), "install dukat1a: dukat1b dukat1c");
         assert_eq!(install(&[]).await.unwrap(), "install dukat1a:");
         assert!(install(&["dukat1b", "--quick-days"]).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn an_invitation_comes_in_pieces() {
+        let dir = tempfile::tempdir().unwrap();
+        let script = dir.path().join("script");
+        std::fs::write(&script, "echo \"$1 $(cat \"$2\")\"").unwrap();
+        let node = Node::new(script, dir.path().into(), dir.path().into());
+        for (at, piece) in [(0, "one that was left half way"), (0, "one "), (4, "two")] {
+            node.invitation(at, piece.as_bytes()).await.unwrap();
+        }
+        assert!(node.invitation(9, b"three").await.is_err(), "a piece is missing");
+        assert!(node.invitation(MAX_INVITATION, b"x").await.is_err(), "too big");
+        assert_eq!(node.run(Task::Accept).await.unwrap(), "accept one two");
+        assert!(!node.given().exists(), "nothing stays behind");
+    }
+
+    #[test]
+    fn a_new_file_never_replaces_another() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = free_file(dir.path(), "dukat-invitation-a", "tar.gz");
+        assert!(first.ends_with("dukat-invitation-a.tar.gz"));
+        std::fs::write(first, "").unwrap();
+        assert!(free_file(dir.path(), "dukat-invitation-a", "tar.gz").ends_with("dukat-invitation-a-2.tar.gz"));
     }
 
     #[tokio::test]

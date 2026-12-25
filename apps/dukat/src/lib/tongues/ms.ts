@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Rantaian anda berjalan.',
 	'Making the signing key and the card.': 'Membuat kunci tandatangan dan kad.',
 	'The card is ready.': 'Kad sudah sedia.',
-	'This file is too big for an invitation.': 'Fail ini terlalu besar untuk sebuah jemputan.',
 	'Joining the chain. The node now fetches every block there is.': 'Menyertai rantaian. Nod kini mengambil setiap blok yang ada.',
 	'This computer belongs to the chain.': 'Komputer ini sebahagian daripada rantaian.',
 	'Your validator is in': 'Pengesah anda sudah masuk',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Versi baharu tidak memerlukan ini: rantaian anda boleh diteruskan dengannya, dan semuanya kekal. Rantaian baharu memulakan setiap baki, pegangan dan dunia dari awal.',
 	'Propose version {0}?': 'Usulkan versi {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Para ahli mengundi tepat untuk program ini, mengikut cap jarinya. Apabila mereka bersetuju, rantaian berhenti pada blok yang dinamakannya, dan setiap pengesah memulakan versi baharu di situ.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Selepas itu komputer baharu belum boleh menyertai rantaian ini. Jika satu lagi komputer akan menjadi pengesah, benarkannya masuk dahulu.',
 	'Fingerprint (SHA-256)': 'Cap jari (SHA-256)',
 	'Refuse the new version?': 'Tolak versi baharu?',
 	'Going on without the new version.': 'Meneruskan tanpa versi baharu.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Rantaian itu menjalankan versi program yang lain. Kedua-dua komputer memerlukan versi yang sama. Tiada apa-apa diubah.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Versi {0} tidak dapat membuat blok pertamanya, jadi program lama kembali. Rantaian masih menunggu pada blok {1}, dan tiada apa-apa hilang. Untuk meneruskan tanpa versi baharu: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Versi {0} membuat blok dan kemudian berhenti. Rantaian kini miliknya, jadi ia kekal. Lihat baris di atas, kemudian: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Rantaian ini telah diteruskan dengan versi lebih baharu sejak blok pertamanya. Komputer baharu belum boleh mengikutinya dari awal. Tiada apa-apa diubah.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Rantaian ini menunggu versi baharu. Teruskan dahulu dengan versi itu. Tiada apa yang berubah.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Ruang kosong pada cakera terlalu sedikit untuk blok rantaian ini. Tiada apa yang berubah.',
+	'This file is too big for an invitation.': 'Fail ini terlalu besar untuk sebuah jemputan.',
 	'A part of the app is missing. Install it again.': 'Sebahagian aplikasi tiada. Pasang semula.',
 	'World {0}': 'Dunia {0}'
 };

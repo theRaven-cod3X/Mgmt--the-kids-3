@@ -483,3 +483,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - New code is always `charter`, so `propose --upgrade` sets the kind by itself.
 - The app's “Propose it” sends `forVersion` in `apps/dukat/src/lib/version.ts`. `rehearse/testdata/propose-version.json` is that same object, and `TestWalletAndJuries` takes it through the wallet and the contracts.
 - Rehearsed without systemd: a stand-in for `systemctl` that runs the units, with Podman's own `quadlet -dryrun` for the containers, `cgroups="disabled"` in `containers.conf`, and a network namespace. `iproute2` has to be installed.
+
+## Joining after an upgrade (25 Dec 2026)
+- Blocks from before an upgrade belong to the older program, so `let_in` in `deploy/dukat-laptop.sh` packs a copy of the stopped node's `data` and `wasm` into the invitation. Left out: the signing record, the consensus log, the compiled contracts and every key.
+- `read_invitation` trusts no name in that file, and `test/invitation.test.js` holds it to that. The compiled contracts must stay out: whoever writes them could run code on the computer that joins.
+- The app hands the file over in pieces of 4 MB (`nodeInvitation`), and Rust puts them together in `given-invitation`.

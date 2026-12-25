@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'チェーンが動いています。',
 	'Making the signing key and the card.': '署名の鍵とカードを作っています。',
 	'The card is ready.': 'カードができました。',
-	'This file is too big for an invitation.': 'このファイルは招待状にしては大きすぎます。',
 	'Joining the chain. The node now fetches every block there is.': 'チェーンに参加しています。ノードが今あるブロックをすべて取ってきます。',
 	'This computer belongs to the chain.': 'このコンピューターはチェーンの一員です。',
 	'Your validator is in': 'バリデーターが入りました',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': '新しいバージョンにこれは必要ありません。チェーンはそのまま続き、すべて残ります。新しいチェーンでは、残高もステークも世界もすべて最初からになります。',
 	'Propose version {0}?': 'バージョン {0} を提案しますか？',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'メンバーは指紋を見て、まさにこのプログラムに投票します。賛成なら、チェーンは自分が示すブロックで止まり、どのバリデーターもそこで新しいバージョンを起動します。',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'そのあとは、新しいコンピューターがまだこのチェーンに参加できません。もう 1 台をバリデーターにしたいなら、先に迎え入れてください。',
 	'Fingerprint (SHA-256)': '指紋（SHA-256）',
 	'Refuse the new version?': '新しいバージョンを断りますか？',
 	'Going on without the new version.': '新しいバージョンなしで続けています。',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'そのチェーンはプログラムの別のバージョンで動いています。どちらのコンピューターにも同じバージョンが必要です。何も変えていません。',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'バージョン {0} は最初のブロックを作れなかったので、古いプログラムに戻しました。チェーンはまだブロック {1} で待っていて、何も失われていません。新しいバージョンなしで続けるには：dukat-laptop keep-version',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'バージョン {0} はブロックを作ってから止まりました。チェーンはもうこのバージョンのものなので、そのままです。上の行を見てから：dukat-laptop start',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'このチェーンは最初のブロックのあと、新しいバージョンに進みました。新しいコンピューターはまだ最初から追えません。何も変えていません。',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'このチェーンは新しいバージョンを待っています。先にそちらへ進んでください。何も変わっていません。',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'ディスクの空きが少なく、チェーンのブロックが入りません。何も変わっていません。',
+	'This file is too big for an invitation.': 'このファイルは招待状にしては大きすぎます。',
 	'A part of the app is missing. Install it again.': 'アプリの一部がありません。もう一度インストールしてください。',
 	'World {0}': '世界 {0}'
 };

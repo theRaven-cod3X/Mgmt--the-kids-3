@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Η αλυσίδα σου λειτουργεί.',
 	'Making the signing key and the card.': 'Φτιάχνω το κλειδί υπογραφής και την κάρτα.',
 	'The card is ready.': 'Η κάρτα είναι έτοιμη.',
-	'This file is too big for an invitation.': 'Αυτό το αρχείο είναι πολύ μεγάλο για πρόσκληση.',
 	'Joining the chain. The node now fetches every block there is.': 'Είσοδος στην αλυσίδα. Ο κόμβος φέρνει τώρα όλα τα μπλοκ που υπάρχουν.',
 	'This computer belongs to the chain.': 'Αυτός ο υπολογιστής ανήκει στην αλυσίδα.',
 	'Your validator is in': 'Ο επικυρωτής σου είναι μέσα',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Η νέα έκδοση δεν το χρειάζεται αυτό: η αλυσίδα σου μπορεί να συνεχίσει με αυτήν, και όλα μένουν. Μια νέα αλυσίδα αρχίζει από την αρχή κάθε υπόλοιπο, μερίδιο και κόσμο.',
 	'Propose version {0}?': 'Να προταθεί η έκδοση {0};',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Τα μέλη ψηφίζουν ακριβώς αυτό το πρόγραμμα, με το αποτύπωμά του. Αν συμφωνήσουν, η αλυσίδα σταματά σε ένα μπλοκ που ονομάζει η ίδια, και κάθε επικυρωτής ξεκινά εκεί τη νέα έκδοση.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Μετά από αυτό ένας νέος υπολογιστής δεν μπορεί ακόμα να μπει σε αυτή την αλυσίδα. Αν θέλεις άλλον έναν επικυρωτή, βάλ’ τον μέσα πριν.',
 	'Fingerprint (SHA-256)': 'Αποτύπωμα (SHA-256)',
 	'Refuse the new version?': 'Άρνηση της νέας έκδοσης;',
 	'Going on without the new version.': 'Συνεχίζω χωρίς τη νέα έκδοση.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Εκείνη η αλυσίδα έχει άλλη έκδοση του προγράμματος. Και οι δύο υπολογιστές χρειάζονται την ίδια έκδοση. Τίποτα δεν άλλαξε.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Η έκδοση {0} δεν μπόρεσε να φτιάξει το πρώτο της μπλοκ, γι’ αυτό γύρισε το παλιό πρόγραμμα. Η αλυσίδα περιμένει ακόμα στο μπλοκ {1}, και τίποτα δεν χάθηκε. Για να συνεχίσεις χωρίς τη νέα έκδοση: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Η έκδοση {0} έφτιαξε μπλοκ και μετά σταμάτησε. Η αλυσίδα της ανήκει τώρα, γι’ αυτό μένει. Κοίτα τις γραμμές από πάνω, και μετά: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Αυτή η αλυσίδα πέρασε σε νεότερη έκδοση μετά το πρώτο της μπλοκ. Ένας νέος υπολογιστής δεν μπορεί ακόμα να την ακολουθήσει από την αρχή. Τίποτα δεν άλλαξε.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Αυτή η αλυσίδα περιμένει μια νέα έκδοση. Συνέχισε πρώτα με αυτήν. Τίποτα δεν άλλαξε.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Υπάρχει πολύ λίγος ελεύθερος χώρος στον δίσκο για τα μπλοκ της αλυσίδας. Τίποτα δεν άλλαξε.',
+	'This file is too big for an invitation.': 'Αυτό το αρχείο είναι πολύ μεγάλο για πρόσκληση.',
 	'A part of the app is missing. Install it again.': 'Λείπει ένα μέρος της εφαρμογής. Εγκατάστησέ την ξανά.',
 	'World {0}': 'Κόσμος {0}'
 };

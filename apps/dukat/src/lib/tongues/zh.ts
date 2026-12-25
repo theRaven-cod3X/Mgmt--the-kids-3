@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': '你的链在运行。',
 	'Making the signing key and the card.': '正在制作签名密钥和名片。',
 	'The card is ready.': '名片准备好了。',
-	'This file is too big for an invitation.': '这个文件太大了，不可能是邀请。',
 	'Joining the chain. The node now fetches every block there is.': '正在加入链。节点现在会取来所有已有的区块。',
 	'This computer belongs to the chain.': '这台电脑属于这条链了。',
 	'Your validator is in': '你的验证者进来了',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': '新版本不需要这样做：你的链可以用它继续，一切都保留。新链会让每一份余额、质押和世界从头开始。',
 	'Propose version {0}?': '提议版本 {0}？',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': '成员们按指纹对这个程序本身投票。如果他们同意，链会停在它说出的那个区块，每个验证者在那里启动新版本。',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': '之后新电脑暂时不能加入这条链。如果还要让另一台成为验证者，请先让它进来。',
 	'Fingerprint (SHA-256)': '指纹（SHA-256）',
 	'Refuse the new version?': '拒绝新版本？',
 	'Going on without the new version.': '不用新版本，继续运行。',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': '那条链运行的是程序的另一个版本。两台电脑需要相同的版本。什么都没改。',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': '版本 {0} 没能制作它的第一个区块，所以旧程序回来了。链仍在区块 {1} 等待，什么都没丢。要不用新版本继续：dukat-laptop keep-version',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': '版本 {0} 制作了区块，然后停了。链现在属于它，所以它留下。看看上面的几行，然后：dukat-laptop start',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': '这条链在第一个区块之后已经换到更新的版本。新电脑还不能从头跟上它。什么都没改。',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': '这条链正在等待新版本。请先换到新版本。什么都没有改变。',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': '磁盘可用空间太少，放不下这条链的区块。什么都没有改变。',
+	'This file is too big for an invitation.': '这个文件太大了，不可能是邀请。',
 	'A part of the app is missing. Install it again.': '应用缺了一部分。请重新安装。',
 	'World {0}': '世界 {0}'
 };

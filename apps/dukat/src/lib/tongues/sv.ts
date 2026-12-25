@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Din kedja är igång.',
 	'Making the signing key and the card.': 'Gör signeringsnyckeln och kortet.',
 	'The card is ready.': 'Kortet är klart.',
-	'This file is too big for an invitation.': 'Filen är för stor för att vara en inbjudan.',
 	'Joining the chain. The node now fetches every block there is.': 'Går med i kedjan. Noden hämtar nu alla block som finns.',
 	'This computer belongs to the chain.': 'Den här datorn hör till kedjan.',
 	'Your validator is in': 'Din validator är med',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Den nya versionen behöver inte det här: din kedja kan fortsätta med den, och allt finns kvar. En ny kedja börjar om varje saldo, insats och värld.',
 	'Propose version {0}?': 'Föreslå version {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Medlemmarna röstar om exakt det här programmet, efter dess fingeravtryck. När de är överens stannar kedjan vid ett block som den anger, och varje validator startar den nya versionen där.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Efteråt kan en ny dator inte gå med i kedjan än. Om en till ska bli validator, släpp in den först.',
 	'Fingerprint (SHA-256)': 'Fingeravtryck (SHA-256)',
 	'Refuse the new version?': 'Neka den nya versionen?',
 	'Going on without the new version.': 'Fortsätter utan den nya versionen.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Den kedjan kör en annan version av programmet. Båda datorerna behöver samma version. Inget ändrades.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Version {0} kunde inte göra sitt första block, så det gamla programmet är tillbaka. Kedjan väntar fortfarande vid block {1}, och inget är förlorat. För att fortsätta utan den nya versionen: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Version {0} gjorde block och stannade sedan. Kedjan hör till den nu, så den får vara kvar. Se raderna ovan, och sedan: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Kedjan har fortsatt med en nyare version sedan sitt första block. En ny dator kan inte följa den från början än. Inget ändrades.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Den här kedjan väntar på en ny version. Gå vidare med den först. Ingenting ändrades.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Det finns för lite ledigt diskutrymme för kedjans block. Ingenting ändrades.',
+	'This file is too big for an invitation.': 'Filen är för stor för att vara en inbjudan.',
 	'A part of the app is missing. Install it again.': 'En del av appen saknas. Installera den igen.',
 	'World {0}': 'Värld {0}'
 };

@@ -85,6 +85,16 @@ async fn node_do(task: Task, node: State<'_, Node>) -> Result<String, String> {
     node.run(task).await
 }
 
+/// Takes one piece of an invitation as bytes. The header `at` says where in the file it belongs.
+#[tauri::command]
+async fn node_invitation(request: Request<'_>, node: State<'_, Node>) -> Result<(), String> {
+    let at = request.headers().get("at").and_then(|at| at.to_str().ok()?.parse().ok());
+    match (request.body(), at) {
+        (InvokeBody::Raw(piece), Some(at)) => node.invitation(at, piece).await,
+        _ => Err("this is no piece of an invitation".into()),
+    }
+}
+
 #[tauri::command]
 async fn node_logs(node: State<'_, Node>) -> Result<String, String> {
     node.logs().await
@@ -332,6 +342,7 @@ pub fn run() {
             practice_make,
             phone,
             node_do,
+            node_invitation,
             node_logs,
             node_backups,
             node_blocks,

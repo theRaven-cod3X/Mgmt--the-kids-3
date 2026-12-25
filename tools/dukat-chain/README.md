@@ -265,7 +265,7 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - If the beacon stops for good, no jury can be drawn until a vote moves `dao-jury` to new code. A case nobody draws within seven days lapses, and what it held goes on.
 - If the whole chain stood still for more than ten minutes, a case in its very first block could name a round that is already out.
 - Not on the chain: new dukáty after 2030, and the Charter's rule that a new voter has played on seven different days.
-- A new computer cannot follow a chain from its first block once the chain has gone on with a newer version, because the first blocks belong to the older program. It can start from another node's recent snapshot ([A lost server](#a-lost-server)), but `dukat-laptop let-in` cannot do that yet and says so.
+- A new computer cannot follow a chain from its first block once the chain has gone on with a newer version, because the first blocks belong to the older program. It can start from another node's recent snapshot ([A lost server](#a-lost-server)), and `dukat-laptop let-in` writes an invitation that brings a copy of the inviting node's blocks without its keys.
 - The seal hides a ballot until it is opened, not for ever: once opened, everyone can read who chose what.
 - If the beacon stops for good, a tie in an election or in the Games cannot be broken, and that seat stays empty.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
