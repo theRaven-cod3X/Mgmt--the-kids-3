@@ -524,18 +524,19 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	c, me, other := offline(), someone(), someone()
 	id := strings.Repeat("ab", 32)
 	for in, want := range map[*intent]string{
-		{Do: "play", Guess: "dies"}:                       "Play Pip. My prophecy: life dies out",
-		{Do: "open_world", World: id, MaxFee: "613"}:      "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
-		{Do: "close_world", World: id}:                    "Close the request of world ababab and take the fee back",
-		{Do: "give_world", World: id, To: other.String()}: "Give world ababab to " + other.String(),
-		{Do: "join_world", World: id, Amount: "1.5"}:      "Stake 1.5 DUKT behind world ababab",
-		{Do: "leave_world", World: id}:                    "Take my whole stake back from world ababab",
-		{Do: "automate_world", World: id, Amount: "0.5"}:  "Let world ababab grow by itself, and add 0.5 DUKT to its deposit",
-		{Do: "automate_world", World: id}:                 "Let world ababab grow by itself, and add 0 DUKT to its deposit",
-		{Do: "pause_world", World: id}:                    "World ababab no longer grows by itself. Give the unused deposit back",
-		{Do: "collect_world", World: id}:                  "Collect what world ababab has earned by carrying payments",
-		{Do: "send", To: other.String(), Amount: "1"}:     "",
-		{Do: "vote", ID: 1, Choice: "yes"}:                "",
+		{Do: "play", Guess: "dies"}:                               "Play Pip. My prophecy: life dies out",
+		{Do: "open_world", World: id, MaxFee: "613"}:              "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
+		{Do: "open_world", World: id, MaxFee: "613", Amount: "1"}: "Ask for a bigger board for world ababab, for at most 0.000613 DUKT. Stake 1 DUKT behind world ababab",
+		{Do: "close_world", World: id}:                            "Close the request of world ababab and take the fee back",
+		{Do: "give_world", World: id, To: other.String()}:         "Give world ababab to " + other.String(),
+		{Do: "join_world", World: id, Amount: "1.5"}:              "Stake 1.5 DUKT behind world ababab",
+		{Do: "leave_world", World: id}:                            "Take my whole stake back from world ababab",
+		{Do: "automate_world", World: id, Amount: "0.5"}:          "Let world ababab grow by itself, and add 0.5 DUKT to its deposit",
+		{Do: "automate_world", World: id}:                         "Let world ababab grow by itself, and add 0 DUKT to its deposit",
+		{Do: "pause_world", World: id}:                            "World ababab no longer grows by itself. Give the unused deposit back",
+		{Do: "collect_world", World: id}:                          "Collect what world ababab has earned by carrying payments",
+		{Do: "send", To: other.String(), Amount: "1"}:             "",
+		{Do: "vote", ID: 1, Choice: "yes"}:                        "",
 	} {
 		msgs, err := c.messages(context.Background(), me, *in)
 		require.NoError(t, err, in.Do)

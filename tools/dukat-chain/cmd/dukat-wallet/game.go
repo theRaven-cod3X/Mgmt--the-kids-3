@@ -142,7 +142,12 @@ func (c *chain) bring(ctx context.Context, from sdk.AccAddress, file string) ([]
 // themselves, so the words cannot differ from what is signed. For any other message it gives nothing.
 func gameWords(msgs []sdk.Msg) string {
 	short := func(id string) string { return id[:min(6, len(id))] }
-	for _, msg := range msgs { // only a brought world has more than one message, and the first speaks for all
+	if len(msgs) == 2 {
+		if _, ok := msgs[1].(*mining.MsgJoinWorld); ok { // the owner asks, and looks for the board too
+			return gameWords(msgs[:1]) + ". " + gameWords(msgs[1:])
+		}
+	}
+	for _, msg := range msgs { // of a brought world the first message speaks for all
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:
 			return "Play Pip. My prophecy: life " + map[string]string{"lives": "goes on", "dies": "dies out"}[m.Guess]

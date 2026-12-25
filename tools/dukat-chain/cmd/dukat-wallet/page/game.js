@@ -360,7 +360,8 @@ function form(id, world) {
 
 function askToGrow(w) {
   const { round } = w.next;
-  $('grow-title').textContent = round > 1 ? 'Ask for round ' + count(round) : 'Ask for a bigger board';
+  $('grow-title').textContent = 'Grow it';
+  $('grow-mine').textContent = 'Some computer has to find the board. ' + (w.stake ? 'You have a stake here already, so yours can start at once.' : 'For yours to look, ' + nice(seen.minStake) + ' DUKT is staked behind this world. You can take it back at any time.') + ' If you find it, the fee comes back to you.';
   $('grow-words').textContent = round > 1 ? 'The board stays ' + square(w.next.side) + '. New squares join a quarter of it, and life has to develop for ' + count(w.next.target)
     + ' more generations. The more rounds, the longer the search and the higher the fee. You set ' + nice(w.next.fee) + ' DUKT aside.'
     : round ? 'The new board is ' + square(w.next.side) + ', the widest there is. Life on it has to develop for ' + count(w.next.target) + ' generations. You set ' + nice(w.next.fee) + ' DUKT aside.'
@@ -368,7 +369,10 @@ function askToGrow(w) {
     + seen.times + ' times as many as now. You set ' + nice(w.next.fee) + ' DUKT aside.';
   form('grow', w);
 }
-sends($('grow').querySelector('form'), () => [{ do: 'open_world', world: chosen.id, maxFee: chosen.next.maxFee }, 'Your world wants to grow']);
+sends($('grow').querySelector('form'), (f) => {
+  const { id, next, stake: has } = chosen;
+  return [{ do: 'open_world', world: id, maxFee: next.maxFee, ...(f.mine && !has && { amount: number(seen.minStake) }) }, f.mine ? looks(id) : 'Your world wants to grow'];
+});
 
 function automate(w) {
   $('auto-words').textContent = 'When your part of the waiting fees covers what growing costs, the world asks for a bigger board by itself. Pip’s purse helps, and your deposit pays the rest. Growing costs '
@@ -383,7 +387,13 @@ function stake(w) {
   form('join', w);
   $('join').querySelector('input').value = number(seen.minStake);
 }
-sends($('join').querySelector('form'), (f) => [{ do: 'join_world', world: chosen.id, amount: f.amount }, 'You are in']);
+sends($('join').querySelector('form'), (f) => [{ do: 'join_world', world: chosen.id, amount: f.amount }, looks(chosen.id)]);
+
+/** After a stake: this computer begins to look at once. */
+const looks = (id) => async (block, fee) => {
+  await search(id);
+  tell('Your computer is looking', 'When it has found the board, press “Hand it in” on the world. ' + landed(block, fee));
+};
 sends($('give').querySelector('form'), (f) => [{ do: 'give_world', world: chosen.id, to: f.to }, 'Given']);
 
 // ---------- a world from the website's game ----------
@@ -486,7 +496,7 @@ function picture(w) {
   return canvas;
 }
 
-const holds = { alive: 'It still has room.', growing: 'It is growing now.', waiting: 'The waiting fees do not cover the cost yet.', deposit: 'The deposit is too small. Add to it.', biggest: 'This is the biggest board there is.' };
+const holds = { alive: 'It still has room for payments, so it does not ask yet. To grow it now, press “Grow it”.', growing: 'It is growing now.', waiting: 'The waiting fees do not cover the cost yet.', deposit: 'The deposit is too small. Add to it.', biggest: 'This is the biggest board there is.' };
 
 /** What a world does for payments, for its owner. */
 function carrying(k) {
@@ -519,6 +529,7 @@ function card(w) {
     line(w.asked.round > 1 ? 'Wants round ' + count(w.asked.round) + ': new squares that keep it developing for ' + count(w.asked.target) + ' more generations.'
       : 'Wants a ' + square(w.asked.side) + ' board that develops for ' + count(w.asked.target) + ' generations.', '');
     line((mine ? 'You set ' : 'Pays ') + nice(w.asked.fee) + ' DUKT' + (mine ? ' aside' : '') + ' · ' + plural(w.players, 'player has', 'players have') + ' a stake here');
+    if (mine && !w.stake) line('Nothing happens until a computer finds the board. Yours can look for it.', '');
   } else if (mine && !w.next) line(w.generations ? 'This is the biggest board on this chain.' : 'Nothing lived here, so it cannot grow.');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (mine && w.carries) text.append(carrying(w.carries));
@@ -529,8 +540,8 @@ function card(w) {
   }
   if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
   if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go');
-  if (mine && w.next) button(w.next.round > 1 ? 'Ask for round ' + count(w.next.round) : 'Ask for a bigger board', () => askToGrow(w), w.opens ? '' : 'go');
-  if (page.me && w.asked && !w.stake) button('Join with a stake', () => stake(w), mine ? '' : 'go');
+  if (mine && w.next) button('Grow it', () => askToGrow(w), w.opens ? '' : 'go');
+  if (page.me && w.asked && !w.stake) button(mine ? 'Look for the board' : 'Join with a stake', () => stake(w), mine ? '' : 'go');
   button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
   if (w.sought?.mine) button('Stop looking for its planet', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'));

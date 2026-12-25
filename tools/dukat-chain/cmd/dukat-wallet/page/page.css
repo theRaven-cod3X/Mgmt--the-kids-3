@@ -118,3 +118,5 @@ footer p+p{margin-top:6px}
 @keyframes in{from{opacity:0;translate:0 18px}}
 @keyframes side{from{opacity:0;translate:60px 0}}
 @keyframes turn{50%{scale:.1 1}}
+.tick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:44px;font-weight:700;overflow-wrap:anywhere}
+.tick input{appearance:auto;width:26px;height:26px;min-height:0;padding:0;background:none;box-shadow:none;accent-color:var(--go-edge)}
