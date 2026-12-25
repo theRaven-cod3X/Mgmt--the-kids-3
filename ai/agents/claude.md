@@ -471,3 +471,14 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
   else does. So it stands behind the age door and is served on the adult site only.
 - It asks the server for nothing, so it can be read while the desk is away. No native speaker has read the 34
   translations yet.
+
+## The world of the day (25 Dec 2026)
+- `tools/dukat-chain/daily` is the first real line in `app/versions.go`. It is the first upgrade of the practice chain that runs since 25 December 2026 with `dukatd` 7ea3a22f.
+- Its protobuf files need `generate.sh`. A newer protoc also rewrites the headers of the other modules: put those back.
+- `rehearse/upgrade_test.go` takes the module out again to build the program before it. The next version does the same with its own lines.
+
+## A new version, from the proposal to the first block (25 Dec 2026)
+- `deploy/dukat-upgrade.sh` is the one command. It calls `dukat-wallet new-version` for the votes, then `dukat-laptop upgrade` and `dukat-machines.sh upgrade`. It keeps no state: every run asks the chain and the files where things stand.
+- `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.
+- New code is always `charter`, so `propose --upgrade` sets the kind by itself.
+- Rehearsed without systemd: a stand-in for `systemctl` that runs the units, with Podman's own `quadlet -dryrun` for the containers, `cgroups="disabled"` in `containers.conf`, and a network namespace. `iproute2` has to be installed.

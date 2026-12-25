@@ -253,6 +253,10 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		round, _ := strconv.Atoi(r.URL.Query().Get("round")) // none is the first part
 		return c.film(r.Context(), r.URL.Query().Get("id"), round)
 	})
+	answer("GET /api/today", func(r *http.Request, c *chain) (any, error) {
+		day, _ := strconv.ParseUint(r.URL.Query().Get("day"), 10, 32) // none is the newest
+		return c.today(r.Context(), uint32(day), r.URL.Query().Has("film"), time.Now())
+	})
 	answer("POST /api/search", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {
 			Address string `json:"address"`
