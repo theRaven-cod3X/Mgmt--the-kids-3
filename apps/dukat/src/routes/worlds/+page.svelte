@@ -292,7 +292,7 @@
 {/snippet}
 
 <div class="head">
-	<h1>{t('Play Pip')}</h1>
+	<h1>{t('Create the block world')}</h1>
 	{#if me && game && view === 'mine'}<div class="acts"><button class="raised" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>{/if}
 	{#if me && game && view === 'play'}<div class="acts"><button class={matches.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
 	<p>{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>

@@ -2043,6 +2043,7 @@ export const words: Book = {
 	'Enter Kocúrkovo, your city': 'আপনার শহর Kocúrkovo-তে প্রবেশ করুন',
 	'Older drawing, made with Godot': 'পুরোনো আঁকা, Godot দিয়ে তৈরি',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'ওয়ালেট ছাড়া, অতিথি হিসেবেও হাঁটা চেষ্টা করতে পারেন। অতিথি যা পান, তা রাখা হয় না।',
+	'Create the block world': 'ব্লকের জগৎ তৈরি করুন',
 };
 
 export const chain: Book = {

@@ -58,7 +58,7 @@
 	type Room = { at: string; name: string; icon: Icon; n?: number; /** The game this app is about. */ main?: true };
 	const groups = $derived<Room[][]>([
 		[
-			{ at: '/worlds', name: 'Play Pip', icon: 'worlds', main: true },
+			{ at: '/worlds', name: 'Create the block world', icon: 'worlds', main: true },
 			{ at: '/world', name: 'The Block Worlds', icon: 'city' },
 			{ at: '/planet', name: 'Planet', icon: 'planet' }
 		],

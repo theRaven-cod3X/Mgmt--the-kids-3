@@ -2043,6 +2043,7 @@ export const words: Book = {
 	'Enter Kocúrkovo, your city': 'Ingia Kocúrkovo, mji wako',
 	'Older drawing, made with Godot': 'Mchoro wa zamani, uliotengenezwa kwa Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Unaweza pia kujaribu matembezi kama mgeni, bila pochi. Anachopata mgeni hakihifadhiwi.',
+	'Create the block world': 'Unda dunia ya matofali',
 };
 
 export const chain: Book = {
