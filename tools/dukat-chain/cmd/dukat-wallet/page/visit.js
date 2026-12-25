@@ -2,7 +2,7 @@
 // line, and that is a code too, which the friend brings home. Nothing is sent by this page, and nobody's name is in a code.
 // A code may come from anybody. So nothing in it is used as it is: a city is built anew from the few numbers that are allowed,
 // and one wrong number is enough to refuse it all. The only words that can get in are the line of a guest.
-import { GATES, KINDS, SIZE, angry, doing, ground, what, wide } from './city-rules.js';
+import { GATES, KINDS, SIZE, LANDS, angry, doing, ground, landIn, landOf, what, wide } from './city-rules.js';
 import { FOLK } from './folk.js';
 import { polisOf } from './polis.js';
 import { LOOKS, doorstep, free, readLook } from './mayor.js';
@@ -77,15 +77,15 @@ export function give(city, look) {
   for (const l of Object.values(items)) l.sort((a, b) => a - b);
   const homes = city.items.filter((i) => i.kind === 'home').sort((a, b) => a.y * SIZE + a.x - b.y * SIZE - b.x), folk = [];
   for (const c of city.folk?.all || []) { const home = homes.findIndex((h) => h.id === c.home); if (!c.away && home >= 0) folk.push([FOLK.findIndex((f) => f.id === c.id), homes[home].y * SIZE + homes[home].x]); }
-  return write('city', { t: tagOf(city), s: Math.abs(Math.floor(city.folk?.seed ?? 1)) % 2 ** 32, d: Math.min(LAST, daylight(city.minutes).day), b: city.best, p: city.party ? 1 : 0, h: city.goods.grain > 0 ? 0 : 1, m: numbers(look), i: items, f: folk, w: giftsOf(city).filter((g) => g.flower !== undefined).map((g) => [g.flower, g.y * SIZE + g.x]) });
+  return write('city', { ...(landIn(city) ? { l: landIn(city) } : {}), t: tagOf(city), s: Math.abs(Math.floor(city.folk?.seed ?? 1)) % 2 ** 32, d: Math.min(LAST, daylight(city.minutes).day), b: city.best, p: city.party ? 1 : 0, h: city.goods.grain > 0 ? 0 : 1, m: numbers(look), i: items, f: folk, w: giftsOf(city).filter((g) => g.flower !== undefined).map((g) => [g.flower, g.y * SIZE + g.x]) });
 }
 /** Builds the city of a code, or returns null. Everything in it is a number within its limits, stands on dry land, and nothing stands on something else. */
 function cityIn(v) {
-  if (!only(v, ['t', 's', 'd', 'b', 'p', 'h', 'm', 'i', 'f', 'w']) || !whole(v.t, 2 ** 32 - 1) || !whole(v.s, 2 ** 32 - 1) || !whole(v.d, LAST, 1) || !whole(v.b, 3) || !whole(v.p, 1) || !whole(v.h, 1) || !lookIn(v.m) || !only(v.i, Object.keys(KINDS)) || !list(v.f, FOLK.length) || !list(v.w, LIMITS.gifts)) return null;
-  const items = [{ id: 1, kind: 'market', x: 44, y: 44, left: 0 }], taken = new Set();
+  if (!only(v, ['l', 't', 's', 'd', 'b', 'p', 'h', 'm', 'i', 'f', 'w']) || (v.l !== undefined && !whole(v.l, LANDS.length - 1, 1)) || !whole(v.t, 2 ** 32 - 1) || !whole(v.s, 2 ** 32 - 1) || !whole(v.d, LAST, 1) || !whole(v.b, 3) || !whole(v.p, 1) || !whole(v.h, 1) || !lookIn(v.m) || !only(v.i, Object.keys(KINDS)) || !list(v.f, FOLK.length) || !list(v.w, LIMITS.gifts)) return null;
+  const items = [{ id: 1, kind: 'market', x: 44, y: 44, left: 0 }], taken = new Set(), land = landOf(v.l || 0);
   const stands = (i) => {
     const w = wide(i.kind);
-    for (let b = i.y; b < i.y + w; b++) for (let a = i.x; a < i.x + w; a++) { const g = ground(a, b)?.ground; if (!g || g === 'sea' || taken.has(b * SIZE + a)) return false; taken.add(b * SIZE + a); }
+    for (let b = i.y; b < i.y + w; b++) for (let a = i.x; a < i.x + w; a++) { if (a >= SIZE || b >= SIZE || land[b * SIZE + a].ground === 'sea' || taken.has(b * SIZE + a)) return false; taken.add(b * SIZE + a); }
     return true;
   };
   if (!stands(items[0])) return null;
@@ -111,7 +111,7 @@ function cityIn(v) {
       items.push(i);
     }
   }
-  const city = { v: 6, tag: v.t, minutes: (v.d - 1) * 1440 + 480, best: v.b, party: v.p, next: items.length + 1, walkers: [], done: [], swaps: { day: 1, gone: [] }, goods: { grain: v.h ? 0 : 1, timber: 0, stone: 0, fish: 0, flax: 0, beer: 0, iron: 0, amber: 0 }, items };
+  const city = { v: 6, ...(v.l ? { land: v.l } : {}), tag: v.t, minutes: (v.d - 1) * 1440 + 480, best: v.b, party: v.p, next: items.length + 1, walkers: [], done: [], swaps: { day: 1, gone: [] }, goods: { grain: v.h ? 0 : 1, timber: 0, stone: 0, fish: 0, flax: 0, beer: 0, iron: 0, amber: 0 }, items };
   const all = [], at = (place) => [place % SIZE, Math.floor(place / SIZE)];
   for (const f of v.f) {
     if (!list(f, 2) || !whole(f[0], FOLK.length - 1) || !whole(f[1], PLOTS - 1)) return null;
@@ -124,7 +124,7 @@ function cityIn(v) {
   city.gifts = [];
   for (const [k, w] of v.w.entries()) {
     if (!list(w, 2) || !whole(w[0], FLOWERS.length - 1) || !whole(w[1], PLOTS - 1)) return null;
-    const [x, y] = at(w[1]); if (ground(x, y).ground === 'sea') return null;
+    const [x, y] = at(w[1]); if (land[y * SIZE + x].ground === 'sea') return null;
     city.gifts.push({ n: k, x, y, flower: w[0], look: readLook(null) });
   }
   return { city, look: lookOf(v.m) };
@@ -136,7 +136,7 @@ function cityIn(v) {
 export const clean = (text) => [...String(text).normalize('NFC').replace(/\s+/g, ' ').replace(/[^\p{L}\p{M}\p{N}\p{P}\p{S} ]/gu, '').replace(/(\p{M}{2})\p{M}+/gu, '$1').trim()].slice(0, LIMITS.line).join('').trim();
 /** A gift that is all right, with nothing else in it, or null. */
 function sound(g) {
-  if (!g || !whole(g.n, 2 ** 32 - 1) || !whole(g.x, SIZE - 1) || !whole(g.y, SIZE - 1) || ground(g.x, g.y).ground === 'sea') return null;
+  if (!g || !whole(g.n, 2 ** 32 - 1) || !whole(g.x, SIZE - 1) || !whole(g.y, SIZE - 1)) return null;
   const base = { n: g.n, x: g.x, y: g.y, look: readLook(JSON.stringify(g.look)) };
   if (g.line === undefined) return whole(g.flower, FLOWERS.length - 1) ? { ...base, flower: g.flower } : null;
   return g.flower === undefined && typeof g.line === 'string' && g.line && clean(g.line) === g.line ? { ...base, line: g.line } : null;
@@ -159,6 +159,7 @@ export function giftsOf(city) {
 export function accept(city, { tag, ...gift }) {
   const all = giftsOf(city), old = all.findIndex((g) => g.n === gift.n);
   if (tag !== tagOf(city)) return 'This gift is for another city.';
+  if (ground(gift.x, gift.y).ground === 'sea') return 'Nothing can stand in the sea.';
   if (old < 0 && all.length >= LIMITS.gifts) return `Your city holds ${LIMITS.gifts} gifts. Take one away first.`;
   if (old < 0) all.push(gift); else all[old] = gift;
   return null;

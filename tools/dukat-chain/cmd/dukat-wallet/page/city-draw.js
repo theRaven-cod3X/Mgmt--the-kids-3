@@ -1,6 +1,6 @@
 // Draws the city at a slant, from any of four sides. Everything is made of small cubes, one on each fine square: the models
 // are in slavic.js and slavic-works.js, and here they get their place, their light and their weather.
-import { FINE, GATES, KINDS, LAND, SIZE, angry, doing, ground, supply, what, wide } from './city-rules.js';
+import { FINE, GATES, KINDS, LAND, SIZE, angry, doing, ground, landIn, supply, what, wide } from './city-rules.js';
 import { Blocks, luck } from './blocks.js';
 import * as S from './slavic.js';
 import * as W from './slavic-works.js';
@@ -15,7 +15,27 @@ export const TILTS = [0.36, 0.5, 0.7]; // how flat a square looks: from low, sla
 const TOP = { sea: '#2F7DB5', beach: '#EAD9A0', grass: '#7FB04F', soil: '#A98A50', slope: '#A3BC5A', forest: '#5F9A4B', rock: '#A59C8B', iron: '#6E6A72', road: '#D2B482', flood: '#5AA6CF' };
 /** Places where something grows or lies by itself, until somebody builds there. */
 const wild = (kinds, much, salt) => LAND.flatMap((l, i) => (kinds.includes(l.ground) && luck(i % SIZE, Math.floor(i / SIZE), salt) < much ? [[i % SIZE, Math.floor(i / SIZE)]] : []));
-const BOULDERS = wild(['rock'], 0.06, 13), LONELY = wild(['grass', 'slope'], 0.014, 14), WOOD = wild(['forest'], 0.36, 12);
+const grown = new Map(); // by land
+function scenery() {
+  if (!grown.has(LAND)) grown.set(LAND, { BOULDERS: wild(['rock'], 0.06, 13), LONELY: wild(['grass', 'slope'], 0.014, 14), WOOD: wild(['forest'], 0.36, 12) });
+  return grown.get(LAND);
+}
+const charts = new Map();
+/** A land as a small picture, one point for each plot. */
+function chart(land) {
+  if (!charts.has(land)) {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = SIZE; charts.set(land, canvas);
+    const c = canvas.getContext('2d'); land.forEach((l, i) => { c.fillStyle = MAP[l.ground]; c.fillRect(i % SIZE, Math.floor(i / SIZE), 1, 1); });
+  }
+  return charts.get(land);
+}
+/** A land on a canvas, north up, with the buildings of a city. */
+export function landscape(canvas, land, items = []) {
+  const p = canvas.getContext('2d'), n = canvas.width, k = n / (SIZE * Math.SQRT2);
+  p.reset(); p.translate(n / 2, 0); p.rotate(Math.PI / 4); p.scale(k, k); p.drawImage(chart(land), 0, 0);
+  for (const i of items) { p.fillStyle = MAP[i.kind] || MAP.other; p.fillRect(i.x, i.y, wide(i.kind), wide(i.kind)); }
+  return p;
+}
 export const MAP = { ...TOP, home: '#D8683A', road: '#F0DFB6', market: '#FFF3DD', dike: '#2C62B4', wall: '#4A4038', spikes: '#7A4F2B', other: '#6A3F86' };
 const BUNTING = ['#C8352F', '#FFF6E2', '#2C62B4', '#F0B63A', '#3F8F4B'];
 const PIECE = 200; // pixels, for the land outside the window
@@ -210,7 +230,7 @@ export class Picture {
   ground(city, water) {
     const { canvas, view } = this, look = [view.zoom, view.tilt, this.dpr, this.light.season.name].join();
     let roads = 0; for (const i of city.items) if (i.kind === 'road' || i.over) roads = Math.imul(roads, 31) + (i.y * SIZE + i.x) * 2 + (i.left ? 1 : 0) | 0;
-    const key = [look, canvas.width, canvas.height, view.turn, roads, water?.key].join(), same = this.key === key, edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
+    const key = [look, canvas.width, canvas.height, view.turn, landIn(city), roads, water?.key].join(), same = this.key === key, edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
     // It is a bit larger than the window, so that it can be moved along for a while before it is drawn anew.
     if (same && Math.abs(this.ox - this.from[0]) <= edge && Math.abs(this.oy - this.from[1]) <= edge) { this.uncover(); return; }
     const width = canvas.width + 2 * edge, height = canvas.height + 2 * edge;
@@ -311,6 +331,7 @@ export class Picture {
       }
     }
     if (city.party) { const m = city.items.find((i) => i.kind === 'market'); small('maypole', S.maypole, m.x + 3.2, m.y + 2.9, this.level(m.x, m.y) * this.lift, 15); }
+    const { WOOD, LONELY, BOULDERS } = scenery();
     for (const places of [WOOD, LONELY, BOULDERS]) for (const [x, y] of places) {
       if (places !== WOOD && what(city, x, y)) continue;
       const z = this.level(x, y) * this.lift, [px, py] = this.at(...this.spin(x + 0.5, y + 0.5), z), far = this.step * 2;
@@ -473,15 +494,7 @@ export class Picture {
   }
   /** The mini map: north is always up. */
   map(canvas, city, me) {
-    const p = canvas.getContext('2d'), n = canvas.width, k = n / (SIZE * Math.SQRT2);
-    p.reset();
-    p.translate(n / 2, 0); p.rotate(Math.PI / 4); p.scale(k, k);
-    if (!this.chart) {
-      this.chart = document.createElement('canvas'); this.chart.width = this.chart.height = SIZE;
-      const c = this.chart.getContext('2d'); LAND.forEach((l, i) => { c.fillStyle = MAP[l.ground]; c.fillRect(i % SIZE, Math.floor(i / SIZE), 1, 1); });
-    }
-    p.drawImage(this.chart, 0, 0);
-    for (const i of city.items) { p.fillStyle = MAP[i.kind] || MAP.other; p.fillRect(i.x, i.y, wide(i.kind), wide(i.kind)); }
+    const p = landscape(canvas, LAND, city.items);
     const lean = this.lift * 2, w = this.canvas.width, h = this.canvas.height;
     const corners = [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => { const a = (x - this.ox) / (this.step / 2), b = (y + lean - this.oy) / (this.step * this.q / 2); return this.back((a + b) / 2, (b - a) / 2); });
     p.beginPath(); p.rect(0, 0, SIZE, SIZE); p.clip();

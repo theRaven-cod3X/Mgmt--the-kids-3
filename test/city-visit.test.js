@@ -68,7 +68,8 @@ test('A guest leaves one flower or one line, and it stands in the right city onl
   for (let n = 100; giftsOf(mine).length < LIMITS.gifts; n++) assert.equal(accept(mine, { ...got, n }), null);
   assert.match(accept(mine, { ...got, n: 999 }), /Take one away/);
   const raw = unseal(await wrap(city, gift));
-  for (const [name, value] of Object.entries({ both: { ...raw, f: 1 }, none: { ...raw, l: undefined }, long: { ...raw, l: 'x'.repeat(81) }, empty: { ...raw, l: '' }, 'turned text': { ...raw, l: 'abc\u202Ecba' }, 'a new row': { ...raw, l: 'a\nb' }, 'an object': { ...raw, l: { a: 1 } }, 'in the sea': { ...raw, p: 96 * 96 - 1 }, more: { ...raw, html: 'x' } })) assert.ok((await open(seal('gift', value))).why, name);
+  for (const [name, value] of Object.entries({ both: { ...raw, f: 1 }, none: { ...raw, l: undefined }, long: { ...raw, l: 'x'.repeat(81) }, empty: { ...raw, l: '' }, 'turned text': { ...raw, l: 'abc\u202Ecba' }, 'a new row': { ...raw, l: 'a\nb' }, 'an object': { ...raw, l: { a: 1 } }, outside: { ...raw, p: 96 * 96 }, more: { ...raw, html: 'x' } })) assert.ok((await open(seal('gift', value))).why, name);
+  assert.equal(accept(mine, (await open(seal('gift', { ...raw, p: 96 * 96 - 1 }))).gift), 'Nothing can stand in the sea.');
   assert.equal(clean('  a\u200B\u202E  b\n c\u0000 '), 'a b c'); assert.equal([...clean('é'.repeat(100))].length, 80); assert.equal(clean('a' + '\u0336'.repeat(9)), 'a\u0336\u0336');
   // A save that somebody has changed is read as strictly.
   mine.gifts = [{ ...gift, line: 'x'.repeat(500) }, { ...gift, extra: 1 }, 5, null]; assert.deepEqual(giftsOf(mine), [gift]);
@@ -81,4 +82,15 @@ test('Everything in a visited city has a word for the guest, and the mayor waits
   for (const kind of ['market', 'home', ...Object.keys(KINDS)]) if (!KINDS[kind]?.line) assert.ok(hello(city, { id: 0, kind, x: 60, y: 60, left: 0, people: 5, mood: 70 }).text, kind);
   for (const i of city.items) if (!KINDS[i.kind]?.line) assert.doesNotMatch(hello(city, i).text, /, mayor|the mayor\./, 'a guest is not their mayor');
   for (const g of [...FLOWERS.map((_, flower) => ({ flower })), { line: 'x' }]) assert.ok(Math.max(...keepsake(g).tops()) >= 8);
+});
+
+test('A visit leads to the right land, and a place in its sea is refused there', async () => {
+  const { give, open } = await load('visit.js'), { plain } = await load('mayor.js'), { fresh, landIn, landOf, SIZE } = await load('city-rules.js');
+  const code = await give(fresh(3), plain()), got = await open(code), raw = unseal(code);
+  assert.equal(landIn(got.city.city), 3);
+  const place = landOf(0).findIndex((l, i) => l.ground === 'grass' && landOf(3)[i].ground === 'sea');
+  assert.ok((await open(seal('city', { ...raw, l: undefined, i: { road: [place] } }))).city, 'dry on the first land');
+  assert.ok((await open(seal('city', { ...raw, i: { road: [place] } }))).why, 'but not on this one');
+  for (const l of [0, 4, -1, '1']) assert.ok((await open(seal('city', { ...raw, l }))).why, String(l));
+  assert.equal(SIZE, 96);
 });

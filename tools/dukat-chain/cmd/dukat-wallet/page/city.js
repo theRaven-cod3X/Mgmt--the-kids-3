@@ -1,26 +1,33 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, fresh, ground, hinder, joined, needed, offers, people, pile, stock, restore, room, supply, swap, swapped, tide, wants, wide, what } from './city-rules.js';
+import { CARGO, FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, tide, tread, wants, wide, what } from './city-rules.js';
 import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
-import { Picture, TILTS, ZOOMS, figure, goodIcon, person } from './city-draw.js';
+import { Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, route, step } from './mayor.js';
 import { look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
 
 const $ = (id) => document.getElementById(id);
-const SAVE = 'dukat-city-to-try';
+const SAVE = 'dukat-city-to-try', HERE = 'dukat-city-here'; // one city on each land, and the land the player is on
+const slot = (land) => (land ? `${SAVE}-${land + 1}` : SAVE);
 const PACES = [['Paused', 0, '❚❚'], ['Calm', 15, '▶'], ['Quick', 60, '▶▶'], ['Very quick', 360, '▶▶▶']]; // minutes in a second
 const GROUPS = [['Homes', 'home', ['home', 'well', 'orchard', 'shrine']], ['Roads', 'road', ['road']], ['Food', 'farm', ['farm', 'fishery', 'brewery', 'granary']], ['Work', 'camp', ['camp', 'quarry', 'flax', 'bloomery', 'amber']], ['Walls', 'tower', ['dike', 'spikes', 'wall', 'toll', 'tower']], ['City', 'moot', ['quay', 'moot', 'masks', 'temple']]];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const long = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${+(m / 60).toFixed(1)} h` : plural(+(m / 1440).toFixed(1), 'day'));
 const few = (n) => ({ 0.25: '¼', 0.5: '½' }[n] || String(n));
-const read = () => { try { return localStorage.getItem(SAVE); } catch { return null; } };
-const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify(guest ? guest.own : city)); return true; } catch { return false; } };
+const read = (land) => { try { return localStorage.getItem(slot(land)); } catch { return null; } };
+/** The city on a land, or null if there is none or it can't be read. */
+const cityOn = (land) => { const c = sound(read(land)); return c && landIn(c) === land ? c : null; };
+const store = (c) => { try { localStorage.setItem(slot(landIn(c)), JSON.stringify(c)); return true; } catch { return false; } };
+const keep = () => store(guest ? guest.own : city);
 
 const known = (c) => { folkOf(c, Math.floor(Math.random() * 2 ** 31)); polisOf(c); return c; };
-let city = known(restore(read() || ''));
+let city = null;
+try { city = cityOn(Number(localStorage.getItem(HERE))); } catch { /* then the first one */ }
+city = known(tread(city || restore(read(0) || '')));
+let founded = LANDS.filter((_, n) => n === landIn(city) || cityOn(n)).length;
 let guest = null; // while the player visits a friend: { own: the own city, host, gift, code } and where the view was
 let tool = null; // the building in hand
 let spot = null; // the plot that is chosen
@@ -182,7 +189,7 @@ function show() {
   $('stores').setAttribute('aria-label', `Stores. ${Object.entries(totals).map(([g, total]) => total.textContent + ' ' + g).join(', ')}`);
   const { day, hour, season } = daylight(city.minutes), next = STAGES[city.best + 1], events = streets(city);
   const date = `Day ${day} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(city.minutes % 60).padStart(2, '0')}`;
-  words($('stage-name'), STAGES[city.best].name + ' · ' + season.name);
+  words($('stage-name'), `${founded > 1 ? LANDS[landIn(city)].name : STAGES[city.best].name} · ${season.name}`);
   words($('date'), date);
   $('hall').setAttribute('aria-label', `Council. ${$('stage-name').textContent}. ${date}. ${events}`);
   for (const id of ['street', 'hall-street']) { $(id).hidden = !events; words($(id), events); }
@@ -234,6 +241,7 @@ function show() {
     }
   }
   if ($('visit-box').open) gifts();
+  if ($('city-box').open) cities();
   if ($('goal-box').open) $('goal-list').replaceChildren(...[...GOALS].sort((a, b) => city.done.includes(a.id) - city.done.includes(b.id)).map((g) => { const won = city.done.includes(g.id), far = won ? g.need : Math.min(g.need, g.far(city)); return bar(g.name, `${far}/${g.need}`, far / g.need, `${g.text} Gift: ${Object.entries(g.gift).map(([k, n]) => `${n} ${k}`).join(', ')}.`, won); }));
 }
 /** The part of the council that waits for the player: the trouble of the week, the two advisers, the families, the law and the borders. */
@@ -341,7 +349,7 @@ $('pace').addEventListener('click', () => { pace = (pace + 1) % PACES.length; sh
 // ---------- the bar and its boxes ----------
 
 const shut = () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); };
-const box = (id) => { shut(); me.keys.clear(); $(id).showModal(); show(); $(id).scrollTop = 0; };
+const box = (id) => { shut(); me.keys.clear(); counted = ''; $(id).showModal(); show(); $(id).scrollTop = 0; };
 $('suggest').addEventListener('click', () => {
   const step = nextStep(city);
   if (step.dialog) { box(step.dialog); return; }
@@ -386,7 +394,7 @@ try { $('logout').hidden = !localStorage.getItem(JOINED); } catch { /* nobody is
 $('logout').addEventListener('click', () => { keep(); localStorage.removeItem(JOINED); $('logout').hidden = true; words($('menu-word'), 'Logged out. Your wallet stays safe in Keplr, and the city is saved.'); });
 $('again').addEventListener('click', () => box('reset-box'));
 $('replace-city').addEventListener('click', () => {
-  if (me.on) rest(); me.x = null; change(known(fresh()));
+  if (me.on) rest(); me.x = null; change(known(fresh(landIn(city))));
   picture.go(50, 46); shut(); off(); tell('A new camp', true); keep();
 });
 const turn = (by) => { view.turn = (view.turn + by + 4) % 4; tell(`North is ${['up', 'on the right', 'down', 'on the left'][view.turn]}.`); show(); };
@@ -560,11 +568,49 @@ function wander(seconds) {
 $('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
 for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());
 
+// ---------- the other cities of the player ----------
+
+/** Goes to another own city. The one left behind waits, and no time goes by there. */
+function travel(next) {
+  if (me.on) rest(); keep(); shut(); me.x = null;
+  change(known(next)); keep(); founded = LANDS.filter((_, n) => cityOn(n)).length; try { localStorage.setItem(HERE, String(landIn(city))); } catch { /* until the page is closed */ }
+  picture.go(50, 46); show(); tell(LANDS[landIn(city)].name, true); $('stage').focus({ preventScroll: true });
+}
+for (const g of GOODS) { const o = el('option', '', cap(g)); o.value = g; $('cargo').append(o); }
+let counted = '';
+function cities() {
+  const here = landIn(city), no = moored(city), key = [here, no, city.best, people(city), city.goods[$('cargo').value] >= CARGO].join();
+  if (key === counted) return;
+  counted = key;
+  const all = LANDS.map((_, n) => (n === here ? city : cityOn(n))), at = document.activeElement?.dataset.land;
+  founded = all.filter(Boolean).length;
+  words($('ship-word'), founded === LANDS.length ? 'You are mayor on all four lands.' : `A ship to found a city takes ${Object.entries(SHIP).map(([g, n]) => `${n} ${g}`).join(', ')}. ${no || 'It is ready to leave.'}`);
+  $('cities').replaceChildren(...LANDS.map((land, n) => {
+    const c = all[n], pic = el('canvas'), button = (word, does, off) => { const b = el('button', 'go', word); b.type = 'button'; b.disabled = off; b.dataset.land = n; b.addEventListener('click', does); return b; };
+    pic.width = pic.height = 144; pic.setAttribute('aria-hidden', 'true'); landscape(pic, landOf(n), c?.items);
+    return el('li', '', pic, el('div', '', el('h3', '', land.name), el('p', 'quiet', c ? `${STAGES[c.best].name} · ${plural(people(c), 'person', 'people')}` : 'Nobody lives here yet')), el('div', 'rest', el('p', '', land.about),
+      n === here ? el('p', 'quiet', 'You are here.') : el('div', 'acts', c ? button(`Go to ${land.name}`, () => { const next = cityOn(n); if (next) travel(next); }, false) : button('Found a city', () => { if (!keep()) { words($('ship-word'), 'Saving is off in this browser, so a second city would be lost.'); return; } const next = found(city, n); if (next) travel(next); }, Boolean(no)))));
+  }));
+  $('boats').hidden = founded < 2;
+  $('boat-to').replaceChildren(...all.flatMap((c, n) => {
+    if (!c || n === here) return [];
+    const b = el('button', '', `Send to ${LANDS[n].name}`); b.type = 'button';
+    b.addEventListener('click', () => {
+      const to = cityOn(n), good = $('cargo').value, why = to ? send(city, to, good) : 'That city can’t be read.';
+      if (!why) { store(to); keep(); }
+      words($('boat-word'), why || `The boat brings ${CARGO} ${good} to ${LANDS[n].name}.`); show();
+    });
+    return [b];
+  }));
+  if (at) ($('cities').querySelector(`[data-land="${at}"]:not(:disabled)`) || $('city-title')).focus({ preventScroll: true });
+}
+$('cargo').addEventListener('change', () => words($('boat-word'), ''));
+
 // ---------- visits ----------
 
 /** Puts another city before the player, without anything that belonged to the last one. */
 function change(next) {
-  city = next; walkers.length = effects.length = 0; places.clear(); before = null; flood = null; told = lastScene = lastMap = ''; owed = 0;
+  city = tread(next); walkers.length = effects.length = 0; places.clear(); before = null; flood = null; told = lastScene = lastMap = ''; owed = 0;
   Object.assign(me, { wish: 0, by: 0, path: [], goal: null, behind: false });
   guided = false; over = spot = tool = null; group = -1;
 }

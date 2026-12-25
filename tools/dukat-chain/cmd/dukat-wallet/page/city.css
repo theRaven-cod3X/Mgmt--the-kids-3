@@ -169,4 +169,4 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .code{display:grid;gap:6px;margin-top:12px;font-weight:750}.code[hidden]{display:none}
 .code :is(textarea,input){width:100%;min-width:0;min-height:46px;font-size:1rem;user-select:text;-webkit-user-select:text}.code textarea{resize:vertical;overflow-wrap:anywhere;word-break:break-all}
 .wrong{color:var(--bad);font-weight:750}.wrong:empty{margin:0}
-.flowers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}#visit-title:focus{outline:0}.folk .rest.acts{padding-top:6px}
+.flowers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}#visit-title:focus,#city-title:focus{outline:0}.folk .rest.acts{padding-top:6px}
