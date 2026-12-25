@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Faits en tout',
 	'All the blocks this computer has made.': 'Tous les blocs que cet ordinateur a faits.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Il tourne sans pause depuis : {0}. Il continue quand tu fermes cette application.',
-	'In your newest block': 'Dans ton bloc le plus récent',
-	'The blocks before it, and what they left': 'Les blocs d’avant et ce qu’ils ont laissé',
 	'{0} of {1} kinds found': '{0} sortes trouvées sur {1}',
 	'It is in full health': 'Il est en pleine santé',
 	'{0} of 5 hearts': '{0} cœurs sur 5',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Veut sa planète « {0} », avec au moins six grands continents.',
 	'Its planet in the big world: **{0}**': 'Sa planète dans le grand monde : **{0}**',
 	'Take your stake back': 'Reprendre ta part',
-	'It collects payments and votes': 'Il réunit des paiements et des votes',
-	'A validator proposes it': 'Un validateur le propose',
 	'The validators sign it': 'Les validateurs le signent',
 	'Your computer proposes this one.': 'C’est ton ordinateur qui propose celui-ci.',
 	'Another validator proposes this one.': 'C’est un autre validateur qui propose celui-ci.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Il tourne ici, dans la fenêtre, et c’est ton portefeuille « {0} » qui joue. L’application te demande avant de signer quoi que ce soit.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Cette application garde ta ville sur cet ordinateur. Tu n’as pas besoin de portefeuille pour elle, et la chaîne n’en sait rien. Une ville commencée dans ton navigateur y reste.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**C’est ton portefeuille qui joue.** Les terres et les animaux vont au portefeuille choisi dans cette application. Dans ton navigateur, ils vont à celui de Keplr.',
+	'Block {0} grows now': 'Le bloc {0} grandit maintenant',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Il est signé et terminé. Son image grandit jusqu’à l’arrivée du bloc suivant.',
+	'Another validator made this one.': 'C’est un autre validateur qui a fait celui-ci.',
+	'Next: block {0}': 'Ensuite : bloc {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Un bloc reçoit sa graine quand un validateur le propose. D’ici là, rien ne peut grandir.',
+	'Finished blocks': 'Blocs terminés',
+	'What the newest ones left': 'Ce que les plus récents ont laissé',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Ce plateau est aussi large que ta chaîne le permet aujourd’hui : {0}. Les plateaux jusqu’à {1} arrivent avec une version ultérieure de la chaîne, et les membres votent à son sujet.',
 };
 
 export const chain: Book = {

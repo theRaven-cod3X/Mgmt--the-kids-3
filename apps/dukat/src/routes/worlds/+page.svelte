@@ -235,6 +235,10 @@
 		{/if}
 	</div>
 {/snippet}
+<!-- The chain itself says how wide the next board is. When it is no wider than this one, the chain knows no wider one yet. -->
+{#snippet widest(w: World)}
+	{#if w.side >= 512 && (w.next ?? w.asked ?? w).side <= w.side}<p>{t('This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.', square(w.side), square(16384))}</p>{/if}
+{/snippet}
 <!-- How far a world has come on its way to a bigger board. -->
 {#snippet stages(w: World)}
 	{const found = $derived(game?.search?.world === w.id && !game.search.planet && game.search.found)}
@@ -258,6 +262,7 @@
 				{:else if mine && !w.next}
 					<p class="quiet">{w.generations ? t('This is the biggest board on this chain.') : t('Nothing lived here, so it cannot grow.')}</p>
 				{/if}
+				{#if mine}{@render widest(w)}{/if}
 				{#if mine && w.carries}{@render carries(w, w.carries)}{/if}
 				{#if w.stake}<p class="quiet">{t('Your stake: {0} DUKT', nice(w.stake))}</p>{/if}
 				{#if w.asked && w.stake && me}{@render looking(w, false)}{/if}
@@ -350,6 +355,7 @@
 {#if form?.is === 'grow' && form.world?.next && game}
 	{const w = $derived(form.world)}
 	<Form title={t('Grow it')} go={t('Go on')} act={grow(w)} onclose={() => (form = null)}>
+		{@render widest(w)}
 		<p>{form.world.next.round > 1 ? t('The board stays {0}. New squares join a quarter of it, and life has to develop for {1|generation|generations} more. The more rounds, the longer the search and the higher the fee.', square(form.world.next.side), form.world.next.target) : form.world.next.round ? t('The new board is {0}, the widest there is. Life on it has to develop for {1|generation|generations}.', square(form.world.next.side), form.world.next.target) : t('The new board is {0}. Life on it has to develop for {1|generation|generations}, {2} times as many as now.', square(form.world.next.side), form.world.next.target, game.times)}</p>
 		<p><b>{t('You set {0} DUKT aside', nice(form.world.next.fee))}</b></p>
 		<p class="quiet">{t('The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.')}</p>

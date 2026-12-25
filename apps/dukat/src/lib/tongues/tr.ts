@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Toplam yapılan',
 	'All the blocks this computer has made.': 'Bu bilgisayarın yaptığı bütün bloklar.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Kesintisiz çalışıyor, başlangıç: {0}. Bu uygulamayı kapattığında da çalışmaya devam eder.',
-	'In your newest block': 'En yeni bloğunda',
-	'The blocks before it, and what they left': 'Ondan önceki bloklar ve geriye bıraktıkları',
 	'{0} of {1} kinds found': '{1} türden {0} bulundu',
 	'It is in full health': 'Sağlığı tam yerinde',
 	'{0} of 5 hearts': '5 kalpten {0}',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'En az altı büyük kıtalı gezegeni “{0}” için istekte bulunuyor.',
 	'Its planet in the big world: **{0}**': 'Büyük dünyadaki gezegeni: **{0}**',
 	'Take your stake back': 'Payını geri al',
-	'It collects payments and votes': 'Ödemeleri ve oyları topluyor',
-	'A validator proposes it': 'Bir doğrulayıcı onu öneriyor',
 	'The validators sign it': 'Doğrulayıcılar onu imzalıyor',
 	'Your computer proposes this one.': 'Bunu senin bilgisayarın öneriyor.',
 	'Another validator proposes this one.': 'Bunu başka bir doğrulayıcı öneriyor.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Burada, pencerede çalışır ve “{0}” cüzdanın oynar. Uygulama bir şey imzalamadan önce sana sorar.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Bu uygulama şehrini bu bilgisayarda saklar. Bunun için cüzdana ihtiyacın yok ve zincir ondan habersizdir. Tarayıcında başladığın şehir orada kalır.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Senin cüzdanın oynar.** Topraklar ve hayvanlar bu uygulamada seçtiğin cüzdana gider. Tarayıcıda ise Keplr’daki cüzdana.',
+	'Block {0} grows now': 'Şimdi blok {0} büyüyor',
+	'It is signed and finished. Its picture grows until the next block comes.': 'İmzalandı ve bitti. Resmi, sonraki blok gelene kadar büyür.',
+	'Another validator made this one.': 'Bunu başka bir doğrulayıcı yaptı.',
+	'Next: block {0}': 'Sıradaki: blok {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Bir blok, tohumunu bir doğrulayıcı onu önerince alır. O zamana kadar hiçbir şey büyüyemez.',
+	'Finished blocks': 'Biten bloklar',
+	'What the newest ones left': 'En yenilerin geriye bıraktıkları',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Bu tahta, zincirinin bugün izin verdiği kadar geniş: {0}. {1} boyutuna kadar tahtalar zincirin daha sonraki bir sürümüyle gelir ve üyeler onu oylar.',
 };
 
 export const chain: Book = {

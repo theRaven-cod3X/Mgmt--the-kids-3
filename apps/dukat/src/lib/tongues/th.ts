@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'สร้างทั้งหมด',
 	'All the blocks this computer has made.': 'บล็อกทั้งหมดที่คอมพิวเตอร์เครื่องนี้สร้าง',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'ทำงานไม่หยุดตั้งแต่ {0} และทำงานต่อเมื่อคุณปิดแอปนี้',
-	'In your newest block': 'ในบล็อกล่าสุดของคุณ',
-	'The blocks before it, and what they left': 'บล็อกก่อนหน้าและสิ่งที่เหลือไว้',
 	'{0} of {1} kinds found': 'พบแล้ว {0} จาก {1} ชนิด',
 	'It is in full health': 'แข็งแรงเต็มที่',
 	'{0} of 5 hearts': 'หัวใจ {0} จาก 5 ดวง',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'อยากได้ดาวเคราะห์ของตัวเอง “{0}” ที่มีทวีปใหญ่อย่างน้อยหกทวีป',
 	'Its planet in the big world: **{0}**': 'ดาวเคราะห์ของมันในโลกใบใหญ่: **{0}**',
 	'Take your stake back': 'รับเหรียญค้ำของคุณคืน',
-	'It collects payments and votes': 'รวบรวมการจ่ายเงินและคะแนนเสียง',
-	'A validator proposes it': 'ผู้ตรวจสอบรายหนึ่งเสนอบล็อก',
 	'The validators sign it': 'เหล่าผู้ตรวจสอบลงนาม',
 	'Your computer proposes this one.': 'บล็อกนี้คอมพิวเตอร์ของคุณเป็นผู้เสนอ',
 	'Another validator proposes this one.': 'บล็อกนี้ผู้ตรวจสอบรายอื่นเป็นผู้เสนอ',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'เกมทำงานในหน้าต่างนี้ และกระเป๋าเงิน “{0}” ของคุณเป็นผู้เล่น แอปจะถามคุณก่อนลงนามทุกครั้ง',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'แอปนี้เก็บเมืองของคุณไว้ในคอมพิวเตอร์เครื่องนี้ ไม่ต้องใช้กระเป๋าเงิน และเชนไม่รู้อะไรเกี่ยวกับเมืองนี้ เมืองที่คุณเริ่มไว้ในเบราว์เซอร์จะยังอยู่ที่นั่น',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**กระเป๋าเงินของคุณเป็นผู้เล่น** ดินแดนและสัตว์จะไปยังกระเป๋าเงินที่คุณเลือกในแอปนี้ ส่วนในเบราว์เซอร์จะไปยังกระเป๋าเงินใน Keplr',
+	'Block {0} grows now': 'บล็อก {0} กำลังเติบโต',
+	'It is signed and finished. Its picture grows until the next block comes.': 'ลงนามและเสร็จแล้ว ภาพของมันเติบโตจนกว่าบล็อกถัดไปจะมา',
+	'Another validator made this one.': 'บล็อกนี้ผู้ตรวจสอบรายอื่นเป็นผู้สร้าง',
+	'Next: block {0}': 'ถัดไป: บล็อก {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'บล็อกจะได้เมล็ดเมื่อผู้ตรวจสอบเสนอบล็อกนั้น ก่อนหน้านั้นยังไม่มีอะไรเติบโตได้',
+	'Finished blocks': 'บล็อกที่เสร็จแล้ว',
+	'What the newest ones left': 'สิ่งที่บล็อกใหม่ล่าสุดเหลือไว้',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'กระดานนี้กว้างเท่าที่เชนของคุณอนุญาตในวันนี้: {0} กระดานขนาดสูงสุด {1} จะมากับเวอร์ชันถัดไปของเชน และสมาชิกจะลงคะแนนเรื่องนั้น',
 };
 
 export const chain: Book = {

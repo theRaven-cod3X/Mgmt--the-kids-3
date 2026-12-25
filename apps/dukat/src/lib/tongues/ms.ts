@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Dibuat semuanya',
 	'All the blocks this computer has made.': 'Semua blok yang dibuat oleh komputer ini.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Ia berjalan tanpa henti sejak {0}, dan terus berjalan apabila anda menutup aplikasi ini.',
-	'In your newest block': 'Dalam blok terbaharu anda',
-	'The blocks before it, and what they left': 'Blok sebelumnya dan apa yang ditinggalkannya',
 	'{0} of {1} kinds found': '{0} daripada {1} jenis ditemui',
 	'It is in full health': 'Ia sihat sepenuhnya',
 	'{0} of 5 hearts': '{0} daripada 5 hati',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Mahu planetnya sendiri “{0}”, dengan sekurang-kurangnya enam benua besar.',
 	'Its planet in the big world: **{0}**': 'Planetnya di dunia besar: **{0}**',
 	'Take your stake back': 'Ambil semula pegangan anda',
-	'It collects payments and votes': 'Mengumpulkan bayaran dan undi',
-	'A validator proposes it': 'Seorang pengesah mencadangkannya',
 	'The validators sign it': 'Para pengesah menandatanganinya',
 	'Your computer proposes this one.': 'Komputer anda mencadangkan blok ini.',
 	'Another validator proposes this one.': 'Pengesah lain mencadangkan blok ini.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Permainan berjalan di tetingkap ini, dan dompet anda “{0}” yang bermain. Aplikasi bertanya kepada anda sebelum menandatangani apa-apa.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Aplikasi ini menyimpan bandar anda pada komputer ini. Anda tidak perlu dompet untuknya, dan rantaian tidak tahu apa-apa tentangnya. Bandar yang anda mulakan dalam pelayar kekal di sana.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Dompet anda yang bermain.** Tanah dan haiwan pergi ke dompet yang anda pilih dalam aplikasi ini. Dalam pelayar, semuanya pergi ke dompet dalam Keplr.',
+	'Block {0} grows now': 'Blok {0} sedang membesar',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Ia sudah ditandatangani dan siap. Gambarnya membesar sehingga blok seterusnya tiba.',
+	'Another validator made this one.': 'Pengesah lain membuat blok ini.',
+	'Next: block {0}': 'Seterusnya: blok {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Blok mendapat benihnya apabila pengesah mencadangkannya. Sehingga itu tiada apa yang boleh membesar.',
+	'Finished blocks': 'Blok yang siap',
+	'What the newest ones left': 'Apa yang ditinggalkan oleh blok terbaharu',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Papan ini selebar yang dibenarkan oleh rantaian anda hari ini: {0}. Papan sehingga {1} datang bersama versi rantaian yang kemudian, dan para ahli mengundi tentangnya.',
 };
 
 export const chain: Book = {

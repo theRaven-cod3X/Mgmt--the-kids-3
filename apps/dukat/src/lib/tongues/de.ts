@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Insgesamt gemacht',
 	'All the blocks this computer has made.': 'Alle Blöcke, die dieser Computer gemacht hat.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Er läuft ohne Pause seit {0} und läuft weiter, wenn du diese App schließt.',
-	'In your newest block': 'In deinem neuesten Block',
-	'The blocks before it, and what they left': 'Die Blöcke davor und was sie hinterlassen haben',
 	'{0} of {1} kinds found': '{0} von {1} Arten gefunden',
 	'It is in full health': 'Er ist kerngesund',
 	'{0} of 5 hearts': '{0} von 5 Herzen',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Will ihren Planeten „{0}“, mit mindestens sechs großen Kontinenten.',
 	'Its planet in the big world: **{0}**': 'Ihr Planet in der großen Welt: **{0}**',
 	'Take your stake back': 'Deinen Stake zurücknehmen',
-	'It collects payments and votes': 'Er sammelt Zahlungen und Stimmen',
-	'A validator proposes it': 'Ein Validator schlägt ihn vor',
 	'The validators sign it': 'Die Validatoren unterschreiben ihn',
 	'Your computer proposes this one.': 'Diesen schlägt dein Computer vor.',
 	'Another validator proposes this one.': 'Diesen schlägt ein anderer Validator vor.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Es läuft hier im Fenster, und deine Wallet „{0}“ spielt. Die App fragt dich, bevor sie etwas unterschreibt.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Diese App bewahrt deine Stadt auf diesem Computer auf. Du brauchst dafür keine Wallet, und die Kette weiß nichts davon. Eine Stadt, die du im Browser begonnen hast, bleibt dort.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Deine Wallet spielt.** Länder und Tiere gehen an die Wallet, die du in dieser App gewählt hast. Im Browser gehen sie an die in Keplr.',
+	'Block {0} grows now': 'Block {0} wächst jetzt',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Er ist unterschrieben und fertig. Sein Bild wächst, bis der nächste Block kommt.',
+	'Another validator made this one.': 'Diesen hat ein anderer Validator gemacht.',
+	'Next: block {0}': 'Als Nächstes: Block {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Ein Block bekommt seinen Samen, wenn ein Validator ihn vorschlägt. Bis dahin kann nichts wachsen.',
+	'Finished blocks': 'Fertige Blöcke',
+	'What the newest ones left': 'Was die neuesten hinterlassen haben',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Dieses Brett ist so breit, wie deine Kette es heute erlaubt: {0}. Bretter bis {1} kommen mit einer späteren Version der Kette, und die Mitglieder stimmen darüber ab.',
 };
 
 export const chain: Book = {

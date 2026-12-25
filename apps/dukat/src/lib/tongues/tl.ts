@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Nagawa sa kabuuan',
 	'All the blocks this computer has made.': 'Lahat ng block na nagawa ng computer na ito.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Tuloy-tuloy itong tumatakbo mula {0}, at tuloy pa rin kapag isinara mo ang app na ito.',
-	'In your newest block': 'Sa pinakabago mong block',
-	'The blocks before it, and what they left': 'Ang mga block bago nito, at ang naiwan nila',
 	'{0} of {1} kinds found': '{0} sa {1} uri ang natagpuan',
 	'It is in full health': 'Malusog na malusog ito',
 	'{0} of 5 hearts': '{0} sa 5 puso',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Gusto ng sarili nitong planetang “{0}”, na may kahit anim na malalaking kontinente.',
 	'Its planet in the big world: **{0}**': 'Ang planeta nito sa malaking mundo: **{0}**',
 	'Take your stake back': 'Bawiin ang stake mo',
-	'It collects payments and votes': 'Nag-iipon ito ng bayad at boto',
-	'A validator proposes it': 'May validator na nagmumungkahi nito',
 	'The validators sign it': 'Pinipirmahan ito ng mga validator',
 	'Your computer proposes this one.': 'Ang computer mo ang nagmumungkahi nito.',
 	'Another validator proposes this one.': 'Ibang validator ang nagmumungkahi nito.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Tumatakbo ito dito sa window, at ang wallet mong “{0}” ang naglalaro. Nagtatanong muna ang app bago pumirma ng kahit ano.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Itinatago ng app na ito ang lungsod mo sa computer na ito. Hindi mo kailangan ng wallet para dito, at walang alam ang chain tungkol dito. Ang lungsod na sinimulan mo sa browser ay mananatili roon.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Ang wallet mo ang naglalaro.** Napupunta ang mga lupain at hayop sa wallet na pinili mo sa app na ito. Sa browser, napupunta ang mga ito sa nasa Keplr.',
+	'Block {0} grows now': 'Lumalaki ngayon ang block {0}',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Napirmahan at tapos na ito. Lumalaki ang larawan nito hanggang dumating ang susunod na block.',
+	'Another validator made this one.': 'Ibang validator ang gumawa nito.',
+	'Next: block {0}': 'Susunod: block {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Nakukuha ng block ang binhi nito kapag iminungkahi ito ng isang validator. Hanggang doon, walang puwedeng lumaki.',
+	'Finished blocks': 'Mga tapos na block',
+	'What the newest ones left': 'Ang naiwan ng mga pinakabago',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Ganito kalapad ang pinapayagan ng chain mo ngayon: {0}. Ang mga board na hanggang {1} ay darating kasama ng mas huling bersyon ng chain, at pagbobotohan iyon ng mga miyembro.',
 };
 
 export const chain: Book = {

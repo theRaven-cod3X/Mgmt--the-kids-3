@@ -8,7 +8,7 @@ import { CHAPTERS, hearts, isDone, levelOf, LEVELS, news, offered, QUESTS, STAR_
 import { EXAM } from '../src/lib/exam.ts';
 import { ICONS } from '../src/lib/icons.ts';
 import { replay, stagesOf, Walk } from '../src/lib/board.ts';
-import { dig, FIELD, FIRST, found, LOOK, PACE, rarest, reached, seed, SPECIES, turn } from '../src/lib/fossils.ts';
+import { dig, FIELD, FIRST, found, newest, PACE, pace, rarest, reached, seed, SPECIES } from '../src/lib/fossils.ts';
 import { GONE, gone, news as since } from '../src/lib/away.ts';
 import { bar, BEATS, pitch } from '../src/lib/music.ts';
 import { lines } from '../src/lib/guide.ts';
@@ -287,22 +287,27 @@ test('a drawing becomes a preset without the empty squares around it, and a brok
 	for (const text of [null, '{', '7']) assert.deepEqual(readPresets(text), []);
 });
 
-test('the block on show goes on by the clock, and each one has its turn', () => {
-	const stones = [10, 14, 18].map((height) => ({ height, hash: height + '', ends: 100 }));
-	const whole = FIRST + 100 * PACE + LOOK;
-	let show = turn(null, stones, 1000);
-	assert.deepEqual(show, { ...stones[2], since: 1000 }, 'the first look begins with the newest block');
+test('the block that grows is the newest one with a seed, and its picture follows the clock of the chain', () => {
+	const at = (ms) => new Date(ms).toISOString();
+	const sealed = (height) => ({ height, hash: `s${height}`, ours: height % 4 === 0 });
+	const waits = { height: 11, step: 0, ours: true, waiting: 0, seed: null, start: at(16_000), sealed: sealed(10) };
+	const first = newest(null, waits, 6000, 12_000);
+	assert.deepEqual(first, { height: 10, hash: 's10', ours: false, sealed: true, since: 10_000, every: 6000 }, 'whoever comes in between sees block 10 where it is now');
+	assert.equal(newest(first, waits, 7000, 13_000), first, 'it goes on, and does not begin again');
+	const proposed = newest(first, { ...waits, step: 2, seed: 's11' }, 6000, 16_200);
+	assert.deepEqual(proposed, { height: 11, hash: 's11', ours: true, sealed: false, since: 16_000, every: 6000 }, 'a proposed block grows at once');
+	const done = newest(proposed, { ...waits, height: 12, start: at(22_000), sealed: sealed(11) }, 6000, 17_000);
+	assert.deepEqual(done, { ...proposed, sealed: true }, 'and it goes on when it is finished');
+	assert.equal(newest(done, { ...waits, height: 40, start: at(190_500), sealed: sealed(39) }, 6000, 190_000).height, 39, 'after a closed window the newest one is there at once, and none in between');
+	assert.equal(newest(null, { ...waits, sealed: null }, 6000, 1), null);
+	assert.equal(newest(first, waits, 6000, 1000).since, 1000, 'a clock that was set back is no harm');
+});
+
+test('a picture has come to rest before the next block comes', () => {
 	assert.equal(reached(1000, 100, 1000), 0);
-	assert.equal(reached(1000, 100, 1000 + FIRST + 30 * PACE), 30, 'whoever left the room comes back to generation 30');
+	assert.equal(reached(1000, 100, 1000 + FIRST + 30 * PACE), 30);
 	assert.equal(reached(1000, 100, 1e9), 100);
-	assert.equal(reached(5000, 100, 1000), 0, 'a clock that was set back is no harm');
-	stones.push(...[22, 26].map((height) => ({ height, hash: height + '', ends: 100 })));
-	assert.equal(turn(show, stones, 999 + whole), show, 'it stays until it has been looked at');
-	assert.equal(turn(show, stones, 500).height, 22, 'nobody waits for a clock that was set back');
-	show = turn(show, stones, 1000 + whole);
-	assert.equal(show.height, 22, 'one block after the other');
-	assert.equal(show.since, 1000 + whole);
-	assert.equal(turn(show, stones.slice(0, 4), 1e9), show, 'and the last one waits for the next');
-	const many = [30, 34, 38, 42].map((height) => ({ height, hash: height + '', ends: 100 }));
-	assert.equal(turn(show, many, 1e9).height, 42, 'far behind, it goes on with the newest');
+	assert.equal(reached(5000, 100, 1000), 0);
+	for (const [ends, every] of [[1, 6000], [130, 6000], [400, 6000], [400, 60_000], [0, 6000]]) assert.equal(reached(0, ends, every - 1000, pace(ends, every)), ends, `${ends} in ${every}`);
+	assert.equal(pace(100, 60_000), PACE, 'and it is never hurried without a need');
 });
