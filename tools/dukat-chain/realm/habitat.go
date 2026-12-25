@@ -56,6 +56,10 @@ func (w World) MakeLand(x, y int) *Land {
 		l.settle(w.Grown.field())
 		return l
 	}
+	if w.Herds != nil {
+		l.herd(w.Seed, w.Herds.Piece(x, y))
+		return l
+	}
 	dice := chance(chanceOf(w.Seed, "life").at(x, y))
 	f := newField(LandSide, LandSide)
 	for range spots {
@@ -78,6 +82,11 @@ func (l *Land) settle(f *field) {
 	// None is left out, because its place in the list is a part of the animal's ID, and the sea changes.
 	l.Habitats = f.habitats()
 	l.Habitats = l.Habitats[:min(len(l.Habitats), AnimalsPerLand)]
+	l.drown()
+}
+
+// drown marks the habitats on which nobody can live now.
+func (l *Land) drown() {
 	for i := range l.Habitats {
 		h := &l.Habitats[i]
 		h.Drowned = !settles(l.Tiles[h.Y*LandSide+h.X])

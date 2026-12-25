@@ -82,8 +82,7 @@ func TestTheNetworkSharesOutTheJobs(t *testing.T) {
 	}
 	c.block(24*time.Hour, nil)
 	day = c.duties()
-	require.Equal(t, 5, count(day, "characters")+count(day, "answer")+count(day, "worlds"))
-	require.Greater(t, count(day, "characters"), 3)
+	require.Equal(t, []int{1, 3, 1}, []int{count(day, "answer"), count(day, "characters"), count(day, "worlds")}, "no job is left alone, and the rest goes where the wait is")
 
 	// One of those who play characters now invents an enormous wait, and the middle report is what counts.
 	liar := -1
@@ -121,11 +120,20 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 		res := c.send(k, &dukat.MsgReportWaiting{Sender: account(k).String(), Operator: operator(k), Answer: waited})
 		require.Zero(t, res.Code, res.Log)
 	}
-	earned := func() (all []string) {
-		for _, k := range c.operators {
-			all = append(all, c.workers()[operator(k)].Earned)
+	// Everybody answers the day's question alike, whichever job it is.
+	answer := func(who ...*secp256k1.PrivKey) {
+		t.Helper()
+		c.hour(1)
+		say := func(k *secp256k1.PrivKey) map[string]string {
+			return map[string]string{c.workers()[operator(k)].Duty: "abcd"}
 		}
-		return all
+		for _, k := range who {
+			require.Empty(t, c.seal(k, say(k)))
+		}
+		c.hour(13)
+		for _, k := range who {
+			require.Empty(t, c.open(k, say(k)))
+		}
 	}
 	pool := func() (balance string) {
 		var got dukat.QueryTrainingResponse
@@ -133,16 +141,18 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 		return got.Balance
 	}
 	c.block(24*time.Hour, nil)
+	answer(c.operators...)
 	for _, k := range c.operators {
 		report(k, 0)
 	}
 	c.block(24*time.Hour, nil)
-	require.Equal(t, []string{"", "", "", "", ""}, earned(), "an empty pool pays nobody")
+	require.Equal(t, []string{"", "", "", "", ""}, c.earned(), "an empty pool pays nobody")
 
 	fund := &dukat.MsgFundPool{Sender: account(c.operators[0]).String(), Pool: "training", Amount: "50000000"}
 	require.Zero(t, c.send(c.operators[0], fund).Code)
 	require.NoError(t, c.decide(&dukat.MsgPostTask{Authority: c.assembly.Authority, Id: "kept", Reward: "10000000", SpecHash: strings.Repeat("a1", 32),
 		Auditor: account(c.operators[0]).String(), TrainersNeeded: 2}))
+	answer(c.operators...)
 	// Four report, and a long wait earns no more than a short one. The fifth is silent.
 	for i, k := range c.operators[:4] {
 		report(k, uint32(i*1_000_000))
@@ -152,7 +162,7 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 		had = append(had, c.balance(account(k)))
 	}
 	c.block(24*time.Hour, nil)
-	require.Equal(t, []string{"100000", "100000", "100000", "100000", ""}, earned(), "a hundredth of the 40 dukáty that no task was promised")
+	require.Equal(t, []string{"100000", "100000", "100000", "100000", ""}, c.earned(), "a hundredth of the 40 dukáty that no task was promised")
 	require.Equal(t, "49600000", pool())
 	for i, k := range c.operators[:4] {
 		require.Equal(t, had[i]+100_000, c.balance(account(k)))
@@ -163,11 +173,12 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 
 	// Offering something else keeps what was earned, and whoever offers nothing any more earns nothing.
 	first := c.operators[0]
+	answer(first)
 	report(first, 0)
 	require.Zero(t, c.send(first, offer(first, "")).Code)
 	c.block(24*time.Hour, nil)
 	require.Equal(t, "49600000", pool())
-	require.Equal(t, "100000", earned()[0])
+	require.Equal(t, "100000", c.earned()[0])
 }
 
 func TestAnAwayValidatorGetsNoJob(t *testing.T) {

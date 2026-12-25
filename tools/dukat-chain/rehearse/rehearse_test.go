@@ -189,7 +189,7 @@ func (v *node) reachWithin(limit time.Duration, height int64) {
 	ok := assertWithin(limit, func() bool { return v.height() >= height })
 	if !ok {
 		logs, _ := os.ReadFile(filepath.Join(v.home, "log"))
-		v.t.Fatalf("%s stayed at height %d, wanted %d\n%.3000s", v.card.Name, v.height(), height, logs)
+		v.t.Fatalf("%s stayed at height %d, wanted %d\n%s", v.card.Name, v.height(), height, logs[max(0, len(logs)-6000):])
 	}
 }
 

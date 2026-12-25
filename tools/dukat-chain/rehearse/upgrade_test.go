@@ -20,10 +20,16 @@ import (
 // changed builds a dukatd from the program with some lines of app/ replaced: file, old text, new text.
 func changed(t *testing.T, changes ...[3]string) string {
 	t.Helper()
+	return changedIn(t, "..", changes...)
+}
+
+// changedIn does the same with the program in another folder, such as an older commit's tools/dukat-chain.
+func changedIn(t *testing.T, root string, changes ...[3]string) string {
+	t.Helper()
 	dir := t.TempDir()
 	texts, replace := map[string]string{}, map[string]string{}
 	for i, c := range changes {
-		source, err := filepath.Abs("../app/" + c[0])
+		source, err := filepath.Abs(filepath.Join(root, "app", c[0]))
 		require.NoError(t, err)
 		if texts[source] == "" {
 			data, err := os.ReadFile(source)
@@ -43,7 +49,9 @@ func changed(t *testing.T, changes ...[3]string) string {
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "overlay.json"), overlay, 0o600))
 	out := filepath.Join(dir, "dukatd")
-	said, err := exec.Command("go", "build", "-overlay", filepath.Join(dir, "overlay.json"), "-o", out, "../cmd/dukatd").CombinedOutput()
+	build := exec.Command("go", "build", "-overlay", filepath.Join(dir, "overlay.json"), "-o", out, "./cmd/dukatd")
+	build.Dir = root
+	said, err := build.CombinedOutput()
 	require.NoError(t, err, string(said))
 	return out
 }
@@ -82,6 +90,51 @@ func decided(name string, sum [sha256.Size]byte, at int64) [3]string {
 `, name, sum, at)}
 }
 
+// withoutDaily takes the module daily out of the program again.
+var withoutDaily = [][3]string{
+	{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
+	{"app.go", "realm.StoreKey, daily.StoreKey,", "realm.StoreKey,"},
+	{"app.go", "\t\tdaily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),\n", ""},
+	{"app.go", "daily.ModuleName, realm.ModuleName)", "realm.ModuleName)"},
+	{"app.go", "realm.ModuleName, daily.ModuleName,", "realm.ModuleName,"},
+	{"versions.go", "\nimport \"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", ""},
+	{"versions.go", "\t{name: \"world-of-the-day\", stores: []string{daily.StoreKey}},\n", ""},
+	{"versions.go", "\t{name: \"open-jobs\"},", "\t"},
+	{"versions.go", "\t{name: \"shared-planet\", change: silenceIsFree},\n", ""},
+	{"versions.go", "\t{name: \"boards-to-planets\"},\n", ""},
+	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
+	{"genesis.go", ", daily.StoreKey}", "}"},
+}
+
+// TestAChainTakesTheVersionsBetween votes straight for the version after the world of the day. The chain begins as the
+// practice chain of 25 December 2026 did, without a word about the versions it has.
+func TestAChainTakesTheVersionsBetween(t *testing.T) {
+	next := changed(t, newer("later")...)
+	data, err := os.ReadFile(next)
+	require.NoError(t, err)
+	const at = 12
+	before := program
+	t.Cleanup(func() { program = before })
+	program = changed(t, append([][3]string{decided("later", sha256.Sum256(data), at),
+		{"app.go", "\tbegins[stepsKey] = uint64(len(versions))\n", ""}}, withoutDaily...)...)
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(at - 1)
+	time.Sleep(3 * time.Second)
+	require.EqualValues(t, at, v.height())
+	require.NotContains(t, v.run("query", "upgrade", "module-versions", "--output", "json"), `"versions"`)
+	v.stop(syscall.SIGTERM)
+
+	program = next
+	v.start()
+	v.reach(at + 3)
+	require.Contains(t, v.run("query", "daily", "day", "--output", "json"), fmt.Sprintf(`"height": "%d"`, at), "the version between came along")
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"8"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
+	v.stop(syscall.SIGKILL)
+	v.start()
+	v.reach(at + 6)
+}
+
 // TestTheWorldOfTheDayComesToARunningChain takes a chain from the program without the module daily to this one.
 func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
 	data, err := os.ReadFile(program)
@@ -89,16 +142,7 @@ func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
 	const at = 16
 	next := program
 	t.Cleanup(func() { program = next })
-	program = changed(t, decided("world-of-the-day", sha256.Sum256(data), at),
-		[3]string{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
-		[3]string{"app.go", "realm.StoreKey, daily.StoreKey,", "realm.StoreKey,"},
-		[3]string{"app.go", "\t\tdaily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),\n", ""},
-		[3]string{"app.go", "envelope.ModuleName, daily.ModuleName)", "envelope.ModuleName)"},
-		[3]string{"app.go", "realm.ModuleName, daily.ModuleName,", "realm.ModuleName,"},
-		[3]string{"versions.go", "\nimport \"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", ""},
-		[3]string{"versions.go", "\t{name: \"world-of-the-day\", stores: []string{daily.StoreKey}},\n", ""},
-		[3]string{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
-		[3]string{"genesis.go", ", daily.StoreKey}", "}"})
+	program = changed(t, append([][3]string{decided("world-of-the-day", sha256.Sum256(data), at)}, withoutDaily...)...)
 
 	v := network(t, 1)[0]
 	v.start()
@@ -218,4 +262,60 @@ func TestFourValidatorsTakeANewVersion(t *testing.T) {
 	log, err := os.ReadFile(filepath.Join(nodes[3].home, "log"))
 	require.NoError(t, err)
 	require.Contains(t, string(log), "upgrade handler is missing for second")
+}
+
+// TestARunningChainGetsTheOpenJobs needs OLD_SOURCE, the folder tools/dukat-chain of an earlier commit. A chain of that
+// program takes this one, with all versions between, and then its computers do their jobs and grow the planet.
+func TestARunningChainGetsTheOpenJobs(t *testing.T) {
+	source := os.Getenv("OLD_SOURCE")
+	if source == "" {
+		t.Skip("OLD_SOURCE names no earlier commit")
+	}
+	const newest, day, at = "boards-to-planets", 60, 30
+	shortDays(t, "dukat/register.go", day)
+	next := program
+	data, err := os.ReadFile(next)
+	require.NoError(t, err)
+	program = changedIn(t, source, decided(newest, sha256.Sum256(data), at))
+
+	nodes := network(t, 4)
+	for _, v := range nodes {
+		v.start()
+	}
+	nodes[0].reach(3)
+	wallet := openWallet(t, nodes[0])
+	id := sendWorld(t, nodes[0])
+	helper := sdk.AccAddress(nodes[1].operator.PubKey().Address()).String()
+	require.Empty(t, signAndSend(t, nodes[2].operator, answers{"do": "offer_jobs", "jobs": []string{"answer"}, "to": helper}))
+	for _, v := range nodes {
+		v.reach(at - 1)
+	}
+	time.Sleep(3 * time.Second)
+	mine := sdk.AccAddress(nodes[3].operator.PubKey().Address()).String()
+	coins := nodes[0].run("query", "bank", "balances", mine, "--output", "json")
+	world := nodes[0].run("query", "dukat", "world", id, "--output", "json")
+	require.Contains(t, nodes[0].run("query", "dukat", "jobs", "--output", "json"), helper)
+	for _, v := range nodes {
+		require.EqualValues(t, at, v.height(), "the older program stops here")
+		v.stop(syscall.SIGTERM)
+	}
+
+	program = next
+	for _, v := range nodes {
+		v.start()
+	}
+	for _, v := range nodes {
+		v.reach(at + 3)
+		require.Equal(t, nodes[0].appHash(at+2), v.appHash(at+2))
+	}
+	require.Equal(t, coins, nodes[0].run("query", "bank", "balances", mine, "--output", "json"))
+	require.Equal(t, world, nodes[0].run("query", "dukat", "world", id, "--output", "json"))
+	require.Contains(t, nodes[0].run("query", "dukat", "jobs", "--output", "json"), helper, "an offer from before still stands")
+	require.Contains(t, nodes[0].run("query", "daily", "day", "--output", "json"), `"height"`)
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"7"`, nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, `"slash_fraction_downtime": ?"0\.0+"`, nodes[0].run("query", "slashing", "params", "--output", "json"), "silence is free")
+	began := nodes[0].planet()
+	require.Equal(t, 1, began.Planet.Number)
+	require.Greater(t, began.generation(), 0, "and all of them grow the planet")
+	theirJobs(t, nodes, wallet, day)
 }

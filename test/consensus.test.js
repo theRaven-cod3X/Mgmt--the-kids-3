@@ -55,10 +55,10 @@ test('the cap in numbers: twice an equal share, and always under a third', () =>
   assert.equal(mayDelegate({ a: 1n, b: 1n }, 'a', 1_000n), true);
 });
 
-test('a lie costs 5% and the licence for good; staying away costs a little and jail; three jails in a year go to a vote', () => {
+test('a lie costs 5% and the licence for good; staying away costs only jail; three jails in a year go to a vote', () => {
   const stake = 1_000_000n * DUK;
   assert.deepEqual(slashFor('double-sign', stake), { slashed: 50_000n * DUK, jailed: true, licenceRevoked: true });
-  assert.deepEqual(slashFor('downtime', stake), { slashed: 100n * DUK, jailed: true, licenceRevoked: false });
+  assert.deepEqual(slashFor('downtime', stake), { slashed: 0n, jailed: true, licenceRevoked: false });
   assert.throws(() => slashFor(/** @type {any} */ ('rudeness'), stake), /Unknown fault/);
   assert.deepEqual([2, 3].map((n) => recallDue(n)), [false, true]);
 });

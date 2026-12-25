@@ -11,7 +11,6 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
-	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"github.com/stretchr/testify/require"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
@@ -149,8 +148,6 @@ func TestThreeJailsInAYearCallForARecall(t *testing.T) {
 		require.Zero(t, code, log)
 		c.block(5*time.Second, nil)
 	}
-	// Each jail costs 0.01%, and an operator comes back only with its full 1,000 bonded. One dukát more is enough.
-	require.Empty(t, c.send(key, stakingtypes.NewMsgDelegate(account(key).String(), operator(key), coin(1))).Log)
 	jail()
 	c.block(200*24*time.Hour, nil)
 	jail()
@@ -161,4 +158,7 @@ func TestThreeJailsInAYearCallForARecall(t *testing.T) {
 	jail()
 	require.Equal(t, []string{operator(key)}, due())
 	require.False(t, c.jailed(key), "the chain only tells: the members decide")
+	v, err := c.Staking.GetValidator(c.ctx(), sdk.ValAddress(account(key)))
+	require.NoError(t, err)
+	require.Equal(t, coin(1000).Amount, v.Tokens, "silence costs no stake")
 }

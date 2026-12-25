@@ -10,4 +10,9 @@ var versions = []step{
 	{name: "endless-planets"}, // a ship that sails past the edge finds a new part of the planet (../realm/part.go)
 	{name: "red-banners"},     // rivalry only between those who raise a banner, a second way to pay, honour for founders
 	{name: "world-of-the-day", stores: []string{daily.StoreKey}},
+	{name: "open-jobs"}, // more jobs for validators, and a daily question that shows who really does them (../dukat/register.go)
+	// All validators grow one planet, a generation in each block (../mining/planet.go), and silence costs no stake any more.
+	{name: "shared-planet", change: silenceIsFree},
+	// A world grows on past 512 by 512, until its board is as wide as a planet (../mining/wide.go).
+	{name: "boards-to-planets"},
 }

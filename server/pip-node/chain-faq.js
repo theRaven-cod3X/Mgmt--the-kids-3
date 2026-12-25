@@ -73,9 +73,9 @@ export const CHAIN_FAQ = Object.freeze([
     id: 'stake-risk',
     question: { en: 'Can I lose staked coins?', sk: 'Môžem prísť o vložené mince?', cs: 'Můžu přijít o vložené mince?' },
     answer: {
-      en: 'Yes, a part. If your validator signs two different blocks at one height, 5% is taken. If it stays away too long, 0.01% is taken.',
-      sk: 'Áno, časť. Ak tvoj validátor podpíše dva rôzne bloky v tej istej výške, príde sa o 5 %. Ak je príliš dlho preč, príde sa o 0,01 %.',
-      cs: 'Ano, o část. Pokud tvůj validátor podepíše dva různé bloky ve stejné výšce, přijde se o 5 %. Pokud je příliš dlouho pryč, přijde se o 0,01 %.',
+      en: 'Yes, a part. If your validator signs two different blocks at one height, 5% is taken. For each false drawing of new ground after the first, 5% is taken too. Staying away costs nothing.',
+      sk: 'Áno, časť. Ak tvoj validátor podpíše dva rôzne bloky v tej istej výške, príde sa o 5 %. Za každý nepravdivý kus novej zeme okrem prvého sa tiež príde o 5 %. Za neprítomnosť sa nestratí nič.',
+      cs: 'Ano, o část. Pokud tvůj validátor podepíše dva různé bloky ve stejné výšce, přijde se o 5 %. Za každý nepravdivý kus nové země kromě prvního se také přijde o 5 %. Za nepřítomnost se neztratí nic.',
     },
   },
   {

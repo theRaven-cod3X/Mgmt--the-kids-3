@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 
 	"cosmossdk.io/math"
 
@@ -13,30 +14,24 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 )
 
-// The validators' computers also run Pip's model. Each operator says which jobs it takes, and once a day this rule
-// gives every one of them the job that comes first there, by what the network needs. The model, the questions and the
-// answers never touch the chain: it only knows who offers what and how long requests waited.
+// The validators' computers do more than keep blocks (register.go). Each operator says which jobs it takes, and once a
+// day this rule gives every one of them the job that comes first there, by what the network needs. The model and what
+// people ask never touch the chain: it only knows who offers what, how long requests waited, and the answers to its own
+// daily question (proof.go).
 //
 // Every job earns from the contributor pool, and none changes a validator's weight. Training is paid by the task, once
 // the results agree (training.go). The others share a small part of the pool each day, in equal parts. No new dukáty are
-// made for it. The chain cannot tell whether a job was done well, only that the computer had it and reported that day.
+// made for it.
 
 // dayPart is the part of the free pool that a day's jobs share: a hundredth, so the pool never runs dry.
 const dayPart = 100
 
-const (
-	jobTrain      = "train"
-	jobAnswer     = "answer"
-	jobCharacters = "characters"
-	jobWorlds     = "worlds"
-)
-
-// served are the jobs that answer requests. Pip comes first when nothing else decides.
-var served = []string{jobAnswer, jobCharacters, jobWorlds}
+// mostReached is how many doors one report may name.
+const mostReached = 200
 
 func workerKey(operator sdk.ValAddress) []byte { return append([]byte{workerPrefix[0]}, operator...) }
 
-func today(ctx context.Context) int64 { return sdk.UnwrapSDKContext(ctx).BlockTime().Unix() / 86_400 }
+func today(ctx context.Context) int64 { return sdk.UnwrapSDKContext(ctx).BlockTime().Unix() / Day }
 
 func (w Worker) takes(job string) bool { return slices.Contains(w.Jobs, job) }
 
@@ -46,9 +41,15 @@ func (w Worker) waited(job string) uint64 {
 		return uint64(w.Answer)
 	case jobCharacters:
 		return uint64(w.Characters)
-	default:
+	case jobWorlds:
 		return uint64(w.Worlds)
 	}
+	for _, o := range w.Others {
+		if o.Job == job {
+			return uint64(o.Seconds)
+		}
+	}
+	return 0
 }
 
 func (k Keeper) worker(ctx context.Context, operator sdk.ValAddress) (w Worker, found bool, err error) {
@@ -97,8 +98,8 @@ func (k Keeper) offerJobs(ctx context.Context, operator sdk.ValAddress, jobs []s
 		return err
 	}
 	for i, job := range jobs {
-		if job != jobTrain && !slices.Contains(served, job) {
-			return sdkerrors.ErrInvalidRequest.Wrap(`the jobs are "train", "answer", "characters" and "worlds"`)
+		if !slices.Contains(jobNames(), job) {
+			return sdkerrors.ErrInvalidRequest.Wrap("the jobs are " + strings.Join(jobNames(), ", "))
 		}
 		if slices.Contains(jobs[:i], job) {
 			return sdkerrors.ErrInvalidRequest.Wrap("name each job once")
@@ -153,6 +154,20 @@ func (k Keeper) reportWaiting(ctx context.Context, msg *MsgReportWaiting) error 
 	if err := k.MayReport(ctx, who, msg.Operator); err != nil {
 		return err
 	}
+	for i, o := range msg.Others {
+		_, known := dailyNamed(o.Job)
+		if !known || slices.Contains([]string{jobAnswer, jobCharacters, jobWorlds}, o.Job) || slices.ContainsFunc(msg.Others[:i], func(b JobWait) bool { return b.Job == o.Job }) {
+			return sdkerrors.ErrInvalidRequest.Wrap("name each other job once")
+		}
+	}
+	if len(msg.Reached) > mostReached {
+		return sdkerrors.ErrInvalidRequest.Wrapf("a report names at most %d doors", mostReached)
+	}
+	for i, at := range msg.Reached {
+		if _, err := sdk.ValAddressFromBech32(at); err != nil || slices.Contains(msg.Reached[:i], at) {
+			return sdkerrors.ErrInvalidAddress.Wrap("name each validator you reached once")
+		}
+	}
 	operator, err := sdk.ValAddressFromBech32(msg.Operator)
 	if err != nil {
 		return err
@@ -161,7 +176,7 @@ func (k Keeper) reportWaiting(ctx context.Context, msg *MsgReportWaiting) error 
 	if err != nil {
 		return err
 	}
-	w.Reported, w.Answer, w.Characters, w.Worlds = today(ctx), msg.Answer, msg.Characters, msg.Worlds
+	w.Reported, w.Answer, w.Characters, w.Worlds, w.Others, w.Reached = today(ctx), msg.Answer, msg.Characters, msg.Worlds, msg.Others, msg.Reached
 	return k.setWorker(ctx, w)
 }
 
@@ -187,6 +202,18 @@ func (k Keeper) shareJobs(ctx context.Context) error {
 		return err
 	}
 	needs := neededBy(all, day-1)
+	// On the first day of a chain, or of this rule on an older one, there was no question yet, and a report is enough.
+	drawn, _, _, err := k.seed(ctx)
+	if err != nil {
+		return err
+	}
+	did, err := k.proved(ctx, all, day-1)
+	if err != nil {
+		return err
+	}
+	if err := k.drawSeed(ctx, day); err != nil {
+		return err
+	}
 	var ready []*Worker
 	before := map[string]Worker{} // looked up by name, never walked through
 	for i := range all {
@@ -207,7 +234,7 @@ func (k Keeper) shareJobs(ctx context.Context) error {
 			ready = append(ready, w)
 		}
 	}
-	if err := k.payJobs(ctx, ready, before, day-1); err != nil {
+	if err := k.payJobs(ctx, ready, before, day-1, func(operator string) bool { return drawn < day-1 || did[operator] }); err != nil {
 		return err
 	}
 	for _, t := range tasks {
@@ -224,11 +251,11 @@ func (k Keeper) shareJobs(ctx context.Context) error {
 	return nil
 }
 
-// payJobs pays for the day that has ended: everyone who had a job, reported that day and is still at work.
-func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]Worker, day int64) error {
+// payJobs pays for the day that has ended: everyone who had a job, reported that day, proved it and is still at work.
+func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]Worker, day int64, proved func(operator string) bool) error {
 	var worked []*Worker
 	for _, w := range ready {
-		if slices.Contains(served, before[w.Operator].Duty) && w.Reported == day {
+		if _, had := dailyNamed(before[w.Operator].Duty); had && w.Reported == day && proved(w.Operator) {
 			worked = append(worked, w)
 		}
 	}
@@ -333,7 +360,8 @@ func lastFor(job string, w *Worker, ready []*Worker) bool {
 // one of three who exaggerates changes nothing. If nobody had the job, everyone who takes it is heard.
 func neededBy(all []Worker, day int64) map[string]uint64 {
 	needs := map[string]uint64{}
-	for _, job := range served {
+	for _, j := range daily {
+		job := j.name
 		var had, take []uint64
 		for _, w := range all {
 			if w.Reported != day || !w.takes(job) {
@@ -355,20 +383,54 @@ func neededBy(all []Worker, day int64) map[string]uint64 {
 	return needs
 }
 
-// divide gives each computer that does not train one job. The next one always goes where the wait for each computer
-// would be longest, and among those who take that job to the one with the least choice.
+// somethingToWatch tells whether somebody already has a job that this computer could check.
+func somethingToWatch(w *Worker, count map[string]uint64) bool {
+	return slices.ContainsFunc(daily, func(j dailyJob) bool { return j.name != jobWatch && !j.door && w.takes(j.name) && count[j.name] > 0 })
+}
+
+// watchdog finds the free computer that can check the most jobs, if one is due. The second computer of a day watches, so
+// that two can be compared, and the fourth does too: with three answers to each question, one wrong answer is outvoted
+// instead of leaving two that nobody can tell apart.
+func watchdog(ready []*Worker, count map[string]uint64) (best *Worker) {
+	others := uint64(0)
+	for _, d := range daily {
+		if d.name != jobWatch {
+			others += count[d.name]
+		}
+	}
+	if has := count[jobWatch]; has > 1 || others <= has {
+		return nil
+	}
+	for _, w := range ready {
+		if w.Duty == "" && w.takes(jobWatch) && somethingToWatch(w, count) && (best == nil || len(w.Jobs) > len(best.Jobs)) {
+			best = w
+		}
+	}
+	return best
+}
+
+// divide gives each computer that does not train one job. The first two watchdogs come early (see above). Apart from
+// them, no job gets a second computer while another has none, and the next one goes where the wait for each computer
+// would be longest. Among those who take that job it goes to the one with the least choice.
 func divide(ready []*Worker, needs map[string]uint64) {
 	count := map[string]uint64{}
 	for {
+		if w := watchdog(ready, count); w != nil {
+			w.Duty = jobWatch
+			count[jobWatch]++
+			continue
+		}
 		job, best := "", (*Worker)(nil)
-		for _, j := range served {
+		for _, d := range daily {
+			j := d.name
 			// One is added so that quiet days spread the computers evenly.
-			if job != "" && (needs[j]+1)*(count[job]+1) <= (needs[job]+1)*(count[j]+1) {
+			if job != "" && !(count[j] == 0 && count[job] > 0) &&
+				(count[j] > 0 && count[job] == 0 || (needs[j]+1)*(count[job]+1) <= (needs[job]+1)*(count[j]+1)) {
 				continue
 			}
 			var next *Worker
 			for _, w := range ready {
-				if w.Duty == "" && w.takes(j) && (next == nil || len(w.Jobs) < len(next.Jobs)) {
+				if w.Duty == "" && w.takes(j) && (j != jobWatch || somethingToWatch(w, count)) && (next == nil || len(w.Jobs) < len(next.Jobs)) {
 					next = w
 				}
 			}

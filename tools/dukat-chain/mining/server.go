@@ -3,6 +3,7 @@ package mining
 import (
 	"context"
 	"encoding/json"
+	"slices"
 
 	"cosmossdk.io/math"
 
@@ -158,6 +159,9 @@ func (s server) CloseWorld(ctx context.Context, msg *MsgCloseWorld) (*MsgCloseWo
 	if w.Round == nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world is not open")
 	}
+	if w.Round.Playing() {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("the chain is playing this board, and nothing is set aside any more")
+	}
 	round := *w.Round
 	own, helped, err := round.parts()
 	if err != nil {
@@ -277,7 +281,7 @@ func (s server) World(ctx context.Context, req *QueryWorldRequest) (*QueryWorldR
 	if res.Revisions, err = s.revisions(ctx, w.Id); err != nil {
 		return nil, err
 	}
-	res.Board, err = s.store.OpenKVStore(ctx).Get(key(boardPrefix, w.Id))
+	res.Board, err = s.test(ctx, w)
 	return res, err
 }
 
@@ -321,4 +325,61 @@ func (s server) Stake(ctx context.Context, req *QueryStakeRequest) (*QueryStakeR
 func (s server) Rules(ctx context.Context, _ *QueryRulesRequest) (*QueryRulesResponse, error) {
 	r, err := s.rules(ctx)
 	return &QueryRulesResponse{Rules: r}, err
+}
+
+func (s server) Planet(ctx context.Context, req *QueryPlanetRequest) (*QueryPlanetResponse, error) {
+	p, found, err := s.planetBy(ctx, req.Number)
+	if err != nil || !found {
+		return &QueryPlanetResponse{}, err
+	}
+	// All planets together, one after the other: the first is ready at 16,000 and the second at 32,000.
+	ready := s.ground.times.ready
+	res := &QueryPlanetResponse{Planet: p, ReadyAt: uint64(p.Number) * ready, NextAt: uint64(p.Number+1) * ready, Race: s.ground.race(p)}
+	if p.Generation < ready {
+		res.Left = ready - p.Generation
+	}
+	if res.Faults, err = s.faults(ctx); err != nil {
+		return nil, err
+	}
+	for i, f := range res.Faults {
+		if res.Faults[i].TopUpBy, err = s.validators.TopUpBy(ctx, f.Operator); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (s server) PlanetPicture(ctx context.Context, req *QueryPlanetPictureRequest) (*QueryPlanetPictureResponse, error) {
+	return s.planetPicture(ctx, req.Number)
+}
+
+func (s server) PlanetPiece(ctx context.Context, req *QueryPlanetPieceRequest) (*QueryPlanetPieceResponse, error) {
+	at, data, err := s.Keeper.PlanetPiece(ctx, req.Number, req.X, req.Y)
+	return &QueryPlanetPieceResponse{Generation: at, Board: data}, err
+}
+
+func (s server) Planted(ctx context.Context, req *QueryPlantedRequest) (*QueryPlantedResponse, error) {
+	p, _, err := s.planetBy(ctx, req.Number)
+	if err != nil {
+		return nil, err
+	}
+	all := numbered(plantedPrefix, p.Number)
+	from := all
+	if req.After != "" {
+		from = append(append(slices.Clone(all), req.After...), 0)
+	}
+	it, err := s.store.OpenKVStore(ctx).Iterator(from, storetypes.PrefixEndBytes(all))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+	res := &QueryPlantedResponse{}
+	for ; it.Valid() && len(res.Planted) < pageOfPlanted; it.Next() {
+		var w Planted
+		if err := w.Unmarshal(it.Value()); err != nil {
+			return nil, err
+		}
+		res.Planted = append(res.Planted, w)
+	}
+	return res, nil
 }

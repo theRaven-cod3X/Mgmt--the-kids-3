@@ -54,6 +54,21 @@ type player struct {
 	a        *app.App
 }
 
+func plays(v *node, a *app.App) *player {
+	v.t.Helper()
+	var info struct {
+		Account struct {
+			Number   string `json:"account_number"`
+			Sequence string `json:"sequence"`
+		} `json:"info"`
+	}
+	out := v.run("query", "auth", "account-info", v.card.Operator, "--output", "json")
+	require.NoError(v.t, json.Unmarshal([]byte(out), &info), out)
+	number, _ := strconv.ParseUint(info.Account.Number, 10, 64)
+	sequence, _ := strconv.ParseUint(info.Account.Sequence, 10, 64)
+	return &player{node: v, number: number, sequence: sequence, a: a}
+}
+
 func (p *player) do(args ...string) {
 	p.t.Helper()
 	cmd := p.command(append([]string{"world", args[0], p.card.Operator}, args[1:]...)...)
@@ -137,18 +152,7 @@ func TestPlayAndMineAcrossFourNodes(t *testing.T) {
 		v.reach(3)
 	}
 	a := app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{})
-	as := func(v *node) *player {
-		var info struct {
-			Account struct {
-				Number string `json:"account_number"`
-			} `json:"info"`
-		}
-		out := v.run("query", "auth", "account-info", v.card.Operator, "--output", "json")
-		require.NoError(t, json.Unmarshal([]byte(out), &info), out)
-		number, _ := strconv.ParseUint(info.Account.Number, 10, 64)
-		return &player{node: v, number: number, a: a}
-	}
-	owner, solver := as(nodes[0]), as(nodes[1])
+	owner, solver := plays(nodes[0], a), plays(nodes[1], a)
 
 	small, big := []byte(strings.Repeat("0", 64)), []byte(strings.Repeat("0", 256))
 	for _, i := range []int{19, 20, 26, 27, 35} {

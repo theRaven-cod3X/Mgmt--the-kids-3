@@ -5,7 +5,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Folder | What is in it |
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
-| `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
+| `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)), and the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
 | `daily/` | The world of the day: one board for everybody, with no transaction and no coins ([the guide](../../docs/WORLD-OF-THE-DAY.md)) |
 | `envelope/` | Payments that travel in worlds: which world carries one, what it earns, and what waits ([the guide](../../docs/PAYMENTS-IN-WORLDS.md)) |
 | `realm/` | The big world: land and habitats out of the Game of Life, the replay of trips, lands and animals as NFTs ([the guide](../../docs/REALM.md)) |
@@ -28,13 +28,15 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | No validator with a third of all stake, or twice an equal share | Checked on every new delegation once there are four validators. Leaving is never refused |
 | The Founder's locked pools never stake | A list in the genesis. The workshop has no such pools |
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
-| Staying away: 0.01% and jail | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks |
+| Staying away: jail, and no stake | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts it and takes nothing |
+| All validators grow one planet | One generation in each block, a race for new ground, a warning for the first false drawing and 5% for each one after it ([rules](../../docs/PLANET.md)) |
+| Below 1,000 dukáty through that penalty: 30 days to top up | Then the validator rests until it has them. This waits while fewer than four others would stay |
 | 5% a year from the reserve, the rest stays owed | Paid every block into the standard distribution module |
 | Every transaction pays a base fee, and the chain burns it | `dukat/fee.go`. The price rises after a block more than half full and falls after an emptier one, by at most 12.5%. It starts at 0.001 dukát for a million gas and never falls below that. What a transaction offers on top is a tip and goes out with the validators' pay |
 | Every payment travels in a world and pays a small fee for it | `envelope/`. It comes out of what the transaction offers above the base fee. Validators, Pip's purse and the world's owner share it, and the rest is burned |
 | A new version of the program begins only after a vote on its checksum | `x/upgrade`, with the timelock as its only authority (`app/upgrades.go`) |
 | The treasury secures the chain in equal parts | `MsgStakeTreasury`, only by vote. `MsgShareTreasuryStake` keeps the parts equal and brings the rewards home |
-| Validators share the jobs for Pip's model by need | `MsgOfferJobs` and `MsgReportWaiting`, and one sharing a day (see below). Paid from the contributor pool, with no penalty and no weight |
+| Validators share more jobs by need | `MsgOfferJobs`, a daily question under seal and one sharing a day (see below). Paid from the contributor pool, with no penalty and no weight |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
@@ -42,21 +44,40 @@ Three things are left out on purpose. There is no `gov` module, because coins ne
 
 ## Jobs for Pip's model
 
-The validators' computers can also train Pip's model (`train`), answer for Pip (`answer`), play the world game's characters (`characters`) and suggest worlds (`worlds`). `dukat/jobs.go` shares this out. `dukatd query dukat jobs` shows the day's list.
+Every validator keeps the blocks. Its computer can do more, and `dukat/register.go` lists all of it in one place. A new job is a line there, a name in `app/versions.go`, a program that does it, and a vote. `dukatd query dukat jobs` or `dukat-wallet jobs` shows the day's list.
+
+| Job | What the computer does | How the others can tell |
+| --- | --- | --- |
+| `answer` | Answers questions as Pip | The day's question to the model |
+| `characters` | Speaks for the characters of the world game | The day's question to the model |
+| `teach` | Teaches Pip's model in the background ([how](../pip-learn/README.md)) | The diary of a small lesson drawn for the day: how wrong the model still was after each of 32 steps, in coarse levels |
+| `watch` | Answers the day's question of every other job it takes | Its answers stand beside theirs |
+| `chronicle` | Keeps every block since the first | The checksum of one old block |
+| `worlds` | Serves the world game to members without a node | The day's question. **No program yet** |
+| `gate` | Lets new computers in | More than half of the others reached it. **No program yet** |
+| `weather` | Makes the day's weather by a fixed rule | The weather itself. **No program yet**: it needs the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
+| `story` | Tells the day's news in reviewed sentences | The checksum of what happened, and which sentences the model chose |
+| `post` | Carries letters between cities | More than half of the others reached it. **No program yet** |
+| `train` | Trains Pip's model for a task of the Assembly | The same result from at least two (below) |
 
 1. **An operator offers what it likes**, with `MsgOfferJobs`. No jobs ends the offer at once. Nothing is compulsory, and a weak laptop can stay a validator without any job.
-2. **Each computer reports once a day** how many seconds requests waited there, added up for each job, with `MsgReportWaiting`. Never what anybody asked. The operator can name a **helper**, an account that may only do this. So the operator's key stays off that computer. The helper needs no coins, because the treasury pays for its reports.
-3. **At the first block of a day (UTC) each one gets the job that comes first there.** Other jobs it offers can still be done in between. A validator that is jailed or out of the bonded set gets none.
+2. **At the first block of a day (UTC) each one gets the job that comes first there** (`dukat/jobs.go`). Other jobs it offers can still be done in between. A validator that is jailed or out of the bonded set gets none.
    - An open training task first gets the trainers it lacks. Whoever trained for it yesterday goes on, then come those with the fewest training days. The auditor is never called, and the last computer that answers for Pip never leaves him. Any member can still train without being called.
-   - The rest is divided so that the longest wait for each computer becomes as short as it can. A job's wait is the middle report of those who had it yesterday, times their number. So with three or more of them, one who exaggerates changes nothing. With one or two, it can.
-4. **Every job earns from the contributor pool.** Training is paid by the task, as below. Everyone who had one of the other jobs yesterday, reported that day and is still at work gets an equal share of a hundredth of the pool. What open tasks were promised is left out. The pool starts empty, and no new dukáty are made for this: the members fill it by vote, or anyone with `MsgFundPool`.
-5. **What the pay proves, and what not.** The chain knows that a computer had the job and reported. It cannot see whether it answered, or answered well, so somebody could collect a share for nothing. The reported waiting time never changes the pay. A daily proof that the computer really runs the model is the next step. Nobody is punished for a job or gets weight for one.
+   - Apart from the watchdogs, no job gets a second computer while another has none. The rest goes where requests waited longest for each computer. A job's wait is the middle report of those who had it yesterday, times their number. So with three or more of them, one who exaggerates changes nothing. With one or two, it can.
+   - A watchdog comes only when somebody else has a job that it can check. If enough of them offer it, the second computer watches and the fourth does too. So two computers already compare, and from four on every question has three answers, and one wrong answer is outvoted. With two or three, two answers that differ leave nobody paid for that question, because nobody can tell which one is wrong.
+3. **The same block draws a number, and the day's question follows from it** (`dukat/proof.go`). Before noon each computer hands in its answer under seal (`MsgSealAnswers`), after noon it opens it (`MsgOpenAnswers`). So nobody can copy. Two answers of a model may differ in 4 of 32 places, because two processors sometimes disagree about a close choice. So may two diaries of a lesson. For the news, one choice may differ. `dukat-wallet news` shows what the storyteller counts: all blocks of the last full day by UTC, and in them only what went through. It names nobody. All other answers must be equal.
+4. **Each computer reports once a day** how many seconds requests waited there, added up for each job, and whose doors it reached (`MsgReportWaiting`). Never what anybody asked.
+5. **The next day the chain compares and pays.** Everyone who had a daily job, reported, answered like more than half and is still at work gets an equal share of a hundredth of the contributor pool. What open tasks were promised is left out. The pool starts empty, and no new dukáty are made for this: the members fill it by vote, or anyone with `MsgFundPool`. A training task (`train`) is paid by the task.
 
-If all seals of a task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
+**What the proof shows, and what not.** Nobody is punished for a different answer: it is not paid, and that is all, because a broken computer and a lazy one look the same from here. If only one computer had a job, there is nothing to compare, and it is paid (the Charter, Part X). Two who disagree are both unpaid. If most of them agree on a lie, it counts. The proof shows that a computer can do the job, not that it was kind to everybody who asked. What the computers agree on changes no coin, no land and no board.
 
-In the wallet, `dukat-wallet jobs` shows the day's list, `offer WALLET answer characters train` makes the offer, `offer WALLET none` ends it, and `report WALLET` sends what `dukat-pip` counted on this computer that day. `worlds` cannot be offered there, because nothing serves it yet.
+**A computer that works by itself.** The operator's key should not lie open on it. `dukat-wallet offer WALLET answer watch chronicle --by-itself` makes a helper's key on this computer and names it in the offer. On the chain a helper may seal, open and report for this one validator, and nothing else. It holds no coins, because the treasury pays for these messages. Then `dukat-wallet work` does the day's part until it is stopped. Without a helper, `dukat-wallet report WALLET` sends a report by hand, but only `work` answers the day's question.
 
-**Not built yet:** a report that goes out by itself, and the private connections on which a computer answers for others.
+A chronicler needs a node that keeps every block (`min-retain-blocks = 0`, as it is by default).
+
+If all seals of a training task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
+
+**Not built yet:** the programs marked above, a service that starts `dukat-wallet work` with the computer, and the private connections on which a computer answers for others.
 
 ## Training work
 
@@ -242,9 +263,11 @@ On a laptop `deploy/dukat-upgrade.sh` does all of it, with `dukat-wallet new-ver
 **For whoever changes the chain's rules.** Every change to what a block does is a new version, also a small one:
 
 - Add a line to `app/versions.go` with a new name, the stores of modules that are new, and what else has to change once. Never take a line out.
+- The members may vote straight for a later version. Then the steps of all versions between run too, the oldest first, after the modules' own migrations. So a step may meet stored data that is newer than its own version.
 - If a module's stored data changes shape, raise its `ConsensusVersion` and register a migration. The first block of the new version runs it.
 - Changed contracts in `app/wasm` replace the old ones in the same block and keep what they have stored. Their `migrate` is the place to change that.
 - Rehearse it: `rehearse/upgrade_test.go` takes four validators from one program to the next.
+- Carry a chain of the program that runs today to this one: `OLD_SOURCE=<that commit>/tools/dukat-chain go test -run TestARunningChain ./rehearse`.
 
 A chain that began before this existed, with `dukatd` 5c6d91ab or older, cannot do it. It needs the next section once.
 
@@ -257,7 +280,6 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 ## Known limits
 
 - A workshop's first licences come from the genesis, not from a vote.
-- An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Jurors' pay is the same for every kind of case, and a member with several wallets on one jury is paid for each. Members who bring many cases empty the purse sooner, but never the treasury: the purse holds only what a vote put there.
 - A vote that fills the purse too generously cannot take the coins back. They stay there for later juries.

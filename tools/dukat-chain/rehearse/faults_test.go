@@ -60,7 +60,7 @@ func (v *node) twin() *node {
 }
 
 // TestOneSignsTwiceAndOneStaysAway plays both faults of the Charter on five real nodes. One operator runs a copy
-// of its validator on a second machine, and loses 5% and the licence. Another is switched off, loses 0.01%, and
+// of its validator on a second machine, and loses 5% and the licence. Another is switched off, loses nothing, and
 // comes back with "dukat-wallet return".
 func TestOneSignsTwiceAndOneStaysAway(t *testing.T) {
 	nodes := network(t, 5)
@@ -102,7 +102,7 @@ func TestOneSignsTwiceAndOneStaysAway(t *testing.T) {
 	// The four that are left go on, and one of them is switched off.
 	away.stop(syscall.SIGTERM)
 	require.True(t, assertWithin(60*time.Second, func() bool { return honest.standing(away).Jailed }), "nobody noticed that it was away")
-	require.Equal(t, "999900000", honest.standing(away).Tokens, "staying away costs 0.01%")
+	require.Equal(t, "1000000000", honest.standing(away).Tokens, "staying away costs no stake")
 	require.Contains(t, signAndSend(t, away.operator, returns), "too early")
 	seen, _ := visit(t, "/api/look", nil)
 	said := map[string]string{}
@@ -127,7 +127,7 @@ func TestOneSignsTwiceAndOneStaysAway(t *testing.T) {
 	back := honest.standing(away)
 	require.False(t, back.Jailed)
 	require.Equal(t, "BOND_STATUS_BONDED", back.Status)
-	require.Equal(t, "1000000001", back.Tokens)
+	require.Equal(t, "1000000000", back.Tokens)
 
 	// The chain counts it two blocks later. From then on it is needed: with another one gone, three of four make
 	// blocks only if it signs.

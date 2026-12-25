@@ -283,8 +283,11 @@ func (s server) PlayPip(ctx context.Context, msg *MsgPlayPip) (*MsgPlayPipRespon
 	return &MsgPlayPipResponse{Id: w.Id}, s.save(ctx, key(worldPrefix, w.Id), &w)
 }
 
-// BeginBlock settles the matches of the block before. Each has paid its gas, which bounds how many there are.
-func (k Keeper) BeginBlock(ctx context.Context) error {
+// BeginBlock settles the matches of the block before.
+func (k Keeper) BeginBlock(ctx context.Context) error { return k.settleMatches(ctx) }
+
+// settleMatches finds what each match came to. Each has paid its gas, which bounds how many there are.
+func (k Keeper) settleMatches(ctx context.Context) error {
 	kv := k.store.OpenKVStore(ctx)
 	it, err := kv.Iterator(pendingPrefix, storetypes.PrefixEndBytes(pendingPrefix))
 	if err != nil {

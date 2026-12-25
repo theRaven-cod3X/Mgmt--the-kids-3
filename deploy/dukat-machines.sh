@@ -507,7 +507,7 @@ stop() {
   systemctl --user stop "dukat-$1.service"
   write_unit "$1" off
   say "$1 stands still, and stays so after a restart. Its key and its blocks are in $BASE/$1."
-  say "A validator that is away for long loses 0.01% of its stake and has to be put back with \"dukat-wallet return\"."
+  say "A validator that is away for long loses no stake, but it has to be put back with \"dukat-wallet return\"."
 }
 
 upgrade() {

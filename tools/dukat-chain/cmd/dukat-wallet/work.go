@@ -27,11 +27,23 @@ const pipStatus = "http://127.0.0.1:26680/status"
 
 type job struct{ name, does string }
 
-// jobs are those that a computer can really do today. The chain knows one more, "worlds", which nothing serves yet.
+// jobs are those that a computer can really do today. The chain knows more (../../dukat/register.go), which nothing
+// serves yet.
 var jobs = []job{
 	{"answer", "answer questions as Pip"},
 	{"characters", "play the characters of the world game"},
+	{"watch", "check the answers of the other jobs it takes"},
+	{"chronicle", "keep every block since the first"},
+	{"story", "tell the day's news"},
+	{"teach", "teach Pip's model in the background"},
 	{"train", "teach Pip's model when the Assembly posts a task"},
+}
+
+func jobNames() (names []string) {
+	for _, j := range jobs {
+		names = append(names, j.name)
+	}
+	return names
 }
 
 func jobInWords(name string) string {
@@ -45,13 +57,18 @@ func jobInWords(name string) string {
 func offerJobs(from sdk.AccAddress, in intent) (sdk.Msg, error) {
 	for i, name := range in.Jobs {
 		if !slices.ContainsFunc(jobs, func(j job) bool { return j.name == name }) {
-			return nil, errors.New("the jobs are answer, characters and train")
+			return nil, errors.New("the jobs are " + strings.Join(jobNames(), ", "))
 		}
 		if slices.Contains(in.Jobs[:i], name) {
 			return nil, errors.New("name each job once")
 		}
 	}
-	return &dukat.MsgOfferJobs{Sender: from.String(), Jobs: in.Jobs}, nil
+	if in.To != "" {
+		if helper, err := account(in.To); err != nil || helper.Equals(from) {
+			return nil, errors.New("the helper needs an address of its own")
+		}
+	}
+	return &dukat.MsgOfferJobs{Sender: from.String(), Jobs: in.Jobs, Helper: in.To}, nil
 }
 
 // waited is what Pip on this computer counted today: the seconds that all requests of a job waited, added up. He never
@@ -166,17 +183,43 @@ func micro(text string) math.Int {
 }
 
 func (p *program) addJobs(root *cobra.Command) {
-	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) {
-		root.AddCommand(&cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }})
+	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) *cobra.Command {
+		c := &cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }}
+		root.AddCommand(c)
+		return c
 	}
 	add("jobs", "Show the validators' jobs of today and what they have earned", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.jobs(ctx) })
-	add("offer WALLET JOB...|none", "Say which jobs your validator's computer takes: answer, characters, train", cobra.MinimumNArgs(2), func(ctx context.Context, a []string) error {
-		names := a[1:]
-		if len(names) == 1 && names[0] == "none" {
-			names = nil
+	language := ""
+	add("news", "Tell the newest news of Kocúrkovo, and count what happened on the last full day by UTC. It names nobody", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.news(ctx, language) }).
+		Flags().StringVar(&language, "language", "en", "en, sk or cs")
+	alone := false
+	offer := add("offer WALLET JOB...|none", "Say which jobs your validator's computer takes: "+strings.Join(jobNames(), ", "), cobra.MinimumNArgs(2), func(ctx context.Context, a []string) error {
+		in := intent{Do: "offer_jobs", Jobs: a[1:]}
+		if len(a) == 2 && a[1] == "none" {
+			in.Jobs = nil
+		} else if alone {
+			who, err := find(p.dir, a[0])
+			if err != nil {
+				return err
+			}
+			if in.To, err = makeHelper(p.helperDir(), sdk.ValAddress(who).String()); err != nil {
+				return err
+			}
 		}
-		return p.do(ctx, a[0], intent{Do: "offer_jobs", Jobs: names}, "")
+		return p.do(ctx, a[0], in, "")
 	})
+	offer.Flags().BoolVar(&alone, "by-itself", false, "let this computer report by itself with \"dukat-wallet work\". It gets a key of its own that can do nothing else")
+	add("helper VALIDATOR", "Make the key this computer reports with, and show its address. For the desktop app", cobra.ExactArgs(1), func(_ context.Context, a []string) error {
+		if _, err := sdk.ValAddressFromBech32(a[0]); err != nil {
+			return errors.New("this is not a validator's address")
+		}
+		who, err := makeHelper(p.helperDir(), a[0])
+		if err == nil {
+			fmt.Println(who)
+		}
+		return err
+	}).Hidden = true
+	add("work", "Do the job of the day: answer the chain's question and report, until you stop it", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.work(ctx) })
 	add("report WALLET", "Report what your computer did for Pip today. A later report on the same day replaces it", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		w, err := askPip(ctx, pipStatus)
 		if err != nil {
@@ -214,8 +257,8 @@ func (p *program) jobs(ctx context.Context) error {
 		return nil
 	}
 	fmt.Println()
-	day := time.Now().Unix() / 86_400
-	return table(func(row func(...string)) {
+	day := time.Now().Unix() / dukat.Day
+	if err := table(func(row func(...string)) {
 		row("VALIDATOR", "TODAY", "TAKES", "REPORTED TODAY", "EARNED")
 		for _, w := range got.Workers {
 			if len(w.Jobs) == 0 {
@@ -229,6 +272,18 @@ func (p *program) jobs(ctx context.Context) error {
 				reported = "yes"
 			}
 			row(names.of(w.Operator), duty, strings.Join(w.Jobs, ", "), reported, inDukaty(micro(w.Earned)))
+		}
+	}); err != nil || len(got.Agreed) == 0 {
+		return err
+	}
+	fmt.Println("\nThe chain asks a question every day. The last answers:")
+	return table(func(row func(...string)) {
+		for _, a := range got.Agreed {
+			alike := fmt.Sprintf("%d of %d alike", a.Same, a.Opened)
+			if a.Opened == 1 {
+				alike = "not compared, only one answered"
+			}
+			row(a.Job, time.Unix(a.Day*dukat.Day, 0).UTC().Format("2 January 2006"), alike, a.Answer)
 		}
 	})
 }

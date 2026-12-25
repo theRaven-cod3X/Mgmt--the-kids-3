@@ -482,9 +482,15 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.
 - New code is always `charter`, so `propose --upgrade` sets the kind by itself.
 - The app's “Propose it” sends `forVersion` in `apps/dukat/src/lib/version.ts`. `rehearse/testdata/propose-version.json` is that same object, and `TestWalletAndJuries` takes it through the wallet and the contracts.
+- The timelock's `LATELY` holds what ordinary votes decided, waiting or carried out, for 90 days. An entry that is carried out is compared only with those carried out before it, and spends with what the treasury held before them. It begins empty on a chain that takes the new contract.
 - Rehearsed without systemd: a stand-in for `systemctl` that runs the units, with Podman's own `quadlet -dryrun` for the containers, `cgroups="disabled"` in `containers.conf`, and a network namespace. `iproute2` has to be installed.
 
 ## Joining after an upgrade (25 Dec 2026)
 - Blocks from before an upgrade belong to the older program, so `let_in` in `deploy/dukat-laptop.sh` packs a copy of the stopped node's `data` and `wasm` into the invitation. Left out: the signing record, the consensus log, the compiled contracts and every key.
 - `read_invitation` trusts no name in that file, and `test/invitation.test.js` holds it to that. The compiled contracts must stay out: whoever writes them could run code on the computer that joins.
 - The app hands the file over in pieces of 4 MB (`nodeInvitation`), and Rust puts them together in `given-invitation`.
+
+## No version is skipped (25 Dec 2026)
+- The chain keeps the number of versions it has under `versions` among the modules' versions (`query upgrade module-versions`). A line in `app/versions.go` is known by its place, so new ones only go at the end.
+- The practice chain of 25 December 2026 began before that. `lastUnwritten` in `app/upgrades.go` says what it began with, and `GetDoneHeight` what it took since.
+- It works when it is in the new program. The program that stops needs none of it.

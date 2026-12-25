@@ -73,7 +73,9 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 	if heads[len(revisions)] != w.Head {
 		return nil, errHistory
 	}
-	from, to = max(from, 1), min(to, len(revisions))
+	for to = min(to, len(revisions)); to > 0 && revisions[to-1].Side > 0; to-- { // the chain's Picture shows the wide ones
+	}
+	from = max(from, 1)
 	begin := 0
 	for i := from - 1; i > 0 && i <= len(revisions); i-- {
 		if b, ok := known.get(heads[i]); ok {

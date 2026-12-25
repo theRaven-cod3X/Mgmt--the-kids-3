@@ -56,6 +56,10 @@ type Games interface {
 	Finished(ctx context.Context, id string, side int) (owner string, board []byte, err error)
 	// MayPlay is an error while the game's writes are paused.
 	MayPlay(ctx context.Context) error
+	// SharedBoard is the hash of a board that all validators have grown, by its number from 1, once it is ready. SharedPiece is one
+	// land of it.
+	SharedBoard(ctx context.Context, number uint32) (hash string, ready bool, err error)
+	SharedPiece(ctx context.Context, number uint32, x, y int) ([]byte, error)
 }
 
 type Keeper struct {
@@ -199,7 +203,7 @@ func (p *site) world(ctx context.Context) World { return World{Seed: p.Seed, Tid
 
 // grown is that board, or nothing on the first planet and on the parts that ships found.
 func (p *site) grown(ctx context.Context) (*Grown, error) {
-	if p.Id == 0 || p.IsPart() {
+	if p.Id == 0 || p.IsPart() || p.Shared > 0 {
 		return nil, nil
 	}
 	board, err := p.store.OpenKVStore(ctx).Get(numbered(boardPrefix, p.Id))
@@ -246,7 +250,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	if err != nil {
 		return nil, err
 	}
-	if !player.Reached(k.Id) {
+	if !player.Reached(k.Id) && k.Shared != 1 {
 		return nil, sdkerrors.ErrUnauthorized.Wrap("this planet lies across the ocean. Sail there first")
 	}
 	grown, err := k.grown(ctx)
@@ -260,7 +264,10 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	if tide := k.rules.tide(ctx); int(msg.Tide) != tide && int(msg.Tide)+1 != tide {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen since this trip began")
 	}
-	s := Start{World: World{k.Seed, int(msg.Tide), grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
+	s := Start{World: World{Seed: k.Seed, Tide: int(msg.Tide), Grown: grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
+	if k.Shared > 0 {
+		s.Herds = herds{ctx, k.games, k.Shared}
+	}
 	s.Owns = func(number int) bool {
 		l, found, err := k.land(ctx, uint32(number))
 		if err != nil {

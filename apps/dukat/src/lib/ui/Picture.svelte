@@ -1,21 +1,26 @@
 <script lang="ts">
-	// A world as it looks now, in the colours of who holds the squares. The board changes only when the world grows, so it is asked for once.
+	// A world as it looks now, in the colours of who holds the squares. It is asked for again when the board has changed.
 	import { wallet } from '#lib/api.ts';
-	import { paint } from '#lib/board.ts';
+	import { bytes, paint } from '#lib/board.ts';
 	import { t } from '#lib/tongue.ts';
 	import type { OneWorld, World } from '#lib/types.ts';
 	let { world }: { world: World } = $props();
 	let canvas: HTMLCanvasElement;
-	const { id, side, generations, settled } = $derived(world);
+	const { id, side, generations, walked, settled } = $derived(world);
+	const done = $derived(world.playing?.done);
 
 	$effect(() => {
 		if (!settled) return;
-		void generations;
-		const n = side;
+		void [side, generations, walked, done];
 		wallet<OneWorld>('world', { world: id }).then(
 			(got) => {
-				const now = got.now;
-				if (canvas && now) paint(canvas, n, (i) => Number(now[i]));
+				const { now, points } = got;
+				if (!canvas) return;
+				if (points) {
+					// A point stands for up to 1,024 squares, and few of them live at once.
+					const [lives, color] = [bytes(points), got.match?.color || 3];
+					paint(canvas, 512, (i) => (lives[i] ? color : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(lives[i] / 100)));
+				} else if (now) paint(canvas, got.side, (i) => Number(now[i]));
 			},
 			() => {} // the picture stays empty, and the words beside it say the rest
 		);

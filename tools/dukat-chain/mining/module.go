@@ -48,7 +48,21 @@ func (am AppModule) RegisterServices(cfg module.Configurator) {
 	RegisterQueryServer(cfg.QueryServer(), server{am.keeper})
 }
 
-func (am AppModule) BeginBlock(ctx context.Context) error { return am.keeper.BeginBlock(ctx) }
+func (am AppModule) BeginBlock(ctx context.Context) error {
+	if err := am.keeper.BeginBlock(ctx); err != nil {
+		return err
+	}
+	if err := am.keeper.growPlanet(ctx); err != nil {
+		return err
+	}
+	if err := am.keeper.playOn(ctx); err != nil {
+		return err
+	}
+	if _, err := am.keeper.seek(ctx); err != nil { // this computer's own search is no part of the block
+		sdk.UnwrapSDKContext(ctx).Logger().Error("no search for new ground", "why", err)
+	}
+	return nil
+}
 
 func (AppModule) DefaultGenesis(cdc codec.JSONCodec) json.RawMessage {
 	return cdc.MustMarshalJSON(&GenesisState{Rules: DefaultRules()})
@@ -85,12 +99,21 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 		}
 		return out
 	}
+	optional := func(name string) []*autocliv1.PositionalArgDescriptor {
+		return []*autocliv1.PositionalArgDescriptor{{ProtoField: name, Optional: true}}
+	}
 	return &autocliv1.ModuleOptions{Query: &autocliv1.ServiceCommandDescriptor{
 		Service: _Query_serviceDesc.ServiceName,
 		RpcCommandOptions: []*autocliv1.RpcCommandOptions{
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one world's NFT, its history and its board", PositionalArgs: arg("id")},
 			{RpcMethod: "Worlds", Use: "worlds", Short: "List the worlds, and what their owners ask for"},
 			{RpcMethod: "Stake", Use: "stake [id] [player]", Short: "Show what a player has behind a world", PositionalArgs: arg("id", "player")},
+			{RpcMethod: "Piece", Use: "piece [id] [x] [y]", Short: "Show 256 by 256 squares of a world wider than 512", PositionalArgs: arg("id", "x", "y")},
+			{RpcMethod: "Picture", Use: "picture [id]", Short: "Show a world wider than 512 in 512 by 512 points, also while the chain plays it", PositionalArgs: arg("id")},
+			{RpcMethod: "Planet", Use: "planet [number]", PositionalArgs: optional("number"), Short: "Show the planet that all validators grow, and how long it takes until it is ready"},
+			{RpcMethod: "PlanetPicture", Use: "planet-picture [number]", PositionalArgs: optional("number"), Short: "Show the planet in 512 by 512 points"},
+			{RpcMethod: "PlanetPiece", Use: "planet-piece [x] [y]", Short: "Show one land of the planet", PositionalArgs: arg("x", "y")},
+			{RpcMethod: "Planted", Use: "planted [number]", PositionalArgs: optional("number"), Short: "List whose worlds lie where on the planet"},
 			{RpcMethod: "Rules", Use: "rules", Short: "Show what growing a world takes"},
 		},
 	}}

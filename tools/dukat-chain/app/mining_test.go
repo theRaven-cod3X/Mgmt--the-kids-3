@@ -296,30 +296,33 @@ func TestAFinishedGameBecomesAnNFTOnce(t *testing.T) {
 	require.NotZero(t, m.send(who, forged).Code)
 }
 
-// Nobody chooses anything about this world, so its answers can be found once and written down: the search takes
-// minutes on the widest board. FIND_ANSWERS=1 looks for them again after a change to the rules.
-func TestAWorldLivesOnWithoutEnd(t *testing.T) {
-	answers := []uint64{3, 1, 1158, 732, 2173, 1898}
+// grownWorld grows a world once for each answer. Nobody chooses anything about it, so its answers can be found once and written
+// down: the search takes minutes on the wide boards. FIND_ANSWERS=1 looks for them again after a change to the rules.
+func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.PrivKey, id string, first []byte) {
 	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
 	require.NoError(t, err, "Node.js makes the synthetic worlds")
 	var games []json.RawMessage
 	require.NoError(t, json.Unmarshal(data, &games))
-	owner := secp256k1.GenPrivKeyFromSecret([]byte("an owner of worlds"))
-	m := miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) { give(account(owner), 100)(state, a) }), t}
+	owner = secp256k1.GenPrivKeyFromSecret([]byte("an owner of worlds"))
+	m = miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) { give(account(owner), 100)(state, a) }), t}
 	me := account(owner).String()
 	m.must(owner, &mining.MsgMintWorld{Owner: me, World: string(games[0])})
 	var game struct {
 		ID, End string
 	}
 	require.NoError(t, json.Unmarshal(games[0], &game))
+	first = []byte(game.End)
+	for i := range first {
+		first[i] -= '0'
+	}
 	m.must(owner, &mining.MsgJoinWorld{Player: me, Id: game.ID, Stake: "1000000"})
-	var fees []int64
+	fees := []string{"613", "7380", "148217", "740295", "1012925", "1704985"}
 	for i, nonce := range answers {
 		before := m.world(game.ID)
 		m.must(owner, &mining.MsgOpenWorld{Owner: me, Id: game.ID, MaxFee: "20000000"})
 		round := m.world(game.ID).World.Round
-		if os.Getenv("FIND_ANSWERS") != "" {
-			p := mining.Puzzle{Chain: "dukat-workshop-test", World: game.ID, Head: before.World.Head, Solver: me, Revision: round.Revision, Target: round.Target, Board: before.Board}
+		if os.Getenv("FIND_ANSWERS") != "" && nonce == 0 {
+			p := mining.Puzzle{Chain: "dukat-workshop-test", World: game.ID, Head: before.World.Head, Solver: me, Revision: round.Revision, Side: round.Side, Target: round.Target, Board: before.Board}
 			var tries atomic.Uint64
 			nonce, err = p.Search(t.Context(), runtime.NumCPU(), &tries)
 			require.NoError(t, err)
@@ -330,43 +333,59 @@ func TestAWorldLivesOnWithoutEnd(t *testing.T) {
 		var all sdk.TxMsgData
 		require.NoError(t, all.Unmarshal(tx.Data))
 		require.NoError(t, res.Unmarshal(all.MsgResponses[0].Value))
-		require.True(t, res.Accepted, "answer %d. Run this test with FIND_ANSWERS=1 -v if the rules have changed", i+1)
+		require.True(t, res.Accepted, "answer %d. If the rules have changed, make it 0 and run this test with FIND_ANSWERS=1 -v", i+1)
 		require.Less(t, tx.GasUsed, int64(round.ReplayGas()))
-		fee, _ := math.NewIntFromString(round.Fee)
-		fees = append(fees, fee.Int64())
+		require.Equal(t, fees[i], round.Fee, "the fee follows what the validators play")
+		require.Equal(t, uint32(64<<i), round.Side)
 
 		after := m.world(game.ID).World
 		if i < 3 {
 			require.Equal(t, before.World.Generations*9, after.Generations)
-			require.Equal(t, uint32(64<<i), round.Side)
-		} else {
-			require.Equal(t, before.World.Generations+round.Target, after.Generations, "on the widest board every round comes on top")
-			require.Equal(t, uint32(512), round.Side)
+			continue
 		}
+		if i > 3 { // found. Now the chain plays the wide board
+			require.True(t, after.Round.Playing())
+			require.Equal(t, before.World.Side, after.Side)
+			if round.Side > 1024 { // one block is enough for a smaller one
+				require.Contains(t, m.send(owner, &mining.MsgCloseWorld{Owner: me, Id: game.ID}).Log, "playing this board")
+			}
+			for range 8 {
+				m.block(5*time.Second, nil)
+			}
+			after = m.world(game.ID).World
+			require.Equal(t, round.Side, after.Side)
+			require.Equal(t, before.World.Generations+round.Play, after.Generations)
+			continue
+		}
+		require.Equal(t, before.World.Generations+round.Target, after.Generations, "from here on the generations come on top")
 	}
-	require.Equal(t, []int64{740_295, 1_543_504, 2_362_442}, fees[3:], "a later round pays for its longer search")
+	return m, owner, game.ID, first
+}
 
-	// A later round is watched on its own, and gives the same pictures whether or not the earlier ones are known.
-	got := m.world(game.ID)
-	first := []byte(game.End)
-	for i := range first {
-		first[i] -= '0'
-	}
-	var known mining.Known
-	for range 2 {
-		grown, err := got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions, 40, 6, 6, &known)
-		require.NoError(t, err)
-		require.Len(t, grown, 1)
-		require.Equal(t, uint32(6), grown[0].Number)
-		require.Equal(t, 512, grown[0].Side)
-		require.LessOrEqual(t, len(grown[0].Boards), 21)
-		require.Equal(t, got.Board, grown[0].Boards[len(grown[0].Boards)-1])
-	}
-	grown, err := got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions, 40, 1, 4, &known)
+func TestAWorldOf512Lives(t *testing.T) {
+	m, owner, id, first := grownWorld(t, 3, 1, 1158, 732)
+	carriesOnTheWidestBoard(t, m, owner, id, first)
+}
+
+func TestAWorldGetsWiderThan512(t *testing.T) {
+	m, owner, id, first := grownWorld(t, 3, 1, 1158, 732, 5192, 4051)
+	got := m.world(id)
+	require.EqualValues(t, 2048, got.World.Side)
+	require.EqualValues(t, 6, got.World.Revision)
+	require.Len(t, got.Board, 512*512/8, "what the next answer is played on")
+
+	// Its life can be watched up to 512 by 512, and the wide boards as a picture.
+	grown, err := got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions, 40, 1, 9, &mining.Known{})
 	require.NoError(t, err)
 	require.Len(t, grown, 4)
+	got.Revisions[5].Side = 4096
+	_, err = got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions, 40, 1, 9, &mining.Known{})
+	require.Error(t, err, "the history says how wide it became")
 
-	carriesOnTheWidestBoard(t, m, owner, game.ID, first)
+	// What every validator has played gives room for payments.
+	p := &post{miners: m, owner: owner, ids: []string{id}}
+	require.Greater(t, p.carries(id).Carrier.Room, uint64(2_000))
+	require.Zero(t, got.World.Walked)
 }
 
 // carriesOnTheWidestBoard uses up everything that was checked in a world of 512 by 512, one payment for each generation.
@@ -414,8 +433,8 @@ func carriesOnTheWidestBoard(t *testing.T, m miners, owner *secp256k1.PrivKey, i
 		m.must(owner, banktypes.NewMsgSend(account(owner), account(m.operators[0]), sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1))))
 		require.NotZero(t, p.carries(id).Waiting, "and fees wait for that")
 	}
-	// The replay of the last round ends where the board is now.
-	grown, err := got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions, 40, 6, 6, &mining.Known{})
+	// The replay of its last growth ends where the board is now.
+	grown, err := got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions, 40, 4, 4, &mining.Known{})
 	require.NoError(t, err)
 	require.Equal(t, got.Board, grown[0].Boards[len(grown[0].Boards)-1])
 }

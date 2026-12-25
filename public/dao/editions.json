@@ -1,6 +1,45 @@
 {
-  "latest": "54b57b1816ef",
+  "latest": "5c8f6c0f5fe4",
   "editions": [
+    {
+      "edition": "5c8f6c0f5fe4",
+      "date": "2026-12-25",
+      "file": "the-dao-book-5c8f6c0f5fe4.pdf",
+      "sha256": "7cdde92b62ae9bc22377aa2545a0a506210765e346ec5ce05f51d597d22cb6d7",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The Charter (Part X): teaching Pip's model joins the daily jobs that a validator's computer may take. It is paid like the others: an equal share for those whose answers to the day's question agree."
+    },
+    {
+      "edition": "3a38ecba96ab",
+      "date": "2026-12-25",
+      "file": "the-dao-book-3a38ecba96ab.pdf",
+      "sha256": "6cc6f634a44a23a72a0b0702a87e97715a0d1034cea688125799976e79470374",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The Charter (Part X) says that all validators grow one shared planet, a generation in each block. New ground for it is a race, and its finder gets a hundredth of what is free in the contributor pool. Staying away costs no stake any more: the validator rests until it comes back. A false drawing for the planet earns a warning, and then costs 5% of the stake each time, with 30 days to come back to 1,000 dukáty."
+    },
+    {
+      "edition": "73d03be083be",
+      "date": "2026-12-25",
+      "file": "the-dao-book-73d03be083be.pdf",
+      "sha256": "b4261c7b9c690a7780377b5e712b19238d5c7466fd36a006f01bcb5b24812477",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The Charter (Part X) opens more jobs to validators: besides answering for Pip and playing the game's characters they may watch over the answers of others, keep the full chronicle, serve the game, let new computers in, make the day's weather, tell the day's news and carry letters. The chain asks a question every day, and only answers that agree are paid. A job that only one computer had is paid without a comparison, but not on a public chain."
+    },
     {
       "edition": "54b57b1816ef",
       "date": "2026-12-25",

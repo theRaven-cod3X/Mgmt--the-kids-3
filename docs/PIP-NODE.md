@@ -51,6 +51,8 @@ dukat-wallet jobs                             # who does what today, and what it
 dukat-wallet report WALLET                    # once a day, free. A later report on the same day replaces it
 ```
 
+A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. Without an answer the day is not paid.
+
 The [desktop app](DESKTOP-APP.md) does the same with buttons, in the cockpit of *My validator*.
 
 [How the chain shares out the jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)
@@ -130,6 +132,10 @@ With `"written": true` every move is a line that the owner has approved, with th
 - **Status 503** means that the model rests or is busy. Then the game's own fixed rule picks the move. Nobody needs a model to play.
 - **Nothing of this may enter what the chain replays**, or give a coin, goods, an NFT or an advantage. Two computers can answer differently, and a player's own computer could cheat.
 - `node scripts/pip-node.mjs scene-exam SOCKET` shows what four stand-in gods do and say.
+
+## The day's news
+
+`dukat-wallet work` can take the job `story`. It counts what happened on the chain on the day before, and asks Pip who tells each piece: the dog, the cat or Pip himself. The model gets the three finished sentences and answers with a number. The owner approved every sentence in English, Slovak and Czech; they are in `tools/dukat-chain/cmd/dukat-wallet/page/news.json`. `dukat-wallet news` tells what the storytellers agreed on, after checking the count itself.
 
 ## What is tested, and what is not
 

@@ -236,7 +236,7 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	}
 	pub := &secp256k1.PubKey{Key: key}
 	from := sdk.AccAddress(pub.Address())
-	if _, ok := msgs[0].(*dukat.MsgReportWaiting); ok && len(msgs) == 1 { // free for whoever runs a validator, member or not
+	if _, ok := dukat.DaysWork(msgs[0]); ok && len(msgs) == 1 { // free for a validator's computer, member or not
 		if d, err := c.write(ctx, pub, true, msgs); err == nil || !strings.Contains(err.Error(), "the treasury pays") {
 			return d, err
 		}

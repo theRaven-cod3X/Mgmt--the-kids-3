@@ -6,11 +6,13 @@
 //! - The wait: 3 days for ordinary decisions, 14 for the Charter's; a spend at least 7. Counted from the later of the
 //!   count and the queueing, so nobody queues late to run early.
 //! - Spends: all spends of one coin in one year stay under a fifth of what the treasury held when the year began, and
-//!   a spend over 5% of the treasury needs the Charter's majority, twice.
+//!   a spend over 5% of the treasury needs the Charter's majority, twice. All spends that ordinary votes decided within
+//!   90 days count as one.
 //! - Loosening a rule that protects the members, and new code for the contracts or the chain, need the Charter's majority,
 //!   twice. Making a rule stricter is an ordinary decision (dao-common, guard). An urgent repair that a jury agreed to
 //!   was voted once, and waits like an ordinary decision.
-//! - No vote ends a membership, and none adds more than 50 members at once without the Charter's majority.
+//! - No vote ends a membership, and ordinary votes add at most 50 members within 30 days. More needs the
+//!   Charter's majority.
 //! - Code: a contract is started from, or migrated to, only code whose checksum the Assembly approved by vote. There is no action that
 //!   gives an admin key to a person, and none that sets a member's weight.
 //! - A jury may review a decision while it waits. It is held until the verdict, and then goes on or is dropped.
@@ -25,7 +27,7 @@
 
 use cosmwasm_std::{
     to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Empty, Env, MessageInfo, Order,
-    Response, StdError, StdResult, Uint128, WasmMsg,
+    Response, StdError, StdResult, Storage, Uint128, WasmMsg,
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::timelock::*;
@@ -38,6 +40,9 @@ use serde::{Deserialize, Serialize};
 const CONTRACT: &str = "crates.io:dao-timelock";
 /// About how long our own chain takes for a block. A version starts this many blocks into the next day.
 const BLOCK_SECS: u64 = 5;
+/// Members who join by ordinary votes within this many days count together, and so do spends within the next number.
+const JOIN_DAYS: u64 = 30;
+const SPEND_DAYS: u64 = 90;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Config {
@@ -72,6 +77,22 @@ struct Year {
     spent: Uint128,
 }
 
+/// The members and coins of one ordinary decision.
+#[derive(Serialize, Deserialize, Clone)]
+struct Decided {
+    id: u64,
+    /// When it was carried out, or from when it can be.
+    at: u64,
+    done: bool,
+    joining: usize,
+    coins: Vec<Coin>,
+}
+impl Decided {
+    fn within(&self, days: u64, cfg: &Config, now: u64) -> bool {
+        self.at + days * cfg.day_secs > now
+    }
+}
+
 const CONFIG: Item<Config> = Item::new("config");
 const QUEUE: Map<u64, Queued> = Map::new("queue");
 /// The newest entry of each proposal.
@@ -79,6 +100,8 @@ const OF_PROPOSAL: Map<u64, u64> = Map::new("of_proposal");
 const NEXT: Item<u64> = Item::new("next");
 const APPROVED: Map<&str, ()> = Map::new("approved_code");
 const YEARS: Map<&str, Year> = Map::new("years");
+/// What ordinary votes decided lately, waiting or carried out.
+const LATELY: Item<Vec<Decided>> = Item::new("lately");
 /// (year, dukáty moved to the validators' reserve in it)
 const RESERVED: Item<(u64, Uint128)> = Item::new("reserved");
 
@@ -157,11 +180,35 @@ fn is_operator(address: &str) -> bool {
     address.strip_prefix("dukatvaloper1").map_or(false, |rest| rest.len() == 38 && rest.bytes().all(sign))
 }
 
+fn joins(a: &Action) -> usize {
+    match a {
+        Action::UpdateMembers { add, .. } => add.len(),
+        _ => 0,
+    }
+}
+
+/// Writes down that an ordinary decision waits, or that it is carried out, and forgets what is too old to count.
+fn note(storage: &mut dyn Storage, cfg: &Config, id: u64, at: u64, done: bool, now: u64, actions: &[Action]) -> StdResult<()> {
+    let mut lately = LATELY.may_load(storage)?.unwrap_or_default();
+    lately.retain(|d| d.id != id && d.within(SPEND_DAYS, cfg, now));
+    let mut coins = vec![];
+    actions.iter().for_each(|a| sum_up(&mut coins, outflow(a)));
+    let joining = actions.iter().map(joins).sum();
+    if joining > 0 || !coins.is_empty() {
+        lately.push(Decided { id, at, done, joining, coins });
+    }
+    LATELY.save(storage, &lately)
+}
+
 /// Why these actions are decided like a change to the Charter, in one sentence for people. None if an ordinary vote is
-/// enough (charterReason() in timelock.js). Every rule is compared with the one in force now.
-fn charter_reason(deps: Deps, env: &Env, cfg: &Config, actions: &[Action]) -> StdResult<Option<String>> {
+/// enough (charterReason() in timelock.js). Every rule is compared with the one in force now. With `carrying`, the
+/// entry that is being carried out, only what was carried out before it counts beside it: what still waits comes later.
+fn charter_reason(deps: Deps, env: &Env, cfg: &Config, actions: &[Action], carrying: Option<u64>) -> StdResult<Option<String>> {
+    let now = env.block.time.seconds();
+    let mut lately = LATELY.may_load(deps.storage)?.unwrap_or_default();
+    lately.retain(|d| carrying.map_or(true, |id| d.done && d.id != id));
     let rule = |what: &str| Some(format!("This would mean {what}. Loosening a rule that protects the members is decided like a change to the Charter."));
-    let mut joining = 0;
+    let mut joining: usize = lately.iter().filter(|d| d.within(JOIN_DAYS, cfg, now)).map(|d| d.joining).sum();
     let mut totals: Vec<Coin> = vec![];
     for a in actions {
         let why = match a {
@@ -195,7 +242,7 @@ fn charter_reason(deps: Deps, env: &Env, cfg: &Config, actions: &[Action]) -> St
                     let now = members_now(deps, cfg)?;
                     joining > now.registrar.map_or(0, |_| now.daily_cap) as usize
                 };
-                more.then(|| "Adding this many members at once is decided like a change to the Charter.".into())
+                more.then(|| format!("Adding this many members at once is decided like a change to the Charter. What ordinary votes decided within {JOIN_DAYS} days counts together."))
             }
             // The chain shares it out and checks that the treasury holds it. Taking stake back is never a big spend.
             Action::StakeTreasury { amount } => {
@@ -209,10 +256,13 @@ fn charter_reason(deps: Deps, env: &Env, cfg: &Config, actions: &[Action]) -> St
         }
         sum_up(&mut totals, outflow(a));
     }
+    lately.retain(|d| d.within(SPEND_DAYS, cfg, now));
     for c in totals {
-        let balance = deps.querier.query_balance(&env.contract.address, &c.denom)?.amount;
-        if c.amount > balance.mul_floor(cfg.rules.big_spend_share) {
-            return Ok(Some("A spend this big is decided like a change to the Charter.".into()));
+        let of = |done: bool| -> Uint128 { lately.iter().filter(|d| d.done || !done).flat_map(|d| &d.coins).filter(|x| x.denom == c.denom).map(|x| x.amount).sum() };
+        // compared with what the treasury held before them
+        let held = deps.querier.query_balance(&env.contract.address, &c.denom)?.amount + of(true);
+        if c.amount + of(false) > held.mul_floor(cfg.rules.big_spend_share) {
+            return Ok(Some(format!("A spend this big is decided like a change to the Charter. What ordinary votes decided within {SPEND_DAYS} days counts together.")));
         }
     }
     Ok(None)
@@ -232,7 +282,7 @@ fn sum_up(totals: &mut Vec<Coin>, coins: Vec<Coin>) {
 }
 
 /// What is wrong with these actions for a proposal of this kind, or None (actionProblem() in timelock.js).
-fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) -> StdResult<Option<String>> {
+fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action], carrying: Option<u64>) -> StdResult<Option<String>> {
     if kind == Kind::Recall && (actions.is_empty() || !actions.iter().all(Action::is_recall)) {
         return Ok(Some("A recall or a censure removes a person; it changes no contract and no setting.".into()));
     }
@@ -379,7 +429,7 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
         }
     }
     if kind == Kind::Ordinary {
-        if let Some(why) = charter_reason(deps, env, cfg, actions)? {
+        if let Some(why) = charter_reason(deps, env, cfg, actions, carrying)? {
             return Ok(Some(why));
         }
     }
@@ -401,7 +451,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if info.sender != cfg.assembly {
                 return Err(refused("Only the Assembly's contract queues, and only adopted proposals."));
             }
-            if let Some(why) = problem(deps.as_ref(), &env, &cfg, kind, &actions)? {
+            if let Some(why) = problem(deps.as_ref(), &env, &cfg, kind, &actions, None)? {
                 return Err(refused(why));
             }
             if urgent && !actions.iter().all(Action::is_code) {
@@ -419,6 +469,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             let ready_at = counted_at.max(now) + wait * cfg.day_secs;
             let id = NEXT.load(deps.storage)?;
             NEXT.save(deps.storage, &(id + 1))?;
+            if kind == Kind::Ordinary {
+                note(deps.storage, &cfg, id, ready_at, false, now, &actions)?;
+            }
             QUEUE.save(deps.storage, id, &Queued { proposal_id, kind, actions, queued_at: now, ready_at, done: false, held: false, dropped: false })?;
             OF_PROPOSAL.save(deps.storage, proposal_id, &id)?;
             Ok(Response::new()
@@ -451,6 +504,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             q.held = false;
             q.dropped = !go_on;
+            if q.dropped && q.kind == Kind::Ordinary {
+                note(deps.storage, &cfg, id, now, false, now, &[])?;
+            }
             QUEUE.save(deps.storage, id, &q)?;
             Ok(Response::new().add_attribute("action", "settle").add_attribute("id", id.to_string()))
         }
@@ -469,7 +525,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 return Err(refused(format!("Not before {}: the wait after the vote is not over.", q.ready_at)));
             }
             // checked again: balances and rules may have changed while it waited
-            if let Some(why) = problem(deps.as_ref(), &env, &cfg, q.kind, &q.actions)? {
+            if let Some(why) = problem(deps.as_ref(), &env, &cfg, q.kind, &q.actions, Some(id))? {
                 return Err(refused(why));
             }
             let mut msgs: Vec<CosmosMsg> = vec![];
@@ -571,6 +627,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 }
             }
             CONFIG.save(deps.storage, &cfg)?;
+            if q.kind == Kind::Ordinary {
+                note(deps.storage, &cfg, id, now, true, now, &q.actions)?;
+            }
             q.done = true;
             QUEUE.save(deps.storage, id, &q)?;
             Ok(Response::new()
@@ -617,11 +676,11 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 .collect::<StdResult<_>>()?;
             to_json_binary(&list)
         }
-        QueryMsg::CheckActions { kind, actions } => to_json_binary(&problem(deps, &env, &cfg, kind, &actions)?),
+        QueryMsg::CheckActions { kind, actions } => to_json_binary(&problem(deps, &env, &cfg, kind, &actions, None)?),
         QueryMsg::Needs { actions } => to_json_binary(&if actions.iter().any(Action::is_recall) {
             NeedsResponse { kind: Kind::Recall, why: Some("This removes a person, by a recall: two thirds, in one vote.".into()) }
         } else {
-            let why = charter_reason(deps, &env, &cfg, &actions)?;
+            let why = charter_reason(deps, &env, &cfg, &actions, None)?;
             NeedsResponse { kind: if why.is_some() { Kind::Charter } else { Kind::Ordinary }, why }
         }),
         QueryMsg::CodeApproved { checksum } => to_json_binary(&APPROVED.has(deps.storage, &checksum)),

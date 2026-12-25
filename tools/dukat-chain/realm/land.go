@@ -206,6 +206,8 @@ type World struct {
 	Tide int
 	// Grown is the finished board that lies on one land, if the world is a planet that somebody opened (planet.go).
 	Grown *Grown
+	// Herds is the board that all validators grew, if this is the shared planet (shared.go).
+	Herds Herds
 }
 
 // The ages of a world. The ground never changes, but the sea rises, so one map goes through all of them.
