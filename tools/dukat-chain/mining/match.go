@@ -67,9 +67,9 @@ func play(board []byte, n, generations int) []byte {
 	return board
 }
 
-// pipDraws answers a drawing with at most as many squares, all on empty ones.
-func pipDraws(mine string, n int, seed uint32) []bool {
-	used := strings.Count(mine, "1")
+// pipDraws answers on a board where the player drew, all on empty squares. "most" is how many he may use, and "spare" how
+// many of them he may leave out.
+func pipDraws(mine string, n, most, spare int, seed uint32) []bool {
 	mix := seed
 	for i, c := range mine {
 		if c == '1' {
@@ -77,7 +77,7 @@ func pipDraws(mine string, n int, seed uint32) []bool {
 		}
 	}
 	roll := dice(mix ^ uint32(n))
-	budget := min(len(mine)-used, used-roll.pick(used/4+1))
+	budget := min(strings.Count(mine, "0"), most-roll.pick(spare+1))
 	best := make([]bool, len(mine))
 	if budget == 0 {
 		return best
@@ -181,7 +181,14 @@ func (m *Match) Boards() [][]byte {
 // settle plays a match to its end. It returns the last board and its generation.
 func (m *Match) settle(seed uint32) ([]byte, uint64) {
 	m.Seed = seed
-	m.PipSmall, m.PipBig = digits(pipDraws(m.Small, 8, seed)), digits(pipDraws(m.Big, 16, seed))
+	small, big := strings.Count(m.Small, "1"), strings.Count(m.Big, "1")
+	if m.Guess == "lives" || m.Guess == "dies" { // from before the version "fairer-pip"
+		m.PipSmall, m.PipBig = digits(pipDraws(m.Small, 8, small, small/4, seed)), digits(pipDraws(m.Big, 16, big, big/4, seed))
+	} else {
+		// The board of the present is the player's alone. On the board of the future Pip answers both drawings, with as many
+		// squares or up to 5% fewer.
+		m.PipSmall, m.PipBig = strings.Repeat("0", len(m.Small)), digits(pipDraws(m.Big, 16, small+big, (small+big)/20, seed))
+	}
 	all := m.Boards()
 
 	m.PipGuess = "dies"
@@ -273,15 +280,16 @@ func pack(cells []byte) []byte {
 }
 
 func (m Match) validate() error {
+	// Pip needs room for his answer to both.
 	for _, d := range []struct {
-		cells string
-		size  int
-	}{{m.Small, 64}, {m.Big, 256}} {
+		cells      string
+		size, most int
+	}{{m.Small, 64, 32}, {m.Big, 256, 96}} {
 		if len(d.cells) != d.size || strings.Trim(d.cells, "01") != "" {
 			return sdkerrors.ErrInvalidRequest.Wrap("the drawings have 64 and 256 squares, 0 or 1")
 		}
-		if strings.Count(d.cells, "1") > d.size/2 {
-			return sdkerrors.ErrInvalidRequest.Wrap("at least half of each board stays empty")
+		if strings.Count(d.cells, "1") > d.most {
+			return sdkerrors.ErrInvalidRequest.Wrap("at most 32 squares on the first board and 96 on the next one")
 		}
 	}
 	if strings.Count(m.Small+m.Big, "1") < leastDraw {

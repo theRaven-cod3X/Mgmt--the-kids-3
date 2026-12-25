@@ -56,7 +56,7 @@ func TestNoDrawingBeatsPipForSure(t *testing.T) {
 		{"a line of 16", func() (string, string) { return line(8, 0), line(16, 16) }},
 		{"lines of 3 and 9", func() (string, string) { return line(8, 3), line(16, 9) }},
 		{"lines of 6 and 24", func() (string, string) { return line(8, 6), line(16, 24) }},
-		{"half a board", func() (string, string) { return line(8, 0), line(16, 128) }},
+		{"96 in rows", func() (string, string) { return line(8, 0), line(16, 96) }},
 		{"a block", func() (string, string) { return line(8, 0), shapes(1, pipShapes[0]) }},
 		{"eight blocks", func() (string, string) { return line(8, 0), shapes(8, pipShapes[0]) }},
 		{"an r-pentomino", func() (string, string) { return line(8, 0), shapes(1, pipShapes[3]) }},
@@ -64,8 +64,21 @@ func TestNoDrawingBeatsPipForSure(t *testing.T) {
 		{"three gliders", func() (string, string) { return line(8, 0), shapes(3, pipShapes[2]) }},
 		{"12 scattered", func() (string, string) { return line(8, 0), scattered(16, 12) }},
 		{"77 scattered", func() (string, string) { return line(8, 0), scattered(16, 77) }},
-		{"128 scattered", func() (string, string) { return line(8, 0), scattered(16, 128) }},
-		{"32 and 128 scattered", func() (string, string) { return scattered(8, 32), scattered(16, 128) }},
+		{"96 scattered", func() (string, string) { return line(8, 0), scattered(16, 96) }},
+		{"32 on the first board", func() (string, string) { return scattered(8, 32), scattered(16, 1) }},
+		{"12 on the first board", func() (string, string) { return scattered(8, 12), line(16, 3) }},
+		{"a full row of blocks on the first board", func() (string, string) {
+			return strings.Repeat("0", 8) + strings.Repeat("11011000", 2) + strings.Repeat("0", 8) + strings.Repeat("11011000", 2) + strings.Repeat("0", 16), line(16, 3)
+		}},
+		{"four blocks beside a line of 12", func() (string, string) {
+			return strings.Repeat("0", 8) + strings.Repeat("11011000", 2) + strings.Repeat("0", 8) + strings.Repeat("11011000", 2) + strings.Repeat("0", 16), line(16, 12)
+		}},
+		{"four blocks and four more", func() (string, string) {
+			return strings.Repeat("0", 8) + strings.Repeat("11011000", 2) + strings.Repeat("0", 8) + strings.Repeat("11011000", 2) + strings.Repeat("0", 16), shapes(4, pipShapes[0])
+		}},
+		{"12 and 24 scattered", func() (string, string) { return scattered(8, 12), scattered(16, 24) }},
+		{"32 and 96 scattered", func() (string, string) { return scattered(8, 32), scattered(16, 96) }},
+		{"32 and 48 scattered", func() (string, string) { return scattered(8, 32), scattered(16, 48) }},
 	}
 	guesses := []string{"few", "same", "more"}
 	right := map[string]int{}
