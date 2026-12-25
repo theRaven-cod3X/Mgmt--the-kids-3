@@ -1,16 +1,8 @@
-# Check code on every pull request and branch push. Deployment also needs separate release approval.
+# Checks the code of the chosen branch. Started by hand only (Actions > Tests > Run workflow): GitHub's minutes cost money,
+# so run the same steps on your own machine before every push. Deployment also needs separate release approval.
 name: Tests
 on:
-  push:
-    branches: ['**']
-  pull_request:
-    types: [opened, edited, synchronize, reopened, ready_for_review]
-  issue_comment:
-    types: [created, edited]
-  pull_request_review:
-    types: [submitted, edited]
-  pull_request_review_comment:
-    types: [created, edited]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -18,7 +10,6 @@ jobs:
     name: Publication privacy
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    if: github.event.deleted != true && (github.event_name != 'issue_comment' || github.event.issue.pull_request)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,13 +18,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
-      - run: node scripts/publication-check.mjs --event
-      - if: github.event_name == 'push' || github.event_name == 'pull_request'
-        run: node --test test/no-secrets.test.js test/publication.test.js
+      - name: Check the branch's whole history
+        run: node scripts/publication-check.mjs --range "$(git hash-object -t tree /dev/null)" "$(git rev-parse HEAD)"
+      - run: node --test test/no-secrets.test.js test/publication.test.js
   test:
     # Node 22 is what the server runs. This job has to pass.
     name: Tests (Node 22)
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -56,7 +46,6 @@ jobs:
     # is refused, the server is not, and the storage tests run against it too. EMULATOR_REQUIRED makes a missing
     # emulator a failure, not a skip. The tools are pinned and only used here: nothing is added to the game.
     name: Database rules (Firestore emulator)
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -78,7 +67,6 @@ jobs:
     # comments (JSDoc), so nothing is compiled and players download the same files. Tooling only: no runtime
     # dependency.
     name: Types (strict TypeScript, no build)
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -93,7 +81,6 @@ jobs:
         run: npm run typecheck
   node24:
     name: Tests (Node 24)
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

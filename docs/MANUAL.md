@@ -718,7 +718,7 @@ brand/           the Raven's profile picture, and R.P.T.P's wolf
 docs/            this manual, HANDBOOK.md (every button, explained), CHARTER.md, CHAIN.md, roadmap/ (the roadmap and the zodiac
                  presets) and the README's pictures
 .github/workflows/android.yml   builds the APK and the Google Play bundle on GitHub
-.github/workflows/test.yml      runs the tests on every push and pull request
+.github/workflows/test.yml      runs the tests on GitHub, only when started by hand
 deploy/          a server from scratch: HOSTINGER.md (the guide), vps-setup.sh, game-deploy.sh, game-backup.sh,
                  the systemd units and timers, a Caddyfile and the settings file to copy
 test/            tests for the rules, the API, the storage, the DAO, the chain, the pop-ups, the deploy scripts,

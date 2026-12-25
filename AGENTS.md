@@ -18,6 +18,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 
 ## Commands
 - Tests: `node --test` (1,539 tests on 24 Dec 2026: 1,530 pass, 9 skipped where a program such as `sqlite3`, `ssh-keygen` or the Firestore emulator is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
+- GitHub runs no test by itself: every workflow is started by hand, because its minutes cost money. Run the tests on your own machine before you push, and add no `push`, `pull_request` or `schedule` trigger (`test/checks-claimed.test.js` checks this).
 - Type check: `npx tsc -p .` (or `npm run typecheck`): strict, 0 errors, no `any`, no `@ts-ignore`.
 - Translations: `node scripts/untranslated.mjs` must say 0 waiting; every `t()` sentence goes into all 34 other languages in `public/i18n.js`. Then run `node scripts/language-files.mjs`: browsers download one language at a time from the files it writes.
 - Run locally: `npm start`, then http://localhost:8080. Look at what you change at phone and desktop sizes.

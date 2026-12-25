@@ -1,14 +1,10 @@
 # Tests the dukát chain's node program (tools/dukat-chain) and the world keeper it uses, checks that the program
 # still builds to the checksum in dukatd.sha256, and looks for known security flaws in what it is built from.
+# Started by hand only (Actions > Chain > Run workflow): the same steps run on your own machine first.
 # Nothing here holds a key or talks to a chain. The rehearsal's nodes live on 127.0.0.1 and end with the job.
 name: Chain
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'contracts/**', 'public/life.js', 'public/duel.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
-  push:
-    branches: [main]
-    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'contracts/**', 'public/life.js', 'public/duel.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
 permissions:
   contents: read
 env:

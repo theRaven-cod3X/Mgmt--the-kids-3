@@ -42,7 +42,7 @@ firebase/          deny-all rules, indexes          deploy/  Caddyfile, systemd 
 src-tauri/         Tauri 2 Android/desktop shell (Rust lib + mobile entry point, opener plugin only)
 scripts/           android-signing.mjs · handbook.mjs (writes docs/HANDBOOK.md) · untranslated.mjs (sentences waiting for a translation)
                    tags.mjs (QR tags in a batch) · site.mjs (moves SITE_URL and the three files that repeat it)
-.github/workflows/ android.yml (APK/AAB build) · test.yml (npm test on every push and pull request)
+.github/workflows/ android.yml (APK/AAB build) · test.yml (npm test, started by hand only)
 docs/              MANUAL.md (grown-ups) · HANDBOOK.md (every button; generated) · images/ (drawings and screenshots for the README)
 test/              node --test suites (rules, API, storage, DAO, chain, pop-ups and handbook, deploy scripts, QR and tags, the site's address)   ai/  this handover
 ```
