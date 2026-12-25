@@ -7,6 +7,7 @@ import * as W from './slavic-works.js';
 import * as C from './slavic-crafts.js';
 import { UNITS } from './journey.js';
 import { WANTED } from './council.js';
+import { giftOf } from './fair.js';
 import { daylight } from './city-view.js';
 import { mayor } from './mayor.js';
 import { keepsake } from './visit.js';
@@ -46,6 +47,7 @@ const BUNTING = ['#C8352F', '#FFF6E2', '#2C62B4', '#F0B63A', '#3F8F4B'];
 const PIECE = 200; // pixels, for the land outside the window
 const GRACE = 6; // milliseconds that models get at least, however long the rest of a picture takes
 const PLACES = [[5.4, 5.3], [0.7, 5.3], [2.6, 5.4], [5.4, 0.7], [4, 5.4], [0.6, 3.6], [5.5, 3.9], [3, 0.6]]; // where thanks stand on the market square
+const GUESTS = [[5.5, 2.3], [5.4, 3.3], [3.3, 4.2], [4.6, 3.2]]; // where decorations from market days stand
 const BUDGET = 16; // milliseconds in which new models may be drawn before the picture goes out without the rest
 /** Each home keeps its own look: the colours, the roof and what grows beside it. */
 export const variant = (city, i) => Math.floor(luck(i.x, i.y, city.folk?.seed ?? 3) * 12);
@@ -368,6 +370,8 @@ export class Picture {
     if (city.party) { const m = city.items.find((i) => i.kind === 'market'); small('maypole', S.maypole, m.x + 3.2, m.y + 2.9, this.level(m.x, m.y) * this.lift, 15); }
     const thanks = city.polis?.council?.won || []; // what the council thanked for, around the market square
     if (thanks.length) { const m = city.items.find((i) => i.kind === 'market'), z = this.level(m.x, m.y) * this.lift; thanks.slice(-PLACES.length).forEach((w, k) => { const { sign } = WANTED[w.id], [a, b] = PLACES[(k + Math.max(0, thanks.length - PLACES.length)) % PLACES.length]; small(`thanks ${sign} ${k % 4}`, () => C[sign](k % 4), m.x + a, m.y + b, z + this.cube, 9); }); }
+    const held = city.polis?.fair?.held || 0; // what neighbours left on market days, the newest four
+    if (held) { const m = city.items.find((i) => i.kind === 'market'), z = this.level(m.x, m.y) * this.lift; for (let n = Math.max(0, held - GUESTS.length); n < held; n++) { const gift = giftOf(n), hue = (n >> 2) % 4, [a, b] = GUESTS[n % GUESTS.length]; small(`market ${gift} ${hue}`, () => C[gift](hue), m.x + a, m.y + b, z + this.cube, 9); } }
     const { WOOD, LONELY, BOULDERS } = scenery();
     for (const places of [WOOD, LONELY, BOULDERS]) for (const [x, y] of places) {
       if (places !== WOOD && what(city, x, y)) continue;

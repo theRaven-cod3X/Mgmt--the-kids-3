@@ -3,7 +3,8 @@
 // crowded it grumbles. Homes take what they need from the store, by road. Borders, law, weekly troubles and what the
 // people ask for are in polis.js, goods made in steps and the academy in craft.js. This is for trying out. Nothing here is on the chain, and all numbers are first proposals.
 import { gift } from './guests.js';
-import { ENOUGH, FEAST, FOLK, GIVES, IDLE, LANDS as YIELDS, MAKES, REPAIRS, STAGES, TEMPLE } from './balance.js';
+import { ENOUGH, FEAST, FOLK, GIVES, IDLE, LANDS as YIELDS, MAKES, REPAIRS, STAGES, TEMPLE, WEAR } from './balance.js';
+import { asked, councilOf } from './council.js';
 import { TOOLED, closed, heardOf, open, recipe, schooled, serve, spare, uses } from './craft.js';
 import { march, missing, packed } from './journey.js';
 import { carts, prank } from './mischief.js';
@@ -68,7 +69,6 @@ const LOAF = 1.5; // so much grain one bread stands for
 const CRUST = 30; // homes leave so much bread to the academy and the sports hall, as long as there is grain
 const PACE = 10; // minutes for three plots
 export const CART = 12, SACK = 6; // what a cart and a worker on foot can carry
-const WEAR = 0.05; // tools that a work uses up in an hour
 const ANGRY = 20; // below this the people of a home stop working
 const HELPS = 3 * 1440; // minutes of work until an animal comes to help
 const MARKET = { x: 44, y: 44, wide: 6 };
@@ -201,7 +201,7 @@ export const idle = (city) => { const n = people(city); return n ? Math.max(0, n
 /** How much idle hands weigh on a home. */
 export const bored = (city) => (people(city) < IDLE.from ? 0 : Math.min(IDLE.most, Math.round(Math.max(0, idle(city) - IDLE.free) * 100 * IDLE.each)));
 /** If the homes eat bread now, and not grain. */
-const loaves = (city) => city.goods.bread > (city.goods.grain > 0 ? CRUST : 0);
+const loaves = (city) => city.goods.bread > (city.goods.grain > 0 ? CRUST + (councilOf(city)?.pick?.id === 'bread' ? asked(city, 'bread').bread : 0) : 0); // and what the council wants to send
 /** Everything that counts for the people of a home: `[what, how much]`. The mood goes to the sum, step by step. */
 export function feels(city, home) {
   const by = supply(city, home), word = city.party ? 'thrives' : doing(city, home).word, out = [[{ lone: 'few neighbours', thrives: 'good neighbours', crowded: 'too many neighbours' }[word], HOMES[word].mood]];
@@ -214,7 +214,10 @@ export function feels(city, home) {
   if (stands(city, 'moot')) out.push(['the moot', 4]);
   if (city.items.some((i) => i.kind === 'sports' && i.open && close(i, home, NEAR.sports))) out.push(['the sports hall', 8]);
   if (prank(city)?.on) out.push(prank(city).on);
-  if (home.sad) out.push([home.why || 'a bad day', -home.sad]);
+  if (home.sad) { // a bad day is felt, however much else is fine
+    const over = Math.max(0, out.reduce((n, [, m]) => n + m, 0) - 100); if (over) out.push(['more is not possible', -over]);
+    out.push([home.why || 'a bad day', -home.sad]);
+  }
   return out;
 }
 export const aim = (city, home) => Math.max(0, Math.min(100, feels(city, home).reduce((n, [, m]) => n + m, 0)));
@@ -257,6 +260,11 @@ export function flows(city) {
   }
   if (city.goods.tools > 0) out.tools -= works * WEAR;
   return out;
+}
+/** How many tools a day the smithies make, and how many the works wear out: { made, worn }. `rest` is set while the store has enough and the smithies wait. */
+export function toolsOf(city) {
+  const speed = making(city), worn = city.items.filter((i) => TOOLED.includes(i.kind) && speed(i)).length * WEAR * 24;
+  return { made: city.items.filter((i) => i.kind === 'smithy' && speed(i)).reduce((n, i) => n + speed(i) * MAKES.smithy[1].tools * 24, 0), worn, rest: city.goods.tools >= ENOUGH.tools };
 }
 /** Minutes that a worker on foot needs for a square of the world, which are thirds of a minute for a plot, and for each step
  * up or down. A cart needs 5 on a road. */
@@ -493,7 +501,7 @@ export function pass(city, minutes) {
       const most = holds(city, i), full = fed(city) && supply(city, i);
       if (i.people > most || (i.people && folk > FOLK.stay && (!full || i.mood < FOLK.leave) && city.minutes % 720 === 0)) { i.people--; folk--; if (!i.people) news.push('A home stands empty. With grain and a road somebody will come back.'); }
     }
-    if (city.minutes % FOLK.every === 0 && (larder(city) >= FOLK.larder || people(city) < FOLK.stay)) { // one newcomer for the whole city, or two with a landing place
+    if (city.minutes % (!city.best && people(city) < FOLK.first ? FOLK.soon : FOLK.every) === 0 && (larder(city) >= FOLK.larder || people(city) < FOLK.stay)) { // one newcomer for the whole city, or two with a landing place
       const free = city.items.filter((i) => i.kind === 'home' && !i.left && i.people < holds(city, i) && (i.mood >= 45 || !i.people || folk < FOLK.stay) && supply(city, i)).sort((a, b) => b.mood - a.mood || a.id - b.id);
       for (const i of free.slice(0, port(city) ? 2 : 1)) i.people++;
     }

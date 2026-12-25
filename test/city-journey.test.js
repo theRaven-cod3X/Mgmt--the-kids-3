@@ -34,8 +34,8 @@ test('expeditions', async (t) => {
   await t.test('a company leaves only with units, food and one order, and nobody can steer it afterwards', () => {
     const c = band(town(), 'scouts', 'guards'); assert.match(J.depart(c, plan('forest', {})), /Choose who goes/); assert.match(J.depart(c, plan('forest', { scouts: 2 })), /not ready/); assert.match(J.depart(c, plan('nowhere', { scouts: 1 })), /Nobody knows/);
     assert.match(J.depart(c, { ...plan('forest', { scouts: 1 }), order: 'fly' }), /one clear order/); assert.match(J.depart(c, plan('forest', { scouts: 1 }, 'on', 9)), /one clear order/);
-    c.goods.grain = 100; c.goods['travel food'] = 39; assert.match(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), /1 more travel food/); c.goods['travel food'] = 50;
-    assert.equal(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), null); assert.equal(c.goods['travel food'], 10); assert.deepEqual(c.band, []); assert.match(J.depart(c, plan('village', { scouts: 1 })), /on the way/);
+    c.goods.grain = 100; c.goods['travel food'] = 23; assert.match(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), /1 more travel food/); c.goods['travel food'] = 50;
+    assert.equal(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), null); assert.equal(c.goods['travel food'], 26); assert.deepEqual(c.band, []); assert.match(J.depart(c, plan('village', { scouts: 1 })), /on the way/);
     assert.equal(J.missing(c), 10); c.known = ['watch']; assert.match(J.shutGoal(c, 'pass'), /Maps/); assert.ok(!('recall' in J));
     const poor = band(town(), 'scouts'); poor.goods.grain = 10; assert.match(J.depart(poor, plan('village', { scouts: 1 })), /30 more grain/);
   });
@@ -52,7 +52,7 @@ test('expeditions', async (t) => {
   });
 
   await t.test('what a place holds is what they bring, up to what they can carry, and the place is quiet for a week', () => {
-    const c = band(town(), 'scouts', 'guards', 'guards'); c.goods.amber = 0; J.depart(c, plan('forest', { scouts: 1, guards: 2 })); const tale = back(c, 4);
+    const c = band(town(), 'scouts', 'guards', 'guards'); c.goods.amber = 0; J.depart(c, plan('forest', { scouts: 1, guards: 2 }, 'safe')); const tale = back(c, 4);
     assert.ok(tale.there); assert.deepEqual(tale.load, PLACES.forest.holds); assert.ok(c.goods.amber >= 4, 'the city has it (a cat may leave one more)'); assert.equal(tale.hurt, 0); assert.equal(c.band.length, 3); assert.match(J.shutGoal(c, 'forest'), /days/);
     pass(c, 7 * DAY); assert.equal(J.shutGoal(c, 'forest'), null);
     const one = band(town(), 'guards'); J.depart(one, plan('forest', { guards: 1 }, 'safe', 4)); const few = back(one); assert.equal(Object.values(few.load).reduce((a, b) => a + b, 0), 20); assert.equal(few.load.amber, 4, 'the most precious first');
@@ -62,19 +62,25 @@ test('expeditions', async (t) => {
     const count = {};
     for (const order of Object.keys(ORDERS)) for (const goal of Object.keys(PLACES)) for (let seed = 1; seed < 26; seed++) {
       const c = band(town(seed), 'scouts'); assert.equal(J.depart(c, plan(goal, { scouts: 1 }, order)), null); const tale = quick(c), n = count[order] ||= { there: 0, hurt: 0, all: 0 };
-      n.all++; n.there += tale.there; n.hurt += tale.hurt; assert.equal(c.band.length, 1, 'nobody is lost'); assert.ok(tale.story.at(-1).text.includes('home again'));
-      if (!tale.there) assert.deepEqual(tale.load, {}); for (const [g, m] of Object.entries(tale.load)) assert.ok(m <= PLACES[goal].holds[g]);
+      n.all++; n.there += tale.there; n.hurt += tale.hurt; assert.equal(c.band.length, 1 - (tale.gone || 0)); assert.ok(order === 'on' || !tale.gone, 'only those who go on can lose a unit'); n.gone = (n.gone || 0) + (tale.gone || 0); assert.ok(tale.story.at(-1).text.includes('home again'));
+      if (!tale.there) assert.deepEqual(tale.load, {}); for (const [g, m] of Object.entries(tale.load)) assert.ok(m <= Math.round(PLACES[goal].holds[g] * (order === 'on' ? 4 / 3 : 1)));
     }
-    assert.equal(count.back.hurt + count.safe.hurt, 0, 'only those who go on can be hurt'); assert.ok(count.on.hurt > 0); assert.ok(count.on.there > count.back.there); assert.ok(count.back.there > 0 && count.back.there < count.back.all);
+    assert.equal(count.back.hurt + count.safe.hurt, 0, 'only those who go on can be hurt'); assert.ok(count.on.hurt > count.on.gone && count.on.gone > 0); assert.ok(count.on.there > count.back.there); assert.ok(count.back.there > 0 && count.back.there < count.back.all);
     const strong = { back: 0 }; for (let seed = 1; seed < 26; seed++) { const c = band(town(seed), 'scouts', 'scouts', 'guards', 'guards', 'guards'); c.goods['travel food'] = 400; assert.equal(J.depart(c, plan('pass', { scouts: 2, guards: 3 }, 'back')), null); strong.back += quick(c).there; }
     assert.equal(strong.back, 25, 'a company that is strong enough always arrives');
+  });
+
+  await t.test('boldness brings a third more when all goes well, and food and gifts that were not needed come home', () => {
+    const load = (order) => { const c = band(town(), 'scouts', 'guards', 'guards'); c.goods['travel food'] = 100; c.goods.grain = 100; J.depart(c, plan('forest', { scouts: 1, guards: 2 }, order)); return [quick(c), c]; };
+    const [safe, a] = load('safe'), [bold] = load('on'); for (const g of Object.keys(safe.load)) assert.equal(bold.load[g], Math.round(safe.load[g] * 4 / 3)); assert.equal(a.goods['travel food'], 100 - 3 * J.FOOD * 2, 'two spare days were not needed');
+    for (let seed = 1; seed < 40; seed++) { const c = band(town(seed), 'scouts'); J.depart(c, plan('village', { scouts: 1 }, 'back')); if (!quick(c).there) { assert.equal(c.goods.grain, 200, 'the gift was not given'); return; } } assert.fail('one of them turns back');
   });
 
   await t.test('the same trip goes the same way after loading, and hurt people rest two days', () => {
     let hurt = null; for (let seed = 1; seed < 40 && !hurt; seed++) {
       const c = band(town(seed), 'scouts'), d = band(town(seed), 'scouts'); J.depart(c, plan('ruins', { scouts: 1 })); J.depart(d, plan('ruins', { scouts: 1 }));
       let e = d; for (let k = 0; k < 12; k++) { pass(c, DAY / 2); pass(e, DAY / 2); e = read(JSON.stringify(e)); } assert.deepEqual(e.tale?.story, c.tale?.story);
-      const x = band(town(seed), 'scouts'); J.depart(x, plan('ruins', { scouts: 1 })); for (let k = 0; k < 400 && x.trip; k++) pass(x, 60); if (x.tale.hurt) hurt = x;
+      const x = band(town(seed), 'scouts'); J.depart(x, plan('ruins', { scouts: 1 })); for (let k = 0; k < 400 && x.trip; k++) pass(x, 60); if (x.tale.hurt && !x.tale.gone) hurt = x;
     }
     assert.ok(hurt.band[0].rest > DAY); assert.equal(J.ready(hurt).length, 0); assert.match(J.hold(hurt, plan('village', { scouts: 1 })), /not ready/); pass(hurt, 2 * DAY); assert.equal(J.ready(hurt).length, 1);
   });
@@ -98,7 +104,7 @@ test('expeditions', async (t) => {
   await t.test('a strange company in a saved city is refused, and an older city is fine', () => {
     const c = band(town(), 'scouts', 'guards'); assert.ok(read(JSON.stringify(c))); J.depart(c, plan('village', { scouts: 1 })); c.drill = { kind: 'guards', left: 5 }; assert.ok(read(JSON.stringify(c)));
     const bad = (f) => { const d = JSON.parse(JSON.stringify(c)); f(d); return read(JSON.stringify(d)); };
-    for (const f of [(d) => d.band = 'x', (d) => d.band = [{ kind: 'toString' }], (d) => d.band = [{ kind: 'scouts', rest: -1 }], (d) => d.band = Array(7).fill({ kind: 'scouts' }), (d) => d.drill = { kind: 'guards', left: 1e9 }, (d) => d.trip.goal = 'moon', (d) => d.trip.units = [], (d) => d.trip.order = 'constructor', (d) => d.trip.food = null, (d) => d.trip.at = 99, (d) => d.trip.load = { gold: 5 }, (d) => d.trip.load = { amber: 1e6 }, (d) => d.trip.story = [{ day: 1, text: {} }], (d) => d.tale = {}, (d) => d.went = { moon: 1 }, (d) => d.trips = -1]) assert.equal(bad(f), null, String(f));
+    for (const f of [(d) => d.band = 'x', (d) => d.band = [{ kind: 'toString' }], (d) => d.band = [{ kind: 'scouts', rest: -1 }], (d) => d.band = Array(7).fill({ kind: 'scouts' }), (d) => d.drill = { kind: 'guards', left: 1e9 }, (d) => d.trip.goal = 'moon', (d) => d.trip.units = [], (d) => d.trip.order = 'constructor', (d) => d.trip.food = null, (d) => d.trip.at = 99, (d) => d.trip.gone = 2, (d) => d.trip.slow = 1, (d) => d.trip.load = { gold: 5 }, (d) => d.trip.load = { amber: 1e6 }, (d) => d.trip.story = [{ day: 1, text: {} }], (d) => d.tale = {}, (d) => d.went = { moon: 1 }, (d) => d.trips = -1]) assert.equal(bad(f), null, String(f));
     const old = town(); delete old.band; delete old.trip; delete old.goods.arms; delete old.goods['travel food']; assert.equal(read(JSON.stringify(old)).goods.arms, 0);
   });
 });

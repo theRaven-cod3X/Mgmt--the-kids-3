@@ -6,6 +6,7 @@ import { arrive, gift, welcome } from './guests.js';
 import { counselled, gather, look } from './council.js';
 import { fair, play } from './mischief.js';
 import { ready } from './journey.js';
+import { trade, traded } from './fair.js';
 import { fits, hear } from './roles.js';
 import { GOODS, KINDS, SIZE, STAGES, build, doing, fed, ground, hinder, network, people, repairs, room, stands, supply, tide, what, wide } from './city-rules.js';
 
@@ -17,13 +18,13 @@ const homesOf = (city) => city.items.filter((i) => i.kind === 'home' && !i.left 
 const works = (city, kinds) => city.items.filter((i) => kinds.includes(i.kind) && !i.left);
 const add = (city, good, n) => { city.goods[good] = Math.max(city.goods[good], Math.min(room(city), city.goods[good] + n)); };
 /** A bad day for some homes. It weighs on them for a while, less from hour to hour, and `why` says what it was. */
-const grieve = (city, homes, much, why) => { for (const h of homes) { h.sad = Math.max(h.sad || 0, Math.round(much * lawOf(city).endure)); h.why = why; } };
+const grieve = (city, homes, much, why) => { for (const h of homes) { const sad = Math.round(much * lawOf(city).endure); h.mood = Math.max(0, h.mood - Math.max(0, sad - (h.sad || 0)) * WEIGHS.atOnce); h.sad = Math.max(h.sad || 0, sad); h.why = why; } };
 const plural = (n, one, many) => (n === 1 ? `one ${one}` : `${n} ${many || `${one}s`}`);
 
 /** If what a saved city says about its state can be used. A city that has none yet is fine too. */
 export function sound(p) {
   const number = Number.isFinite, text = (t) => typeof t === 'string';
-  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && welcome(p) && counselled(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean' && ['boolean', 'undefined'].includes(typeof p.shabby) && number(p.proud ?? 0) && number(p.hauled ?? 0)
+  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && traded(p) && welcome(p) && number(p.rest ?? 0) && (p.tried === undefined || (Array.isArray(p.tried) && p.tried.length < 20 && p.tried.every((t) => typeof t === 'string' && t.length < 9))) && counselled(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean' && ['boolean', 'undefined'].includes(typeof p.shabby) && number(p.proud ?? 0) && number(p.hauled ?? 0)
     && Array.isArray(p.asks) && p.asks.every((a) => ['born', 'move'].includes(a.kind) && [a.x, a.y].every(Number.isInteger)) && (p.trouble === null || (Object.hasOwn(TROUBLES, p.trouble.kind) && number(p.trouble.day) && typeof p.trouble.yield === 'boolean'))
     && Array.isArray(p.judged) && p.judged.every(number) && Array.isArray(p.heard) && p.heard.every(text) && Array.isArray(p.log) && p.log.every((l) => number(l?.day) && text(l.text)) && (p.last === '' || Object.hasOwn(TROUBLES, p.last))
     && (p.verdict === undefined || (STAGES[p.verdict?.stage] && number(p.verdict.day) && typeof p.verdict.read === 'boolean' && [p.verdict.good, p.verdict.bad].every((l) => Array.isArray(l) && l.every((v) => Object.hasOwn(VOICES, v))))));
@@ -316,7 +317,7 @@ export function judge(city) {
 
 /** city-rules.js calls this once an hour of the city. */
 export function hour(city, news) {
-  play(city, polisOf(city), news); hear(city, news, today(city)); look(city, news);
+  play(city, polisOf(city), news); hear(city, news, today(city)); look(city, news); trade(city, news);
   const said = judge(city); if (said) news.push(said);
   if (city.minutes % DAY !== DAWN) return;
   morning(city, news); week(city, news); gather(city, news); arrive(city, news); propose(city, news);

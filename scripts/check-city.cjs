@@ -115,6 +115,7 @@ async function examples() {
   const temple = put('temple', ...fit(c, 'temple', high.x, high.y)); temple.paid = 1; temple.left = KINDS.temple.time * 2 / 3;
   c.goods.boards = 90; c.minutes = Math.floor(c.minutes / 1440) * 1440 + 13 * 60; const day = c.minutes / 1440 | 0;
   c.polis.council = { day, offer: ['bread', 'feast', 'calm'], pick: null, won: ['wells', 'lights', 'bridge', 'winter', 'cakes'].map((id, k) => ({ id, day: day - 9 + k })) };
+  c.polis.fair = { held: 4, took: 212, until: 0 };
   stir(c); save('wishes');
   // The twelve animals of the zodiac: eleven are here in the year of the tiger, and the pig comes in the morning.
   const { RACE, spot, yearOf } = await load('guests.js');
@@ -400,7 +401,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await page.locator('#wishes button').first().click(); await page.waitForFunction(() => document.activeElement.id === 'council-title'); await page.locator('#wish-acts').scrollIntoViewIfNeeded(); await shot('wish-picked');
         const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try'))), had = (await kept()).goods.bread;
         await page.evaluate(() => { const b = document.querySelector('#wish-acts button'); b.click(); b.click(); });
-        const now = await kept(); assert.equal(now.polis.council.won.at(-1).id, 'bread'); assert.ok(had - now.goods.bread >= 60 && had - now.goods.bread < 120, 'a double press pays once'); assert.ok(await page.isVisible('#council-title')); await shot('wish-true'); await key('Escape');
+        const now = await kept(); assert.equal(now.polis.council.pick.sent, 1, 'a double press sends one cart'); assert.ok(had - now.goods.bread >= 40 && had - now.goods.bread < 80, 'a double press pays once'); assert.ok(await page.locator('#wish-acts button').first().isDisabled()); assert.ok(await page.isVisible('#council-title')); await shot('wish-on-its-way'); await key('Escape');
         const pick = async name => { await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: new RegExp('^' + name) }).first().locator('button').click(); };
         await click('#menu'); await click('#menu-box [data-open="list-box"]'); await click(`#list [data-item="${now.items.find(i => i.kind === 'market').id}"]`); await page.waitForTimeout(4400); await shot('thanks'); await pick('Great temple'); await shot('temple-foot'); await click('#go-on'); assert.match(await page.textContent('#told'), /boards/);
         await page.evaluate(() => { dispatchEvent(new Event('pagehide')); const c = JSON.parse(localStorage.getItem('dukat-city-to-try')); Object.assign(c.goods, { boards: 300, stone: 300, tools: 60 }); localStorage.setItem('dukat-city-to-try', JSON.stringify(c)); dispatchEvent(new StorageEvent('storage', { key: 'dukat-city-to-try' })); });

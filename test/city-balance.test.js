@@ -41,7 +41,8 @@ test('a size needs people and crafts, and a size that was reached stays', () => 
 
 test('people come one by one, only to a full larder, and hunger drives them away', () => {
   const c = city(0); for (const i of c.items) if (i.kind === 'home') i.people = 4; const n = people(c);
-  pass(c, B.FOLK.every); assert.equal(people(c), n + 1); pass(c, B.FOLK.every); assert.equal(people(c), n + 2);
+  pass(c, B.FOLK.soon); assert.equal(people(c), n + 1, 'a young camp fills quickly'); pass(c, B.FOLK.soon); assert.equal(people(c), n + 2);
+  const d = city(1); d.items[1].people = 1; const m = people(d); pass(d, 3 * B.FOLK.every); assert.equal(people(d), m + 3, 'slower in a village');
   c.goods.grain = 0; c.goods.bread = 0.5; assert.equal(R.fed(c), false); const now = people(c); pass(c, DAY); assert.ok(people(c) < now);
 });
 
@@ -102,10 +103,14 @@ test('the council of a stronghold names three wishes; one is picked, thanked in 
   const small = city(2); dawn(small, 3); assert.equal(K.councilOf(small), null);
   const c = city(); assert.ok(dawn(c, 3).some((n) => /three wishes/.test(n))); const k = K.councilOf(c); assert.equal(new Set(k.offer).size, 3);
   assert.ok(k.offer.some((id) => K.WANTED[id].side === 'stoic') && k.offer.some((id) => K.WANTED[id].side === 'cynic')); assert.match(K.pickWish(c, 'nothing'), /does not wish/);
-  k.offer = ['bread', 'lights', 'calm']; assert.equal(K.pickWish(c, 'bread'), null); assert.deepEqual(K.asked(c, 'bread'), { bread: 60 });
-  dawn(c, 30); assert.equal(k.pick.id, 'bread', 'it waits as long as it takes'); c.goods.bread = 59; assert.match(K.give(c), /1 more bread/); c.goods.bread = 100; assert.equal(K.give(c), null); assert.equal(c.goods.bread, 40); assert.match(K.give(c), /nothing/, 'a double press pays once');
-  assert.deepEqual(k.won.map((w) => w.id), ['bread']); assert.match(c.polis.log.at(-1).text, /a banner stands/); assert.equal(K.pause(c), B.WISHES); assert.ok(read(JSON.stringify(c)));
-  dawn(c, 31); assert.equal(k.offer.length, 0); dawn(c, 38); assert.equal(k.offer.length, 3); assert.ok(!k.offer.includes('bread'), 'not the same again');
+  k.offer = ['bread', 'lights', 'calm']; assert.equal(K.pickWish(c, 'bread'), null); assert.deepEqual(K.asked(c, 'bread'), { bread: 40 });
+  dawn(c, 30); assert.equal(k.pick.id, 'bread', 'it waits as long as it takes'); c.goods.bread = 39; assert.match(K.give(c), /1 more bread/);
+  for (let load = 1; load <= B.LOADS.of; load++) {
+    c.goods.bread = 100; assert.equal(K.give(c), null); assert.equal(c.goods.bread, 60); assert.match(K.give(c), load < B.LOADS.of ? /on its way/ : /nothing/, 'a double press sends one cart'); assert.equal(c.goods.bread, 60);
+    if (load < B.LOADS.of) { assert.deepEqual(K.progress(c), { far: load, need: 4, ready: false }); assert.ok(read(JSON.stringify(c))); c.minutes += B.LOADS.every; assert.equal(K.progress(c).ready, true); }
+  }
+  assert.deepEqual(k.won.map((w) => w.id), ['bread']); assert.match(c.polis.log.at(-1).text, /a banner stands/); assert.equal(K.pause(c), 1, 'it has met seven days ago and more'); assert.ok(read(JSON.stringify(c)));
+  dawn(c, 38); assert.equal(k.offer.length, 3); k.won.push({ id: 'lights', day: 38 }); k.offer = []; dawn(c, 40); assert.equal(k.offer.length, 0); assert.equal(K.pause(c), 5); dawn(c, 45); assert.equal(k.offer.length, 3); assert.ok(!k.offer.includes('bread'), 'not the same again');
 });
 test('every wish can come true, and none asks for what a city cannot have', () => {
   for (const [id, w] of Object.entries(K.WANTED)) {
@@ -113,14 +118,46 @@ test('every wish can come true, and none asks for what a city cannot have', () =
     for (const g of Object.keys(w.gives || {})) assert.ok(GOODS.includes(g));
   }
   const c = city(); dawn(c, 3); const k = K.councilOf(c), pick = (id) => { k.offer = [id]; assert.equal(K.pickWish(c, id), null); };
-  pick('feast'); for (const g of GOODS) c.goods[g] = 300; R.feast(c); pass(c, 60); assert.equal(k.won.at(-1).id, 'feast');
-  pick('wells'); put(c, 'well', 52, 49); pass(c, 60); assert.deepEqual(K.progress(c), { far: 1, need: 2 }); put(c, 'well', 55, 45); pass(c, 60); assert.equal(k.won.at(-1).id, 'wells');
+  const days = (n, f = () => {}) => { for (let d = 0; d < n; d++) { const b = c.goods; for (const g of GOODS) b[g] = 300; f(); pass(c, DAY); } };
+  pick('feast'); for (const g of GOODS) c.goods[g] = 300; R.feast(c, true); pass(c, DAY); assert.deepEqual(K.progress(c), { far: 1, need: 3 }); assert.ok(read(JSON.stringify(c))); days(2); assert.equal(k.won.at(-1).id, 'feast');
+  pick('feast'); days(3, () => { if (!c.party) assert.equal(R.feast(c), null); }); assert.equal(k.won.length, 2, 'three small feasts do as well');
+  pick('wells'); put(c, 'well', 52, 49); pass(c, DAY); assert.deepEqual(K.progress(c), { far: 0, need: 4 }); put(c, 'well', 55, 45); days(4); assert.equal(k.won.at(-1).id, 'wells');
   pick('calm'); for (const i of c.items) if (i.kind === 'home') i.mood = 20; c.minutes = 9 * DAY + 715; pass(c, 5); assert.equal(k.pick.run, 0); for (let d = 0; d < 4; d++) { c.minutes = (10 + d) * DAY + 715; for (const i of c.items) if (i.kind === 'home') i.mood = 90; pass(c, 5); } assert.equal(k.won.at(-1).id, 'calm');
   assert.ok(J.UNITS);
 });
+test('who only follows Pip builds the temple within the hour and fulfils three wishes by day 60', async () => {
+  const T = await import(new URL('../scripts/try-city.mjs', import.meta.url).href), { first, wishes, hungry, full } = T.play(2, 60); R.tread(fresh());
+  assert.ok(first.temple > 25 && first.temple < 40, `temple on day ${first.temple}`); assert.ok(wishes >= 3, `${wishes} wishes`); assert.equal(hungry, 0); assert.ok((full.grain || 0) < 40, `grain is full ${full.grain} percent of the time`);
+});
+test('a market day takes the spare grain for one day and leaves a decoration, and nothing else changes', async () => {
+  const F = await import(`${page}fair.js`), c = city(1), day = 7 + B.FAIR.day, had = Object.keys(c.goods).length; c.goods.grain = 300;
+  const keep = R.room(c) * B.FAIR.keep, dawnOf = (d) => { c.minutes = (d - 1) * DAY + 355; return pass(c, 5); }; const day0 = [...Array(9)].map((_, k) => k + 8).find((d) => { const x = structuredClone(c); x.minutes = (d - 1) * DAY + 355; return pass(x, 5).some((n) => /Market day/.test(n)); });
+  assert.ok(day0, 'one of seven days'); assert.ok(dawnOf(day0).some((n) => /Market day/.test(n))); assert.ok(read(JSON.stringify(c))); assert.ok(day);
+  const news = pass(c, DAY + 60); assert.ok(news.some((n) => /took \d+ grain and left a crown of ears/.test(n)), news.join()); assert.ok(c.goods.grain <= keep + 1 && c.goods.grain > 0); assert.equal(c.polis.fair.held, 1); assert.equal(Object.keys(c.goods).length, had);
+  const poor = city(1); poor.goods.grain = 100; poor.minutes = (day0 - 1) * DAY + 355; pass(poor, 2 * DAY); assert.equal(poor.polis.fair, undefined, 'nothing to spare, nothing lost');
+  assert.equal(new Set([0, 1, 2, 3].map(F.giftOf)).size, 4);
+  for (const f of [(d) => d.polis.fair = 1, (d) => d.polis.fair.held = -1, (d) => d.polis.fair.took = 'x', (d) => delete d.polis.fair.until]) { const d = JSON.parse(JSON.stringify(c)); f(d); assert.equal(read(JSON.stringify(d)), null, String(f)); }
+});
+test('two smithies are enough for a city of 300, and the stores can say so', () => {
+  const c = city(); c.goods.tools = 10; let id = 900; for (let k = 0; k < 24; k++) c.items.push({ id: id++, kind: ['farm', 'camp', 'quarry', 'farm'][k % 4], x: 60, y: 60, left: 0 }); for (let k = 0; k < 2; k++) c.items.push({ id: id++, kind: 'smithy', x: 50, y: 50, left: 0 });
+  for (const i of c.items) if (i.kind === 'home') i.people = 100; const { made, worn } = R.toolsOf(c); assert.ok(made > worn + 5, `${made} made, ${worn} worn`); assert.ok(worn > 10); c.goods.tools = B.ENOUGH.tools; assert.equal(R.toolsOf(c).rest, true);
+});
+test('a raid that nobody prepared for costs fifteen mood', () => {
+  const c = city(1); for (const i of c.items) if (i.kind === 'home') i.people = 4; pass(c, 3 * DAY); const homes = c.items.filter((i) => i.kind === 'home'); c.polis.trouble = { kind: 'raiders', day: P.today(c), yield: false }; c.minutes += 355 - c.minutes % DAY + (c.minutes % DAY > 355 ? DAY : 0); c.polis.trouble.day = P.today(c);
+  const was = homes.map((h) => h.mood); pass(c, 5); assert.ok(homes.every((h, k) => was[k] - h.mood >= 5), 'felt at once'); const low = homes.map((h) => h.mood);
+  for (let t = 0; t < 96; t++) { pass(c, 15); homes.forEach((h, k) => { low[k] = Math.min(low[k], h.mood); }); } assert.ok(homes.every((h, k) => was[k] - low[k] >= 14.5), homes.map((h, k) => was[k] - low[k]).join());
+});
+test('in the first five minutes there is always something to do within 25 seconds', async () => {
+  const T = await import(new URL('../scripts/try-city.mjs', import.meta.url).href), PER = 15; // minutes of the city in a second, at the calm pace
+  for (const land of LANDS.keys()) {
+    const c = R.tread(fresh(land)); P.polisOf(c).seed = 11; let last = 0;
+    for (let m = 0; m < 300 * PER; m += 5) { const s = V.nextStep(c); if (m - last >= 4 * PER && !(s.wait && !s.kind)) { last = m; T.follow(c, s, 'mixed'); } assert.ok(m - last <= 25 * PER, `${LANDS[land].name}: ${Math.round((m - last) / PER)} seconds with “${s.text}”`); pass(c, 5); }
+  }
+  R.tread(fresh());
+});
 test('a strange council or temple in a saved city is refused', () => {
   const c = city(); dawn(c, 3); K.pickWish(c, K.councilOf(c).offer[0]); assert.ok(read(JSON.stringify(c)));
-  for (const f of [(d) => d.polis.council = 1, (d) => d.polis.council.offer = ['toString'], (d) => d.polis.council.pick = { id: 'gold' }, (d) => d.polis.council.won = [{ id: 'bread' }], (d) => d.polis.council.pick.run = -1, (d) => d.polis.shabby = 'yes', (d) => d.polis.proud = 'x', (d) => d.items[1].paid = 1]) { const d = JSON.parse(JSON.stringify(c)); f(d); assert.equal(read(JSON.stringify(d)), null, String(f)); }
+  for (const f of [(d) => d.polis.council = 1, (d) => d.polis.council.offer = ['toString'], (d) => d.polis.council.pick = { id: 'gold' }, (d) => d.polis.council.won = [{ id: 'bread' }], (d) => d.polis.council.pick.run = -1, (d) => d.polis.council.pick.sent = 4, (d) => d.polis.council.pick.next = 'x', (d) => d.polis.tried = ['x'.repeat(30)], (d) => d.polis.rest = 'x', (d) => d.polis.shabby = 'yes', (d) => d.polis.proud = 'x', (d) => d.items[1].paid = 1]) { const d = JSON.parse(JSON.stringify(c)); f(d); assert.equal(read(JSON.stringify(d)), null, String(f)); }
 });
 test('wood and stone from a walk reach the city once a day, once for each trip, and never more than there is room', async () => {
   const H = await import(`${page}haul.js`), kept = {}; globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = String(v); } };
