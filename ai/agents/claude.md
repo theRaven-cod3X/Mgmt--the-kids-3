@@ -435,7 +435,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## The film of a finished world (25 Dec 2026)
 - After a round of the adults' main game, *Make a film* turns the played rounds into about ten seconds (`public/world-film.js`, loaded on the click). `shared-world.js` keeps two boards of each round in `past`; everything between is worked out again with `field()`.
 - Only `playShared()` in `app.js` passes the option `after`. The youth sites carry the same `shared-world.js` and show no film.
-- Every picture is drawn before the recording starts, so a slow phone makes the film later and never jerky. `MediaRecorder` writes the MP4; without it `gif.js` writes a GIF of eight colours. Both stay on the device.
+- Only the boards are worked out before the recording starts (360 finished pictures would take 750 MB); each picture is drawn when its turn comes. `MediaRecorder` writes the MP4; without it `gif.js` writes a GIF. Both stay on the device.
+- After all six rounds the film goes on for eight seconds (`public/world-film-planet.js`): the last board becomes the first land of its planet, seen whole and then close, and a player settles there. It uses `planet-map.js`, so it is the planet of *Open its planet*. The chain finds another planet for the same world. `ART` is a copy of rows in the wallet's `page/art.js`; a test compares them.
 - `node scripts/check-film.cjs [folder]` plays six rounds and makes both films. Real phones, Safari and Firefox have not been tried.
 ## Pip on a validator's computer (25 Dec 2026)
 - `server/pip-node/` and `deploy/dukat-pip.sh`, guide `docs/PIP-NODE.md`. The owner chose: only reviewed answers at first, all adult members may ask later, and a second vote before a newly trained Pip takes over.

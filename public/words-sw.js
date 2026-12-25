@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Tuma filamu",
  "The film did not work in this browser.": "Filamu haikufaulu katika kivinjari hiki.",
  "Rounds won: {a} of {b}": "Raundi ulizoshinda: {a} kati ya {b}",
- "Can you keep a world alive?": "Je, unaweza kuuweka ulimwengu hai?"
+ "Can you keep a world alive?": "Je, unaweza kuuweka ulimwengu hai?",
+ "It becomes the first land of a planet": "Unakuwa ardhi ya kwanza ya sayari",
+ "Here the next game begins": "Mchezo unaofuata unaanzia hapa"
 };

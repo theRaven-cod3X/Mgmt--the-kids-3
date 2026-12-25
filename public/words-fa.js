@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "فرستادن فیلم",
  "The film did not work in this browser.": "ساخت فیلم در این مرورگر انجام نشد.",
  "Rounds won: {a} of {b}": "دورهای برده‌شده: {a} از {b}",
- "Can you keep a world alive?": "می‌توانی دنیایی را زنده نگه داری؟"
+ "Can you keep a world alive?": "می‌توانی دنیایی را زنده نگه داری؟",
+ "It becomes the first land of a planet": "نخستین سرزمین یک سیاره می‌شود",
+ "Here the next game begins": "بازی بعدی از اینجا آغاز می‌شود"
 };

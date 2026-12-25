@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Send filmen",
  "The film did not work in this browser.": "Filmen virkede ikke i denne browser.",
  "Rounds won: {a} of {b}": "Vundne runder: {a} af {b}",
- "Can you keep a world alive?": "Kan du holde en verden i live?"
+ "Can you keep a world alive?": "Kan du holde en verden i live?",
+ "It becomes the first land of a planet": "Den bliver det første land på en planet",
+ "Here the next game begins": "Her begynder det næste spil"
 };

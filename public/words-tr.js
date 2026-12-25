@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Filmi gönder",
  "The film did not work in this browser.": "Film bu tarayıcıda yapılamadı.",
  "Rounds won: {a} of {b}": "Kazanılan turlar: {a}/{b}",
- "Can you keep a world alive?": "Bir dünyayı hayatta tutabilir misin?"
+ "Can you keep a world alive?": "Bir dünyayı hayatta tutabilir misin?",
+ "It becomes the first land of a planet": "Bir gezegenin ilk toprağı olur",
+ "Here the next game begins": "Bir sonraki oyun burada başlar"
 };

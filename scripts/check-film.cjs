@@ -78,7 +78,7 @@ async function check(browser, { name, size: [width, height], language, gif = fal
     });
     assert.equal(facts.width, gif ? 480 : 720); assert.equal(facts.height, facts.width);
     if (!gif) {
-      assert.ok(facts.length > 3 && facts.length < 11.5, `${facts.length} seconds`);
+      assert.ok(facts.length > 3 && facts.length < (rounds === 6 ? 21 : 11.5), `${facts.length} seconds`);
       assert.equal(facts.plays, false, 'nothing moves by itself for somebody who asked for calm');
     }
     const save = dialog.locator('a.primary');

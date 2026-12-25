@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "发送短片",
  "The film did not work in this browser.": "无法在此浏览器中制作短片。",
  "Rounds won: {a} of {b}": "赢得回合：{a}/{b}",
- "Can you keep a world alive?": "你能让一个世界活下去吗？"
+ "Can you keep a world alive?": "你能让一个世界活下去吗？",
+ "It becomes the first land of a planet": "它成为一颗行星的第一片土地",
+ "Here the next game begins": "下一场游戏从这里开始"
 };

@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "動画を送る",
  "The film did not work in this browser.": "このブラウザーでは動画を作れませんでした。",
  "Rounds won: {a} of {b}": "勝ったラウンド：{b}回中{a}回",
- "Can you keep a world alive?": "世界を生かし続けられる？"
+ "Can you keep a world alive?": "世界を生かし続けられる？",
+ "It becomes the first land of a planet": "惑星の最初の土地になる",
+ "Here the next game begins": "次のゲームはここから始まる"
 };

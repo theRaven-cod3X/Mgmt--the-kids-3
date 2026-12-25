@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Lähetä elokuva",
  "The film did not work in this browser.": "Elokuva ei onnistunut tässä selaimessa.",
  "Rounds won: {a} of {b}": "Voitetut kierrokset: {a}/{b}",
- "Can you keep a world alive?": "Pystytkö pitämään maailman elossa?"
+ "Can you keep a world alive?": "Pystytkö pitämään maailman elossa?",
+ "It becomes the first land of a planet": "Siitä tulee planeetan ensimmäinen maa",
+ "Here the next game begins": "Tästä alkaa seuraava peli"
 };

@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "ফিল্ম পাঠাও",
  "The film did not work in this browser.": "এই ব্রাউজারে ফিল্ম তৈরি করা যায়নি।",
  "Rounds won: {a} of {b}": "জেতা রাউন্ড: {b}টির মধ্যে {a}টি",
- "Can you keep a world alive?": "তুমি কি একটি জগৎ বাঁচিয়ে রাখতে পারবে?"
+ "Can you keep a world alive?": "তুমি কি একটি জগৎ বাঁচিয়ে রাখতে পারবে?",
+ "It becomes the first land of a planet": "এটি একটি গ্রহের প্রথম ভূমি হয়ে ওঠে",
+ "Here the next game begins": "পরের খেলা এখানেই শুরু"
 };

@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Poslat film",
  "The film did not work in this browser.": "Film se v tomto prohlížeči nepovedl.",
  "Rounds won: {a} of {b}": "Vyhraná kola: {a} z {b}",
- "Can you keep a world alive?": "Dokážeš udržet svět naživu?"
+ "Can you keep a world alive?": "Dokážeš udržet svět naživu?",
+ "It becomes the first land of a planet": "Stane se první zemí na planetě",
+ "Here the next game begins": "Tady začíná další hra"
 };
