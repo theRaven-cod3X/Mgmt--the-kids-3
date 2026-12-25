@@ -266,6 +266,10 @@ Half a day with everything the next one needs, and a home grows a step. A whole 
 
 **Anger and taxes.** Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work for half a day. A guard from a watch house brings them home. Taxes come in at midnight as gold, most of it from content people in fine homes. Gold is a good, not a coin.
 
+**Citizens with a name.** From ten people on, somebody with a name moves in now and then: Nikias the potter, Myrto the baker, ten in all, in an order that differs from city to city. Each has a character, a wish that suits them, friends, and others they don't get on with. About every ten hours of the city one of them decides what to do next: ask for something, remind, thank, bring friends along, lend a hand, hold a small feast, make a friend, quarrel, make peace, speak up for somebody, grumble, leave or come back. Only moves that make sense at that moment are on the menu, and nobody does the same thing again and again. The player answers in a few words. A wish that comes true brings a small gift or new neighbours, and somebody glad to live here helps more. A promise makes the wish count double. Silence costs nothing, and only unhappy people leave.
+
+Who picks the move? The seed of the city, so the same city has the same life. If a Pip runs on this computer, his language model picks from the same menu and finds the words, through the same door as the patron gods (`docs/WORLD-DOORS.md`). The page then says whose words they are. The game's own rules decide what a move does, and only the game's own sentences are remembered, never the model's. The city is for trying and the chain knows nothing of it, so here a decision may change something. The rules are in `page/folk.js`.
+
 **Goods in steps.** There are twenty. What grows or is dug out goes through a workshop before homes and fine buildings can use it:
 
 | From | Workshop | Becomes |

@@ -20,7 +20,10 @@
 <main class="sight" id="sight">
   <canvas id="stage" tabindex="0" role="application" aria-label="The city, seen at a slant" aria-describedby="keys"></canvas>
   <ul class="goods" id="goods" aria-label="Goods" tabindex="0"></ul>
-  <p class="guide" id="guide"><img src="wolf.svg" alt="" width="30" height="30"><span id="next"></span></p>
+  <div class="notes">
+    <p class="guide" id="guide"><img src="wolf.svg" alt="" width="30" height="30"><span id="next"></span></p>
+    <button type="button" class="calls" id="calls" hidden><canvas id="caller" width="96" height="96" aria-hidden="true"></canvas><span id="calls-word"></span></button>
+  </div>
   <p class="told" id="told" role="status"></p>
   <div class="eyes" role="group" aria-label="View">
     <button type="button" id="north" aria-label="Turn north up again"><span id="needle"><b>N</b></span></button>
@@ -35,7 +38,7 @@
     <section class="card" id="card" aria-label="Chosen place" hidden>
       <canvas id="face" width="160" height="160" aria-hidden="true"></canvas>
       <div><h2 id="card-name"></h2><p id="here" aria-live="polite"></p>
-        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" id="post" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
+        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" id="post" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
@@ -49,7 +52,7 @@
     <a class="button go" href="realm.html">Save and leave the city</a>
     <nav aria-label="Pages"><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="game.html">Game</a><a class="button" href="realm.html">World</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is only for trying. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -70,6 +73,13 @@
   <h3>Festival</h3>
   <p class="quiet">For a day every home is content, whatever its neighbours.</p>
   <div class="acts"><button type="button" id="feast"></button></div>
+</dialog>
+<dialog id="folk-box" aria-labelledby="folk-title">
+  <header><h2 id="folk-title" tabindex="-1">Citizens</h2><button type="button" data-close>Done</button></header>
+  <p class="quiet" id="folk-word"></p>
+  <ul class="folk" id="folk"></ul>
+  <h3>What happened</h3>
+  <ul class="tales" id="tales"></ul>
 </dialog>
 <dialog id="swap-box" aria-labelledby="swap-title">
   <header><h2 id="swap-title">Merchants at the quay</h2><button type="button" data-close>Done</button></header>
@@ -94,6 +104,7 @@
   <h3>From the field to the store</h3><p>Some goods take several steps: grain becomes bread, lumber planks, wool cloth, clay vases, grapes wine, olives oil, copper bronze, and iron with planks tools. Every work has a carrier who brings its goods to the great market or a granary, whichever is closer, and fetches what it needs. With a road all the way that is a cart, which carries 12 and takes 5 minutes for three plots. Without one a worker walks across the land with 6. Grass takes 15 minutes for three plots, a hill 20, forest and rock 30, and climbing takes longer still.</p>
   <h3>Growing and decaying</h3><p>A cottage needs grain, a house also bread and a well, a town house fish and cloth, a villa olive oil, content people and a shrine nearby, a mansion wine, painted vases and players from a theatre at the door. With all of it for half a day a home grows one step. Without something for a whole day it falls back one. An empty shack falls to pieces.</p>
   <h3>Anger and taxes</h3><p>Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work. A guard from a watch house brings them home. Content people in fine homes pay the most gold each midnight. Gold is a good here, not a coin.</p>
+  <h3>People with a name</h3><p>From ten people on, somebody with a name moves in now and then, ten in all. Each has a character, a wish, friends and rivals, and decides alone what to do next: ask for something, lend a hand, hold a small feast, quarrel, make peace, or leave when nobody listens. A bubble above a home means that somebody waits for you. A wish that comes true brings a gift or new neighbours, and more so if you promised it. Nobody minds if you take your time. If a Pip runs on this computer, his language model picks what they do and finds their words. It can be wrong, and it only gets to choose from what the game allows.</p>
   <h3>Merchants</h3><p>At a quay with a road to the market you can swap goods for goods, three times a day. New offers come every midnight.</p>
   <h3>Time</h3><p>Building takes from a few minutes to two days. Here time can run faster, to try it out. Only a few works go on at once, in the order you gave them.</p>
 </dialog>
