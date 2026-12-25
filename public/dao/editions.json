@@ -1,6 +1,19 @@
 {
-  "latest": "21d3e563dadb",
+  "latest": "291a487e7257",
   "editions": [
+    {
+      "edition": "291a487e7257",
+      "date": "2026-12-25",
+      "file": "the-dao-book-291a487e7257.pdf",
+      "sha256": "ed3980c261ab07a3d303c033a0b09cc718901e26eb53471c5634e6e4366f931b",
+      "pages": 28,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Three rules that already work on the practice chain are now written in the Charter. A world's owner shares the small fee when their world carries a payment. Whoever opens a planet gets a quarter of the fee for each new NFT there, and legal advice comes before a public chain does this. In the founding term any member whose vote counts may carry out an adopted decision 14 days after the count, if the Founder has not. No number in the code changed. Past editions stay unchanged."
+    },
     {
       "edition": "21d3e563dadb",
       "date": "2026-12-22",
