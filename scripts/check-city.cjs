@@ -99,6 +99,23 @@ async function examples() {
   assert.equal(learn(c, 'saw'), null); c.study.left = 200; use(c, 1, []); assert.ok(c.items.some(i => i.kind === 'academy' && i.open));
   stir(c);
   save('craft');
+  // Expeditions: a yard with units at home, a company that has just left, and one that is back.
+  const { depart, march, units } = await load('journey.js');
+  c.study = undefined; c.known = Object.keys(STEPS); for (const g in c.goods) c.goods[g] = 300;
+  for (const kind of ['armoury', 'provisions', 'drill']) { const at = suggestion(c, kind); assert.ok(at, kind); put(kind, ...fit(c, kind, at.x, at.y)); }
+  for (const g in c.goods) c.goods[g] = 120;
+  for (const i of c.items) if (i.kind === 'home') { i.people = 9; i.mood = 80; }
+  c.band = [{ kind: 'scouts' }, { kind: 'guards' }, { kind: 'guards', rest: 900 }]; assert.ok(units(c) >= 4, 'people for four units');
+  stir(c); save('journey');
+  assert.equal(depart(c, { goal: 'village', units: { scouts: 1, guards: 1 }, spare: 2, order: 'safe' }), null); c.trip.clock = 45; save('march');
+  while (c.trip) { c.minutes += 1440; march(c, 1440, []); } save('back');
+  // A stronghold: the council wishes something, some wishes came true, and the temple waits for its second part.
+  c.best = 3; c.tale = undefined; c.polis.log = c.polis.log.slice(-6); for (const g in c.goods) c.goods[g] = 300;
+  const { KINDS } = await load('city-rules.js'), high = suggestion(c, 'temple'); assert.ok(high, 'temple');
+  const temple = put('temple', ...fit(c, 'temple', high.x, high.y)); temple.paid = 1; temple.left = KINDS.temple.time * 2 / 3;
+  c.goods.boards = 90; c.minutes = Math.floor(c.minutes / 1440) * 1440 + 13 * 60; const day = c.minutes / 1440 | 0;
+  c.polis.council = { day, offer: ['bread', 'feast', 'calm'], pick: null, won: ['wells', 'lights', 'bridge', 'winter', 'cakes'].map((id, k) => ({ id, day: day - 9 + k })) };
+  stir(c); save('wishes');
   return { saves, quay: quay.id };
 }
 module.exports = { examples };
@@ -229,7 +246,11 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         assert.equal(await page.evaluate(() => document.activeElement.id), 'suggest');
         await key('Enter'); await shot('preview');
         await key('Escape'); await click('#suggest'); await key('Enter');
-        assert.match(await page.textContent('#next'), /timber/);
+        // Pip shows the whole road next, and one press builds it. A second quick press costs nothing.
+        assert.match(await page.textContent('#next'), /road from the field/); await click('#suggest'); await shot('road');
+        const plots = () => page.evaluate(() => { dispatchEvent(new Event('pagehide')); const c = JSON.parse(localStorage.getItem('dukat-city-to-try')); return [c.items.filter(i => i.kind === 'road').length, c.goods.stone]; });
+        const [bare] = await plots(); await page.evaluate(() => { const b = document.getElementById('do'); b.click(); b.click(); });
+        const [laid, stone] = await plots(); assert.ok(laid > bare + 5); await page.waitForTimeout(300); assert.deepEqual(await plots(), [laid, stone]); await shot('road-laid'); await key('Escape');
         await click('#dock button:nth-child(3)'); await shot('food');
         await click('#dock button:nth-child(3)');
         await click('#menu'); await shot('menu'); await click('#again'); await shot('reset'); await key('Escape');
@@ -248,6 +269,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click('#menu'); await click('#menu-box [data-open="role-box"]'); await shot('roles'); assert.equal(await page.locator('#roles > li').count(), 5);
         await click('[data-role="judge"]'); assert.match(await page.textContent('#role-word'), /you are the judge/);
         await page.waitForFunction(() => document.activeElement.dataset.role === 'judge'); await shot('role-judge'); await key('Escape');
+        await click('#hall'); await page.locator('#next-size').scrollIntoViewIfNeeded(); await shot('both-conditions'); assert.equal(await page.locator('#next-size li').count(), 2, 'people and crafts'); await key('Escape');
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
         await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#talk-does'), /^Stray cat\./); assert.equal(await page.textContent('#talk-name'), 'Pip as the cat'); await shot('stray'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); const spoken = await page.textContent('#talk-line'); await click('#talk-more'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); { const more = await page.textContent('#talk-line'); assert.notEqual(more, spoken); assert.ok(![spoken, more].includes('Words of its own.')); }
@@ -342,13 +364,41 @@ async function check(browser, origin, folder, size, { saves, quay }) {
       if (scene === 'craft') {
         const pick = async name => { await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: new RegExp('^' + name) }).first().locator('button').click(); };
         await pick('Academy'); await shot('academy'); assert.match(await page.textContent('#card'), /They learn “Saw”/);
-        await click('#research'); await shot('study'); assert.equal(await page.locator('#steps li').count(), 6); assert.equal(await page.locator('#steps .won').count(), 3);
+        await click('#research'); await shot('study'); assert.equal(await page.locator('#steps li').count(), 8); assert.equal(await page.locator('#steps .won').count(), 3);
         assert.ok(await page.isDisabled('[data-step="games"] button')); await page.locator('#tools').scrollIntoViewIfNeeded(); await shot('study-low'); await key('Escape');
         await pick('Bakehouse'); await shot('bakehouse'); await click('#bake'); await key('Enter'); await click('#bake'); assert.match(await page.textContent('#bake'), /Bake bread/); await shot('cakes');
         await pick('Sports hall'); await shot('sports'); assert.match(await page.textContent('#card'), /It is closed|are on/);
         await key('Escape'); await click('#hall'); await page.locator('#banquet').scrollIntoViewIfNeeded(); await shot('great-feast'); await key('Escape');
         await click('#dock button:nth-child(3)'); await shot('food-all'); await click('#dock button:nth-child(4)'); await shot('work-all');
         const old = await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('dukat-city-to-try')); return c.items.find(i => i.kind === 'bakehouse').bakes; }); assert.equal(old, 'cakes');
+      }
+      // On a low screen a family that wants to speak comes before the company, which the menu still shows.
+      const company = async () => { if (!await page.isVisible('#afar')) await key('Escape'); if (await page.isVisible('#afar')) return click('#afar'); await click('#menu'); await click('#menu-box [data-open="trip-box"]'); };
+      if (scene === 'journey') {
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: /^Training yard/ }).first().locator('button').click(); await shot('yard'); assert.match(await page.textContent('#card'), /Nobody trains now/);
+        await click('#set-out'); await shot('trip'); assert.equal(await page.locator('#goals-far button').count(), 4); assert.ok(await page.isDisabled('#depart'));
+        await click('[data-pick="village"]'); assert.equal(await page.getAttribute('[data-pick="village"]', 'aria-pressed'), 'true');
+        for (const n of [1, 2]) await page.locator('#who > div').nth(n - 1).locator('button').last().click();
+        assert.ok(await page.isDisabled('#who > div:nth-child(2) button:last-child'), 'the second guards rest');
+        await page.locator('#crew').scrollIntoViewIfNeeded(); await shot('trip-units'); await page.locator('#goals-far').scrollIntoViewIfNeeded(); await shot('trip-goals'); await page.locator('#who').scrollIntoViewIfNeeded(); await shot('trip-who'); await page.locator('#depart').scrollIntoViewIfNeeded(); await shot('trip-send');
+        await page.locator('#crew button').first().click(); assert.match(await page.textContent('#unit-word'), /Scouts are training/);
+        const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try')));
+        const had = (await stored()).goods['travel food']; await page.evaluate(() => { const b = document.querySelector('#depart'); b.click(); b.click(); });
+        const now = await stored(); assert.equal(now.trip.goal, 'village'); assert.equal(now.goods['travel food'], had - now.trip.food, 'a double press pays once'); assert.deepEqual(now.trip.units, ['scouts', 'guards']);
+        await company(); await shot('trip-away'); assert.ok(await page.isHidden('#trip-plan')); await key('Escape');
+      }
+      if (scene === 'march') { await company(); await shot('trip-first-day'); await key('Escape'); await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: /^Training yard/ }).first().locator('button').click(); await shot('leaving'); }
+      if (scene === 'back') { await click('#menu'); await click('#menu-box [data-open="trip-box"]'); await page.locator('#trip-tale').scrollIntoViewIfNeeded(); await shot('trip-story'); await key('Escape'); }
+      if (scene === 'wishes') {
+        await click('#hall'); await page.locator('#council').scrollIntoViewIfNeeded(); await shot('wishes-three'); assert.equal(await page.locator('#wishes button').count(), 3);
+        await page.locator('#wishes button').first().click(); await page.waitForFunction(() => document.activeElement.id === 'council-title'); await page.locator('#wish-acts').scrollIntoViewIfNeeded(); await shot('wish-picked');
+        const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try'))), had = (await kept()).goods.bread;
+        await page.evaluate(() => { const b = document.querySelector('#wish-acts button'); b.click(); b.click(); });
+        const now = await kept(); assert.equal(now.polis.council.won.at(-1).id, 'bread'); assert.ok(had - now.goods.bread >= 60 && had - now.goods.bread < 120, 'a double press pays once'); assert.ok(await page.isVisible('#council-title')); await shot('wish-true'); await key('Escape');
+        const pick = async name => { await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: new RegExp('^' + name) }).first().locator('button').click(); };
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await click(`#list [data-item="${now.items.find(i => i.kind === 'market').id}"]`); await page.waitForTimeout(4400); await shot('thanks'); await pick('Great temple'); await shot('temple-foot'); await click('#go-on'); assert.match(await page.textContent('#told'), /boards/);
+        await page.evaluate(() => { dispatchEvent(new Event('pagehide')); const c = JSON.parse(localStorage.getItem('dukat-city-to-try')); Object.assign(c.goods, { boards: 300, stone: 300, tools: 60 }); localStorage.setItem('dukat-city-to-try', JSON.stringify(c)); dispatchEvent(new StorageEvent('storage', { key: 'dukat-city-to-try' })); });
+        await pick('Great temple'); await page.evaluate(() => { const b = document.getElementById('go-on'); b.click(); b.click(); }); await page.waitForTimeout(300); await shot('temple-walls'); assert.equal((await kept()).goods.boards, 300 - 160, 'a double press pays once');
       }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
       if (scene === 'festival') assert.match(await page.textContent('#street'), /Feast/);
@@ -372,7 +422,7 @@ async function run() {
   assert.ok(folder && (!size || sizes.includes(size)), 'check-city.cjs pictures [' + sizes.join('|') + ']');
   fs.mkdirSync(folder, { recursive: true });
   const fixture = await examples();
-  if (only) for (const scene of Object.keys(fixture.saves)) if (scene !== only) delete fixture.saves[scene];
+  if (only) for (const scene of Object.keys(fixture.saves)) if (!only.split(',').includes(scene)) delete fixture.saves[scene];
   const server = http.createServer(serve);
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
   let browser;

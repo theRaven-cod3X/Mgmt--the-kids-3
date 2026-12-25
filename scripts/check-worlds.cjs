@@ -30,7 +30,7 @@ async function chain() {
     if (at === '/planets') return { endless: true, planets: [{ id: 0, east: 0, south: 0, name: 'Slovjacko', of: 0, tide: 0, found: true }] };
     if (at === '/chain') return { chainId: 'check' };
     if (at !== '/realm/do' || !trip) return {};
-    const w = WAYS[body.act]; trip.tick += body.times || 1; trip.over = body.act === 13;
+    const w = WAYS[body.act]; trip.tick += body.times || 1; trip.over = body.act === 13; if (trip.over) Object.assign(trip, { wood: 2, stone: 1 });
     for (let i = 0; w && i < (body.times || 1); i++) if (tile(trip.x + w[0], trip.y + w[1]) > 1) { trip.x += w[0]; trip.y += w[1]; }
     const now = structuredClone(trip); if (trip.over) trip = null; return now;
   } };
@@ -85,6 +85,11 @@ async function check(browser, folder, size) {
   await page.click('#menu'); await page.click('#to-page'); await page.waitForSelector('#back-in:not([hidden])'); await shot('lands');
   await page.keyboard.press('h'); await page.click('#back-in'); await wait(500); assert.deepEqual(await here(), left, 'a key pressed beside the walk does nothing later'); assert.ok(await page.evaluate(() => document.body.classList.contains('walks')));
   await page.click('#home'); await page.waitForSelector('#end[open]'); assert.match(await text('#end-title'), /You are home/); await shot('home');
+  // What is left of wood and stone comes to the city by cart, once.
+  assert.match(await text('#end-cart'), /20 timber and 10 stone/); const store = () => page.evaluate(() => { dispatchEvent(new Event('pagehide')); const { goods, polis } = JSON.parse(localStorage.getItem('dukat-city-to-try')); return [Math.floor(goods.timber), Math.floor(goods.stone), polis.log.filter((l) => /A cart from your walk/.test(l.text)).length]; });
+  const had = await page.evaluate(() => { const { goods } = JSON.parse(localStorage.getItem('dukat-city-to-try')); return [Math.floor(goods.timber), Math.floor(goods.stone)]; });
+  await page.goto(page.url().replace(/realm\.html.*/, 'city.html')); await page.waitForSelector('#dock'); await wait(500); assert.match(await text('#told'), /brings 20 timber and 10 stone/); await shot('cart');
+  const got = await store(); assert.ok(got[0] - had[0] >= 19 && got[1] - had[1] >= 9 && got[2] === 1, `${had} ${got}`); await page.reload(); await page.waitForSelector('#dock'); await wait(500); assert.equal((await store())[2], 1, 'the cart is unloaded once');
   assert.deepEqual(errors, [], size); await context.close(); server.close(); console.log(`${size} is fine`);
 }
 

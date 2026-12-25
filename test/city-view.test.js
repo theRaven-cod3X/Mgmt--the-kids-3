@@ -23,9 +23,10 @@ test('the guide previews legal sites without spending, then follows the actual c
   let c = fresh();
   const built = [];
   for (let turn = 0; turn < 60; turn++) {
-    const before = JSON.stringify(c), { kind } = nextStep(c);
+    const before = JSON.stringify(c), { kind, path } = nextStep(c);
     if (c.best) break;
     if (!kind) { while (c.polis?.asks.length) answer(c, 0, false); pass(c, 120); continue; }
+    if (path) { assert.equal(JSON.stringify(c), before); for (const [x, y] of path) assert.equal(build(c, 'road', x, y), null, `road ${x},${y}`); built.push('road'); continue; }
     const spot = suggestion(c, kind);
     assert.ok(spot, kind);
     const site = fit(c, kind, spot.x, spot.y);
@@ -37,7 +38,7 @@ test('the guide previews legal sites without spending, then follows the actual c
     pass(c, 60);
     c = restore(JSON.stringify(c));
   }
-  assert.deepEqual(built.slice(0, 5), ['farm', 'camp', 'quarry', 'home', 'home']);
+  assert.deepEqual(built.slice(0, 5), ['farm', 'road', 'camp', 'quarry', 'road']);
   assert.equal(c.best, 1, built.join());
   for (const i of c.items.filter(i => i.kind === 'home')) assert.equal(doing(c, i).word, 'thrives');
 });

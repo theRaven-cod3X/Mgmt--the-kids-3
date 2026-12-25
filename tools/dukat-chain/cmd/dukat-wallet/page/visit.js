@@ -72,7 +72,7 @@ const most = (kind) => (kind === 'home' ? 1 + 2 * 21 : GATES.includes(kind) ? 1 
 export const tagOf = (city) => (whole(city.tag, 2 ** 32 - 1) ? city.tag : city.tag = crypto.getRandomValues(new Uint32Array(1))[0]);
 
 /** Buildings that came later. A code that holds one is marked with a 2, so an older game asks for an update and does not call it broken. */
-const NEWER = ['lodge', 'mill', 'bakehouse', 'smokehouse', 'sawmill', 'smithy', 'academy', 'sports'];
+const NEWER = ['lodge', 'mill', 'bakehouse', 'smokehouse', 'sawmill', 'smithy', 'academy', 'sports', 'armoury', 'provisions', 'drill'];
 /** The city as a code: buildings, citizens, the flowers of friends and the figure of the mayor. No goods, no talks, no lines and no names of anybody. */
 export function give(city, look) {
   const items = {};
@@ -202,6 +202,7 @@ const SAY = {
   granary: 'We have shown the mouse the way out. It has shown us the way back.', quay: 'Did you come by boat? Then you have seen our best side.', moot: 'Sit down under the linden. Guests may speak too.', masks: 'Don’t be afraid of the bear. In there is only my cousin.',
   lodge: 'We saw a stag this morning. He saw us first.', mill: 'Listen to the stone. When it is quiet, the miller is asleep.', bakehouse: 'You followed your nose. Everybody does. Here, the end piece.', smokehouse: 'It smells good outside. Inside you only cry.',
   sawmill: 'That was a crooked tree. Now it is ten straight boards.', smithy: 'Our axes are famous. Two villages have asked for them back.', academy: 'You may listen. If you know better, you have to stand in front.', sports: 'Our best wrestler is ninety. Nobody dares to throw him.',
+  armoury: 'We make many spears and hope that nobody needs them.', provisions: 'Try one. It is hard, but honest.', drill: 'They march very well. Now they learn to stop.',
   temple: 'Quiet, please. Or sing. Both are fitting.', tower: 'Friend? Then in you go.', toll: 'Guests of the mayor pay nothing. The ox pays nothing either.', market: 'A new face! What is the news from your city?',
 };
 const THINGS = { well: 'The water is cold. Somebody has left a cup for strangers.', orchard: 'One apple has fallen before your feet. It must be yours.', shrine: 'It is quiet here. The candle has just been lit.' };

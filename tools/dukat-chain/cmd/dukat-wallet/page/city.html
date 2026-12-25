@@ -38,6 +38,7 @@
     <button type="button" class="calls" id="fuss" data-open="fuss-box" hidden></button>
     <button type="button" class="calls" id="court" data-open="role-box" hidden>A quarrel waits for the judge</button>
     <button type="button" class="calls" id="speech" data-open="verdict-box" hidden>Your people speak about you</button>
+    <button type="button" class="calls" id="afar" data-open="trip-box" hidden></button>
   </div>
   <p class="told" id="told" role="status"></p>
   <div class="eyes" role="group" aria-label="View">
@@ -58,7 +59,7 @@
     <section class="card" id="card" aria-label="Chosen place" hidden>
       <canvas id="face" width="160" height="160" aria-hidden="true"></canvas>
       <div><h2 id="card-name"></h2><p id="here" aria-live="polite"></p>
-        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" class="go" id="research" hidden>Research</button><button type="button" id="bake" hidden></button><button type="button" id="gate" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
+        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" class="go" id="go-on" hidden></button><button type="button" class="go" id="research" hidden>Research</button><button type="button" class="go" id="set-out" data-open="trip-box" hidden>Expeditions</button><button type="button" id="bake" hidden></button><button type="button" id="gate" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
     <section class="card" id="talk" aria-label="Pip in costume" hidden>
@@ -79,6 +80,7 @@
 <dialog id="store-box" aria-labelledby="store-title">
   <header><h2 id="store-title">Stores</h2><button type="button" data-close data-tip="Return to the city">Done</button></header>
   <p class="quiet" id="capacity"></p>
+  <p class="quiet" id="mending" hidden></p>
   <ul class="goods" id="goods" aria-label="Goods and people"></ul>
 </dialog>
 <dialog id="menu-box" aria-labelledby="menu-title">
@@ -87,7 +89,7 @@
     <a class="button go" href="realm.html">Save, and out into the world</a>
     <nav aria-label="Pages"><a class="button" href="game.html">Create the block world</a><a class="button" href="realm.html">Block Worlds</a><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="life.html">Testing grounds</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -168,6 +170,23 @@
   <p class="quiet" id="tool-word"></p>
   <ul class="tales" id="tools"></ul>
 </dialog>
+<dialog id="trip-box" aria-labelledby="trip-title">
+  <header><h2 id="trip-title" tabindex="-1">Expeditions</h2><button type="button" data-close>Done</button></header>
+  <p id="trip-word" role="status"></p>
+  <canvas class="chart" id="chart" width="960" height="576" role="img"></canvas>
+  <section id="trip-tale" hidden><h3 id="tale-name"></h3><p id="tale-sum"></p><ol class="tale" id="tale"></ol></section>
+  <section id="trip-units"><h3>Your units</h3><p class="quiet small" id="unit-word"></p><progress id="unit-bar" aria-label="How far the training is" hidden></progress><ul class="crew" id="crew"></ul></section>
+  <section id="trip-plan">
+    <h3 id="goal-title">Where to</h3><div class="picks" id="goals-far" role="group" aria-labelledby="goal-title"></div>
+    <h3 id="who-title">Who goes</h3><div class="tally" id="who" role="group" aria-labelledby="who-title"></div>
+    <h3 id="food-title">Travel food for days that go wrong</h3><div class="tally" id="spare" role="group" aria-labelledby="food-title"></div>
+    <h3 id="order-title">One order for the whole trip</h3><div class="picks" id="orders" role="group" aria-labelledby="order-title"></div>
+    <div class="block" id="sum"></div>
+    <p class="quiet" id="why-not"></p>
+    <button type="button" class="wide go" id="depart">Send them out</button>
+  </section>
+  <p class="quiet small">Once they have left, they follow their own program. Nobody can steer them or call them back. Nobody dies, and no animal is killed. Everything a place holds is written here before you decide.</p>
+</dialog>
 <dialog id="visit-box" aria-labelledby="visit-title">
   <header><h2 id="visit-title" tabindex="-1">Visits</h2><button type="button" data-close>Done</button></header>
   <h3>Show your city</h3>
@@ -205,9 +224,11 @@
   <p id="almanac" class="quiet"></p>
   <p id="grown-word"></p>
   <p class="street" id="hall-street" hidden></p>
+  <ul class="bars" id="next-size" aria-label="Until the next size"></ul>
   <section id="trouble" hidden></section>
   <section id="says" aria-label="Two people with advice" hidden></section>
   <section id="asks" hidden></section>
+  <section id="council" hidden><h3 id="council-title" tabindex="-1">Wishes of the council</h3><p class="quiet" id="council-word"></p><ul class="bars" id="wish-bar" aria-label="How far the wish is"></ul><div class="picks" id="wishes" role="group" aria-labelledby="council-title"></div><div class="acts" id="wish-acts"></div></section>
   <h3>Homes</h3>
   <ul class="bars" id="kinds" aria-label="Homes by kind"></ul>
   <section id="law" hidden>
@@ -225,7 +246,7 @@
   <h3>A feast</h3>
   <p class="quiet">For a day every home feels as if it had good neighbours. People dance in the streets. A great feast lasts three days.</p>
   <p class="quiet small" id="beer"></p>
-  <div class="acts"><button type="button" id="feast"></button><button type="button" id="banquet" hidden>Great feast for three days: 60 cakes, 40 beer, 30 smoked food</button></div>
+  <div class="acts"><button type="button" id="feast"></button><button type="button" id="banquet" hidden></button></div>
   <h3>The book of the city</h3>
   <div class="acts" id="heard" hidden><button type="button" data-open="verdict-box">What your people said about you</button></div>
   <ul class="tales" id="years"></ul>
@@ -276,12 +297,16 @@
   <h3>The store</h3><p>Everything lies in the store at the market square. A home needs a road at most three plots away to get all of it. Near the market or a granary people also fetch grain on foot. People need grain. Fish, beer and flax make them content. Once you have more than 30 bread, homes eat bread and leave the grain. One bread feeds as much as one and a half grain. An empty bowl means that there is nothing to eat. Then families leave.</p>
   <h3>From the field to the store</h3><p>Grain, timber, stone, fish, flax, beer, iron, amber and meat are there for everybody. Fruit, flour, bread, cakes, boards and tools come with research. Every work has a carrier. With a road all the way that is an ox cart, which carries 12 and takes 5 minutes for three plots. Without one a worker walks across the land with 6. Grass takes 15 minutes for three plots, a slope 20, forest and rock 30, and climbing takes longer still. After some days of work an animal makes friends with the people there and helps them.</p>
   <h3>Research</h3><p>From a village on, build an academy beside a road. It learns one step at a time: the water wheel opens the mill, the oven opens the bakehouse, the saw opens the sawmill, smithing opens the smithy, grafting gives fruit for cakes, and games open the sports hall. A step costs goods and a few hours, and while they learn they eat bread, or grain if there is none. If something runs out they wait, and nothing is lost. A ship that founds a city takes along what you have learned.</p>
-  <h3>Bread, cakes and tools</h3><p>The mill makes flour, the bakehouse makes bread, and with fruit it can bake cakes instead. A smokehouse takes meat or fish. Makers leave the last 30 grain and 30 timber in the store, and the sawmill even the last 100 timber. Axes, picks and sickles from the smithy make timber yards, quarries, iron works and fields a quarter faster, and wear out with work. Iron alone makes nothing faster any more. Meat comes only from wild game. The animals that help you, the strays and your dog are friends.</p>
+  <h3>Bread, cakes and tools</h3><p>The mill makes flour, the bakehouse makes bread, and with fruit it can bake cakes instead. A smokehouse takes meat or fish. Makers leave the last 30 grain and 30 timber in the store, and the sawmill the last 40 timber. Axes, picks and sickles from the smithy make timber yards, quarries, iron works and fields a quarter faster, and wear out with work. Iron alone makes nothing faster any more. Meat comes only from wild game. The animals that help you, the strays and your dog are friends.</p>
   <h3>The sports hall</h3><p>With 12 bread and 6 smoked food a day there is wrestling and running. Homes up to 18 plots away are more content, and builders work a tenth faster. Without them the hall is closed until there is more.</p>
+  <h3>Expeditions</h3><p>After “The watch” an armoury makes arms, a provisions house packs travel food, and a training yard turns people of your city into scouts, spear guards or riders. Each unit has five people, and their work rests while they are away. Choose a place, who goes, how much spare food, and one order for the whole trip. Then they follow their own program, and you read their story when they are back. Scouts find the way in storms, spear guards hold against wolves and raiders. Hurt people rest at home for two days.</p>
   <h3>The trouble of the week</h3><p>Once a week something comes, and you hear of it a day before: high water, wolves, raiders, a dry wind or a quarrel. You can prepare for it, or let it come and make the best of it. Both are good answers. Works may rest for a day and people may be sad for a while. Nothing is destroyed, nobody dies, and nothing happens while you are away.</p>
   <h3>High water</h3><p>The sea comes in over the beach and the low ground, a little farther each time. A dike, a wall or a closed gate tower holds it if no gap is left. The blue ground on the map shows how far it will come. After it, amber lies on the beach.</p>
   <h3>Borders</h3><p>Spikes keep wolves out, walls keep out everybody. A gate tower stands across a road, and its gate can close. A toll place stands across a road too. When every road out of the land passes one, travellers leave what you ask for. Spikes and walls need a little timber and stone for repairs each day.</p>
-  <h3>The law</h3><p>A village chooses a law. One fills the stores and bears bad days, one lives lightly and builds fast, and one is the middle way. None is the right one. It can change after two weeks.</p>
+  <h3>The law</h3><p>A village chooses a law. One fills the stores and bears bad days, one lives lightly and builds fast, and one is the middle way. None is the right one. It can change after two weeks, the middle way after one.</p>
+  <h3>Growing</h3><p>A town needs 90 people and two crafts, a stronghold 180 and four. A size that you reached stays. New people come one by one while there is enough to eat. From a village on, repairs take a little timber and stone each morning, and people without work are not content. The great temple is built in three parts.</p>
+  <h3>The council</h3><p>A stronghold has a council that wishes three things. Pick one or none, and take your time. When it comes true, something stands on the market square to thank you.</p>
+  <h3>From the world</h3><p>Wood and stone that are left after a walk in the world come to your city by cart, once a day.</p>
   <h3>People with a name</h3><p>From ten people on, somebody with a name moves in now and then, ten in all. Each has a character, a wish, friends and rivals, and decides alone what to do next. A bubble above a home means that somebody waits for you. A wish that comes true brings a gift or new neighbours, and more so if you promised it. Nobody minds if you take your time. If a Pip runs on this computer, his language model picks what they do and finds their words. It can be wrong, and it only gets to choose from what the game allows.</p>
   <h3>Travellers</h3><p>At a landing place with a road to the market square you can swap goods for goods, three times a day. New offers come every midnight.</p>
   <h3>Time</h3><p>Building takes from a few minutes to two days. Press the speed in the top bar to change it or pause. Each season lasts seven city days. Only a few works go on at once, in the order you gave them.</p>

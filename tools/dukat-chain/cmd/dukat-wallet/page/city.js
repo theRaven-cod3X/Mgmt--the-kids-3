@@ -1,15 +1,20 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { BANQUET, CARGO, FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, tide, tread, wants, wide, what } from './city-rules.js';
-import { MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
+import { TEMPLE } from './balance.js';
+import { SIGNS, WANTED, asked, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
+import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, tide, tread, wants, wide, what } from './city-rules.js';
+import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
+import { CREW, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
+import { chart } from './journey-map.js';
 import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
-import { Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
+import { soldier, Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, mayor, route, step } from './mayor.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
 import { caught, fetch as sendDog, peace, prank } from './mischief.js';
 import { CAT, DOG } from './lines.js';
 import { said, speaker, story } from './speaker.js';
+import { unload } from './haul.js';
 import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
 import { about, aside, heel, nameOf as strayName, ownDog, roam, strays, thief } from './strays.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
@@ -18,10 +23,11 @@ const $ = (id) => document.getElementById(id);
 const SAVE = 'dukat-city-to-try', HERE = 'dukat-city-here'; // one city on each land, and the land the player is on
 const slot = (land) => (land ? `${SAVE}-${land + 1}` : SAVE);
 const PACES = [['Paused', 0, '❚❚'], ['Calm', 15, '▶'], ['Quick', 60, '▶▶'], ['Very quick', 360, '▶▶▶']]; // minutes in a second
-const GROUPS = [['Homes', 'home', ['home', 'well', 'orchard', 'shrine']], ['Roads', 'road', ['road']], ['Food', 'farm', ['farm', 'fishery', 'lodge', 'brewery', 'mill', 'bakehouse', 'smokehouse', 'granary']], ['Work', 'camp', ['camp', 'quarry', 'flax', 'bloomery', 'amber', 'sawmill', 'smithy']], ['Walls', 'tower', ['dike', 'spikes', 'wall', 'toll', 'tower']], ['City', 'moot', ['academy', 'quay', 'moot', 'sports', 'masks', 'temple']]];
+const GROUPS = [['Homes', 'home', ['home', 'well', 'orchard', 'shrine']], ['Roads', 'road', ['road']], ['Food', 'farm', ['farm', 'fishery', 'lodge', 'brewery', 'mill', 'bakehouse', 'smokehouse', 'provisions', 'granary']], ['Work', 'camp', ['camp', 'quarry', 'flax', 'bloomery', 'amber', 'sawmill', 'smithy', 'armoury']], ['Walls', 'tower', ['dike', 'spikes', 'wall', 'toll', 'tower']], ['City', 'moot', ['academy', 'quay', 'moot', 'sports', 'drill', 'masks', 'temple']]];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const long = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${+(m / 60).toFixed(1)} h` : plural(+(m / 1440).toFixed(1), 'day'));
+const goodsOf = (cost) => Object.entries(cost).map(([g, n]) => `${n} ${g}`).join(', ');
 const few = (n) => ({ 0.25: '¼', 0.5: '½' }[n] || String(n));
 const read = (land) => { try { return localStorage.getItem(slot(land)); } catch { return null; } };
 /** The city on a land, or null if there is none or it can't be read. */
@@ -40,6 +46,7 @@ let tool = null; // the building in hand
 let spot = null; // the plot that is chosen
 let group = -1; // which buildings are shown
 let pace = 1, resume = 1, guided = false;
+let lane = null; // the plots of a road that Pip proposes
 let over = null; // the plot under the mouse
 const me = { on: false, x: null, y: null, way: [1, 0], path: [], keys: new Set() }; // the player's own figure, when it walks
 let pets = strays(city); // the stray dog and the stray cat. Nobody's, and never saved
@@ -96,7 +103,7 @@ const lawKeys = Object.keys(LAWS), lawButtons = choices('laws', Object.values(LA
 const tollButtons = choices('tolls', TOLLS, (i) => { city.polis.toll = i; tell(TOLLS[i].about); });
 /** Opens a group of buildings, or closes them with -1. */
 function open(i) {
-  guided = false; over = null; group = i;
+  guided = false; lane = null; over = null; group = i;
   if (i >= 0) { tool = null; spot = null; $('tray').replaceChildren(...GROUPS[i][2].map((k) => shelf[k].b)); $('tray').scrollTop = 0; }
   show();
 }
@@ -104,7 +111,7 @@ function open(i) {
 function take(kind) {
   const shut = kind && closed(city, kind);
   if (shut) { tell(shut.why); return; }
-  guided = false; over = null; tool = tool === kind ? null : kind; group = -1; spot = null;
+  guided = false; lane = null; over = null; tool = tool === kind ? null : kind; group = -1; spot = null;
   show();
   if (tool) $('stage').focus({ preventScroll: true });
 }
@@ -120,6 +127,8 @@ function moodOf(i) {
 function state(i) {
   const k = KINDS[i.kind];
   if (i.kind === 'market') return 'The market square. All roads begin here, and its store holds the goods of the city.';
+  if (waits(i)) return `${k.name}. ${TEMPLE[i.paid - 1].name} is finished. Next comes: ${TEMPLE[i.paid].name.toLowerCase()}, for ${goodsOf(TEMPLE[i.paid].cost)}.`;
+  if (portion(i) !== null) return `${k.name}. Part ${portion(i) + 1} of ${TEMPLE.length}: ${TEMPLE[portion(i)].name.toLowerCase()}. ${long(Math.ceil(i.left - k.time * (1 - i.paid / TEMPLE.length)))} of work left.`;
   if (i.left) return `${k.name}, ${long(Math.ceil(i.left))} of work left.`;
   if (i.kind === 'home') {
     const d = doing(city, i), by = supply(city, i), name = HOMES[d.word].name;
@@ -138,7 +147,8 @@ function state(i) {
   const now = recipe(city, i);
   if (now) {
     const [[good]] = Object.entries(now.gives), out = [`${k.name}. ${i.kind === 'orchard' ? 'Two more people like to live in a thriving home that touches it, and it gives fruit.' : i.bakes ? 'Three flour and two fruit make three cakes.' : k.about}`];
-    if (i.rest) out.push('It rests.');
+    if (i.rest) out.push('It rests.'); else if (plenty(city, i)) out.push(`There is enough ${good} in store, so it waits.`);
+    if (city.polis.shabby && !i.rest) out.push('It looks worn and does a tenth less. Repairs are missing.');
     if (pile(i) >= 1) out.push(`${Math.floor(pile(i))} ${good} wait for a carrier.`);
     for (const g of Object.keys(now.takes || {})) if (stock(i, g) < 0.5) out.push(i.kind === 'smokehouse' && g !== 'timber' ? 'It waits for meat or fish.' : `It waits for ${g}.${city.goods[g] >= 1 && spare(city, g, i.kind) < 1 ? ` The last ${Math.floor(city.goods[g])} stay for homes and builders.` : ''}`);
     if (TOOLED.includes(i.kind) && city.goods.tools > 0) out.push('Good tools make it a quarter faster.');
@@ -151,6 +161,7 @@ function state(i) {
     if (!road) return `${k.name}. No road joins it to the market square, so nobody comes.`;
     if (i.rest) return `${k.name}. It rests and uses nothing.`;
     if (i.kind === 'academy') return study ? `${k.name}. They learn “${STEPS[study.id].name}”, ${long(Math.ceil(study.left / 5) * 5)} left. ${i.open ? `That takes ${city.goods.bread >= 1 ? `${k.uses.bread} bread` : `${MEAL.grain} grain`} a day.` : 'They wait for bread or grain.'}` : `${k.name}. ${Object.keys(STEPS).every((s) => knows(city, s)) ? 'They know everything that can be learned today.' : 'Nobody learns anything now. Press “Research” to choose.'}`;
+    if (i.kind === 'drill') { const { drill, trip } = city; return drill ? `${k.name}. ${UNITS[drill.kind].name} train here, ${long(Math.ceil(drill.left / 5) * 5)} left. ${i.open ? 'That takes 10 bread and 5 smoked food a day.' : 'They wait for bread and smoked food.'}` : `${k.name}. Nobody trains now, and it uses nothing.${trip ? ' Your company is on the way.' : ''}`; }
     return `${k.name}. ${i.open ? 'Wrestling and races are on. Homes nearby are more content, and builders work a tenth faster.' : 'It is closed and waits for goods.'} It uses ${Object.entries(k.uses).map(([g, n]) => `${n} ${g}`).join(' and ')} a day.`;
   }
   if (i.kind === 'quay') return joined(city).has(i.id) ? 'Landing place. Travellers are here and swap goods for goods.' : 'Landing place. No road joins it to the market square, so nobody lands here yet.';
@@ -166,20 +177,20 @@ function here() {
   const k = tool && !item ? tool : item?.kind;
   const site = tool && spot && !item ? fit(city, tool, spot.x, spot.y) : null;
   const no = site && hinder(city, tool, ...site);
-  const cost = tool && Object.entries(KINDS[tool].cost).map(([g, n]) => `${few(n)} ${g}`).join(', ');
+  const cost = tool && Object.entries(KINDS[tool].cost).map(([g, n]) => `${lane ? Math.ceil(n * lane.length) : few(n)} ${g}`).join(', ');
   const left = !tool && !item && seen(city).find((g) => g.x === spot.x && g.y === spot.y);
   const name = left ? 'From a guest' : item ? title(item) : tool ? KINDS[tool].name : GROUNDS[g.ground];
   words($('card-name'), name);
-  words($('here'), item ? state(item).replace(`${name}. `, '') : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}` : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
+  words($('here'), lane ? `${plural(lane.length, 'plot')} of road to the market square · ${cost}. An ox cart on it carries twice as much and goes three times as fast.` : item ? state(item).replace(`${name}. `, '') : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}` : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
   const preview = item || (site && !no ? { kind: tool, x: site[0], y: site[1], left: 0 } : null);
   const look = [k, preview?.id, preview?.x, preview?.y, city.best, city.folk.seed, daylight(city.minutes).season.name, !!city.party, item?.left > 0, item?.shut, item?.kind === 'home' && doing(city, item).word].join();
   $('face').hidden = !k;
   if (k && look !== shown) { shown = look; new Picture($('face')).portrait(k, city, preview || undefined); }
   $('do').hidden = !tool || !spot || Boolean(item) || Boolean(no);
-  words($('do'), 'Build here');
+  words($('do'), lane ? 'Build this road' : 'Build here'); $('go-on').hidden = !waits(item); if (waits(item)) words($('go-on'), `Begin the ${TEMPLE[item.paid].name.replace(/^The /, '').toLowerCase()}`);
   $('more').hidden = Boolean(tool) || Boolean(item) || ['sea', 'forest'].includes(g?.ground);
   $('rest').hidden = !item || !(recipe(city, item) || KINDS[item.kind]?.uses) || item.left > 0;
-  $('research').hidden = item?.kind !== 'academy' || item.left > 0;
+  $('research').hidden = item?.kind !== 'academy' || item.left > 0; $('set-out').hidden = item?.kind !== 'drill' || item.left > 0;
   $('bake').hidden = item?.kind !== 'bakehouse' || item.left > 0 || !knows(city, 'graft'); words($('bake'), item?.bakes ? 'Bake bread' : 'Bake cakes'); words($('rest'), item?.rest ? 'Work again' : 'Let it rest');
   $('gate').hidden = item?.kind !== 'tower' || item.left > 0; words($('gate'), item?.shut ? 'Open the gate' : 'Close the gate');
   $('trade').hidden = item?.kind !== 'quay' || item.left > 0 || !joined(city).has(item.id);
@@ -208,6 +219,7 @@ function show() {
   }
   words(good.people.childNodes[2], String(folk)); words(good.people.childNodes[3], `work for ${needed(city)}`);
   words($('capacity'), `Room for ${most} of each good. Changes per hour are estimates.`);
+  const mend = Object.entries(repairs(city)).filter(([, n]) => n > 0); $('mending').hidden = !mend.length; if (mend.length) words($('mending'), `Repairs take ${mend.map(([g, n]) => `${Math.round(n)} ${g}`).join(' and ')} each morning. ${city.polis.shabby ? 'Today something was missing, so everything looks worn and works do a tenth less.' : 'Nothing breaks if they are missing, but works then do a tenth less.'}`);
   for (const [g, total] of Object.entries(totals)) words(total, g === 'people' ? String(folk) : String(Math.floor(city.goods[g])));
   $('stores').setAttribute('aria-label', `Stores. ${Object.entries(totals).map(([g, total]) => total.textContent + ' ' + g).join(', ')}`);
   const { day, hour, season } = daylight(city.minutes), next = STAGES[city.best + 1], events = streets(city);
@@ -216,7 +228,7 @@ function show() {
   words($('date'), date);
   $('hall').setAttribute('aria-label', `Council. ${$('stage-name').textContent}. ${date}. ${events}`);
   for (const id of ['street', 'hall-street']) { $(id).hidden = !events; words($(id), events); }
-  $('grown').value = next ? Math.min(1, folk / next.from) : 1;
+  const learned = city.known?.length || 0; $('grown').value = next ? Math.min(1, folk / next.from, next.crafts ? (learned + 0.5) / next.crafts : 1) : 1;
   words($('done'), `${city.done.length}/${GOALS.length}`);
   $('goals').setAttribute('aria-label', `Goals. ${city.done.length} of ${GOALS.length} reached.`);
   words($('pace-sign'), PACES[pace][2]); words($('pace-word'), PACES[pace][0]); $('pace').setAttribute('aria-label', `Time: ${PACES[pace][0].toLowerCase()}. Press to change.`);
@@ -245,13 +257,14 @@ function show() {
   if ($('hall-box').open) {
     const all = city.items.filter((i) => i.kind === 'home' && !i.left);
     words($('almanac'), `${season.name} · ${date} · ${PACES[pace][0]}`);
-    words($('grown-word'), `${plural(folk, 'person', 'people')} in ${plural(all.length, 'home')}. ${next ? `With ${next.from} people your ${STAGES[city.best].name.toLowerCase()} becomes a ${next.name.toLowerCase()}.` : 'All buildings are open.'}`);
+    words($('grown-word'), `${plural(folk, 'person', 'people')} in ${plural(all.length, 'home')}. ${next ? `With ${asksFor(city.best + 1)} your ${STAGES[city.best].name.toLowerCase()} becomes a ${next.name.toLowerCase()}.${next.crafts ? ' The academy learns crafts.' : ''}` : 'All buildings are open.'}${bored(city) ? ' Many hands are idle, and that weighs on everybody. More works help.' : ''}`);
+    $('next-size').hidden = !next; if (next) $('next-size').replaceChildren(...[['People', folk, next.from], ...(next.crafts ? [['Crafts', learned, next.crafts]] : [])].map(([name, far, need]) => bar(name, `${Math.min(far, need)}/${need}`, far / need, '', far >= need)));
     $('kinds').replaceChildren(...Object.entries(HOMES).map(([w, k]) => { const n = all.filter((i) => doing(city, i).word === w).length; return bar(k.name, String(n), n / Math.max(1, all.length)); }));
     council();
-    words($('beer'), `In store: ${(knows(city, 'graft') ? Object.keys(BANQUET) : ['beer']).map((g) => `${Math.floor(city.goods[g])} ${g}`).join(', ')}.`);
-    $('feast').disabled = !!city.party || city.goods.beer < FESTIVAL;
-    words($('feast'), city.party ? 'The feast is on' : `Hold a feast, ${FESTIVAL} beer`);
-    $('banquet').hidden = !knows(city, 'graft'); $('banquet').disabled = !!city.party || Object.entries(BANQUET).some(([g, n]) => city.goods[g] < n);
+    words($('beer'), `In store: ${(knows(city, 'graft') ? Object.keys(banquet(city, true)) : ['beer']).map((g) => `${Math.floor(city.goods[g])} ${g}`).join(', ')}.`);
+    $('feast').disabled = !!city.party || city.goods.beer < banquet(city).beer;
+    words($('feast'), city.party ? 'The feast is on' : `Hold a feast, ${banquet(city).beer} beer`);
+    $('banquet').hidden = !knows(city, 'graft'); $('banquet').disabled = !!city.party || Object.entries(banquet(city, true)).some(([g, n]) => city.goods[g] < n); words($('banquet'), `Great feast for three days: ${goodsOf(banquet(city, true))}`);
   }
   if ($('swap-box').open) {
     const gone = swapped(city), list = offers(city), key = JSON.stringify([list, gone, list.map((o) => city.goods[o.give] >= o.n)]);
@@ -267,6 +280,8 @@ function show() {
     }
   }
   if ($('study-box').open) school();
+  if ($('trip-box').open) away();
+  { const { trip } = city; $('afar').hidden = Boolean(guest) || !trip; if (trip) words($('afar'), `Your company is ${trip.back ? 'on its way home' : `on its way to ${low(PLACES[trip.goal].name)}`}`); }
   if ($('visit-box').open) gifts();
   if ($('city-box').open) cities();
   if ($('goal-box').open) $('goal-list').replaceChildren(...[...GOALS].sort((a, b) => city.done.includes(a.id) - city.done.includes(b.id)).map((g) => { const won = city.done.includes(g.id), far = won ? g.need : Math.min(g.need, g.far(city)); return bar(g.name, `${far}/${g.need}`, far / g.need, `${g.text} Gift: ${Object.entries(g.gift).map(([k, n]) => `${n} ${k}`).join(', ')}.`, won); }));
@@ -300,6 +315,51 @@ function school() {
   words($('tool-word'), knows(city, 'smith') ? `${Math.floor(city.goods.tools)} tools in store. The smithy makes them from iron and boards, and work wears them. Without tools every work goes on as before.` : 'After “Smithing” a smithy makes them from iron and boards. Without tools every work goes on as before.');
 }
 $('tools').replaceChildren(...Object.values(TOOLS).map((t) => el('li', '', el('b', '', `${t.name}: `), `${t.about} go a quarter faster.`)));
+/** Expeditions: who is trained, where they can go, and what the company has written home. */
+const plan = { goal: 'forest', units: {}, spare: 1, order: 'safe' }, faces = new Map();
+const small = (kind) => { if (!faces.has(kind)) faces.set(kind, face(kind, 150)); return faces.get(kind); };
+const low = (s) => s[0].toLowerCase() + s.slice(1), several = (goods) => Object.entries(goods).map(([g, n]) => `${n} ${g}`).join(', ');
+const pick = (into, list, key, after) => $(into).replaceChildren(...Object.entries(list).map(([id, o]) => { const b = el('button', '', el('b', '', o.name), el('span', '', o.about)); b.type = 'button'; b.dataset.pick = id; b.addEventListener('click', () => { plan[key] = id; away(); }); if (after) b.append(el('span', 'more')); return b; }));
+/** A row with less and more. `most` says how many are there. */
+function counter(into, name, get, set, most) {
+  const less = el('button', '', '−'), more = el('button', '', '+'), out = el('output', ''), row = el('div', '', el('span', '', name), less, out, more);
+  for (const [b, d, word] of [[less, -1, 'less'], [more, 1, 'more']]) { b.type = 'button'; b.setAttribute('aria-label', `${name}, one ${word}`); b.addEventListener('click', () => { const n = Math.max(0, Math.min(most(), get() + d)); set(n); away(); }); }
+  $(into).append(row); return () => { if (get() > most()) set(most()); words(out, String(get())); less.disabled = get() <= 0; more.disabled = get() >= most(); };
+}
+pick('goals-far', PLACES, 'goal', true); pick('orders', ORDERS, 'order');
+const counters = [...Object.entries(UNITS).map(([id, u]) => counter('who', u.name, () => plan.units[id] || 0, (n) => { plan.units[id] = n; }, () => ready(city).filter((r) => r.kind === id).length)), counter('spare', 'Spare days', () => plan.spare, (n) => { plan.spare = n; }, () => SPARE)];
+const troop = Object.entries(UNITS).map(([id, u]) => {
+  const has = el('b', ''), b = el('button', '', 'Train'), why = el('p', 'quiet small'), pic = el('canvas', ''); b.type = 'button'; b.setAttribute('aria-label', `Train ${u.one}`); pic.width = pic.height = 104; pic.setAttribute('aria-hidden', 'true');
+  soldier(pic, id);
+  b.addEventListener('click', () => { const no = train(city, id); tell(no || `${u.name} are training now.`); keep(); show(); });
+  $('crew').append(el('li', '', pic, has, el('p', '', u.about), el('p', 'quiet small', `${CREW} people. ${u.arms} arms, ${long(u.time)} of training. Finds the way ${u.way}, holds ${u.hold}.`), b, why));
+  return () => { const mine = bandOf(city).filter((r) => r.kind === id), rest = mine.filter((r) => r.rest).length, no = untrained(city, id); words(has, `${u.name}: ${mine.length - rest} ready${rest ? `, ${rest} ${rest === 1 ? 'rests' : 'rest'}` : ''}`); b.disabled = Boolean(no); words(why, no || ''); why.hidden = !no; };
+});
+let charted = '', told2 = '';
+function away() {
+  const { trip, tale, drill } = city, t = trip || tale, open = knows(city, 'watch');
+  words($('trip-word'), trip ? `Your company is ${trip.back ? 'on its way home from' : 'on its way to'} ${low(PLACES[trip.goal].name)}, with ${plural(+trip.food.toFixed(1), 'piece', 'pieces')} of travel food. Its order: ${low(ORDERS[trip.order].name)}.` : open ? 'A company at home works like everybody else. Send one out when you like.' : 'An expedition needs armed units and food for the way. Your academy has to learn “The watch” first.');
+  const key = [plan.goal, trip?.goal, Math.round(along(city) * 200)].join(); if (key !== charted) { charted = key; chart($('chart'), city, plan.goal, small); }
+  $('chart').setAttribute('aria-label', trip ? `Map: the company is ${Math.round(along(city) * 100)} percent of the way from your city to ${low(PLACES[trip.goal].name)}` : `Map: your city, and the way to ${low(PLACES[plan.goal].name)}`);
+  $('trip-tale').hidden = !t;
+  if (t) {
+    words($('tale-name'), trip ? 'What they wrote home' : `Home from ${low(PLACES[t.goal].name)}`);
+    words($('tale-sum'), trip ? '' : `${Object.keys(t.load).length ? `They brought ${several(t.load)}.` : 'They brought nothing but stories.'}${t.hurt ? ` ${plural(t.hurt, 'unit')} ${t.hurt === 1 ? 'was' : 'were'} hurt and had to rest.` : ''}`);
+    const now = JSON.stringify(t.story); if (now !== told2) { told2 = now; $('tale').replaceChildren(...t.story.map((l) => el('li', '', el('b', '', `Day ${l.day}: `), l.text))); }
+  }
+  words($('unit-word'), drill ? `${UNITS[drill.kind].name} are training, ${long(Math.ceil(drill.left / 5) * 5)} left.` : `You have ${plural(bandOf(city).length + (trip?.units.length || 0), 'unit')} of ${units(city)} that ${people(city)} people can send.`);
+  $('unit-bar').hidden = !drill; if (drill) { $('unit-bar').max = UNITS[drill.kind].time; $('unit-bar').value = UNITS[drill.kind].time - drill.left; }
+  troop.forEach((f) => f());
+  $('trip-plan').hidden = Boolean(trip) || !open; $('trip-units').hidden = !open; if (trip || !open) return;
+  for (const b of $('goals-far').children) { const g = PLACES[b.dataset.pick], no = shutGoal(city, b.dataset.pick); b.setAttribute('aria-pressed', String(plan.goal === b.dataset.pick)); words(b.lastChild, no || `${plural(g.days, 'day')} each way. Holds ${several(g.holds)}.${g.asks ? ` Takes ${several(g.asks)} as a gift.` : ''}`); }
+  for (const b of $('orders').children) b.setAttribute('aria-pressed', String(plan.order === b.dataset.pick));
+  counters.forEach((f) => f());
+  const o = outfit(city, plan), g = PLACES[plan.goal], no = hold(city, plan), mark = (have, need) => (have >= need ? 'enough' : 'too little, so trouble can stop them');
+  const lines = o.who.length ? [`${plural(o.who.length * CREW, 'person', 'people')}, ${plural(o.days, 'day')} there and back.`, `Travel food: ${o.food}. You have ${Math.floor(city.goods['travel food'])}.`, `Finding the way: ${o.way} of ${g.way}, ${mark(o.way, g.way)}.`, `Holding against wolves and raiders: ${o.hold} of ${g.hold}, ${mark(o.hold, g.hold)}.`, `They can carry ${o.carry} pieces home, ${PACK} for each unit.`] : ['Choose at least one unit.'];
+  if ($('sum').textContent !== lines.join('')) $('sum').replaceChildren(...lines.map((l) => el('p', '', l)));
+  words($('why-not'), o.who.length && no ? no : ''); $('depart').disabled = Boolean(no);
+}
+$('depart').addEventListener('click', () => { const no = depart(city, plan); tell(no || 'They set out! From now on they follow their own program.'); if (!no) { plan.units = {}; shut(); $('stage').focus(); } keep(); show(); });
 /** The part of the council that waits for the player: the trouble of the week, the two advisers, the families, the law and the borders. */
 let sat = '';
 function council() {
@@ -320,6 +380,7 @@ function council() {
     $('years').replaceChildren(...(p.log.length ? p.log.slice(-12).reverse().map((l) => el('li', '', el('b', '', `Day ${l.day}: `), l.text)) : [el('li', 'quiet', 'Nothing yet.')]));
     if (at) $('hall-title').focus({ preventScroll: true });
   }
+  chamber();
   $('law').hidden = city.best < LAW_STAGE;
   words($('law-word'), p.law ? `${LAWS[p.law].name}. ${LAWS[p.law].about}` : 'There is no law yet. Each has something good, and none is the right one.');
   lawButtons.forEach((e, i) => { e.setAttribute('aria-pressed', String(lawKeys[i] === p.law)); e.title = LAWS[lawKeys[i]].about; });
@@ -328,6 +389,22 @@ function council() {
   const keepUp = Object.entries(b.keep).filter(([, n]) => n > 0).map(([g, n]) => `${Math.round(n * 10) / 10} ${g}`).join(' and ');
   words($('border-word'), [b.homes && (b.wolves ? `Wolves can reach ${b.wolves} of ${b.homes} homes.` : 'No wolf can reach a home.'), b.homes && (b.people ? `Raiders can reach ${b.people}.` : 'No raider can.'), keepUp && `Repairs take ${keepUp} a day.`, b.worn && 'The borders are worn, because goods for repairs are missing.', b.toll ? `Every way in passes a toll place, and ${plural(groups(city), 'group')} of travellers come a day.` : b.way ? 'There is a way in without a toll, so travellers leave a small gift.' : 'No open road leads out of the land, so no travellers come.'].filter(Boolean).join(' '));
   $('tolls').hidden = !b.toll; tollButtons.forEach((e, i) => e.setAttribute('aria-pressed', String(i === p.toll)));
+}
+/** The wishes of the council: three to pick from, or the one that was picked and how far it is. */
+let wished = '';
+function chamber() {
+  const c = councilOf(city), p = c?.pick, far = progress(city), key = JSON.stringify([c, far, p && asked(city, p.id)]);
+  $('council').hidden = !meets(city) || !c; if ($('council').hidden || key === wished) return;
+  const at = $('council').contains(document.activeElement); wished = key;
+  const act = (text, does, go) => { const b = el('button', go ? 'go' : '', text); b.type = 'button'; b.addEventListener('click', () => { const news = [], no = does(news); if (no) tell(no); else if (news.length) { tell(news.at(-1)); const m = city.items.find((i) => i.kind === 'market'); flash('done', m.x, m.y, 6); } keep(); show(); }); return b; };
+  const w = p && WANTED[p.id], wants = p && Object.keys(w.gives || {}).length ? asked(city, p.id) : null, days = pause(city), won = c.won.length;
+  words($('council-word'), p ? `${w.name}. ${w.text} For it ${SIGNS[w.sign]} will stand on the market square. It has all the time in the world.` : days ? `The council meets again in ${plural(days, 'day')}.${won ? ` ${plural(won, 'wish', 'wishes')} came true so far.` : ''}` : 'Three things for the common good. Pick one, or none. Nothing is lost if you wait.');
+  $('wish-bar').hidden = !p; if (p) $('wish-bar').replaceChildren(...(wants ? Object.entries(wants).map(([g, n]) => bar(cap(g), `${Math.min(n, Math.floor(city.goods[g]))}/${n}`, city.goods[g] / n, '', city.goods[g] >= n)) : [bar(w.days ? 'Good days in a row' : 'So far', `${far.far}/${far.need}`, far.far / far.need, '', far.far >= far.need)]));
+  $('wishes').hidden = Boolean(p) || !c.offer.length;
+  $('wishes').replaceChildren(...(p ? [] : c.offer).map((id) => { const o = WANTED[id], g = o.gives && goodsOf(asked(city, id)), b = act('', () => pickWish(city, id)); b.replaceChildren(el('b', '', o.name), el('span', '', `${o.text}${g ? ` ${cap(g)}.` : ''}`), el('span', '', `${ADVISERS[o.side].name} likes this one. Thanks: ${SIGNS[o.sign]}.`)); return b; }));
+  $('wish-acts').replaceChildren(...(p ? [...(wants ? [act(`Hand over ${goodsOf(wants)}`, (news) => handOver(city, news), true)] : []), act('Pick another one', () => pickWish(city, null))] : []));
+  if (wants) $('wish-acts').firstChild.disabled = !far.ready;
+  if (at) $('council-title').focus({ preventScroll: true });
 }
 /** What the people think of their mayor, once for each size of the city. The sign stays until the player has looked. */
 function verdict() {
@@ -456,6 +533,11 @@ function mess() {
 // ---------- what the player does ----------
 
 function put() {
+  if (lane) { // the whole road that Pip proposed, at once
+    let n = 0, no = null; for (const [x, y] of lane) { const why = build(city, 'road', x, y); if (why) no = why; else n++; }
+    tell(n ? `${plural(n, 'plot')} of road. ${no || 'The builders begin.'}` : no); lane = null; guided = false; spot = null; tool = null; over = null;
+    show(); $(wishes.guide ? 'suggest' : 'show-tip').focus({ preventScroll: true }); keep(); return;
+  }
   if (!tool) { if (spot && !what(city, spot.x, spot.y)) open(0); return; }
   if (!spot || what(city, spot.x, spot.y)) return;
   const [x, y] = fit(city, tool, spot.x, spot.y), no = build(city, tool, x, y);
@@ -474,9 +556,10 @@ function drop() {
   keep(); show();
   if (document.activeElement === document.body) $('stage').focus();
 }
-const off = () => { if (me.on) { rest(); return; } guided = false; over = null; tool = null; spot = null; group = -1; show(); $('stage').focus(); };
+const off = () => { if (me.on) { rest(); return; } guided = false; lane = null; over = null; tool = null; spot = null; group = -1; show(); $('stage').focus(); };
 $('do').addEventListener('click', put); $('away').addEventListener('click', drop); $('gate').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = chain(city, i); tell(no || (i.shut ? 'The gate is closed.' : 'The gate is open.')); keep(); show(); }); $('rest').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y); if (i) { i.rest = !i.rest; keep(); show(); } }); $('more').addEventListener('click', () => open(0)); $('card-off').addEventListener('click', off);
 $('research').addEventListener('click', () => box('study-box'));
+$('go-on').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = goOn(city, i); tell(no || `The builders begin with ${TEMPLE[i.paid - 1].name.toLowerCase()}.`); if (!no) flash('done', i.x, i.y, wide(i.kind)); keep(); show(); });
 $('bake').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = bake(city, i, !i?.bakes); tell(no || (i.bakes ? 'Now they bake cakes from flour and fruit.' : 'Now they bake bread from flour.')); keep(); show(); });
 $('pace').addEventListener('click', () => { pace = (pace + 1) % PACES.length; show(); });
 
@@ -487,8 +570,9 @@ const box = (id) => { shut(); me.keys.clear(); counted = ''; $(id).showModal(); 
 $('suggest').addEventListener('click', () => {
   const step = nextStep(city);
   if (step.dialog) { box(step.dialog); return; }
-  over = null; group = -1; tool = step.kind || null; guided = !!tool;
-  spot = tool ? suggestion(city, tool) : { x: step.item.x, y: step.item.y };
+  if (!step.kind && !step.item) { tell(step.text); return; }
+  over = null; group = -1; tool = step.kind || null; guided = !!tool; lane = step.path || null;
+  spot = lane ? { x: lane[lane.length >> 1][0], y: lane[lane.length >> 1][1] } : tool ? suggestion(city, tool) : { x: step.item.x, y: step.item.y };
   if (spot) {
     const [x, y] = tool ? fit(city, tool, spot.x, spot.y) : [spot.x, spot.y];
     const half = wide(tool || step.item.kind) / 2;
@@ -594,6 +678,7 @@ const up = (e) => {
   if (pet) return;
   if (!at) { off(); return; }
   const same = spot && at[0] === spot.x && at[1] === spot.y;
+  if (lane) { if (lane.some(([x, y]) => x === at[0] && y === at[1])) { put(); return; } lane = null; guided = false; }
   spot = { x: at[0], y: at[1] }; group = -1;
   if (tool && ((!guided && e.pointerType === 'mouse') || same || KINDS[tool].line)) put();
   show();
@@ -733,7 +818,9 @@ addEventListener('storage', (e) => {
   if (e.key === slot(landIn(guest ? guest.own : city))) renew();
   else if (e.key?.startsWith(SAVE)) { counted = ''; if (!guest) show(); }
 });
-addEventListener('pageshow', (e) => { if (e.persisted) renew(); });
+addEventListener('pageshow', (e) => { if (e.persisted) renew(); cartIn(); });
+/** A cart with wood and stone from a walk in the world is unloaded, once in a city day. */
+function cartIn() { const text = !guest && unload(city); if (text) { keep(); show(); tell(text); } }
 for (const g of GOODS) { const o = el('option', '', cap(g)); o.value = g; $('cargo').append(o); }
 let counted = '';
 function cities() {
@@ -768,7 +855,7 @@ $('cargo').addEventListener('change', () => words($('boat-word'), ''));
 
 /** Puts another city before the player, without anything that belonged to the last one. */
 function change(next) {
-  city = tread(next); taught = ''; walkers.length = effects.length = 0; places.clear(); before = null; flood = null; told = lastScene = lastMap = ''; owed = 0;
+  city = tread(next); taught = charted = told2 = wished = ''; walkers.length = effects.length = 0; places.clear(); before = null; flood = null; told = lastScene = lastMap = ''; owed = 0;
   pets = strays(city);
   Object.assign(me, { wish: 0, by: 0, path: [], goal: null, behind: false });
   guided = false; over = spot = tool = null; group = -1;
@@ -898,6 +985,13 @@ function busy(seconds, motion) {
     if (far > 0.01) at.way = [dx / far, dy / far];
     here.add(key); out.push({ x: at[0], y: at[1], coat: '#B0713A', n: w.from, cart: w.cart, way: at.way || [0, 1], load: Object.keys(w.load)[0] });
   }
+  for (const w of marching(city)) { // a company on its way out or home
+    const to = [w.x + 0.5, w.y + 0.5], key = `march${w.kind}${w.n}`; let at = places.get(key); if (!at) places.set(key, at = [...to]);
+    const dx = to[0] - at[0], dy = to[1] - at[1], far = Math.hypot(dx, dy), step = seconds * PACES[pace][1] / 5 * (far > 3 ? 2 : 1);
+    if (!motion || far <= step || far > 18) [at[0], at[1]] = to; else { at[0] += dx / far * step; at[1] += dy / far * step; }
+    if (far > 0.01) at.way = [dx / far, dy / far];
+    here.add(key); out.push({ x: at[0], y: at[1], unit: w.kind, n: w.n, way: at.way || [0, 1] });
+  }
   for (const key of places.keys()) if (!here.has(key)) places.delete(key);
   return out;
 }
@@ -963,7 +1057,7 @@ function frame(now) {
     }
   }
   if (changed && now - fresher > 250) { fresher = now; changed = false; show(); }
-  if (pace && now - saved > 5000) { saved = now; keep(); }
+  if (pace && now - saved > 5000) { saved = now; keep(); cartIn(); }
   const animate = wishes.motion && !still.matches && !!pace;
   if (animate) { elapsed += seconds; stroll(seconds); }
   else { walkers.length = 0; effects.length = 0; }
@@ -983,15 +1077,15 @@ function frame(now) {
   if (!animate && !snapshot) snapshot = stillFrame(city, wishes.night);
   const water = guest ? null : sea();
   const canPay = tool && at && Object.entries(KINDS[tool].cost).every(([g, n]) => city.goods[g] >= n);
-  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
+  const scene = animate ? '' : [map, tool, lane?.length, city.trips, city.polis.council?.won.length, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
   if (scene && scene === lastScene && !picture.unfinished) return;
   lastScene = scene;
   const item = at && what(city, at.x, at.y);
   const place = at && !item && (tool ? fit(city, tool, at.x, at.y) : [at.x, at.y]);
-  const mark = !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
+  const mark = lane || !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
+    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, lane, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
   if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
 addEventListener('pagehide', keep);
