@@ -48,7 +48,13 @@ func TestACharacterPicksOneOfItsMoves(t *testing.T) {
 		require.Equal(t, one.want, got, one.answer)
 		require.JSONEq(t, ask, heard)
 	}
-	_, err := say(pip.URL, `{"moves":[]}`)
+	written := strings.Replace(ask, `"language"`, `"written":true,"language"`, 1)
+	status, answer = http.StatusOK, `{"move":"scold","words":"Not a reviewed line."}`
+	picked, err := say(pip.URL, written)
+	require.NoError(t, err)
+	require.Equal(t, sceneSaid{"scold", ""}, picked)
+	require.JSONEq(t, written, heard)
+	_, err = say(pip.URL, `{"moves":[]}`)
 	require.Error(t, err)
 	pip.Close()
 	got, err := say(pip.URL, ask)

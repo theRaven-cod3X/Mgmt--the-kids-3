@@ -270,6 +270,13 @@ test('a character picks a move from the menu, and its own words come out only in
     const quiet = await play(['1'], language);
     assert.deepEqual([quiet.got.move, quiet.got.words, quiet.asked.length], ['tease', null, 1]);
   }
+  // Reviewed lines: one look, and nothing of the model's own even in English.
+  for (const language of ['en', 'sk', 'cs']) {
+    const asked = [];
+    const got = await scenePlayer(async body => { asked.push(body); return said('1'); }, () => 0)({ ...scene, language, written: true });
+    assert.deepEqual([got, asked.length], [{ move: 'tease', words: null }, 1]);
+    assert.deepEqual(JSON.parse(asked[0].messages[1].content).lines, ['1: tease the player', '2: wish for a race', '3: praise the player']);
+  }
   for (const [words, no] of [['Buy my coins!', 'money'], ['Come, I will help you against the Hydra.', 'promise'], ['I’ll gladly grant you a gift.', 'promise'], ['You fool!', 'insult'], ['Your deeds are सराहनीय.', 'letters'], ['', 'length']]) {
     assert.deepEqual((await play(['3', words])).got, { move: 'praise', words: null, no, draft: words });
   }
@@ -280,7 +287,8 @@ test('only a scene of the right shape reaches the model, and a resting model lea
   assert.deepEqual(readScene({ ...scene, more: 1 }), scene);
   const says = ['Quick! The road is dry.'];
   assert.deepEqual(readScene({ ...scene, says }), { ...scene, says });
-  for (const change of [{ says: 'x' }, { says: ['x'.repeat(201)] }, { says: Array(4).fill('x') }, { who: '' }, { who: 'x'.repeat(401) }, { language: 'de' }, { language: '__proto__' }, { remembers: 'x' }, { remembers: Array(11).fill('x') }, { remembers: ['a\nb'] },
+  assert.deepEqual(readScene({ ...scene, written: true }), { ...scene, written: true });
+  for (const change of [{ written: 'yes' }, { says: 'x' }, { says: ['x'.repeat(201)] }, { says: Array(4).fill('x') }, { who: '' }, { who: 'x'.repeat(401) }, { language: 'de' }, { language: '__proto__' }, { remembers: 'x' }, { remembers: Array(11).fill('x') }, { remembers: ['a\nb'] },
     { moves: scene.moves.slice(0, 1) }, { moves: [scene.moves[0], scene.moves[0]] }, { moves: [null, null] }, { moves: [{ id: 'A b', does: 'x' }, scene.moves[1]] }]) assert.equal(readScene({ ...scene, ...change }), null, JSON.stringify(change));
   assert.equal(readScene(null), null);
   let awake = true;
