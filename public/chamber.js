@@ -10,6 +10,7 @@ import { SEATS, RULES } from './governance.js';
 import { api } from './api.js';
 import { createDeskAuth, hasMetaMask } from './chamber-auth.js';
 import { el, link, go, icon, button, panel, title, hint, date, role, pill, choices, field } from './chamber-ui.js';
+import { voicesDoor, voicesRoom } from './chamber-voices.js';
 import { calendar, senateRoom, chairRoom, motionRoom } from './chamber-rooms.js';
 
 /** @typedef {import('./chamber-types.js').Desk} Desk */
@@ -25,7 +26,10 @@ if (slow) for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (document
 const charter = 'dao/the-dao-book.pdf';
 /** @type {Record<string,string>} */
 const rooms = { desk:'Overview', assembly:'Assembly', senate:'Senate', motions:'Motions', imperator:'Imperátor', account:'My desk' };
-const room = () => Object.hasOwn(rooms,location.hash.slice(1)) ? location.hash.slice(1) : 'desk';
+// This one is no tab: the Assembly's room leads there.
+/** @type {Record<string,string>} */
+const titles = { ...rooms, voices:'Two voices and a choice' };
+const room = () => Object.hasOwn(titles,location.hash.slice(1)) ? location.hash.slice(1) : 'desk';
 const auth = createDeskAuth(()=>lock(true));
 let firebase = false, busy = false, revision = 0, selected = '';
 /** @type {Desk|null} */
@@ -158,7 +162,7 @@ function chrome() {
     nav.setAttribute('aria-label',t('DAO chamber'));
     nav.replaceChildren(el('div','frame tabs',...Object.entries(rooms).map(([id,name])=>{
       const a = link('#'+id,'tab',icon(id),t(name));
-      if (id===key) a.setAttribute('aria-current','page');
+      if (id===(key==='voices'?'assembly':key)) a.setAttribute('aria-current','page');
       return a;
     })));
   } else nav.replaceChildren();
@@ -298,7 +302,7 @@ function view(d,key) {
   if (key === 'senate') return senateRoom(d,ask,selected,key=>{selected=key;});
   if (key === 'imperator') return chairRoom(d,ask);
   if (key === 'motions') return motionRoom(d,ask);
-  if (key === 'assembly') return el('div','split',el('div','stack',assembly,eligibility(d)),calendar(d));
+  if (key === 'assembly') return el('div','split',el('div','stack',assembly,eligibility(d)),el('div','stack',calendar(d),voicesDoor()));
   return el('div','stack',hero(false),tour(d),el('div','split',calendar(d),d.me?
     panel(title('My desk','account'),el('h2','display',role(d)),go('account','Your membership'),go('motions','Agenda')):login()));
 }
@@ -307,10 +311,11 @@ function render() {
   document.documentElement.lang = language();
   document.documentElement.dir = RTL_LANGUAGES.includes(language()) ? 'rtl' : 'ltr';
   document.documentElement.classList.toggle('slow',slow);
-  document.title = t(visit()?rooms[key]:'DAO chamber')+' · PIP the Bot LLM';
+  document.title = t(visit()?titles[key]:'DAO chamber')+' · PIP the Bot LLM';
   chrome();
   main.replaceChildren();
   if (!visit()) { main.append(hero(true),tour(null)); return; }
+  if (key === 'voices') { main.append(voicesRoom()); return; } // it asks the desk for nothing
   if (!data) {
     if (busy) {
       const progress = el('progress','');
