@@ -1,5 +1,5 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { FESTIVAL, GOALS, GOODS, GROUNDS, HOMES, KINDS, NEEDS, SIZE, STAGES, SWAPS, TAXES, advice, angry, build, clear, doing, feast, flows, fresh, ground, hinder, joined, lacks, needed, offers, pass, people, pile, stock, restore, room, ruined, swap, swapped, tax, wants, wide, what } from './city-rules.js';
+import { FESTIVAL, GOALS, GOODS, GROUNDS, HOMES, KINDS, NEEDS, PLOTS, SIZE, STAGES, SWAPS, TAXES, advice, angry, build, clear, doing, feast, fit, flows, fresh, ground, hinder, joined, lacks, needed, offers, pass, people, pile, stock, restore, room, ruined, swap, swapped, tax, wants, wide, what } from './city-rules.js';
 import { Picture, TILTS, ZOOMS, goodIcon } from './city-draw.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,13 +14,14 @@ const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify(city)); } c
 
 let city = restore(read() || '');
 let tool = null; // the building in hand
-let spot = null; // the square that is chosen
+let spot = null; // the plot that is chosen
 let group = -1; // which buildings are shown
 let pace = 1;
-let over = null; // the square under the mouse
+let over = null; // the plot under the mouse
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const picture = new Picture($('stage'));
 const { view } = picture;
+if (city.moved) { delete city.moved; setTimeout(() => tell('The land is finer now, with room for bigger buildings. Your goods and goals came along to a new camp.', true), 400); }
 if (innerWidth < 600) view.zoom = 1;
 
 const WISH = 'dukat-city-wishes';
@@ -41,7 +42,7 @@ for (const g of [...GOODS, 'people']) { const li = el('li', '', icon(g), el('spa
 const shelf = {};
 for (const [kind, k] of Object.entries(KINDS)) {
   const cost = el('span', 'cost'), prices = {}, t = el('small'), b = el('button', '', face(kind), k.name, cost, t);
-  for (const [g, n] of Object.entries(k.cost)) { prices[g] = el('span', '', icon(g, 40), el('span', 'unseen', `${g} `), String(n)); cost.append(prices[g]); }
+  for (const [g, n] of Object.entries(k.cost)) { prices[g] = el('span', '', icon(g, 40), el('span', 'unseen', `${g} `), n === 0.25 ? '¼' : String(n)); cost.append(prices[g]); }
   b.type = 'button'; b.addEventListener('click', () => take(kind));
   shelf[kind] = { b, t, prices };
 }
@@ -98,18 +99,18 @@ function state(i) {
   return `${k.name}. ${k.about}`;
 }
 let shown = '', dealt = '';
-/** The card of the square that is chosen, or of the building in hand. */
+/** The card of the plot that is chosen, or of the building in hand. */
 function here() {
   const item = spot && what(city, spot.x, spot.y), g = spot && ground(spot.x, spot.y);
   $('card').hidden = group >= 0 || (!spot && !tool);
   if ($('card').hidden) return;
-  const k = tool && !item ? tool : item?.kind, no = tool && spot && !item ? hinder(city, tool, spot.x, spot.y) : null;
+  const k = tool && !item ? tool : item?.kind, no = tool && spot && !item ? hinder(city, tool, ...fit(city, tool, spot.x, spot.y)) : null;
   const name = item ? (item.kind === 'home' ? (ruined(item) ? 'Ruined shack' : HOMES[item.level].name) : item.kind === 'market' ? 'Great market' : KINDS[item.kind].name) : tool ? KINDS[tool].name : GROUNDS[g.ground];
   words($('card-name'), name);
-  words($('here'), item ? state(item).replace(`${name}. `, '') : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]}. It can stand here.` : `${KINDS[tool].about} ${tool === 'road' ? 'Draw it over the squares.' : 'Now choose a square.'}`));
+  words($('here'), item ? state(item).replace(`${name}. `, '') : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]}. It can stand here.` : `${KINDS[tool].about} ${tool === 'road' ? 'Draw it over the land.' : 'Now choose a place.'}`));
   const look = `${k}${item?.level ?? ''}`;
   $('face').hidden = !k;
-  if (k && look !== shown) { shown = look; const p = new Picture($('face')); if (k === 'market') { p.portrait('theatre'); p.pen.clearRect(0, 0, 160, 160); p.item({ party: 1, items: [] }, { kind: 'market' }, 0, 0, 0); } else p.portrait(k, item?.level ?? 1); }
+  if (k && look !== shown) { shown = look; const p = new Picture($('face')); if (k === 'market') { p.portrait('theatre'); p.pen.clearRect(0, 0, 160, 160); p.item({ party: 1, items: [] }, { kind: 'market' }, 0.5, 0.5, 0); } else p.portrait(k, item?.level ?? 1); }
   $('do').hidden = !tool || !spot || Boolean(item) || Boolean(no);
   words($('do'), 'Build here');
   $('more').hidden = Boolean(tool) || Boolean(item) || ['sea', 'forest'].includes(g?.ground);
@@ -175,7 +176,7 @@ function list() {
   $('list').replaceChildren(...city.items.filter((i) => i.kind !== 'road').map((i) => {
     const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('button');
     li.className = 'row block'; p.textContent = state(i); b.type = 'button'; b.textContent = 'Go there'; b.dataset.item = i.id;
-    b.addEventListener('click', () => { shut(); tool = null; group = -1; spot = { x: i.x, y: i.y }; picture.go(i.x + 0.5, i.y + 0.5); show(); $('stage').focus(); });
+    b.addEventListener('click', () => { shut(); tool = null; group = -1; spot = { x: i.x, y: i.y }; picture.go(i.x + wide(i.kind) / 2, i.y + wide(i.kind) / 2); show(); $('stage').focus(); });
     li.append(p, b); return li;
   }));
   if (at) $('list').querySelector(`[data-item="${at}"]`)?.focus();
@@ -186,8 +187,8 @@ function list() {
 function put() {
   if (!tool) { if (spot && !what(city, spot.x, spot.y)) open(0); return; }
   if (!spot || what(city, spot.x, spot.y)) return;
-  const no = build(city, tool, spot.x, spot.y);
-  if (no) tell(no); else if (tool !== 'road') flash('done', spot.x, spot.y, wide(tool));
+  const [x, y] = fit(city, tool, spot.x, spot.y), no = build(city, tool, x, y);
+  if (no) tell(no); else if (tool !== 'road') flash('done', x, y, wide(tool));
   keep(); show();
 }
 function drop() {
@@ -233,7 +234,7 @@ const stage = $('stage');
 const pointers = new Map();
 let moved = 0, spread = 0, mid = null, drawing = false;
 const point = (e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * picture.dpr, (e.clientY - r.top) * picture.dpr]; };
-/** Draws the road on to the square under the finger, without gaps. */
+/** Draws the road on to the plot under the finger, without gaps. */
 function pave(at) {
   const from = spot || { x: at[0], y: at[1] }; let { x, y } = from, no = null;
   for (;;) {
@@ -305,7 +306,7 @@ $('mini').addEventListener('click', (e) => { const r = $('mini').getBoundingClie
 const walkers = [];
 const COATS = ['#D8733A', '#3F8F86', '#7A5AA0', '#FFF2D8', '#3B7EA8'];
 function stroll(seconds) {
-  const roads = city.items.filter((i) => i.kind === 'road' && !i.left), wish = !wishes.motion ? 0 : Math.min(18, Math.floor(roads.length / 2), Math.floor(people(city) / 24));
+  const roads = city.items.filter((i) => i.kind === 'road' && !i.left), wish = !wishes.motion ? 0 : Math.min(18, Math.floor(roads.length / 6), Math.floor(people(city) / 24));
   while (walkers.length > wish) walkers.pop();
   while (walkers.length < wish) { const r = roads[Math.floor(Math.random() * roads.length)]; walkers.push({ x: r.x + 0.5, y: r.y + 0.5, to: null, coat: COATS[walkers.length % 5], load: walkers.length % 3 === 0 }); }
   if (!walkers.length) return;
@@ -317,11 +318,11 @@ function stroll(seconds) {
       if (!way) { const r = roads[Math.floor(Math.random() * roads.length)]; a.x = r.x + 0.5; a.y = r.y + 0.5; continue; }
       a.last = way; a.to = [x + way[0] + 0.5, y + way[1] + 0.5];
     }
-    const dx = a.to[0] - a.x, dy = a.to[1] - a.y, far = Math.hypot(dx, dy), step = seconds * 0.9;
+    const dx = a.to[0] - a.x, dy = a.to[1] - a.y, far = Math.hypot(dx, dy), step = seconds * 2.7;
     if (far <= step) { [a.x, a.y] = a.to; a.to = null; } else { a.x += dx / far * step; a.y += dy / far * step; }
   }
 }
-/** Sellers, guards and troublemakers glide from the square where they were to the one where the rules have them. */
+/** Sellers, guards and troublemakers glide from the plot where they were to the one where the rules have them. */
 const places = new Map();
 const LOOKS = { seller: '#2F8F83', guard: '#3B4F8A', trouble: '#5A2430', player: '#C8553D', carrier: '#B0713A' };
 const LOADS = { fish: '#8FB9CE', wool: '#FFFDF6', cloth: '#D8455A', clay: '#B5734A', vases: '#D8733A', grain: '#E9B23C', bread: '#DB9A4B', lumber: '#B27A45', planks: '#E8BE86', stone: '#B9B2A5', grapes: '#8B4A9C', wine: '#7A2F5B', olives: '#7D8F35', oil: '#D5CE6A', marble: '#FFFFFF', copper: '#D07A3E', bronze: '#C58A2B', iron: '#808896', tools: '#AEB6C4', gold: '#FFD23F' };
@@ -330,8 +331,8 @@ function busy(seconds) {
   for (const w of city.walkers) {
     const [x, y] = w.trail.at(-1), to = [x + 0.5, y + 0.5], key = w.kind + w.from;
     let at = places.get(key); if (!at) places.set(key, at = [...to]);
-    const dx = to[0] - at[0], dy = to[1] - at[1], far = Math.hypot(dx, dy), step = seconds * PACES[pace][1] / (w.kind !== 'carrier' ? 10 : w.cart ? 5 : 15) * (far > 1.5 ? 2 : 1);
-    if (!wishes.motion || far <= step || far > 6) [at[0], at[1]] = to; else { at[0] += dx / far * step; at[1] += dy / far * step; }
+    const dx = to[0] - at[0], dy = to[1] - at[1], far = Math.hypot(dx, dy), step = seconds * PLOTS * PACES[pace][1] / (w.kind !== 'carrier' ? 10 : w.cart ? 5 : 15) * (far > 4 ? 2 : 1);
+    if (!wishes.motion || far <= step || far > 18) [at[0], at[1]] = to; else { at[0] += dx / far * step; at[1] += dy / far * step; }
     if (far > 0.01) at.way = [dx / far, dy / far];
     here.add(key); out.push({ x: at[0], y: at[1], coat: LOOKS[w.kind], kind: w.kind, cart: w.cart, way: at.way || [0, 1], load: w.load && LOADS[Object.keys(w.load)[0]] });
   }
@@ -348,8 +349,8 @@ function moments() {
     for (const i of city.items) {
       const was = before.items.get(i.id); if (!was) continue;
       if (was[1] && !i.left && i.kind !== 'road') flash('done', i.x, i.y, wide(i.kind));
-      if (i.level > was[0]) flash('grow', i.x, i.y); else if (i.level < was[0]) flash('fall', i.x, i.y);
-      if (i.kind === 'home' && i.level && i.mood >= 35 && city.tax && Math.floor(city.minutes / 1440) > before.day) flash('gold', i.x, i.y);
+      if (i.level > was[0]) flash('grow', i.x, i.y, 3); else if (i.level < was[0]) flash('fall', i.x, i.y, 3);
+      if (i.kind === 'home' && i.level && i.mood >= 35 && city.tax && Math.floor(city.minutes / 1440) > before.day) flash('gold', i.x, i.y, 3);
     }
   }
   before = { items: now, day: Math.floor(city.minutes / 1440) };
@@ -367,7 +368,8 @@ function frame(now) {
   picture.fit();
   const at = (tool && over) || spot, item = at && what(city, at.x, at.y);
   while (effects.length && now / 1000 - effects[0].at > 1.9) effects.shift();
-  picture.draw(city, !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) } : { ...at, w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, at.x, at.y) : undefined }, [...walkers, ...busy(seconds)], spot && what(city, spot.x, spot.y)?.route, { ...wishes, time: now / 1000, ghost: tool, effects });
+  const place = at && !item && (tool ? fit(city, tool, at.x, at.y) : [at.x, at.y]);
+  picture.draw(city, !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) } : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined }, [...walkers, ...busy(seconds)], spot && what(city, spot.x, spot.y)?.route, { ...wishes, time: now / 1000, ghost: tool, effects });
   if (now - fresher > 500) { fresher = now; if (due) show(); picture.map($('mini'), city); }
   if (now - saved > 5000) { saved = now; keep(); }
 }
