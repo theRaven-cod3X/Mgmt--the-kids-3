@@ -6,7 +6,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { BEEP_JOINS, first, met, nextStep, WIDTHS } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
-	import { CORNER, Drawing, HAND, hand, handCells, handText, inside, KINDS, lines, onChain, onNew, type Table } from '#lib/hand.svelte.ts';
+	import { CORNER, Drawing, HAND, hand, handCells, handText, inside, KINDS, lines, onChain, onNew, type Look, type Table } from '#lib/hand.svelte.ts';
 	import { hint, stopAt, tour, tourEnds } from '#lib/hint.ts';
 	import { trimmed } from '#lib/patterns.ts';
 	import { play as player } from '#lib/play.svelte.ts';
@@ -24,6 +24,7 @@
 	import Picture from '#lib/ui/Picture.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
 	import ShapeMenu from '#lib/ui/ShapeMenu.svelte';
+	import Zoom from '#lib/ui/Zoom.svelte';
 	import Views from '#lib/ui/Views.svelte';
 	import Watch from '#lib/ui/Watch.svelte';
 
@@ -255,7 +256,9 @@
 		}
 		sown?.all([cells]);
 	}
+	let near = $state.raw<Look>();
 	const forNext: Table = {
+		zooms: true,
 		get most() {
 			return game?.hand;
 		},
@@ -486,7 +489,7 @@
 		<section class="block stage">
 			<div class="states" style:--mine={hand.ink}>
 				<figure><figcaption><b>{t('The board now')}</b> <span class="quiet">{square(w.side)}</span></figcaption><Picture world={w} /></figure>
-				{#if wider > w.side}<figure class="next"><figcaption><b>{t('The next board')}</b> <span class="quiet">{square(wider)}</span>{#if sown}<span role="status">{t('Squares left: {0}', left)}</span>{/if}</figcaption>{#if sown || given}{#key plot + cornerOf}<Easel n={HAND} label={t('The next board')} open={Boolean(sown)} paint={paintNext} free={freeNext} put={putNext} pen={penNext} says={(x) => (told = x)} />{/key}{:else}<div class="ground"><Picture world={w} label={t('The next board')} /></div>{/if}</figure>{/if}
+				{#if wider > w.side}<figure class="next"><figcaption><b>{t('The next board')}</b> <span class="quiet">{square(wider)}</span>{#if sown}<span role="status">{t('Squares left: {0}', left)}</span><Zoom look={near} />{/if}</figcaption>{#if sown || given}{#key plot + cornerOf}<Easel n={HAND} label={t('The next board')} open={Boolean(sown)} paint={paintNext} free={freeNext} put={putNext} pen={penNext} says={(x) => (told = x)} bind:look={near} />{/key}{:else}<div class="ground"><Picture world={w} label={t('The next board')} /></div>{/if}</figure>{/if}
 			</div>
 			<div>
 				<h2>{n.title}</h2>
@@ -620,6 +623,8 @@
 	.states figure:only-child { grid-column: 1 / -1; }
 	.states figure { margin: 0; min-width: 0; }
 	.states figcaption { display: grid; justify-items: start; gap: 2px; margin-bottom: 6px; }
+	.states .next figcaption { grid-template-columns: minmax(0, 1fr) auto; }
+	.states .next figcaption :global(.zoom) { grid-area: 1 / 2 / span 3; align-self: end; }
 	.states figcaption b { padding: 1px 10px 2px; background: var(--here); color: var(--ink); font-size: .92rem; }
 	.states figure + figure b { background: var(--well); color: var(--word); outline: 1px solid var(--rule); outline-offset: -1px; }
 	.states figure > :global(canvas), .ground { border: 2px solid var(--rule); }

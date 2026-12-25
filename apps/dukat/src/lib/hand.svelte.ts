@@ -6,8 +6,11 @@ export { easel, lines } from '../../../../tools/dukat-chain/cmd/dukat-wallet/pag
 export { CORNER, HAND, handCells, handText, onNew } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/hand.js';
 
 export type Shape = { name: string; rows: string[]; own?: boolean };
-/** What the board in use can do. "most" is how many squares there are at most, and "keep" gives the drawing as a shape. */
-export type Table = { most?: number; undo: () => void; canUndo: () => boolean; clear?: () => void; forMe: () => void; keep: () => string[] | null };
+/** What the board in use can do. "most" is how many squares there are at most, "zooms" says that the board has small squares to look closer at, and "keep" gives the drawing as a shape. */
+export type Table = { most?: number; zooms?: boolean; undo: () => void; canUndo: () => boolean; clear?: () => void; forMe: () => void; keep: () => string[] | null };
+
+/** How close somebody looks at a board, from 1 to "most". "zoom" goes closer, or further away with a number below 1, and 0 shows all. */
+export type Look = { level: number; most: number; zoom: (by: number) => void };
 
 const KEEP = 'dukat-colour';
 const kept = localStorage.getItem(KEEP);

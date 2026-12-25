@@ -3,10 +3,10 @@
 import { BEEP_JOINS, LINES } from './beep.js';
 import { met, playBeep } from './beep-room.js';
 import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
-import { easel, lines } from './easel.js';
+import { drawing, easel, lines } from './easel.js';
 import { CORNER, HAND, handCells, handText, onNew } from './hand.js';
 import { inside, KINDS, onChain } from './palette.js';
-import { colours, held as inHand, ink, serve, show as showMenu, tellHand } from './shape-menu.js';
+import { colours, held as inHand, ink, serve, show as showMenu, tellHand, zoomBar } from './shape-menu.js';
 import { FIRST, first, nextStep, PLANET, WIDTHS } from './steps.js';
 import { trimmed } from './testing.js';
 
@@ -22,25 +22,6 @@ const square = (n) => count(n) + ' × ' + count(n);
 
 // ---------- drawing ----------
 
-/** The boards of one drawing, with everything done to them so far, so that a step can be taken back. */
-function drawing(sizes, after) {
-  let boards = sizes.map((n) => new Uint8Array(n * n)), before = [], value = 1; // "value" is what a line draws: alive or empty
-  const change = (k, squares, v) => { boards = boards.map((b, i) => { if (i !== k) return b; const next = b.slice(); for (const at of squares) next[at] = v; return next; }); after(); };
-  const keep = () => { before.push(boards); if (before.length > 60) before.shift(); };
-  return {
-    of: (k) => boards[k], count: (k) => boards[k].reduce((a, b) => a + b, 0), text: (k) => boards[k].join(''),
-    put: (k, squares) => { keep(); change(k, squares, 1); },
-    pen: (k, squares, first, most = Infinity) => {
-      if (first) { value = boards[k][squares[0]] ? 0 : 1; keep(); }
-      const left = most - boards[k].reduce((a, b) => a + b, 0);
-      change(k, value ? squares.filter((i) => !boards[k][i]).slice(0, Math.max(0, left)) : squares, value);
-    },
-    all: (next) => { keep(); boards = next; after(); },
-    forget: () => { before = []; boards = sizes.map((n) => new Uint8Array(n * n)); after(); },
-    undo: () => { if (before.length) { boards = before.pop(); after(); } },
-    canUndo: () => before.length > 0,
-  };
-}
 const probe = document.body.appendChild(el('i', { hidden: true }));
 /** A colour of the page's style as a canvas understands it. */
 const css = (name) => { probe.style.color = 'var(' + name + ')'; return getComputedStyle(probe).color; };
@@ -607,8 +588,9 @@ const searching = (s) => 'Your computer has tried ' + plural(s.tries, 'board', '
 let sown = null;
 const sowing = (w) => sown?.key === w.id + '/' + w.next?.side ? sown.draw : null;
 let corner = null; // the old board's last squares, which lie in the corner of the field
+const zoomField = $('next-state').querySelector('figcaption');
 const field = easel($('next-draw'), {
-  n: HAND, hold: inHand, ink, open: () => Boolean(sown),
+  n: HAND, hold: inHand, ink, zoomed: zoomBar(zoomField, (by) => field.zoom(by)), open: () => Boolean(sown),
   paint: (g, c) => {
     if (corner) for (const [who, colour] of [[1, ink()], [4, css('--c4')], [5, css('--c5')]]) squaresOn(g, c, corner.map((v) => (v === who ? 1 : 0)), colour);
     else { // of a wide board the page has only a small picture
@@ -646,10 +628,10 @@ function sowByChance() {
   }
   sown.draw.all([cells]);
 }
-const forField = { undo: () => sown.draw.undo(), canUndo: () => sown?.draw.canUndo(), clear: () => sown.draw.all([new Uint8Array(HAND * HAND)]), forMe: sowByChance, keep: () => trimmed(sown.draw.of(0), HAND),
+const forField = { zooms: true, undo: () => sown.draw.undo(), canUndo: () => sown?.draw.canUndo(), clear: () => sown.draw.all([new Uint8Array(HAND * HAND)]), forMe: sowByChance, keep: () => trimmed(sown.draw.of(0), HAND),
   get most() { return seen.hand; } };
 function sownNow() {
-  if (sown && seen) { $('next-left').textContent = plural(seen.hand - sown.draw.count(0), 'square', 'squares') + ' left'; showMenu(); }
+  if (sown && seen) { $('next-left').textContent = seen.hand - sown.draw.count(0) + ' left'; showMenu(); }
   field.draw();
 }
 function recolour(w) { picture(w, $('now-board')); picture(w, $('next-board')); field.draw(); shelf(seen.worlds.filter((o) => o.owner === page.me.address)); }
@@ -664,8 +646,8 @@ function nextBoard(w, step) {
   else if (!sowing(w)) sown = { key: w.id + '/' + w.next.side, draw: drawing([HAND], sownNow) };
   $('next-draw').hidden = !draws && !given; $('next-plain').hidden = draws || Boolean(given);
   $('now-colours').hidden = $('now-menu').hidden = !draws;
-  $('next-words').hidden = !draws;
-  $('next-left').textContent = draws ? plural(seen.hand - sown.draw.count(0), 'square', 'squares') + ' left' : '';
+  $('next-words').hidden = zoomField.querySelector('.zoom').hidden = !draws;
+  $('next-left').textContent = draws ? seen.hand - sown.draw.count(0) + ' left' : '';
   if (!more) return;
   $('next-wide').textContent = square(wider);
   if (!draws && !given) { picture(w, $('next-board')); return; }
@@ -673,7 +655,7 @@ function nextBoard(w, step) {
   if (draws) serve($('now-menu'), forField, () => recolour(w));
   const key = w.id + '/' + w.side;
   if (field.key === key) { field.draw(); return; }
-  field.key = key; corner = null; field.draw();
+  field.key = key; corner = null; field.zoom(0);
   boards.get(w.id)?.got.then((got) => {
     if (field.key !== key || !got?.now || got.side !== w.side) return;
     corner = new Uint8Array(HAND * HAND);
