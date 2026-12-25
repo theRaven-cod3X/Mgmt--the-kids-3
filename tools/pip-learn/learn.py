@@ -1,17 +1,26 @@
 """Teach a small Llama-shaped model which reviewed answer fits a question (guide: README.md here).
 
-  python learn.py MODEL.gguf SERVER.sock LESSONS_FOLDER OUT_FOLDER [--layers 8] [--epochs 6] [--threads 4]
+  python learn.py MODEL.gguf SERVER.sock LESSONS_FOLDER OUT_FOLDER [--layers 8] [--epochs 4] [--threads 4]
+
+It learns in pieces of 32 steps and saves after each one, so it can stop at any moment and go on later from the last whole
+piece. In the background (--pieces, --room, --node) it does a few pieces and leaves by itself when the computer is needed.
 
 The model file is read as it is, compressed, and is never changed. Only a small addition to its upper layers is learned
 and saved as OUT/pip-lora.gguf, which llama.cpp loads with --lora. The model learns to reply with one letter, and
 OUT/taught.json says which reviewed answer each letter (by its token number) stands for, and how sure the model must be.
 It never learns to write anything that people read.
 
-The same file, lessons, settings, thread count and kind of processor give the same result to the last bit. That is what
-the chain compares (docs/CHARTER.md, Part X).
+The same file, lessons, settings, thread count and kind of processor give the same result to the last bit, in one go or in
+many pieces. That is what the chain compares (docs/CHARTER.md, Part X). Another kind of processor comes out a little
+different, so each piece also has a diary: one sign for how wrong the model still was at each step, in coarse levels.
 """
-import argparse, hashlib, http.client, json, math, os, random, socket, string, sys, time, unicodedata
+import argparse, ctypes, hashlib, http.client, json, math, os, random, socket, string, sys, time, unicodedata, urllib.request
+from datetime import datetime
 from pathlib import Path
+
+NOT_NOW = 75  # the exit code for "the computer is needed, try later"
+PIECE = 32
+NEEDS = 3000  # MB that learning itself takes with a model of 1.7 billion numbers and eight layers
 
 args = argparse.ArgumentParser()
 for name in ('model', 'server', 'lessons', 'out'): args.add_argument(name)
@@ -19,7 +28,14 @@ args.add_argument('--layers', type=int, default=8); args.add_argument('--epochs'
 args.add_argument('--threads', type=int, default=4); args.add_argument('--rank', type=int, default=8)
 args.add_argument('--rate', type=float, default=3e-4); args.add_argument('--batch', type=int, default=8)
 args.add_argument('--soft', type=float, default=0.0)  # a share of the certainty given to all other answers
+args.add_argument('--seed', type=int, default=7)
+args.add_argument('--pieces', type=int, default=0)  # leave after so many, 0 for the whole course
+args.add_argument('--room', type=int, default=0)  # MB of memory that must stay free for everything else
+args.add_argument('--node', default='')  # the validator's own node, such as http://127.0.0.1:26657. Late blocks stop the learning
 args = args.parse_args()
+# Memory that is no longer used goes back at once. Otherwise the C library keeps a gigabyte of it.
+try: ctypes.CDLL('libc.so.6').mallopt(-3, 1 << 20)  # M_MMAP_THRESHOLD
+except (OSError, AttributeError): pass
 # One pinned kind of arithmetic. It must be set before PyTorch is loaded.
 os.environ.update(ATEN_CPU_CAPABILITY='avx2', MKL_CBWR='AVX2,STRICT', ONEDNN_MAX_CPU_ISA='AVX2',
                   OMP_NUM_THREADS=str(args.threads), MKL_NUM_THREADS=str(args.threads), MKL_DYNAMIC='FALSE', OMP_DYNAMIC='FALSE')
@@ -29,11 +45,36 @@ import torch.nn.functional as F
 from gguf import GGUFReader, GGUFWriter
 from gguf.quants import dequantize
 
-torch.set_num_threads(args.threads); torch.manual_seed(7); torch.use_deterministic_algorithms(True)
+torch.set_num_threads(args.threads); torch.use_deterministic_algorithms(True)
 NONE = 'none'
 LETTERS = string.ascii_uppercase + string.ascii_lowercase
 ALPHA = 2 * args.rank
 say = lambda text: print(text, flush=True)
+
+
+# ---- the computer comes first ----
+def needed(more=0):
+    """Why this is no moment to learn, or nothing. What cannot be read never stops anything but late blocks."""
+    if args.room:
+        free = next(int(line.split()[1]) // 1024 for line in open('/proc/meminfo') if line.startswith('MemAvailable'))
+        if free < args.room + more: return f'only {free} MB of memory are left'
+    if args.pieces:
+        try: plugs = [p for p in Path('/sys/class/power_supply').iterdir() if (p / 'type').read_text().strip() == 'Mains']
+        except OSError: plugs = []
+        try:
+            if plugs and all((p / 'online').read_text().strip() == '0' for p in plugs): return 'it runs on battery'
+        except OSError: pass
+    if args.node:
+        try:
+            with urllib.request.urlopen(args.node + '/status', timeout=5) as reply: sync = json.load(reply)['result']['sync_info']
+            late = time.time() - datetime.fromisoformat(sync['latest_block_time'][:19] + '+00:00').timestamp()
+        except Exception: return 'its node does not answer'
+        if sync['catching_up'] or late > 20: return 'its chain is behind'
+
+
+def leave_if_needed(more=0):
+    why = needed(more)
+    if why: say(f'Not now: {why}. Everything up to the last whole piece is saved.'); sys.exit(NOT_NOW)
 
 
 # ---- the lessons ----
@@ -65,9 +106,11 @@ class Door(http.client.HTTPConnection):
 
 def tokens(text):
     """llama.cpp cuts the text into tokens itself, so learning and answering see the same ones."""
-    door = Door('localhost')
-    door.request('POST', '/tokenize', json.dumps({'content': text, 'add_special': True, 'parse_special': True}), {'content-type': 'application/json'})
-    return json.loads(door.getresponse().read())['tokens']
+    try:
+        door = Door('localhost')
+        door.request('POST', '/tokenize', json.dumps({'content': text, 'add_special': True, 'parse_special': True}), {'content-type': 'application/json'})
+        return json.loads(door.getresponse().read())['tokens']
+    except (OSError, KeyError): say('Not now: the model does not answer.'); sys.exit(NOT_NOW)
 
 
 # ---- the model ----
@@ -129,34 +172,62 @@ def batches(items, size):
 
 # ---- before learning ----
 began = time.time()
+folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
+file_sum = lambda path: hashlib.file_digest(open(path, 'rb'), 'sha256').hexdigest()
+settings = {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch', 'soft', 'seed')}
+sums = {'model': file_sum(args.model), 'lessons': hashlib.sha256(b''.join(f.read_bytes() for f in sorted(Path(args.lessons).glob('*.txt')))).hexdigest()}
+course = hashlib.sha256(json.dumps([sums, settings, torch.__version__], sort_keys=True).encode()).hexdigest()
+
+# "best" is the best round so far: how many it got right, its number and its checksum.
+now = {'course': course, 'piece': 0, 'pieces': 0, 'best': [-1, 0, ''], 'diaries': []}
+kept = folder / 'course.npz'
+old = np.load(kept, allow_pickle=False) if kept.exists() else None
+if old:
+    now = json.loads(str(old['now']))
+    if now['course'] != course: sys.exit(f'{folder} holds another course, with another model, other lessons or settings. Choose a new folder.')
+    if now['piece'] == now['pieces']: say(f'This course is finished. Result {now["best"][2]} of round {now["best"][1]}, {now["best"][0]} check questions right.'); sys.exit(0)
+leave_if_needed(NEEDS)
 learn, check = read_lessons(args.lessons)
 topics = sorted({topic for _, topic in learn} - {NONE}) + [NONE]
 if len(topics) > len(LETTERS): sys.exit('There are more reviewed answers than letters.')
 number = {topic: n for n, topic in enumerate(topics)}
-lessons = learn + [(hasty(q), topic) for q, topic in learn]
-every = lessons + check
-ids = [tokens(prompt(question)) for question, _ in every]
+every = learn + [(hasty(q), topic) for q, topic in learn] + check
+CHECKS = range(2 * len(learn), len(every))
 plain = tokens(prompt('?'))
 letters = []
 for letter in LETTERS[:len(topics)]:
     whole = tokens(prompt('?') + letter)
     if whole[:-1] != plain: sys.exit(f'The letter {letter} is not one token of this model.')
     letters.append(whole[-1])
+ids = [tokens(prompt(question)) for question, _ in every]
 say(f'{len(learn)} questions to learn, each also as typed in haste, {len(check)} to check, {len(topics)} answers')
 
 first = max(0, DEEP - args.layers)
-with torch.no_grad():
-    table = weight('token_embd.weight')
-    out = weight('output.weight')[letters] if 'output.weight' in stored else table[letters].clone()
-    state = [table[row] for row in ids]
-    del table
-    for n in range(first):  # the lower layers stay as they are, so each question passes through them only once
-        w = block(n)
-        for group in batches(range(len(every)), 32):
-            for i, row in zip(group, run(torch.stack([state[i] for i in group]), w)): state[i] = row.clone()
-    upper, last = [block(n) for n in range(first, DEEP)], weight('output_norm.weight')
-say(f'{first} of {DEEP} layers done once in {time.time() - began:.0f} s, the upper {DEEP - first} learn')
 
+
+def rows_of(name, rows):
+    """Only the rows that are needed, because the whole table takes a gigabyte."""
+    t = stored[name]
+    return torch.from_numpy(np.array(dequantize(t.data[rows], t.tensor_type), dtype=np.float32))
+
+
+def lower(some):
+    """The lower layers stay as they are, so each question of a piece passes through them only once."""
+    with torch.no_grad():
+        for i in some: state[i] = rows_of('token_embd.weight', ids[i])
+        for n in range(first):
+            w = block(n)
+            for group in batches(some, 32):
+                for i, row in zip(group, run(torch.stack([state[i] for i in group]), w)): state[i] = row.clone()
+            leave_if_needed()
+
+
+state = {}
+out = rows_of('output.weight' if 'output.weight' in stored else 'token_embd.weight', letters)
+upper, last = [block(n) for n in range(first, DEEP)], weight('output_norm.weight')
+say(f'{first} of {DEEP} layers stay, the upper {DEEP - first} learn')
+
+torch.manual_seed(args.seed)
 extra = [{part: (torch.nn.Parameter(torch.randn(args.rank, w[part].shape[1]) / math.sqrt(w[part].shape[1])),
                  torch.nn.Parameter(torch.zeros(w[part].shape[0], args.rank))) for part in PARTS} for w in upper]
 learned = [p for layer in extra for pair in layer.values() for p in pair]
@@ -170,17 +241,30 @@ def answer(group, with_extra=True, forget=0.0):
 
 def exam(with_extra=True):
     rows = []
+    if CHECKS[0] not in state: lower(CHECKS)
     with torch.no_grad():
-        for group in batches(range(len(lessons), len(every)), 32):
+        for group in batches(CHECKS, 32):
             for i, p in zip(group, answer(group, with_extra).softmax(-1)): rows.append((i, int(p.argmax()), float(p.max())))
     return sorted(rows)
 
 
 right = lambda rows: sum(topics[got] == every[i][1] for i, got, _ in rows)
-say(f'before learning: {right(exam(False))} of {len(check)} right')
 
-# ---- learning ----
-folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
+# ---- the plan of the course ----
+# One round learns the questions as they are written, the next one as they are typed in haste.
+order, steps, ends = random.Random(args.seed), [], []
+for epoch in range(args.epochs):
+    mixed = [i + (epoch % 2) * len(learn) for i in range(len(learn))]; order.shuffle(mixed)
+    todo = batches(mixed, args.batch); order.shuffle(todo)
+    steps += todo; ends.append(len(steps))
+pieces = [range(at, min(at + PIECE, len(steps))) for at in range(0, len(steps), PIECE)]
+
+
+def replace(name, write):
+    """A stop in the middle of writing leaves the older file as it was."""
+    new = folder / (name + '.new')
+    with open(new, 'wb') as file: write(file); file.flush(); os.fsync(file.fileno())
+    os.replace(new, folder / name)
 
 
 def save(rows, epoch):
@@ -195,36 +279,61 @@ def save(rows, epoch):
     wrong = [sure for i, got, sure in rows if topics[got] not in (every[i][1], NONE)]
     taught = {'tokens': {str(token): topic for token, topic in zip(letters, topics)}, 'sure': round(max(0.8, (1 + max(wrong, default=0)) / 2), 3)}
     (folder / 'taught.json').write_text(json.dumps(taught, indent=1) + '\n')
-    sums = {'model': hashlib.file_digest(open(args.model, 'rb'), 'sha256').hexdigest(),
-            'lessons': hashlib.sha256(b''.join(f.read_bytes() for f in sorted(Path(args.lessons).glob('*.txt')))).hexdigest(),
-            'result': hashlib.sha256((folder / 'pip-lora.gguf').read_bytes() + (folder / 'taught.json').read_bytes()).hexdigest()}
-    (folder / 'report.json').write_text(json.dumps({**sums, 'round': epoch, 'settings': {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch', 'soft')},
+    result = hashlib.sha256((folder / 'pip-lora.gguf').read_bytes() + (folder / 'taught.json').read_bytes()).hexdigest()
+    (folder / 'report.json').write_text(json.dumps({**sums, 'result': result, 'round': epoch, 'settings': settings,
         'torch': torch.__version__, 'check': [{'question': every[i][0], 'want': every[i][1], 'got': topics[got], 'sure': round(sure, 4)} for i, got, sure in rows]}, ensure_ascii=False, indent=1) + '\n')
-    return sums['result']
+    return result
 
 
-# One round learns the questions as they are written, the next one as they are typed in haste.
-rounds = [batches(range(half * len(learn), (half + 1) * len(learn)), args.batch) for half in (0, 1)]
-steps = sum(len(rounds[epoch % 2]) for epoch in range(args.epochs))
+# ---- learning ----
 rule = torch.optim.AdamW(learned, lr=args.rate, weight_decay=0.01, foreach=False)
-pace = torch.optim.lr_scheduler.LambdaLR(rule, lambda s: min(1, (s + 1) / 30) * (1 - 0.95 * s / steps))
-order, best, result = random.Random(7), -1, ''
-for epoch in range(args.epochs):
-    mixed = [i + (epoch % 2) * len(learn) for i in range(len(learn))]; order.shuffle(mixed)
-    todo = batches(mixed, args.batch); order.shuffle(todo)
-    total, since = 0.0, time.time()
-    for group in todo:
-        loss = F.cross_entropy(answer(group, forget=0.1), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=args.soft)
-        rule.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(learned, 1.0, foreach=False); rule.step(); pace.step()
-        total += loss.item() * len(group)
-    rows = exam()
-    # The best round so far is saved at once, so a stop loses nothing of it.
-    if right(rows) >= best: best, result, kept, best_rows = right(rows), save(rows, epoch + 1), epoch + 1, rows
-    say(f'round {epoch + 1}: loss {total / len(learn):.3f}, {right(rows)} of {len(check)} right, {time.time() - since:.0f} s, saved is round {kept}')
+pace = lambda step: args.rate * min(1, (step + 1) / 30) * (1 - 0.95 * step / len(steps))
+now['pieces'] = len(pieces)
+if old:
+    with torch.no_grad():
+        for n, p in enumerate(learned):
+            p.copy_(torch.from_numpy(old[f'p{n}']))
+            rule.state[p] = {'step': torch.tensor(float(pieces[now['piece'] - 1].stop)), 'exp_avg': torch.from_numpy(old[f'm{n}']), 'exp_avg_sq': torch.from_numpy(old[f'v{n}'])}
+    say(f'goes on after piece {now["piece"]} of {len(pieces)}')
+else:
+    say(f'before learning: {right(exam(False))} of {len(check)} right')
 
-for i, got, sure in best_rows:
-    if topics[got] != every[i][1]: say(f'  wrong: {every[i][0]} -> {topics[got]} ({sure:.2f}), not {every[i][1]}')
+
+def level(loss):
+    """How wrong the model was, in steps of a fifth, as one sign from 0 to z."""
+    return (string.digits + string.ascii_lowercase)[min(35, max(0, round(4 * math.log2(max(loss, 1e-9))) + 24))]
+
+
+done = 0
+while now['piece'] < len(pieces) and not (args.pieces and done == args.pieces):
+    piece, since, diary, total = pieces[now['piece']], time.time(), '', 0.0
+    lower([i for step in piece for i in steps[step]])
+    torch.manual_seed(args.seed * 100_003 + now['piece'] + 1)
+    for step in piece:
+        group = steps[step]
+        for one in rule.param_groups: one['lr'] = pace(step)
+        loss = F.cross_entropy(answer(group, forget=0.1), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=args.soft)
+        rule.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(learned, 1.0, foreach=False); rule.step()
+        diary += level(loss.item()); total += loss.item()
+        if step % 4 == 3: leave_if_needed()
+        if step + 1 in ends:  # The best round so far is kept, so more learning never makes it worse.
+            rows, epoch = exam(), ends.index(step + 1) + 1
+            if right(rows) >= now['best'][0]: now['best'] = [right(rows), epoch, save(rows, epoch)]
+            say(f'round {epoch}: {right(rows)} of {len(check)} right, kept is round {now["best"][1]}')
+    for i in [i for step in piece for i in steps[step]]: state.pop(i, None)
+    done += 1; now['piece'] += 1; now['diaries'].append(diary)
+    data = {'now': np.array(json.dumps(now))}
+    for n, p in enumerate(learned):
+        data[f'p{n}'], data[f'm{n}'], data[f'v{n}'] = p.detach().numpy(), rule.state[p]['exp_avg'].numpy(), rule.state[p]['exp_avg_sq'].numpy()
+    replace('course.npz', lambda file: np.savez(file, **data))
+    say(f'piece {now["piece"]} of {len(pieces)}: loss {total / len(piece):.3f}, diary {diary}, {time.time() - since:.0f} s')
+
+if now['piece'] < len(pieces): sys.exit(0)
+report = json.loads((folder / 'report.json').read_text())
+rows = report['check']
+for row in rows:
+    if row['got'] != row['want']: say(f'  wrong: {row["question"]} -> {row["got"]} ({row["sure"]:.2f}), not {row["want"]}')
 limit = json.loads((folder / 'taught.json').read_text())['sure']
-firm = [(got, i) for i, got, sure in best_rows if sure >= limit and topics[got] != NONE]
-say(f'sure from {limit}: {sum(topics[got] == every[i][1] for got, i in firm)} right answers given, {sum(topics[got] != every[i][1] for got, i in firm)} wrong ones')
-say(f'result {result} of round {kept}, {time.time() - began:.0f} s in all')
+firm = [row['got'] == row['want'] for row in rows if row['sure'] >= limit and row['got'] != NONE]
+say(f'sure from {limit}: {sum(firm)} right answers given, {len(firm) - sum(firm)} wrong ones')
+say(f'result {now["best"][2]} of round {now["best"][1]}, {time.time() - began:.0f} s in all')

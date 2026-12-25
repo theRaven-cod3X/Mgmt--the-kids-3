@@ -39,6 +39,7 @@ dukat-pip ask "Kto je Beep?" sk
 | `dukat-pip exam` | The exam below |
 | `dukat-pip model FILE.gguf [LESSON]` | Changes to another model. If it does not start, the one before comes back. LESSON is the folder that [the learning program](../tools/pip-learn/README.md) filled, for a model taught by it |
 | `dukat-pip back` | Changes back to the model before. Once more, and the newer one is there again |
+| `dukat-pip teach on PYTHON`, `teach off`, `teach status` | Lets the model learn Pip's answers in the background, only while nobody needs the computer ([how](../tools/pip-learn/README.md#in-the-background)). What it learns changes nothing by itself |
 | `dukat-pip logs` | Errors only, never a question |
 | `dukat-pip remove` | Takes the service and its copies away. The files you installed from stay |
 
