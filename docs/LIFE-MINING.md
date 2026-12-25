@@ -30,33 +30,47 @@ A world that lived for all 24 generations grows like this:
 
 So the first two steps are quick and the third is real work. A world that lived for fewer generations is easier at every step.
 
-### It lives on for ever
+### On to the size of a planet
 
 A world of 256 × 256 can also [open a planet](REALM.md#planets) of 16,384 × 16,384 squares in the big world. That is another search with its own fee, and changes nothing here.
 
-After 256 × 256 a world gets one last wider board, 512 × 512, and then keeps that width. Its owner can ask for **round after round without end**. In each round a big hashed drawing joins one quarter of the board, another quarter each time, and nothing that lives there is taken away. The board then has to be still developing after so many **more** generations. They add up: the world's age only ever rises.
+After 256 × 256 comes 512 × 512, where life has to go on developing for 18,000 **more** generations. From there on the board keeps doubling until it is 16,384 × 16,384, as wide as a planet. Each step begins only when the owner presses *Grow it*:
 
-| Round | More generations | Tries, estimated | Search on three processors | Fee |
-|---|---:|---:|---:|---:|
-| 1: 512 × 512 | 18,000 | 2,500 | 1 minute | 0.74 dukát |
-| 2 | 19,200 | 5,000 | 2 minutes | 1.54 dukát |
-| 3 | 19,800 | 7,500 | 3 minutes | 2.36 dukát |
-| 10 | 21,900 | 25,000 | 11 minutes | 8.43 dukát |
-| 100 | 25,875 | 250,000 | 2 hours | 95 dukát |
-| 1,000 | 29,943 | 2,500,000 | 19 hours | 1,053 dukát |
+| Board | An answer develops for | Tries, estimated | Search on three processors | The chain then plays | In blocks | Fee |
+|---|---:|---:|---:|---:|---:|---:|
+| 512 × 512 | 18,000 | 2,500 | 1 minute | nothing more | | 0.74 dukát |
+| 1,024 × 1,024 | 20,400 | 10,000 | 4 minutes | 2,000 | 2 | 1.01 dukát |
+| 2,048 × 2,048 | 22,800 | 40,000 | 18 minutes | 2,000 | 8 | 1.70 dukát |
+| 4,096 × 4,096 | 25,200 | 160,000 | 1 hour | 2,000 | 32 | 4.28 dukát |
+| 8,192 × 8,192 | 27,600 | 640,000 | 5 hours | 2,000 | 125 | 14.41 dukát |
+| 16,384 × 16,384 | 30,000 | 2,560,000 | 19 hours | 2,000 | 500 | 54.74 dukát |
 
-One check takes about 0.2 seconds in every round, and one more round adds about 300 bytes to the chain. After round 1,024 the rounds stay as hard and as dear as that one.
+**Finding and playing are two things here.** Nobody could replay a board of 268 million squares inside one transaction. So:
 
-**Why not 9 times again.** We played 14,952 boards of 512 × 512 as they are in round 2. One in 19 was still developing after 10,000 generations, one in 200 after 14,000 and three of them after 18,000. About half of the rest settles every 1,200 generations. Nine times 17,496 generations is out of reach for any computer, and even twice as many would take tens of millions of tries. So a round asks for a number of generations that can be found, and each doubling of the number of rounds adds 1,200 to it, which about doubles the search. More solvers share that work.
+1. *The search* stays on 512 × 512 squares of the world, with a hashed drawing of 256 × 256 among them. One check takes about 0.2 seconds at every step. Each step asks for 2,400 generations more than the one before, which makes the search about four times as long.
+2. *The new ground.* The old board keeps its place, in the top left quarter of the new one. What was found goes into the middle of the new bottom right quarter. Hashed squares, three in eight alive, fill the rest.
+3. *The playing.* Every validator plays the whole board for 2,000 generations, a little in every block: at most 1.1 billion squares, or four generations of the widest board. That one takes about 42 minutes. The solver is paid when the answer is accepted. The world is wider when the playing is done, and until then its owner can neither close it nor give it away. The game page shows how far it is.
 
-The tries are estimates from those boards. Luck decides each one: a search can take several times longer, or end at once. In our test the first three rounds took 743, 2,179 and 1,909 tries. The checks and the searches were timed on one cloud computer with four processors.
+Which 512 × 512 squares of a wide board are searched follows from the world's history. Several boards wait for one another: the chain plays one at a time.
 
-The fee is 0.0001 dukát for every million cells the validators replay. On the widest board it is multiplied by the number of the round, because the search grows with it. The owner gets it back by closing the world before somebody solves it. Pip's purse pays a part of it, if the world has [carried payments](PAYMENTS-IN-WORLDS.md).
+**At 16,384 × 16,384 the board is finished.** It stays as it is, it stays its owner's, and nobody can ask for more of it. The owner can begin another world with a new match.
+
+**It is not the shared planet.** All validators grow [one planet together](PLANET.md), and no player's own board becomes a second one. A world is planted there with its first 512 × 512 squares at most, so that everybody finds room.
+
+**What the chain keeps** is a wide board in pieces of 256 × 256, one for each [land](LANDS.md) of a planet. A piece without life takes no room. The widest board is up to 32 MB, on every node, for as long as the chain runs.
+
+**Worlds that had later rounds at 512 × 512.** Until the program version `boards-to-planets` a world kept that width and could have round after round there. Those worlds keep their age and their history, and their next step is 1,024 × 1,024.
+
+**Why not 9 times again.** We played 14,952 boards of 512 × 512. One in 19 was still developing after 10,000 generations, one in 200 after 14,000 and three of them after 18,000. About half of the rest settles every 1,200 generations. Nine times 17,496 generations is out of reach for any computer.
+
+The tries are estimates from those boards. Luck decides each one: a search can take several times longer, or end at once. In our test the steps to 512, 1,024 and 2,048 took 743, 5,208 and 4063 tries. No test has searched the three widest boards to the end. The times are from one cloud computer with four processors.
+
+The fee is 0.0001 dukát for every million squares the validators play, for the check and for the board after it. The owner gets it back by closing the world before somebody solves it. Pip's purse pays a part of it, if the world has [carried payments](PAYMENTS-IN-WORLDS.md).
 
 ## 3. Solve it
 
 - **Proof of stake.** A solver first puts at least 1 dukát behind the world. It comes back whenever they leave. A false answer burns 5% of it.
-- **Proof of work.** The solver's computer tries numbers. Each number is hashed into a small and a big drawing, which join the old world on the new board as in the game. On the widest board one big drawing joins it. Most boards settle too early.
+- **Proof of work.** The solver's computer tries numbers. Each number is hashed into a small and a big drawing, which join the old world on the new board as in the game. From 1,024 × 1,024 on one big drawing joins 512 × 512 squares of the world. Most boards settle too early.
 - **Proof of game.** Every validator replays the answer once by the rules of Life. A true one grows the NFT, and the solver gets the owner's fee. No new coins are made, and nobody can win another player's stake.
 
 ## What stops cheating
@@ -70,7 +84,7 @@ The fee is 0.0001 dukát for every million cells the validators replay. On the w
 
 ## Try it
 
-**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. *Grow it* on your own world needs one signature: it asks for the bigger board, stakes 1 dukát behind the world and starts looking on your computer. When the board is found, *Finish growing* makes the world grow, and the fee comes back to you as the solver. The search keeps its place in `search.json` in the wallet's folder, which holds no key. When you close the desktop app or `dukat-wallet` and open it again, it goes on from there by itself, and a found board waits until you sign it. The app and the page share one search. *Watch its life* plays a world's whole life again: the match, each wider board, then round after round. A long history takes a while the first time, because the program plays all of it. This program works it out from the history on the chain and shows it only if every hash agrees. Pause it to walk one generation at a time, with the next six beside it. The *heat map* shows who held each square longest, and for how much of the time it was alive: the player in the chosen colour, Pip in orange, other solvers in grey. On long boards it counts about 240 generations, evenly spaced. The chain keeps which cells live, not whose they are, so on bigger boards the colours follow from the game's own rule. Pip draws there too: the small drawing counts as his while the world gets wider, and the left half of the new drawing in every later round. The rest has the solver's colour, or yours if you solved it. This changes only the picture, not the search, the fee or the chain's rules. Your computer looks for an answer with half of the processors, behind everything else that runs,, checks it, and hands it in only when you approve it in Keplr.
+**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. *Grow it* on your own world needs one signature: it asks for the bigger board, stakes 1 dukát behind the world and starts looking on your computer. When the board is found, *Finish growing* makes the world grow, and the fee comes back to you as the solver. The search keeps its place in `search.json` in the wallet's folder, which holds no key. When you close the desktop app or `dukat-wallet` and open it again, it goes on from there by itself, and a found board waits until you sign it. The app and the page share one search. *Watch its life* plays a world's whole life again: the match, then each wider board up to 512 × 512. A long history takes a while the first time, because the program plays all of it. This program works it out from the history on the chain and shows it only if every hash agrees. Pause it to walk one generation at a time, with the next six beside it. The *heat map* shows who held each square longest, and for how much of the time it was alive: the player in the chosen colour, Pip in orange, other solvers in grey. On long boards it counts about 240 generations, evenly spaced. The chain keeps which cells live, not whose they are, so on bigger boards the colours follow from the game's own rule. Pip draws there too: the small drawing counts as his while the world gets wider, and the left half of the new drawing in a later round at 512 × 512. The rest has the solver's colour, or yours if you solved it. This changes only the picture, not the search, the fee or the chain's rules. Wider boards are shown in one colour, as a picture of 512 × 512 points: the brighter a point, the more lives there. Your computer looks for an answer with half of the processors, behind everything else that runs, checks it, and hands it in only when you approve it in Keplr.
 
 **A world you already finished in the game.** On the website, open a finished world of your own and choose **Export world replay**. It needs an adult profile that answered the wallet questions. On the game page here press **Bring a finished world**, pick that file, look at the board and approve it in Keplr. The 32 × 32 board it began with becomes your NFT, and the bigger ones are kept as its history. The game's server never sends a world and holds no key for this chain: only you can, with your own wallet. **The drawings and your address then stay on the chain for good.** Erasing yourself in the game cannot take them back.
 
@@ -101,7 +115,10 @@ dukatd query mining world ID                    # its owner, its history and its
 
 ## Known limits
 
-- **A new chain.** A chain that already runs does not have this part, or has the older rules that ended at 256 × 256. It has to start again from a new genesis, and its worlds, coins and stakes are then gone. Until then, keep the `dukatd` and the `dukat-wallet` that belong to it.
+- **Wide boards come by vote.** A running chain takes them with the program version `boards-to-planets` ([how](../tools/dukat-chain/README.md#a-new-version-of-a-running-chain)). Before that its worlds stop at 512 × 512 on the game page.
+- **One planet's ground is not another's.** The planet a world opens in the [big world](REALM.md#planets) is still drawn from its first 256 × 256 board. The wide board described here does not change its lands yet.
+- **A node that starts again** while a wide board is played works it out again from what the chain keeps. The chain writes it down every 400 generations, so that is never more than those.
+- **A new chain.** A chain that already runs does not have this part, or has the older rules that ended at 256 × 256. If its program knows no upgrades, it has to start again from a new genesis, and its worlds, coins and stakes are then gone. Until then, keep the `dukatd` and the `dukat-wallet` that belong to it.
 - **Moving.** `workshop carry` does not take these NFTs or stakes to a new chain yet. Take stakes back first.
 - **Signing.** A match, a request for a bigger board, a stake and an answer have been signed in the finished Keplr extension (0.13.53, Chrome). The tests sign the same text with throwaway keys. Keplr does not know these messages, so the page hands them over as text it can show: a sentence in the memo, such as *Stake 1 DUKT behind world 89d262*, and every field by name. Amounts in the fields are in millionths. The sentence stays on the chain with the transaction. Leave Keplr's memo and fee as they are, or the page stops.
 - **A page on your own computer only.** The website's game does not send these transactions. You carry a finished world over yourself, as a file. A match against Pip on the website cannot be saved that way yet.

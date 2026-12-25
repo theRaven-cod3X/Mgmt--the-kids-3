@@ -158,7 +158,7 @@ func TestANodeThatStartsAgainHasTheSamePlanet(t *testing.T) {
 	}
 	// Its memory or disk is damaged: it says so, and does not go on with another planet.
 	other = other.another()
-	piece := pieceKey(1, 1, 1)
+	piece := pieceKey(numbered(groundPrefix, 1), 1, 1)
 	data, err := other.store.OpenKVStore(there).Get(piece)
 	require.NoError(t, err)
 	data = slices.Clone(data)

@@ -57,7 +57,7 @@ The program checks its own drawing before it sends it. So an honest validator ne
 
 ## Everybody's worlds
 
-Every world that was won against Pip and settled is planted, the biggest first. At the beginning the whole board is there for them, and at each doubling the quarters beside and below the old board. What finds no room waits for the next doubling. Each world is planted once on a planet, and `planted` says where. Its owner keeps the NFT as it is. On the planet it is only a beginning: it meets its neighbours and changes with them.
+Every world that was won against Pip and settled is planted, the biggest first. At the beginning the whole board is there for them, and at each doubling the quarters beside and below the old board. What finds no room waits for the next doubling. Each world is planted once on a planet, and `planted` says where. A world wider than 512 by 512 is planted with its first 512 by 512 squares, so that everybody finds room. Its owner keeps the NFT as it is. On the planet it is only a beginning: it meets its neighbours and changes with them.
 
 ## When a laptop is switched off
 

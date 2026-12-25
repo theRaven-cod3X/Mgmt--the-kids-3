@@ -226,8 +226,11 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 	if w.Round == nil {
 		return p, notAsked("nobody asks for this world to grow now")
 	}
+	if w.Round.Playing() {
+		return p, errors.New("the chain is playing this board now. Nobody has to look for anything")
+	}
 	return mining.Puzzle{Chain: c.ChainID, World: w.Id, Head: w.Head, Solver: who.String(),
-		Revision: w.Round.Revision, Target: w.Round.Target, Board: got.Board}, nil
+		Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board}, nil
 }
 
 // ---------- what the page shows ----------
@@ -235,7 +238,8 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 type growth struct {
 	Side   uint32 `json:"side"`
 	Target uint64 `json:"target"`
-	Round  uint64 `json:"round"` // on the widest board, where the generations come on top of the world's; 0 before
+	Round  uint64 `json:"round"` // of those on 512 by 512, where the generations came on top of the world's; 0 for other boards
+	Play   uint64 `json:"play"`  // how long the chain plays the whole board once it is found; 0 up to 512 by 512
 	Fee    string `json:"fee"`
 	MaxFee string `json:"maxFee"` // the same in millionths, for "open_world"
 }
@@ -251,12 +255,21 @@ type worldView struct {
 	Stake       string        `json:"stake,omitempty"` // what this wallet has behind it
 	Match       *mining.Match `json:"match,omitempty"`
 	Settled     bool          `json:"settled"`
-	Next        *growth       `json:"next,omitempty"`  // what a bigger board would take
-	Asked       *growth       `json:"asked,omitempty"` // what the owner asks for now
+	Rounds      uint32        `json:"rounds,omitempty"`  // how often it grew without getting wider, on 512 by 512
+	Playing     *playing      `json:"playing,omitempty"` // the board that the chain plays now
+	Next        *growth       `json:"next,omitempty"`    // what a bigger board would take
+	Asked       *growth       `json:"asked,omitempty"`   // what the owner asks for now
 	Carries     *carries      `json:"carries,omitempty"`
 	Opens       bool          `json:"opens,omitempty"`  // it is big enough to open a planet, and has not yet (realm.go)
 	Sought      *sought       `json:"sought,omitempty"` // its owner asks for one now
 	Planet      *planetView   `json:"planet,omitempty"` // the one it has opened
+}
+
+// playing is how far the chain is with a board that is too wide for one block.
+type playing struct {
+	Side  uint32 `json:"side"`
+	Done  uint64 `json:"done"`
+	Of    uint64 `json:"of"`
 }
 
 // sought is a planet that somebody asks for.
@@ -384,6 +397,9 @@ type gameView struct {
 
 // task says what a board has to do.
 func (g growth) task() string {
+	if g.Play > 0 {
+		return fmt.Sprintf("squares that go on developing for %d generations, for a board of %d by %d", g.Target, g.Side, g.Side)
+	}
 	if g.Round > 1 {
 		return fmt.Sprintf("new squares on its %d by %d board, round %d, that keep it developing for %d more generations", g.Side, g.Side, g.Round, g.Target)
 	}
@@ -398,13 +414,25 @@ func inWhole(text string) string {
 	return inDukaty(n)
 }
 
+// widestShown is how often a world has grown when its board is 512 by 512.
+const widestShown = 4
+
 func viewOf(w mining.World, r mining.Rules) worldView {
-	v := worldView{ID: w.Id, Owner: w.Owner, Side: mining.Side(w.Revision), Revision: w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
+	v := worldView{ID: w.Id, Owner: w.Owner, Side: w.Width(), Revision: w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
 		Settled: w.Match == nil || w.Match.Winner != ""}
 	grow := func(n mining.Round) *growth {
-		return &growth{Side: n.Side, Target: n.Target, Round: mining.Rounds(n.Revision), Fee: inWhole(n.Fee), MaxFee: n.Fee}
+		g := &growth{Side: n.Side, Target: n.Target, Play: n.Play, Fee: inWhole(n.Fee), MaxFee: n.Fee}
+		if n.Play == 0 {
+			g.Round = mining.Rounds(n.Revision)
+		}
+		return g
 	}
-	if w.Round != nil {
+	if w.Side == 0 && w.Revision > widestShown {
+		v.Rounds = w.Revision - widestShown
+	}
+	if w.Round != nil && w.Round.Playing() {
+		v.Playing = &playing{Side: w.Round.Side, Done: w.Round.Done, Of: w.Round.Play}
+	} else if w.Round != nil {
 		v.Asked = grow(*w.Round)
 	} else if next, err := mining.NextRound(w, r); err == nil && w.Generations > 0 {
 		v.Next = grow(next)
@@ -437,6 +465,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 	if v.Mail, err = c.mail(ctx); err != nil {
 		return nil, err
 	}
+	wider := c.wider(ctx)
 	for after := ""; ; {
 		some, err := ask.Worlds(ctx, &mining.QueryWorldsRequest{After: after})
 		if err != nil {
@@ -448,7 +477,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		for _, w := range some.Worlds {
 			after = w.Id
 			x := viewOf(w, r)
-			if v.Mail == nil && x.Revision >= oldTop {
+			if v.Mail == nil && x.Revision >= oldTop || !wider && x.Revision >= widestShown {
 				x.Next = nil
 			}
 			if who != nil && w.Players > 0 {
@@ -515,12 +544,20 @@ func percent(hundredths uint32) string {
 	return strconv.FormatFloat(float64(hundredths)/100, 'f', -1, 64)
 }
 
+// wider says whether boards grow past 512 by 512 here. A running chain learns that from a vote on a newer program.
+func (c *chain) wider(ctx context.Context) bool {
+	_, err := mining.NewQueryClient(c).Picture(ctx, &mining.QueryPictureRequest{})
+	return err != nil && !strings.Contains(err.Error(), "unknown query path")
+}
+
 // oneWorld is a world with its board, and every generation of the match it began with.
 type oneWorld struct {
 	worldView
-	Board  []byte   `json:"board"`            // one bit a cell, row by row, the lowest bit of each byte first
+	Board  []byte   `json:"board"`            // one bit a cell, row by row, the lowest bit of each byte first. 512 by 512 cells of a wider one
 	Boards []string `json:"boards,omitempty"` // 0 empty, 1 to 3 the player's colour, 4 Pip's
 	Now    string   `json:"now,omitempty"`    // the board in the same colours, with 5 for other solvers' squares
+	Points []byte   `json:"points,omitempty"` // a wider board as 512 by 512 points: how much lives there, 0 to 255
+	Done   uint64   `json:"done,omitempty"`   // the generation of a board that is played now
 }
 
 func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
@@ -540,12 +577,24 @@ func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
 	return out, nil
 }
 
+// shownInColour is the widest board of which this program works out whose squares they are.
+const shownInColour = 512
+
 // picture is a world as it looks now, in colours. The chain keeps only which cells of a grown board live, so the
 // last board's life is played again to see whose they are.
 func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 	w, err := c.oneWorld(ctx, id)
 	if err != nil || !w.Settled {
 		return w, err
+	}
+	if w.Side > shownInColour || w.Playing != nil {
+		got, err := mining.NewQueryClient(c).Picture(ctx, &mining.QueryPictureRequest{Id: id})
+		if err == nil {
+			w.Side, w.Points, w.Done = int(got.Side), got.Points, got.Done
+			return w, nil
+		} else if w.Side > shownInColour {
+			return nil, plain(err)
+		} // a node that has just started has nothing of the new board yet, so the old one is shown
 	}
 	if w.Side == 32 && w.Boards != nil {
 		w.Now = walked(w.Boards[len(w.Boards)-1], w.Walked)
@@ -654,6 +703,12 @@ func (c *chain) life(ctx context.Context, w *oneWorld, most uint64, from, to int
 	grown, err := got.World.Growths(ctx, c.ChainID, first, got.Revisions, most, from, to, &played)
 	if err != nil {
 		return nil, err
+	}
+	w.Rounds = 0
+	for _, r := range got.Revisions {
+		if r.Side == 0 && r.Number > widestShown {
+			w.Rounds++
+		}
 	}
 	return &film{*w, grown}, nil
 }
@@ -789,6 +844,9 @@ func (p *program) addWorlds(root *cobra.Command) {
 		if w.Asked != nil {
 			return errors.New("this world is asking already")
 		}
+		if w.Playing != nil {
+			return errors.New("the chain is still playing this world's board. Ask again when it is done")
+		}
 		if w.Next == nil && w.Generations > 0 {
 			return errors.New("this world has the biggest board there is on this chain")
 		}
@@ -883,6 +941,9 @@ func (p *program) worlds(ctx context.Context, a []string) error {
 			fmt.Println("   Pip answers in the next block")
 		case m != nil:
 			fmt.Printf("   The match: player %d, Pip %d\n", m.Points, m.PipPoints)
+		}
+		if p := w.Playing; p != nil {
+			fmt.Printf("   The chain is playing its board of %d by %d: generation %d of %d\n", p.Side, p.Side, p.Done, p.Of)
 		}
 		if w.Asked != nil {
 			fmt.Printf("   Wants %s. Pays %s. Players with a stake: %d\n", w.Asked.task(), w.Asked.Fee, w.Players)
@@ -1070,6 +1131,6 @@ func (p *program) mine(ctx context.Context, g *gameView, w worldView, a []string
 	if out["accepted"] != true {
 		return errors.New("the chain did not accept this board, and a part of your stake was burned")
 	}
-	fmt.Println("The world has grown. You were paid", out["paid"])
+	fmt.Println("That is the answer. You were paid", out["paid"])
 	return nil
 }

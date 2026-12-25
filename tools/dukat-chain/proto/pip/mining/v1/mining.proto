@@ -150,6 +150,9 @@ service Query {
   rpc PlanetPiece(QueryPlanetPieceRequest) returns (QueryPlanetPieceResponse);
   // Planted lists whose worlds lie where.
   rpc Planted(QueryPlantedRequest) returns (QueryPlantedResponse);
+  // Piece is one square of 256 by 256 out of a board wider than 512. Picture shows such a board as a whole.
+  rpc Piece(QueryPieceRequest) returns (QueryPieceResponse);
+  rpc Picture(QueryPictureRequest) returns (QueryPictureResponse);
 }
 
 message QueryWorldRequest {
@@ -159,8 +162,32 @@ message QueryWorldRequest {
 message QueryWorldResponse {
   World world = 1 [(gogoproto.nullable) = false];
   repeated Revision revisions = 2 [(gogoproto.nullable) = false];
-  // The board now: one bit a cell, row by row, the lowest bit of each byte first.
+  // The board now: one bit a cell, row by row, the lowest bit of each byte first. Of a board wider than 512 it is the
+  // 512 by 512 cells the next answer is played on.
   bytes board = 3;
+}
+
+message QueryPieceRequest {
+  string id = 1;
+  // Which one, counted in pieces from the top left corner.
+  uint32 x = 2;
+  uint32 y = 3;
+}
+
+message QueryPieceResponse {
+  bytes board = 1;
+}
+
+message QueryPictureRequest {
+  string id = 1;
+}
+
+message QueryPictureResponse {
+  uint32 side = 1;
+  // 512 by 512 points, row by row. Each is the share of its cells that live, from 0 to 255.
+  bytes points = 2;
+  // How many generations of an open round the board shows. 0 if it is not being played now.
+  uint64 done = 3;
 }
 
 message QueryWorldsRequest {
@@ -191,7 +218,7 @@ message QueryRulesResponse {
 message World {
   string id = 1;
   string owner = 2;
-  // How often it has grown: the board is 32 shifted left by this, and 512 from the fourth time on.
+  // How often it has grown: the board is 32 shifted left by this, up to 512 the fourth time. After that see side.
   uint32 revision = 3;
   // How many generations it has been shown to live.
   uint64 generations = 4;
@@ -204,6 +231,8 @@ message World {
   Match match = 8;
   // Generations its board has moved on since the last answer, or since its first game, because it carried payments.
   uint64 walked = 15;
+  // How wide the board is, once it is wider than 512. Its revision alone does not say that.
+  uint32 side = 16;
 }
 
 // Match is a game against Pip. Anyone can replay it from what is written here.
@@ -230,7 +259,7 @@ message Match {
 message Round {
   uint32 revision = 1;
   uint32 side = 2;
-  // The next board has to be still developing after this many generations.
+  // The next board, or 512 by 512 cells of a wider one, has to be still developing after this many generations.
   uint64 target = 3;
   // Cells times generations every validator replays.
   uint64 work = 4;
@@ -239,6 +268,14 @@ message Round {
   string payer = 6;
   // The part of the fee that came out of Pip's purse. The payer gave the rest.
   string helped = 15;
+  // On a board wider than 512: how many generations the chain plays by itself after somebody has solved the round, who
+  // that was, with which number, and how many are played.
+  uint64 play = 16;
+  string solver = 17;
+  uint64 nonce = 18;
+  uint64 done = 19;
+  // The last of them after which the chain has written the board down.
+  uint64 kept = 20;
 }
 
 // Revision is one time a world grew. With the game it began with, anyone can replay it.
@@ -252,6 +289,9 @@ message Revision {
   string head = 6;
   // Generations the board before it had moved on to carry payments.
   uint64 walked = 15;
+  // On a board wider than 512: how wide it became, and what the answer had to reach on its 512 by 512 cells.
+  uint32 side = 16;
+  uint64 target = 17;
 }
 
 message Rules {

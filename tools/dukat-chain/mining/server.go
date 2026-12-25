@@ -159,6 +159,9 @@ func (s server) CloseWorld(ctx context.Context, msg *MsgCloseWorld) (*MsgCloseWo
 	if w.Round == nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world is not open")
 	}
+	if w.Round.Playing() {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("the chain is playing this board, and nothing is set aside any more")
+	}
 	round := *w.Round
 	own, helped, err := round.parts()
 	if err != nil {
@@ -278,7 +281,7 @@ func (s server) World(ctx context.Context, req *QueryWorldRequest) (*QueryWorldR
 	if res.Revisions, err = s.revisions(ctx, w.Id); err != nil {
 		return nil, err
 	}
-	res.Board, err = s.store.OpenKVStore(ctx).Get(key(boardPrefix, w.Id))
+	res.Board, err = s.test(ctx, w)
 	return res, err
 }
 

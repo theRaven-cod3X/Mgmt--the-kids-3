@@ -16,7 +16,7 @@ export type Facts = {
 	worlds: number;
 	/** The side of the biggest world of one's own. */
 	side: number;
-	/** The highest round of one's own worlds on the widest board, or less than 1. */
+	/** How far one's own worlds came from 512 by 512 on: 1 there, and one more for each later round or wider board. */
 	round: number;
 	/** This chain's worlds carry payments and grow without end. */
 	mail: boolean;
@@ -97,7 +97,7 @@ export const CHAPTERS: Chapter[] = [
 			{ id: 'planet', name: 'A continent', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds?view=mine', far: yes((f) => f.side >= 256) },
 			{ id: 'opened', name: 'A planet of its own', how: 'Let one of your worlds open its planet in the big world.', xp: 70, at: '/worlds?view=mine', planets: true, far: (f) => [f.opened, 1] },
 			{ id: 'widest', name: 'As wide as it gets', how: 'Get one of your worlds to 512 × 512.', xp: 70, at: '/worlds?view=mine', mail: true, far: yes((f) => f.side >= 512) },
-			{ id: 'forever', name: 'And on, and on', how: 'Take a world to its second round on the widest board.', xp: 80, at: '/worlds?view=mine', mail: true, far: (f) => [Math.max(0, f.round), 2] },
+			{ id: 'forever', name: 'And on, and on', how: 'Get one of your worlds to 1,024 × 1,024.', xp: 80, at: '/worlds?view=mine', mail: true, far: (f) => [Math.max(0, f.round), 2] },
 			{ id: 'solve', name: 'The finder', how: 'Find a bigger board for a world and hand it in.', xp: 40, at: '/worlds?view=growing', far: did('solve') }
 		]
 	},

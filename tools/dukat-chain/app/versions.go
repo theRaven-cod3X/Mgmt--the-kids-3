@@ -9,4 +9,6 @@ var versions = []step{
 	{name: "red-banners"},     // rivalry only between those who raise a banner, a second way to pay, honour for founders
 	// All validators grow one planet, a generation in each block (../mining/planet.go), and silence costs no stake any more.
 	{name: "shared-planet", change: silenceIsFree},
+	// A world grows on past 512 by 512, until its board is as wide as a planet (../mining/wide.go).
+	{name: "boards-to-planets"},
 }

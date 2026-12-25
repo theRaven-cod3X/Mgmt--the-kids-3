@@ -391,6 +391,8 @@ func (m *miner) look(chainID string, worlds []worldView) *searchView {
 // usual is how many tries a board takes on average (docs/LIFE-MINING.md), or 0 where it is quick or we have not measured it.
 func usual(g *growth) uint64 {
 	switch {
+	case g.Play > 0: // four times as many with each step, from 10,000 at 1,024 by 1,024
+		return 10_000 * uint64(g.Side/1024) * uint64(g.Side/1024)
 	case g.Round > 0:
 		return 2500 * min(g.Round, 1024)
 	case g.Side == 256 && g.Target >= 17_000: // a world that lived for less is easier
