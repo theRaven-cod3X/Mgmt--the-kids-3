@@ -1,6 +1,6 @@
 // The free board of the Game of Life. It lives outside its screen, so it is still there after a look at another room.
 import { lifeOpen, lifeStep, whyNot } from './api.ts';
-import { plural } from './words.ts';
+import { t } from './tongue.ts';
 
 const KEEP = 'dukat-life';
 const REMEMBERS = 300; // generations looked back for a repetition
@@ -126,7 +126,7 @@ class Life {
 		this.alive = alive;
 		this.cells = cells;
 		if (!alive) {
-			this.ending = 'Nothing is alive any more.';
+			this.ending = t('Nothing is alive any more.');
 			return false;
 		}
 		const now = mark(cells);
@@ -138,7 +138,7 @@ class Life {
 		}
 		const every = this.generation - seen;
 		if (!this.ending) [this.every, this.settled] = [every, seen];
-		if (!this.ending) this.ending = every === 1 ? 'It stands still now.' : `It repeats every ${plural(every, 'generation', 'generations')} now.`;
+		if (!this.ending) this.ending = every === 1 ? t('It stands still now.') : t('It repeats every {0|generation|generations} now.', every);
 		return every > 1 && !this.until;
 	}
 	play() {

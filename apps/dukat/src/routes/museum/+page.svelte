@@ -7,7 +7,8 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { QUESTS } from '#lib/quests.ts';
 	import type { Film } from '#lib/types.ts';
-	import { count, day, plural, square } from '#lib/words.ts';
+	import { t } from '#lib/tongue.ts';
+	import { count, day, square } from '#lib/words.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Fossil from '#lib/ui/Fossil.svelte';
 	import Moving from '#lib/ui/Moving.svelte';
@@ -36,53 +37,53 @@
 		}
 	}
 	const cups = $derived([
-		{ name: 'Duels won', n: play.kept.counts.duel ?? 0, at: '/life?play=duel' },
-		{ name: 'Stars from puzzles', n: play.stars, at: '/life?play=puzzles' },
-		{ name: 'Matches won', n: play.facts.wins, at: '/worlds' }
+		{ name: t('Duels won'), n: play.kept.counts.duel ?? 0, at: '/life?play=duel' },
+		{ name: t('Stars from puzzles'), n: play.stars, at: '/life?play=puzzles' },
+		{ name: t('Matches won'), n: play.facts.wins, at: '/worlds' }
 	]);
 </script>
 
-<div class="head"><h1>Museum</h1><p>Everything here is something you made. It is worth no money.</p></div>
-<div style="margin-bottom:16px"><Views label="View" all={[{ is: 'quests', name: 'Quests' }, { is: 'museum', name: 'Museum' }]} now="museum" pick={(v) => void goto('/' + v)} /></div>
+<div class="head"><h1>{t('Museum')}</h1><p>{t('Everything here is something you made. It is worth no money.')}</p></div>
+<div style="margin-bottom:16px"><Views label={t('View')} all={[{ is: 'quests', name: t('Quests') }, { is: 'museum', name: t('Museum') }]} now="museum" pick={(v) => void goto('/' + v)} /></div>
 
 <section class="hall">
-	<div class="between"><h2>The gallery</h2><a class="more" href="/worlds">{worlds.length ? plural(worlds.length, 'world', 'worlds') : 'Make your first world'}</a></div>
+	<div class="between"><h2>{t('The gallery')}</h2><a class="more" href="/worlds">{worlds.length ? t('{0|world|worlds}', worlds.length) : t('Make your first world')}</a></div>
 	<div class="wall">
 		{#each worlds.slice(0, SHOWN) as w (w.id)}
-			<figure><button class="frame" onclick={() => watch(w.id)} aria-label="Watch world {w.id.slice(0, 6)}"><Moving world={w} /></button><figcaption><b>{w.id.slice(0, 6)}</b><span class="quiet small">{square(w.side)}, {plural(w.generations, 'generation', 'generations')}</span></figcaption></figure>
-		{:else}<figure><div class="frame blank"></div><figcaption class="quiet">Kept free for your first world</figcaption></figure>{/each}
+			<figure><button class="frame" onclick={() => watch(w.id)} aria-label={t('Watch world {0}', w.id.slice(0, 6))}><Moving world={w} /></button><figcaption><b>{w.id.slice(0, 6)}</b><span class="quiet small">{square(w.side)}, {t('{0|generation|generations}', w.generations)}</span></figcaption></figure>
+		{:else}<figure><div class="frame blank"></div><figcaption class="quiet">{t('Kept free for your first world')}</figcaption></figure>{/each}
 	</div>
 	{#if trouble}<p class="wrong" role="alert">{trouble}</p>{/if}
 </section>
 
 <section>
-	<div class="between"><h2>Fossils</h2><b class="quiet">{kinds} of {SPECIES.length} kinds</b></div>
-	<p class="quiet">Every block that your validator makes has a fingerprint. It grows on a board until it comes to rest, and these shapes are left. {play.kept.dug.n ? `${plural(play.kept.dug.n, 'block has', 'blocks have')} been dug through.` : 'This begins with the first block you make, while the app is open.'}</p>
+	<div class="between"><h2>{t('Fossils')}</h2><b class="quiet">{t('{0} of {1} kinds found', kinds, SPECIES.length)}</b></div>
+	<p class="quiet">{t('Every block that your validator makes has a fingerprint. It grows on a board until it comes to rest, and these shapes are left.')} {play.kept.dug.n ? t('Blocks dug through so far: {0}.', play.kept.dug.n) : t('This begins with the first block you make, while the app is open.')}</p>
 	<ul class="cases">
 		{#each SPECIES as s (s.id)}
 			{const f = $derived(found[s.id])}
 			<li><button class={['raised', f && 'got']} disabled={!f} onclick={() => (open = s.id)}>
-				<Shape rows={s.rows} size={68} /><b>{f ? s.name : '?'}</b><span class="small">{f ? `${count(f.n)} found` : s.one > 1 ? `1 block in ${count(s.one)}` : 'In nearly every block'}</span>
+				<Shape rows={s.rows} size={68} /><b>{f ? t(s.name) : '?'}</b><span class="small">{f ? t('Found: {0}', f.n) : s.one > 2 ? t('1 block in {0}', s.one) : t('In most blocks')}</span>
 			</button></li>
 		{/each}
 	</ul>
 </section>
 
 <section>
-	<div class="between"><h2>First times and wins</h2><a class="more" href="/quests">{firsts.length} of {QUESTS.length} quests</a></div>
+	<div class="between"><h2>{t('First times and wins')}</h2><a class="more" href="/quests">{t('Quests: {0} of {1}', firsts.length, QUESTS.length)}</a></div>
 	<div class="cups">{#each cups as c (c.name)}<a class="block" href={c.at}><b class="big">{c.n}</b><span>{c.name}</span></a>{/each}</div>
 	<ol class="firsts">
-		{#each firsts as q (q.id)}<li class="block"><Pixels icon="star" size={20} /><div><b>{q.name}</b><span class="quiet small">{day(play.kept.done[q.id] / 1000)}</span></div></li>{:else}<li class="quiet">Your first quest hangs here.</li>{/each}
+		{#each firsts as q (q.id)}<li class="block"><Pixels icon="star" size={20} /><div><b>{t(q.name)}</b><span class="quiet small">{day(play.kept.done[q.id] / 1000)}</span></div></li>{:else}<li class="quiet">{t('Your first quest hangs here.')}</li>{/each}
 	</ol>
 </section>
 
 {#if kind && found[kind.id]}
 	{const f = $derived(found[kind.id])}
-	<Dialog title={kind.name} onclose={() => (open = null)}>
-		<p>{kind.says}</p>
+	<Dialog title={t(kind.name)} onclose={() => (open = null)}>
+		<p>{t(kind.says)}</p>
 		<Fossil hash={f.hash} height={f.height} />
-		<p class="quiet small">{kind.one > 1 ? `About one block in ${count(kind.one)} leaves one.` : 'Nearly every block leaves one.'} Yours came first on {day(f.at / 1000)}, in block {count(f.height)} of {f.chain}. You have found {count(f.n)}.</p>
-		<div class="acts"><button class="go" onclick={() => (open = null)}>Done</button></div>
+		<p class="quiet small">{kind.one > 2 ? t('About one block in {0} leaves one.', kind.one) : t('Most blocks leave one.')} {t('You found your first on {0}, in block {1} of {2}. So far you have {3}.', day(f.at / 1000), f.height, f.chain, f.n)}</p>
+		<div class="acts"><button class="go" onclick={() => (open = null)}>{t('Done')}</button></div>
 	</Dialog>
 {/if}
 {#if film}<Watch world={film} me={app.me?.address} onclose={() => (film = null)} />{/if}

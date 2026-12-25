@@ -1,5 +1,6 @@
 <script lang="ts">
 	// A board to draw on, with the mouse, a finger or the keyboard. What it shows and what drawing does is told from outside.
+	import { t } from '#lib/tongue.ts';
 	import { square } from '#lib/words.ts';
 	import { covered } from '#lib/patterns.ts';
 
@@ -102,6 +103,6 @@
 <svelte:window bind:innerHeight={high} bind:devicePixelRatio={dots} />
 <div bind:clientWidth={wide}>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_no_interactive_element_to_noninteractive_role -->
-	<canvas bind:this={canvas} tabindex="0" role="application" aria-label="The board, {square(n)}.{closed ? '' : ' The arrow keys move, and the space bar draws.'}" style="touch-action:none;cursor:{closed ? 'default' : 'crosshair'};width:{whole < 2 ? room : (size * n) / dots}px;{whole < 2 ? 'image-rendering:auto' : ''}"
+	<canvas bind:this={canvas} tabindex="0" role="application" aria-label={t('The board, {0}.', square(n)) + (closed ? '' : ' ' + t('The arrow keys move, and the space bar draws.'))} style="touch-action:none;cursor:{closed ? 'default' : 'crosshair'};width:{whole < 2 ? room : (size * n) / dots}px;{whole < 2 ? 'image-rendering:auto' : ''}"
 		onpointerdown={down} onpointermove={move} onpointerup={() => (line = null)} onpointercancel={() => (line = null)} onpointerleave={() => (at = null)} onblur={() => (at = null)} onkeydown={key}></canvas>
 </div>

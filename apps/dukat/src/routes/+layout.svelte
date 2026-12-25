@@ -22,7 +22,7 @@
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
 	import coin from '$art/coin.png';
-	import { t, t as say, tongue, units } from '#lib/tongue.ts';
+	import { t, tongue, units } from '#lib/tongue.ts';
 	import { isNew } from '#lib/begin.ts';
 
 	let { children } = $props();
@@ -56,8 +56,6 @@
 	const toOpen = $derived(app.look?.juries?.cases.filter((x) => x.state === 'opening' && x.handed).length ?? 0);
 	const toBallot = $derived(app.look?.senate?.elections.filter((e) => (e.state === 'voting' && e.may && !e.handed && e.seats.some((s) => onPaper(e, s).length)) || (e.state === 'opening' && e.handed && !e.shown)).length ?? 0);
 	type Room = { at: string; name: string; icon: Icon; n?: number };
-	/** Not in the other languages yet, like its room. */
-	const INVITATIONS = 'Invitations';
 	const groups = $derived<Room[][]>([
 		[
 			{ at: '/', name: 'Wallet', icon: 'wallet' },
@@ -76,7 +74,7 @@
 		[
 			...(app.net?.node === false ? [] : [{ at: '/node', name: 'My validator', icon: 'node' } as const]),
 			{ at: '/network', name: 'Network', icon: 'network' },
-			{ at: '/invite', name: INVITATIONS, icon: 'heart' }
+			{ at: '/invite', name: 'Invitations', icon: 'heart' }
 		]
 	]);
 	const rooms = $derived(groups.flat());
@@ -135,7 +133,7 @@
 		if (at) void goto(at);
 	}
 	/** The rooms that speak the window's language. The others say that they do not yet. */
-	const TRANSLATED = ['/', '/stake', '/node', '/quests', '/assembly', '/juries', '/senate', '/common'];
+	const TRANSLATED = ['/', '/stake', '/node', '/quests', '/assembly', '/juries', '/senate', '/common', '/network', '/museum', '/life', '/land', '/invite', '/begin'];
 	const english = $derived(tongue !== 'en' && !TRANSLATED.includes(page.url.pathname));
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(
@@ -144,7 +142,7 @@
 		: app.look
 			? { look: 'on', says: t('Block {0}', app.look.height) }
 			: app.net?.way === 'joining' || app.net?.way === 'guest'
-				? { look: 'off', says: say('On the way to “{0}”', app.net.to) }
+				? { look: 'off', says: t('On the way to “{0}”', app.net.to) }
 			: !app.node?.chain
 				? { look: '', says: t('No chain here yet') }
 				: app.node.running
