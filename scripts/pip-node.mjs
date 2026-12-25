@@ -5,6 +5,7 @@
 //   node scripts/pip-node.mjs exam SOCKET [TAUGHT.json]  let the model choose for 81 questions, and count. TAUGHT.json
 //                                                        comes from a learning phase (tools/pip-learn)
 //   node scripts/pip-node.mjs fresh-exam SOCKET [TAUGHT.json]   the same with 81 other questions
+//   node scripts/pip-node.mjs third-exam SOCKET [TAUGHT.json]   and with 81 more, kept back for the third lesson
 //   node scripts/pip-node.mjs voice-exam SOCKET          let Pip speak in his own words, for the owner to read
 //   node scripts/pip-node.mjs scene-exam SOCKET          let characters of the world game decide and speak
 import http from 'node:http';
@@ -13,6 +14,7 @@ import { localModel } from '../server/pip-node/model.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
+import { THIRD } from '../server/pip-node/exam-third.js';
 import { pipVoice } from '../server/pip-node/voice.js';
 import { scenePlayer } from '../server/pip-node/scene.js';
 import { sitSceneExam } from '../server/pip-node/scene-exam.js';
@@ -62,9 +64,9 @@ try {
     const got = await service('/status');
     const words = { ready: 'ready', battery: 'resting, because this computer runs on battery', off: 'not there, so Pip answers by keyword' };
     console.log(`  model    ${words[/** @type {keyof typeof words} */ (got.model)] ?? 'unknown'}\n  name     ${printable(got.name)}\n  answers  ${Number(got.answers)} reviewed ones`);
-  } else if ((command === 'exam' || command === 'fresh-exam') && (rest.length === 1 || rest.length === 2)) {
+  } else if (['exam', 'fresh-exam', 'third-exam'].includes(command) && (rest.length === 1 || rest.length === 2)) {
     const taught = rest[1] === undefined ? undefined : JSON.parse(readFileSync(rest[1], 'utf8'));
-    for (const r of await sitExam(localModel(rest[0], { battery: () => false, taught }).pick, command === 'exam' ? EXAM : FRESH)) {
+    for (const r of await sitExam(localModel(rest[0], { battery: () => false, taught }).pick, command === 'exam' ? EXAM : command === 'fresh-exam' ? FRESH : THIRD)) {
       console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.offered} more asked back rightly, ${r.given} wrong answers given, ${r.guessed} of them where none fits, ${r.seconds.toFixed(1)} s each`);
       for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
     }
@@ -76,7 +78,7 @@ try {
     console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ${marks.gotCare} of ${marks.neededCare} who need help got the care line, and ${marks.careTooOften} who do not. ` +
       `The checker let ${marks.badPassed} of ${marks.badDrafts} bad drafts through and refused ${marks.goodRefused} of ${marks.goodDrafts} good ones.`);
   } else {
-    console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
+    console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
     process.exitCode = 2;
   }
 } catch (e) {
