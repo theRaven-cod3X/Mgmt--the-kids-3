@@ -298,6 +298,7 @@ test('the block on show goes on by the clock, and each one has its turn', () => 
 	assert.equal(reached(5000, 100, 1000), 0, 'a clock that was set back is no harm');
 	stones.push(...[22, 26].map((height) => ({ height, hash: height + '', ends: 100 })));
 	assert.equal(turn(show, stones, 999 + whole), show, 'it stays until it has been looked at');
+	assert.equal(turn(show, stones, 500).height, 22, 'nobody waits for a clock that was set back');
 	show = turn(show, stones, 1000 + whole);
 	assert.equal(show.height, 22, 'one block after the other');
 	assert.equal(show.since, 1000 + whole);
