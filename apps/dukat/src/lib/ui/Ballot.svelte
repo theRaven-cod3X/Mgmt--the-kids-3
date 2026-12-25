@@ -3,6 +3,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { onPaper, readBallot, seatsOnPaper, writeBallot, type Marks } from '#lib/senate.ts';
 	import type { Election } from '#lib/types.ts';
+	import { t } from '#lib/tongue.ts';
 	import { short } from '#lib/words.ts';
 	import Form from './Form.svelte';
 
@@ -25,23 +26,23 @@
 		// Closing takes the props away, so what is on the paper is read first.
 		const [opens, intent] = [open, { do: open ? 'open_ballot' : 'seal_ballot', id: e.id, ballot: paper }];
 		onclose();
-		await app.sign(intent, opens ? 'Your ballot is open' : 'Your ballot is in', () =>
-			opens ? 'It counts now.' : 'Come back once the vote is closed and open it. A ballot that stays closed does not count.'
+		await app.sign(intent, opens ? t('Your ballot is open') : t('Your ballot is in'), () =>
+			opens ? t('It counts now.') : t('Come back once the vote is closed and open it. A ballot that stays closed does not count.')
 		);
 	}
 </script>
 
-<Form title={open ? 'The same paper again' : e.vote === 2 ? 'Your ballot for the runoff' : 'Your ballot'} go="Go on" disabled={!paper} {act} {onclose}>
-	{#if open}<p class="quiet">Tick what you ticked then. The chain compares it with your sealed ballot, and a wrong paper changes nothing.</p>
-	{:else}<p class="quiet">{e.vote === 2 ? 'One of the two for each seat.' : 'Tick everyone you find fit, as many as you like.'} It goes out sealed. Until the vote closes you can hand in another one, and the last one counts.</p>{/if}
+<Form title={open ? t('The same paper again') : e.vote === 2 ? t('Your ballot for the runoff') : t('Your ballot')} go={t('Go on')} disabled={!paper} {act} {onclose}>
+	{#if open}<p class="quiet">{t('Tick what you ticked then. The chain compares it with your sealed ballot, and a wrong paper changes nothing.')}</p>
+	{:else}<p class="quiet">{e.vote === 2 ? t('One of the two for each seat.') : t('Tick everyone you find fit, as many as you like.')} {t('It goes out sealed. Until the vote closes you can hand in another one, and the last one counts.')}</p>{/if}
 	{#each seats as s (s)}
 		<fieldset class="paper">
-			<legend>Seat {s}: {names[s - 1]?.name}</legend>
+			<legend>{t('Seat {0}: {1}', s, t(names[s - 1]?.name ?? ''))}</legend>
 			{#each onPaper(e, s) as c (c.number)}
 				<label class="tick"><input type="checkbox" checked={marks[s].includes(c.number)} onchange={(x) => tick(s, c.number, x.currentTarget.checked)} /><span>{c.name} <small>{short(c.addr)}</small></span></label>
 			{/each}
-			{#if e.vote !== 2}<label class="tick"><input type="checkbox" checked={nobody[s]} disabled={marks[s].length > 0} onchange={(x) => (nobody[s] = x.currentTarget.checked)} /><span class="quiet">None of them</span></label>{/if}
+			{#if e.vote !== 2}<label class="tick"><input type="checkbox" checked={nobody[s]} disabled={marks[s].length > 0} onchange={(x) => (nobody[s] = x.currentTarget.checked)} /><span class="quiet">{t('None of them')}</span></label>{/if}
 		</fieldset>
 	{/each}
-	<p class="quiet small">A seat without a tick is left out of your ballot.</p>
+	<p class="quiet small">{t('A seat without a tick is left out of your ballot.')}</p>
 </Form>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Sixteen by sixteen squares in nine colours. With "draw" it is a board to draw on: arrow keys, mouse or finger.
+	import { t } from '#lib/tongue.ts';
 	import { COLOURS, INKS } from '#lib/senate.ts';
 	type Props = { squares: number[]; label: string; draw?: boolean; ink?: number };
 	let { squares = $bindable(), label, draw = false, ink = 1 }: Props = $props();
@@ -39,7 +40,7 @@
 				type="button"
 				tabindex={i === at ? 0 : -1}
 				style:background={s ? INKS[s - 1] : undefined}
-				aria-label="Row {(i >> 4) + 1}, column {(i % 16) + 1}: {s ? COLOURS[s - 1] : 'empty'}"
+				aria-label={t('Row {0}, column {1}: {2}', (i >> 4) + 1, (i % 16) + 1, s ? t(COLOURS[s - 1]) : t('empty'))}
 				onclick={(e) => e.detail === 0 && (squares[i] = s === ink ? 0 : ink)}
 				onfocus={() => (at = i)}
 			></button>

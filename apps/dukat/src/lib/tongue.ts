@@ -125,7 +125,7 @@ export function change(to: Tongue) {
 }
 
 export const count = (n: number) => n.toLocaleString(numbers);
-export const date = (at: Date, how: Intl.DateTimeFormatOptions) => at.toLocaleString(dates, how);
+export const date = (at: Date, how: Intl.DateTimeFormatOptions) => at.toLocaleString(dates, how.hour ? { ...how, hourCycle: 'h23' } : how);
 /** The mark between whole dukáty and their parts. */
 export const point = () => decimal;
 
@@ -158,7 +158,19 @@ export function heard(text: string): string {
 	}
 	return text;
 }
-function inside(text: string) {
+/** Words of the program that stand inside its sentences. */
+const KNOWN: Book = { true: 'Yes', false: 'No', between: 'In between', contested: 'In between', Pattern: 'Pattern', Myth: 'Myth', Epoch: 'Epoch' };
+function inside(text: string): string {
+	if (text.includes('\n')) return text.split('\n').map(heard).join('\n');
+	if (Object.hasOwn(KNOWN, text)) return t(KNOWN[text]);
+	const seat = /^seat (\d+), (.+)$/.exec(text);
+	if (seat) return t('Seat {0}: {1}', seat[1], t(seat[2]));
+	const term = /^(?:the founding term|term (\d+))$/.exec(text);
+	if (term) return term[1] ? t('term {0}', term[1]) : t('the founding term');
+	// An honour with its reason, and what a case is about when it has one line only.
+	if (/^(For|The|World|Does|Is|Was|Did|Would) /.test(text)) return heard(text);
+	const grant = /^(\d+(?:\.\d+)? DUKT) to (dukat1\w+: .*)$/.exec(text);
+	if (grant) return inside(grant[1]) + ' · ' + grant[2];
 	if (/^\d+(\.\d+)? DUKT$/.test(text)) return nice(text) + ' DUKT';
 	if (/^\d+ [A-Z][a-z]+ \d{4}$/.test(text)) return date(new Date(text + ' UTC'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 	if (/^\d+ [A-Z][a-z]+ \d{4}, \d\d:\d\d$/.test(text)) return date(new Date(text.replace(',', '')), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
