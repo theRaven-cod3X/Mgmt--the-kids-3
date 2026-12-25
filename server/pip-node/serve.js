@@ -1,5 +1,6 @@
 // Pip's own small service, reached from this computer only. It writes no question and no answer anywhere.
 import http from 'node:http';
+import { newsAnswer, newsMenus, sampleAnswer, SAMPLE_JOBS } from './sample.js';
 import { readScene, scenePlayer } from './scene.js';
 import { TOPICS, QUESTION_MAX, answerFrom, cleanQuestion } from './answer.js';
 
@@ -29,7 +30,7 @@ export function pipServer(model, name) {
         const { day, answer, characters } = today();
         return reply(200, { model: await model.state(), name, answers: TOPICS.length, waited: { day, answer: Math.ceil(answer), characters: Math.ceil(characters) } });
       }
-      if (req.method !== 'POST' || (req.url !== '/ask' && req.url !== '/scene')) return reply(404, { error: 'Not here.' });
+      if (req.method !== 'POST' || !['/ask', '/scene', '/sample'].includes(req.url ?? '')) return reply(404, { error: 'Not here.' });
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) return reply(415, { error: 'Send JSON.' });
       /** @type {Buffer[]} */
       const parts = [];
@@ -41,6 +42,11 @@ export function pipServer(model, name) {
       }
       let body;
       try { body = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return reply(400, { error: 'Send JSON.' }); }
+      if (req.url === '/sample') { // the chain's question of the day, for dukat-wallet work
+        const story = body?.job === 'story' && newsMenus(body.menus);
+        if (!story && !SAMPLE_JOBS.includes(body?.job) || typeof body.seed !== 'string' || !/^[0-9a-f]{64}$/.test(body.seed)) return reply(400, { error: 'That is not a question of the day.' });
+        try { return reply(200, { answer: await (story ? newsAnswer(model.ask, body.seed, body.menus) : sampleAnswer(model.ask, body.job, body.seed)) }); } catch { return reply(503, { error: 'The model rests or is busy.' }); }
+      }
       if (req.url === '/scene') {
         const scene = readScene(body);
         if (!scene) return reply(400, { error: 'That is not a scene.' });

@@ -1,0 +1,47 @@
+{
+  "games": {
+    "en": ["Games played against Pip: {n}. I counted twice.", "Games against Pip: {n}. I would have moved the pieces when nobody looked.", "You played {n} times against me. Thank you!"],
+    "sk": ["Hry proti Pipovi: {n}. Rátal som dvakrát.", "Hry proti Pipovi: {n}. Ja by som posúval kamene, keď sa nikto nepozerá.", "Počet hier proti mne: {n}. Ďakujem!"],
+    "cs": ["Hry proti Pipovi: {n}. Počítal jsem dvakrát.", "Hry proti Pipovi: {n}. Já bych posouval kameny, když se nikdo nedívá.", "Počet her proti mně: {n}. Děkuji!"]
+  },
+  "grown": {
+    "en": ["Worlds that grew: {n}. More ground to guard.", "Worlds that grew: {n}. More places to hide.", "Worlds that grew: {n}. Life found more room."],
+    "sk": ["Svety, ktoré vyrástli: {n}. Viac zeme na stráženie.", "Svety, ktoré vyrástli: {n}. Viac miest na skrývanie.", "Svety, ktoré vyrástli: {n}. Život našiel viac miesta."],
+    "cs": ["Světy, které vyrostly: {n}. Víc země k hlídání.", "Světy, které vyrostly: {n}. Víc míst na schovávání.", "Světy, které vyrostly: {n}. Život našel víc místa."]
+  },
+  "trips": {
+    "en": ["Trips into the world: {n}. Paws must be wiped at the door.", "Trips into the world: {n}. Nobody asked me where the fish is.", "Trips into the world: {n}. Every one is written on the chain."],
+    "sk": ["Výpravy do sveta: {n}. Labky si treba utrieť pri dverách.", "Výpravy do sveta: {n}. Nikto sa ma nespýtal, kde sú ryby.", "Výpravy do sveta: {n}. Každá je zapísaná v reťazi."],
+    "cs": ["Výpravy do světa: {n}. Tlapky je třeba otřít u dveří.", "Výpravy do světa: {n}. Nikdo se mě nezeptal, kde jsou ryby.", "Výpravy do světa: {n}. Každá je zapsaná v řetězu."]
+  },
+  "built": {
+    "en": ["Building work done: {n}. Straight walls please a dog.", "Building work done: {n}. I will test the roofs for sleeping.", "Building work done: {n}. The map has something new."],
+    "sk": ["Stavebné práce: {n}. Rovné múry psa potešia.", "Stavebné práce: {n}. Vyskúšam, ako sa na strechách spí.", "Stavebné práce: {n}. Na mape je niečo nové."],
+    "cs": ["Stavební práce: {n}. Rovné zdi psa potěší.", "Stavební práce: {n}. Vyzkouším, jak se na střechách spí.", "Stavební práce: {n}. Na mapě je něco nového."]
+  },
+  "voyages": {
+    "en": ["Voyages begun: {n}. A dog waits at the harbour.", "Voyages begun: {n}. Too much water, if you ask me.", "Voyages begun: {n}. The sea is wide."],
+    "sk": ["Plavby, ktoré sa začali: {n}. Pes čaká v prístave.", "Plavby, ktoré sa začali: {n}. Podľa mňa priveľa vody.", "Plavby, ktoré sa začali: {n}. More je široké."],
+    "cs": ["Plavby, které začaly: {n}. Pes čeká v přístavu.", "Plavby, které začaly: {n}. Podle mě příliš vody.", "Plavby, které začaly: {n}. Moře je široké."]
+  },
+  "votes": {
+    "en": ["Votes handed in: {n}. That is how order is made.", "Votes handed in: {n}. Cats abstain and take a nap.", "Votes handed in: {n}. Each member has one."],
+    "sk": ["Odovzdané hlasy: {n}. Tak sa robí poriadok.", "Odovzdané hlasy: {n}. Mačky sa zdržia a zdriemnu si.", "Odovzdané hlasy: {n}. Každý člen má jeden."],
+    "cs": ["Odevzdané hlasy: {n}. Tak se dělá pořádek.", "Odevzdané hlasy: {n}. Kočky se zdrží a zdřímnou si.", "Odevzdané hlasy: {n}. Každý člen má jeden."]
+  },
+  "proposals": {
+    "en": ["New proposals: {n}. Read first, then bark.", "New proposals: {n}. None of them is about more fish, I fear.", "New proposals: {n}. You can read them all."],
+    "sk": ["Nové návrhy: {n}. Najprv čítať, potom štekať.", "Nové návrhy: {n}. Obávam sa, že o rybách nie je ani jeden.", "Nové návrhy: {n}. Všetky si môžeš prečítať."],
+    "cs": ["Nové návrhy: {n}. Nejdřív číst, pak štěkat.", "Nové návrhy: {n}. Obávám se, že o rybách není ani jeden.", "Nové návrhy: {n}. Všechny si můžeš přečíst."]
+  },
+  "quiet": {
+    "en": ["Nothing happened today. I watched it carefully.", "Nothing happened today. You are welcome.", "A quiet day in Kocúrkovo."],
+    "sk": ["Dnes sa nič nestalo. Pozorne som to strážil.", "Dnes sa nič nestalo. Niet za čo.", "Tichý deň v Kocúrkove."],
+    "cs": ["Dnes se nic nestalo. Pozorně jsem to hlídal.", "Dnes se nic nestalo. Není zač.", "Tichý den v Kocourkově."]
+  },
+  "blocks": {
+    "en": ["Blocks since the last news: {n}. All in a row.", "Blocks since the last news: {n}. I sat on none of them.", "Blocks since the last news: {n}."],
+    "sk": ["Bloky od posledných správ: {n}. Pekne za sebou.", "Bloky od posledných správ: {n}. Na žiadnom som nesedel.", "Bloky od posledných správ: {n}."],
+    "cs": ["Bloky od posledních zpráv: {n}. Pěkně za sebou.", "Bloky od posledních zpráv: {n}. Na žádném jsem neseděl.", "Bloky od posledních zpráv: {n}."]
+  }
+}

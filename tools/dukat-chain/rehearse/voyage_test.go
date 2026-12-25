@@ -2,6 +2,7 @@ package rehearse
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,16 +22,17 @@ import (
 // quickly is what "go build" needs besides, to make programs with short days.
 var quickly []string
 
-// shortDays builds a dukatd for which a harvest day lasts one second, because a ship is paid for by days of harvest.
-// Nothing else differs from the real program. The wallet of this test is built the same way.
-func shortDays(t *testing.T) {
+// shortDays builds a dukatd with other days: a harvest's in realm/build.go, because a ship is paid for by days of harvest,
+// or a job's in dukat/register.go. Nothing else differs from the real program. The wallet of this test is built the
+// same way.
+func shortDays(t *testing.T, file string, seconds int) {
 	t.Helper()
 	dir := t.TempDir()
-	source, err := filepath.Abs("../realm/build.go")
+	source, err := filepath.Abs("../" + file)
 	require.NoError(t, err)
 	code, err := os.ReadFile(source)
 	require.NoError(t, err)
-	short := strings.Replace(string(code), "Day = 86_400\n", "Day = 1\n", 1)
+	short := strings.Replace(string(code), "Day = 86_400\n", fmt.Sprintf("Day = %d\n", seconds), 1)
 	require.NotEqual(t, string(code), short)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "build.go"), []byte(short), 0o600))
 	overlay, err := json.Marshal(map[string]any{"Replace": map[string]string{source: filepath.Join(dir, "build.go")}})
@@ -46,7 +48,7 @@ func shortDays(t *testing.T) {
 
 // TestAShipCrossesTheOcean builds a ship from the harvest of a planet, gives it away, and sails it there and back on the page.
 func TestAShipCrossesTheOcean(t *testing.T) {
-	shortDays(t)
+	shortDays(t, "realm/build.go", 1)
 	v := network(t, 1)[0]
 	v.start()
 	v.reach(2)

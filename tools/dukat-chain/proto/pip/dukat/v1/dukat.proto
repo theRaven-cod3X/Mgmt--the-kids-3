@@ -34,6 +34,10 @@ service Msg {
   rpc OfferJobs(MsgOfferJobs) returns (MsgOfferJobsResponse);
   // ReportWaiting says how long requests waited at a validator's computer today.
   rpc ReportWaiting(MsgReportWaiting) returns (MsgReportWaitingResponse);
+  // SealAnswers hands in hashes of a computer's answers to the day's question, before noon.
+  rpc SealAnswers(MsgSealAnswers) returns (MsgSealAnswersResponse);
+  // OpenAnswers shows the same answers after noon, when nobody can copy them any more.
+  rpc OpenAnswers(MsgOpenAnswers) returns (MsgOpenAnswersResponse);
 
   // StoreContract puts a contract's code on the chain, if the Assembly approved exactly these bytes.
   rpc StoreContract(MsgStoreContract) returns (MsgStoreContractResponse);
@@ -56,7 +60,7 @@ message MsgOfferJobs {
   option (amino.name) = "pip/OfferJobs";
   // The account of the validator's operator.
   string sender = 1;
-  // Any of "train", "answer", "characters" and "worlds".
+  // Any of the names in dukat/register.go.
   repeated string jobs = 2;
   // An account that may only report for this validator, so the operator's key stays off that computer. May be empty.
   string helper = 3;
@@ -75,9 +79,52 @@ message MsgReportWaiting {
   uint32 answer = 3;
   uint32 characters = 4;
   uint32 worlds = 5;
+  // The same for every other job at whose door people wait.
+  repeated JobWait others = 6 [(gogoproto.nullable) = false];
+  // The validators whose doors ("gate", "post") this computer reached today.
+  repeated string reached = 7;
 }
 
 message MsgReportWaitingResponse {}
+
+message JobWait {
+  string job = 1;
+  uint32 seconds = 2;
+}
+
+message MsgSealAnswers {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/SealAnswers";
+  // The operator's account or its helper's.
+  string sender = 1;
+  string operator = 2;
+  repeated JobSeal seals = 3 [(gogoproto.nullable) = false];
+}
+
+message JobSeal {
+  string job = 1;
+  // SHA-256 of the job, the day, the operator, the answer and a secret salt (AnswerSeal in dukat/proof.go).
+  string seal = 2;
+}
+
+message MsgSealAnswersResponse {}
+
+message MsgOpenAnswers {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/OpenAnswers";
+  string sender = 1;
+  string operator = 2;
+  repeated JobAnswer answers = 3 [(gogoproto.nullable) = false];
+  // The salt of all these seals: 32 to 64 small letters and digits.
+  string salt = 4;
+}
+
+message JobAnswer {
+  string job = 1;
+  string answer = 2;
+}
+
+message MsgOpenAnswersResponse {}
 
 message MsgGrantLicence {
   option (cosmos.msg.v1.signer) = "authority";
@@ -282,6 +329,29 @@ message QueryJobsRequest {}
 
 message QueryJobsResponse {
   repeated Worker workers = 1 [(gogoproto.nullable) = false];
+  // Today, counted from 1 January 1970, and the number the day's question is made of.
+  int64 day = 2;
+  string seed = 3;
+  // What the computers agreed on last, for each job that had an answer.
+  repeated Agreed agreed = 4 [(gogoproto.nullable) = false];
+  // The first block of the day, in which that number was drawn.
+  int64 height = 5;
+}
+
+// Agreed is the answer most computers gave for a job on one day.
+message Agreed {
+  string job = 1;
+  int64 day = 2;
+  string answer = 3;
+  // How many opened an answer, and how many of them stand behind this one.
+  uint32 opened = 4;
+  uint32 same = 5;
+}
+
+// Answered is what one computer handed in today for one job. The answer is empty until it is opened.
+message Answered {
+  string seal = 1;
+  string answer = 2;
 }
 
 // Worker is a validator that offers jobs, and the one that comes first there today.
@@ -302,6 +372,9 @@ message Worker {
   uint32 worlds = 10;
   // Micro-dukáty this validator has earned with these jobs, without the pay for training.
   string earned = 11;
+  // The rest of its last report.
+  repeated JobWait others = 12 [(gogoproto.nullable) = false];
+  repeated string reached = 13;
 }
 
 message QueryTaskRequest {

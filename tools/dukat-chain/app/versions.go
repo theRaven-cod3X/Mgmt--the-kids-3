@@ -1,5 +1,7 @@
 package app
 
+import "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily"
+
 // versions lists every upgrade a running chain can take to reach this program, the oldest first. A change to the
 // chain's rules adds one here, and nothing is ever taken out: a program that does not know the last upgrade of a chain
 // refuses to go on with it. The steps are in ../README.md, "A new version of a running chain".
@@ -7,6 +9,8 @@ var versions = []step{
 	{name: "shared-jobs"},
 	{name: "endless-planets"}, // a ship that sails past the edge finds a new part of the planet (../realm/part.go)
 	{name: "red-banners"},     // rivalry only between those who raise a banner, a second way to pay, honour for founders
+	{name: "world-of-the-day", stores: []string{daily.StoreKey}},
+	{name: "open-jobs"}, // more jobs for validators, and a daily question that shows who really does them (../dukat/register.go)
 	// All validators grow one planet, a generation in each block (../mining/planet.go), and silence costs no stake any more.
 	{name: "shared-planet", change: silenceIsFree},
 }

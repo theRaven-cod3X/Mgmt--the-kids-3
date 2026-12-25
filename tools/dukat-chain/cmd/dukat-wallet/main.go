@@ -219,6 +219,8 @@ func rootCommand() *cobra.Command {
 	p.addTry(root)
 	p.addPhone(root)
 	p.addJobs(root)
+	p.addToday(root)
+	p.addNewVersion(root)
 	p.addJury(root)
 	p.addWorlds(root)
 	var game, away string
@@ -523,6 +525,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 			draft.Action = "programme"
 		case version != "":
 			draft.Action, draft.Who, draft.Text = "upgrade", version, newProgram
+			draft.Kind = "charter" // new code is never decided any other way
 		case len(letIn) > 0:
 			does, err := p.letAllIn(ctx, letIn)
 			if err != nil {

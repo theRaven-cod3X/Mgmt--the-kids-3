@@ -724,7 +724,9 @@ here    $want"
     elif [ -n "${next[*]}" ]; then
       say "But the members decided for another program, version ${next[0]}, from block ${next[1]}."
     else
-      say "The members have to decide first. Any member's wallet can propose it:"
+      say "The members have to decide first, in two votes with two thirds each time. This leads you through it:"
+      say "  bash deploy/dukat-upgrade.sh"
+      say "Or any member's wallet proposes it:"
       say "  dukat-wallet propose WALLET --title \"Version $name\" --upgrade $name --program $want"
     fi
     return

@@ -68,6 +68,9 @@ var (
 	freePrefix    = []byte{0x0d}
 	workerPrefix  = []byte{0x0e}
 	jobsDayKey    = []byte{0x0f}
+	answerPrefix  = []byte{0x10}
+	agreedPrefix  = []byte{0x11}
+	seedKey       = []byte{0x12}
 	shortPrefix   = []byte{0x20}
 )
 

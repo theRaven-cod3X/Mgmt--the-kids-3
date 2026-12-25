@@ -6,6 +6,7 @@ This runs the dukát workshop chain with one validator on a Linux laptop or PC, 
 
 - **Signing blocks.** A validator puts down a stake and runs `dukatd`, which this guide installs. The pay comes from a reserve set aside for validators.
 - **Growing a world of the Game of Life.** `dukat-wallet world mine` searches for a bigger board. Whoever finds one gets the fee that the world's owner set aside for it. The search needs a stake of at least 1 DUKT behind the world, and a false answer costs 5% of that stake. [How it works](LIFE-MINING.md).
+- **The world of the day.** `dukat-wallet today` shows one world that the chain grows for everybody, a new one each day. It comes to a running chain with the version `world-of-the-day`. [How it lives](WORLD-OF-THE-DAY.md).
 
 **Rather a window than commands?** The [desktop app](DESKTOP-APP.md) does all of this, needs nothing built, and works with the chain from this guide.
 
@@ -121,15 +122,17 @@ Everything after the backup is undone, payments included. The record of what the
 
 A chain goes on only with the version it has, so `build` stops when the repository has another one, and your chain keeps running. There are two ways to a newer version.
 
-**The same chain goes on.** Coins, stake, votes, worlds and lands stay as they are. The members decide it by a vote, and nobody can skip that, because every rule of the chain is in the program. From the newer repository:
+**The same chain goes on.** Coins, stake, votes, worlds and lands stay as they are. The members decide it, and nobody can skip that, because every rule of the chain is in the program. New code takes **two votes, with two thirds of the votes each time**. From the newer repository, or the `deploy` folder of the newer desktop app:
 
 ```sh
-bash deploy/dukat-laptop.sh upgrade
+bash deploy/dukat-upgrade.sh
 ```
 
-1. The first time it builds the new program beside the old one, changes nothing, and prints the line that proposes it with your wallet.
-2. Vote, queue it and carry it out like any other decision ([how](PRACTICE-WALLET.md)). With quick days that takes about 40 minutes. `dukat-laptop status` then names the block at which the new version begins.
-3. At that block the chain stops and waits, also overnight. Run the same command again. It writes a backup, starts the new program and waits for new blocks.
+It does everything from the proposal to the first block of the new version, with every wallet in `dukat-wallet` on this computer that may vote. First it shows what it is going to sign. Then `dukat-wallet` asks for your passphrase, once. Leave the window open. It says what comes next and at what time, and votes when a vote opens. If the window closes, run the same command again: it goes on from where the chain stands. `bash deploy/dukat-upgrade.sh status` only looks.
+
+With quick days it takes about 95 minutes: 21 minutes of talk, 14 for the first vote, 30 in between, 14 for the second vote, and 14 more before the decision is carried out. A minute later the chain stops and waits, also overnight, until the new program is there. If you have [practice members](PRACTICE-WALLET.md), they back the proposal and vote as each sees fit. Outside the founding term a proposal needs ten members behind it, or a senator.
+
+The script calls `dukat-laptop upgrade`, which you can also run by itself. Before the vote it builds the new program beside the old one and changes nothing. After the chain has stopped it writes a backup, starts the new program and waits for new blocks. Then [machines in containers](MACHINES.md) follow.
 
 If the new version cannot make its first block, the old program comes back by itself and the chain still waits. `dukat-laptop keep-version` then goes on without the new version. On a chain with several computers each of them runs these commands, and more than two thirds of the stake must do the same. A backup from before belongs to the older program, which is kept in `~/.local/share/dukat-laptop/old`.
 

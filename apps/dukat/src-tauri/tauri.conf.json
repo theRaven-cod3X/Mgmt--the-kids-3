@@ -32,7 +32,8 @@
       "parts/dukatd": "tools/dukat-chain/dukatd",
       "../../../tools/dukat-chain/dukatd.sha256": "tools/dukat-chain/dukatd.sha256",
       "../../../deploy/dukat-laptop.sh": "deploy/dukat-laptop.sh",
-      "../../../deploy/dukat-machines.sh": "deploy/dukat-machines.sh"
+      "../../../deploy/dukat-machines.sh": "deploy/dukat-machines.sh",
+      "../../../deploy/dukat-upgrade.sh": "deploy/dukat-upgrade.sh"
     },
     "linux": { "deb": { "depends": ["bash", "python3", "iproute2"] } }
   }
