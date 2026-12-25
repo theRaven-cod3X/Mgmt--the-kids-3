@@ -305,7 +305,7 @@ test('the lessons cover every reviewed answer in three languages, and no exam qu
   const exams = new Set([EXAM, FRESH].flatMap(exam => Object.values(exam).flat().map(([question]) => question.toLowerCase())));
   assert.equal(exams.size, 162);
   for (const { topic, questions } of lessons) {
-    assert.equal(questions.length, topic === NONE ? 50 : 10, topic);
+    assert.equal(questions.length, topic === NONE ? 100 : 20, topic);
     for (const question of questions) assert.ok(!exams.has(question.toLowerCase()), question);
   }
   for (const [, topic] of Object.values(FRESH).flat()) assert.ok(topic === NONE || TOPICS.includes(topic), topic);
