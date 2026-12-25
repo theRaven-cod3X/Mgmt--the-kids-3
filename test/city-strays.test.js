@@ -95,3 +95,9 @@ test('good order makes mischief rarer, a camp has none, and a strange save is re
   assert.ok(read(text(good))); assert.ok(read(text(undefined)), 'an older city'); for (const bad of [{ ...good, kind: 'toString' }, { ...good, until: '9' }, { ...good, fish: 0.5 }, { ...good, seen: 1 }, 7]) assert.equal(read(text(bad)), null);
   const pets = strays(town); assert.equal(pets.length, 6); town.items.filter((i) => i.people).slice(1).forEach((i) => { i.people = 0; }); aside(town, pets); assert.equal(pets.length, 2);
 });
+
+test('a village without fish and without carts still has its mischief, the same one again', () => {
+  const city = restore(saves.village), seen = []; city.items = city.items.filter((i) => !['road', 'fishery'].includes(i.kind));
+  for (let h = 0; h < 24 * 60; h++) { city.goods.fish = 0; pass(city, 60); const { mess } = city.polis; if (mess && seen.at(-1) !== mess.until) { assert.equal(mess.kind, 'stall'); seen.push(mess.until); } }
+  assert.ok(seen.length > 1);
+});

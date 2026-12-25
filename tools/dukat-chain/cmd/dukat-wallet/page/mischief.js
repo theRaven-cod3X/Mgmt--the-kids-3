@@ -39,9 +39,10 @@ export function play(city, p, news) {
     news.push(`${PRANKS[kind].end} At the door of the store a cat has left ${n} ${gift}. Do not ask where it is from.`);
     return;
   }
+  // Without fish and carts only the stall is left, even twice in a row.
   const hour = Math.floor(city.minutes % DAY / HOUR), can = Object.keys(PRANKS).filter((k) => k !== p.prank && (k !== 'fish' || city.goods.fish >= 3) && (k !== 'street' || city.items.some((i) => i.cart)));
   if (hour < FROM || hour >= TO || hash(p.seed, 'prank', city.minutes) % 1000 >= chance(city)) return;
-  const kind = can[hash(p.seed, 'which', city.minutes) % can.length], fish = kind === 'fish' ? 3 : 0;
+  const kind = can[hash(p.seed, 'which', city.minutes) % can.length] || 'stall', fish = kind === 'fish' ? 3 : 0;
   city.goods.fish -= fish;
   p.mess = { kind, until: city.minutes + PRANKS[kind].hours * HOUR, fish, seen: false }; p.prank = kind;
   news.push(PRANKS[kind].tell);
