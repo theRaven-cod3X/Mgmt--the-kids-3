@@ -358,3 +358,16 @@ test('a model that went through a learning phase answers with one token, and onl
   assert.equal(asked[0].prompt.split('<|im_end|>').length, 2, 'a question cannot end its own turn');
   assert.deepEqual(asked[0].logit_bias, [[65, 100], [66, 100], [67, 100]]);
 });
+
+test('a taught model answers for Pip, forgets its lesson for everything else, and plays no character yet', async t => {
+  const { socket, asked } = await engine(t, res => json(res, said('1')));
+  const taught = { tokens: { 65: 'life' }, sure: 0.8 }, model = localModel(socket, { battery: () => false, taught });
+  await model.ask({ messages: [] });
+  assert.deepEqual(asked, [{ messages: [], lora: [{ id: 0, scale: 0 }] }]);
+  const server = pipServer(model, 'taught');
+  t.after(() => server.close());
+  await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/scene`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(scene) });
+  assert.equal(res.status, 503);
+  assert.equal(asked.length, 1);
+});

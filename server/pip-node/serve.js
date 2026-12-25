@@ -44,7 +44,9 @@ export function pipServer(model, name) {
       if (req.url === '/scene') {
         const scene = readScene(body);
         if (!scene) return reply(400, { error: 'That is not a scene.' });
-        // Without a move from the model, the game goes on by its own fixed rule.
+        // Without a move from the model, the game goes on by its own fixed rule. A model taught to pick Pip's answers has
+        // not shown yet that it can play a character.
+        if (model.taught) return reply(503, { error: 'This model plays no characters yet.' });
         let played;
         const since = performance.now();
         try { played = await play(scene); } catch { return reply(503, { error: 'The model rests or is busy.' }); } finally { count('characters', since); }
