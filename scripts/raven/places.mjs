@@ -1,20 +1,20 @@
 // Public copy only. None of the private vault, reader or training kit is an input.
 // Every site gets a fixed set of destinations before it is served. Never dispatch by URL fragments.
-/** @typedef {{key: string, host: string, name: string, home: string, view: string, stops: string[], welcome: {title: string, text: string, first: string}}} Site */
+/** @typedef {{key: string, host: string, name: string, home: string, view: string, mail?: string, stops: string[], welcome: {title: string, text: string, first: string}}} Site */
 // The folder and key 'seniors' are the large-print edition's old name; the server's addresses still use it.
 const grown = ['wallets', 'testnet', 'bridge', 'dao', 'review', 'community', 'pip', 'guide'];
 /** @type {Site[]} */
 export const sites = [
-  { key: 'crossroads', host: 'raven.malign.io', name: 'Mars', home: 'https://malign.io/', view: '',
+  { key: 'crossroads', host: 'raven.malign.io', name: 'Mars', home: 'https://malign.io/', view: '', mail: 'info@malign.io',
     stops: ['music', 'garden', 'workshop', 'books', 'family', 'heroes', 'ideas', 'journey'],
     welcome: { title: 'Where shall we go first?', text: 'Follow Raven to music, stories and places to play.', first: 'music' } },
-  { key: 'garden', host: 'raven.malign.me', name: 'Garden', home: 'https://malign.me/', view: 'kids',
+  { key: 'garden', host: 'raven.malign.me', name: 'Garden', home: 'https://malign.me/', view: 'kids', mail: 'info@malign.me',
     stops: ['garden', 'animals', 'music', 'books', 'family', 'talk', 'ideas', 'journey'],
     welcome: { title: 'Who shall we visit first?', text: 'Visit an animal, find a little book or listen to a tune.', first: 'animals' } },
-  { key: 'workshop', host: 'raven.malign.tech', name: 'Workshop', home: 'https://malign.tech/', view: 'teens',
+  { key: 'workshop', host: 'raven.malign.tech', name: 'Workshop', home: 'https://malign.tech/', view: 'teens', mail: 'info@malign.tech',
     stops: ['workshop', 'puzzles', 'music', 'family', 'talk', 'heroes', 'ideas', 'journey'],
     welcome: { title: 'What shall we try first?', text: 'Find a puzzle, try an experiment or explore patterns in music.', first: 'puzzles' } },
-  { key: 'ideas', host: 'raven.malign.shop', name: 'Idea box', home: 'https://malign.shop/', view: '',
+  { key: 'ideas', host: 'raven.malign.shop', name: 'Idea box', home: 'https://malign.shop/', view: '', mail: 'info@malign.shop',
     stops: ['ideas', 'garden', 'workshop', 'books', 'music', 'heroes', 'family', 'journey'],
     welcome: { title: 'What shall we make first?', text: 'Find an idea for something to draw, read or share together.', first: 'ideas' } },
   { key: 'adults', host: 'raven.gameoflife.digital', name: 'Game', home: 'https://gameoflife.digital/', view: 'adults', stops: grown,

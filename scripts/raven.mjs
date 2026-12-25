@@ -238,7 +238,8 @@ ${hearts.join('\n')}
       <img src="raven.svg" width="80" height="80" alt="">
       <h2 id="last-line" tabindex="-1">Art is music <br><em>is God is love.</em></h2>
       <p>I can offer you the first three squares. What happens after that belongs to you.</p>
-      <p class="signed">${signature}</p>
+      <p class="signed">${signature}</p>${site.mail ? `
+      <p><b>For grown-ups</b> <span aria-hidden="true">✉️</span> <bdi>${esc(site.mail)}</bdi></p>` : ''}
       <div class="start tw:flex tw:flex-wrap tw:items-center"><a class="begin" href="${site.home}" rel="noreferrer">${site.key === 'seniors' ? 'Open the game in large print' : site.view === 'adults' ? 'Open the game' : site.key === 'ideas' ? 'Open the idea box' : site.key === 'garden' ? 'Go to the garden' : site.key === 'workshop' ? 'Go to the workshop' : 'Go to Mars'} ${icon('go')}</a><a href="roadmap.html">Follow Pip’s journey</a></div>
       <a class="to-chapters" href="#chapters">↑ Back to the letter</a>
     </section>
