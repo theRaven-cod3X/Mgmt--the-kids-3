@@ -37,7 +37,8 @@ type MsgPlayPip struct {
 	Big   string `protobuf:"bytes,3,opt,name=big,proto3" json:"big,omitempty"`
 	// 1 red, 2 green, 3 blue.
 	Color uint32 `protobuf:"varint,4,opt,name=color,proto3" json:"color,omitempty"`
-	// The player's prophecy: "lives" or "dies".
+	// The player's prophecy, how many squares live at the end beside the start: "few" (less than two thirds), "same" or
+	// "more" (over a quarter more). At least half of each drawing stays empty.
 	Guess string `protobuf:"bytes,5,opt,name=guess,proto3" json:"guess,omitempty"`
 }
 

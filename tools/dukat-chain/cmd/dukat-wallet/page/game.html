@@ -63,8 +63,9 @@
         <div>
           <div class="acts tools"><button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button><span class="quiet" id="drawn" role="status"></span></div>
           <input type="hidden" name="guess" value="">
-          <h3 id="ask">Will anything still live after 24 generations?</h3>
-          <div class="ends" role="group" aria-labelledby="ask"><button data-go name="end" value="lives" title="Starts the match. You see the cost first and sign with your wallet.">Life goes on</button><button data-go name="end" value="dies" title="Starts the match. You see the cost first and sign with your wallet.">It dies out</button></div>
+          <h3 id="ask">How many squares live after 24 generations?</h3>
+          <div class="ends" role="group" aria-labelledby="ask"><button data-go name="end" value="few" title="Starts the match. You see the cost first and sign with your wallet.">Far fewer</button><button data-go name="end" value="same" title="Starts the match. You see the cost first and sign with your wallet.">About as many</button><button data-go name="end" value="more" title="Starts the match. You see the cost first and sign with your wallet.">Clearly more</button></div>
+          <p class="quiet small">Beside your squares and Pip’s at the start. Far fewer is less than two thirds, and clearly more is over a quarter more.</p>
           <p class="wrong" role="alert" hidden></p>
           <p class="quiet small" id="cost"></p>
           <details id="play-more"><summary>More for your drawing</summary>
@@ -87,9 +88,9 @@
   <details id="how"><summary>How the game works</summary>
     <ul class="list how">
       <li class="block"><details><summary>A match against Pip</summary>
-        <p>You draw your squares, choose a colour and say whether life goes on or dies out. Pip is always orange. A match costs <span data-rule="mintFee">0.01</span> DUKT, which is burned, and the network’s fee. You pay it whether you win or lose.</p>
+        <p>You draw your squares, choose a colour and say how many squares will live at the end. Pip is always orange. A match costs <span data-rule="mintFee">0.01</span> DUKT, which is burned, and the network’s fee. You pay it whether you win or lose.</p>
         <p>In the next block Pip gets his squares and makes his own prophecy. He never sees yours. The world then lives for up to 24 generations, and the chain writes down who won.</p>
-        <p>A right prophecy is worth 10 points. The squares left share 10 more, by whose they are. You get up to 5 for how much of your own life survived. Most points win.</p></details></li>
+        <p>A right prophecy is worth 10 points. The squares left share 10 more, by whose they are. Each side gets up to 5 for how much of its own life survived. Most points win.</p></details></li>
       <li class="block"><details><summary>When Pip wins</summary>
         <p>You lose no coins and no world. The world is your NFT whether you win or lose, and it can grow either way. Only the result and the points are written on it, in the block after yours, and they stay.</p>
         <p>Points are a score. Nobody can spend, stake or lose them.</p></details></li>

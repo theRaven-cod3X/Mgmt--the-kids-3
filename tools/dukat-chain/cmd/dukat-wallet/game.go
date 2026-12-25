@@ -148,7 +148,7 @@ func gameWords(msgs []sdk.Msg) string {
 	for _, msg := range msgs { // of a brought world the first message speaks for all
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:
-			return "Play Pip. My prophecy: life " + map[string]string{"lives": "goes on", "dies": "dies out"}[m.Guess]
+			return "Play Pip. My prophecy: " + prophecies[m.Guess]
 		case *mining.MsgMintWorld, *dukat.MsgRecordWorld:
 			return "Bring a finished world to the chain, for everyone to see"
 		case *mining.MsgOpenWorld:
@@ -811,9 +811,9 @@ func (p *program) addWorlds(root *cobra.Command) {
 	}
 	add("list [WALLET]", "Show the worlds on the chain, or a wallet's own", cobra.MaximumNArgs(1), p.worlds)
 	add("bring WALLET FILE", "Bring a finished world you saved from the game to the chain", cobra.ExactArgs(2), p.bringWorld)
-	add("play WALLET red|green|blue lives|dies [SMALL BIG]", "Play one match against Pip", func(c *cobra.Command, a []string) error {
+	add("play WALLET red|green|blue few|same|more [SMALL BIG]", "Play one match against Pip", func(c *cobra.Command, a []string) error {
 		if len(a) != 3 && len(a) != 5 {
-			return errors.New("say a wallet, a colour, and lives or dies. Two drawings of 0 and 1 may follow, with 64 and 256 squares")
+			return errors.New("say a wallet, a colour, and few, same or more. Two drawings of 0 and 1 may follow, with 64 and 256 squares")
 		}
 		return nil
 	}, p.play)
@@ -1018,6 +1018,9 @@ func (p *program) bringWorld(ctx context.Context, a []string) error {
 	return err
 }
 
+// prophecies are the words for how many squares live at the end, beside the start.
+var prophecies = map[string]string{"few": "far fewer squares", "same": "about as many squares", "more": "clearly more squares"}
+
 func (p *program) play(ctx context.Context, a []string) error {
 	in := intent{Do: "play", Guess: a[2]}
 	for i, name := range colours {
@@ -1028,8 +1031,8 @@ func (p *program) play(ctx context.Context, a []string) error {
 	if in.Color == 0 {
 		return errors.New("a colour is red, green or blue")
 	}
-	if in.Guess != "lives" && in.Guess != "dies" {
-		return errors.New("a prophecy is lives or dies")
+	if prophecies[in.Guess] == "" {
+		return errors.New("a prophecy is few, same or more")
 	}
 	if len(a) == 5 {
 		in.Small, in.Big = a[3], a[4]
@@ -1049,8 +1052,8 @@ func (p *program) play(ctx context.Context, a []string) error {
 		return err
 	}
 	w.say("%s\n%s", picture(in.Small, 8), picture(in.Big, 16))
-	out, err := p.carry(ctx, a[0], in, fmt.Sprintf("Play Pip with these two drawings, in %s. Your prophecy: life %s after 24 generations.\n"+
-		"The world becomes your NFT for %s, which is burned. You win points, never coins", a[1], map[string]string{"lives": "goes on", "dies": "has died out"}[in.Guess], g.MintFee))
+	out, err := p.carry(ctx, a[0], in, fmt.Sprintf("Play Pip with these two drawings, in %s. Your prophecy for after 24 generations, beside the start: %s.\n"+
+		"The world becomes your NFT for %s, which is burned. You win points, never coins", a[1], prophecies[in.Guess], g.MintFee))
 	if err != nil {
 		return err
 	}

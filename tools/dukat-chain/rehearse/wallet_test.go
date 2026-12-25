@@ -230,7 +230,7 @@ func TestGamePage(t *testing.T) {
 	drawing := answers{"small": "00000000000110000011000000010000" + strings.Repeat("0", 32), "big": strings.Repeat("0", 100) + "11" + strings.Repeat("0", 13) + "11" + strings.Repeat("0", 15) + "1" + strings.Repeat("0", 123), "color": 2}
 	_, problem := carry(t, owner, answers{"do": "play", "small": drawing["small"], "big": drawing["big"], "color": 2, "guess": "perhaps"})
 	require.Contains(t, problem, "prophecy")
-	drawing["guess"] = "lives"
+	drawing["guess"] = "more"
 	id := do(owner, "play", drawing)["world"].(string)
 	var world answers
 	require.True(t, assertWithin(20*time.Second, func() bool {

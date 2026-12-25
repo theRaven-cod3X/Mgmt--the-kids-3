@@ -186,7 +186,7 @@ func TestAPauseStopsTheGameAndNothingElse(t *testing.T) {
 	d, _ := quickDAO(t)
 	world, text := settledWorld(t)
 	record := &dukat.MsgRecordWorld{Sender: account(d.ana).String(), World: text}
-	pip := &mining.MsgPlayPip{Player: account(d.ana).String(), Small: strings.Repeat("1", 64), Big: strings.Repeat("01", 128), Color: 1, Guess: "lives"}
+	pip := &mining.MsgPlayPip{Player: account(d.ana).String(), Small: strings.Repeat("01", 32), Big: strings.Repeat("01", 128), Color: 1, Guess: "few"}
 	require.Contains(t, d.call(d.ana, senateCode, object{"pause": object{"reason": "An attack."}}).Log, "the Founder does this")
 	d.ok(d.call(d.founder, senateCode, object{"pause": object{"reason": "An attack."}}))
 	require.Contains(t, d.send(d.ana, record).Log, "paused for now")

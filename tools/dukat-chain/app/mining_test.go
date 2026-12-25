@@ -100,7 +100,7 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	small, big := game()
 
 	// Playing. The prophecy goes in before anyone knows Pip's squares, and the next block settles it.
-	play := &mining.MsgPlayPip{Player: account(owner).String(), Small: small, Big: big, Color: 3, Guess: "lives"}
+	play := &mining.MsgPlayPip{Player: account(owner).String(), Small: small, Big: big, Color: 3, Guess: "more"}
 	for _, change := range []func(*mining.MsgPlayPip){
 		func(p *mining.MsgPlayPip) { p.Guess = "maybe" }, func(p *mining.MsgPlayPip) { p.Color = 4 },
 		func(p *mining.MsgPlayPip) { p.Small = small[1:] }, func(p *mining.MsgPlayPip) { p.Big = "2" + big[1:] },

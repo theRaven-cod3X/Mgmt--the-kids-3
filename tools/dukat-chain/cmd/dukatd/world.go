@@ -52,7 +52,7 @@ func worldCommand() *cobra.Command {
 		flags.AddQueryFlagsToCmd(c)
 		cmd.AddCommand(c)
 	}
-	add("play ADDRESS SMALL BIG COLOUR GUESS", "Play one game against Pip: two drawings of 0 and 1, a colour from 1 to 3, and lives or dies", 5, 300_000,
+	add("play ADDRESS SMALL BIG COLOUR GUESS", "Play one game against Pip: two drawings of 0 and 1, a colour from 1 to 3, and few, same or more", 5, 300_000,
 		func(who string, a []string) (sdk.Msg, error) {
 			color, err := strconv.ParseUint(a[2], 10, 32)
 			return &mining.MsgPlayPip{Player: who, Small: a[0], Big: a[1], Color: uint32(color), Guess: a[3]}, err

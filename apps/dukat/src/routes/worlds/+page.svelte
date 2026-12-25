@@ -122,8 +122,8 @@
 
 	let more = $state(false); // the small board is open, too
 	const chance = () => ([small, big] = empty().map((b, i) => b.map(() => ((i || more) && Math.random() < 0.3 ? 1 : 0))));
-	async function play(guess: 'lives' | 'dies') {
-		if (drawn < 12 || drawn > 128) return void (wrong = t('Draw 12 to 128 squares.')); // fewer or more beat Pip nearly every time
+	async function play(guess: 'few' | 'same' | 'more') {
+		if (drawn < 3 || drawn > 128) return void (wrong = t('Draw 3 to 128 squares.')); // the chain wants half of each board empty
 		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
 		wrong = '';
 		if (!landed?.world) return;
@@ -358,7 +358,7 @@
 <div class="head">
 	<h1>{t('Create the block world')}</h1>
 		{#if me && game && view === 'play' && !world}<div class="acts"><button class={matches.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
-	<p>{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
+	<p>{t('You draw, you say how it ends, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
 </div>
 {#if !app.look || !game}{#if app.look && !unread}<p class="quiet">{t('Reading…')}</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
@@ -389,8 +389,9 @@
 			</section>
 			<section {@attach stopAt(t('Say how it ends'), t('A right prophecy is worth 10 points. The squares that are left at the end bring more, and most points win.'))}>
 				<div class="acts"><button type="button" onclick={chance}>{t('Draw for me')}</button><button type="button" onclick={() => ([small, big] = empty())}>{t('Clear')}</button><span class="quiet" role="status">{t('{0|square|squares}', drawn)}</span></div>
-				<h3 id="ask">{t('Your prophecy: is anything alive after 24 generations?')}</h3>
-				<div class="ends" role="group" aria-labelledby="ask">{#each [['lives', t('Life goes on')], ['dies', t('It dies out')]] as const as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
+				<h3 id="ask">{t('Your prophecy: how many squares live after 24 generations?')}</h3>
+				<div class="ends" role="group" aria-labelledby="ask">{#each [['few', t('Far fewer')], ['same', t('About as many')], ['more', t('Clearly more')]] as const as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
+				<p class="quiet small">{t('Beside the start: far fewer is less than two thirds, clearly more is over a quarter more.')}</p>
 				<p class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</p>
 				<details bind:open={more}><summary>{t('More')}</summary>
 					<h3 id="colour">{t('Your colour')}</h3>
@@ -495,7 +496,7 @@
 	.stage progress { width: 100%; }
 	.main { min-height: 58px; width: 100%; font-size: 1.15rem; }
 	.stage .acts:has(.main) { display: grid; }
-	.ends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+	.ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 8px; }
 	.ends button { min-height: 60px; background: var(--here); color: var(--ink); }
 	.little { max-width: 220px; margin-block: 8px 14px; }
 	.shelf { list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }

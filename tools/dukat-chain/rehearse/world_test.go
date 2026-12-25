@@ -161,7 +161,7 @@ func TestPlayAndMineAcrossFourNodes(t *testing.T) {
 	for _, i := range []int{100, 101, 115, 116, 132} {
 		big[i] = '1'
 	}
-	owner.do("play", string(small), string(big), "3", "lives")
+	owner.do("play", string(small), string(big), "3", "more")
 	var list struct {
 		Worlds []struct {
 			ID string `json:"id"`

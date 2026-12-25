@@ -88,7 +88,7 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 	p.landed(p.send([]sdk.Msg{&dukat.MsgFundPool{Sender: p.card.Operator, Pool: "training", Amount: "50000000"}}, sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1000)), 300_000))
 
 	// One game against Pip, for the storyteller to count on the day after.
-	p.landed(p.send([]sdk.Msg{&mining.MsgPlayPip{Player: p.card.Operator, Small: strings.Repeat("1", 64), Big: strings.Repeat("01", 128), Color: 1, Guess: "lives"}},
+	p.landed(p.send([]sdk.Msg{&mining.MsgPlayPip{Player: p.card.Operator, Small: strings.Repeat("01", 32), Big: strings.Repeat("01", 128), Color: 1, Guess: "few"}},
 		sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 20_000)), 10_000_000))
 	told := func(i int) string {
 		out, err := exec.Command(wallet, "news", "--node", "http://"+nodes[i].rpc, "--home", t.TempDir()).CombinedOutput()

@@ -6,11 +6,11 @@ A game against Pip can become an NFT. Its owner can then ask for a bigger board,
 
 ## 1. Play Pip
 
-You draw on the 16 × 16 board, and on a second one of 8 × 8 if you like (*More*), and press what you foretell: life goes on, or it dies out. That is one transaction. In the next block the chain gives Pip his squares, lets him make his own prophecy, runs the world for up to 24 generations and writes down who won. The points are the game's own: 10 for a right prophecy, 10 shared by the squares left, and up to 5 for how much of your life survived.
+You draw on the 16 × 16 board, and on a second one of 8 × 8 if you like (*More*), and press what you foretell: far fewer squares at the end, about as many, or clearly more. That is one transaction. In the next block the chain gives Pip his squares, lets him make his own prophecy, runs the world for up to 24 generations and writes down who won. There are 10 points for a right prophecy, 10 shared by the squares left, and for each side up to 5 for how much of its own life survived.
 
-**Why it is still a contest.** Anyone can work out a game of Life in advance, so something has to be unknown when you guess. That is Pip's squares: they follow the hash of the block after yours. Pip's prophecy follows from the board alone, and the program that makes it never reads yours. He does see his own squares, and he looks only four generations ahead.
+**Why it is still a contest.** Anyone can work out a game of Life in advance, so something has to be unknown when you guess. That is Pip's squares: they follow the hash of the block after yours. Pip's prophecy follows from the board alone, and the program that makes it never reads yours. He does see his own squares, but not how it ends.
 
-**Where Pip is too easy.** Some drawings beat him nearly every time. In 1,000 matches each, always with "life goes on", three squares in a row on both boards won 97%, and 200 squares spread by chance won 99%. So the page and the desktop app ask for at least 12 squares and leave half of a board empty. That stops both, but not all: one straight line of 12 to 16 squares still wins 82 to 89%, and "it dies out" is seldom right. A real repair is a question that is open and points for Pip's surviving squares. Both are rules of the chain and need a vote. Until then the chain itself takes any drawing from three squares. No coin rides on it.
+**Fair for both.** Since the version `fairer-pip` the question has three answers: far fewer squares than at the start (less than two thirds), about as many, or clearly more (over a quarter more). Pip gets points for his surviving squares as you do, he looks 16 generations ahead for his prophecy, and at least half of each board stays empty. Before that, three squares in a row on both boards beat him in 97 of 100 matches. Now they win 1 or 2, and the best drawing we know, a line of 15 squares, wins 64. A [test](../tools/dukat-chain/mining/fair_test.go) plays 20 kinds of drawings and keeps every one of them at 70 or below. Matches from before keep the points they had. The website's own game is not changed.
 
 **When Pip wins.** Nothing is taken. The world is the player's NFT either way, it can grow either way, and no stake is touched. Only the result and both sides' points are written on it.
 
@@ -103,7 +103,7 @@ Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wan
 **In the terminal, with a [practice wallet](PRACTICE-WALLET.md).** Each command says what it does and what it costs, and waits for your `yes`.
 
 ```sh
-dukat-wallet world play my-first blue lives           # draws for you; or add your own two drawings
+dukat-wallet world play my-first blue more            # draws for you; or add your own two drawings
 dukat-wallet world bring my-first pip-world-replay.json
 dukat-wallet world list                               # every world; the first letters of an ID are enough below
 dukat-wallet world open my-first 3fa9                 # ask for a bigger board; then somebody has to look for it
@@ -115,7 +115,7 @@ dukat-wallet world leave my-second 3fa9               # takes the stake back
 **In the terminal, with any other wallet.** `dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.
 
 ```sh
-dukatd world play ADDRESS SMALL BIG 3 lives     # 64 and 256 characters, 0 or 1; blue
+dukatd world play ADDRESS SMALL BIG 3 more     # 64 and 256 characters, 0 or 1; blue
 dukatd query mining worlds                      # every world, and what its owner asks for
 dukatd world open ADDRESS ID 1000000            # the most you agree to pay, in micro-dukáty
 dukatd world join ADDRESS ID 1000000            # one dukát behind the world

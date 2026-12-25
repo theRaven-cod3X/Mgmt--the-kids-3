@@ -71,7 +71,7 @@ func (p *post) totals() (res envelope.QueryTotalsResponse) {
 func (p *post) play() string {
 	p.t.Helper()
 	small, big := game()
-	res := p.must(p.owner, &mining.MsgPlayPip{Player: account(p.owner).String(), Small: small, Big: big, Color: 3, Guess: "lives"})
+	res := p.must(p.owner, &mining.MsgPlayPip{Player: account(p.owner).String(), Small: small, Big: big, Color: 3, Guess: "more"})
 	var data sdk.TxMsgData
 	require.NoError(p.t, data.Unmarshal(res.Data))
 	var got mining.MsgPlayPipResponse

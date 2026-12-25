@@ -84,7 +84,7 @@ func TestSenateThroughTheWallet(t *testing.T) {
 	// The brake stops the game and nothing else.
 	require.Empty(t, signAndSend(t, founder, answers{"do": "pause", "text": "A rehearsal"}))
 	require.Equal(t, true, look(ana)["senate"].(answers)["pause"].(answers)["paused"])
-	require.Contains(t, signAndSend(t, founder, answers{"do": "play", "small": strings.Repeat("1", 64), "big": strings.Repeat("0", 256), "color": 1, "guess": "dies"}), "paused")
+	require.Contains(t, signAndSend(t, founder, answers{"do": "play", "small": strings.Repeat("01", 32), "big": strings.Repeat("0", 256), "color": 1, "guess": "few"}), "paused")
 	require.Empty(t, signAndSend(t, ben, answers{"do": "petition", "text": "Can I still write?"}))
 	require.Empty(t, signAndSend(t, founder, answers{"do": "lift"}))
 	require.Equal(t, false, look(ana)["senate"].(answers)["pause"].(answers)["paused"])

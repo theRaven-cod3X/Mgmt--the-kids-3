@@ -89,7 +89,7 @@ function paint(canvas, n, at, part = 1, strong = null) {
 
 // ---------- watching a world ----------
 
-const says = { lives: 'Life goes on', dies: 'It dies out' };
+const says = { few: 'Far fewer', same: 'About as many', more: 'Clearly more', lives: 'Life goes on', dies: 'It dies out' }; // the last two are from before the version "fairer-pip"
 const alive = (cells, i) => (cells[i >> 3] >> (i & 7)) & 1;
 const WIDER = 4; // so often a world gets wider. Every later round stays on that board
 const PIP = 4, SOLVERS = 5; // colours. 1 to 3 are the player's to choose from
@@ -309,8 +309,8 @@ async function watch(id) {
     $('score').replaceChildren(
       el('div', {}, el('b', { textContent: points }), you, el('p', { className: 'quiet small', textContent: '“' + says[m.guess] + '”' })),
       el('div', {}, el('b', { textContent: his }), 'Pip', el('p', { className: 'quiet small', textContent: '“' + says[m.pip_guess] + '”' })));
-    $('match-words').textContent = (m.lived ? 'Life went on. ' : 'It died out. ') + 'A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to '
-      + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. '
+    $('match-words').textContent = (m.lived ? 'Life went on. ' : 'It died out. ') + 'A right prophecy is worth 10 points, and the squares left share 10 more. '
+      + (m.guess === 'lives' || m.guess === 'dies' ? 'Up to 5 go to ' + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. ' : 'Each side gets up to 5 for how much of its own life survived. ')
       + (m.winner === 'pip' ? 'Pip takes nothing else: no coins move, and the world is still ' + theirs + (world.next || world.asked ? ' and can still grow.' : '.') : 'Points are not coins, and the world is ' + theirs + ' whoever wins.');
   }
   if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
@@ -352,8 +352,7 @@ async function settled(id) {
 }
 
 sends($('play'), (f) => {
-  // A few squares in a row, or a crowded board, beat Pip nearly every time. The chain itself takes any drawing from 3 squares.
-  if (small.count() + big.count() < 12) throw new Error('Draw at least 12 squares.');
+  if (small.count() + big.count() < 3) throw new Error('Draw at least three squares.');
   if (small.count() > 32 || big.count() > 128) throw new Error('Leave at least half of each board empty.');
   return [{ do: 'play', small: small.text(), big: big.text(), color: Number(f.color), guess: f.guess }, ({ world }) => settled(world)];
 });

@@ -36,7 +36,8 @@ message MsgPlayPip {
   string big = 3;
   // 1 red, 2 green, 3 blue.
   uint32 color = 4;
-  // The player's prophecy: "lives" or "dies".
+  // The player's prophecy, how many squares live at the end beside the start: "few" (less than two thirds), "same" or
+  // "more" (over a quarter more). At least half of each drawing stays empty.
   string guess = 5;
 }
 
