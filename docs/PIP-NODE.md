@@ -16,7 +16,7 @@ Thirteen answers are the game's own. [Twelve more](../server/pip-node/chain-faq.
 
 ## What you need
 
-- Linux on x86_64 with systemd, 20 GB of free disk and 4 GB of free memory. No administrator password, and nothing to pay.
+- Linux on x86_64 with systemd, 20 GB of free disk, and free memory for the model: about a gigabyte more than its file, at most 4 GB. No administrator password, and nothing to pay.
 - [Node](https://nodejs.org/en/download) 22.13 or newer. Unpacked into `~/.local/opt/node`, it needs no installation.
 - `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp/releases), and a model as a `.gguf` file whose licence you have read. **The owner chose Gemma 4 E2B for now**, on 25 December 2026, and it may change when a better one comes. The tested file is `gemma-4-E2B-it-Q4_K_M.gguf` from `unsloth/gemma-4-E2B-it-GGUF`, 3.1 GB, Apache 2.0, SHA-256 `740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8`. [The exam](#the-exam) compares models.
 
@@ -41,6 +41,7 @@ dukat-pip ask "Kto je Beep?" sk
 | `dukat-pip back` | Changes back to the model before. Once more, and the newer one is there again |
 | `dukat-pip teach on PYTHON`, `teach off`, `teach status` | Lets the model learn Pip's answers in the background, only while nobody needs the computer ([how](../tools/pip-learn/README.md#in-the-background)). What it learns changes nothing by itself |
 | `dukat-pip logs` | Errors only, never a question |
+| `bash deploy/dukat-pip.sh update`, from the repository | Brings the newer version of Pip and keeps the engine, the models and the lessons. If the new version does not start, the one before comes back |
 | `dukat-pip remove` | Takes the service and its copies away. The files you installed from stay |
 
 Pip also counts how many seconds requests waited today (UTC), for the validator's daily report. The count is only in memory, begins again when he restarts, and says nothing about what was asked. A validator's operator can offer the work to the network and send that count:

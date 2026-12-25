@@ -23,7 +23,7 @@ from pathlib import Path
 
 NOT_NOW = 75  # the exit code for "the computer is needed, try later"
 PIECE = 32
-NEEDS = 3000  # MB that learning itself takes with a model of 1.7 billion numbers and eight layers
+NEEDS = 1200  # MB that learning itself takes with a model of 1.7 billion numbers and eight layers
 
 args = argparse.ArgumentParser()
 for name in ('model', 'server', 'lessons', 'out'): args.add_argument(name)
@@ -46,6 +46,7 @@ os.environ.update(ATEN_CPU_CAPABILITY='avx2', MKL_CBWR='AVX2,STRICT', ONEDNN_MAX
 import numpy as np
 import torch
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 from gguf import GGUFReader, GGUFWriter
 from gguf.quants import dequantize
 
@@ -130,9 +131,12 @@ stored = {t.name: t for t in reader.tensors}
 PARTS = ('attn_q', 'attn_k', 'attn_v', 'attn_output', 'ffn_gate', 'ffn_up', 'ffn_down')
 
 
-def weight(name):
-    t = stored[name]
-    return torch.from_numpy(np.array(dequantize(t.data, t.tensor_type), dtype=np.float32))
+def numbers(t, data):
+    n = dequantize(data, t.tensor_type).astype(np.float32, copy=False)
+    return torch.from_numpy(n if n.flags.writeable else n.copy())
+
+
+def weight(name): return numbers(stored[name], stored[name].data)
 
 
 def block(n):
@@ -211,8 +215,7 @@ first = max(0, DEEP - args.layers)
 
 def rows_of(name, rows):
     """Only the rows that are needed, because the whole table takes a gigabyte."""
-    t = stored[name]
-    return torch.from_numpy(np.array(dequantize(t.data[rows], t.tensor_type), dtype=np.float32))
+    return numbers(stored[name], stored[name].data[rows])
 
 
 def lower(some):
@@ -228,19 +231,23 @@ def lower(some):
 
 state = {}
 out = rows_of('output.weight' if 'output.weight' in stored else 'token_embd.weight', letters)
-upper, last = [block(n) for n in range(first, DEEP)], weight('output_norm.weight')
+last = weight('output_norm.weight')
 say(f'{first} of {DEEP} layers stay, the upper {DEEP - first} learn')
 
 drawn = f'dukat-lesson/1\n{args.lesson}'
 torch.manual_seed(int(hashlib.sha256(drawn.encode()).hexdigest()[:15], 16) if args.lesson else args.seed)
 extra = [{part: (torch.nn.Parameter(torch.randn(args.rank, w[part].shape[1]) / math.sqrt(w[part].shape[1])),
-                 torch.nn.Parameter(torch.zeros(w[part].shape[0], args.rank))) for part in PARTS} for w in upper]
+                 torch.nn.Parameter(torch.zeros(w[part].shape[0], args.rank))) for part in PARTS} for w in map(block, range(first, DEEP))]
 learned = [p for layer in extra for pair in layer.values() for p in pair]
 
 
 def answer(group, with_extra=True, forget=0.0):
+    """A layer is read from the model file when its turn comes, and once more on the way back. That takes a little longer,
+    but only one layer at a time is in memory instead of all that learn."""
     x = torch.stack([state[i] for i in group])
-    for w, e in zip(upper, extra): x = run(x, w, e if with_extra else None, forget)
+    for n, e in enumerate(extra, first):
+        layer = lambda x, n=n, e=e: run(x, block(n), e if with_extra else None, forget)
+        x = checkpoint(layer, x, use_reentrant=False) if torch.is_grad_enabled() else layer(x)
     return F.linear(norm(x[:, -1], last), out)
 
 
