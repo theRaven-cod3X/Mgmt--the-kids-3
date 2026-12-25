@@ -163,6 +163,23 @@ func (s server) AcceptWork(ctx context.Context, msg *MsgAcceptWork) (*MsgAcceptW
 	return &MsgAcceptWorkResponse{Trainers: paid, Share: share.String()}, nil
 }
 
+func (s server) OfferJobs(ctx context.Context, msg *MsgOfferJobs) (*MsgOfferJobsResponse, error) {
+	sender, err := sdk.AccAddressFromBech32(msg.Sender)
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("sender")
+	}
+	return &MsgOfferJobsResponse{}, s.offerJobs(ctx, sdk.ValAddress(sender), msg.Jobs, msg.Helper)
+}
+
+func (s server) ReportWaiting(ctx context.Context, msg *MsgReportWaiting) (*MsgReportWaitingResponse, error) {
+	return &MsgReportWaitingResponse{}, s.reportWaiting(ctx, msg)
+}
+
+func (s server) Jobs(ctx context.Context, _ *QueryJobsRequest) (*QueryJobsResponse, error) {
+	all, err := s.workers(ctx)
+	return &QueryJobsResponse{Workers: all}, err
+}
+
 // StoreContract is the only way code reaches the chain: x/wasm lets nobody upload.
 func (s server) StoreContract(ctx context.Context, msg *MsgStoreContract) (*MsgStoreContractResponse, error) {
 	if _, err := sdk.AccAddressFromBech32(msg.Sender); err != nil {

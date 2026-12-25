@@ -41,6 +41,7 @@ func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
 	r.RegisterImplementations((*sdk.Msg)(nil), &MsgRecordWorld{}, &MsgGrantLicence{}, &MsgRevokeLicence{},
 		&MsgPostTask{}, &MsgCancelTask{}, &MsgFundPool{}, &MsgSubmitWork{}, &MsgAcceptWork{}, &MsgStoreContract{},
+		&MsgOfferJobs{}, &MsgReportWaiting{},
 		&MsgStakeTreasury{}, &MsgShareTreasuryStake{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
@@ -130,6 +131,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "TreasuryStake", Use: "treasury-stake", Short: "Show what the treasury delegates to the validators"},
 			{RpcMethod: "Fee", Use: "fee", Short: "Show what a million gas costs now"},
 			{RpcMethod: "Training", Use: "training", Short: "Show what is left to pay for training work"},
+			{RpcMethod: "Jobs", Use: "jobs", Short: "Show which validator does which job for Pip's model today"},
 			{RpcMethod: "Task", Use: "task [id]", Short: "Show one training task", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},
 		},
 	}}

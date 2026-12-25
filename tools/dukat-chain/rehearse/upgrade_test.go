@@ -51,10 +51,12 @@ func changed(t *testing.T, changes ...[3]string) string {
 // newer are the changes that make the next version: it has a part with a store of its own, and writes into it when it begins.
 func newer(name string) [][3]string {
 	return [][3]string{
-		{"versions.go", "[]step{}", `[]step{{name: "` + name + `", stores: []string{"rehearsal"}, change: func(ctx context.Context, a *App) error {
+		{"versions.go", "\t{name: \"shared-jobs\"},\n}", `	{name: "shared-jobs"},
+	{name: "` + name + `", stores: []string{"rehearsal"}, change: func(ctx context.Context, a *App) error {
 			sdk.UnwrapSDKContext(ctx).KVStore(rehearsal).Set([]byte("began"), []byte("yes"))
 			return nil
-		}}}
+		}},
+}
 
 var rehearsal *storetypes.KVStoreKey`},
 		{"versions.go", "package app\n", `package app

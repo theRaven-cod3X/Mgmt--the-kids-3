@@ -30,6 +30,11 @@ service Msg {
   // AcceptWork opens the result and pays everyone who reached it.
   rpc AcceptWork(MsgAcceptWork) returns (MsgAcceptWorkResponse);
 
+  // OfferJobs says which jobs for Pip's model a validator takes besides keeping the chain. No jobs ends the offer.
+  rpc OfferJobs(MsgOfferJobs) returns (MsgOfferJobsResponse);
+  // ReportWaiting says how long requests waited at a validator's computer today.
+  rpc ReportWaiting(MsgReportWaiting) returns (MsgReportWaitingResponse);
+
   // StoreContract puts a contract's code on the chain, if the Assembly approved exactly these bytes.
   rpc StoreContract(MsgStoreContract) returns (MsgStoreContractResponse);
 }
@@ -45,6 +50,34 @@ message MsgStoreContract {
 message MsgStoreContractResponse {
   uint64 code_id = 1;
 }
+
+message MsgOfferJobs {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/OfferJobs";
+  // The account of the validator's operator.
+  string sender = 1;
+  // Any of "train", "answer", "characters" and "worlds".
+  repeated string jobs = 2;
+  // An account that may only report for this validator, so the operator's key stays off that computer. May be empty.
+  string helper = 3;
+}
+
+message MsgOfferJobsResponse {}
+
+message MsgReportWaiting {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/ReportWaiting";
+  // The operator's account or its helper's.
+  string sender = 1;
+  string operator = 2;
+  // Seconds that all requests of a job waited there today, added up. Never what anybody asked. A later report on
+  // the same day replaces the earlier one.
+  uint32 answer = 3;
+  uint32 characters = 4;
+  uint32 worlds = 5;
+}
+
+message MsgReportWaitingResponse {}
 
 message MsgGrantLicence {
   option (cosmos.msg.v1.signer) = "authority";
@@ -175,6 +208,8 @@ service Query {
   rpc Fee(QueryFeeRequest) returns (QueryFeeResponse);
   // Training shows the contributor pool.
   rpc Training(QueryTrainingRequest) returns (QueryTrainingResponse);
+  // Jobs shows which validator does which job for Pip's model today.
+  rpc Jobs(QueryJobsRequest) returns (QueryJobsResponse);
   // Task shows one training task.
   rpc Task(QueryTaskRequest) returns (QueryTaskResponse);
 }
@@ -241,6 +276,30 @@ message QueryTrainingResponse {
   string balance = 1;
   // The part of it that open tasks have promised.
   string promised = 2;
+}
+
+message QueryJobsRequest {}
+
+message QueryJobsResponse {
+  repeated Worker workers = 1 [(gogoproto.nullable) = false];
+}
+
+// Worker is a validator that offers jobs, and the one that comes first there today.
+message Worker {
+  string operator = 1;
+  repeated string jobs = 2;
+  string helper = 3;
+  // The job of today. Empty for a validator that is away or offered its jobs after today's sharing.
+  string duty = 4;
+  // The training task, if that is the job.
+  string task = 5;
+  // On how many days this validator has trained.
+  uint32 trained = 6;
+  // The day of its last report, counted from 1 January 1970, and what it said.
+  int64 reported = 7;
+  uint32 answer = 8;
+  uint32 characters = 9;
+  uint32 worlds = 10;
 }
 
 message QueryTaskRequest {
