@@ -57,7 +57,7 @@ progress::-moz-progress-bar{background:var(--go-edge)}
 #needle b{margin-top:-1px;color:var(--bad)}#needle::after{content:"";width:3px;height:11px;background:var(--word)}
 .foot{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr);pointer-events:none}.foot>*{pointer-events:auto}
 .corner{justify-self:stretch;justify-content:end;display:flex;align-items:end;gap:8px;margin:0 10px 6px}.foot>.corner{pointer-events:none}.corner>*{pointer-events:auto}
-#practice{white-space:nowrap;font-size:.85rem;margin-right:auto;margin-left:max(10px,env(safe-area-inset-left));min-height:44px;padding:5px 14px 8px;background:var(--here);color:var(--ink);filter:drop-shadow(0 1px 2px #24130a)}.guest #practice{display:none}
+#practice{white-space:nowrap;font-size:.85rem;min-height:44px;padding:5px 14px 8px;background:var(--here);color:var(--ink);filter:drop-shadow(0 1px 2px #24130a)}.guest #practice{display:none}
 #go-walk{display:grid;justify-items:center;gap:0;padding:4px 8px 7px;min-height:44px;line-height:1.1;background:var(--ground);filter:drop-shadow(0 1px 2px #24130a)}#go-walk canvas{width:44px;height:44px;border-radius:7px}
 #mini{width:132px;height:132px;cursor:pointer;filter:drop-shadow(0 1px 2px #24130a)}
 .walk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--ground);border-top:2px solid var(--rule);max-height:42dvh;overflow-y:auto}
@@ -147,7 +147,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
   #suggest,.town .calls{padding:5px 7px}.town .calls canvas{width:30px;height:30px}
   .dock button{display:flex;justify-content:center;gap:4px;min-height:46px;padding:2px 4px 5px;font-size:min(.92rem,2.5vw)!important}
   .dock canvas{width:26px;height:26px}#mini{width:60px;height:60px}.corner{margin-bottom:0;gap:4px}#go-walk{padding:2px 6px 5px;font-size:.85rem}#go-walk canvas{width:30px;height:30px}
-  .walking .told{top:30%}.walking #mini{display:none}.walk{grid-template-columns:auto minmax(0,1fr) auto;padding-block:4px}.walk .words{min-height:0}.walk .acts{grid-column:auto;flex-wrap:nowrap}.walk p{font-size:.88rem;line-height:1.2}.walk h2{font-size:1rem}#walk-look canvas{width:40px;height:40px}
+  .told.high{top:auto;bottom:62px;translate:0;margin-inline:8px auto;max-width:calc(100% - 160px);font-size:.92rem;padding:7px 14px 9px}.walking .told{top:30%;bottom:auto}.walking #mini{display:none}.walk{grid-template-columns:auto minmax(0,1fr) auto;padding-block:4px}.walk .words{min-height:0}.walk .acts{grid-column:auto;flex-wrap:nowrap}.walk p{font-size:.88rem;line-height:1.2}.walk h2{font-size:1rem}#walk-look canvas{width:40px;height:40px}
   .foot:has(#card:not([hidden])) .corner{display:none}
   .card{position:absolute;bottom:60px;width:36%;max-height:calc(100dvh - 172px);padding:8px 10px;grid-template-columns:minmax(0,1fr);font-size:.85rem}
   .card h2{font-size:1.05rem;padding-right:44px;min-height:40px}
@@ -160,7 +160,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#needle,.told{transition:none}}
 #hall-title:focus{outline:0}
-#hall-box section{margin-top:12px}#hall-box section h3{margin-top:12px}
+#fuss-now{margin-top:10px}#fuss-now h3{margin-top:0}#hall-box section{margin-top:12px}#hall-box section h3{margin-top:12px}
 #trouble{padding:4px 14px 14px;background:var(--raise);clip-path:var(--steps)}
 #says .said{font-size:1.06rem;line-height:1.4}.ask+.ask{margin-top:8px}.ask p{margin-top:0}
 /* Visits. A guest sees the city, its people and what to leave, and none of the tools of the mayor. */
@@ -171,4 +171,4 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .code :is(textarea,input){width:100%;min-width:0;min-height:46px;font-size:1rem;user-select:text;-webkit-user-select:text}.code textarea{resize:vertical;overflow-wrap:anywhere;word-break:break-all}
 .wrong{color:var(--bad);font-weight:750}.wrong:empty{margin:0}
 .flowers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}#visit-title:focus,#city-title:focus{outline:0}.folk .rest.acts{padding-top:6px}
-.voices li{padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-size:1.1rem;font-weight:700}.town #speech{padding:8px 14px;font-weight:850}
+.voices li{padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-size:1.1rem;font-weight:700}.town #speech,.town #fuss{padding:8px 14px;font-weight:850}

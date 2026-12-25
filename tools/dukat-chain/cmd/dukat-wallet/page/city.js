@@ -6,6 +6,7 @@ import { Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './ci
 import { beside, doorstep, faceOf, free, greeting, route, step } from './mayor.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
+import { fetch as sendDog, peace, prank } from './mischief.js';
 import { about, aside, heel, nameOf as strayName, ownDog, roam, strays } from './strays.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
 
@@ -221,6 +222,7 @@ function show() {
   if (me.on) stand();
   if ($('folk-box').open) meetings();
   if ($('list-box').open) list();
+  if ($('fuss-box').open) mischief();
   if ($('hall-box').open) {
     const all = city.items.filter((i) => i.kind === 'home' && !i.left);
     words($('almanac'), `${season.name} · ${date} · ${PACES[pace][0]}`);
@@ -288,12 +290,13 @@ function verdict() {
     said('praise', v.good); said('misses', v.bad); $('misses-title').hidden = !v.bad.length;
   }
   $('speech').hidden = !v || v.read || Boolean(city.polis.trouble); // a warning comes first
+  const mess = city.polis.mess; $('fuss').hidden = !mess || mess.seen || !$('speech').hidden; if (mess) words($('fuss'), prank(city).name);
 }
 /** The small sign that somebody wants to speak. */
 let caller = '';
 function call() {
   const all = waiting(city), c = all[0];
-  $('calls').hidden = !c || !$('speech').hidden; // one voice at a time
+  $('calls').hidden = !c || !$('speech').hidden || !$('fuss').hidden; // one voice at a time
   if (!c) return;
   words($('calls-word'), all.length > 1 ? `${nameOf(c)} and ${plural(all.length - 1, 'other')} want to speak` : `${nameOf(c)} wants to speak`);
   if (caller !== c.id) { caller = c.id; person($('caller'), personOf(c).look); }
@@ -334,12 +337,32 @@ function list() {
     b.addEventListener('click', () => { shut(); if (me.on) { head(i.x, i.y); $('stage').focus(); return; } guided = false; tool = null; group = -1; spot = { x: i.x, y: i.y }; picture.go(i.x + wide(i.kind) / 2, i.y + wide(i.kind) / 2); show(); $('stage').focus(); });
     li.append(p, b); return li;
   }));
-  $('list').append(...pets.map((a) => {
-    const b = el('button', '', me.on ? 'Walk there' : 'Go there'), li = el('li', 'row block', el('p', '', `${strayName(a)}. ${about(a)}`), b); b.type = 'button'; b.dataset.item = a.kind;
-    b.addEventListener('click', () => { shut(); if (me.on) head(Math.floor(a.x), Math.floor(a.y)); else { guided = false; tool = spot = null; group = -1; picture.go(a.x, a.y); show(); greet(a); } $('stage').focus(); });
-    return li;
-  }));
+  $('list').append(...pets.slice(0, 2).map(petRow));
   if (at) $('list').querySelector(`[data-item="${at}"]`)?.focus();
+}
+/** A line about one of the strays, with a way to it. */
+function petRow(a, n) {
+  const b = el('button', '', me.on ? 'Walk there' : 'Go there'), li = el('li', 'row block', el('p', '', `${strayName(a)}. ${about(a)}`), b); b.type = 'button'; b.dataset.item = n < 2 ? a.kind : `${a.kind}-${n}`;
+  b.addEventListener('click', () => { shut(); if (me.on) head(Math.floor(a.x), Math.floor(a.y)); else { guided = false; tool = spot = null; group = -1; picture.go(a.x, a.y); show(); greet(a); } $('stage').focus(); });
+  return li;
+}
+/** The box about dogs and cats: what they have done now, how many there are, and what each is up to. */
+function mischief() {
+  const now = prank(city), at = document.activeElement, kept = at?.closest('#strays') && at.dataset.item, lost = !now && at?.closest('#fuss-now');
+  $('fuss-now').hidden = !now;
+  if (now) { words($('fuss-name'), now.name); words($('fuss-word'), now.tell); $('let-play').hidden = city.polis.mess.seen; }
+  words($('peace'), peace(city));
+  $('strays').replaceChildren(...pets.map(petRow));
+  if (kept) $('strays').querySelector(`[data-item="${kept}"]`)?.focus({ preventScroll: true });
+  if (lost) $('fuss-title').focus({ preventScroll: true });
+}
+$('send-dog').addEventListener('click', () => { const did = sendDog(city); if (!did) return; $('fuss-title').focus({ preventScroll: true }); keep(); show(); shut(); tell(did, false, true); $('stage').focus({ preventScroll: true }); });
+$('let-play').addEventListener('click', () => { if (city.polis.mess) city.polis.mess.seen = true; keep(); show(); shut(); $('stage').focus({ preventScroll: true }); });
+/** Where the things lie that they knocked over: at the market square, or on a road beside it. */
+function mess() {
+  const now = city.polis?.mess; if (!now || guest) return null;
+  const m = city.items.find((i) => i.kind === 'market'), w = wide('market'), street = now.kind === 'street' && city.items.filter((i) => i.kind === 'road' && !i.left).sort((a, b) => Math.hypot(a.x - m.x - 12, a.y - m.y - 12) - Math.hypot(b.x - m.x - 12, b.y - m.y - 12))[0];
+  return street ? { kind: now.kind, x: street.x + 0.5, y: street.y + 0.5 } : { kind: now.kind, x: m.x + (now.kind === 'fish' ? w - 1.2 : w / 2 + 1.2), y: m.y + w - 0.9 };
 }
 
 // ---------- what the player does ----------
@@ -467,7 +490,8 @@ const greet = (a) => { met = a; until = performance.now() + 4000; tell(`${strayN
 /** If no building stands right in front of a plot, seen from here. */
 const unhidden = (x, y) => { const [u, v] = picture.spin(x + 0.5, y + 0.5); return [1, 2, 3].every((k) => { const [a, b] = picture.back(u + k, v + k), i = what(city, Math.floor(a), Math.floor(b)); return !i || KINDS[i.kind]?.line; }); };
 /** The stray under a finger, if there is one. */
-const petAt = (px, py) => animals().find((a) => { const [x, y] = picture.at(...picture.spin(a.x, a.y), picture.level(Math.floor(a.x), Math.floor(a.y)) * picture.lift + picture.cube * 4); return Math.hypot(px - x, py - y) < Math.max(picture.step * 0.6, 14 * picture.dpr); });
+/** The animal that somebody presses, if no house hides it. */
+const petAt = (px, py) => animals().find((a) => { if (!unhidden(Math.floor(a.x), Math.floor(a.y))) return false; const [x, y] = picture.at(...picture.spin(a.x, a.y), picture.level(Math.floor(a.x), Math.floor(a.y)) * picture.lift + picture.cube * 4); return Math.hypot(px - x, py - y) < Math.max(picture.step * 0.6, 14 * picture.dpr); });
 const up = (e) => {
   if (!pointers.delete(e.pointerId)) return;
   mid = null;
@@ -854,7 +878,7 @@ function frame(now) {
   else { walkers.length = 0; effects.length = 0; }
   while (effects.length && elapsed - effects[0].at > 1.9) effects.shift();
 
-  if (me.on) { wander(seconds); heel(city, dog, me, seconds, !animate); }
+  if (me.on) { wander(seconds); heel(city, dog, me, seconds, !animate, unhidden); }
   const wet = (x, y) => Boolean(flood?.now && flood.far[y * SIZE + x] > 0 && flood.far[y * SIZE + x] <= flood.most);
   if (animate) { const { hour, season } = daylight(city.minutes); roam(city, pets, seconds, { walkers, me: me.on ? me : null, hour, winter: season.name === 'Winter', wet, shown: unhidden }); } else aside(city, pets, wet);
 
@@ -866,7 +890,7 @@ function frame(now) {
   if (!animate && !snapshot) snapshot = stillFrame(city, wishes.night);
   const water = guest ? null : sea();
   const canPay = tool && at && Object.entries(KINDS[tool].cost).every(([g, n]) => city.goods[g] >= n);
-  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
+  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
   if (scene && scene === lastScene && !picture.unfinished) return;
   lastScene = scene;
   const item = at && what(city, at.x, at.y);
@@ -874,7 +898,7 @@ function frame(now) {
   const mark = !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look } });
+    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look } });
   if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
 addEventListener('pagehide', keep);
