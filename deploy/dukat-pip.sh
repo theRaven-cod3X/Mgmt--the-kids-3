@@ -11,6 +11,7 @@
 #   dukat-pip start | stop | status | logs
 #   dukat-pip ask "QUESTION" [LANGUAGE]    LANGUAGE is a short code, such as en, sk or cs
 #   dukat-pip exam                         let the model choose for 81 questions in English, Slovak and Czech, and count
+#   dukat-pip model MODEL                  change to another model. If it does not start, the one before comes back
 #   dukat-pip remove                       take the service and its copies away. The files you installed from stay
 #
 # ENGINE is the program llama-server, or the unpacked folder it lies in. MODEL is a .gguf file. This script downloads nothing.
@@ -133,17 +134,21 @@ UNIT
   systemctl --user daemon-reload
 }
 
+is_model() { [ "$(head -c 4 "$1" 2> /dev/null | tr -d '\0')" = GGUF ] || die "$1 is not a .gguf model file."; }
+name_of() { # FILE, and the copy of it to weigh
+  printf '%s\n' "$(basename "$1" .gguf | tr -cd 'A-Za-z0-9._-' | cut -c 1-60) sha256 $(sha256sum "$2" | cut -c 1-16)"
+}
+
 install_pip() { # ENGINE MODEL
-  local engine model node name new="$SHARE/dukat-pip.new"
+  local engine model node new="$SHARE/dukat-pip.new"
   [ -f "$SOURCE/scripts/pip-node.mjs" ] || die "Run \"install\" from the repository: bash deploy/dukat-pip.sh install ENGINE MODEL"
   engine="$(realpath "$1")" model="$(realpath "$2")"
   if [ -f "$engine" ]; then engine="$(dirname "$engine")"; fi
   [ -x "$engine/llama-server" ] || die "There is no program llama-server in $engine."
-  [ "$(head -c 4 "$model" 2> /dev/null)" = GGUF ] || die "$2 is not a .gguf model file."
+  is_model "$model"
   if running "$PIP" || running "$MODEL"; then die "Stop Pip first: dukat-pip stop"; fi
   check
   node="$(find_node)"
-  name="$(basename "$model" .gguf | tr -cd 'A-Za-z0-9._-' | cut -c 1-60)"
   rm -rf "${SHARE:?}/dukat-pip.new"
   mkdir -p "$new/app/scripts" "$new/app/server" "$new/app/public" "$new/engine" "$new/run"
   # Pip reads the game's own reviewed answers, translations and word filters. They come along as they are.
@@ -155,7 +160,7 @@ install_pip() { # ENGINE MODEL
   find "$engine" -maxdepth 1 -name '*.so*' -exec cp -P {} "$new/engine/" \;
   LD_LIBRARY_PATH="$new/engine" "$new/engine/llama-server" --version > /dev/null 2>&1 || { rm -rf "${SHARE:?}/dukat-pip.new"; die "llama-server does not run on this computer. Nothing was installed."; }
   cp --reflink=auto "$model" "$new/model.gguf"
-  printf '%s\n' "$name sha256 $(sha256sum "$new/model.gguf" | cut -c 1-16)" > "$new/name"
+  name_of "$model" "$new/model.gguf" > "$new/name"
   printf '%s\n' "$node" > "$new/node"
   rm -rf "${SHARE:?}/dukat-pip"
   mv "$new" "$BASE"
@@ -182,6 +187,31 @@ start() {
   logs
   stop
   die "Pip did not become ready, so he is stopped again."
+}
+
+change_model() { # MODEL
+  local model was=0
+  installed
+  model="$(realpath "$1")"
+  is_model "$model"
+  cp --reflink=auto "$model" "$BASE/model.new"
+  name_of "$model" "$BASE/model.new" > "$BASE/name.new"
+  if running "$PIP" || running "$MODEL"; then was=1; stop; fi
+  mv "$BASE/model.gguf" "$BASE/model.old"
+  mv "$BASE/name" "$BASE/name.old"
+  mv "$BASE/model.new" "$BASE/model.gguf"
+  mv "$BASE/name.new" "$BASE/name"
+  # A model counts only once it has started here.
+  if "$BASH" "$SELF" start; then
+    rm -f "${BASE:?}/model.old" "${BASE:?}/name.old"
+    [ "$was" = 1 ] || stop
+    say "Pip now uses $(cat "$BASE/name"). Let it sit the exam: dukat-pip exam"
+  else
+    mv "$BASE/model.old" "$BASE/model.gguf"
+    mv "$BASE/name.old" "$BASE/name"
+    [ "$was" = 0 ] || "$BASH" "$SELF" start || true
+    die "The new model did not start, so Pip keeps $(cat "$BASE/name")."
+  fi
 }
 
 memory_of() {
@@ -233,6 +263,7 @@ case "${1:-}:$#" in
   ask:2) installed; pip ask en "$2" || exit 1 ;;
   ask:3) installed; pip ask "$3" "$2" || exit 1 ;;
   exam:1) exam ;;
+  model:2) change_model "$2" ;;
   remove:1) remove ;;
-  *) sed -n '2,19p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,20p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
