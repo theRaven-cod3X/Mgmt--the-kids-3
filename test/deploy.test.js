@@ -65,6 +65,7 @@ case "$*" in
     mkdir -p build/_app/immutable
     echo "door" > build/index.html
     echo "start" > build/_app/immutable/start.js
+    [ "$mood" != oversized ] || printf '%65536s' '' > build/large.txt
     while read -r page; do mkdir -p "build$page"; echo "new $page" > "build\${page}index.html"; done < pages.txt
     [ "$mood" != link ] || ln -s index.html build/en/games/copy.html ;;
   "run build:check")
@@ -212,7 +213,9 @@ test('the fake game is fine', () => {
     // The production tool has no environment switch for either.
     fixture = path.join(bin, 'game-deploy');
     script(fixture, readFileSync(DEPLOY, 'utf8').replace('readonly TRUST_DIR=/etc/game', 'readonly TRUST_DIR="$FIXTURE_TRUST"')
-      .replace('epoch_now() { /usr/bin/date -u +%s; }', 'epoch_now() { echo "$FIXTURE_CLOCK"; }'));
+      .replace('epoch_now() { /usr/bin/date -u +%s; }', 'epoch_now() { echo "$FIXTURE_CLOCK"; }')
+      // Exercise the real archive limit with a small fixture instead of writing 256 MiB in every test run.
+      .replace('limit=$((256 * 1024 * 1024))', 'limit=32768'));
     signer = keyOf('commit-key');
     approver = keyOf('approval-key');
     signers = path.join(dir, 'allowed_signers');
@@ -644,6 +647,7 @@ test('the fake game is fine', () => {
       ['web-broken', { screens: '/games/\n', mood: 'broken' }, /build:check failed/],
       ['web-lock', { screens: '/games/\n', mood: 'badlock' }, /package-lock\.json does not fit/],
       ['web-link', { screens: '/games/\n', mood: 'link' }, /something other than plain files/],
+      ['web-oversized', { screens: '/games/\n', mood: 'oversized' }, /archive exceeds|build could not be copied/],
       ['web-half', { screens: '/half/\n' }, /\/half\/ was not built in 'cs'/],
     ]) {
       const bad = web(name, options);

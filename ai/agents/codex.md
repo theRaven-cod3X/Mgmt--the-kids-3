@@ -913,3 +913,9 @@ check-offline.cjs and check-place-links.cjs as well. Use a temporary
 directory outside Git for tests. The offline library and invitation checks
 reject any ancestor with a .git marker, and release tests expect private
 fixtures (umask 022). No deployment is part of this change.
+
+On the Ubuntu 26.04 runners both Node versions failed the web build
+handoff in the deployment sandbox, even though it passed locally. Copy
+the bounded archive to the private work directory before extracting it.
+The deployment test uses a smaller limit to exercise the oversized case.
+Keep the plain-file, language, rollback and cleanup checks in place.

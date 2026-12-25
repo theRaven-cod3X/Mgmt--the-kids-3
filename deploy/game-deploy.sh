@@ -467,9 +467,22 @@ build_web() {
     fi
   done
 
-  # "nobody" hands the files over as a stream, at most 256 MB. What root unpacks is out of the build's reach.
-  if ! in_web_build "$work" tar -c -f - -C build . 2>> "$WEB_LOG" | head -c 268435456 \
-    | tar -x -f - --no-same-owner --no-same-permissions -C "$out" 2>> "$WEB_LOG"; then
+  # Finish the bounded copy before extracting. A reader can reach tar's end marker
+  # while the writer still has padding to send. Keep the archive outside files/,
+  # beyond the build user's reach, and read one extra byte to detect overflow.
+  local archive="$work/screens.tar" limit=$((256 * 1024 * 1024))
+  if ! in_web_build "$work" tar -c -f - -C build . 2>> "$WEB_LOG" \
+    | (umask 077 && head -c "$((limit + 1))" > "$archive") 2>> "$WEB_LOG"; then
+    printf 'Archive writer and copy exit codes: %s\n' "${PIPESTATUS[*]}" >> "$WEB_LOG"
+    if web_server_fault 0; then return 2; fi
+    WEB_WHY="its build could not be copied"
+    return 1
+  fi
+  if ! [ "$(stat -c %s "$archive")" -le "$limit" ]; then
+    WEB_WHY="its build archive exceeds 256 MiB or has no readable size"
+    return 1
+  fi
+  if ! tar -x -f - --no-same-owner --no-same-permissions -C "$out" < "$archive" 2>> "$WEB_LOG"; then
     if web_server_fault 0; then return 2; fi
     WEB_WHY="its build could not be read"
     return 1
