@@ -1,0 +1,238 @@
+#!/bin/bash
+# Runs Pip on a validator's own Linux computer, beside the chain and never inside it: a small local model that points at
+# Pip's reviewed answers. No administrator password, nothing to pay, and no other computer can reach it.
+# The guide is docs/PIP-NODE.md.
+#
+#   bash deploy/dukat-pip.sh check                  look only, change nothing
+#   bash deploy/dukat-pip.sh install ENGINE MODEL   copy Pip, llama.cpp's server and a model file, start nothing
+#
+# After "install" the same commands work from any folder as "dukat-pip":
+#
+#   dukat-pip start | stop | status | logs
+#   dukat-pip ask "QUESTION" [LANGUAGE]    LANGUAGE is a short code, such as en, sk or cs
+#   dukat-pip exam                         let the model choose for 45 questions in English, Slovak and Czech, and count
+#   dukat-pip remove                       take the service and its copies away. The files you installed from stay
+#
+# ENGINE is the program llama-server, or the unpacked folder it lies in. MODEL is a .gguf file. This script downloads nothing.
+
+if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash." >&2; exit 1; fi
+set -Eeuo pipefail
+umask 077
+
+SELF="$(realpath "${BASH_SOURCE[0]}")"
+SOURCE="$(dirname "$SELF")/.." # only "install" needs the repository
+SHARE="${HOME:?}/.local/share"
+BASE="$SHARE/dukat-pip"
+COMMAND="$HOME/.local/bin/dukat-pip"
+UNITS="$HOME/.config/systemd/user"
+PIP=dukat-pip.service
+MODEL=dukat-pip-model.service
+SOCKET="$BASE/run/model.sock"
+MEMORY=4096 # MB, the most the model may take
+
+say() { printf '%s\n' "$*"; }
+die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
+trap 'printf "\nSTOPPED at line %s.\n" "$LINENO" >&2' ERR
+
+[ "$(id -u)" != 0 ] || die "Run this as yourself, without sudo."
+
+running() { systemctl --user is-active --quiet "$1"; }
+installed() { [ -f "$BASE/node" ] && [ -f "$BASE/name" ] || die "Install Pip first: bash deploy/dukat-pip.sh install ENGINE MODEL"; }
+pip() { "$(cat "$BASE/node")" "$BASE/app/scripts/pip-node.mjs" "$@"; }
+
+find_node() {
+  local node
+  for node in "$(command -v node || true)" "$HOME"/.local/opt/node*/bin/node; do
+    if [ -x "$node" ] && "$node" -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)' 2> /dev/null; then realpath "$node"; return; fi
+  done
+  return 1
+}
+
+check() {
+  local free memory node ok=1
+  free=$(($(df --output=avail -k "$HOME" | tail -n 1) / 1048576))
+  memory=$(($(awk '/^MemAvailable/ {print $2}' /proc/meminfo) / 1024))
+  if [ "$free" -ge 20 ]; then say "  yes  $free GB of disk free"; else say "  no   $free GB of disk free, 20 needed to leave room for the chain"; ok=0; fi
+  if running "$MODEL" || [ "$memory" -ge "$MEMORY" ]; then say "  yes  $memory MB of memory free"; else say "  no   $memory MB of memory free, $MEMORY needed"; ok=0; fi
+  if node="$(find_node)"; then say "  yes  Node $("$node" --version)"; else say "  no   Node 22.13 or newer is missing. Unpacked into ~/.local/opt/node it needs no installation: https://nodejs.org/en/download"; ok=0; fi
+  if systemctl --user show-environment > /dev/null 2>&1; then say "  yes  background services work for this user"; else say "  no   systemd does not run services for this user"; ok=0; fi
+  if ! running "$PIP"; then
+    if [ -n "$(ss -Hltn "sport = :26680")" ]; then say "  no   port 26680 is taken"; ok=0; else say "  yes  port 26680 is free"; fi
+  fi
+  [ "$ok" = 1 ] || die "Something above says no."
+}
+
+write_units() { # NODE
+  local cores threads shared
+  cores="$(nproc)"
+  threads=$((cores / 2 > 0 ? cores / 2 : 1))
+  mkdir -p "$UNITS"
+  # The settings both share. Each program sees its own folder and nothing else of yours.
+  shared="Restart=on-failure
+RestartSec=10
+UMask=0077
+CPUWeight=10
+MemorySwapMax=0
+PrivateUsers=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service"
+  cat > "$UNITS/$MODEL" << UNIT
+[Unit]
+Description=The local model that points at Pip's reviewed answers
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+# After a crash the socket file is left behind, and the server cannot open it again.
+ExecStartPre=/bin/rm -f %h/.local/share/dukat-pip/run/model.sock
+ExecStart=%h/.local/share/dukat-pip/engine/llama-server --model %h/.local/share/dukat-pip/model.gguf --host %h/.local/share/dukat-pip/run/model.sock --ctx-size 4096 --parallel 1 --threads $threads --threads-batch $threads --log-verbosity 1
+Environment=LD_LIBRARY_PATH=%h/.local/share/dukat-pip/engine
+# The chain and your own work come first.
+Nice=15
+CPUQuota=$((threads * 100))%
+MemoryMax=${MEMORY}M
+BindReadOnlyPaths=%h/.local/share/dukat-pip/engine %h/.local/share/dukat-pip/model.gguf
+BindPaths=%h/.local/share/dukat-pip/run
+# No network at all, not even to this computer: only the socket file.
+PrivateNetwork=true
+RestrictAddressFamilies=AF_UNIX
+$shared
+
+[Install]
+WantedBy=default.target
+UNIT
+  cat > "$UNITS/$PIP" << UNIT
+[Unit]
+Description=Pip's reviewed answers, for this computer only
+Wants=$MODEL
+After=$MODEL
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+ExecStart="$1" %h/.local/share/dukat-pip/app/scripts/pip-node.mjs serve %h/.local/share/dukat-pip/run/model.sock "$(cat "$BASE/name")"
+Nice=10
+CPUQuota=50%
+MemoryMax=512M
+BindReadOnlyPaths="$1" %h/.local/share/dukat-pip/app
+BindPaths=%h/.local/share/dukat-pip/run
+RestrictAddressFamilies=AF_INET AF_UNIX
+$shared
+
+[Install]
+WantedBy=default.target
+UNIT
+  systemctl --user daemon-reload
+}
+
+install_pip() { # ENGINE MODEL
+  local engine model node name new="$SHARE/dukat-pip.new"
+  [ -f "$SOURCE/scripts/pip-node.mjs" ] || die "Run \"install\" from the repository: bash deploy/dukat-pip.sh install ENGINE MODEL"
+  engine="$(realpath "$1")" model="$(realpath "$2")"
+  if [ -f "$engine" ]; then engine="$(dirname "$engine")"; fi
+  [ -x "$engine/llama-server" ] || die "There is no program llama-server in $engine."
+  [ "$(head -c 4 "$model" 2> /dev/null)" = GGUF ] || die "$2 is not a .gguf model file."
+  if running "$PIP" || running "$MODEL"; then die "Stop Pip first: dukat-pip stop"; fi
+  check
+  node="$(find_node)"
+  name="$(basename "$model" .gguf | tr -cd 'A-Za-z0-9._-' | cut -c 1-60)"
+  rm -rf "${SHARE:?}/dukat-pip.new"
+  mkdir -p "$new/app/scripts" "$new/app/server" "$new/app/public" "$new/engine" "$new/run"
+  # Pip reads the game's own reviewed answers, translations and word filters. They come along as they are.
+  cp "$SOURCE/package.json" "$new/app/"
+  cp "$SOURCE/scripts/pip-node.mjs" "$new/app/scripts/"
+  cp -r "$SOURCE/server/pip-node" "$new/app/server/"
+  cp "$SOURCE"/public/*.js "$new/app/public/"
+  cp "$engine/llama-server" "$new/engine/"
+  find "$engine" -maxdepth 1 -name '*.so*' -exec cp -P {} "$new/engine/" \;
+  LD_LIBRARY_PATH="$new/engine" "$new/engine/llama-server" --version > /dev/null 2>&1 || { rm -rf "${SHARE:?}/dukat-pip.new"; die "llama-server does not run on this computer. Nothing was installed."; }
+  cp --reflink=auto "$model" "$new/model.gguf"
+  printf '%s\n' "$name sha256 $(sha256sum "$new/model.gguf" | cut -c 1-16)" > "$new/name"
+  printf '%s\n' "$node" > "$new/node"
+  rm -rf "${SHARE:?}/dukat-pip"
+  mv "$new" "$BASE"
+  mkdir -p "$(dirname "$COMMAND")"
+  install -m 0755 "$SELF" "$COMMAND"
+  say "Pip is installed with $(cat "$BASE/name")."
+  say "Nothing is running yet. To start: dukat-pip start"
+}
+
+start() {
+  installed
+  if running "$PIP" && running "$MODEL"; then status; return; fi
+  check
+  write_units "$(cat "$BASE/node")"
+  systemctl --user reset-failed "$PIP" "$MODEL" 2> /dev/null || true
+  systemctl --user enable --quiet "$PIP" "$MODEL"
+  systemctl --user start "$MODEL" "$PIP" || true
+  say "Waiting for the model."
+  for _ in $(seq 1 45); do
+    sleep 2
+    if systemctl --user is-failed --quiet "$PIP" || systemctl --user is-failed --quiet "$MODEL"; then break; fi
+    if [[ "$(pip status 2> /dev/null)" =~ model\ +(ready|resting) ]]; then status; return; fi
+  done
+  logs
+  stop
+  die "Pip did not become ready, so he is stopped again."
+}
+
+memory_of() {
+  local bytes
+  bytes="$(systemctl --user show -p MemoryCurrent --value "$1")"
+  [[ "$bytes" =~ ^[0-9]+$ ]] || bytes=0
+  printf %s $((bytes / 1048576))
+}
+
+status() {
+  installed
+  if ! running "$PIP"; then say "Pip is not running."; return; fi
+  say "Pip is running."
+  pip status
+  say "  memory   $(memory_of "$PIP") MB for Pip, $(memory_of "$MODEL") MB of $MEMORY for the model"
+}
+
+stop() {
+  if [ -f "$UNITS/$PIP" ]; then systemctl --user disable --quiet --now "$PIP" "$MODEL"; fi
+  say "Pip is stopped. The chain is not touched."
+}
+
+logs() { journalctl --user -u "$PIP" -u "$MODEL" -n 30 --no-pager; }
+
+exam() {
+  installed
+  running "$MODEL" || die "Start Pip first: dukat-pip start"
+  pip exam "$SOCKET" || exit 1
+}
+
+remove() {
+  if [ -f "$UNITS/$PIP" ]; then
+    stop
+    rm -f "${UNITS:?}/dukat-pip.service" "${UNITS:?}/dukat-pip-model.service"
+    systemctl --user daemon-reload
+  fi
+  rm -rf "${SHARE:?}/dukat-pip"
+  rm -f "${COMMAND:?}"
+  say "Pip and his copies are gone. The files you installed from are still where they were."
+}
+
+case "${1:-}:$#" in
+  check:1) check; say "This computer is ready." ;;
+  install:3) install_pip "$2" "$3" ;;
+  start:1) start ;;
+  stop:1) stop ;;
+  status:1) status ;;
+  logs:1) logs ;;
+  ask:2) installed; pip ask en "$2" || exit 1 ;;
+  ask:3) installed; pip ask "$3" "$2" || exit 1 ;;
+  exam:1) exam ;;
+  remove:1) remove ;;
+  *) sed -n '2,19p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

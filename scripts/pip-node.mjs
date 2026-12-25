@@ -1,0 +1,67 @@
+// Pip on a validator's own computer. deploy/dukat-pip.sh runs it as a service. The guide is docs/PIP-NODE.md.
+//   node scripts/pip-node.mjs serve SOCKET NAME [PORT]   answer on 127.0.0.1, with the model behind SOCKET
+//   node scripts/pip-node.mjs ask LANGUAGE QUESTION...   ask the running service
+//   node scripts/pip-node.mjs status                     what the running service says about its model
+//   node scripts/pip-node.mjs exam SOCKET                let the model choose for 45 questions, and count
+import http from 'node:http';
+import { localModel } from '../server/pip-node/model.js';
+import { pipServer } from '../server/pip-node/serve.js';
+import { sitExam } from '../server/pip-node/exam.js';
+
+const PORT = 26680;
+const HOW = {
+  prepared: 'a reviewed answer, found without the model', model: 'a reviewed answer, chosen by the local model',
+  nothing: 'the local model found no reviewed answer that fits', resting: 'the model rests, so this is a search by keyword',
+  care: 'a fixed reply', unkind: 'a fixed reply',
+};
+/** Replies are shown in a terminal, so nothing in them may steer it. @param {unknown} value */
+const printable = value => String(value).replace(/\p{C}/gu, ' ');
+
+/** @param {string} path @param {unknown} [body] @returns {Promise<Record<string, unknown>>} */
+function service(path, body) {
+  const text = body === undefined ? '' : JSON.stringify(body);
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: PORT, path, agent: false, method: text ? 'POST' : 'GET', signal: AbortSignal.timeout(320_000),
+      headers: text ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) } : {} }, async res => {
+      try {
+        let all = '';
+        for await (const part of res.setEncoding('utf8')) all += part;
+        const data = JSON.parse(all);
+        if (res.statusCode === 200) resolve(data); else reject(new Error(printable(data.error)));
+      } catch { reject(new Error('Something else answers on Pip’s port.')); }
+    });
+    req.on('error', () => reject(new Error('Pip is not running. Start him with: dukat-pip start')));
+    req.end(text);
+  });
+}
+
+const [command, ...rest] = process.argv.slice(2);
+try {
+  if (command === 'serve' && (rest.length === 2 || rest.length === 3)) {
+    const port = rest[2] === undefined ? PORT : Number(rest[2]);
+    const server = pipServer(localModel(rest[0]), rest[1]);
+    server.on('error', () => { console.error('Pip could not open his port.'); process.exit(1); });
+    server.listen(port, '127.0.0.1', () => console.log('Pip listens, on this computer only.'));
+    for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { server.close(() => process.exit(0)); server.closeAllConnections(); });
+  } else if (command === 'ask' && rest.length >= 2) {
+    const got = await service('/ask', { language: rest[0], question: rest.slice(1).join(' ') });
+    console.log(printable(got.answer));
+    console.log(`(${HOW[/** @type {keyof typeof HOW} */ (got.by)] ?? 'unknown'})`);
+  } else if (command === 'status' && !rest.length) {
+    const got = await service('/status');
+    const words = { ready: 'ready', battery: 'resting, because this computer runs on battery', off: 'not there, so Pip answers by keyword' };
+    console.log(`  model    ${words[/** @type {keyof typeof words} */ (got.model)] ?? 'unknown'}\n  name     ${printable(got.name)}\n  answers  ${Number(got.answers)} reviewed ones`);
+  } else if (command === 'exam' && rest.length === 1) {
+    const rows = await sitExam(localModel(rest[0], { battery: () => false }).pick);
+    for (const r of rows) {
+      console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.guessed} answered that should not be, ${r.seconds.toFixed(1)} s each`);
+      for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
+    }
+  } else {
+    console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET');
+    process.exitCode = 2;
+  }
+} catch (e) {
+  console.error(e instanceof Error ? e.message : 'That did not work.');
+  process.exitCode = 1;
+}

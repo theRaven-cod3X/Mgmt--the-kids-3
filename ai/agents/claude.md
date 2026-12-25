@@ -437,3 +437,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Only `playShared()` in `app.js` passes the option `after`. The youth sites carry the same `shared-world.js` and show no film.
 - Every picture is drawn before the recording starts, so a slow phone makes the film later and never jerky. `MediaRecorder` writes the MP4; without it `gif.js` writes a GIF of eight colours. Both stay on the device.
 - `node scripts/check-film.cjs [folder]` plays six rounds and makes both films. Real phones, Safari and Firefox have not been tried.
+## Pip on a validator's computer (25 Dec 2026)
+- `server/pip-node/` and `deploy/dukat-pip.sh`, guide `docs/PIP-NODE.md`. The owner chose: only reviewed answers at first, all adult members may ask later, and a second vote before a newly trained Pip takes over.
+- The model is held to 14 words by a grammar, and `answer.js` looks the word up. Never send its text on.
+- `llama-server` leaves its socket file behind after a crash and then cannot open it again, so the unit removes it before every start.
+- Training the same small model gave other bytes with another number of threads or other processor instructions. The chain's training tasks pay for equal checksums only, so a learning phase needs one fixed recipe.

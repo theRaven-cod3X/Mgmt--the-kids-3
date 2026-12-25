@@ -12,7 +12,7 @@ If you want to draw a world, start at [How to play](../README.md). If you are re
 | 04 · DAO | Who decides? | Try the [caption proposal](DAO.md#a-worked-example). Compare the [Charter](CHARTER.md) with the [chain plan](CHAIN.md). |
 | 05 · DAO review | What is still unproven? | Check the [review register](../meta/analysis/DAO-REVIEW.md) and [release approval](CHANGES-BY-VOTE.md). Which decision needs a human? |
 | 06 · Community | Where does a question belong? | Follow the [music room example](https://github.com/theRaven-cod3X/The-forum/blob/main/COMMUNITY.md#from-the-music-room-to-a-useful-answer), [participation rules](../GOVERNANCE.md) and [operating guide](../deploy/COMMUNITY.md). |
-| 07 · Pip’s local model | Can Pip learn a safe follow-up? | [Read the five prepared cards](PIP-LLM.md#what-a-reader-can-try). Keep the experiment separate from [Pip’s public voice](PIP.md) and the [service](../deploy/PIP.md). |
+| 07 · Pip’s local model | Can Pip learn a safe follow-up? | [Read the five prepared cards](PIP-LLM.md#what-a-reader-can-try). On a validator's computer, [a local model points at reviewed answers](PIP-NODE.md). Keep the experiment separate from [Pip’s public voice](PIP.md) and the [service](../deploy/PIP.md). |
 | 08 · READMEs | How does the next reader find their way? | Start at [the game](../README.md#-grown-ups-corner), check the [analysis index](../meta/README.md) and [agent reviews](../ai/agents/README.md), then [return to Wallets](WALLETS.md). |
 
 ## Try a review without an account
