@@ -28,6 +28,15 @@ test('the contracts build names every contract that becomes a wasm file', () => 
   assert.deepEqual(built, deployable);
 });
 
+test('the desktop tests provide every generated resource in the Tauri bundle', () => {
+  const { resources } = JSON.parse(read('apps/dukat/src-tauri/tauri.conf.json')).bundle;
+  const files = /^\s*touch (.+)$/m.exec(desktop)?.[1].split(' ') ?? [];
+  for (const part of Object.keys(resources).filter((path) => path.startsWith('parts/'))) {
+    const path = 'src-tauri/' + part;
+    assert.ok(part.endsWith('/') ? files.some((file) => file.startsWith(path)) : files.includes(path), path);
+  }
+});
+
 test('every Rust lock file in the repository is scanned for known flaws', () => {
   const locks = tracked.filter((file) => /(^|\/)Cargo\.lock$/.test(file));
   assert.deepEqual(locks, ['apps/dukat/src-tauri/Cargo.lock', 'contracts/Cargo.lock'], 'a new lock file needs its own scan step');

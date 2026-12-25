@@ -930,3 +930,6 @@ The founding land in TestAFinishedGameOpensItsPlanet can yield too
 little wood for a ship in a single harvest. Collect each time the store
 fills, checking the founder's actual goods before launching. Advancing
 the clock farther without collecting cannot increase a full store.
+
+Tauri checks the bundled files even during cargo test. The desktop job
+needs a placeholder for every generated part, including dukat-net.
