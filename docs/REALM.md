@@ -383,7 +383,7 @@ Who picks the move? The seed of the city, so the same city has the same life. If
 
 A code holds numbers only: places, kinds, a few signs such as “under repair”, which citizens live where, and the looks of the figure. Goods, talks, the book of the city, the lines of other guests and names stay at home. `page/visit.js` builds the visited city anew from those numbers. One number out of range, a house in the sea or on another house, an unknown word or a code that unpacks to more than 250,000 characters refuses the whole code. All that people say on a visit is written in the game. The line of a guest is the only text that gets in: up to 80 letters, without hidden signs, shown as plain text.
 
-**Turning back.** A company told to turn back at the first trouble brings its food and gift home, picks a little fruit and can try again at once. A bold trip pays most, but even a strong company loses a unit in about one of thirteen trips over the pass.
+**Turning back.** A company told to turn back at the first trouble brings its food and gift home, picks a little fruit and can try again at once. A bold trip pays most, but even a strong company loses a unit in about one of ten trips over the pass.
 
 **After the temple.** While a large city waits, Pip proposes something that can be done again: a trip, a visit to an animal of the year, a talk, a swap, training, a feast or a walk. Each rests for some days after it was done, the crowded home for a week. Nothing is lost by leaving them. The list is `chores` in `page/city-view.js`.
 
