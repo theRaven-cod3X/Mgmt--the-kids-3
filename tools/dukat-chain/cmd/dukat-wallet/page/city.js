@@ -2,9 +2,10 @@
 import { FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, fresh, ground, hinder, joined, needed, offers, people, pile, stock, restore, room, supply, swap, swapped, tide, wants, wide, what } from './city-rules.js';
 import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
-import { Picture, TILTS, ZOOMS, goodIcon, person } from './city-draw.js';
+import { Picture, TILTS, ZOOMS, figure, goodIcon, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, route, step } from './mayor.js';
 import { look, wardrobe } from './looks.js';
+import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,10 +17,11 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const long = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${+(m / 60).toFixed(1)} h` : plural(+(m / 1440).toFixed(1), 'day'));
 const few = (n) => ({ 0.25: '¼', 0.5: '½' }[n] || String(n));
 const read = () => { try { return localStorage.getItem(SAVE); } catch { return null; } };
-const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify(city)); return true; } catch { return false; } };
+const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify(guest ? guest.own : city)); return true; } catch { return false; } };
 
 const known = (c) => { folkOf(c, Math.floor(Math.random() * 2 ** 31)); polisOf(c); return c; };
 let city = known(restore(read() || ''));
+let guest = null; // while the player visits a friend: { own: the own city, host, gift, code } and where the view was
 let tool = null; // the building in hand
 let spot = null; // the plot that is chosen
 let group = -1; // which buildings are shown
@@ -90,6 +92,9 @@ function take(kind) {
   if (tool) $('stage').focus({ preventScroll: true });
 }
 
+/** The name of whatever stands somewhere. */
+const title = (i) => (i.kind === 'home' ? (i.left ? 'Home' : HOMES[doing(city, i).word].name) : i.kind === 'market' ? 'Market square' : KINDS[i.kind].name);
+const keepsaid = (g) => (g.line === undefined ? `${FLOWERS[g.flower][0]}. A guest has left it here.` : `“${g.line}”`);
 /** What moves the people of a home, the strongest first. */
 function moodOf(i) {
   const all = moods(city, i).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), good = all.filter(([, n]) => n > 0).map(([t]) => t), bad = all.filter(([, n]) => n < 0).map(([t]) => t);
@@ -136,9 +141,10 @@ function here() {
   const site = tool && spot && !item ? fit(city, tool, spot.x, spot.y) : null;
   const no = site && hinder(city, tool, ...site);
   const cost = tool && Object.entries(KINDS[tool].cost).map(([g, n]) => `${few(n)} ${g}`).join(', ');
-  const name = item ? (item.kind === 'home' ? (item.left ? 'Home' : HOMES[doing(city, item).word].name) : item.kind === 'market' ? 'Market square' : KINDS[item.kind].name) : tool ? KINDS[tool].name : GROUNDS[g.ground];
+  const left = !tool && !item && seen(city).find((g) => g.x === spot.x && g.y === spot.y);
+  const name = left ? 'From a guest' : item ? title(item) : tool ? KINDS[tool].name : GROUNDS[g.ground];
   words($('card-name'), name);
-  words($('here'), item ? state(item).replace(`${name}. `, '') : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}` : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
+  words($('here'), item ? state(item).replace(`${name}. `, '') : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}` : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
   const preview = item || (site && !no ? { kind: tool, x: site[0], y: site[1], left: 0 } : null);
   const look = [k, preview?.id, preview?.x, preview?.y, city.best, city.folk.seed, daylight(city.minutes).season.name, !!city.party, item?.left > 0, item?.shut, item?.kind === 'home' && doing(city, item).word].join();
   $('face').hidden = !k;
@@ -161,6 +167,7 @@ function bar(name, right, part, small, won) {
 }
 function show() {
   snapshot = '';
+  if (guest) { showGuest(); return; }
   const flow = flows(city), use = wants(city), most = room(city), folk = people(city);
   for (const g of GOODS) flow[g] -= use[g];
   for (const g of GOODS) {
@@ -226,6 +233,7 @@ function show() {
       }));
     }
   }
+  if ($('visit-box').open) gifts();
   if ($('goal-box').open) $('goal-list').replaceChildren(...[...GOALS].sort((a, b) => city.done.includes(a.id) - city.done.includes(b.id)).map((g) => { const won = city.done.includes(g.id), far = won ? g.need : Math.min(g.need, g.far(city)); return bar(g.name, `${far}/${g.need}`, far / g.need, `${g.text} Gift: ${Object.entries(g.gift).map(([k, n]) => `${n} ${k}`).join(', ')}.`, won); }));
 }
 /** The part of the council that waits for the player: the trouble of the week, the two advisers, the families, the law and the borders. */
@@ -273,6 +281,7 @@ function meetings() {
   const key = JSON.stringify([all.map((c) => [c.id, c.now, feels(c), c.wish, c.sails > 0]), f.ties, f.log.length, f.log.at(-1)]);
   if (key === told) return;
   told = key;
+  for (const id of ['tales', 'tales-title']) $(id).hidden = Boolean(guest);
   const at = document.activeElement?.closest('#folk li')?.dataset.who;
   words($('folk-word'), all.length ? `${plural(all.length, 'person', 'people')} with a name ${all.length === 1 ? 'lives' : 'live'} here. They decide for themselves.` : 'Nobody yet. The first one comes when ten people live here.');
   $('folk').replaceChildren(...all.map((c) => {
@@ -281,6 +290,7 @@ function meetings() {
     const about = [c.sails ? 'Leaves on the next boat.' : c.wish ? `Wishes for ${WISHES[c.wish.id].text}${c.wish.promised ? ', and you promised it' : ''}.` : '', bonds(true).length ? `Friends with ${bonds(true).join(' and ')}.` : '', bonds(false).length ? `At odds with ${bonds(false).join(' and ')}.` : ''].filter(Boolean).join(' ');
     const rest = el('div', 'rest'), li = el('li', '', pic, el('div', '', el('h3', '', p.name), el('p', 'quiet', `${cap(p.trade)}, ${feels(c)}`)), rest);
     li.dataset.who = c.id;
+    if (guest) rest.append(el('p', 'said', p.lines.hello)); // the game's own words, never the file's
     if (n) rest.append(el('p', 'said', n.words));
     if (n?.own) rest.append(el('p', 'quiet small', 'In the words of the language model on this computer. They can be wrong.'));
     if (n?.say) rest.append(el('p', 'you', `You: ${n.say}.`), el('p', 'said', n.end));
@@ -296,7 +306,7 @@ function list() {
   const at = document.activeElement?.dataset.item;
   $('list').replaceChildren(...city.items.filter((i) => i.kind !== 'road').map((i) => {
     const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('button');
-    li.className = 'row block'; p.textContent = state(i); b.type = 'button'; b.textContent = me.on ? 'Walk there' : 'Go there'; b.dataset.item = i.id;
+    li.className = 'row block'; p.textContent = guest ? [title(i), hello(city, i).text].join('. ') : state(i); b.type = 'button'; b.textContent = me.on ? 'Walk there' : 'Go there'; b.dataset.item = i.id;
     b.addEventListener('click', () => { shut(); if (me.on) { head(i.x, i.y); $('stage').focus(); return; } guided = false; tool = null; group = -1; spot = { x: i.x, y: i.y }; picture.go(i.x + wide(i.kind) / 2, i.y + wide(i.kind) / 2); show(); $('stage').focus(); });
     li.append(p, b); return li;
   }));
@@ -376,7 +386,7 @@ try { $('logout').hidden = !localStorage.getItem(JOINED); } catch { /* nobody is
 $('logout').addEventListener('click', () => { keep(); localStorage.removeItem(JOINED); $('logout').hidden = true; words($('menu-word'), 'Logged out. Your wallet stays safe in Keplr, and the city is saved.'); });
 $('again').addEventListener('click', () => box('reset-box'));
 $('replace-city').addEventListener('click', () => {
-  if (me.on) rest(); me.x = null; city = known(fresh()); walkers.length = effects.length = 0; places.clear(); before = null;
+  if (me.on) rest(); me.x = null; change(known(fresh()));
   picture.go(50, 46); shut(); off(); tell('A new camp', true); keep();
 });
 const turn = (by) => { view.turn = (view.turn + by + 4) % 4; tell(`North is ${['up', 'on the right', 'down', 'on the left'][view.turn]}.`); show(); };
@@ -471,7 +481,7 @@ function walk() {
   guided = false; over = null; tool = null; group = -1;
   const door = me.x === null || !free(city, Math.floor(me.x), Math.floor(me.y)) ? doorstep(city) : me;
   Object.assign(me, { on: true, x: door.x, y: door.y, path: [], goal: null, wish: 0, far: view.zoom });
-  view.zoom = Math.max(view.zoom, 3); zoom(0); picture.go(me.x, me.y);
+  view.zoom = Math.max(view.zoom, 3); zoom(0); $('walk-end').hidden = Boolean(guest); picture.go(me.x, me.y);
   $('sight').classList.add('walking'); $('walk').hidden = false;
   arrive(); show(); $('stage').focus({ preventScroll: true });
   $('stage').setAttribute('aria-label', 'You walk through the city');
@@ -501,14 +511,16 @@ function arrive() {
 /** What the bar below says about whatever stands beside the figure. */
 function stand() {
   if (!free(city, Math.floor(me.x), Math.floor(me.y))) { Object.assign(me, doorstep(city), { path: [], goal: null }); } // a gate closed on it, or a family built its home there
-  const i = beside(city, me, me.wish), who = i && livesIn(city, i), said = i && greeting(city, i);
+  const at = (p, far) => p && !me.wish && Math.hypot(p.x - me.x, p.y - me.y) < far, left = seen(city).find((g) => at({ x: g.x + 0.5, y: g.y + 0.5 }, 0.8)), mayor = !left && guest && at(guest.host, 2.3);
+  const i = mayor || left ? null : beside(city, me, me.wish), who = i && livesIn(city, i), said = mayor ? { text: WELCOME, said: true } : left ? { text: left.line === undefined ? keepsaid(left) : left.line, said: left.line !== undefined } : i && (guest ? hello : greeting)(city, i);
   spot = i ? { x: i.x, y: i.y } : null;
-  me.by = i?.id;
-  words($('walk-name'), !i ? 'In the open' : i.kind === 'home' ? (i.left ? 'Home' : HOMES[doing(city, i).word].name) : i.kind === 'market' ? 'Market square' : KINDS[i.kind].name);
-  words($('walk-said'), !i ? 'Press a place or a building to walk there.' : said.said ? `“${said.text}”` : said.text);
+  me.by = beside(city, me, me.wish)?.id;
+  $('walk-gift').hidden = !guest;
+  words($('walk-name'), mayor ? 'The mayor of this city' : left ? 'From a guest' : i ? title(i) : 'In the open');
+  words($('walk-said'), !said ? 'Press a place or a building to walk there.' : said.said ? `“${said.text}”` : said.text);
   $('walk-visit').hidden = !who; if (who) words($('walk-visit'), `Visit ${nameOf(who)}`);
-  $('walk-trade').hidden = i?.kind !== 'quay' || i.left > 0 || !joined(city).has(i.id);
-  $('walk-gate').hidden = i?.kind !== 'tower' || i.left > 0; words($('walk-gate'), i?.shut ? 'Open the gate' : 'Close the gate');
+  $('walk-trade').hidden = Boolean(guest) || i?.kind !== 'quay' || i.left > 0 || !joined(city).has(i.id);
+  $('walk-gate').hidden = Boolean(guest) || i?.kind !== 'tower' || i.left > 0; words($('walk-gate'), i?.shut ? 'Open the gate' : 'Close the gate');
 }
 /** Where a key on the keyboard leads, seen from here. */
 const toward = ([a, b]) => { const [u, v] = picture.spin(me.x, me.y), [x, y] = picture.back(u + a, v + b); return [x - me.x, y - me.y]; };
@@ -519,7 +531,7 @@ function walkKey(e) {
     if (glides()) me.keys.add(k); else { me.way = toward(WAYS[k]); const to = step(city, me, ...me.way); if (to) Object.assign(me, to); arrive(); }
     return true;
   }
-  const act = { Enter: () => ['walk-visit', 'walk-trade', 'walk-gate'].map($).find((b) => !b.hidden)?.click(), Escape: rest, q: () => turn(-1), e: () => turn(1), n: north, p: halt, '+': () => zoom(1), '=': () => zoom(1), '-': () => zoom(-1), t: tilt }[k];
+  const act = { Enter: () => ['walk-visit', 'walk-trade', 'walk-gate', 'walk-gift'].map($).find((b) => !b.hidden)?.click(), Escape: guest ? () => tell('“Go home” ends the visit.') : rest, q: () => turn(-1), e: () => turn(1), n: north, p: halt, '+': () => zoom(1), '=': () => zoom(1), '-': () => zoom(-1), t: tilt }[k];
   if (act) act();
   return Boolean(act);
 }
@@ -547,6 +559,103 @@ function wander(seconds) {
 }
 $('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
 for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());
+
+// ---------- visits ----------
+
+/** Puts another city before the player, without anything that belonged to the last one. */
+function change(next) {
+  city = next; walkers.length = effects.length = 0; places.clear(); before = null; flood = null; told = lastScene = lastMap = ''; owed = 0;
+  Object.assign(me, { wish: 0, by: 0, path: [], goal: null, behind: false });
+  guided = false; over = spot = tool = null; group = -1;
+}
+/** Lets the player walk through a friend's city. The own city waits, and nothing here is saved. */
+function visit(from) {
+  if (me.on) rest();
+  guest = { own: city, x: me.x, y: me.y, view: { ...view }, pace, gift: null };
+  shut(); me.x = null; change(from.city); guest.host = { ...host(city), look: from.look };
+  pace = 1; for (const id of ['own-bar', 'guest-bar']) $(id).hidden = id === 'own-bar';
+  $('sight').classList.add('guest'); $('line').value = ''; $('wrapped').hidden = true;
+  walk(); tell('Welcome, guest!', true);
+}
+function home() {
+  const { own, x, y, view: was, pace: speed } = guest;
+  shut(); rest(); guest = null; change(own); Object.assign(me, { x, y }); Object.assign(view, was); pace = speed;
+  for (const id of ['own-bar', 'guest-bar']) $(id).hidden = id === 'guest-bar';
+  $('sight').classList.remove('guest'); zoom(0); show(); tell('Home again. Nothing has changed here.'); $('stage').focus({ preventScroll: true });
+}
+$('go-home').addEventListener('click', home);
+function showGuest() {
+  words($('guest-name'), `Visiting a ${STAGES[city.best].name.toLowerCase()} · ${daylight(city.minutes).season.name}`);
+  $('needle').dataset.turn = String(view.turn); $('card').hidden = $('tray').hidden = true;
+  if (me.on) stand();
+  if ($('folk-box').open) meetings();
+  if ($('list-box').open) list();
+}
+/** Copies a code, or shows it marked so that the player can copy it. */
+async function copy(field, word) {
+  try { await navigator.clipboard.writeText(field.value); words(word, 'Copied. Now paste it into a message to your friend.'); } catch { field.focus(); field.select(); words(word, 'Copying is off here. The code is marked, so copy it by hand.'); }
+}
+const old = 'This browser is too old for codes. An update helps.';
+$('give-code').addEventListener('click', async () => {
+  try { $('given-code').value = await give(city, look); } catch { words($('give-word'), old); return; }
+  keep(); $('given').hidden = false; await copy($('given-code'), $('give-word'));
+});
+$('give-file').addEventListener('click', async () => {
+  try {
+    const a = el('a'), url = URL.createObjectURL(new Blob([await give(city, look) + '\n'], { type: 'text/plain' }));
+    a.href = url; a.download = 'my-city.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    keep(); words($('give-word'), 'The file is called my-city.txt. Send it to your friend.');
+  } catch { words($('give-word'), old); }
+});
+/** Opens whatever a friend sent. A city begins a visit, and a gift goes to its place. */
+async function opened(text) {
+  words($('got-word'), '');
+  const got = await openCode(text), no = got.why || (got.gift && accept(city, got.gift));
+  if (no) { words($('got-word'), typeof DecompressionStream === 'undefined' ? old : no); $('got-code').focus(); return; }
+  $('got-code').value = '';
+  if (got.city) { visit(got.city); return; }
+  keep(); show(); tell('A gift from a friend!', true); $('gifts').querySelector('button')?.focus();
+}
+$('open-code').addEventListener('click', () => opened($('got-code').value));
+$('open-example').addEventListener('click', () => opened(EXAMPLE));
+$('open-file').addEventListener('click', () => $('got-file').click());
+$('got-file').addEventListener('change', async () => {
+  const [file] = $('got-file').files; if (!file) return;
+  let text = ''; try { text = file.size > 100000 ? 'x'.repeat(100000) : await file.text(); } catch { /* then it stays empty */ }
+  $('got-file').value = ''; await opened(text);
+});
+/** What friends left, the newest first. Their lines are shown as plain text. */
+let laid = '';
+function gifts() {
+  const all = giftsOf(city), key = JSON.stringify([all, all.map((g) => free(city, g.x, g.y))]);
+  if (key === laid) return;
+  laid = key;
+  $('gifts').replaceChildren(...(all.length ? [...all].reverse().map((g) => {
+    const pic = el('canvas'), text = el('p', 'said', g.line === undefined ? FLOWERS[g.flower][0] : `“${g.line}”`), button = (word, does) => { const b = el('button', '', word); b.type = 'button'; b.addEventListener('click', does); return b; };
+    pic.width = pic.height = 128; pic.setAttribute('aria-hidden', 'true'); person(pic, faceOf(g.look)); text.dir = 'auto';
+    return el('li', '', pic, el('div', '', text, el('p', 'quiet', free(city, g.x, g.y) ? 'From a guest' : 'From a guest. Something stands on its place now.')), el('div', 'rest acts',
+      button('Show me the place', () => { shut(); if (me.on) rest(); picture.go(g.x + 0.5, g.y + 0.5); spot = { x: g.x, y: g.y }; tool = null; show(); $('stage').focus(); }),
+      button('Take it away', () => { city.gifts = giftsOf(city).filter((o) => o !== g); keep(); show(); $('visit-title').focus({ preventScroll: true }); })));
+  }) : [el('li', 'quiet', 'Nothing yet.')]));
+}
+/** Leaves a flower or a line where the guest stands, and makes the code for it. */
+async function leave(what) {
+  const n = guest.gift?.n ?? crypto.getRandomValues(new Uint32Array(1))[0], x = Math.floor(me.x), y = Math.floor(me.y), gift = { n, x, y, look, ...what };
+  city.gifts = [...giftsOf(city).filter((g) => g !== guest.gift).slice(0, 23), gift]; guest.gift = gift;
+  for (const [i, b] of [...$('flowers').children].entries()) b.setAttribute('aria-pressed', String(i === gift.flower));
+  words($('copy-word'), ''); $('gift-code').value = await wrap(city, gift);
+  $('wrapped').hidden = false; $('copy-gift').scrollIntoView({ block: 'nearest' }); show();
+}
+FLOWERS.forEach(([name], flower) => {
+  const c = el('canvas'), b = el('button', '', c, name); c.width = c.height = 120; c.setAttribute('aria-hidden', 'true'); figure(c, keepsake({ flower }));
+  b.type = 'button'; b.addEventListener('click', () => { words($('line-word'), ''); leave({ flower }); }); $('flowers').append(b);
+});
+$('leave-line').addEventListener('click', () => {
+  const line = clean($('line').value); $('line').value = line;
+  words($('line-word'), line ? '' : 'Write something first.');
+  if (line) leave({ line }); else $('line').focus();
+});
+$('copy-gift').addEventListener('click', () => copy($('gift-code'), $('copy-word')));
 
 // ---------- time ----------
 
@@ -636,7 +745,8 @@ function frame(now) {
   last = drawn = now;
   owed += seconds * PACES[pace][1];
   const minutes = Math.floor(owed / 5) * 5;
-  if (minutes) {
+  if (minutes && guest) { owed -= minutes; city.minutes += minutes; changed = true; } // only the sun moves on a visit
+  else if (minutes) {
     owed -= minutes; changed = true; snapshot = '';
     const slow = near && Date.now() > rests, news = live(city, minutes, slow || thinks);
     if (slow) think();
@@ -661,9 +771,9 @@ function frame(now) {
   const calls = waiting(city).map((c) => city.items.find((i) => i.id === c.home)).filter(Boolean);
   // A paused or reduced-motion city needs paint only after a visible change.
   if (!animate && !snapshot) snapshot = stillFrame(city, wishes.night);
-  const water = sea();
+  const water = guest ? null : sea();
   const canPay = tool && at && Object.entries(KINDS[tool].cost).every(([g, n]) => city.goods[g] >= n);
-  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
+  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
   if (scene && scene === lastScene && !picture.unfinished) return;
   lastScene = scene;
   const item = at && what(city, at.x, at.y);
@@ -671,7 +781,7 @@ function frame(now) {
   const mark = !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, me: me.on && { ...me, look } });
+    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, gifts: seen(city), host: guest?.host, me: me.on && { ...me, look } });
   if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
 addEventListener('pagehide', keep);

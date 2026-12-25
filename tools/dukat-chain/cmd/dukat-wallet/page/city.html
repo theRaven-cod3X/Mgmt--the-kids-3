@@ -11,11 +11,16 @@
 </head>
 <body class="town">
 <h1 class="unseen">A city to try</h1>
-<header class="bar">
+<header class="bar" id="own-bar">
   <button type="button" id="menu" aria-label="Menu"><i class="burger" aria-hidden="true"></i><span class="word">Menu</span></button>
   <button type="button" id="hall"><span id="stage-name"></span><small id="date"></small><progress id="grown" aria-hidden="true"></progress></button>
   <button type="button" id="goals" aria-label="Goals"><i class="cup" aria-hidden="true">★</i><span class="word">Goals</span> <b id="done"></b></button>
   <button type="button" id="pace"><i id="pace-sign" aria-hidden="true"></i><span class="word" id="pace-word"></span></button>
+</header>
+<header class="bar" id="guest-bar" aria-label="Visit" hidden>
+  <button type="button" class="go" id="go-home">Go home</button>
+  <p id="guest-name"></p>
+  <button type="button" data-open="list-box">Places</button>
 </header>
 <main class="sight" id="sight">
   <canvas id="stage" tabindex="0" role="application" aria-label="The city, seen at a slant" aria-describedby="keys"></canvas>
@@ -53,7 +58,7 @@
     <section class="walk" id="walk" aria-label="Your walk" hidden>
       <button type="button" id="walk-look" data-open="look-box" data-tip="Change your figure" aria-label="Change your figure"><canvas id="walk-face" width="128" height="128" aria-hidden="true"></canvas></button>
       <div class="words" aria-live="polite"><h2 id="walk-name"></h2><p id="walk-said"></p></div>
-      <div class="acts"><button type="button" class="go" id="walk-visit" hidden></button><button type="button" class="go" id="walk-trade" hidden>Swap goods</button><button type="button" id="walk-gate" hidden></button><button type="button" id="walk-end">End the walk</button></div>
+      <div class="acts"><button type="button" class="go" id="walk-gift" data-open="gift-box" hidden>Leave something</button><button type="button" class="go" id="walk-visit" hidden></button><button type="button" class="go" id="walk-trade" hidden>Swap goods</button><button type="button" id="walk-gate" hidden></button><button type="button" id="walk-end">End the walk</button></div>
     </section>
     <nav class="dock" id="dock" aria-label="Build"></nav>
   </div>
@@ -70,7 +75,7 @@
     <a class="button go" href="realm.html">Save and leave the city</a>
     <nav aria-label="Pages"><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="game.html">Game</a><a class="button" href="realm.html">World</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is only for trying. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -96,6 +101,38 @@
   <div class="acts"><button type="button" id="look-any">Surprise me</button></div>
   <p class="quiet small" id="look-word" role="status"></p>
   <div class="looks" id="looks"></div>
+</dialog>
+<dialog id="visit-box" aria-labelledby="visit-title">
+  <header><h2 id="visit-title" tabindex="-1">Visits</h2><button type="button" data-close>Done</button></header>
+  <h3>Show your city</h3>
+  <p class="quiet">Give a friend a code or a file. It holds your buildings, the citizens and your figure as they are now. It holds no name, no goods and no talks.</p>
+  <div class="acts"><button type="button" class="go" id="give-code">Copy a code</button><button type="button" id="give-file">Save as a file</button></div>
+  <p class="quiet small" id="give-word" role="status"></p>
+  <label class="code" id="given" hidden><span>The code of your city</span><textarea id="given-code" rows="3" readonly spellcheck="false"></textarea></label>
+  <h3>Open what a friend sent</h3>
+  <p class="quiet">Paste the code of a city to visit it, or the code of a gift to put it into your city.</p>
+  <label class="code"><span>Code from a friend</span><textarea id="got-code" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="got-word"></textarea></label>
+  <p class="wrong" id="got-word" role="alert"></p>
+  <div class="acts"><button type="button" class="go" id="open-code">Open the code</button><button type="button" id="open-file">Open a file</button><button type="button" id="open-example">Visit an example</button></div>
+  <input type="file" id="got-file" accept=".txt,text/plain" hidden aria-label="File from a friend">
+  <h3>What friends left</h3>
+  <ul class="folk" id="gifts"></ul>
+  <p class="quiet small">Nothing is sent by this page. You choose who gets a code. Whoever has it can look at the city but can’t change it.</p>
+</dialog>
+<dialog id="gift-box" aria-labelledby="gift-title">
+  <header><h2 id="gift-title">Leave something</h2><button type="button" data-close>Done</button></header>
+  <p class="quiet">One flower or one line stays where you stand. If you choose again, the new one takes its place.</p>
+  <div class="looks"><fieldset><legend>A flower</legend><div class="flowers" id="flowers"></div></fieldset></div>
+  <label class="code"><span>Or a line, up to 80 letters</span><input type="text" id="line" maxlength="80" autocomplete="off"></label>
+  <div class="acts"><button type="button" id="leave-line">Leave this line</button></div>
+  <p class="wrong" id="line-word" role="alert"></p>
+  <section id="wrapped" hidden>
+    <h3>Now send it</h3>
+    <p>Send this code to your friend. They paste it in their menu under “Visits”.</p>
+    <label class="code"><span>The code of your gift</span><textarea id="gift-code" rows="3" readonly spellcheck="false"></textarea></label>
+    <div class="acts"><button type="button" class="go" id="copy-gift">Copy the code</button></div>
+    <p class="quiet small" id="copy-word" role="status"></p>
+  </section>
 </dialog>
 <dialog id="hall-box" aria-labelledby="hall-title">
   <header><h2 id="hall-title" tabindex="-1">Under the linden</h2><button type="button" data-close>Done</button></header>
@@ -130,7 +167,7 @@
   <header><h2 id="folk-title" tabindex="-1">Citizens</h2><button type="button" data-close>Done</button></header>
   <p class="quiet" id="folk-word"></p>
   <ul class="folk" id="folk"></ul>
-  <h3>What happened</h3>
+  <h3 id="tales-title">What happened</h3>
   <ul class="tales" id="tales"></ul>
 </dialog>
 <dialog id="swap-box" aria-labelledby="swap-title">
@@ -153,6 +190,7 @@
   <h3>Pip’s advice</h3><p>Press a tip to see a place. Press the goods above the map for your stores. Check the cost, then choose “Build here” or close the card. The × beside a tip puts it away. Press “Tip” to find it again.</p>
   <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads, dikes, spikes and walls are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
   <h3>Your own figure</h3><p>Press your face beside the small map to walk through the city yourself, or W on the keyboard. Press a place or a building and your figure finds the way, faster on roads. The arrow keys, or W, A, S and D, walk along the streets, two keys at once walk between them, Enter visits, and Escape ends the walk. Whoever lives or works beside you says something. At night you carry a lantern. Walls, spikes and closed gates stop you too. Your walk changes nothing in the city, and time goes on or stands still as you like. In the menu, under “Your figure”, you choose skin, hair, clothes and hat. All of it is free.</p>
+  <h3>Visits</h3><p>In the menu, under “Visits”, you give your city away as a code or a file. A friend who opens it walks through it as a guest, meets your figure at the market square and can leave one flower or one line. That is a code too. When you paste it under “Visits”, the gift stands in your city. A guest can change nothing, and your own city waits while you visit another.</p>
   <h3>Neighbours</h3><p>The Game of Life runs through your streets. A home counts the homes that touch it, corners too. With two or three it is a painted house for eight people. Alone, or with one, it is a hut under turf for three. With four or more it is crowded, and people grumble. An orchard between painted houses gives each of them room for two more, so rings of homes hold more people than blocks. A well makes up for one missing neighbour. A minus sign means too few neighbours, a plus sign too many.</p>
   <h3>Families that ask</h3><p>At dawn the rule of Life has an idea of its own. Where three homes meet a free place, a new family wants to begin. A lonely or crowded family wants to move. You say yes or no, and no costs nothing.</p>
   <h3>The store</h3><p>Everything lies in the store at the market square. A home needs a road at most three plots away to get all of it. Near the market or a granary people also fetch grain on foot. People need grain. Fish, beer and flax make them content. An empty bowl means that no grain comes. Without it, families leave.</p>

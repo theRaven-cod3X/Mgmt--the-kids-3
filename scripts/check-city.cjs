@@ -220,7 +220,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
       if (scene === 'town') {
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
-        await click('#menu'); await click('[data-open="list-box"]'); await shot('list');
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list');
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
         // Beyond the last plot there is only open sea, in every direction of the view.
@@ -235,10 +235,41 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click('#walk-look'); await shot('figure'); await click('#looks fieldset:last-child button:nth-of-type(2)');
         assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('dukat-mayor'))).head, 1);
         await page.locator('#looks fieldset:last-child').scrollIntoViewIfNeeded(); await shot('figure-low'); await key('Escape');
-        await click('#menu'); await click('[data-open="list-box"]'); await click(`[data-item="${quay}"]`);
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await click(`[data-item="${quay}"]`);
         assert.equal(await page.textContent('#walk-name'), 'Landing place');
         await shot('walk-quay'); await click('#walk-trade'); await key('Escape'); await click('#walk-end');
         assert.ok(await page.isVisible('#dock')); await key('Escape');
+        // Give the city away, visit it as a guest, leave a flower and then a line, go home and put the gift into the own city.
+        const before = await page.evaluate(() => localStorage.getItem('dukat-city-to-try'));
+        await click('#menu'); await click('[data-open="visit-box"]'); await click('#give-code');
+        await page.waitForFunction(() => document.getElementById('give-word').textContent);
+        const code = await page.inputValue('#given-code'); assert.match(code, /^dukat-city-1\.[\w-]+\.$/);
+        await shot('visits');
+        const [file] = await Promise.all([page.waitForEvent('download'), click('#give-file')]);
+        assert.equal(fs.readFileSync(await file.path(), 'utf8').trim(), code);
+        await page.fill('#got-code', code.slice(0, 300) + 'x.'); await click('#open-code');
+        await page.waitForFunction(() => /broken/.test(document.getElementById('got-word').textContent));
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'got-code'); await shot('visits-broken');
+        await page.setInputFiles('#got-file', { name: 'city.txt', mimeType: 'text/plain', buffer: Buffer.from(code) });
+        await page.waitForSelector('#go-home'); await page.waitForTimeout(4400); await shot('guest');
+        assert.match(await page.textContent('#walk-name'), /mayor/);
+        for (const id of ['menu', 'pace', 'dock', 'stores', 'go-walk', 'walk-end', 'walk-gate', 'walk-trade']) assert.ok(!await page.isVisible('#' + id), id + ' is not for guests');
+        await key('Escape'); await key('b'); await key('Delete'); assert.ok(await page.isVisible('#go-home'));
+        for (let k = 0; k < 4; k++) await key('ArrowDown');
+        await click('#walk-gift'); await shot('gift'); await click('#flowers button:nth-child(4)');
+        await page.waitForFunction(() => document.getElementById('gift-code').value); await shot('gift-code');
+        const flower = await page.inputValue('#gift-code');
+        await page.fill('#line', '<b>Good bread!</b>'); await click('#leave-line');
+        await page.waitForFunction((was) => document.getElementById('gift-code').value !== was, flower);
+        const gift = await page.inputValue('#gift-code'); await key('Escape'); await shot('gift-left');
+        assert.equal(await page.textContent('#walk-said'), '“<b>Good bread!</b>”');
+        await click('#guest-bar [data-open="list-box"]'); await shot('places'); await key('Escape');
+        await click('#go-home'); assert.ok(await page.isVisible('#dock'));
+        assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem('dukat-city-to-try'))).items, JSON.parse(before).items);
+        await click('#menu'); await click('[data-open="visit-box"]'); await page.fill('#got-code', gift); await click('#open-code');
+        await page.waitForSelector('#gifts canvas'); assert.equal(await page.textContent('#gifts .said'), '“<b>Good bread!</b>”');
+        await page.waitForTimeout(4400); await page.locator('#gifts').scrollIntoViewIfNeeded(); await shot('gifts');
+        await page.locator('#gifts button').first().click(); await shot('gift-home'); await key('Escape');
       }
       if (scene === 'water') { await click('#hall'); await shot('council'); await page.locator('#show-water').scrollIntoViewIfNeeded(); await shot('council-low'); await key('Escape'); await click('#dock button:nth-child(5)'); await shot('borders'); await click('#dock button:nth-child(5)'); }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
