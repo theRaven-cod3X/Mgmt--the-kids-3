@@ -137,9 +137,16 @@ func TestPracticeMembers(t *testing.T) {
 	// The newest comes first, and with the Senate in its seats that is the next one.
 	elections := seen["elections"].([]any)
 	first := elections[len(elections)-1].(answers)
+	t.Log("seats taken:", seen["seated"], "sealed and opened ballots:", first["sealed"], first["opened"])
 	require.Equal(t, 1.0, first["id"])
 	require.Equal(t, "counted", first["state"])
-	t.Log("seats taken:", seen["seated"], "sealed and opened ballots:", first["sealed"], first["opened"])
+	won := 0
+	for _, r := range first["results"].([]any) {
+		if r.(answers)["won"] != nil {
+			won++
+		}
+	}
+	require.EqualValues(t, won, seen["seated"], "whoever won sits")
 }
 
 // lines collects what a program prints while the test reads it.
