@@ -2,6 +2,7 @@
 
 ## Find the latest evidence
 
+- **[Full 2+1 review of the Dukát app](claude-full-review.md)**, 25 December 2026: every element scored, 25 findings to pick up
 - [Codex working notes](codex.md) and [interface review](codex-ui-review.md)
 - [Claude working notes](claude.md), [general review](claude-review.md) and [backend review](claude-backend-review.md)
 - [Historical DAO audit](claude-dao-audit.md) and [current DAO review register](../../meta/analysis/DAO-REVIEW.md)
