@@ -134,6 +134,8 @@ Up to 25 members, drawn by lot, answer one question. [The program's guide](../to
 
 Both proposals go through the vote like any other. A juror who answered is owed the pay when the case closes with a verdict, and the page then shows **Take my pay**. A chain that began before there was pay does not have it.
 
+**Pay for the validators' jobs.** The pool they are paid from starts empty. `dukat-wallet fill-pool 100` proposes to move 100 DUKT from the treasury, votes yes with all your wallets, and carries it out: about 43 minutes with quick days, one passphrase. Each day a hundredth of the pool goes to the validators who did a job.
+
 ## Elect the Senate
 
 A quick chain elects its first Senate two hours after it began. [The program's guide](../tools/dukat-chain/README.md#the-senate) has the rules.

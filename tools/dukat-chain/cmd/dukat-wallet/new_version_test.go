@@ -49,7 +49,7 @@ func TestTheScheduleOfANewVersion(t *testing.T) {
 		{"voting", 2, "Vote 2 of 2", at(79), 0},
 	} {
 		p.State, p.Round = x.state, x.round
-		says, next, later := schedule(p, 60)
+		says, next, later := schedule(p, 60, "the chain stops for the new program")
 		require.Contains(t, says, x.says)
 		require.Equal(t, x.next, next)
 		require.Len(t, later, x.later)
@@ -58,7 +58,39 @@ func TestTheScheduleOfANewVersion(t *testing.T) {
 		}
 	}
 	p.State, p.Wait = "queued", &waitingView{ReadyAt: at(93)}
-	says, next, _ := schedule(p, 60)
+	says, next, _ := schedule(p, 60, "the chain stops for the new program")
 	require.Contains(t, says, "waits until 11:33 on 1 May")
 	require.Equal(t, at(93), next)
+}
+
+func TestTheVoteThatFillsThePool(t *testing.T) {
+	e, err := poolErrand("100")
+	require.NoError(t, err)
+	does, err := e.draft.actions()
+	require.NoError(t, err)
+	require.Len(t, does, 1)
+	raw, err := json.Marshal(does[0])
+	require.NoError(t, err)
+	require.Equal(t, "Move 100 DUKT from the treasury to the pool for training work", inWords(raw))
+
+	about := func(id uint64, state string, wait *waitingView, actions ...json.RawMessage) proposalView {
+		return proposalView{ID: id, State: state, Wait: wait, Actions: actions}
+	}
+	other := json.RawMessage(strings.Replace(string(raw), "100000000", "200000000", 1))
+	require.NotEqual(t, raw, other)
+	now, failed := e.find([]proposalView{
+		about(1, "queued", &waitingView{Done: true}, raw), // filled before, and may be again
+		about(2, "rejected", nil, raw),
+		about(3, "voting", nil, other),
+		about(4, "voting", nil, raw, other),
+	})
+	require.Nil(t, now)
+	require.EqualValues(t, 2, failed.ID)
+	now, _ = e.find([]proposalView{about(5, "queued", &waitingView{}, raw)})
+	require.EqualValues(t, 5, now.ID)
+
+	for _, bad := range []string{"", "0", "-1", "a lot"} {
+		_, err := poolErrand(bad)
+		require.Error(t, err, bad)
+	}
 }

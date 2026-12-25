@@ -83,7 +83,7 @@ If all seals of a training task are in but do not agree, nobody new is called. A
 
 A trainer works on their own computer and hands in a **seal**: the SHA-256 of `<task id>:<trainer's address>:<SHA-256 of the result>`. Nobody can read a result out of a seal, and a copied seal pays the copier nothing, because it holds another address. When the auditor accepts a result, its hash becomes public and anyone can check every seal. The model and the training data never touch the chain.
 
-The contributor pool starts empty. New dukáty fill it only after the founding term, so until then someone has to send dukáty there with `MsgFundPool`, for example the treasury after a vote. Whether and how much is the Assembly's choice, and no amount is written into the program.
+The contributor pool starts empty. New dukáty fill it only after the founding term, so until then someone has to send dukáty there with `MsgFundPool`, for example the treasury after a vote. Whether and how much is the Assembly's choice, and no amount is written into the program. `dukat-wallet fill-pool 100` proposes to move 100 DUKT from the treasury and takes that through its vote: about 43 minutes on a quick practice chain.
 
 ## Test it
 
