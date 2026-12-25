@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Jopo limeona kwamba hili haliwezi kusubiri. Upigaji kura mmoja wa siku saba unaamua, kwa theluthi mbili.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Kanuni ya ulinzi iliyolegezwa na msimbo mpya zinahitaji theluthi mbili, mara mbili. Kanuni kali zaidi inahitaji zaidi ya nusu',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Hili linahitaji kupiga kura mara mbili, kwa theluthi mbili kila mara. Fomu sasa imewekwa hivyo.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Hili linahitaji kupiga kura mara mbili, kwa theluthi mbili kila mara. Mapema zaidi inaanza: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Seva ya mchezo inasema uanachama wako utaisha. Zimebaki {0}. Ukitaka kubaki, sema.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Seva ya mchezo inasema uanachama wako unaisha sasa. Ukitaka kubaki, sema.',
 	'I stay': 'Ninabaki',

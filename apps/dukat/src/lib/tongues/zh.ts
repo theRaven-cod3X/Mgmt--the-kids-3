@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': '陪审团认定这件事不能等。由一次为期七天的投票决定，需要三分之二。',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': '放宽保护规则和新代码需要三分之二，两次。更严格的规则需要过半数',
 	'It needs two votes, with two thirds each time. The form is set to that now.': '这需要两次投票，每次都要三分之二。表单现在已这样设置。',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': '这需要两次投票，每次都要三分之二。最早开始：{0}。',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': '游戏服务器说你的成员资格将要结束。还剩 {0}。如果你想留下，请说出来。',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': '游戏服务器说你的成员资格现在就要结束。如果你想留下，请说出来。',
 	'I stay': '我留下',

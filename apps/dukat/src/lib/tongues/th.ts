@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'คณะลูกขุนเห็นว่าเรื่องนี้รอไม่ได้ การลงคะแนนเจ็ดวันครั้งเดียวจะตัดสิน ด้วยสองในสาม',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'กฎคุ้มครองที่ผ่อนลงและโค้ดใหม่ต้องได้สองในสาม สองครั้ง กฎที่เข้มขึ้นต้องได้เกินครึ่ง',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'เรื่องนี้ต้องลงคะแนนสองครั้ง ได้สองในสามทุกครั้ง แบบฟอร์มตั้งไว้แบบนั้นแล้ว',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'เรื่องนี้ต้องลงคะแนนสองครั้ง ได้สองในสามทุกครั้ง เริ่มได้เร็วที่สุด: {0}',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'เซิร์ฟเวอร์ของเกมแจ้งว่าสมาชิกภาพของคุณจะสิ้นสุด เหลืออีก {0} ถ้าอยากอยู่ต่อ ให้บอก',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'เซิร์ฟเวอร์ของเกมแจ้งว่าสมาชิกภาพของคุณสิ้นสุดตอนนี้ ถ้าอยากอยู่ต่อ ให้บอก',
 	'I stay': 'ฉันอยู่ต่อ',

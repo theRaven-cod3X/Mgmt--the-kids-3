@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'En jury fant at dette ikke kan vente. Én avstemning på sju dager avgjør, med to tredjedeler.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'En løsere vernende regel og ny kode krever to tredjedeler, to ganger. En strengere regel krever mer enn halvparten',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Det krever to avstemninger med to tredjedeler hver gang. Skjemaet er nå satt til det.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Det krever to avstemninger med to tredjedeler hver gang. Den begynner tidligst: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Spillets server sier at medlemskapet ditt opphører. Det er {0} igjen. Si fra hvis du vil bli.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Spillets server sier at medlemskapet ditt opphører nå. Si fra hvis du vil bli.',
 	'I stay': 'Jeg blir',

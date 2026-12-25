@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': '배심원단은 이 일이 기다릴 수 없다고 보았어요. 7일 투표 한 번, 3분의 2 찬성으로 정해요.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': '보호 규칙을 느슨하게 하거나 새 코드를 넣으려면 3분의 2 찬성이 두 번 필요해요. 더 엄격한 규칙은 절반이 넘어야 해요',
 	'It needs two votes, with two thirds each time. The form is set to that now.': '투표가 두 번 필요하고, 매번 3분의 2가 찬성해야 해요. 양식을 그렇게 맞춰 두었어요.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': '투표가 두 번 필요하고, 매번 3분의 2가 찬성해야 해요. 가장 이른 시작: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': '게임 서버가 내 회원 자격이 끝난다고 해요. {0} 남았어요. 남고 싶으면 알려 주세요.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': '게임 서버가 내 회원 자격이 지금 끝난다고 해요. 남고 싶으면 알려 주세요.',
 	'I stay': '남을게요',

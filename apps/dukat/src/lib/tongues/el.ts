@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Οι ένορκοι έκριναν ότι αυτό δεν μπορεί να περιμένει. Αποφασίζει μία ψηφοφορία επτά ημερών, με δύο τρίτα.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Ένας χαλαρότερος προστατευτικός κανόνας και ο νέος κώδικας χρειάζονται δύο τρίτα, δύο φορές. Ένας αυστηρότερος κανόνας χρειάζεται πάνω από τα μισά',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Χρειάζονται δύο ψηφοφορίες, με δύο τρίτα κάθε φορά. Η φόρμα έχει ρυθμιστεί έτσι τώρα.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Χρειάζονται δύο ψηφοφορίες, με δύο τρίτα κάθε φορά. Το νωρίτερο που αρχίζει: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Ο διακομιστής του παιχνιδιού λέει ότι η ιδιότητα μέλους σου θα λήξει. Απομένουν {0}. Αν θέλεις να μείνεις, πες το.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Ο διακομιστής του παιχνιδιού λέει ότι η ιδιότητα μέλους σου λήγει τώρα. Αν θέλεις να μείνεις, πες το.',
 	'I stay': 'Μένω',

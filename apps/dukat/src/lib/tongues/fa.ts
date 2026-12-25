@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'هیئت داوران دریافت که این نمی‌تواند صبر کند. یک رأی‌گیری هفت‌روزه تصمیم می‌گیرد، با دوسوم.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'قاعدهٔ محافظ آسان‌تر و کد تازه دو بار دوسوم می‌خواهد. قاعدهٔ سخت‌تر بیش از نیمی می‌خواهد',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'این دو رأی‌گیری می‌خواهد، هر بار با دوسوم. فرم اکنون روی همین تنظیم شده است.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'این دو رأی‌گیری می‌خواهد، هر بار با دوسوم. زودترین زمان آغاز: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'سرور بازی می‌گوید عضویت تو پایان می‌یابد. {0} مانده است. اگر می‌خواهی بمانی، بگو.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'سرور بازی می‌گوید عضویت تو اکنون پایان می‌یابد. اگر می‌خواهی بمانی، بگو.',
 	'I stay': 'می‌مانم',

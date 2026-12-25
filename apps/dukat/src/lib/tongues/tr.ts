@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Bir jüri bunun bekleyemeyeceğine karar verdi. Yedi günlük tek bir oylama karar verir, üçte iki ile.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Daha gevşek bir koruma kuralı ve yeni kod iki kez üçte iki ister. Daha sıkı bir kural yarıdan fazlasını ister',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Bunun için iki oylama gerekir, her seferinde üçte iki ile. Form şimdi buna ayarlandı.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Bunun için iki oylama gerekir, her seferinde üçte iki ile. En erken başlangıç: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Oyunun sunucusu üyeliğinin biteceğini söylüyor. {0} kaldı. Kalmak istiyorsan söyle.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Oyunun sunucusu üyeliğinin şimdi bittiğini söylüyor. Kalmak istiyorsan söyle.',
 	'I stay': 'Kalıyorum',

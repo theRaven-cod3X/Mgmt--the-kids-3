@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'חבר מושבעים קבע שזה לא יכול לחכות. הצבעה אחת של שבעה ימים מכריעה, בשני שלישים.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'כלל הגנה רפוי יותר וקוד חדש דורשים שני שלישים, פעמיים. כלל מחמיר יותר דורש יותר מחצי',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'זה דורש שתי הצבעות, בשני שלישים בכל פעם. הטופס מוגדר כך עכשיו.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'זה דורש שתי הצבעות, בשני שלישים בכל פעם. ההתחלה המוקדמת ביותר: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'השרת של המשחק אומר שהחברות שלך תסתיים. נותרו {0}. כדי להישאר, צריך לומר זאת.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'השרת של המשחק אומר שהחברות שלך מסתיימת עכשיו. כדי להישאר, צריך לומר זאת.',
 	'I stay': 'להישאר',

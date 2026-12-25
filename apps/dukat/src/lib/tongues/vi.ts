@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Bồi thẩm đoàn thấy rằng việc này không thể chờ. Một cuộc bỏ phiếu bảy ngày quyết định, với hai phần ba.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Quy tắc bảo vệ lỏng hơn và mã mới cần hai phần ba, hai lần. Quy tắc chặt hơn cần quá nửa',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Việc này cần hai cuộc bỏ phiếu, mỗi lần hai phần ba. Biểu mẫu giờ đã được đặt như vậy.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Việc này cần hai cuộc bỏ phiếu, mỗi lần hai phần ba. Sớm nhất bắt đầu: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Máy chủ của trò chơi nói rằng tư cách thành viên của bạn sẽ kết thúc. Còn {0}. Nếu bạn muốn ở lại, hãy nói ra.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Máy chủ của trò chơi nói rằng tư cách thành viên của bạn kết thúc ngay bây giờ. Nếu bạn muốn ở lại, hãy nói ra.',
 	'I stay': 'Tôi ở lại',
