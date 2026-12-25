@@ -1,6 +1,9 @@
 // The game page: a match against Pip, the worlds it leaves, and the search that makes them grow.
 // The chain decides every match and checks every answer. This page only draws and asks.
+import { BEEP_JOINS, LINES } from './beep.js';
+import { met, playBeep } from './beep-room.js';
 import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
+import { FIRST, first, nextStep, PLANET, WIDTHS } from './steps.js';
 
 let seen = null; // the last answer to "game"
 let chosen = null; // the world an open form is about
@@ -59,7 +62,8 @@ function tally() {
   $('drawn').textContent = plural(small.count() + big.count(), 'square', 'squares');
 }
 tally();
-$('random').onclick = () => { for (const g of [small, big]) g.fill(() => Math.random() < 0.3); tally(); };
+$('random').onclick = () => { for (const g of $('play-more').open ? [small, big] : [big]) g.fill(() => Math.random() < 0.3); tally(); };
+for (const b of $('play').querySelectorAll('[data-go]')) b.addEventListener('click', () => { $('play').elements.guess.value = b.value; });
 $('clear').onclick = () => { for (const g of [small, big]) g.fill(() => false); tally(); };
 
 const sheet = document.createElement('canvas'); // one dot a cell, before it is drawn large
@@ -330,6 +334,9 @@ async function watch(id) {
 
 /** Pip's squares come out of the block after the player's, so this waits for that one. */
 async function settled(id) {
+  for (const g of [small, big]) g.fill(() => false);
+  tally();
+  choose(id);
   tell('Pip is drawing', 'His squares come out of the next block.', true);
   for (let tries = 0; tries < 60; tries++) {
     const world = await ask('world?id=' + id);
@@ -345,7 +352,9 @@ async function settled(id) {
 }
 
 sends($('play'), (f) => {
-  if (small.count() + big.count() < 3) throw new Error('Draw at least three squares.');
+  // A few squares in a row, or a crowded board, beat Pip nearly every time. The chain itself takes any drawing from 3 squares.
+  if (small.count() + big.count() < 12) throw new Error('Draw at least 12 squares.');
+  if (small.count() > 32 || big.count() > 128) throw new Error('Leave at least half of each board empty.');
   return [{ do: 'play', small: small.text(), big: big.text(), color: Number(f.color), guess: f.guess }, ({ world }) => settled(world)];
 });
 
@@ -359,23 +368,18 @@ function form(id, world) {
   $(id).showModal();
 }
 
-const PLANET = 16384;
 function askToGrow(w) {
-  const { round } = w.next;
-  $('grow-title').textContent = 'Grow it';
-  $('grow-mine').textContent = 'Some computer has to find the board. ' + (w.stake ? 'You have a stake here already, so yours can start at once.' : 'For yours to look, ' + nice(seen.minStake) + ' DUKT is staked behind this world. You can take it back at any time.') + ' If you find it, the fee comes back to you.';
-  if (w.next.play) {
-    $('grow-words').textContent = 'The new board is ' + square(w.next.side) + (w.next.side === PLANET ? ', as wide as a planet. ' : '. ')
-      + 'Some computer has to find squares that go on developing for ' + count(w.next.target) + ' generations. Each step is about four times as hard to find as the one before. '
-      + 'The chain then plays the whole board for ' + count(w.next.play) + ' generations, a little in every block. On the planet that all validators grow, only its first ' + square(512) + ' squares are planted. You set ' + nice(w.next.fee) + ' DUKT aside.';
-    form('grow', w);
-    return;
-  }
-  $('grow-words').textContent = round > 1 ? 'The board stays ' + square(w.next.side) + '. New squares join a quarter of it, and life has to develop for ' + count(w.next.target)
-    + ' more generations. The more rounds, the longer the search and the higher the fee. You set ' + nice(w.next.fee) + ' DUKT aside.'
-    : round ? 'The new board is ' + square(w.next.side) + '. Life on it has to develop for ' + count(w.next.target) + ' generations. You set ' + nice(w.next.fee) + ' DUKT aside.'
-    : 'The new board is ' + square(w.next.side) + '. Life on it has to develop for ' + count(w.next.target) + ' generations, '
-    + seen.times + ' times as many as now. You set ' + nice(w.next.fee) + ' DUKT aside.';
+  const { side, target, round, play, fee } = w.next;
+  $('grow-title').textContent = round > 1 ? 'Let it live on' : 'Grow to ' + square(side);
+  $('grow-words').textContent = 'Your computer looks for new squares that keep your world alive. You sign now, and once more when it has found them.'
+    + (side === BEEP_JOINS ? ' On this board Beep comes to play against you.' : side === PLANET ? ' This is the last step: as wide as a planet.' : '');
+  const row = (n, words) => [el('dt', { textContent: nice(n) + ' DUKT' }), el('dd', { textContent: words })];
+  $('grow-price').replaceChildren(...row(fee, 'Set aside. It comes back if your computer finds the board.'),
+    ...(w.stake ? [] : row(seen.minStake, 'Staked behind this world. You can take it back at any time.')));
+  $('grow-task').textContent = play ? 'The new squares have to go on developing for ' + count(target) + ' generations. Each step is about four times as hard to find as the one before. The chain then plays the whole board for '
+    + count(play) + ' generations, a little in every block. On the planet that all validators grow, only its first ' + square(512) + ' squares are planted.'
+    : round > 1 ? 'The board stays ' + square(side) + '. New squares join a quarter of it, and life has to develop for ' + count(target) + ' more generations. The more rounds, the longer the search and the higher the fee.'
+      : 'Life on the new board has to develop for ' + count(target) + ' generations' + (round ? '.' : ', ' + seen.times + ' times as many as now.');
   form('grow', w);
 }
 sends($('grow').querySelector('form'), (f) => {
@@ -493,13 +497,17 @@ function work(w, planet = false) {
 
 // ---------- the worlds ----------
 
-/** A world's picture, in the colours of who holds the squares. The board changes only when the world grows. */
-function picture(w) {
-  const canvas = el('canvas', { width: Math.max(256, Math.min(512, w.side)), height: Math.max(256, Math.min(512, w.side)) });
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'The board now');
+/** A world's picture, in the colours of who holds the squares, on a new canvas or on the one that is there. The board changes only when the world grows. */
+function picture(w, canvas = null) {
+  if (canvas) canvas.dataset.world = w.id;
+  else {
+    canvas = el('canvas', { width: Math.max(256, Math.min(512, w.side)), height: Math.max(256, Math.min(512, w.side)) });
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'The board now');
+  }
   if (!w.settled) return canvas;
   const show = (got) => {
+    if (canvas.dataset.world && canvas.dataset.world !== w.id) return; // another world is there now
     if (got?.points) {
       // A point stands for up to 1,024 squares, and few of them live at once.
       const points = fromBase64(got.points), colour = w.match?.color || 3;
@@ -533,55 +541,126 @@ function carrying(k) {
   return box;
 }
 
+/** A world of somebody else that wants to grow, or that this wallet has a stake in. */
 function card(w) {
-  const mine = w.owner === page.me?.address;
-  const m = w.match;
   const text = el('div', {}, el('h3', { textContent: name(w.id) }));
   const line = (words, className = 'quiet') => text.append(el('p', { className, textContent: words }));
   const acts = el('div', { className: 'acts' });
   const button = (words, act, className = '', title = '') => acts.append(el('button', { type: 'button', textContent: words, className, title, onclick: act }));
-  if (!w.settled) {
-    line('Pip answers in the next block.');
-    return el('li', { className: 'block world' }, picture(w), text);
-  }
-  line(square(w.side) + ' board · ' + (w.rounds && w.side === 512 ? 'round ' + count(w.rounds + 1) + ' · ' : w.side === PLANET ? 'as wide as a planet · ' : '') + plural(w.generations, 'generation', 'generations'));
-  if (m) line((m.player === page.me?.address ? 'You ' : 'Player ') + (m.points || 0) + ', Pip ' + (m.pip_points || 0));
-  if (w.playing) {
-    const { side, done, of } = w.playing, words = 'The chain is playing its new ' + square(side) + ' board: ' + 'generation ' + count(done) + ' of ' + count(of) + '.';
-    line(words, '');
-    const bar = el('progress', { max: of, value: done });
-    bar.setAttribute('aria-label', words);
-    text.append(bar);
-  }
-  if (w.asked) {
-    line(w.asked.play ? 'Wants a ' + square(w.asked.side) + ' board: squares that go on developing for ' + count(w.asked.target) + ' generations.'
-      : w.asked.round > 1 ? 'Wants round ' + count(w.asked.round) + ': new squares that keep it developing for ' + count(w.asked.target) + ' more generations.'
-      : 'Wants a ' + square(w.asked.side) + ' board that develops for ' + count(w.asked.target) + ' generations.', '');
-    line((mine ? 'You set ' : 'Pays ') + nice(w.asked.fee) + ' DUKT' + (mine ? ' aside' : '') + ' · ' + plural(w.players, 'player has', 'players have') + ' a stake here');
-    if (mine && !w.stake) line('Nothing happens until a computer finds the board. Yours can look for it.', '');
-  } else if (mine && w.side === PLANET) line('This board is as wide as a planet, and finished. It stays yours, and you can begin another world.');
-  else if (mine && !w.next && !w.playing) line(w.generations ? 'This is the biggest board on this chain.' : 'Nothing lived here, so it cannot grow.');
+  line(square(w.side) + ' board · ' + plural(w.generations, 'generation', 'generations'));
+  if (w.asked) line('Wants ' + (w.asked.side > w.side ? square(w.asked.side) : 'round ' + count(w.asked.round)) + ', and pays ' + nice(w.asked.fee) + ' DUKT to whoever finds it.', '');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
-  if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');
-  if (w.sought) {
-    line('Wants the planet “' + w.sought.name + '”, with at least six big continents. ' + (w.sought.mine ? 'You set ' + nice(w.sought.fee) + ' DUKT aside.' : ''), '');
-    text.append(work(w, true) || '');
-  }
-  if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
-  if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
-  if (mine && w.next) button('Grow it', () => askToGrow(w), w.opens ? '' : 'go', 'Asks for a bigger board on which life goes on longer. Your computer then searches for it. You see the fee first.');
-  if (page.me && w.asked && !w.stake) button(mine ? 'Start the search' : 'Help it grow', () => stake(w), 'go', 'You stake a little, and your computer searches for the bigger board. If it finds one first, the fee is yours.');
-  button('Watch its life', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } }, '', 'Plays the whole life of this world. It costs nothing.');
+  if (page.me && w.asked && !w.stake) button('Help it grow', () => stake(w), 'go', 'You stake a little, and your computer searches for the bigger board. If it finds one first, the fee is yours.');
+  button('Watch its life', look_at(w));
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'), '', 'Without it you cannot finish a search here.');
-  if (w.sought?.mine) button('Take the planet request back', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
-  if (mine && w.asked) button('Take the request back', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
-  if (mine && w.carries && number(w.carries.earned) !== '0') button('Collect ' + nice(w.carries.earned) + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'), '', 'Brings what this world has earned into your wallet.');
-  if (mine && w.carries?.cost) button(w.carries.automatic ? 'Add to the deposit' : 'Grow automatically', () => automate(w), '', 'The world asks for bigger boards by itself and pays from a deposit. You can stop at any time.');
-  if (mine && w.carries?.automatic) button('Stop growing automatically', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
-  if (mine && !w.asked && !w.playing) button('Give it away', () => form('give', w));
-  if (acts.childElementCount) text.append(acts);
+  text.append(acts);
   return el('li', { className: 'block world' }, picture(w), text);
+}
+
+// ---------- your world, one step at a time ----------
+
+const CHOSEN = 'dukat-world';
+let shown = localStorage.getItem(CHOSEN) || ''; // the world on the page, or "new" for the drawing
+function choose(id) {
+  shown = id;
+  localStorage.setItem(CHOSEN, id);
+}
+const look_at = (w) => async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } };
+const quietly = (act) => async () => { try { await act(); } catch (e) { tell('Not done', whyNot(e)); } };
+const searching = (s) => 'Your computer has tried ' + plural(s.tries, 'board', 'boards') + ' in ' + time(s.seconds) + '.'
+  + (s.usual && s.tries > 9 && s.seconds ? ' It usually takes about ' + time(Math.round(s.usual * s.seconds / s.tries)) + ', sometimes much longer.' : '');
+
+/** The one thing to do now: a title, a sentence, and at most one button. */
+const STEPS = {
+  pip: () => ['Pip is drawing', 'He answers in the next block.'],
+  grow: (w) => [w.next.round > 1 ? 'It can live on' : 'Ready to grow', w.next.round > 1 ? 'The next round puts new squares on the board.' : 'The next board is ' + square(w.next.side) + '.', 'Grow it', () => askToGrow(w)],
+  stake: (w) => ['Somebody has to look', 'Your world wants to grow, and your computer can look for the board.', 'Start the search', () => stake(w)],
+  look: (w) => ['Ready to look', 'Your computer can look for the bigger board now.', 'Start the search', quietly(() => search(w.id))],
+  looking: (w, s) => ['Your computer is looking', searching(s) + ' You can close this page meanwhile.'],
+  finish: (w, s) => ['The board is found', 'Sign once more, and your world grows to ' + square(w.asked.side) + '.', 'Finish growing', press({ do: 'solve_world', world: w.id, nonce: s.nonce }, solved)],
+  playing: (w) => ['Your world is growing', 'The chain plays the new board of ' + square(w.playing.side) + ': generation ' + count(w.playing.done) + ' of ' + count(w.playing.of) + '. You have nothing to do.'],
+  beep: (w) => ['Beep wants to play', 'Your world is ' + square(w.side) + ' now. Pip says: “' + LINES.pip + '”', 'Play Beep', () => playBeep(w, show)],
+  vote: (w) => ['As wide as it gets here', 'This chain allows boards up to ' + square(w.side) + ' today. Boards up to ' + square(PLANET) + ' come with an upgrade that the members vote on.', 'To the votes', () => { location.href = '/'; }],
+  empty: () => ['Nothing lived here', 'This world cannot grow. Draw another one.', 'Begin another world', () => { choose('new'); show(); }],
+  planet: (w) => ['As wide as a planet', 'Your world is finished. Now it can become the first land of a planet in the big world.', 'Open its planet', () => openPlanet(w)],
+  'planet-look': (w) => ['Now find your planet', 'It often takes less than a minute.', 'Start the search', quietly(() => search(w.id, true))],
+  'planet-looking': (w, s) => ['Looking for your planet', searching(s)],
+  'planet-found': (w, s) => ['Your planet is found', 'Sign once more, and it opens.', 'Open its planet', press({ do: 'find_planet', world: w.id, nonce: s.nonce }, opened)],
+  visit: (w) => ['Your planet is open', w.planet.name + ' waits for you in the big world.', 'Go there', () => { location.href = 'realm.html#planet=' + w.planet.id; }],
+  done: () => ['As wide as a planet', 'Your world is finished, and it stays yours.', 'Begin another world', () => { choose('new'); show(); }],
+};
+
+/** Changes a part of the page only when it would look different, so that a refresh takes nobody's focus. */
+function part(host, nodes) {
+  const next = el('div', {}, ...nodes);
+  const old = host.childNodes, same = old.length === next.childNodes.length && [...old].every((n, i) => n.isEqualNode(next.childNodes[i]));
+  if (same && host.dataset.for === shown) return;
+  const at = [...host.querySelectorAll('button')].indexOf(document.activeElement);
+  host.dataset.for = shown;
+  host.replaceChildren(...next.childNodes);
+  if (at >= 0) (host.querySelectorAll('button')[at] || $('now-title')).focus();
+}
+
+function ladder(side) {
+  part($('ladder'), WIDTHS.map((n) => {
+    const li = el('li', { className: (n < side ? 'done' : n === side ? 'now' : '') + (n === BEEP_JOINS ? ' beep' : n === PLANET ? ' planet' : ''), title: square(n) });
+    if (n === side) li.setAttribute('aria-current', 'step');
+    li.append(el('span', { className: 'unseen', textContent: square(n) + (n === BEEP_JOINS ? ', Beep joins' : n === PLANET ? ', a planet' : '') }));
+    return li;
+  }));
+  $('way').textContent = side >= PLANET ? 'All the way: ' + square(PLANET) + '.' : (side ? 'Now ' + square(side) : 'It begins with ' + square(FIRST)) + ' · '
+    + (side < BEEP_JOINS ? 'Beep joins at ' + square(BEEP_JOINS) : 'Beep plays now') + ' · A planet at ' + square(PLANET);
+}
+
+function stand(w) {
+  const s = seen.search?.address === page.me.address ? seen.search : null, all = met(w.id), step = nextStep(w, s, all);
+  const [title, words, press_, act] = STEPS[step](w, s);
+  if ($('now-title').textContent !== title) $('now-title').textContent = title;
+  if ($('now-words').textContent !== words) $('now-words').textContent = words;
+  $('now-bar').hidden = !w.playing;
+  if (w.playing) Object.assign($('now-bar'), { max: w.playing.of, value: w.playing.done });
+  const button = (words, act, className = '', title = '') => el('button', { type: 'button', textContent: words, className, title, onclick: act });
+  // The number of the answer belongs to the button, so the button changes with it.
+  const go = press_ ? [button(press_, act, 'go')] : [];
+  if (go[0]) go[0].dataset.step = step + (s?.nonce || '') + (w.next?.maxFee || '');
+  part($('now-go'), go);
+  picture(w, $('now-board'));
+
+  const m = w.match, facts = [], line = (words) => facts.push(el('p', { textContent: words })), acts = [];
+  line(name(w.id) + ' · ' + square(w.side) + ' · ' + (w.rounds && w.side === 512 ? 'round ' + count(w.rounds + 1) + ' · ' : '') + plural(w.generations, 'generation', 'generations'));
+  if (m) line('The match with Pip: you ' + (m.points || 0) + ', Pip ' + (m.pip_points || 0));
+  for (const [side, r] of Object.entries(all)) line('Beep on ' + square(side) + ': won ' + r.wins + ' of ' + r.played);
+  if (w.asked) line('You set ' + nice(w.asked.fee) + ' DUKT aside for whoever finds the board. The new one has to develop for ' + plural(w.asked.target, 'generation', 'generations') + '.');
+  if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
+  if (w.carries) facts.push(carrying(w.carries));
+  const add = (when, ...of) => { if (when) acts.push(button(...of)); };
+  add(w.settled, 'Watch its life', look_at(w), '', 'Plays the whole life of this world. It costs nothing.');
+  add(step === 'looking' || step === 'planet-looking', 'Stop looking', quietly(() => search('')));
+  add(w.settled && w.side >= BEEP_JOINS && !w.playing && step !== 'beep', 'Play Beep', () => playBeep(w, show));
+  add(step === 'beep' && w.next, 'Grow it', () => askToGrow(w), '', 'You need not play Beep first.');
+  add(w.opens && step !== 'planet', 'Open its planet', () => openPlanet(w), '', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
+  add(w.planet && step !== 'visit', 'Go to its planet', () => { location.href = 'realm.html#planet=' + w.planet?.id; });
+  add(w.carries && number(w.carries.earned) !== '0', 'Collect ' + nice(w.carries?.earned || '0') + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'), '', 'Brings what this world has earned into your wallet.');
+  add(w.asked, 'Take the request back', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
+  add(w.sought?.mine, 'Take the planet request back', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
+  add(w.stake, 'Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'), '', 'Without it you cannot finish a search here.');
+  add(w.carries?.cost, w.carries?.automatic ? 'Add to the deposit' : 'Grow automatically', () => automate(w), '', 'The world asks for bigger boards by itself and pays from a deposit. You can stop at any time.');
+  add(w.carries?.automatic, 'Stop growing automatically', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
+  add(w.settled && !w.asked && !w.playing, 'Give it away', () => form('give', w));
+  part($('now-facts'), facts);
+  part($('now-acts'), acts);
+}
+
+/** Small pictures of all worlds, and the way to a new one. */
+function shelf(own) {
+  $('all-worlds').hidden = !own.length;
+  const item = (id, picture, words) => {
+    const b = el('button', { type: 'button', onclick: () => { choose(id); show(); $('ladder').scrollIntoView({ block: 'nearest' }); } }, picture, el('span', { textContent: words }));
+    b.setAttribute('aria-pressed', String(shown === id));
+    return el('li', {}, b);
+  };
+  replace($('mine'), [...own.map((w) => item(w.id, picture(w), square(w.side))), item('new', el('b', { textContent: '+' }), 'Begin another')]);
 }
 
 const nothing = (words) => [el('li', { className: 'block quiet', textContent: words })];
@@ -591,15 +670,25 @@ function show() {
   block(seen.height);
   $('closed').hidden = Boolean(me);
   $('table').hidden = !me;
-  if (me) $('purse').textContent = 'You have ' + nice(seen.balance) + ' test DUKT.' + (number(seen.balance) === '0' ? ' A match costs a little, so someone with test coins has to send you some first.' : '');
-  $('cost').textContent = 'A match costs ' + nice(seen.mintFee) + ' DUKT, which is burned, and the network’s fee. You win points, never coins.';
+  document.body.classList.toggle('ready', Boolean(me));
+  $('bringing').hidden = !me;
+  $('cost').textContent = number(seen.balance || '0') === '0' && me ? 'You have no test coins yet. Someone has to send you some first.' : 'It costs ' + nice(seen.mintFee) + ' DUKT and the network’s fee. You have ' + nice(seen.balance || '0') + ' test DUKT.';
   for (const span of document.querySelectorAll('[data-rule]')) span.textContent = nice(String(seen[span.dataset.rule]));
   $('rule').textContent = 'A bigger board has to develop for ' + seen.times + ' times as many generations as the world has lived. From ' + square(512) + ' on, each step is about four times as hard to find as the one before, until the board is as wide as a planet, ' + square(PLANET) + '. Whoever finds one is paid the owner’s fee.';
   // The biggest first. A match that waits for Pip comes before them.
   const worlds = seen.worlds.toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1));
   const own = worlds.filter((w) => w.owner === me?.address);
   const others = worlds.filter((w) => w.owner !== me?.address && (w.asked || w.stake));
-  if (me) replace($('mine'), own.length ? own.map(card) : nothing('You have none yet. Your first match makes one.'));
+  if (me) {
+    if (shown !== 'new' && !own.some((w) => w.id === shown)) shown = first(own, seen.search)?.id || 'new';
+    const w = own.find((o) => o.id === shown);
+    $('now').hidden = !w;
+    $('play').hidden = Boolean(w);
+    ladder(w ? w.side : 0);
+    if (w) stand(w);
+    shelf(own);
+  }
+  $('help-title').textContent = 'Help others grow' + (others.length ? ' (' + others.length + ')' : '');
   replace($('asked'), others.length ? others.map(card) : nothing('Nobody else asks for a bigger board now.'));
 }
 
