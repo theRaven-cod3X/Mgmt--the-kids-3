@@ -237,7 +237,11 @@ func (p *program) jobs(ctx context.Context) error {
 	fmt.Println("\nThe chain asks a question every day. The last answers:")
 	return table(func(row func(...string)) {
 		for _, a := range got.Agreed {
-			row(a.Job, time.Unix(a.Day*dukat.Day, 0).UTC().Format("2 January 2006"), fmt.Sprintf("%d of %d alike", a.Same, a.Opened), a.Answer)
+			alike := fmt.Sprintf("%d of %d alike", a.Same, a.Opened)
+			if a.Opened == 1 {
+				alike = "not compared, only one answered"
+			}
+			row(a.Job, time.Unix(a.Day*dukat.Day, 0).UTC().Format("2 January 2006"), alike, a.Answer)
 		}
 	})
 }
