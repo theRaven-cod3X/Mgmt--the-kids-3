@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Tvoj reťazec sa zastavil kvôli novej verzii, ako rozhodli jeho členovia. Nič sa nestratilo, iba čaká.',
 	'Your other wallets that vote too': 'Tvoje ďalšie peňaženky, ktoré tiež hlasujú',
 	'Each is a member from the first block and gets 100 test DUKT': 'Každá je členom od prvého bloku a dostane 100 testovacích DUKT',
+	'Ten practice members': 'Desať cvičných členov',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Vymyslení členovia, ktorí hlasujú s tebou, kandidujú do Senátu a sedia v porotách. Je to program, nie ľudia',
 	'Go there': 'Ísť tam',
 	'It waits for a new version': 'Čaká na novú verziu',
 	'Proposed': 'Navrhnuté',

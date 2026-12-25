@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Rantaimu berhenti untuk versi barunya, seperti diputuskan anggotanya. Tidak ada yang hilang, ia hanya menunggu.',
 	'Your other wallets that vote too': 'Dompetmu yang lain yang ikut memberi suara',
 	'Each is a member from the first block and gets 100 test DUKT': 'Masing-masing menjadi anggota sejak blok pertama dan mendapat 100 DUKT uji coba',
+	'Ten practice members': 'Sepuluh anggota latihan',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Anggota rekaan yang ikut memberi suara bersamamu, mencalonkan diri ke Senat, dan duduk di juri. Mereka program, bukan orang',
 	'Go there': 'Pergi ke sana',
 	'It waits for a new version': 'Ia menunggu versi baru',
 	'Proposed': 'Diusulkan',

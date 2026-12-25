@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': '你的链按成员的决定，为新版本停了下来。什么都没丢，它只是在等。',
 	'Your other wallets that vote too': '你的其他也投票的钱包',
 	'Each is a member from the first block and gets 100 test DUKT': '每个从第一个区块起就是成员，并得到 100 测试 DUKT',
+	'Ten practice members': '十名练习成员',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': '虚构的成员，会和你一起投票、竞选参议院、加入陪审团。他们是程序，不是真人',
 	'Go there': '去那里',
 	'It waits for a new version': '它在等新版本',
 	'Proposed': '已提议',

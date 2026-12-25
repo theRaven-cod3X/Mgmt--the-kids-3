@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Tumigil ang iyong chain para sa bagong bersyon nito, ayon sa pasya ng mga miyembro. Walang nawala, naghihintay lang ito.',
 	'Your other wallets that vote too': 'Ang iba mo pang wallet na boboto rin',
 	'Each is a member from the first block and gets 100 test DUKT': 'Miyembro ang bawat isa mula sa unang block at tatanggap ng 100 test DUKT',
+	'Ten practice members': 'Sampung miyembrong pang-ensayo',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Mga gawa-gawang miyembro na bumoboto kasama mo, tumatakbo sa Senado, at umuupo sa mga hurado. Programa sila, hindi tao',
 	'Go there': 'Pumunta roon',
 	'It waits for a new version': 'Naghihintay ito ng bagong bersyon',
 	'Proposed': 'Naipanukala na',

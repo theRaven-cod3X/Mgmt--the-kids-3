@@ -20,7 +20,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | --- | --- |
 | Wallet | Make a wallet or bring one back from its 24 words, send (also to your other wallets and to validators by name), receive, collect, see what happened, lock, forget |
 | Staking | Stake with a validator, take it back, move it to another one, collect |
-| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
+| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one. *Try it on a copy* shows what a proposal would change today, before it is sent or voted on: the node carries it out in its memory, and nothing is signed. The ten practice members are switched on and off here |
 | Juries | Bring a case, draw the jury, answer, close, appeal, sit on a citizens' panel |
 | Senate | The 27 seats. Stand for one, back others, seal your ballot and open it, and see the count. Write to the Senate. Senators answer, publish, take a position and can pause the game's writes ([rules](../tools/dukat-chain/README.md#the-senate)) |
 | Common life | The Games of Life with their mosaics, the grants, and your honours |
@@ -141,6 +141,10 @@ GODOT=path/to/godot npm run package    # the same, with the big world drawn with
 ```
 
 `npm run check` checks the types, `npm test` checks the quests, puzzles, patterns, the translations and the walk through a world, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
+
+## Ten practice members
+
+*Begin a chain* has a tick for ten made-up members. They vote beside you, stand for the Senate and sit on juries, so one person can lose a vote or fill a Senate. They are a program and say so ([how each of them votes](PRACTICE-WALLET.md#practise-with-ten-made-up-members)). They work while the window is open and end with it, and the app remembers whether they were at work. Their test keys lie in `~/.dukat-practice-members`, apart from your wallets.
 
 ## Not there yet
 

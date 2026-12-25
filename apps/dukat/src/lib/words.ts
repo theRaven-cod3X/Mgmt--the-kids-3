@@ -1,6 +1,6 @@
 // Numbers, times and stages in words. They match the wallet page's (tools/dukat-chain/cmd/dukat-wallet/page).
-import { count, date, nice, t } from './tongue.ts';
-import type { Case, Look, Mail, Proposal, Ride } from './types.ts';
+import { count, date, nice, t, typed } from './tongue.ts';
+import type { Case, Intent, Look, Mail, Proposal, Ride, Tried } from './types.ts';
 
 export { count, nice };
 
@@ -13,6 +13,25 @@ export const day = (seconds: number) =>
 export const moment = (seconds: number) =>
 	date(new Date(seconds * 1000), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 export const short = (address: string) => address.slice(0, 12) + '…' + address.slice(-6);
+
+/** What a person typed, with every amount the way the chain reads it. */
+export function written(intent: Intent): Intent {
+	const p = intent.proposal;
+	const proposal = p && { ...p, amount: typed(p.amount), grants: p.grants?.map((g) => ({ ...g, amount: typed(g.amount) })) };
+	return { ...intent, amount: typed(intent.amount), keeps: typed(intent.keeps), ...(proposal && { proposal }) };
+}
+
+/** The node's words with names for the addresses it knows, and amounts in DUKT the way people read them. */
+export const called = (text: string, names: Map<string, string>) =>
+	text
+		.replace(/dukat(?:valoper)?1[02-9ac-hj-np-z]{38,}/g, (at) => names.get(at) ?? short(at))
+		.replace(/\b(\d+) ?udukat\b/g, (_, n: string) => Number(n) / 1e6 + ' DUKT')
+		.replace(/\b\d+(?:\.\d+)? DUKT\b/g, (n) => nice(n) + ' DUKT');
+/** One tried change in three parts: what, before and after. A sentence that is built in another way stays whole. */
+export function sides({ what, says }: Tried['changes'][number]) {
+	const [, name, before, after] = says.match(/^(.*?): (.*), then (.*)$/s) ?? [];
+	return after ? { what: name, before, after } : { what, before: says, after: '' };
+}
 
 export function until(then: number, now: number) {
 	const s = Math.max(0, Math.round(then - now));

@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Ketjusi on pysähtynyt uutta versiotaan varten, kuten sen jäsenet päättivät. Mitään ei ole menetetty, se vain odottaa.',
 	'Your other wallets that vote too': 'Muut lompakkosi, jotka myös äänestävät',
 	'Each is a member from the first block and gets 100 test DUKT': 'Kukin on jäsen ensimmäisestä lohkosta alkaen ja saa 100 DUKT testikolikoita',
+	'Ten practice members': 'Kymmenen harjoitusjäsentä',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Keksittyjä jäseniä, jotka äänestävät kanssasi, asettuvat ehdolle senaattiin ja istuvat lautakunnissa. He ovat ohjelma, eivät ihmisiä',
 	'Go there': 'Mene sinne',
 	'It waits for a new version': 'Se odottaa uutta versiota',
 	'Proposed': 'Ehdotettu',

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { app } from '#lib/app.svelte.ts';
-	import { nice } from '#lib/words.ts';
+	import type { Drafted } from '#lib/types.ts';
+	import { nice, written } from '#lib/words.ts';
 	import Form from './Form.svelte';
+	import Trial from './Trial.svelte';
 
 	type Props = { action?: string; who?: string; title?: string; seat?: number; onclose: () => void };
 	let { action = '', who = '', title = '', seat = 1, onclose }: Props = $props();
@@ -39,8 +41,7 @@
 	const letInAmount = $derived(app.network?.letInAmount ?? '1001');
 	const amount = $derived(f.action === 'let_in' ? letInAmount : paid ? f.amount : '');
 
-	async function act() {
-		onclose();
+	function drafted(): Drafted {
 		const holder = sitting.find((x) => x.seat === f.seat)?.holder?.addr;
 		const extra = {
 			recall_senator: { seat: f.seat, who: holder ?? f.who },
@@ -49,10 +50,15 @@
 			give_honour: { text: f.text },
 			exactly: { text: f.text }
 		}[f.action];
-		await app.sign(
-			{ do: 'propose', proposal: { kind: recall ? 'recall' : f.kind, title: f.title, summary: f.summary, link: f.link, action: f.action, who: named ? f.who : '', amount, ...extra } },
-			'Proposed'
-		);
+		return { kind: recall ? 'recall' : f.kind, title: f.title, summary: f.summary, link: f.link, action: f.action, who: named ? f.who : '', amount, ...extra };
+	}
+	async function act() {
+		onclose();
+		await app.sign({ do: 'propose', proposal: drafted() }, 'Proposed');
+	}
+	let trying = $state<Drafted | null>(null);
+	function tryIt(e: MouseEvent & { currentTarget: HTMLButtonElement }) {
+		if (e.currentTarget.form?.reportValidity()) trying = drafted();
 	}
 </script>
 
@@ -87,4 +93,6 @@
 	{#if paid}<label>How many DUKT<input bind:value={f.amount} required inputmode="decimal" autocomplete="off" /></label>{/if}
 	<label>A link to more<small>You can leave this empty</small><input bind:value={f.link} autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 	{#if !recall}<label>Which vote?<select bind:value={f.kind}><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select></label>{/if}
+	{#if f.action}<div class="row"><p class="quiet small">See what it would change today. Nothing is sent.</p><button type="button" onclick={tryIt}>Try it on a copy</button></div>{/if}
 </Form>
+{#if trying}<Trial title={trying.title} of={{ intent: written({ do: 'propose', proposal: trying }) }} onclose={() => (trying = null)} />{/if}

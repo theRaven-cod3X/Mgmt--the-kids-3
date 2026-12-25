@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Üyelerinin kararıyla zincirin yeni sürümü için durdu. Hiçbir şey kaybolmadı, yalnızca bekliyor.',
 	'Your other wallets that vote too': 'Oy veren öbür cüzdanların',
 	'Each is a member from the first block and gets 100 test DUKT': 'Her biri ilk bloktan beri üyedir ve 100 deneme DUKT alır',
+	'Ten practice members': 'On alıştırma üyesi',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Seninle oy veren, Senatoya aday olan ve jürilerde yer alan uydurma üyeler. Onlar bir program, insan değil',
 	'Go there': 'Oraya git',
 	'It waits for a new version': 'Yeni bir sürüm bekliyor',
 	'Proposed': 'Önerildi',

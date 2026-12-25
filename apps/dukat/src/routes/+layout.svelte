@@ -5,6 +5,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { alarm, versionOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { crowd } from '#lib/crowd.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { onPaper } from '#lib/senate.ts';
@@ -25,6 +26,7 @@
 	let { children } = $props();
 
 	$effect(() => app.begin());
+	$effect(() => crowd.begin());
 
 	// The room scrolls and not the window, so a new room has to be sent to its top here.
 	let room: HTMLElement;

@@ -39,6 +39,8 @@ export type Proposal = {
 	/** This wallet handed in a sealed ballot. */
 	handed?: boolean;
 };
+/** What a node found when it carried a proposal out on a copy of the chain. `says` is one change in words. */
+export type Tried = { height: number; works: boolean; why?: string; wait: number; changes: { what: string; before: string; after: string; says: string }[] };
 export type Fact = { world: string; kind: string; value: string };
 export type Matter = {
 	fact?: Fact;
@@ -224,6 +226,7 @@ export type Block = { height: number; time: string; txs: number; signers: number
 export type Made = { to: number; more: boolean; blocks: { height: number; hash: string }[] };
 export type Backup = { file: string; mb: number; made: number };
 
+export type Drafted = { kind: string; title: string; summary: string; link?: string; action?: string; who?: string; amount?: string; fact?: Fact; verdict?: string; seat?: number; days?: number; grants?: { to: string; amount: string; purpose: string }[]; text?: string };
 export type Intent = {
 	do: string;
 	to?: string;
@@ -235,7 +238,7 @@ export type Intent = {
 	signer?: string;
 	name?: string;
 	keeps?: string;
-	proposal?: { kind: string; title: string; summary: string; link?: string; action?: string; who?: string; amount?: string; fact?: Fact; verdict?: string; seat?: number; days?: number; grants?: { to: string; amount: string; purpose: string }[]; text?: string };
+	proposal?: Drafted;
 	matter?: Matter;
 	world?: string;
 	small?: string;
@@ -259,6 +262,9 @@ export type Draft = { free?: boolean; draft: number; does: string[]; warning: st
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
 
 /** One thing the node can have done (Task in node.rs). */
+/** The practice members (src-tauri/src/practice.rs). */
+export type Crowd = { members: { name: string; character: string; address: string }[]; at_work: boolean; said: string[] };
+
 export type Task =
 	| { do: 'renew'; chain: string }
 	| { do: 'prepare' | 'upgrade' | 'keep_version' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }

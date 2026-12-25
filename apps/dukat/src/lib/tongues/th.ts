@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'เชนของคุณหยุดเพื่อรอเวอร์ชันใหม่ ตามที่สมาชิกตัดสินใจ ไม่มีอะไรสูญหาย มันแค่รออยู่',
 	'Your other wallets that vote too': 'กระเป๋าเงินใบอื่นของคุณที่ลงคะแนนด้วย',
 	'Each is a member from the first block and gets 100 test DUKT': 'แต่ละใบเป็นสมาชิกตั้งแต่บล็อกแรกและได้ 100 DUKT ทดสอบ',
+	'Ten practice members': 'สมาชิกฝึกหัดสิบคน',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'สมาชิกสมมติที่ลงคะแนนร่วมกับคุณ ลงสมัครวุฒิสภา และนั่งในคณะลูกขุน เป็นโปรแกรม ไม่ใช่คนจริง',
 	'Go there': 'ไปที่นั่น',
 	'It waits for a new version': 'มันกำลังรอเวอร์ชันใหม่',
 	'Proposed': 'เสนอแล้ว',

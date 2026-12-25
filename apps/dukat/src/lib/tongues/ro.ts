@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Lanțul tău s-a oprit pentru noua versiune, cum au hotărât membrii. Nu s-a pierdut nimic, doar așteaptă.',
 	'Your other wallets that vote too': 'Celelalte portofele ale tale care votează',
 	'Each is a member from the first block and gets 100 test DUKT': 'Fiecare e membru din primul bloc și primește 100 DUKT de test',
+	'Ten practice members': 'Zece membri de exercițiu',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Membri inventați care votează cu tine, candidează la Senat și fac parte din jurii. Sunt un program, nu oameni',
 	'Go there': 'Mergi acolo',
 	'It waits for a new version': 'Așteaptă o versiune nouă',
 	'Proposed': 'Propus',

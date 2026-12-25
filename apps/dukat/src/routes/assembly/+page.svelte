@@ -5,11 +5,14 @@
 	import { anyMemberFrom, count, nice, road } from '#lib/words.ts';
 	import Count from '#lib/ui/Count.svelte';
 	import Form from '#lib/ui/Form.svelte';
+	import Crowd from '#lib/ui/Crowd.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Propose from '#lib/ui/Propose.svelte';
 	import Stages from '#lib/ui/Stages.svelte';
+	import Trial from '#lib/ui/Trial.svelte';
 
 	let proposing = $state(false);
+	let trying = $state<Proposal | null>(null);
 	let stopping = $state(0);
 	let reason = $state('');
 	const look = $derived(app.look);
@@ -19,6 +22,8 @@
 
 	const kinds: Record<string, string> = { charter: ' · a change to the Charter', recall: ' · a recall, voted in secret' };
 	const last = (p: Proposal) => p.rounds.findLast((r) => r.yes + r.no + r.abstain > 0);
+	/** Before it is decided, and only if it does something. */
+	const canTry = (p: Proposal) => p.actions.length > 0 && !['queued', 'executed'].includes(p.state);
 	const canQueue = (p: Proposal, l: Look) => p.state === 'passed' && p.actions.length > 0 && (l.founder || !l.founding || (l.votes && anyMemberFrom(p, l) <= app.now));
 	const canCarry = (p: Proposal) => p.state === 'queued' && p.wait && !p.wait.done && p.wait.ready_at <= app.now;
 	/** While a jury may still stop it: before the vote, or in the wait after it. */
@@ -73,6 +78,7 @@
 		{#if app.me && p.secret && p.handed && !p.mine}<p class="quiet">{p.state === 'voting' ? 'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.' : p.state === 'opening' ? 'Your ballot is in and still closed. Open it, or it does not count.' : ''}</p>{/if}
 		{#if senate}{@render advice(p, senate)}{/if}
 		{#if app.me && p.state === 'voting' && p.mine}<p class="quiet">You voted {p.mine}. A ballot is final.</p>{/if}
+		{#if canTry(p) && !way.over}<div class="row"><p class="quiet small">See what it would change if it passed today. Nothing is sent.</p><button onclick={() => (trying = p)}>Try it on a copy</button></div>{/if}
 		{#if app.me}
 			<div class="acts">
 				{#if p.secret && p.state === 'voting' && l.votes}
@@ -132,9 +138,11 @@
 	{#if past.length}
 		<details style="margin-top:20px"><summary>Decided before ({past.length})</summary><ul class="list">{#each past as c (c.p.id)}{@render card(c, look)}{/each}</ul></details>
 	{/if}
+	<Crowd />
 {/if}
 
 {#if proposing}<Propose onclose={() => (proposing = false)} />{/if}
+{#if trying}<Trial title={trying.title} of={{ proposal: trying.id }} onclose={() => (trying = null)} />{/if}
 {#if speaking}
 	<Form title="Your opinion" go="Go on" act={speak} onclose={() => (speaking = null)}>
 		<p class="quiet">On “{speaking.title}”. It advises the members and decides nothing. You can change it until the vote opens.</p>

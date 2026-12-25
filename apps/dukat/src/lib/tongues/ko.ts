@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': '회원들이 정한 대로 체인이 새 버전을 위해 멈췄어요. 잃은 것은 없고, 그저 기다려요.',
 	'Your other wallets that vote too': '함께 투표하는 내 다른 지갑',
 	'Each is a member from the first block and gets 100 test DUKT': '저마다 첫 블록부터 회원이고 테스트 100 DUKT를 받아요',
+	'Ten practice members': '연습용 회원 열 명',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': '함께 투표하고, 원로원 선거에 나서고, 배심원단에 참여하는 가상의 회원이에요. 사람이 아니라 프로그램이에요',
 	'Go there': '거기로 가기',
 	'It waits for a new version': '새 버전을 기다려요',
 	'Proposed': '제안했어요',

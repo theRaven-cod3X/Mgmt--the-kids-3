@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Η αλυσίδα σου σταμάτησε για τη νέα της έκδοση, όπως αποφάσισαν τα μέλη της. Τίποτα δεν χάθηκε, απλώς περιμένει.',
 	'Your other wallets that vote too': 'Τα άλλα πορτοφόλια σου που ψηφίζουν κι αυτά',
 	'Each is a member from the first block and gets 100 test DUKT': 'Καθένα είναι μέλος από το πρώτο μπλοκ και παίρνει 100 δοκιμαστικά DUKT',
+	'Ten practice members': 'Δέκα μέλη εξάσκησης',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Επινοημένα μέλη που ψηφίζουν μαζί σου, βάζουν υποψηφιότητα για τη Γερουσία και γίνονται ένορκοι. Είναι πρόγραμμα, όχι άνθρωποι',
 	'Go there': 'Πήγαινε εκεί',
 	'It waits for a new version': 'Περιμένει νέα έκδοση',
 	'Proposed': 'Προτάθηκε',

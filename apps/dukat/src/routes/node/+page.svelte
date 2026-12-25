@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { addresses, nodeLogs, whyNot } from '#lib/api.ts';
+	import { addresses, nodeLogs, practiceMake, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { crowd } from '#lib/crowd.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { heard, t, units } from '#lib/tongue.ts';
 	import { count, day, moment, nice, nothing, until } from '#lib/words.ts';
@@ -56,9 +57,12 @@
 	// ---------- a chain of my own ----------
 	const company = $derived(app.purses.wallets.filter((w) => w.name !== me?.name));
 	let along = $state<string[]>([]);
+	let ten = $state(false);
 	async function begin() {
+		const made = ten ? await practiceMake() : [];
 		close();
-		await run(t('Beginning your chain. The first block takes about half a minute.'), t('Your chain runs.'), { do: 'prepare' }, { do: 'install', name, address: me!.address, members: company.filter((w) => along.includes(w.name)).map((w) => w.address) }, { do: 'start' });
+		await run(t('Beginning your chain. The first block takes about half a minute.'), t('Your chain runs.'), { do: 'prepare' }, { do: 'install', name, address: me!.address, members: company.filter((w) => along.includes(w.name)).map((w) => w.address).concat(made) }, { do: 'start' });
+		if (made.length && app.node?.running) await crowd.look(true);
 	}
 
 	// ---------- somebody else's chain ----------
@@ -263,6 +267,7 @@
 				{#each company as w (w.name)}<label class="tick"><input type="checkbox" value={w.name} bind:group={along} /><span>{w.name}</span></label>{/each}
 			</fieldset>
 		{/if}
+		<label class="tick"><input type="checkbox" bind:checked={ten} /><span>{t('Ten practice members')}<small>{t('Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people')}</small></span></label>
 	</Form>
 {:else if open === 'join'}
 	<Form title={t('Join a chain')} go={t('Make the card')} act={join} onclose={close}>
