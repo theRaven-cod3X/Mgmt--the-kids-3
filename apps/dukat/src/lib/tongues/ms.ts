@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'memutuskan semula setiap kali, dan jarang percaya pada yang tiada alasan',
 	"follows the Senate's advice, and abstains without any": 'mengikut nasihat Senat, dan berkecuali jika tiada',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'menjaga kekemasan: membuat cabutan, mengira dan menutup, dan suka alasan yang baik',
+	'Your validator on your phone': 'Pengesah anda pada telefon anda',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Satu halaman menunjukkan pada telefon anda keadaan pengesah ini. Ia hanya menunjukkan: ia tidak menandatangani, menghantar atau mengubah apa-apa.',
+	'Open the page': 'Buka halaman',
+	'Close the page': 'Tutup halaman',
+	'A phone has come in. If that was not you, close the page.': 'Sebuah telefon telah masuk. Jika itu bukan anda, tutup halaman.',
+	'On the phone, open this address and type the code.': 'Pada telefon, buka alamat ini dan taip kodnya.',
+	'The code works once, until {0}.': 'Kod ini berfungsi sekali, hingga {0}.',
+	'The page closes with this window.': 'Halaman tertutup bersama tetingkap ini.',
+	'New code': 'Kod baharu',
+	'This code has ended.': 'Kod ini telah tamat.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Pasang Tailscale pada komputer ini dan pada telefon, dengan akaun yang sama. Ia menyatukan kedua-duanya dalam rangkaian peribadi. Biarkan Funnel dimatikan, kerana Funnel membuka halaman kepada seluruh internet.',
+	'This app is for adults.': 'Aplikasi ini untuk orang dewasa.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Komputer ini tidak berada dalam rangkaian Tailscale sekarang. Mulakan Tailscale di sini dan pada telefon, dengan akaun yang sama.',
+	'{0} is taken. Perhaps the page is open already.': '{0} sedang digunakan. Mungkin halaman sudah terbuka.',
 	'Pay {0} from the treasury to {1}': 'Bayar {0} dari perbendaharaan kepada {1}',
 	'Make a member of {0}': 'Jadikan {0} ahli',
 	'End the membership of {0}': 'Tamatkan keahlian {0}',

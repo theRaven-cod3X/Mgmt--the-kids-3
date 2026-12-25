@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'מחליט כל פעם מחדש, וכמעט לא סומך על מה שאין לו נימוקים',
 	"follows the Senate's advice, and abstains without any": 'הולכת לפי עצת הסנאט, ונמנעת בלעדיה',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'שומר על הסדר: מגריל, סופר וסוגר, ואוהב נימוקים טובים',
+	'Your validator on your phone': 'המאמת שלך בטלפון',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'דף מראה בטלפון שלך מה שלום המאמת הזה. הוא רק מראה: הוא לא חותם, לא שולח ולא משנה כלום.',
+	'Open the page': 'לפתוח את הדף',
+	'Close the page': 'לסגור את הדף',
+	'A phone has come in. If that was not you, close the page.': 'טלפון נכנס. אם הוא לא שלך, צריך לסגור את הדף.',
+	'On the phone, open this address and type the code.': 'בטלפון, צריך לפתוח את הכתובת הזאת ולהקליד את הקוד.',
+	'The code works once, until {0}.': 'הקוד פועל פעם אחת, עד {0}.',
+	'The page closes with this window.': 'הדף נסגר יחד עם החלון הזה.',
+	'New code': 'קוד חדש',
+	'This code has ended.': 'תוקף הקוד הזה פג.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'צריך להתקין Tailscale במחשב הזה ובטלפון, עם אותו חשבון. הוא מחבר אותם ברשת פרטית. עדיף להשאיר את Funnel כבוי, כי Funnel פותח דף לכל האינטרנט.',
+	'This app is for adults.': 'האפליקציה הזאת מיועדת למבוגרים.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'המחשב הזה לא נמצא עכשיו ברשת Tailscale. צריך להפעיל Tailscale כאן ובטלפון, עם אותו חשבון.',
+	'{0} is taken. Perhaps the page is open already.': 'הכתובת {0} תפוסה. אולי הדף כבר פתוח.',
 	'Pay {0} from the treasury to {1}': 'לשלם {0} מהאוצר אל {1}',
 	'Make a member of {0}': 'להפוך את {0} לחבר',
 	'End the membership of {0}': 'לסיים את החברות של {0}',

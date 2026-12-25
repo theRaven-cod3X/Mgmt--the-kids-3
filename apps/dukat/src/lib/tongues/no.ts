@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'bestemmer seg på nytt hver gang og stoler sjelden på det som ikke har begrunnelse',
 	"follows the Senate's advice, and abstains without any": 'følger rådet fra Senatet og stemmer blankt uten',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'holder orden: trekker lodd, teller og stenger, og liker gode begrunnelser',
+	'Your validator on your phone': 'Validatoren din på telefonen',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'En side viser på telefonen din hvordan det går med denne validatoren. Den bare viser: den signerer, sender og endrer ingenting.',
+	'Open the page': 'Åpne siden',
+	'Close the page': 'Lukk siden',
+	'A phone has come in. If that was not you, close the page.': 'En telefon har kommet inn. Hvis det ikke var deg, lukk siden.',
+	'On the phone, open this address and type the code.': 'Åpne denne adressen på telefonen og skriv inn koden.',
+	'The code works once, until {0}.': 'Koden virker én gang, til {0}.',
+	'The page closes with this window.': 'Siden lukkes sammen med dette vinduet.',
+	'New code': 'Ny kode',
+	'This code has ended.': 'Denne koden er utløpt.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Installer Tailscale på denne datamaskinen og på telefonen, med samme konto. Det samler dem i et privat nettverk. La Funnel være avslått, for Funnel åpner en side for hele internett.',
+	'This app is for adults.': 'Denne appen er for voksne.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Denne datamaskinen er ikke i et Tailscale-nettverk nå. Start Tailscale her og på telefonen, med samme konto.',
+	'{0} is taken. Perhaps the page is open already.': '{0} er opptatt. Kanskje siden allerede er åpen.',
 	'Pay {0} from the treasury to {1}': 'Betal {0} fra statskassen til {1}',
 	'Make a member of {0}': 'Gjør {0} til medlem',
 	'End the membership of {0}': 'Avslutt medlemskapet til {0}',

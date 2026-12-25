@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'minden alkalommal újra dönt, és ritkán bízik abban, aminek nincs indoka',
 	"follows the Senate's advice, and abstains without any": 'a Szenátus tanácsát követi, és nélküle tartózkodik',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'rendet tart: sorsol, számol és lezár, és szereti a jó indokokat',
+	'Your validator on your phone': 'A validátorod a telefonodon',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Egy oldal mutatja a telefonodon, hogyan megy ennek a validátornak. Csak mutat: semmit sem ír alá, nem küld és nem változtat.',
+	'Open the page': 'Oldal megnyitása',
+	'Close the page': 'Oldal bezárása',
+	'A phone has come in. If that was not you, close the page.': 'Belépett egy telefon. Ha nem te voltál, zárd be az oldalt.',
+	'On the phone, open this address and type the code.': 'A telefonon nyisd meg ezt a címet, és írd be a kódot.',
+	'The code works once, until {0}.': 'A kód egyszer működik, eddig: {0}.',
+	'The page closes with this window.': 'Az oldal ezzel az ablakkal együtt bezárul.',
+	'New code': 'Új kód',
+	'This code has ended.': 'Ez a kód lejárt.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Telepítsd a Tailscale programot erre a számítógépre és a telefonra, ugyanazzal a fiókkal. Privát hálózatba kapcsolja őket. A Funnel maradjon kikapcsolva, mert a Funnel az egész internetnek megnyit egy oldalt.',
+	'This app is for adults.': 'Ez az alkalmazás felnőtteknek készült.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Ez a számítógép most nincs Tailscale-hálózatban. Indítsd el a Tailscale programot itt és a telefonon, ugyanazzal a fiókkal.',
+	'{0} is taken. Perhaps the page is open already.': 'A(z) {0} cím foglalt. Talán az oldal már nyitva van.',
 	'Pay {0} from the treasury to {1}': '{0} kifizetése a kincstárból ide: {1}',
 	'Make a member of {0}': 'Taggá tenni: {0}',
 	'End the membership of {0}': 'Tagság megszüntetése: {0}',

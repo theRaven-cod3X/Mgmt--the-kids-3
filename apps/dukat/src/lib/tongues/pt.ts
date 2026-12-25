@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'decide de novo a cada vez, e raramente confia no que não tem razões',
 	"follows the Senate's advice, and abstains without any": 'segue o conselho do Senado, e sem ele abstém-se',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'mantém a ordem: sorteia, conta e fecha, e gosta de boas razões',
+	'Your validator on your phone': 'O teu validador no telemóvel',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Uma página mostra no telemóvel como está este validador. Só mostra: não assina, não envia e não muda nada.',
+	'Open the page': 'Abrir a página',
+	'Close the page': 'Fechar a página',
+	'A phone has come in. If that was not you, close the page.': 'Entrou um telemóvel. Se não era o teu, fecha a página.',
+	'On the phone, open this address and type the code.': 'No telemóvel, abre este endereço e escreve o código.',
+	'The code works once, until {0}.': 'O código serve uma vez, até às {0}.',
+	'The page closes with this window.': 'A página fecha com esta janela.',
+	'New code': 'Novo código',
+	'This code has ended.': 'Este código já não serve.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Instala o Tailscale neste computador e no telemóvel, com a mesma conta. Junta-os numa rede privada. Deixa o Funnel dele desligado, porque o Funnel abre uma página a toda a internet.',
+	'This app is for adults.': 'Esta aplicação é para adultos.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Este computador não está agora numa rede Tailscale. Inicia o Tailscale aqui e no telemóvel, com a mesma conta.',
+	'{0} is taken. Perhaps the page is open already.': '{0} está ocupado. Talvez a página já esteja aberta.',
 	'Pay {0} from the treasury to {1}': 'Pagar {0} da tesouraria a {1}',
 	'Make a member of {0}': 'Tornar {0} membro',
 	'End the membership of {0}': 'Terminar a adesão de {0}',

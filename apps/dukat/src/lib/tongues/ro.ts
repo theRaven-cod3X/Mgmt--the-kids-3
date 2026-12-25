@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'hotărăște de fiecare dată din nou și rareori are încredere în ce nu are motive',
 	"follows the Senate's advice, and abstains without any": 'urmează sfatul Senatului și se abține fără el',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'ține ordinea: trage la sorți, numără și închide, și iubește motivele bune',
+	'Your validator on your phone': 'Validatorul tău pe telefon',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'O pagină arată pe telefon cum îi merge acestui validator. Doar arată: nu semnează, nu trimite și nu schimbă nimic.',
+	'Open the page': 'Deschide pagina',
+	'Close the page': 'Închide pagina',
+	'A phone has come in. If that was not you, close the page.': 'A intrat un telefon. Dacă nu era al tău, închide pagina.',
+	'On the phone, open this address and type the code.': 'Pe telefon, deschide această adresă și scrie codul.',
+	'The code works once, until {0}.': 'Codul merge o singură dată, până la {0}.',
+	'The page closes with this window.': 'Pagina se închide odată cu fereastra aceasta.',
+	'New code': 'Cod nou',
+	'This code has ended.': 'Acest cod a expirat.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Instalează Tailscale pe acest calculator și pe telefon, cu același cont. Le unește într-o rețea privată. Lasă Funnel oprit, fiindcă Funnel deschide o pagină pentru tot internetul.',
+	'This app is for adults.': 'Această aplicație este pentru adulți.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Acest calculator nu e acum într-o rețea Tailscale. Pornește Tailscale aici și pe telefon, cu același cont.',
+	'{0} is taken. Perhaps the page is open already.': '{0} e ocupată. Poate că pagina e deja deschisă.',
 	'Pay {0} from the treasury to {1}': 'Plătește {0} din trezorerie către {1}',
 	'Make a member of {0}': 'Fă membru pe {0}',
 	'End the membership of {0}': 'Încheie calitatea de membru pentru {0}',

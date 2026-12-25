@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': '毎回新しく決め、理由のないものはめったに信じません',
 	"follows the Senate's advice, and abstains without any": '元老院の助言に従い、助言がなければ棄権します',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'きちんと片づけます。くじを引き、数え、締め切り、よい理由が好きです',
+	'Your validator on your phone': 'スマホでバリデーターを見る',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'このバリデーターの様子をスマホに表示するページです。表示するだけで、署名も送信も変更もしません。',
+	'Open the page': 'ページを開く',
+	'Close the page': 'ページを閉じる',
+	'A phone has come in. If that was not you, close the page.': 'スマホが 1 台入りました。自分でなければ、ページを閉じてください。',
+	'On the phone, open this address and type the code.': 'スマホでこのアドレスを開き、コードを入力してください。',
+	'The code works once, until {0}.': 'コードは 1 回だけ、{0} まで使えます。',
+	'The page closes with this window.': 'このウィンドウを閉じると、ページも閉じます。',
+	'New code': '新しいコード',
+	'This code has ended.': 'このコードは期限切れです。',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'このコンピューターとスマホに、同じアカウントで Tailscale を入れてください。2 台を私的なネットワークでつなぎます。Funnel はオフのままにしてください。ページをインターネット全体に開いてしまうからです。',
+	'This app is for adults.': 'このアプリは大人のためのものです。',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'このコンピューターは今、Tailscale のネットワークに入っていません。ここでもスマホでも、同じアカウントで Tailscale を起動してください。',
+	'{0} is taken. Perhaps the page is open already.': '{0} は使用中です。ページがもう開いているのかもしれません。',
 	'Pay {0} from the treasury to {1}': '国庫から {1} に {0} を支払う',
 	'Make a member of {0}': '{0} をメンバーにする',
 	'End the membership of {0}': '{0} のメンバー資格を終える',

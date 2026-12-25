@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'entscheidet jedes Mal neu und traut kaum etwas, das keine Gründe hat',
 	"follows the Senate's advice, and abstains without any": 'folgt dem Rat des Senats und enthält sich ohne ihn',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'hält Ordnung: lost aus, zählt und schließt, und mag gute Gründe',
+	'Your validator on your phone': 'Dein Validator auf dem Handy',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Eine Seite zeigt auf deinem Handy, wie es diesem Validator geht. Sie zeigt nur: Sie unterschreibt, sendet und ändert nichts.',
+	'Open the page': 'Seite öffnen',
+	'Close the page': 'Seite schließen',
+	'A phone has come in. If that was not you, close the page.': 'Ein Handy ist hereingekommen. Wenn das nicht deins war, schließe die Seite.',
+	'On the phone, open this address and type the code.': 'Öffne am Handy diese Adresse und tippe den Code ein.',
+	'The code works once, until {0}.': 'Der Code gilt einmal, bis {0}.',
+	'The page closes with this window.': 'Die Seite schließt sich mit diesem Fenster.',
+	'New code': 'Neuer Code',
+	'This code has ended.': 'Dieser Code ist abgelaufen.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Installiere Tailscale auf diesem Computer und auf dem Handy, mit demselben Konto. Es verbindet sie zu einem privaten Netz. Lass Funnel darin ausgeschaltet, denn Funnel öffnet eine Seite für das ganze Internet.',
+	'This app is for adults.': 'Diese App ist für Erwachsene.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Dieser Computer ist gerade in keinem Tailscale-Netz. Starte Tailscale hier und auf dem Handy, mit demselben Konto.',
+	'{0} is taken. Perhaps the page is open already.': '{0} ist belegt. Vielleicht ist die Seite schon offen.',
 	'Pay {0} from the treasury to {1}': '{0} aus der Schatzkammer an {1} zahlen',
 	'Make a member of {0}': '{0} als Mitglied aufnehmen',
 	'End the membership of {0}': 'Die Mitgliedschaft von {0} beenden',

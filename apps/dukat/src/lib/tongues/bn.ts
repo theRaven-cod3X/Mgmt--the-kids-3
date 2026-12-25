@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'প্রতিবার নতুন করে ঠিক করে, আর কারণ ছাড়া কিছু খুব কমই বিশ্বাস করে',
 	"follows the Senate's advice, and abstains without any": 'সিনেটের পরামর্শ মানে, আর পরামর্শ না থাকলে বিরত থাকে',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'সব গুছিয়ে রাখে: লটারি করে, গোনে আর বন্ধ করে, আর ভালো কারণ পছন্দ করে',
+	'Your validator on your phone': 'আপনার ফোনে আপনার ভ্যালিডেটর',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'একটি পাতা আপনার ফোনে দেখায় এই ভ্যালিডেটর কেমন চলছে। এটি শুধু দেখায়: কিছু সই করে না, পাঠায় না, বদলায় না।',
+	'Open the page': 'পাতাটি খুলুন',
+	'Close the page': 'পাতাটি বন্ধ করুন',
+	'A phone has come in. If that was not you, close the page.': 'একটি ফোন ঢুকেছে। সেটি আপনার না হলে পাতাটি বন্ধ করুন।',
+	'On the phone, open this address and type the code.': 'ফোনে এই ঠিকানা খুলুন আর কোডটি লিখুন।',
+	'The code works once, until {0}.': 'কোডটি একবার কাজ করে, {0} পর্যন্ত।',
+	'The page closes with this window.': 'এই জানালার সঙ্গে পাতাটিও বন্ধ হয়।',
+	'New code': 'নতুন কোড',
+	'This code has ended.': 'এই কোডের মেয়াদ শেষ।',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'এই কম্পিউটার আর ফোনে একই অ্যাকাউন্ট দিয়ে Tailscale ইনস্টল করুন। এটি তাদের একটি ব্যক্তিগত নেটওয়ার্কে যুক্ত করে। এর Funnel বন্ধ রাখুন, কারণ Funnel একটি পাতা পুরো ইন্টারনেটের জন্য খুলে দেয়।',
+	'This app is for adults.': 'এই অ্যাপ প্রাপ্তবয়স্কদের জন্য।',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'এই কম্পিউটার এখন কোনো Tailscale নেটওয়ার্কে নেই। এখানে আর ফোনে একই অ্যাকাউন্ট দিয়ে Tailscale চালু করুন।',
+	'{0} is taken. Perhaps the page is open already.': '{0} ব্যস্ত। হয়তো পাতাটি আগেই খোলা আছে।',
 	'Pay {0} from the treasury to {1}': 'কোষাগার থেকে {1}-কে {0} দিন',
 	'Make a member of {0}': '{0}-কে সদস্য করুন',
 	'End the membership of {0}': '{0}-এর সদস্যপদ শেষ করুন',

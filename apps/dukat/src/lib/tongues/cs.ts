@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'pokaždé se rozhoduje nanovo a sotva věří tomu, co nemá důvody',
 	"follows the Senate's advice, and abstains without any": 'řídí se radou Senátu a bez ní se zdrží',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'udržuje pořádek: losuje, počítá a zavírá, a má rád dobré důvody',
+	'Your validator on your phone': 'Tvůj validátor v telefonu',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Stránka ukazuje v telefonu, jak se tomuto validátorovi daří. Jen ukazuje: nic nepodepisuje, neposílá a nemění.',
+	'Open the page': 'Otevřít stránku',
+	'Close the page': 'Zavřít stránku',
+	'A phone has come in. If that was not you, close the page.': 'Přihlásil se telefon. Pokud jsi to nebyl ty, zavři stránku.',
+	'On the phone, open this address and type the code.': 'V telefonu otevři tuhle adresu a napiš kód.',
+	'The code works once, until {0}.': 'Kód platí jednou, do {0}.',
+	'The page closes with this window.': 'Stránka se zavře s tímto oknem.',
+	'New code': 'Nový kód',
+	'This code has ended.': 'Tenhle kód už neplatí.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Nainstaluj Tailscale do tohoto počítače i do telefonu, se stejným účtem. Spojí je do soukromé sítě. Jeho Funnel nech vypnutý, protože Funnel otevírá stránku celému internetu.',
+	'This app is for adults.': 'Tahle aplikace je pro dospělé.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Tento počítač teď není v síti Tailscale. Spusť Tailscale tady i v telefonu, se stejným účtem.',
+	'{0} is taken. Perhaps the page is open already.': 'Adresa {0} je obsazená. Možná je stránka už otevřená.',
 	'Pay {0} from the treasury to {1}': 'Zaplatit {0} z pokladny na {1}',
 	'Make a member of {0}': 'Přijmout za člena {0}',
 	'End the membership of {0}': 'Ukončit členství {0}',

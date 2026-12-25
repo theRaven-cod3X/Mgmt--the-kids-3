@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'يقرّر كل مرة من جديد، ونادرًا ما يثق بما لا أسباب له',
 	"follows the Senate's advice, and abstains without any": 'تتبع نصيحة مجلس الشيوخ، وتمتنع من دونها',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'يحفظ النظام: يسحب القرعة ويعدّ ويغلق، ويحب الأسباب الجيدة',
+	'Your validator on your phone': 'مدقّقك على هاتفك',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'تعرض صفحة على هاتفك حال هذا المدقّق. إنها تعرض فقط: لا توقّع ولا ترسل ولا تغيّر شيئًا.',
+	'Open the page': 'افتح الصفحة',
+	'Close the page': 'أغلق الصفحة',
+	'A phone has come in. If that was not you, close the page.': 'دخل هاتف. إن لم يكن هاتفك، فأغلق الصفحة.',
+	'On the phone, open this address and type the code.': 'على الهاتف، افتح هذا العنوان واكتب الرمز.',
+	'The code works once, until {0}.': 'يعمل الرمز مرة واحدة، حتى {0}.',
+	'The page closes with this window.': 'تُغلق الصفحة مع هذه النافذة.',
+	'New code': 'رمز جديد',
+	'This code has ended.': 'انتهى هذا الرمز.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'ثبّت Tailscale على هذا الحاسوب وعلى الهاتف بالحساب نفسه. إنه يجمعهما في شبكة خاصة. اترك Funnel مطفأً، لأن Funnel يفتح صفحة للإنترنت كله.',
+	'This app is for adults.': 'هذا التطبيق للبالغين.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'هذا الحاسوب ليس الآن في شبكة Tailscale. شغّل Tailscale هنا وعلى الهاتف بالحساب نفسه.',
+	'{0} is taken. Perhaps the page is open already.': 'العنوان {0} مشغول. ربما الصفحة مفتوحة أصلًا.',
 	'Pay {0} from the treasury to {1}': 'ادفع {0} من الخزينة إلى {1}',
 	'Make a member of {0}': 'اجعل {0} عضوًا',
 	'End the membership of {0}': 'أنهِ عضوية {0}',

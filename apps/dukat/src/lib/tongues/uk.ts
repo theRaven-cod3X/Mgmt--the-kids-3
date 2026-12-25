@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'щоразу вирішує заново й рідко довіряє тому, що не має обґрунтувань',
 	"follows the Senate's advice, and abstains without any": 'слухає поради Сенату, а без неї утримується',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'тримає лад: тягне жереб, рахує й закриває, і любить добрі обґрунтування',
+	'Your validator on your phone': 'Твій валідатор у телефоні',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Сторінка показує в телефоні, як справи в цього валідатора. Вона лише показує: нічого не підписує, не надсилає і не змінює.',
+	'Open the page': 'Відкрити сторінку',
+	'Close the page': 'Закрити сторінку',
+	'A phone has come in. If that was not you, close the page.': 'Увійшов телефон. Якщо він не твій, закрий сторінку.',
+	'On the phone, open this address and type the code.': 'У телефоні відкрий цю адресу і введи код.',
+	'The code works once, until {0}.': 'Код діє один раз, до {0}.',
+	'The page closes with this window.': 'Сторінка закриється разом із цим вікном.',
+	'New code': 'Новий код',
+	'This code has ended.': 'Цей код уже не діє.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Установи Tailscale на цей комп’ютер і на телефон, з тим самим обліковим записом. Він з’єднує їх у приватну мережу. Залиш його Funnel вимкненим, бо Funnel відкриває сторінку всьому інтернету.',
+	'This app is for adults.': 'Ця програма для дорослих.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Цей комп’ютер зараз не в мережі Tailscale. Запусти Tailscale тут і на телефоні, з тим самим обліковим записом.',
+	'{0} is taken. Perhaps the page is open already.': 'Адреса {0} зайнята. Можливо, сторінка вже відкрита.',
 	'Pay {0} from the treasury to {1}': 'Заплатити {0} зі скарбниці на {1}',
 	'Make a member of {0}': 'Прийняти в учасники {0}',
 	'End the membership of {0}': 'Припинити членство {0}',

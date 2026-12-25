@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'decide ogni volta da capo, e si fida di rado di ciò che non ha ragioni',
 	"follows the Senate's advice, and abstains without any": 'segue il consiglio del Senato, e senza si astiene',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'tiene in ordine: estrae a sorte, conta e chiude, e ama le buone ragioni',
+	'Your validator on your phone': 'Il tuo validatore sul telefono',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Una pagina mostra sul telefono come sta questo validatore. Mostra soltanto: non firma, non invia e non cambia nulla.',
+	'Open the page': 'Apri la pagina',
+	'Close the page': 'Chiudi la pagina',
+	'A phone has come in. If that was not you, close the page.': 'È entrato un telefono. Se non era il tuo, chiudi la pagina.',
+	'On the phone, open this address and type the code.': 'Sul telefono, apri questo indirizzo e scrivi il codice.',
+	'The code works once, until {0}.': 'Il codice vale una volta, fino alle {0}.',
+	'The page closes with this window.': 'La pagina si chiude con questa finestra.',
+	'New code': 'Nuovo codice',
+	'This code has ended.': 'Questo codice è scaduto.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Installa Tailscale su questo computer e sul telefono, con lo stesso account. Li unisce in una rete privata. Lascia spento il suo Funnel, perché Funnel apre una pagina a tutta internet.',
+	'This app is for adults.': 'Questa app è per adulti.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Questo computer ora non è in una rete Tailscale. Avvia Tailscale qui e sul telefono, con lo stesso account.',
+	'{0} is taken. Perhaps the page is open already.': '{0} è occupato. Forse la pagina è già aperta.',
 	'Pay {0} from the treasury to {1}': 'Paga {0} dalla tesoreria a {1}',
 	'Make a member of {0}': 'Fai diventare membro {0}',
 	'End the membership of {0}': 'Termina l’adesione di {0}',

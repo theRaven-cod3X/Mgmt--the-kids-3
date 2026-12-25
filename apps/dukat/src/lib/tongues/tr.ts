@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'her seferinde yeniden karar verir ve gerekçesi olmayana pek güvenmez',
 	"follows the Senate's advice, and abstains without any": 'Senatonun öğüdüne uyar ve öğüt yoksa çekimser kalır',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'düzeni sağlar: kura çeker, sayar ve kapatır, iyi gerekçeleri sever',
+	'Your validator on your phone': 'Doğrulayıcın telefonunda',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Bir sayfa, bu doğrulayıcının nasıl gittiğini telefonunda gösterir. Yalnızca gösterir: hiçbir şey imzalamaz, göndermez ve değiştirmez.',
+	'Open the page': 'Sayfayı aç',
+	'Close the page': 'Sayfayı kapat',
+	'A phone has come in. If that was not you, close the page.': 'Bir telefon girdi. O sen değilsen sayfayı kapat.',
+	'On the phone, open this address and type the code.': 'Telefonda bu adresi aç ve kodu yaz.',
+	'The code works once, until {0}.': 'Kod bir kez geçerlidir, son saat: {0}.',
+	'The page closes with this window.': 'Sayfa bu pencereyle birlikte kapanır.',
+	'New code': 'Yeni kod',
+	'This code has ended.': 'Bu kodun süresi doldu.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Bu bilgisayara ve telefona aynı hesapla Tailscale kur. İkisini özel bir ağda birleştirir. Funnel özelliğini kapalı bırak, çünkü Funnel bir sayfayı bütün internete açar.',
+	'This app is for adults.': 'Bu uygulama yetişkinler içindir.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Bu bilgisayar şu anda bir Tailscale ağında değil. Tailscale programını burada ve telefonda aynı hesapla başlat.',
+	'{0} is taken. Perhaps the page is open already.': '{0} dolu. Belki sayfa zaten açıktır.',
 	'Pay {0} from the treasury to {1}': 'Hazineden {1} adresine {0} öde',
 	'Make a member of {0}': 'Üye yap: {0}',
 	'End the membership of {0}': 'Üyeliğini bitir: {0}',

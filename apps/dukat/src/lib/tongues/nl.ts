@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'beslist elke keer opnieuw, en vertrouwt zelden iets zonder redenen',
 	"follows the Senate's advice, and abstains without any": 'volgt de raad van de Senaat, en onthoudt zich als die er niet is',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'houdt orde: loot, telt en sluit, en houdt van goede redenen',
+	'Your validator on your phone': 'Je validator op je telefoon',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Een pagina laat op je telefoon zien hoe het met deze validator gaat. Ze laat alleen zien: ze ondertekent, verstuurt en verandert niets.',
+	'Open the page': 'Pagina openen',
+	'Close the page': 'Pagina sluiten',
+	'A phone has come in. If that was not you, close the page.': 'Er is een telefoon binnengekomen. Was jij dat niet, sluit dan de pagina.',
+	'On the phone, open this address and type the code.': 'Open op de telefoon dit adres en typ de code.',
+	'The code works once, until {0}.': 'De code werkt één keer, tot {0}.',
+	'The page closes with this window.': 'De pagina sluit samen met dit venster.',
+	'New code': 'Nieuwe code',
+	'This code has ended.': 'Deze code is verlopen.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Installeer Tailscale op deze computer en op de telefoon, met hetzelfde account. Het verbindt ze in een privénetwerk. Laat Funnel uit staan, want Funnel opent een pagina voor het hele internet.',
+	'This app is for adults.': 'Deze app is voor volwassenen.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Deze computer zit nu niet in een Tailscale-netwerk. Start Tailscale hier en op de telefoon, met hetzelfde account.',
+	'{0} is taken. Perhaps the page is open already.': '{0} is bezet. Misschien is de pagina al open.',
 	'Pay {0} from the treasury to {1}': 'Betaal {0} uit de schatkist aan {1}',
 	'Make a member of {0}': 'Maak {0} lid',
 	'End the membership of {0}': 'Beëindig het lidmaatschap van {0}',

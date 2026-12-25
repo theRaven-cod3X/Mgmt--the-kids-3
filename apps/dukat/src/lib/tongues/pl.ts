@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'za każdym razem decyduje od nowa i rzadko ufa temu, co nie ma uzasadnienia',
 	"follows the Senate's advice, and abstains without any": 'idzie za radą Senatu, a bez niej się wstrzymuje',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'pilnuje porządku: losuje, liczy i zamyka, i lubi dobre uzasadnienia',
+	'Your validator on your phone': 'Twój walidator w telefonie',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Strona pokazuje w telefonie, jak radzi sobie ten walidator. Tylko pokazuje: niczego nie podpisuje, nie wysyła i nie zmienia.',
+	'Open the page': 'Otwórz stronę',
+	'Close the page': 'Zamknij stronę',
+	'A phone has come in. If that was not you, close the page.': 'Wszedł telefon. Jeśli to nie twój, zamknij stronę.',
+	'On the phone, open this address and type the code.': 'W telefonie otwórz ten adres i wpisz kod.',
+	'The code works once, until {0}.': 'Kod działa raz, do {0}.',
+	'The page closes with this window.': 'Strona zamyka się razem z tym oknem.',
+	'New code': 'Nowy kod',
+	'This code has ended.': 'Ten kod już nie działa.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Zainstaluj Tailscale na tym komputerze i w telefonie, z tym samym kontem. Łączy je w prywatną sieć. Zostaw jego Funnel wyłączony, bo Funnel otwiera stronę całemu internetowi.',
+	'This app is for adults.': 'Ta aplikacja jest dla dorosłych.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Ten komputer nie jest teraz w sieci Tailscale. Uruchom Tailscale tutaj i w telefonie, z tym samym kontem.',
+	'{0} is taken. Perhaps the page is open already.': 'Adres {0} jest zajęty. Może strona jest już otwarta.',
 	'Pay {0} from the treasury to {1}': 'Zapłać {0} ze skarbca na {1}',
 	'Make a member of {0}': 'Przyjmij na członka {0}',
 	'End the membership of {0}': 'Zakończ członkostwo {0}',

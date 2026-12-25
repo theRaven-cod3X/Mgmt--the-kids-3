@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'bestämmer sig på nytt varje gång och litar sällan på det som saknar skäl',
 	"follows the Senate's advice, and abstains without any": 'följer Senatens råd och avstår utan det',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'håller ordning: lottar, räknar och stänger, och gillar goda skäl',
+	'Your validator on your phone': 'Din validator i telefonen',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'En sida visar i telefonen hur det går för den här validatorn. Den visar bara: den signerar, skickar och ändrar ingenting.',
+	'Open the page': 'Öppna sidan',
+	'Close the page': 'Stäng sidan',
+	'A phone has come in. If that was not you, close the page.': 'En telefon har kommit in. Om det inte var du, stäng sidan.',
+	'On the phone, open this address and type the code.': 'Öppna den här adressen i telefonen och skriv koden.',
+	'The code works once, until {0}.': 'Koden fungerar en gång, till {0}.',
+	'The page closes with this window.': 'Sidan stängs med det här fönstret.',
+	'New code': 'Ny kod',
+	'This code has ended.': 'Den här koden gäller inte längre.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Installera Tailscale på den här datorn och i telefonen, med samma konto. Det förenar dem i ett privat nät. Låt dess Funnel vara avstängd, för Funnel öppnar en sida för hela internet.',
+	'This app is for adults.': 'Den här appen är för vuxna.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Den här datorn är inte i ett Tailscale-nät nu. Starta Tailscale här och i telefonen, med samma konto.',
+	'{0} is taken. Perhaps the page is open already.': '{0} är upptagen. Kanske är sidan redan öppen.',
 	'Pay {0} from the treasury to {1}': 'Betala {0} från skattkammaren till {1}',
 	'Make a member of {0}': 'Gör {0} till medlem',
 	'End the membership of {0}': 'Avsluta medlemskapet för {0}',

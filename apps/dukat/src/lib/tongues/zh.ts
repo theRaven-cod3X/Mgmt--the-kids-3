@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': '每次重新决定，很少相信没有理由的事',
 	"follows the Senate's advice, and abstains without any": '听从参议院的建议，没有建议就弃权',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': '让一切井井有条：抽签、计数、结束投票，也喜欢好理由',
+	'Your validator on your phone': '在手机上看你的验证者',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': '一个页面在手机上显示这个验证者的状况。它只显示：不签名、不发送，也不改变任何东西。',
+	'Open the page': '打开页面',
+	'Close the page': '关闭页面',
+	'A phone has come in. If that was not you, close the page.': '有一部手机进来了。如果不是你，请关闭页面。',
+	'On the phone, open this address and type the code.': '在手机上打开这个地址，然后输入代码。',
+	'The code works once, until {0}.': '代码只能用一次，{0} 前有效。',
+	'The page closes with this window.': '页面随这个窗口一起关闭。',
+	'New code': '新代码',
+	'This code has ended.': '这个代码已失效。',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': '在这台电脑和手机上用同一个账号安装 Tailscale。它把两者连进一个私人网络。请关着它的 Funnel，因为 Funnel 会把页面向整个互联网打开。',
+	'This app is for adults.': '这个应用面向成年人。',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': '这台电脑现在不在 Tailscale 网络里。请在这里和手机上用同一个账号启动 Tailscale。',
+	'{0} is taken. Perhaps the page is open already.': '{0} 被占用。也许页面已经打开了。',
 	'Pay {0} from the treasury to {1}': '从国库付 {0} 给 {1}',
 	'Make a member of {0}': '让 {0} 成为成员',
 	'End the membership of {0}': '结束 {0} 的成员资格',

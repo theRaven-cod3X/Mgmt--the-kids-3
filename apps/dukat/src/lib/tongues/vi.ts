@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'mỗi lần quyết định lại từ đầu, và hiếm khi tin điều không có lý do',
 	"follows the Senate's advice, and abstains without any": 'theo lời khuyên của Thượng viện, và bỏ phiếu trắng khi không có',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'giữ mọi thứ gọn gàng: bốc thăm, đếm và đóng, và thích lý do hay',
+	'Your validator on your phone': 'Trình xác thực trên điện thoại của bạn',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Một trang cho điện thoại của bạn thấy trình xác thực này ra sao. Trang chỉ hiển thị: không ký, không gửi và không thay đổi gì.',
+	'Open the page': 'Mở trang',
+	'Close the page': 'Đóng trang',
+	'A phone has come in. If that was not you, close the page.': 'Một điện thoại đã vào. Nếu đó không phải bạn, hãy đóng trang.',
+	'On the phone, open this address and type the code.': 'Trên điện thoại, mở địa chỉ này và gõ mã.',
+	'The code works once, until {0}.': 'Mã dùng được một lần, đến {0}.',
+	'The page closes with this window.': 'Trang đóng cùng với cửa sổ này.',
+	'New code': 'Mã mới',
+	'This code has ended.': 'Mã này đã hết hạn.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Cài Tailscale trên máy tính này và trên điện thoại, với cùng một tài khoản. Nó nối hai máy trong một mạng riêng. Hãy để Funnel tắt, vì Funnel mở trang ra cho cả internet.',
+	'This app is for adults.': 'Ứng dụng này dành cho người lớn.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Máy tính này hiện không ở trong mạng Tailscale. Hãy khởi động Tailscale ở đây và trên điện thoại, với cùng một tài khoản.',
+	'{0} is taken. Perhaps the page is open already.': '{0} đang được dùng. Có lẽ trang đã mở rồi.',
 	'Pay {0} from the treasury to {1}': 'Trả {0} từ ngân khố cho {1}',
 	'Make a member of {0}': 'Đưa {0} thành thành viên',
 	'End the membership of {0}': 'Kết thúc tư cách thành viên của {0}',

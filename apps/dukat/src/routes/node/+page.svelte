@@ -8,6 +8,7 @@
 	import { heard, t, units } from '#lib/tongue.ts';
 	import { count, day, moment, nice, nothing, until } from '#lib/words.ts';
 	import Cockpit from '#lib/ui/Cockpit.svelte';
+	import Phone from '#lib/ui/Phone.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import HowValidator from '#lib/ui/HowValidator.svelte';
@@ -223,7 +224,7 @@
 			<div><dt>{t('Free disk')}</dt><dd>{units(node.freeGb + ' GB')}{(node.freeGb ?? 99) < 20 ? '. ' + t('That is little: stop the node until there is more') : ''}</dd></div>
 		</dl>{/if}
 	</div>
-	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{/if}
+	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{#if node.answers}<Phone />{/if}{/if}
 	{#if others > 0 && others < 3 && node.power > 0}
 		<p class="quiet small" style="margin-top:10px">{t('This chain has {0} validators. New blocks need more than two thirds of the stake, so it can stand still while one of them is away. From four equal ones on, one may be missing.', others + 1)}</p>
 	{/if}

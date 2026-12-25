@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'nagpapasya nang panibago sa bawat pagkakataon, at bihirang magtiwala sa walang dahilan',
 	"follows the Senate's advice, and abstains without any": 'sumusunod sa payo ng Senado, at nag-a-abstain kapag wala',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'pinananatiling maayos ang lahat: nagpapalabunutan, nagbibilang at nagsasara, at gusto ang mabubuting dahilan',
+	'Your validator on your phone': 'Ang validator mo sa telepono mo',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Ipinapakita ng isang pahina sa telepono mo ang lagay ng validator na ito. Nagpapakita lang ito: wala itong pinipirmahan, ipinapadala o binabago.',
+	'Open the page': 'Buksan ang pahina',
+	'Close the page': 'Isara ang pahina',
+	'A phone has come in. If that was not you, close the page.': 'May teleponong pumasok. Kung hindi ikaw iyon, isara ang pahina.',
+	'On the phone, open this address and type the code.': 'Sa telepono, buksan ang address na ito at i-type ang code.',
+	'The code works once, until {0}.': 'Isang beses lang gagana ang code, hanggang {0}.',
+	'The page closes with this window.': 'Magsasara ang pahina kasabay ng window na ito.',
+	'New code': 'Bagong code',
+	'This code has ended.': 'Tapos na ang code na ito.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'I-install ang Tailscale sa computer na ito at sa telepono, gamit ang iisang account. Pinagsasama nito ang dalawa sa isang pribadong network. Iwanang nakapatay ang Funnel nito, dahil binubuksan ng Funnel ang pahina sa buong internet.',
+	'This app is for adults.': 'Para sa mga nasa hustong gulang ang app na ito.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Wala ngayon ang computer na ito sa isang Tailscale network. Simulan ang Tailscale dito at sa telepono, gamit ang iisang account.',
+	'{0} is taken. Perhaps the page is open already.': 'May gumagamit na ng {0}. Baka bukas na ang pahina.',
 	'Pay {0} from the treasury to {1}': 'Magbayad ng {0} mula sa kaban kay {1}',
 	'Make a member of {0}': 'Gawing miyembro si {0}',
 	'End the membership of {0}': 'Tapusin ang pagiging miyembro ni {0}',

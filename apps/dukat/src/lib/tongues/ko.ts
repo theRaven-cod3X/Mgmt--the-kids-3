@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': '매번 새로 결정하고, 이유가 없는 것은 좀처럼 믿지 않아요',
 	"follows the Senate's advice, and abstains without any": '원로원의 조언을 따르고, 조언이 없으면 기권해요',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': '정돈을 해요. 추첨하고, 세고, 마감하고, 좋은 이유를 좋아해요',
+	'Your validator on your phone': '휴대폰으로 보는 내 검증인',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': '이 검증인이 어떻게 지내는지 휴대폰에 보여 주는 페이지예요. 보여 주기만 하고, 서명하거나 보내거나 바꾸지 않아요.',
+	'Open the page': '페이지 열기',
+	'Close the page': '페이지 닫기',
+	'A phone has come in. If that was not you, close the page.': '휴대폰 한 대가 들어왔어요. 본인이 아니라면 페이지를 닫으세요.',
+	'On the phone, open this address and type the code.': '휴대폰에서 이 주소를 열고 코드를 입력하세요.',
+	'The code works once, until {0}.': '코드는 한 번만, {0}까지 쓸 수 있어요.',
+	'The page closes with this window.': '이 창을 닫으면 페이지도 닫혀요.',
+	'New code': '새 코드',
+	'This code has ended.': '이 코드는 끝났어요.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': '이 컴퓨터와 휴대폰에 같은 계정으로 Tailscale을 설치하세요. 둘을 사설 네트워크로 이어 줘요. Funnel은 꺼 두세요. Funnel은 페이지를 인터넷 전체에 열어요.',
+	'This app is for adults.': '이 앱은 성인을 위한 앱이에요.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': '이 컴퓨터는 지금 Tailscale 네트워크에 없어요. 여기와 휴대폰에서 같은 계정으로 Tailscale을 시작하세요.',
+	'{0} is taken. Perhaps the page is open already.': '{0}은(는) 쓰이고 있어요. 페이지가 이미 열려 있을지도 몰라요.',
 	'Pay {0} from the treasury to {1}': '금고에서 {1}에게 {0} 보내기',
 	'Make a member of {0}': '{0}을(를) 회원으로 받기',
 	'End the membership of {0}': '{0}의 회원 자격 끝내기',

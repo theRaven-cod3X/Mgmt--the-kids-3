@@ -29,7 +29,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, or a whole planet of 16,384 squares with continents and oceans, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
 | Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. If the package was made with Godot, it also opens the world [drawn with Godot](WORLD-DOORS.md#the-frame-made-with-godot). Both are the same world and the same trip. A third button opens the [harbour](REALM.md), where ships sail to other planets. They answer on this computer only and end with the app |
-| My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, go on with a new version of the chain, begin again, put a chain away |
+| My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs, and it [opens the page for your phone](#your-validator-on-your-phone). **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, go on with a new version of the chain, begin again, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
 Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open one of the first nine rooms, in the order of the list, and Ctrl+0 opens the quests.
@@ -145,6 +145,10 @@ GODOT=path/to/godot npm run package    # the same, with the big world drawn with
 ## Ten practice members
 
 *Begin a chain* has a tick for ten made-up members. They vote beside you, stand for the Senate and sit on juries, so one person can lose a vote or fill a Senate. They are a program and say so ([how each of them votes](PRACTICE-WALLET.md#practise-with-ten-made-up-members)). They work while the window is open and end with it, and the app remembers whether they were at work. Their test keys lie in `~/.dukat-practice-members`, apart from your wallets.
+
+## Your validator on your phone
+
+At the end of the cockpit, *Open the page* starts the [look-only page for a phone](PRACTICE-WALLET.md#look-at-your-validator-on-your-phone) and shows its address and a code of eight digits. The page answers inside your own Tailscale network only. It signs, sends and changes nothing. When a phone comes in, the window says so, and *Close the page* shuts every phone out. The page also ends with the window.
 
 ## Not there yet
 

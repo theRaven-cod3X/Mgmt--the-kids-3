@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'هر بار از نو تصمیم می‌گیرد و به آنچه دلیل ندارد کمتر اعتماد می‌کند',
 	"follows the Senate's advice, and abstains without any": 'از توصیهٔ سنا پیروی می‌کند و بدون آن رأی ممتنع می‌دهد',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'نظم را نگه می‌دارد: قرعه می‌کشد، می‌شمارد و می‌بندد، و دلیل‌های خوب را دوست دارد',
+	'Your validator on your phone': 'اعتبارسنج تو در گوشی‌ات',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'صفحه‌ای در گوشی‌ات نشان می‌دهد حال این اعتبارسنج چطور است. فقط نشان می‌دهد: چیزی را امضا نمی‌کند، نمی‌فرستد و تغییر نمی‌دهد.',
+	'Open the page': 'صفحه را باز کن',
+	'Close the page': 'صفحه را ببند',
+	'A phone has come in. If that was not you, close the page.': 'یک گوشی وارد شد. اگر گوشی تو نبود، صفحه را ببند.',
+	'On the phone, open this address and type the code.': 'در گوشی این نشانی را باز کن و کد را بنویس.',
+	'The code works once, until {0}.': 'کد یک بار کار می‌کند، تا {0}.',
+	'The page closes with this window.': 'صفحه با این پنجره بسته می‌شود.',
+	'New code': 'کد تازه',
+	'This code has ended.': 'این کد دیگر کار نمی‌کند.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Tailscale را روی این رایانه و گوشی با یک حساب نصب کن. آن‌ها را در شبکه‌ای خصوصی به هم می‌پیوندد. Funnel را خاموش بگذار، چون Funnel صفحه را به روی همهٔ اینترنت باز می‌کند.',
+	'This app is for adults.': 'این برنامه برای بزرگسالان است.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'این رایانه اکنون در شبکهٔ Tailscale نیست. Tailscale را اینجا و در گوشی با یک حساب راه بینداز.',
+	'{0} is taken. Perhaps the page is open already.': 'نشانی {0} گرفته شده است. شاید صفحه از پیش باز است.',
 	'Pay {0} from the treasury to {1}': '{0} از خزانه به {1} بپرداز',
 	'Make a member of {0}': '{0} را عضو کن',
 	'End the membership of {0}': 'عضویت {0} را پایان بده',

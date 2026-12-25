@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'ہر بار نئے سرے سے فیصلہ کرتا ہے، اور جس کی وجہ نہ ہو اس پر کم ہی بھروسہ کرتا ہے',
 	"follows the Senate's advice, and abstains without any": 'سینیٹ کے مشورے پر چلتی ہے، اور مشورہ نہ ہو تو غیر جانبدار رہتی ہے',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'ترتیب رکھتا ہے: قرعہ نکالتا، گنتا اور بند کرتا ہے، اور اچھی وجوہات پسند کرتا ہے',
+	'Your validator on your phone': 'آپ کا ویلیڈیٹر آپ کے فون پر',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'ایک صفحہ آپ کے فون پر دکھاتا ہے کہ یہ ویلیڈیٹر کیسا چل رہا ہے۔ یہ صرف دکھاتا ہے: نہ دستخط کرتا ہے، نہ بھیجتا ہے، نہ کچھ بدلتا ہے۔',
+	'Open the page': 'صفحہ کھولیں',
+	'Close the page': 'صفحہ بند کریں',
+	'A phone has come in. If that was not you, close the page.': 'ایک فون اندر آیا ہے۔ اگر وہ آپ کا نہیں تھا تو صفحہ بند کریں۔',
+	'On the phone, open this address and type the code.': 'فون پر یہ پتہ کھولیں اور کوڈ لکھیں۔',
+	'The code works once, until {0}.': 'کوڈ ایک بار چلتا ہے، {0} تک۔',
+	'The page closes with this window.': 'صفحہ اس ونڈو کے ساتھ بند ہو جاتا ہے۔',
+	'New code': 'نیا کوڈ',
+	'This code has ended.': 'یہ کوڈ ختم ہو گیا۔',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'اس کمپیوٹر اور فون پر ایک ہی اکاؤنٹ سے Tailscale انسٹال کریں۔ یہ انہیں ایک نجی نیٹ ورک میں جوڑتا ہے۔ اس کا Funnel بند رکھیں، کیونکہ Funnel صفحہ پورے انٹرنیٹ پر کھول دیتا ہے۔',
+	'This app is for adults.': 'یہ ایپ بالغوں کے لیے ہے۔',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'یہ کمپیوٹر ابھی Tailscale نیٹ ورک میں نہیں ہے۔ یہاں اور فون پر ایک ہی اکاؤنٹ سے Tailscale چلائیں۔',
+	'{0} is taken. Perhaps the page is open already.': '{0} مصروف ہے۔ شاید صفحہ پہلے سے کھلا ہے۔',
 	'Pay {0} from the treasury to {1}': 'خزانے سے {1} کو {0} ادا کریں',
 	'Make a member of {0}': '{0} کو رکن بنائیں',
 	'End the membership of {0}': '{0} کی رکنیت ختم کریں',

@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'каждый раз решает заново и редко доверяет тому, что не обосновано',
 	"follows the Senate's advice, and abstains without any": 'слушает советы Сената, а без них воздерживается',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'держит порядок: тянет жребий, считает и закрывает, и любит хорошие обоснования',
+	'Your validator on your phone': 'Твой валидатор в телефоне',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Страница показывает в телефоне, как дела у этого валидатора. Она только показывает: ничего не подписывает, не отправляет и не меняет.',
+	'Open the page': 'Открыть страницу',
+	'Close the page': 'Закрыть страницу',
+	'A phone has come in. If that was not you, close the page.': 'Вошёл телефон. Если он не твой, закрой страницу.',
+	'On the phone, open this address and type the code.': 'В телефоне открой этот адрес и введи код.',
+	'The code works once, until {0}.': 'Код действует один раз, до {0}.',
+	'The page closes with this window.': 'Страница закроется вместе с этим окном.',
+	'New code': 'Новый код',
+	'This code has ended.': 'Этот код больше не действует.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Установи Tailscale на этот компьютер и на телефон, с одной и той же учётной записью. Он соединяет их в частную сеть. Оставь его Funnel выключенным, потому что Funnel открывает страницу всему интернету.',
+	'This app is for adults.': 'Это приложение для взрослых.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Этот компьютер сейчас не в сети Tailscale. Запусти Tailscale здесь и на телефоне, с одной и той же учётной записью.',
+	'{0} is taken. Perhaps the page is open already.': 'Адрес {0} занят. Возможно, страница уже открыта.',
 	'Pay {0} from the treasury to {1}': 'Заплатить {0} из казны на {1}',
 	'Make a member of {0}': 'Принять в участники {0}',
 	'End the membership of {0}': 'Прекратить членство {0}',

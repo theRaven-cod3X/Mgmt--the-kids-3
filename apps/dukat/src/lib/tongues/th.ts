@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'ตัดสินใหม่ทุกครั้ง และแทบไม่เชื่อสิ่งที่ไม่มีเหตุผล',
 	"follows the Senate's advice, and abstains without any": 'ทำตามคำแนะนำของวุฒิสภา และงดออกเสียงเมื่อไม่มีคำแนะนำ',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'ดูแลให้เรียบร้อย: จับสลาก นับ และปิด และชอบเหตุผลที่ดี',
+	'Your validator on your phone': 'ผู้ตรวจสอบของคุณบนโทรศัพท์',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'หน้าหนึ่งแสดงบนโทรศัพท์ของคุณว่าผู้ตรวจสอบนี้เป็นอย่างไร มันแสดงอย่างเดียว ไม่ลงนาม ไม่ส่ง และไม่เปลี่ยนอะไร',
+	'Open the page': 'เปิดหน้า',
+	'Close the page': 'ปิดหน้า',
+	'A phone has come in. If that was not you, close the page.': 'มีโทรศัพท์เข้ามาแล้ว ถ้าไม่ใช่คุณ ให้ปิดหน้า',
+	'On the phone, open this address and type the code.': 'บนโทรศัพท์ เปิดที่อยู่นี้แล้วพิมพ์รหัส',
+	'The code works once, until {0}.': 'รหัสใช้ได้ครั้งเดียว ถึง {0}',
+	'The page closes with this window.': 'หน้าจะปิดพร้อมกับหน้าต่างนี้',
+	'New code': 'รหัสใหม่',
+	'This code has ended.': 'รหัสนี้หมดอายุแล้ว',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'ติดตั้ง Tailscale บนคอมพิวเตอร์นี้และบนโทรศัพท์ด้วยบัญชีเดียวกัน มันเชื่อมทั้งสองเข้าในเครือข่ายส่วนตัว ปิด Funnel ไว้ เพราะ Funnel เปิดหน้าให้ทั้งอินเทอร์เน็ต',
+	'This app is for adults.': 'แอปนี้สำหรับผู้ใหญ่',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'คอมพิวเตอร์นี้ไม่ได้อยู่ในเครือข่าย Tailscale ตอนนี้ เริ่ม Tailscale ที่นี่และบนโทรศัพท์ด้วยบัญชีเดียวกัน',
+	'{0} is taken. Perhaps the page is open already.': '{0} ถูกใช้อยู่ หน้านี้อาจเปิดอยู่แล้ว',
 	'Pay {0} from the treasury to {1}': 'จ่าย {0} จากคลังกลางให้ {1}',
 	'Make a member of {0}': 'รับ {0} เป็นสมาชิก',
 	'End the membership of {0}': 'สิ้นสุดสมาชิกภาพของ {0}',

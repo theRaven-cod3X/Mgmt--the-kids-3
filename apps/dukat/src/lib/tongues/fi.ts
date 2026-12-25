@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'päättää joka kerta uudelleen ja luottaa harvoin siihen, mitä ei perustella',
 	"follows the Senate's advice, and abstains without any": 'seuraa senaatin neuvoa ja äänestää tyhjää ilman sitä',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'pitää järjestystä: arpoo, laskee ja sulkee, ja pitää hyvistä perusteluista',
+	'Your validator on your phone': 'Validaattorisi puhelimessa',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Sivu näyttää puhelimessa, miten tällä validaattorilla menee. Se vain näyttää: se ei allekirjoita, lähetä eikä muuta mitään.',
+	'Open the page': 'Avaa sivu',
+	'Close the page': 'Sulje sivu',
+	'A phone has come in. If that was not you, close the page.': 'Puhelin on tullut sisään. Jos se et ollut sinä, sulje sivu.',
+	'On the phone, open this address and type the code.': 'Avaa puhelimessa tämä osoite ja kirjoita koodi.',
+	'The code works once, until {0}.': 'Koodi toimii kerran, kello {0} asti.',
+	'The page closes with this window.': 'Sivu sulkeutuu tämän ikkunan mukana.',
+	'New code': 'Uusi koodi',
+	'This code has ended.': 'Tämä koodi on vanhentunut.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Asenna Tailscale tälle tietokoneelle ja puhelimeen samalla tilillä. Se yhdistää ne yksityiseen verkkoon. Pidä sen Funnel pois päältä, sillä Funnel avaa sivun koko internetille.',
+	'This app is for adults.': 'Tämä sovellus on aikuisille.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Tämä tietokone ei ole nyt Tailscale-verkossa. Käynnistä Tailscale täällä ja puhelimessa samalla tilillä.',
+	'{0} is taken. Perhaps the page is open already.': '{0} on varattu. Ehkä sivu on jo auki.',
 	'Pay {0} from the treasury to {1}': 'Maksa {0} kassasta osoitteeseen {1}',
 	'Make a member of {0}': 'Tee jäseneksi {0}',
 	'End the membership of {0}': 'Päätä jäsenyys: {0}',

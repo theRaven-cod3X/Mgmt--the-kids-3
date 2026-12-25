@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'memutuskan dari awal setiap kali, dan jarang percaya pada yang tanpa alasan',
 	"follows the Senate's advice, and abstains without any": 'mengikuti saran Senat, dan abstain kalau tidak ada',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'menjaga kerapian: mengundi, menghitung dan menutup, dan suka alasan yang baik',
+	'Your validator on your phone': 'Validatormu di ponselmu',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Sebuah halaman menunjukkan di ponselmu keadaan validator ini. Halaman ini hanya menunjukkan: tidak menandatangani, mengirim, atau mengubah apa pun.',
+	'Open the page': 'Buka halaman',
+	'Close the page': 'Tutup halaman',
+	'A phone has come in. If that was not you, close the page.': 'Sebuah ponsel sudah masuk. Kalau itu bukan kamu, tutup halamannya.',
+	'On the phone, open this address and type the code.': 'Di ponsel, buka alamat ini dan ketik kodenya.',
+	'The code works once, until {0}.': 'Kode ini berlaku sekali, sampai {0}.',
+	'The page closes with this window.': 'Halaman tertutup bersama jendela ini.',
+	'New code': 'Kode baru',
+	'This code has ended.': 'Kode ini sudah berakhir.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Pasang Tailscale di komputer ini dan di ponsel, dengan akun yang sama. Tailscale menghubungkan keduanya dalam jaringan pribadi. Biarkan Funnel mati, karena Funnel membuka halaman ke seluruh internet.',
+	'This app is for adults.': 'Aplikasi ini untuk orang dewasa.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Komputer ini sekarang tidak berada di jaringan Tailscale. Jalankan Tailscale di sini dan di ponsel, dengan akun yang sama.',
+	'{0} is taken. Perhaps the page is open already.': '{0} sedang dipakai. Mungkin halamannya sudah terbuka.',
 	'Pay {0} from the treasury to {1}': 'Bayarkan {0} dari kas bersama kepada {1}',
 	'Make a member of {0}': 'Jadikan {0} anggota',
 	'End the membership of {0}': 'Akhiri keanggotaan {0}',

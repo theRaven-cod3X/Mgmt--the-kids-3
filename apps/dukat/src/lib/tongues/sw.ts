@@ -975,9 +975,23 @@ export const words: Book = {
 	'decides each time anew, and hardly ever trusts what has no reasons': 'huamua upya kila mara, na mara chache huamini lisilo na sababu',
 	"follows the Senate's advice, and abstains without any": 'hufuata ushauri wa Seneti, na hajifungamanishi usipokuwepo',
 	'keeps things tidy: draws lots, counts and closes, and likes good reasons': 'huweka mambo sawa: hupiga kura ya bahati nasibu, huhesabu na hufunga, na hupenda sababu nzuri',
+	'Your validator on your phone': 'Mthibitishaji wako kwenye simu yako',
+	'A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.': 'Ukurasa unaonyesha kwenye simu yako jinsi mthibitishaji huyu anavyoendelea. Unaonyesha tu: hausaini, hautumi wala haubadilishi chochote.',
+	'Open the page': 'Fungua ukurasa',
+	'Close the page': 'Funga ukurasa',
+	'A phone has come in. If that was not you, close the page.': 'Simu imeingia. Kama si yako, funga ukurasa.',
+	'On the phone, open this address and type the code.': 'Kwenye simu, fungua anwani hii na uandike msimbo.',
+	'The code works once, until {0}.': 'Msimbo unafanya kazi mara moja, hadi {0}.',
+	'The page closes with this window.': 'Ukurasa unafungwa pamoja na dirisha hili.',
+	'New code': 'Msimbo mpya',
+	'This code has ended.': 'Msimbo huu umeisha.',
+	'Install Tailscale on this computer and on the phone, with the same account. It joins them in a private network. Leave its Funnel off, because Funnel opens a page to the whole internet.': 'Sakinisha Tailscale kwenye kompyuta hii na kwenye simu, kwa akaunti moja. Inaziunganisha katika mtandao wa faragha. Acha Funnel yake ikiwa imezimwa, kwa sababu Funnel inafungua ukurasa kwa intaneti yote.',
+	'This app is for adults.': 'Programu hii ni ya watu wazima.',
 };
 
 export const chain: Book = {
+	'This computer is not in a Tailscale network now. Start Tailscale here and on the phone, with the same account.': 'Kompyuta hii haiko kwenye mtandao wa Tailscale sasa. Anzisha Tailscale hapa na kwenye simu, kwa akaunti moja.',
+	'{0} is taken. Perhaps the page is open already.': '{0} inatumika. Huenda ukurasa uko wazi tayari.',
 	'Pay {0} from the treasury to {1}': 'Lipa {0} kutoka hazina kwa {1}',
 	'Make a member of {0}': 'Mfanye {0} awe mwanachama',
 	'End the membership of {0}': 'Maliza uanachama wa {0}',
