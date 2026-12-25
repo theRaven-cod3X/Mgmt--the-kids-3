@@ -28,7 +28,7 @@ The model file stays as it is. What was learned is a separate small file, `pip-l
 ## Why it learns this way
 
 - **On the compressed file itself.** The addition fits the very numbers it will work with, and nobody downloads the model twice.
-- **Only the upper layers.** The lower ones stay as they are, so nothing is learned back through them. That saves most of the time and memory.
+- **Only the upper layers.** The lower ones stay as they are, so nothing is learned back through them. That saves most of the time and memory. Of the upper ones only one at a time is in memory, read from the model file when its turn comes.
 - **One letter.** The shares of all letters add up to one, so they say how sure the model is. Below the limit Pip asks back.
 - **Always the same result.** Threads, arithmetic and order are pinned, because the chain pays only for identical results. Two runs on one computer gave the same checksum. Another kind of arithmetic gives another file, see "Several teachers" below.
 - **In pieces of 32 steps.** Everything is saved after each one. A stop at any moment loses a few minutes, and the result is the same to the last bit however often it was stopped.
@@ -43,7 +43,7 @@ dukat-pip teach status
 dukat-pip teach off
 ```
 
-Every few minutes the teacher does up to five pieces and leaves. It has the lowest priority, two threads and at most 3.5 GB of memory. It begins only with 4.5 GB of free memory and stops at once when less than 1.5 GB is left, when the computer runs on battery, or when the validator's newest block is more than 20 seconds old. It learns only the reviewed lessons and sees nobody's question. When the course is done, it rests until there are new lessons.
+Every few minutes the teacher does up to five pieces and leaves. It has the lowest priority, two threads and at most 2 GB of memory. It begins only with 2.7 GB of free memory and stops at once when less than 1.5 GB is left, when the computer runs on battery, or when the validator's newest block is more than 20 seconds old. It learns only the reviewed lessons and sees nobody's question. When the course is done, it rests until there are new lessons.
 
 What it has learned changes nothing by itself. The members decide in a second vote whether a newly taught Pip takes over.
 
@@ -65,4 +65,4 @@ The second lesson, later that day, was the first whole one: 26 minutes, up to 4.
 
 The third lesson, on the same day, knew 168 of 186 check questions. On an exam it had never sat, its first choice was right 64 of 81 times (Gemma 55), but it was sure and right only 3 times. Without the shared twentieth it is certain also when it is wrong. That is why the teacher now shares a fiftieth, and why there are more questions that Pip cannot answer because they are about the person who asks.
 
-Learning in pieces took 2.6 GB with a model of the same size, and 3.1 GB at most, measured on four cloud cores without the file of the model, which other programs can share.
+Learning in pieces took 2.6 GB with a model of the same size, and 3.1 GB at most, measured on four cloud cores without the file of the model, which other programs can share. On a laptop with other programs open that was too much. Since one layer at a time is in memory, it takes 0.8 GB, and 0.9 GB at most. With a tiny model the result was the same to the last bit, and the learning took about a third longer.

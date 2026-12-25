@@ -5,6 +5,7 @@
 #
 #   bash deploy/dukat-pip.sh check                  look only, change nothing
 #   bash deploy/dukat-pip.sh install ENGINE MODEL   copy Pip, llama.cpp's server and a model file, start nothing
+#   bash deploy/dukat-pip.sh update                 bring this version of Pip, and keep the engine, the models and the lessons
 #
 # After "install" the same commands work from any folder as "dukat-pip":
 #
@@ -57,12 +58,19 @@ find_node() {
   return 1
 }
 
-check() {
-  local free memory node ok=1
+# A model takes about the size of its file and a gigabyte to work with, and never more than its service allows.
+memory_for() { # MODEL
+  local need=$(($(stat -L -c %s "$1") / 1048576 + 1000))
+  echo $((need < MEMORY ? need : MEMORY))
+}
+
+check() { # [MODEL]
+  local free memory node need=$MEMORY ok=1
+  if [ -n "${1:-}" ]; then need="$(memory_for "$1")"; elif [ -f "$BASE/model.gguf" ]; then need="$(memory_for "$BASE/model.gguf")"; fi
   free=$(($(df --output=avail -k "$HOME" | tail -n 1) / 1048576))
   memory=$(($(awk '/^MemAvailable/ {print $2}' /proc/meminfo) / 1024))
   if [ "$free" -ge 20 ]; then say "  yes  $free GB of disk free"; else say "  no   $free GB of disk free, 20 needed to leave room for the chain"; ok=0; fi
-  if running "$MODEL" || [ "$memory" -ge "$MEMORY" ]; then say "  yes  $memory MB of memory free"; else say "  no   $memory MB of memory free, $MEMORY needed"; ok=0; fi
+  if running "$MODEL" || [ "$memory" -ge "$need" ]; then say "  yes  $memory MB of memory free"; else say "  no   $memory MB of memory free, $need needed"; ok=0; fi
   if node="$(find_node)"; then say "  yes  Node $("$node" --version)"; else say "  no   Node 22.13 or newer is missing. Unpacked into ~/.local/opt/node it needs no installation: https://nodejs.org/en/download"; ok=0; fi
   if systemctl --user show-environment > /dev/null 2>&1; then say "  yes  background services work for this user"; else say "  no   systemd does not run services for this user"; ok=0; fi
   if ! running "$PIP"; then
@@ -151,6 +159,39 @@ name_of() { # FILE, and the copy of it to weigh
   printf '%s\n' "$(basename "$1" .gguf | tr -cd 'A-Za-z0-9._-' | cut -c 1-60) sha256 $(sha256sum "$2" | cut -c 1-16)"
 }
 
+copy_app() { # TO
+  mkdir -p "$1/scripts" "$1/tools/pip-learn" "$1/server" "$1/public"
+  # Pip reads the game's own reviewed answers, translations and word filters. They come along as they are.
+  cp "$SOURCE/package.json" "$1/"
+  cp "$SOURCE/scripts/pip-node.mjs" "$1/scripts/"
+  cp "$SOURCE/tools/pip-learn/learn.py" "$1/tools/pip-learn/"
+  cp -r "$SOURCE/server/pip-node" "$1/server/"
+  cp "$SOURCE"/public/*.js "$1/public/"
+}
+
+update() {
+  local was=0
+  installed
+  [ -f "$SOURCE/scripts/pip-node.mjs" ] || die "Run \"update\" from the repository: bash deploy/dukat-pip.sh update"
+  ! running "$TEACHER.timer" || die "Stop the teacher first: dukat-pip teach off"
+  rm -rf "${BASE:?}/app.new" "${BASE:?}/app.old"
+  copy_app "$BASE/app.new"
+  if running "$PIP" || running "$MODEL"; then was=1; stop; fi
+  mv "$BASE/app" "$BASE/app.old"
+  mv "$BASE/app.new" "$BASE/app"
+  # The new version counts only once it has started here.
+  if [ "$was" = 0 ] || "$BASH" "$SELF" start; then
+    install -m 0755 "$SELF" "$COMMAND"
+    rm -rf "${BASE:?}/app.old"
+    say "Pip is up to date and still uses $(cat "$BASE/name")."
+  else
+    rm -rf "${BASE:?}/app"
+    mv "$BASE/app.old" "$BASE/app"
+    "$BASH" "$COMMAND" start || true
+    die "The new version did not start, so Pip keeps the one before."
+  fi
+}
+
 install_pip() { # ENGINE MODEL
   local engine model node new="$SHARE/dukat-pip.new"
   [ -f "$SOURCE/scripts/pip-node.mjs" ] || die "Run \"install\" from the repository: bash deploy/dukat-pip.sh install ENGINE MODEL"
@@ -160,16 +201,11 @@ install_pip() { # ENGINE MODEL
   is_model "$model"
   if running "$PIP" || running "$MODEL"; then die "Stop Pip first: dukat-pip stop"; fi
   ! running "$TEACHER.timer" || die "Stop the teacher first: dukat-pip teach off"
-  check
+  check "$model"
   node="$(find_node)"
   rm -rf "${SHARE:?}/dukat-pip.new"
-  mkdir -p "$new/app/scripts" "$new/app/tools/pip-learn" "$new/app/server" "$new/app/public" "$new/engine" "$new/run"
-  # Pip reads the game's own reviewed answers, translations and word filters. They come along as they are.
-  cp "$SOURCE/package.json" "$new/app/"
-  cp "$SOURCE/scripts/pip-node.mjs" "$new/app/scripts/"
-  cp "$SOURCE/tools/pip-learn/learn.py" "$new/app/tools/pip-learn/"
-  cp -r "$SOURCE/server/pip-node" "$new/app/server/"
-  cp "$SOURCE"/public/*.js "$new/app/public/"
+  mkdir -p "$new/engine" "$new/run"
+  copy_app "$new/app"
   cp "$engine/llama-server" "$new/engine/"
   find "$engine" -maxdepth 1 -name '*.so*' -exec cp -P {} "$new/engine/" \;
   LD_LIBRARY_PATH="$new/engine" "$new/engine/llama-server" --version > /dev/null 2>&1 || { rm -rf "${SHARE:?}/dukat-pip.new"; die "llama-server does not run on this computer. Nothing was installed."; }
@@ -317,7 +353,7 @@ IOSchedulingClass=idle
 Nice=19
 CPUWeight=1
 CPUQuota=200%
-MemoryMax=3500M
+MemoryMax=2G
 MemorySwapMax=0
 OOMScoreAdjust=1000
 BindReadOnlyPaths=%h/.local/share/dukat-pip/app %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run $p
@@ -435,10 +471,11 @@ case "${1:-}:$#" in
   ask:3) installed; pip ask "$3" "$2" || exit 1 ;;
   exam:1) exam ;;
   model:2 | model:3) change_model "$2" "${3:-}" ;;
+  update:1) update ;;
   back:1) back ;;
   teach:3) [ "$2" = on ] || exit 2; teach_on "$3" ;;
   teach:2) case "$2" in off) teach_off ;; status) teach_status ;; *) exit 2 ;; esac ;;
   lesson:2) lesson "$2" ;;
   remove:1) remove ;;
-  *) sed -n '2,23p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,24p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
