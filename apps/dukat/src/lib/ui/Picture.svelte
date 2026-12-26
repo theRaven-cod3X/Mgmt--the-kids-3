@@ -23,8 +23,8 @@
 				if (points) {
 					// A point stands for up to 1,024 squares, and few of them live at once.
 					const [lives, color] = [bytes(points), got.lanterns?.color || got.match?.color || 3];
-					paint(canvas, 512, (i) => (lives[i] ? color : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(lives[i] / 100)), ink);
-				} else if (now) paint(canvas, got.side, (i) => Number(now[i]), 1, undefined, ink, { beep: Boolean(got.lanterns) });
+					paint(canvas, 512, (i) => (lives[i] ? color : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(lives[i] / 100)), ink, { world: got, side: got.side });
+				} else if (now) paint(canvas, got.side, (i) => Number(now[i]), 1, undefined, ink, { beep: Boolean(got.lanterns), world: got });
 			},
 			() => {} // the picture stays empty, and the words beside it say the rest
 		);

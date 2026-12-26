@@ -81,7 +81,7 @@
 
 	$effect(() => {
 		const { side } = walk.stages[place.stage];
-		paint(canvas, side, (i) => cells[i], part1, heat ? (i) => heat.strong[i] : undefined, mine ? hand.ink : '', { beep: Boolean(played), middle: walk.stages[place.stage + 1]?.game });
+		paint(canvas, side, (i) => cells[i], part1, heat ? (i) => heat.strong[i] : undefined, mine ? hand.ink : '', { beep: Boolean(played), middle: walk.stages[place.stage + 1]?.game, world: heat ? undefined : world });
 	});
 	function show(i: number) {
 		off = null;

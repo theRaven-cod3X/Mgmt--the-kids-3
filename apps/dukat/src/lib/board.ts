@@ -1,5 +1,6 @@
 // Drawing a board on a canvas, and the life of a world: every picture of it, any generation between two pictures, and
 // who held which square. It shows the same as the wallet's game page (tools/dukat-chain/cmd/dukat-wallet/page/game.js).
+import { landUnder, type Kept } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-land.js';
 import { field, PIP_CELL } from './rules.ts';
 import type { Film } from './types.ts';
 import { t } from './tongue.ts';
@@ -8,8 +9,8 @@ import { square } from './words.ts';
 export const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
 
-/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's, "beep" says that the fifth side is Beep, and "middle" puts the part into the middle. */
-export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '', { beep = false, middle = false } = {}) {
+/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's, "beep" says that the fifth side is Beep, and "middle" puts the part into the middle. A "world" from a lantern game gets its land under it, "side" squares wide. */
+export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '', { beep = false, middle = false, world, side = n }: { beep?: boolean; middle?: boolean; world?: Kept; side?: number } = {}) {
 	const style = getComputedStyle(canvas);
 	const colours = ['--c1', '--c2', '--c3', '--c4', beep ? '--beep' : '--c5'].map((c, i) => parseInt((i < 3 && mine ? mine : style.getPropertyValue(c).trim()).slice(1), 16));
 	const ctx = canvas.getContext('2d');
@@ -30,6 +31,7 @@ export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => n
 	const edge = middle ? (canvas.width - size) / 2 : 0;
 	ctx.drawImage(small, edge, edge, size, size);
 	if (n > canvas.width && !edge) stronger(ctx, size);
+	if (world) landUnder(ctx, world, side, edge, size);
 }
 
 /** A wide board made small is pale, since most of it is empty. This gives its fullest places their whole colour again. */

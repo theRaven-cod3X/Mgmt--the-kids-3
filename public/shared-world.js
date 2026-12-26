@@ -65,7 +65,7 @@ const make = (tag, name, kids = []) => { const n = document.createElement(tag); 
 const isEmpty = (/** @type {unknown} */ list) => Array.isArray(list) && !list.length; // an account's list comes later
 const LOOKS = 3; // how often a player may look ahead in a round
 /** The colours of the ground on a board, dark enough for every player's squares, and their places on a planet's map. */
-const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'], ON_PLANET = [0, 1, 2, 3, 4, 6, 7];
+export const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'], ON_PLANET = [0, 1, 2, 3, 4, 6, 7];
 
 /** @param {number} world @param {Unit[]} [units] @returns {SharedState} */
 export const freshWorld = (world, units = []) => ({ world, step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),

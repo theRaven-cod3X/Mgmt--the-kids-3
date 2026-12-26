@@ -9,7 +9,7 @@ const held = (board, side) => board.reduce((sum, v) => sum + (v === side ? 1 : 0
 
 /** @param {number} world @param {number} color @param {number} seed what the drawings follow */
 export function playLanterns(world, color, seed) {
-  const roll = dice(seed), marks = new Uint8Array(GROUND * GROUND), out = { drawings: [], rounds: [], boards: [], lamps: [], land: 0, stars: 0 };
+  const roll = dice(seed), marks = new Uint8Array(GROUND * GROUND), out = { drawings: [], rounds: [], boards: [], marks, lamps: [], land: 0, stars: 0 };
   let land = new Uint8Array(64);
   STEPS.forEach(({ size: n, gens, ink }, step) => {
     const lamps = lampsIn(world, step), closed = closedIn(world, step), choice = rivalIn(world) + step;
