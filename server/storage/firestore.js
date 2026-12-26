@@ -52,7 +52,7 @@ const toDoc = (g) => ({
   ...(storedFacts(g.worldFacts) ? { world_facts: g.worldFacts } : {}), ...(g.profileVersion === 1 ? { profile_version: 1 } : {}),
 });
 /** @type {(d: import('../types.js').LanternDoc) => import('../types.js').LanternWorld} */
-const toLantern = (d) => ({ id: d.id, tag: d.tag, number: d.number, land: d.land, stars: d.stars, won: d.won, picture: d.picture, createdAt: d.created_at, likes: d.likes });
+const toLantern = (d) => ({ id: d.id, tag: d.tag, name: d.name, adultName: d.adult_name, number: d.number, land: d.land, stars: d.stars, won: d.won, picture: d.picture, createdAt: d.created_at, likes: d.likes });
 /** @type {(d: GameDoc) => Game} */
 const toGame = (d) => d && ({
   id: d.id, small: d.small, big: d.big, guess: d.guess, alive: !!d.alive, right: !!d.right, generations: d.generations, levels: d.levels,
@@ -329,7 +329,7 @@ export function createFirestoreStore({ client }) {
       return transaction(async (tx, out) => {
         const path = /** @type {const} */ (`lantern_worlds/${w.id}`);
         if (await client.get(path, { tx })) return false;
-        out.push({ path, exists: false, set: { id: w.id, tag: w.tag, number: w.number, land: w.land, stars: w.stars, won: w.won, picture: w.picture, created_at: w.createdAt, likes: 0 } });
+        out.push({ path, exists: false, set: { id: w.id, tag: w.tag, name: w.name, adult_name: w.adultName, number: w.number, land: w.land, stars: w.stars, won: w.won, picture: w.picture, created_at: w.createdAt, likes: 0 } });
         return true;
       });
     },
@@ -340,6 +340,14 @@ export function createFirestoreStore({ client }) {
     async lanternsOf(tag) {
       return (await client.query({ collection: 'lantern_worlds', where: [['tag', '==', tag]] })).map((d) => toLantern(d.data))
         .sort((a, b) => (a.createdAt + a.id < b.createdAt + b.id ? 1 : -1));
+    },
+    async nameLantern(id, tag, name, adultName) {
+      return transaction(async (tx, out) => {
+        const path = /** @type {const} */ (`lantern_worlds/${id}`), world = await client.get(path, { tx });
+        if (world?.data.tag !== tag) return null;
+        out.push({ path, set: { name, adult_name: adultName }, merge: true, exists: true });
+        return { ...toLantern(world.data), name, adultName };
+      });
     },
     // Its likes go first, in batches. The last batch and the world go together, so no like stays behind without its world.
     async deleteLantern(id, tag) {

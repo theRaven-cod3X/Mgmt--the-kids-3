@@ -6,6 +6,7 @@
 	import { codeOf, worldOf, worldOfWeek } from '#lib/game/world-seed.ts';
 	import Enter from './Enter.svelte';
 	import Flag from './Flag.svelte';
+	import Name from './Name.svelte';
 	import Ground, { type Board } from './Ground.svelte';
 	import {
 		chainWorlds, chosen, coins, inScope, QUIET,
@@ -29,8 +30,10 @@
 		name?: string | null;
 		liked?: string[];
 		report?: Report;
+		/** Did the visitor ask for sensitive content? The page then asks for the real names. */
+		sensitive?: boolean;
 	};
-	let { chain, web = [], own = [], ownedBy, play, player, members, name = null, liked = [], report }: Props = $props();
+	let { chain, web = [], own = [], ownedBy, play, player, members, name = null, liked = [], report, sensitive = $bindable(false) }: Props = $props();
 
 	const PAGE = 12;
 	const BOARDS: Board[] = [8, 16, 32, 64, 128, 256];
@@ -45,11 +48,11 @@
 	let address = $state('');
 	let found: string[] = $state([]);
 	let asked: 'no' | 'busy' | 'wrong' | 'failed' | 'yes' = $state('no');
-	let sensitive = $state(false);
 	/** Sensitive worlds this visitor chose to see. */
 	let looked: string[] = $state([]);
 	let entering = $state(false);
 	let flagging: World | null = $state(null);
+	let naming: World | null = $state(null);
 	let busy = $state('');
 	let trouble = $state('');
 
@@ -68,6 +71,7 @@
 	const cards = $derived(
 		listed.slice(0, shown).map((world) => ({ world, number: world.code === null ? null : worldOf(world.code) }))
 	);
+	const callOf = (world: World) => ((sensitive || mine.has(world.id)) && world.ownName) || (world.name ?? world.code ?? world.id.slice(0, 8));
 	const many = (which: Scope) => worlds.filter((w) => inScope(w, which, mine)).length;
 
 	function show(which: Scope) {
@@ -214,10 +218,10 @@
 							{#if likes}<option value="likes">Most liked</option>{/if}
 						</select>
 					</label>
-					<label><span>World code</span>
+					<label><span>Name or code</span>
 						<input type="search" bind:value={code} placeholder={codeOf(weeks[0])} autocomplete="off" spellcheck="false" dir="ltr" />
 					</label>
-					{#if worlds.some((w) => w.sensitive)}
+					{#if worlds.some((w) => w.sensitive || w.adultName)}
 						<button type="button" class="hush" aria-pressed={sensitive} onclick={() => (sensitive = !sensitive)}>
 							{@render eye()}Show sensitive
 						</button>
@@ -240,8 +244,8 @@
 							{#if world.growing}<span class="growing">Growing now</span>{/if}
 						</div>
 						<div class="about">
-							<h3 dir="ltr">{world.code ?? world.id.slice(0, 8)}</h3>
-							<p class="small">{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}{world.sensitive ? ', sensitive' : ''}</p>
+							<h3 dir={world.name ? 'auto' : 'ltr'}>{callOf(world)}{#if world.adultName && (sensitive || mine.has(world.id))}{' '}<b class="adult">18+</b>{/if}</h3>
+							<p class="small">{#if world.name && world.code}<bdi dir="ltr">{world.code}</bdi>, {/if}{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}{world.sensitive ? ', sensitive' : ''}</p>
 							{#if world.removed}<p class="bad">Removed after reports. Only you see it here.</p>{/if}
 							<dl>
 								<div><dt>Size</dt><dd>{world.side} × {world.side}</dd></div>
@@ -253,13 +257,14 @@
 							</dl>
 							{#if world.likes !== undefined && !world.removed}
 								<div class="acts">
-									<button type="button" class="like" aria-pressed={liked.includes(world.id)} disabled={!members} onclick={() => members && change(world, (id) => members.like(id, !liked.includes(id)))} aria-label="Like world {world.code}: {world.likes}">
+									<button type="button" class="like" aria-pressed={liked.includes(world.id)} disabled={!members} onclick={() => members && change(world, (id) => members.like(id, !liked.includes(id)))} aria-label="Like world {callOf(world)}: {world.likes}">
 										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" /></svg>{world.likes}
 									</button>
 									{#if mine.has(world.id) && members}
-										<button type="button" onclick={() => change(world, members.takeBack)} aria-label="Take back world {world.code}">Take back</button>
+										<button type="button" onclick={() => (naming = world)} aria-label="Name world {callOf(world)}">Name it</button>
+										<button type="button" onclick={() => change(world, members.takeBack)} aria-label="Take back world {callOf(world)}">Take back</button>
 									{:else if report}
-										<button type="button" onclick={() => (flagging = world)} aria-label="Report world {world.code}">
+										<button type="button" onclick={() => (flagging = world)} aria-label="Report world {callOf(world)}">
 											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6" /></svg>Report
 										</button>
 									{/if}
@@ -300,6 +305,7 @@
 	<svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4 20 20 4" /></svg>
 {/snippet}
 {#if members && entering}<Enter {members} {player} close={() => (entering = false)} />{/if}
+{#if members && naming}<Name world={naming} {members} close={() => (naming = null)} />{/if}
 {#if report && flagging}<Flag world={flagging} {report} close={() => (flagging = null)} />{/if}
 
 <style>
@@ -366,6 +372,8 @@
 	.growing { position: absolute; inset-block-end: 0; inset-inline-start: 0; background: var(--lamp); color: #14173a; font-weight: 800; font-size: 0.9rem; padding: 0.15rem 0.6rem; }
 	.about { padding: 1rem; display: grid; gap: 0.6rem; }
 	.about h3 { font-size: 1.35rem; text-align: start; }
+	.adult { margin-inline-start: 0.5rem; padding: 0.1rem 0.4rem; border: 2px solid var(--lamp); color: var(--lamp); font: 800 0.8rem Nunito, sans-serif; vertical-align: middle; }
+	.about h3 { overflow-wrap: anywhere; }
 	.about dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
 	.about dt { font-size: 0.85rem; color: var(--pale); }
 	.about dd { font-weight: 700; font-variant-numeric: tabular-nums; }

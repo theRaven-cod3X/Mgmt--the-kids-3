@@ -318,7 +318,7 @@ async function paintCalls(month) {
       h('td', { class: 'num', text: c.inputTokens === null ? '—' : `${c.inputTokens} / ${c.outputTokens}` }), h('td', { class: 'num', text: usd(c.cost ?? c.reserved) }), h('td', { text: c.outcome })]))),
   ])])];
 }
-/** @typedef {{ kind: 'world' | 'name', target: string, state: 'shown' | 'hidden' | 'flagged' | 'kept' | 'removed', statement: string | null, world: { size: number, right: boolean, levels: string, big: string } | { ground: string } | null }} Moderated */
+/** @typedef {{ kind: 'world' | 'name', target: string, state: 'shown' | 'hidden' | 'flagged' | 'kept' | 'removed', statement: string | null, world: { size: number, right: boolean, levels: string, big: string } | { ground: string, name: string | null } | null }} Moderated */
 /** @typedef {Moderated & { reporters: number, reports: { ref: string, reason: string, note: string | null, receivedAt: string }[] }} Reported */
 /** @typedef {Moderated & { since: string }} Decided */
 const REPORT_SAYS = /** @type {Record<string, string>} */ ({ illegal: 'illegal', hateful: 'hateful', sexual: 'sexual', 'personal-data': 'personal data', spam: 'spam', other: 'something else' });
@@ -380,6 +380,7 @@ async function paintReports() {
       world && 'ground' in world ? h('div', { class: 'report-pictures' }, [cellPicture(world.ground, SOIL, 'The finished land')])
         : world && shades ? h('div', { class: 'report-pictures' }, [cellPicture(world.big, [shades[0], shades[4]], 'The drawing'), cellPicture(world.levels, shades, 'The mosaic')])
         : item.kind === 'world' ? h('p', { class: 'soft', text: 'Its maker has erased this world.' }) : null,
+      world && 'ground' in world && world.name ? h('p', { dir: 'auto', text: `Its maker calls it “${world.name}”.` }) : null,
       h('p', { text: STATE_SAYS[item.state] }),
       ...(waiting ? [h('p', { text: item.reporters === 1 ? 'Reported by one person:' : `Reported by ${item.reporters} people:` }),
         h('ul', { class: 'report-notes' }, item.reports.map((n) => h('li', { dir: 'auto', text: `${n.receivedAt.slice(0, 10)} · ${REPORT_SAYS[n.reason] || n.reason}${n.note ? ` · ${n.note}` : ''}` })))]

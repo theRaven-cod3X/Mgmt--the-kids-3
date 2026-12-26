@@ -1,12 +1,14 @@
 // Lantern worlds that signed-in adults share: the server plays each game again, others see only how many like it, three
 // reports flag it instead of hiding it, and everything goes with the account. Both stores behave the same.
 import test from 'node:test';
+import { request } from 'node:http';
 import assert from 'node:assert/strict';
 import { createServer } from '../server/server.js';
 import { nameOf, MOST_WORLDS } from '../server/lantern-api.js';
 import { readLanternGame, replayLanterns } from '../server/lantern-replay.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { createFirestoreStore } from '../server/storage/firestore.js';
+import { planetName, readyName } from '../public/planet-atlas.js';
 import { lampsIn, squaresAsText, startIn } from '../public/world-seed.js';
 import { STEPS } from '../public/world-rules.js';
 import { memoryFirestore } from './support/fake-firestore.js';
@@ -64,6 +66,26 @@ for (const [name, makeStore] of /** @type {[string, () => import('../server/type
     const text = JSON.stringify(await list());
     for (const secret of [ann.tag, ann.userId, 'tag', 'createdAt', GAME.drawings[5].drawn]) assert.ok(!text.includes(secret), secret);
 
+    // Its maker names it. A name for adults is a made-up one for whoever has not asked, and on every other site.
+    let turn = 0;
+    const name = (/** @type {string} */ session, /** @type {any} */ body) => call('PUT', `${W}/${id}/name`, { session, ip: `198.51.100.${++turn}`, body: { adult: true, ...body } });
+    const seen = async (query = '') => { const [w] = (await call('GET', W + query)).body.worlds; return w.ownName ?? w.name; }, standIn = readyName(id);
+    assert.equal(planetName(standIn), standIn, 'the made-up name keeps the rule for names');
+    assert.equal(await seen(), standIn);
+    assert.equal((await name(ben.session, { name: 'Mine now' })).status, 404);
+    for (const wrong of ['x', 'a'.repeat(25), '<b>bold</b>', 'www.example.com', '+421 900 123 456', '0900 123 456', 7, null]) assert.equal((await name(ann.session, { name: wrong })).status, 400, String(wrong));
+    assert.deepEqual([(await name(ann.session, { name: '  Čierny   les ' })).body.name, await seen()], ['Čierny les', 'Čierny les']);
+    assert.equal((await name(ann.session, { name: 'Wild Night', adultName: true })).body.adultName, true);
+    assert.deepEqual([await seen(), await seen('?sensitive=1')], [standIn, 'Wild Night']);
+    assert.ok(!JSON.stringify(await list()).includes('Wild Night'), 'the answer does not hold what it leaves out');
+    const young = await new Promise((resolve) => { request(base + W + '?sensitive=1', { headers: { host: 'malign.me' } }, (r) => { let all = ''; r.on('data', (d) => { all += d; }).on('end', () => resolve(all)); }).end(); });
+    assert.ok(!String(young).includes('Wild Night'), 'never on another site');
+    assert.equal((await name(ann.session, { name: 'Fuck Island', adultName: false })).body.adultName, true, 'a rude name is 18+ by itself');
+    assert.equal(await seen(), standIn);
+    assert.equal((await call('GET', `${W}/mine`, { session: ann.session })).body.worlds[0].ownName, 'Fuck Island');
+    assert.deepEqual([(await name(ann.session, { name: '' })).body.named, await seen('?sensitive=1')], [false, standIn]);
+    await name(ann.session, { name: 'Lipovo' });
+
     // One like for each account.
     assert.equal((await call('PUT', `${W}/${id}/like`, { body: { adult: true } })).status, 401);
     for (const [session, likes] of [[ben.session, 1], [ben.session, 1], [ann.session, 2]]) assert.deepEqual((await call('PUT', `${W}/${id}/like`, { session, body: { adult: true } })).body, { likes });
@@ -81,6 +103,7 @@ for (const [name, makeStore] of /** @type {[string, () => import('../server/type
     assert.equal((await list())[0].sensitive, false);
     assert.equal((await report('203.0.113.3')).status, 201);
     assert.deepEqual((await list()).map((/** @type {any} */ w) => [w.id, w.sensitive]), [[id, true]]);
+    assert.deepEqual([await seen(), await seen('?sensitive=1')], [standIn, 'Lipovo'], 'a flagged world goes by its made-up name');
     const decide = (/** @type {string} */ decision, target = id) => call('POST', '/reports/decisions', { admin: true, body: { kind: 'world', target, decision, statement: 'Seen.' } });
     assert.equal((await decide('flag')).body.state, 'flagged');
     assert.equal((await call('GET', '/reports/' + receipt.ref)).body.status, 'kept', 'the world stays');
@@ -112,7 +135,7 @@ for (const [name, makeStore] of /** @type {[string, () => import('../server/type
   });
 
   test(`the stores list, count and forget lantern worlds alike (${name})`, async () => {
-    const store = makeStore(), row = (/** @type {number} */ n, tag = 'a'.repeat(16)) => ({ id: 'W-AAAAAAA' + 'ABCDEFGH'[n], tag, number: n, land: 30, stars: n, won: 3, picture: '0'.repeat(4096), createdAt: `2026-12-2${n}T10:00:00.000Z`, likes: 0 });
+    const store = makeStore(), row = (/** @type {number} */ n, tag = 'a'.repeat(16)) => ({ id: 'W-AAAAAAA' + 'ABCDEFGH'[n], tag, name: null, adultName: false, number: n, land: 30, stars: n, won: 3, picture: '0'.repeat(4096), createdAt: `2026-12-2${n}T10:00:00.000Z`, likes: 0 });
     for (const w of [row(1), row(2), row(3, 'b'.repeat(16))]) assert.equal(await store.saveLantern(w), true);
     assert.equal(await store.saveLantern(row(1, 'c'.repeat(16))), false);
     assert.equal(await store.likeLantern(row(1).id, 'b'.repeat(16), true), 1);
@@ -121,6 +144,8 @@ for (const [name, makeStore] of /** @type {[string, () => import('../server/type
     const numbers = (/** @type {{ number: number }[]} */ list) => list.map((w) => w.number);
     assert.deepEqual([numbers(await store.listLanterns('new', 2)), numbers(await store.listLanterns('likes', 9)), numbers(await store.lanternsOf('a'.repeat(16)))], [[3, 2], [1, 3, 2], [2, 1]]);
     assert.deepEqual(await store.getLantern(row(1).id), { ...row(1), likes: 2 });
+    assert.equal(await store.nameLantern(row(1).id, 'b'.repeat(16), 'Stolen', false), null);
+    assert.deepEqual(await store.nameLantern(row(1).id, 'a'.repeat(16), 'Jasovo', true), { ...row(1), name: 'Jasovo', adultName: true, likes: 2 });
     await store.erasePlayer('a'.repeat(16), { keepArcade: true });
     assert.equal((await store.lanternsOf('a'.repeat(16))).length, 2, 'a tag alone erases no shared world');
     await store.erasePlayer('a'.repeat(16), { keepNumber: true });

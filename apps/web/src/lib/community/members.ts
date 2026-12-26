@@ -7,8 +7,8 @@ const PLACE = '/api/community/worlds';
 type Mine = { name: string; worlds: SharedWorld[]; liked: string[] };
 
 /** The worlds everybody sees, or null where sharing is not open. */
-export async function sharedWorlds(): Promise<SharedWorld[] | null> {
-	const reply = await fetch(PLACE);
+export async function sharedWorlds(sensitive: boolean): Promise<SharedWorld[] | null> {
+	const reply = await fetch(PLACE + (sensitive ? '?sensitive=1' : ''));
 	if (reply.status === 404) return null;
 	if (!reply.ok) throw new Error('No answer.');
 	return (await reply.json()).worlds;
@@ -19,12 +19,12 @@ export function membersHere(changed: (mine: Mine | null) => void): Members {
 	const players = () => store.list().filter(reusableSession);
 	let session: string | null = null;
 	let mine: Mine | null = null;
-	async function ask(method: string, path: string, as: string | null = session) {
+	async function ask(method: string, path: string, as: string | null = session, more: object = {}) {
 		const reply = await fetch(PLACE + path, {
 			method,
 			cache: 'no-store',
 			headers: { authorization: 'Bearer ' + as },
-			...(method === 'PUT' ? { body: JSON.stringify({ adult: true }) } : {})
+			...(method === 'PUT' ? { body: JSON.stringify({ adult: true, ...more }) } : {})
 		});
 		if (reply.status === 401) {
 			session = null;
@@ -49,6 +49,10 @@ export function membersHere(changed: (mine: Mine | null) => void): Members {
 			const { likes } = await ask(on ? 'PUT' : 'DELETE', `/${id}/like`);
 			if (mine) changed((mine = { ...mine, liked: on ? [...mine.liked, id] : mine.liked.filter((one) => one !== id) }));
 			return likes;
+		},
+		async rename(id, name, adultName) {
+			const world: SharedWorld = await ask('PUT', `/${id}/name`, session, { name, adultName });
+			if (mine) changed((mine = { ...mine, worlds: mine.worlds.map((w) => (w.id === id ? world : w)) }));
 		},
 		async takeBack(id) {
 			await ask('DELETE', '/' + id);

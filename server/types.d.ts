@@ -102,6 +102,8 @@ export interface ReportQuery { status?: 'open' | 'kept' | 'removed'; limit?: num
 export interface LanternWorld {
   id: string; // W-ABCD2345, made from the game itself
   tag: string; // whose it is, never shown
+  name: string | null; // its maker's name for it
+  adultName: boolean; // that name is 18+: others get a made-up one until they ask for sensitive content
   number: number; // the world it began with
   land: number; stars: number; won: number;
   picture: string; // its finished ground, 64 by 64, one digit a square
@@ -147,6 +149,8 @@ export interface Store {
   getLantern(id: string): Promise<LanternWorld | null>;
   listLanterns(order: 'new' | 'likes', limit: number): Promise<LanternWorld[]>;
   lanternsOf(tag: string): Promise<LanternWorld[]>; // newest first
+  /** Names a player's own world, or takes its name away with null. The world then; null when it is not theirs. */
+  nameLantern(id: string, tag: string, name: string | null, adultName: boolean): Promise<LanternWorld | null>;
   /** Takes a player's own world back, with every like it had. */
   deleteLantern(id: string, tag: string): Promise<boolean>;
   /** One like for each account. How many there are then; null when there is no such world. */
@@ -270,7 +274,7 @@ export type ReportDoc = {
 };
 export type ModerationDoc = { kind: string; target: string; state: string; since: string; statement?: string | null };
 
-export type LanternDoc = { id: string; tag: string; number: number; land: number; stars: number; won: number; picture: string; created_at: string; likes: number };
+export type LanternDoc = { id: string; tag: string; name: string | null; adult_name: boolean; number: number; land: number; stars: number; won: number; picture: string; created_at: string; likes: number };
 
 export interface Collections {
   lantern_worlds: LanternDoc; lantern_likes: { world_id: string; tag: string };

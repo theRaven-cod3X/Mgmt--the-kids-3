@@ -83,7 +83,7 @@ export const DATA_MAP = {
     lantern_worlds: {
       purpose: 'A finished lantern game that a signed-in adult shared on purpose. Shown to everyone, without whose it is.', keptFor: UNTIL_ERASED,
       erase: 'The player takes a world back; erasing all results or the account removes all of them.',
-      fields: { id: ['none', 'the world\'s public name, made from the game itself'], tag: ['link', 'the player\'s random tag, never shown'], number: ['none', 'the world it began with'],
+      fields: { id: ['none', 'the world\'s public name, made from the game itself'], tag: ['link', 'the player\'s random tag, never shown'], name: ['person', 'the name the player gave it', { erase: 'The player changes or clears it; it also goes with the world, all results and the account.' }], adult_name: ['none', 'whether that name is 18+ and others see a made-up one'], number: ['none', 'the world it began with'],
         land: ['none', 'how much of it is land'], stars: ['none', 'stars earned'], won: ['none', 'rounds won'], picture: ['person', 'a small map of the land the player shaped'], created_at: ['person', 'when it was shared; others see the day'] },
     },
     lantern_likes: {

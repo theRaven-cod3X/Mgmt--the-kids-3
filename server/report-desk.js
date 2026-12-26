@@ -6,7 +6,7 @@ import { LANTERN_ID, REPORT_KINDS, REPORT_STATEMENT_MAX, cleanWords } from '../p
 /** @typedef {import('./types.js').Moderation} Moderation */
 /** @typedef {{ ref: string, reason: string, note: string | null, receivedAt: string, decidedAt: string | null }} Notice one report, without its sender's code */
 /** @typedef {{ kind: Moderation['kind'], target: string, state: Moderation['state'] | 'shown', statement: string | null, reporters: number, reports: Notice[] }} ReportedItem */
-/** @typedef {{ size: number, right: boolean, levels: string, big: string } | { ground: string }} Picture a reported world, as the gallery draws it, or the finished ground of a lantern world */
+/** @typedef {{ size: number, right: boolean, levels: string, big: string } | { ground: string, name: string | null }} Picture a reported world, as the gallery draws it, or the finished ground of a lantern world */
 
 const GAME_ID = /^L-[A-Z2-9]{6}$/;
 const DESK_ITEMS = 50; // items of each list that the back office is given at once, with their pictures
@@ -36,7 +36,7 @@ export function createReportDesk({ store, hiddenNow, moderate, now }) {
   }
   /** The world's picture, or null when its maker has erased it. @param {{ kind: string, target: string }} item @returns {Promise<Picture | null>} */
   async function picture({ kind, target }) {
-    if (kind === 'world' && LANTERN_ID.test(target)) { const w = await store.getLantern(target); return w && { ground: w.picture }; }
+    if (kind === 'world' && LANTERN_ID.test(target)) { const w = await store.getLantern(target); return w && { ground: w.picture, name: w.name }; }
     const game = kind === 'world' ? await store.getGame(target) : null;
     return game && { size: game.size, right: game.right, levels: game.levels, big: game.big };
   }

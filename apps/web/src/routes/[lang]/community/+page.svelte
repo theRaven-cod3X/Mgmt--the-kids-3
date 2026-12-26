@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The crypto community's page. The server answers for the chain; without a public node it says so.
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import Community from '#lib/community/Community.svelte';
 	import { webWorlds, type ChainStatus, type Members, type Report, type SharedWorld } from '#lib/community/worlds.ts';
 	import type { PageProps } from './$types';
@@ -12,6 +12,7 @@
 	let mine = $state.raw<Mine | null>(null);
 	let members: Members | undefined = $state.raw();
 	let report: Report | undefined = $state.raw();
+	let sensitive = $state(false);
 	const EVERY = 15_000;
 
 	// A player's own worlds show even when they are not among the newest or the most liked.
@@ -29,9 +30,10 @@
 	async function askWorlds() {
 		// Kept out of the finished page: it reads the players of this device.
 		const { membersHere, sendReport, sharedWorlds } = await import('#lib/community/members.ts');
-		const worlds = await sharedWorlds().catch(() => null);
-		if (!worlds) return;
+		const asked = sensitive, worlds = await sharedWorlds(asked).catch(() => null);
+		if (!worlds || asked !== sensitive) return;
 		shared = worlds;
+		if (members) return;
 		const here = membersHere((now) => (mine = now));
 		const count = (id: string, likes: number) => (w: SharedWorld) => (w.id === id ? { ...w, likes } : w);
 		members = {
@@ -49,9 +51,13 @@
 		};
 		report = sendReport;
 	}
+	// Again when the visitor asks for sensitive content: only then does the server give the names marked 18+.
+	$effect(() => {
+		void sensitive;
+		untrack(() => void askWorlds());
+	});
 	onMount(() => {
 		void ask();
-		void askWorlds();
 		const timer = setInterval(ask, EVERY);
 		return () => clearInterval(timer);
 	});
@@ -65,4 +71,4 @@
 
 <svelte:head><title>gameoflife.digital</title></svelte:head>
 
-<Community {chain} {web} {ownedBy} {members} {report} name={mine ? mine.name : null} liked={mine?.liked} own={mine?.worlds.map((w) => w.id)} play="/{data.locale}/#play" player="/{data.locale}/#players" />
+<Community {chain} {web} {ownedBy} {members} {report} bind:sensitive name={mine ? mine.name : null} liked={mine?.liked} own={mine?.worlds.map((w) => w.id)} play="/{data.locale}/#play" player="/{data.locale}/#players" />

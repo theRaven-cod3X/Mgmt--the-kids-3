@@ -1294,7 +1294,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // Lantern worlds that signed-in adults shared, and their likes: server/lantern-api.js.
-    if (communityWorlds && parts[1] === 'community' && parts[2] === 'worlds') return lanternWorlds(req, res, parts.slice(3));
+    if (communityWorlds && parts[1] === 'community' && parts[2] === 'worlds') return lanternWorlds(req, res, parts.slice(3), url.searchParams.get('sensitive') === '1' && !!adultOrigin(req.headers.host));
     // GET /api/community/chain → the practice chain for the community page: blocks, validators, worlds without owners.
     // GET /api/community/chain/worlds?owner=dukat1… → which of those worlds belong to an address the visitor names.
     if (parts[1] === 'community' && parts[2] === 'chain' && req.method === 'GET') {

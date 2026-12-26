@@ -44,6 +44,14 @@ export type World = {
 	land: number;
 	won: number;
 	growing: boolean;
+	/** A name fit for everyone: its own, or a made-up one. Worlds without a name go by their code. */
+	name?: string;
+	/** Its own name where that is sensitive. Only for its maker and for visitors who asked for sensitive content. */
+	ownName?: string;
+	/** Its own name is 18+. */
+	adultName?: boolean;
+	/** Its maker gave it a name. Only the maker sees this. */
+	named?: boolean;
 	/** Only where likes exist. */
 	likes?: number;
 	/** The finished ground of a shared world, 64 by 64, one digit a square. */
@@ -57,6 +65,10 @@ export type World = {
 /** A world as GET /api/community/worlds gives it (server/lantern-api.js). */
 export type SharedWorld = {
 	id: string;
+	name: string;
+	ownName?: string;
+	adultName: boolean;
+	named?: boolean;
 	number: number;
 	land: number;
 	stars: number;
@@ -79,6 +91,8 @@ export type Members = {
 	/** The new number of likes. */
 	like: (id: string, on: boolean) => Promise<number>;
 	takeBack: (id: string) => Promise<void>;
+	/** An empty name gives the made-up one back. */
+	rename: (id: string, name: string, adultName: boolean) => Promise<void>;
 };
 /** Sends a report and gives its number. */
 export type Report = (id: string, reason: string, note: string) => Promise<string>;
@@ -120,6 +134,7 @@ export type Filter = {
 	order: Order;
 };
 const plain = (code: string) => code.toUpperCase().replace(/[^0-9A-Z]/g, '');
+const letters = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 export const inScope = (w: World, scope: Scope, mine: ReadonlySet<string>) =>
 	scope === 'all' || (scope === 'mine' ? mine.has(w.id) : w.where === scope);
 
@@ -131,7 +146,7 @@ export const chosen = (worlds: readonly World[], { scope, mine, side, code, orde
 				inScope(w, scope, mine) &&
 				(sensitive || !w.sensitive) &&
 				(!side || w.side === side) &&
-				(!code || plain(w.code ?? w.id).includes(plain(code)))
+				(!code || (plain(w.code ?? w.id).includes(plain(code) || '?') || letters(w.name ?? '').includes(letters(code))))
 		)
 		.sort((a, b) => rank[order](b) - rank[order](a));
 
