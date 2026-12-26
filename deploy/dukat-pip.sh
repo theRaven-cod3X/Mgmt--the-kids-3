@@ -382,6 +382,8 @@ TimeoutStartSec=50min
 EnvironmentFile=%h/.local/share/dukat-pip/lesson.env
 ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons /tmp/none --threads 2 --pieces 1 --room 1500 --node http://127.0.0.1:26657 --lesson \${NUMBER}
 StandardOutput=truncate:%h/.local/share/dukat-pip/lesson.diary
+# Otherwise what it says along the way would go into the diary too.
+StandardError=journal
 $rules
 UNIT
   cat > "$UNITS/$TEACHER.service" << UNIT
@@ -391,8 +393,8 @@ Description=Teaches Pip's model a few pieces of its lessons
 [Service]
 Type=oneshot
 ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons %h/.local/share/dukat-pip/teacher/$course --threads 2 --soft 0.02 --pieces 5 --room 1500 --node http://127.0.0.1:26657
-# 75 means that the computer was needed. The timer tries again.
-SuccessExitStatus=75
+# 75 means that the computer was needed. The timer tries again. A lesson of the day stops it with SIGTERM.
+SuccessExitStatus=75 SIGTERM
 TimeoutStartSec=1h
 BindPaths=%h/.local/share/dukat-pip/teacher
 $rules
