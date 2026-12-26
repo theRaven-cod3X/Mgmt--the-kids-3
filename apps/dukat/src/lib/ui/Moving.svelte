@@ -56,4 +56,4 @@
 </script>
 
 <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-<canvas width="256" height="256" bind:this={canvas} role="img" aria-label={t('The life of the world, from its first game to now')}></canvas>
+<canvas class="board-night" width="256" height="256" bind:this={canvas} role="img" aria-label={t('The life of the world, from its first game to now')}></canvas>

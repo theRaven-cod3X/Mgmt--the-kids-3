@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="practice-look.css">
 <link rel="stylesheet" href="rules/board-tools.css">
-<link rel="stylesheet" href="rules/shared-world.css">
 <script type="module" src="game.js"></script>
 </head>
 <body class="practice-game">
@@ -24,6 +23,7 @@
   <a href="life.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>Testing grounds</a>
 </nav>
 </div>
+<div id="lantern-game" hidden></div>
 <main>
   <section class="practice-hero" aria-labelledby="page-title">
     <div class="intro">
@@ -66,7 +66,6 @@
     </section>
     <section id="play" aria-label="A new world" hidden>
       <form class="own-colour"><fieldset class="dots" id="colours"><legend>Your colour</legend></fieldset></form>
-      <div id="lantern-game"></div>
       <p class="quiet small" id="cost"></p>
     </section>
     <div id="all-worlds" hidden><h2>Your worlds</h2><ul class="shelf" id="mine"></ul></div>

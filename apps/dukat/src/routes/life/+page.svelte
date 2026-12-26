@@ -188,16 +188,19 @@
 	</div>
 {/snippet}
 
+{#snippet top()}
 <div class="head"><h1>{t('Conway’s Game of Life testing grounds')}</h1>
 	<p>{t('A square with two or three living neighbours lives on, and an empty one with exactly three comes to life. The board has no edges. Nothing here goes to the chain.')}</p>
 </div>
 <div style="margin-bottom:18px"><Views label={t('Way to play')} all={MODES} now={mode} pick={(m) => goto('/life?play=' + m, { replace: true, reset: false })} /></div>
 <div class="block meet"><p><b>{t('Beep wants to play')}</b> {t('A practice match on a ready board. You need no wallet, and nothing is kept or sent.')}</p><button type="button" class="go" onclick={() => (practice = true)}>{t('Play Beep')}</button></div>
+{/snippet}
 {#if practice}<Beep onclose={() => (practice = false)} />{/if}
 
 {#if mode === 'grow'}
-	<div class="block"><InkPicker /><Lanterns /></div>
+<div class="lantern-room"><Lanterns /><div class="below">{@render top()}<InkPicker /></div></div>
 {:else}
+{@render top()}
 <div class="life">
 	<div>
 		<Board {n} {draw} {rows} on={(i) => Boolean(board.cells[i])} {put} />

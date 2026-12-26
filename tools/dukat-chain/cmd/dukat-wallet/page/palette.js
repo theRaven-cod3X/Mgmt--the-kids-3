@@ -40,6 +40,8 @@ export const COLOURS = [
   { name: 'Blue', is: '#4F63F2' }, { name: 'Sky', is: '#1E8FD6' }, { name: 'Teal', is: '#16998C' }, { name: 'Green', is: '#3E9B5F' }, { name: 'Lime', is: '#739C1E' },
   { name: 'Red', is: '#E5484D' }, { name: 'Pink', is: '#DB4C97' }, { name: 'Brown', is: '#A2613A' },
 ];
+/** The player's squares in the lantern game, until they choose another colour. */
+export const MINT = '#7FE9D8';
 const parts = (/** @type {string} */ hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const far = (/** @type {string} */ a, /** @type {string} */ b) => Math.hypot(...parts(a).map((v, i) => v - parts(b)[i]));
 export const isColour = (/** @type {unknown} */ text) => typeof text === 'string' && /^#[0-9a-f]{6}$/i.test(text);

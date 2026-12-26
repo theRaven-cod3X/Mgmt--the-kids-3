@@ -37,6 +37,8 @@ class App {
 	signing = $state<Signing | null>(null);
 	/** The game fills the room, so nothing else speaks up in it. */
 	playing = $state(false);
+	/** The lantern game is on the page, so messages wait. */
+	drawing = $state(false);
 	/** Told of every transaction that landed. The quests listen here (play.svelte.ts). */
 	landed: ((intent: Intent, landed: Landed) => void) | null = null;
 	/** The chain's clock. It goes on between two looks. */

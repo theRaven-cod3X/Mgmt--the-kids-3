@@ -6,7 +6,7 @@ A game of the six boards, or a game against Pip, can become an NFT. Its owner ca
 
 ## 1. Play the six boards
 
-"Create the block world" is the same game as [One shared world](MANUAL.md) on the website: you and Pip play against Beep on six boards, from 8 to 256 squares wide, with lanterns to light and land to grow. The page and the app use the website's own files for it.
+"Create the block world" is the same game as [One shared world](MANUAL.md) on the website: you and Pip play against Beep on six boards, from 8 to 256 squares wide, with lanterns to light and land to grow. The page and the app use the website's own files for it. Both show one and the same page around it, `lantern-page.js` and `lantern-page.css` in the wallet's `page` folder: the night colours, the letters and keys, the board as large as the window allows, and this week's world first. It stands in a shadow root, so no style of the app or the wallet can change it. Everything else on that screen comes below the game.
 
 **Nothing goes to the chain while you play.** After the sixth round one button, *Put this world on the chain*, asks for one signature (`MsgPlayLanterns`). It carries the world's number, your colour and your drawing of every round, with what you added at half-time. It does not carry a result.
 
