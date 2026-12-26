@@ -574,7 +574,7 @@ export function read(text) {
       && GOODS.slice(0, FIRST).every((g) => Object.hasOwn(c.goods, g)) && Object.entries(c.goods).every(([g, n]) => GOODS.includes(g) && number(n) && n >= 0) && c.items.length <= SIZE * SIZE
       && c.items.filter((i) => i.kind === 'market').length === 1 && new Set(c.items.map((i) => i.id)).size === c.items.length
       && c.items.every((i) => (i.kind === 'market' || Object.hasOwn(KINDS, i.kind)) && place([i.x, i.y]) && [i.id, i.left].every(number) && (i.paid === undefined || (i.kind === 'temple' && [1, 2, 3].includes(i.paid))) && [i.pile ?? 0, i.hurt ?? 0, i.used ?? 0, i.leg ?? 0, i.sad ?? 0].every(number) && Object.values(i.stock ?? {}).every(number) && (i.over ?? []).every((o) => place(o) && UNDER.includes(o[2])) && ['string', 'undefined'].includes(typeof i.why) && (i.kind !== 'home' || [i.mood, i.people].every((n) => number(n) && n >= 0)))
-      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && tiled(c.mosaic) && schooled(c) && packed(c) && mapped(c);
+      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && (c.turn === undefined || [c.turn?.at, c.turn?.seed].every(number)) && tiled(c.mosaic) && schooled(c) && packed(c) && mapped(c);
     if (!fine) return null;
     for (const g of GOODS) c.goods[g] ??= 0; // a city from before a good was there
     return c;

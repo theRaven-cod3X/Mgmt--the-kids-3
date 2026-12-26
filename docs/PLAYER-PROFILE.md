@@ -27,7 +27,7 @@ There is no field for a birth date, and the chain refuses any other word in thes
 
 ## What the game reads from it
 
-A city on the chain takes in the animal of its owner with each save, and from then on its gift counts there in every year. The animal of the own year also makes every home 3 more content, the same for all twelve. The chain can't check whose year it is, so this is worth only a little and never coins. Whether somebody is 18 or older stays on the device.
+A city on the chain takes in the animal of its owner a few days of the city after a save, and from then on its gift counts there in every year. The animal of the own year also makes every home 3 more content, the same for all twelve. The chain can't check whose year it is, so this is worth only a little and never coins. Whether somebody is 18 or older stays on the device.
 
 ## What a full profile still needs
 

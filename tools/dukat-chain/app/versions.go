@@ -63,4 +63,7 @@ var versions = []step{
 	{name: "secret-finds"},
 	// An owner can seal a second formation of a camp's guards and open it once a rival is bound (../realm/orders.go).
 	{name: "sealed-orders"},
+	// The number that a block draws for a city counts some days of the city later, so that a page can play on while the block
+	// is on its way (../realm/city/city.go).
+	{name: "cities-play-on"},
 }

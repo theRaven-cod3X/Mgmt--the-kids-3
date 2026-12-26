@@ -151,6 +151,12 @@ func gameWords(msgs []sdk.Msg) string {
 			return gameWords(msgs[:1]) + ". " + gameWords(msgs[1:])
 		}
 	}
+	if appoints(msgs) {
+		if len(msgs) == 2 {
+			return appointWords()
+		}
+		return appointWords() + ". " + gameWords(msgs[2:])
+	}
 	for _, msg := range msgs { // of a brought world the first message speaks for all
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:

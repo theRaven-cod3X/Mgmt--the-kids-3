@@ -58,7 +58,8 @@ type intent struct {
 	Small string `json:"small,omitempty"` // play: the 8 by 8 drawing, 0 or 1 for each square
 	Big   string `json:"big,omitempty"`   // play: the 16 by 16 drawing
 	Color uint32 `json:"color,omitempty"` // play, begin_lanterns: 1 red, 2 green, 3 blue
-	// begin_lanterns: the address that makes the moves (lanterns.go). This program chooses it
+	// begin_lanterns: the address that makes the moves (lanterns.go). save_city with Appoint: the one that hands in the next
+	// steps (mayors.go). This program chooses it
 	gameKey string
 	// begin_lanterns with World: the number of its board, whose lanterns wait
 	Board  uint32 `json:"board,omitempty"`
@@ -90,18 +91,19 @@ type intent struct {
 	Fresh  bool         `json:"fresh,omitempty"` // take_find: begin a new secret store, because the old one is lost
 	Goods  *realm.Goods `json:"goods,omitempty"` // open_store: what comes out
 
-	Ship   uint32         `json:"ship,omitempty"` // give_ship: its number
-	sail   *realm.MsgSail // sail: written by this program too
-	Offer  uint32         `json:"offer,omitempty"` // take_place: which of the three, from 1
-	East   int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
-	South  int32          `json:"south,omitempty"`
-	Log    []byte         `json:"log,omitempty"`    // save_city: the moves since the last save
-	Number uint32         `json:"number,omitempty"` // save_city: how many saves came before
-	Spirit *realm.Spirit  `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
-	Age    uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
-	Role   uint32         `json:"role,omitempty"`   // help_bridge: from 1
-	Answer []byte         `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y
-	Body   []byte         `json:"body,omitempty"`   // played: what the game's page in the app's window wrote (played.go)
+	Ship    uint32         `json:"ship,omitempty"` // give_ship: its number
+	sail    *realm.MsgSail // sail: written by this program too
+	Offer   uint32         `json:"offer,omitempty"` // take_place: which of the three, from 1
+	East    int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
+	South   int32          `json:"south,omitempty"`
+	Log     []byte         `json:"log,omitempty"`     // save_city: the moves since the last save
+	Number  uint32         `json:"number,omitempty"`  // save_city: how many saves came before
+	Appoint bool           `json:"appoint,omitempty"` // save_city: let a key on this computer do the next ones
+	Spirit  *realm.Spirit  `json:"spirit,omitempty"`  // spirit: the animal, its element, and if it is the one of the own year. Never a date
+	Age     uint32         `json:"age,omitempty"`     // help_bridge, leave_bridge: whose bridge it is
+	Role    uint32         `json:"role,omitempty"`    // help_bridge: from 1
+	Answer  []byte         `json:"answer,omitempty"`  // help_bridge: the squares, each x + 16 * y
+	Body    []byte         `json:"body,omitempty"`    // played: what the game's page in the app's window wrote (played.go)
 }
 
 type proposal struct {
@@ -235,6 +237,10 @@ func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([
 		return []sdk.Msg{open, stake}, err
 	}
 	msg, err := c.message(ctx, from, in)
+	if err == nil && in.Do == "save_city" && in.gameKey != "" {
+		first, err := appoint(from, in.gameKey, time.Now().Add(mayorStays))
+		return append(first, msg), err
+	}
 	if err == nil && in.Do == "propose" && in.Proposal.Kind == "ordinary" {
 		var do []object
 		if do, err = in.Proposal.actions(); err == nil {

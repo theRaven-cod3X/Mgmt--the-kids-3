@@ -25,9 +25,11 @@ export function bare(city) {
   };
   return lean(city);
 }
-/** If the chain came to the same city. The number for what comes next and the owner's animal are new with every save. */
+/** When what a block draws for a city counts: at a midnight, `ahead` days after the save or a little later (Draw in realm/city). */
+export const turnAt = (minutes, ahead) => Math.ceil((minutes + ahead * 1440) / 1440) * 1440;
+/** If the chain came to the same city. What it has drawn for later is news to the page. */
 export function alike(a, b) {
   const steady = (v) => (Array.isArray(v) ? `[${v.map(steady)}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${k}:${steady(v[k])}`)}}` : JSON.stringify(v));
-  const core = (c) => { const { spirit, ...rest } = bare(c); return steady({ ...rest, polis: { ...rest.polis, seed: 0 } }); };
+  const core = (c) => { const { turn, ...rest } = bare(c); return steady(rest); };
   return core(a) === core(b);
 }

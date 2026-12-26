@@ -208,7 +208,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	if shell != nil { // a game engine's build runs WebAssembly
 		mux.Handle("GET /shell/", http.StripPrefix("/shell", static(shell, " 'wasm-unsafe-eval'")))
 	}
-	games := newTables(dir)
+	games, mayors := newTables(dir), newMayors(dir)
 	// here answers without the chain. A trip asks several times a second.
 	here := func(path string, do func(*http.Request) (any, error)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
@@ -363,6 +363,21 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		}
 		return c.citiesOf(r, who)
 	})
+	// A step of a city, signed by the key that the wallet has let act for a day (mayors.go).
+	answer("POST /api/cities", func(r *http.Request, c *chain) (any, error) {
+		var ask struct {
+			Address string   `json:"address"`
+			Step    cityStep `json:"step"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<18)).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		who, err := account(ask.Address)
+		if err != nil {
+			return nil, err
+		}
+		return mayors.handIn(r.Context(), c, who, ask.Step)
+	})
 	answer("GET /api/spirit", func(r *http.Request, c *chain) (any, error) {
 		who, err := whose(r)
 		if err != nil {
@@ -403,6 +418,10 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		switch in.Do {
 		case "begin_lanterns":
 			in.gameKey, err = games.newKey()
+		case "save_city":
+			if in.Appoint {
+				in.gameKey, err = mayors.newKey()
+			}
 		case "trip":
 			in.trip, err = out.message(who.String(), c.ChainID)
 		case "set_out":

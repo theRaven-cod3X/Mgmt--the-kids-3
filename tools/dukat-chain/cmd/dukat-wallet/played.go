@@ -37,15 +37,20 @@ func (c *chain) played(body []byte) ([]sdk.Msg, error) {
 		return nil, unread
 	}
 	var msgs []sdk.Msg
+	strange := 0
 	for _, m := range b.Messages {
 		if !strings.HasPrefix(m.TypeUrl, ofTheGame) {
-			return nil, errors.New("the game may only ask for what belongs to the game. Nothing was signed")
+			strange++
 		}
 		var msg sdk.Msg
 		if c.InterfaceRegistry.UnpackAny(m, &msg) != nil {
 			return nil, unread
 		}
 		msgs = append(msgs, msg)
+	}
+	// Only the key for a day of city building is more than the game (mayors.go).
+	if strange > 0 && !(strange == 2 && appoints(msgs)) {
+		return nil, errors.New("the game may only ask for what belongs to the game. Nothing was signed")
 	}
 	return msgs, nil
 }

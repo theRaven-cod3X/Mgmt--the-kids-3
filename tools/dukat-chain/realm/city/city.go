@@ -208,6 +208,7 @@ type City struct {
 	Council                           *council
 	Spirit                            int  // the animal of the player, or -1. Its gift counts in every year
 	Own                               bool // it is the animal of the player's own year, so homes are a little more content
+	Turn                              *Turn
 
 	// What it keeps in folk.
 	FolkSeed            uint32
@@ -221,6 +222,33 @@ type City struct {
 	net    *network
 	ways   map[int]*path
 	spend  func(uint64)
+}
+
+// Turn is what a block has drawn for a city: the number for its luck and its owner's animal from a later midnight on. Until
+// then the ones before it count, so a page that plays on while a block takes a building in comes to the same city.
+type Turn struct {
+	At     int // in minutes of the city
+	Seed   uint32
+	Spirit int
+	Own    bool
+}
+
+// Ahead is how long before its turn a number is drawn, at least.
+const Ahead = 3 * Day
+
+// Draw gives the city a number for its next turn. While one waits already, another changes nothing, so nobody can save again
+// and again until a number suits.
+func (c *City) Draw(seed uint32, animal int, own bool) {
+	if c.Turn == nil {
+		c.Turn = &Turn{At: (c.Minutes + Ahead + Day - 1) / Day * Day, Seed: seed, Spirit: animal, Own: own}
+	}
+}
+
+// turn lets the new number count once its time has come.
+func (c *City) turn() {
+	if n := c.Turn; n != nil && c.Minutes >= n.At {
+		c.Seed, c.Spirit, c.Own, c.Turn = n.Seed, n.Spirit, n.Own, nil
+	}
 }
 
 // Fresh is a new camp: a market square, three homes and what the boat brought.

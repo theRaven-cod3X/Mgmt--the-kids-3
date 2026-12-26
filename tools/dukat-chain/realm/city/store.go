@@ -9,7 +9,7 @@ import (
 // How the chain keeps a city: one number after the other, in the order of keep. The same lines write and read, so that
 // they cannot disagree.
 
-const version = 1
+const version = 2 // before 2 a city had no turn
 
 var errStored = errors.New("this city cannot be read")
 
@@ -17,6 +17,7 @@ type tape struct {
 	data []byte
 	read bool
 	bad  bool
+	old  bool // from before a city had a turn
 }
 
 func (t *tape) int(n *int) {
@@ -250,6 +251,15 @@ func (c *City) keep(t *tape) {
 			t.int(&c.Ties[a][b])
 		}
 	}
+	if t.old {
+		return
+	}
+	maybe(t, &c.Turn, func(k *Turn) {
+		seed := int(k.Seed)
+		t.ints(&k.At, &seed, &k.Spirit)
+		t.flags(&k.Own)
+		k.Seed = uint32(seed)
+	})
 }
 
 // Bytes are how the chain stores a city.
@@ -261,10 +271,10 @@ func (c *City) Bytes() []byte {
 
 // Read is the city from its bytes. They come from the chain's own store, so they are not looked at for tricks.
 func Read(data []byte, ground *Ground) (*City, error) {
-	if len(data) == 0 || data[0] != version {
+	if len(data) == 0 || data[0] == 0 || data[0] > version {
 		return nil, errStored
 	}
-	c, t := &City{ground: ground}, &tape{data: data[1:], read: true}
+	c, t := &City{ground: ground}, &tape{data: data[1:], read: true, old: data[0] == 1}
 	c.keep(t)
 	if t.bad || len(t.data) > 0 {
 		return nil, errStored

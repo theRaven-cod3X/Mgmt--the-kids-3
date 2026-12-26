@@ -61,8 +61,31 @@ func TestACityWithASpiritAnimal(t *testing.T) {
 	require.Empty(t, save(0, 0xa0, 0x02, 0)) // a day in which nobody does anything
 	city := land()["city"].(answers)
 	require.EqualValues(t, 480+24*60, city["minutes"])
-	require.Equal(t, answers{"animal": "rat", "yours": true}, city["spirit"], "the animal came along")
+	require.Equal(t, answers{"animal": "rat", "yours": true}, city["turn"].(answers)["spirit"], "the animal comes along with the next number")
 	require.Empty(t, save(1, 0, 1, 2, 50, 40)) // one plot of road, in a block of its own
 	require.Len(t, land()["city"].(answers)["items"], len(city["items"].([]any))+1)
 	require.Contains(t, save(1, 0xa0, 0x02, 0), "saved 2 times")
+
+	// One signature of the wallet, and for a day a key on this computer hands the steps in.
+	step := func(number int, log ...byte) answers {
+		t.Helper()
+		all, problem := visit(t, "/api/cities", answers{"address": me, "step": answers{"land": one["land"], "number": number, "log": base64.StdEncoding.EncodeToString(log)}})
+		require.Empty(t, problem)
+		return all
+	}
+	require.Equal(t, answers{"ended": true}, step(2, 0, 1, 2, 50, 39), "nobody has let a key do this")
+	first := answers{"do": "save_city", "appoint": true, "land": one["land"], "number": 2, "log": base64.StdEncoding.EncodeToString([]byte{0, 1, 2, 50, 39})}
+	draft, problem = visit(t, "/api/prepare", answers{"address": me, "publicKey": key.PubKey().Bytes(), "intent": first})
+	require.Empty(t, problem)
+	require.Contains(t, draft["readable"], "For one day, a key on this computer may hand in my cities' steps, 0.01 DUKT each")
+	require.Empty(t, signAndSend(t, key, first))
+	for k := range 3 {
+		done := step(3+k, 0, 1, 2, 50, byte(38-k))
+		require.NotZero(t, done["height"], done)
+		t.Log("a step by the key costs the network's fee of", done["fee"])
+	}
+	require.Len(t, land()["city"].(answers)["items"], len(city["items"].([]any))+5)
+	require.Contains(t, step(6, 0, 1, 2, 44, 44)["refused"], "not possible", "the chain says no, and that is an answer")
+	require.Contains(t, step(3, 0, 1, 2, 50, 30)["refused"], "saved 6 times")
+	require.EqualValues(t, 6, land()["saves"])
 }
