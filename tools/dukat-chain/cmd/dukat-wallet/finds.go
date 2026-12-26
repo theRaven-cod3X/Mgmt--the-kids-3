@@ -154,7 +154,7 @@ func (all *walks) secretStore(chain, address string, planet uint32, note []byte)
 // The caller holds the lock.
 func (all *walks) keepStore(chain, address string, planet uint32, now []byte, next secretStore) error {
 	have, key := all.sealed(address, chain), planetKey(planet)
-	stores := newest(append(slices.Clone(have.Stores[key]), next), func(s secretStore) bool { return bytes.Equal(s.Note, now) })
+	stores := newest(append(slices.Clone(have.Stores[key]), next), keptStops, func(s secretStore) bool { return bytes.Equal(s.Note, now) })
 	if have.Stores == nil {
 		have.Stores = map[string][]secretStore{}
 	}
@@ -163,8 +163,8 @@ func (all *walks) keepStore(chain, address string, planet uint32, now []byte, ne
 }
 
 // newest are the last few of a list, and an older one that is still in use.
-func newest[T any](list []T, used func(T) bool) []T {
-	cut := max(0, len(list)-keptStops)
+func newest[T any](list []T, most int, used func(T) bool) []T {
+	cut := max(0, len(list)-most)
 	return append(slices.DeleteFunc(slices.Clone(list[:cut]), func(one T) bool { return !used(one) }), list[cut:]...)
 }
 

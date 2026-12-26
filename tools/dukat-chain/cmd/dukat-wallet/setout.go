@@ -26,6 +26,7 @@ type sealed struct {
 	Stops   map[string][]stop        // on hidden ways (unseen.go)
 	Told    []told                   // places that a helper knows too (prover.go)
 	Stores  map[string][]secretStore // what is in the secret stores (finds.go)
+	Orders  []order                  // sealed formations (orders.go)
 }
 
 func (all *walks) sealed(address, chain string) sealed {

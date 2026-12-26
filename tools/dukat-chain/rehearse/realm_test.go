@@ -111,6 +111,17 @@ func TestTheBigWorld(t *testing.T) {
 	require.Contains(t, signAndSend(t, key, answers{"do": "banner", "land": land["number"]}), "peace")
 	require.Contains(t, signAndSend(t, key, answers{"do": "drill", "land": land["number"], "hoplites": 1}), "it takes")
 	require.Empty(t, signAndSend(t, key, answers{"do": "drill", "land": land["number"], "formation": 1}))
+	seals := answers{"do": "drill", "land": land["number"], "formation": 1, "orders": 3}
+	require.Empty(t, signAndSend(t, key, seals))
+	require.Contains(t, signAndSend(t, key, seals), "this changes nothing")
+	require.Contains(t, signAndSend(t, key, answers{"do": "show_orders", "land": land["number"]}), "no sealed formation waits")
+	sealed, problem := visit(t, "/api/realm?address="+me, nil)
+	require.Empty(t, problem)
+	require.EqualValues(t, 3, sealed["lands"].([]any)[0].(answers)["orders"])
+	others, problem := visit(t, "/api/realm", nil)
+	require.Empty(t, problem)
+	require.Equal(t, true, others["lands"].([]any)[0].(answers)["sealed"])
+	require.Nil(t, others["lands"].([]any)[0].(answers)["orders"], "nobody else learns which")
 	_, problem = visit(t, "/api/realm/begin", answers{"address": me, "start": start, "attack": land["number"].(float64) + 1})
 	require.Contains(t, problem, "somebody else")
 

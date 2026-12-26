@@ -1,7 +1,9 @@
 package realm
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"slices"
@@ -415,7 +417,11 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	}
 	if t.Conquered {
 		at := now.BlockTime().Unix()
-		if c := attacked.Challenged(s.Player, at); c == nil || c.Raid != *s.Raid {
+		c := attacked.Challenged(s.Player, at)
+		if c != nil && c.Waits(at) {
+			return nil, sdkerrors.ErrInvalidRequest.Wrap("the owner can still open a sealed formation. Attack when that is settled")
+		}
+		if c == nil || c.Raid != *s.Raid {
 			res.Late++ // the hour is over, or it was another defence
 		} else {
 			// Won or not, the stake comes back. What waited there stays the owner's.
@@ -570,7 +576,7 @@ func (srv server) GiveLand(ctx context.Context, msg *MsgGiveLand) (*MsgGiveLandR
 	if c := l.Challenge; c != nil && sdk.UnwrapSDKContext(ctx).BlockTime().Unix() < c.Until {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("a rival has challenged this land. Wait until the hour is over")
 	}
-	l.BannerUntil = 0 // the new owner decides anew
+	l.BannerUntil, l.Orders = 0, nil // the new owner decides anew
 	if err := s.count(ctx, msg.Owner, -1); err != nil {
 		return nil, err
 	}
@@ -893,6 +899,10 @@ func (srv server) Challenge(ctx context.Context, msg *MsgChallenge) (*MsgChallen
 		return nil, err
 	}
 	c := Challenge{Player: msg.Player, Raid: l.Defence(helpers), Until: at + ChallengeFor, Stake: stake}
+	if len(l.Orders) > 0 {
+		c.Orders, c.OrdersUntil = l.Orders, at+OrdersWait
+		c.Until += OrdersWait
+	}
 	l.Challenge, l.PeaceUntil = &c, c.Until+NewPeaceDays*Day
 	if err := s.saveLand(ctx, &l); err != nil {
 		return nil, err
@@ -923,7 +933,9 @@ func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, 
 		return nil, sdkerrors.ErrUnauthorized.Wrap("this is not your land")
 	case int(msg.Formation) >= len(Formations):
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("there is no such formation")
-	case msg.Hoplites == 0 && msg.Formation == l.Formation:
+	case len(msg.Orders) != 0 && len(msg.Orders) != sha256.Size:
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("a seal has 32 bytes")
+	case msg.Hoplites == 0 && msg.Formation == l.Formation && bytes.Equal(msg.Orders, l.Orders):
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this changes nothing")
 	case msg.Hoplites > MostHoplites || l.Hoplites+msg.Hoplites > MostHoplites:
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("a camp has room for %d hoplites", MostHoplites)
@@ -938,7 +950,7 @@ func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, 
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("it takes %d ore, %d fish and %d grain", cost.Ore, cost.Fish, cost.Grain)
 	}
 	p.Goods = left
-	l.Hoplites, l.Formation = l.Hoplites+msg.Hoplites, msg.Formation
+	l.Hoplites, l.Formation, l.Orders = l.Hoplites+msg.Hoplites, msg.Formation, msg.Orders
 	if err := s.saveLand(ctx, &l); err != nil {
 		return nil, err
 	}

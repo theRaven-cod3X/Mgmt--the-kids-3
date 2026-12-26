@@ -123,7 +123,8 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 | `trip` | | Hands in the trip that is over. After an attack `result.conquered` |
 | `harvest` | `lands: [805]` | Collects from own and conquered lands. `result.goods` |
 | `build` | `land`, `building` from 0, `swap` | One size more. With `swap` whatever the store lacks is paid with the good this land gives most of, two for one. `result.size` |
-| `drill` | `land`, `hoplites` more, `formation` from 0 | Changes the defence. `result.hoplites` |
+| `drill` | `land`, `hoplites` more, `formation` from 0, `orders` | Changes the defence. `orders` is a formation to seal, from 1, or 0 for none. `result.hoplites` |
+| `show_orders` | `land` | Opens that seal while a land has `opens`, for `settles` seconds after a challenge |
 | `banner` | `land` | Raises the red banner over an own land for a week |
 | `challenge` | `land`, `base`, the own land under a banner | Sets the stake aside and opens an hour for the attack |
 | `patron` | `god` from 1 | Chooses the player's god on the planet, once in each age. Not while a trip or a voyage from there waits |

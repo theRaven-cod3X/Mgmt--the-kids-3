@@ -72,9 +72,9 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return nil, true, errors.New("chance sets you down from the page")
 		}
 		return in.setOut, true, nil
-	case "walk_hidden", "take_find", "open_store":
+	case "walk_hidden", "take_find", "open_store", "show_orders":
 		if in.unseen == nil {
-			return nil, true, errors.New("the page of the world makes the proof for this")
+			return nil, true, errors.New("this begins on the page of the world")
 		}
 		return in.unseen, true, nil
 	case "drop_proof":
@@ -95,7 +95,7 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 	case "challenge":
 		return &realm.MsgChallenge{Planet: in.Planet, Player: from.String(), Number: in.Land, From: in.Base}, true, nil
 	case "drill":
-		return &realm.MsgDrill{Planet: in.Planet, Owner: from.String(), Number: in.Land, Hoplites: in.Hoplites, Formation: in.Formation}, true, nil
+		return &realm.MsgDrill{Planet: in.Planet, Owner: from.String(), Number: in.Land, Hoplites: in.Hoplites, Formation: in.Formation, Orders: in.orders}, true, nil
 	case "patron":
 		return &realm.MsgPatron{Planet: in.Planet, Player: from.String(), God: in.God}, true, nil
 	case "ask_planet":
@@ -165,6 +165,12 @@ type realmLand struct {
 	Stake     uint64 `json:"stake,omitempty"`  // of others, while it is open: how many goods a rival sets aside
 	Rival     int64  `json:"rival,omitempty"`  // own: for how many seconds a rival's challenge is still open
 	Dare      int64  `json:"dare,omitempty"`   // of others: for how many seconds this wallet's challenge is still open
+	Sealed    bool   `json:"sealed,omitempty"` // its owner has sealed another formation
+	Orders    uint32 `json:"orders,omitempty"` // own: which one, from 1, if this computer knows
+	// Settles is for how many seconds the owner can open that seal, after a challenge of or against this wallet. Opens is
+	// that formation, from 1, if this computer can do it.
+	Settles int64  `json:"settles,omitempty"`
+	Opens   uint32 `json:"opens,omitempty"`
 
 	// Only for an own land.
 	Wet       bool           `json:"wet,omitempty"`       // no trip can begin there, although a wall may keep the camp awake
@@ -510,6 +516,10 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 				one.Hoplites, one.Helpers, one.Defenders, one.Formation = c.Raid.Hoplites, int(c.Raid.Helpers), c.Raid.Count(), c.Raid.Formation
 			}
 		}
+		one.Sealed = len(l.Orders) > 0
+		if c := l.Challenge; c != nil && c.Waits(at) && (one.Mine || c.Player == me) {
+			one.Settles = c.OrdersUntil - at
+		}
 		if one.Open && !one.Mine {
 			daily, _ := w.Harvest(l, at)
 			one.Stake = daily.Week()
@@ -547,6 +557,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		return v, nil
 	}
 	v.Room, v.Trips, v.Goods, v.Patron = player.Room(), player.Trips, player.Goods, player.Patron
+	all.showOrders(v.Lands, lands, me, c.ChainID)
 	v.SetOut = all.settingOut(w, c.ChainID, me, number, out, status.SyncInfo.LatestBlockTime)
 	if u := v.SetOut.Unseen; u != nil {
 		u.Helpers = helpers
@@ -808,6 +819,9 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		c := lands[i].Challenged(s.Player, at)
 		if c == nil {
 			return nil, errors.New("challenge the owner of this land first")
+		}
+		if c.Waits(at) {
+			return nil, fmt.Errorf("the owner can still open a sealed formation. Set out in %d minutes", (c.OrdersUntil-at+59)/60)
 		}
 		s.Raid = &c.Raid
 	}

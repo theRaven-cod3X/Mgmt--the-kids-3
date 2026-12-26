@@ -1155,11 +1155,12 @@ function nft(picture, back, title, lines, ...acts) {
 function defence(l) {
   if (l.asleep) return 'Its camp sleeps under water.';
   const from = [seen.watch + ' of the watch', l.hoplites && l.hoplites + ' drilled', l.helpers && plural(l.helpers, 'from a neighbour', 'from neighbours')].filter(Boolean);
-  return plural(l.defenders, 'sworn guard defends', 'sworn guards defend') + ' it' + (from.length > 1 ? ' (' + from.join(', ') + ')' : '') + '. Formation: ' + seen.formations[l.formation].name.toLowerCase() + '.';
+  return plural(l.defenders, 'sworn guard defends', 'sworn guards defend') + ' it' + (from.length > 1 ? ' (' + from.join(', ') + ')' : '') + '. Formation: ' + seen.formations[l.formation].name.toLowerCase() + '.'
+    + (l.settles ? (l.mine ? '' : ' The owner has sealed another formation and can open it for ' + days(l.settles) + '. After that this one counts.') : l.sealed ? (l.mine ? (l.orders ? ' Sealed, for you alone: ' + seen.formations[l.orders - 1].name.toLowerCase() + '.' : ' Another one is sealed, on another computer.') : ' The owner has sealed another one and can open it after a challenge.') : '');
 }
 const truce = (l) => (l.held ? (l.prize ? ' You hold' : ' A rival holds') + ' its harvest for ' + days(l.held) + '.' : '') + flag(l);
 /** Whether anybody can be challenged there, in words. */
-const flag = (l) => (l.rival ? ' A rival has challenged you. Until the attack comes or ' + days(l.rival) + ' are over, the defence stays as it was then.' : l.peace ? ' There is peace on it for ' + days(l.peace) + '.' : l.banner ? ' The red banner flies for ' + days(l.banner) + '.' : ' No banner flies, so nobody can attack it.');
+const flag = (l) => (l.rival ? ' A rival has challenged you.' + (l.opens ? ' You can open your sealed formation, ' + seen.formations[l.opens - 1].name.toLowerCase() + ', for ' + days(l.settles) + '.' : '') + ' Until the attack comes or ' + days(l.rival) + ' are over, the defence stays as it was then.' : l.peace ? ' There is peace on it for ' + days(l.peace) + '.' : l.banner ? ' The red banner flies for ' + days(l.banner) + '.' : ' No banner flies, so nobody can attack it.');
 /** A rival's land whose harvest the player holds. */
 const prize = (l) => nft('hoplite', '#7CAC58', landName(l.number), ['A rival’s land. Its harvest is yours for ' + days(l.held) + '.', 'Each day: ' + goods(l.daily), 'Waiting: ' + goods(l.waiting)], showing(l));
 const showing = (l) => button('Show it', () => goTo(l, 64));
@@ -1172,6 +1173,8 @@ function drill(l) {
   $('drill-now').textContent = defence(l);
   options($('drill-more'), Array.from({ length: seen.mostHoplites - l.hoplites + 1 }, (_, i) => [i, i ? count(i) : 'None']));
   options($('drill-how'), seen.formations.map((f, i) => [i, f.name]));
+  options($('drill-seal'), [[0, 'None'], ...seen.formations.map((f, i) => [i + 1, f.name])]);
+  $('drill-seal').value = l.orders || 0;
   $('drill-more').value = 0;
   $('drill-how').value = l.formation;
   drilled();
@@ -1181,10 +1184,10 @@ function drilled() {
   const n = Number($('drill-more').value), cost = Object.fromEntries(GOODS.map((k) => [k, n * Number(seen.hopliteCost[k] || 0)]));
   const enough = GOODS.every((k) => Number(seen.goods[k] || 0) >= cost[k]);
   $('drill-words').textContent = seen.formations[$('drill-how').value].does + '. ' + (n ? 'It takes ' + goods(cost) + '. ' : 'Another formation costs no goods. ') + 'In your store: ' + goods(seen.goods) + '.' + (enough ? '' : ' That is not enough.');
-  $('drill').querySelector('.go').disabled = !enough || (!n && Number($('drill-how').value) === drills.formation);
+  $('drill').querySelector('.go').disabled = !enough || (!n && Number($('drill-how').value) === drills.formation && Number($('drill-seal').value) === (drills.orders || 0) && !(drills.sealed && !drills.orders));
 }
-$('drill-more').onchange = $('drill-how').onchange = drilled;
-sends($('drill').querySelector('form'), (f) => [{ do: 'drill', planet, land: drills.number, hoplites: Number(f.hoplites), formation: Number(f.formation) }, 'The defence stands']);
+$('drill-more').onchange = $('drill-how').onchange = $('drill-seal').onchange = drilled;
+sends($('drill').querySelector('form'), (f) => [{ do: 'drill', planet, land: drills.number, hoplites: Number(f.hoplites), formation: Number(f.formation), orders: Number(f.orders) }, 'The defence stands']);
 
 const FAR = 6; // lands away, about as far as a trip can go and come back
 /** The camp that the next trip can attack: the one whose owner this player has challenged. */
@@ -1214,7 +1217,7 @@ function rivals() {
 const total = () => GOODS.reduce((n, k) => n + Number(seen.goods[k] || 0), 0);
 const rival = ({ l, base, far }) => nft('hoplite', '#C8553D', landName(l.number) + ', a rival', ['The red banner flies here, ' + plural(far, 'land', 'lands') + ' from yours. ' + defence(l),
   'A challenge sets ' + count(l.stake) + ' of your goods aside, as many as this land gives in a week. You have an hour to win there and hand the trip in. If you do, the stake comes back and the harvest is yours for a week. If not, the stake is the owner’s.' + (total() < l.stake ? ' Your store has only ' + count(total()) + '.' : '')],
-showing(l), Object.assign(button('Challenge the owner', press({ do: 'challenge', planet, land: l.number, base: base.number }, (result, fee) => tell('The challenge stands', 'You have an hour. Set out to attack ' + landName(l.number) + ' in the form for the next trip. ' + landed(result, fee)))), { disabled: total() < l.stake }));
+showing(l), Object.assign(button('Challenge the owner', press({ do: 'challenge', planet, land: l.number, base: base.number }, (result, fee) => tell('The challenge stands', (l.sealed ? 'First the owner has ten minutes to open a sealed formation. After that you have an hour. Then set out' : 'You have an hour. Set out') + ' to attack ' + landName(l.number) + ' in the form for the next trip. ' + landed(result, fee)))), { disabled: total() < l.stake }));
 
 /** One of the player's lands, as the map room shows it. */
 function room(l) {
@@ -1225,6 +1228,7 @@ function room(l) {
       defence(l) + flag(l)];
   const box = nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number) + (l.number === seen.first ? ', the first land' : ''), lines,
     showing(l),
+    ...(l.opens ? [button('Open my sealed formation', press({ do: 'show_orders', planet, land: l.number }, 'Your guards stand as you sealed it'))] : []),
     ...(l.asleep ? [] : [button('Defend it', () => drill(l)), ...(l.peace ? [] : [button(l.banner ? 'Raise the banner anew' : 'Raise the red banner', () => { hoists = l; $('banner-title').textContent = 'The red banner over ' + landName(l.number); $('banner').querySelector('.wrong').hidden = true; $('banner').showModal(); })])]),
     ...(l.asleep ? [] : [el('a', { className: 'button', href: `city.html#land=${planet}-${l.number}`, textContent: 'Go to its city' })]),
     button('Give it away', () => give(landName(l.number), { do: 'give_land', planet, land: l.number })));
@@ -1294,7 +1298,7 @@ function show() {
     $('collect').disabled = !ripe.length;
     $('collect').onclick = press({ do: 'harvest', planet, lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '.' + titled(had) + ' ' + landed(result, fee)));
     replace($('waits'), waits);
-    replace2($('lands'), JSON.stringify([seen.goods, rivals().map((r) => [r.l.number, r.l.stake, r.l.defenders, r.base.number]), [...mine, ...prizes].map((l) => ({ ...l, ...Object.fromEntries(['sleeps', 'held', 'peace', 'banner', 'rival'].map((k) => [k, l[k] && days(l[k])])) }))]), () => (mine.length || prizes.length ? [...mine.map(room), ...prizes.map(prize), ...rivals().map(rival)] : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
+    replace2($('lands'), JSON.stringify([seen.goods, rivals().map((r) => [r.l.number, r.l.stake, r.l.defenders, r.l.sealed, r.base.number]), [...mine, ...prizes].map((l) => ({ ...l, ...Object.fromEntries(['sleeps', 'held', 'peace', 'banner', 'rival', 'settles'].map((k) => [k, l[k] && days(l[k])])) }))]), () => (mine.length || prizes.length ? [...mine.map(room), ...prizes.map(prize), ...rivals().map(rival)] : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
     replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].art, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));

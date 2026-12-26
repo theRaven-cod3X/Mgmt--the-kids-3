@@ -409,6 +409,10 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 			in.setOut, err = out.seal(r.Context(), c, who, in.Planet, in.Unseen)
 		case "walk_hidden":
 			in.unseen, err = out.walked(who.String(), in.Planet)
+		case "drill":
+			in.orders, err = out.sealOrders(r.Context(), c, who, in.Planet, in.Land, in.Orders)
+		case "show_orders":
+			in.unseen, err = out.openOrders(r.Context(), c, who, in.Planet, in.Land)
 		case "take_find":
 			in.unseen, err = out.takeFind(r.Context(), c, who, in.Planet, in.Fresh)
 		case "open_store":

@@ -66,7 +66,22 @@ service Msg {
   // (realm/find.go). Proofs show that all is right, and not where the wallet is, what it found or what it has.
   rpc TakeFind(MsgTakeFind) returns (MsgTakeFindResponse);
   rpc OpenStore(MsgOpenStore) returns (MsgOpenStoreResponse);
+  // ShowOrders opens the sealed formation of a camp whose owner was challenged (realm/orders.go).
+  rpc ShowOrders(MsgShowOrders) returns (MsgShowOrdersResponse);
 }
+
+message MsgShowOrders {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/ShowOrders";
+  string owner = 1;
+  uint32 planet = 2;
+  uint32 number = 3;
+  // What was sealed: its place in realm/raid.go, from 0, and the secret of 32 bytes beside it.
+  uint32 formation = 4;
+  bytes secret = 5;
+}
+
+message MsgShowOrdersResponse {}
 
 message MsgTakeFind {
   option (cosmos.msg.v1.signer) = "player";
@@ -389,6 +404,10 @@ message Challenge {
   int64 until = 3;
   // It goes to the land's owner unless the attack succeeds.
   Goods stake = 4 [(gogoproto.nullable) = false];
+  // The seal of the owner's other formation, and until when they can open it, in seconds since 1970. Nothing once it is
+  // open, or if there was none.
+  bytes orders = 5;
+  int64 orders_until = 6;
 }
 
 message MsgPatron {
@@ -768,6 +787,8 @@ message MsgDrill {
   uint32 formation = 4;
   // The planet it is about.
   uint32 planet = 5;
+  // The seal of another formation (realm/orders.go), or nothing. Whatever was sealed before is gone.
+  bytes orders = 6;
 }
 
 message MsgDrillResponse {
@@ -948,6 +969,8 @@ message LandNFT {
   // Until when the red banner flies.
   int64 banner_until = 18;
   Challenge challenge = 19;
+  // The seal of a formation that only the owner knows (realm/orders.go).
+  bytes orders = 20;
 }
 
 // AnimalNFT is an animal that somebody won over.

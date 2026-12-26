@@ -61,4 +61,6 @@ var versions = []step{
 	// Finds lie along hidden ways. A wallet proves that it stands beside one and puts it into a store that only it can look
 	// into (../realm/find.go).
 	{name: "secret-finds"},
+	// An owner can seal a second formation of a camp's guards and open it once a rival is bound (../realm/orders.go).
+	{name: "sealed-orders"},
 }

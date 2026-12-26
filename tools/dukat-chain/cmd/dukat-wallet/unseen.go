@@ -339,7 +339,7 @@ func (all *walks) keepStop(address, chain string, planet uint32, walk hidden.Wal
 	if have.Stops == nil {
 		have.Stops = map[string][]stop{}
 	}
-	have.Stops[key] = newest(stops, func(s stop) bool { return bytes.Equal(s.Salt, walk.Salt) }) // where the walk begins is still needed
+	have.Stops[key] = newest(stops, keptStops, func(s stop) bool { return bytes.Equal(s.Salt, walk.Salt) }) // where the walk begins is still needed
 	return all.keepSealed(address, have)
 }
 

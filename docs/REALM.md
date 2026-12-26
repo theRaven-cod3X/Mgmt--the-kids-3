@@ -371,13 +371,21 @@ So both risk the same. The land's NFT, its buildings and what waited to be colle
 
 A sworn guard takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a shield wall close together, or in an ambush farther out. A change does not count for a challenge that is already open.
 
+**A sealed formation.** Because everybody sees how the guards stand, a rival could pick the camp that suits them best. So the owner can seal a second formation beside the open one (`realm/orders.go`).
+
+1. The chain keeps only the seal, a SHA-256 of the formation and a secret. Everybody sees that there is one, and nobody which.
+2. A rival who challenges the owner has set the goods aside and cannot turn back. Now the owner has ten minutes to open the seal, and the guards stand like that. The rival's trip counts only after that is settled, and there is still a whole hour for it.
+3. An owner who is away loses nothing: after ten minutes the open formation counts, as without a seal.
+
+So each side is bound before it knows the other's move. The owner still has one choice more, to open the seal or not. This needs no zero-knowledge proof, because in the end everything may be seen. The secret lies in the wallet's own folder, and without it only the open formation is left. The seals belong to the Dukát room, like the lands.
+
 **What keeps it fair.**
 
 - A new land has peace for 7 days, a land that was challenged for 7 days, and a conquered one for 14. No banner can go up in that time.
 - A player has one challenge or one conquered harvest at a time. So no program can take a whole world.
 - If the sea takes the camp within the hour, the stake goes back.
 - Whoever gets a land as a gift gets it without a banner, and no land can be given away while a challenge is open.
-- Everyone sees every defence, on the map and before a challenge.
+- Everyone sees every defence, on the map and before a challenge, and whether another formation is sealed.
 - The page shows rivals up to 6 lands away.
 
 ## Nine times finer
@@ -541,6 +549,7 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
 | `MsgDrill` | Adds sworn guards to an own land, or changes how they stand |
+| `MsgShowOrders` | Opens the sealed formation of a camp whose owner was challenged |
 | `MsgBanner` | Raises the red banner over an own land for a week |
 | `MsgChallenge` | Sets a stake aside, fixes the defence and opens the hour for an attack |
 | `MsgPatron` | Chooses the player's god on a planet, once in each age |
