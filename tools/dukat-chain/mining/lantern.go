@@ -544,6 +544,7 @@ func squaresOf(packed []byte, side int) ([]int, error) {
 type LanternPart struct {
 	Side, Generations int
 	Board             []byte
+	Lit               []byte // whose life reached each lantern of this board first, by the end of its round
 }
 
 func (g *Lanterns) validate() error {
@@ -634,7 +635,7 @@ func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, err err
 					board = r.adds(board, closed, s, color, seed)
 				}
 			}
-			parts = append(parts, LanternPart{n, s.generations / 2, board})
+			parts = append(parts, LanternPart{n, s.generations / 2, board, lit})
 			f := newLanternField(board, n, color, lamps)
 			f.run(s.generations / 2)
 			board = f.board()

@@ -9,7 +9,9 @@ import { gameWords } from './game-words.js';
 import { count, tongue } from './tongue.ts';
 import type { Lanterns } from './types.ts';
 
-export { lanternPage, type Game as Played, type State } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-page.js';
+export { keptPage, lanternPage, type Game as Played, type State } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-page.js';
+
+export type { Kept } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/kept-world.js';
 
 /** The styles of the game's own page. */
 export function look(root: ShadowRoot) {

@@ -67,6 +67,71 @@ const LOOKS = 3; // how often a player may look ahead in a round
 /** The colours of the ground on a board, dark enough for every player's squares, and their places on a planet's map. */
 export const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'], ON_PLANET = [0, 1, 2, 3, 4, 6, 7];
 
+/**
+ * Draws the ground and the living squares of a board. Large squares have lines and eyes, small ones lie on the ground's own picture.
+ * @param {CanvasRenderingContext2D} g
+ * @param {{ board: Uint8Array, px: number, view: { zoom: number, x: number, y: number }, floor: Uint8Array, soil: HTMLCanvasElement, color: number, colours: { mine: string, pips: string, beeps: string, well: string } }} what
+ *   "floor" is the kind of ground under each square, and "soil" the same as a picture
+ * @returns {number} the line between two squares, or 0
+ */
+export function squaresOn(g, { board: b, px, view: { zoom, x: vx, y: vy }, floor, soil, color, colours: { mine, pips, beeps, well } }) {
+  const n = Math.sqrt(b.length), c = (px / n) * zoom, gap = c > 9 ? Math.max(1, c * 0.08) : 0;
+  g.fillStyle = well; g.fillRect(0, 0, px, px);
+  if (!gap) { // squares too small for lines of their own: the ground lies under them, in eight by eight fields
+    const wide = (n / 8) * c;
+    g.imageSmoothingEnabled = false; g.drawImage(soil, -vx * c, -vy * c, n * c, n * c);
+    g.fillStyle = '#07152766';
+    for (let k = 0; k <= 8; k++) { g.fillRect(k * wide - vx * c - 1, 0, 2, px); g.fillRect(0, k * wide - vy * c - 1, px, 2); }
+  }
+  if (gap) {
+    const y1 = Math.min(n, Math.ceil(vy + n / zoom)), x1 = Math.min(n, Math.ceil(vx + n / zoom));
+    for (let row = Math.floor(vy); row < y1; row++) for (let col = Math.floor(vx); col < x1; col++) {
+      const v = b[row * n + col], x = (col - vx) * c, y = (row - vy) * c;
+      g.fillStyle = !v ? SOIL[floor[row * n + col]] : v === PIP_CELL ? pips : v === BEEP_CELL ? beeps : mine;
+      if (c >= 20 && g.roundRect) {
+        g.beginPath(); g.roundRect(x + gap / 2, y + gap / 2, c - gap, c - gap, c * .105); g.fill();
+        if (v) {
+          g.fillStyle = '#ffffff6b'; g.fillRect(x + c * .15, y + gap, c * .7, gap * .68);
+          g.fillStyle = '#07193652'; g.fillRect(x + c * .1, y + c - gap * 1.65, c * .8, gap);
+        }
+      } else g.fillRect(x + gap / 2, y + gap / 2, c - gap, c - gap);
+      if (v === PIP_CELL) { // Pip's squares have his eyes, so nobody needs the colours
+        g.fillStyle = '#14173A';
+        g.fillRect(x + c * 0.28, y + c * 0.32, c * 0.14, c * 0.22); g.fillRect(x + c * 0.58, y + c * 0.32, c * 0.14, c * 0.22);
+      } else if (v === BEEP_CELL) { // and Beep's the one long eye of a robot
+        g.fillStyle = '#14173A';
+        g.fillRect(x + c * 0.24, y + c * 0.36, c * 0.52, c * 0.15);
+      }
+    }
+  } else for (const [colour, side] of /** @type {[string, number][]} */ ([[mine, color], [pips, PIP_CELL], [beeps, BEEP_CELL]])) { // small squares, one path for each side
+    g.fillStyle = colour; g.beginPath();
+    for (let i = 0; i < b.length; i++) if (b[i] === side) {
+      const x = (i % n - vx) * c, y = (Math.floor(i / n) - vy) * c;
+      if (x > -c && y > -c && x < px && y < px) g.rect(x, y, Math.max(c, 1), Math.max(c, 1));
+    }
+    g.fill();
+  }
+  return gap;
+}
+/** The ground as a picture, one point a square. @param {HTMLCanvasElement} soil @param {Uint8Array} floor */
+export function soilOn(soil, floor) {
+  const n = Math.sqrt(floor.length), dots = new ImageData(n, n);
+  floor.forEach((kind, i) => { const v = parseInt(SOIL[kind].slice(1), 16); dots.data.set([v >> 16, (v >> 8) & 255, v & 255, 255], i * 4); });
+  soil.width = soil.height = n;
+  /** @type {CanvasRenderingContext2D} */ (soil.getContext('2d')).putImageData(dots, 0, 0);
+}
+/** One lantern, on its own dark ground. @param {CanvasRenderingContext2D} g @param {number} x @param {number} y @param {number} s its size @param {number} by whose life came first, or 0 @param {boolean} dark its time is over @param {boolean} soon a look ahead reaches it @param {string} beeps Beep's colour */
+export function lampOn(g, x, y, s, by, dark, soon, beeps) {
+  const bright = by && by !== BEEP_CELL, line = dark ? '#A9B2C6' : by === BEEP_CELL ? beeps : '#FFE08A';
+  g.fillStyle = '#0B1730'; g.fillRect(x - s * 0.5, y - s * 0.5, s, s); // its own dark ground, so it stands out everywhere
+  g.lineWidth = Math.max(1.5, s * 0.09); g.strokeStyle = line; g.fillStyle = line;
+  if (bright) { g.beginPath(); for (let a = 0; a < 8; a++) { const u = Math.cos(a * Math.PI / 4), v = Math.sin(a * Math.PI / 4); g.moveTo(x + u * s * 0.58, y + v * s * 0.58); g.lineTo(x + u * s * 0.82, y + v * s * 0.82); } g.stroke(); }
+  g.fillRect(x - s * 0.12, y - s * 0.44, s * 0.24, s * 0.14);
+  if (by) g.fillRect(x - s * 0.28, y - s * 0.28, s * 0.56, s * 0.62); else g.strokeRect(x - s * 0.26, y - s * 0.26, s * 0.52, s * 0.58);
+  if (soon) g.fillRect(x - s * 0.1, y - s * 0.08, s * 0.2, s * 0.22);
+  if (by === BEEP_CELL) { g.fillStyle = '#14173A'; g.fillRect(x - s * 0.2, y - s * 0.06, s * 0.4, s * 0.14); }
+}
+
 /** @param {number} world @param {Unit[]} [units] @returns {SharedState} */
 export const freshWorld = (world, units = []) => ({ world, step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
   board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
@@ -154,42 +219,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const css = canvas.clientWidth || 320, px = Math.round(css * Math.min(2, window.devicePixelRatio || 1)), b = preview || shown(), n = Math.sqrt(b.length), { zoom, x: vx, y: vy } = hand.view, c = (px / n) * zoom;
     if (canvas.width !== px) canvas.width = canvas.height = px;
     const look = getComputedStyle(root), of = (/** @type {string} */ v) => look.getPropertyValue(v).trim();
-    const mine = of('--sw-you'), pips = of('--sw-pip'), beeps = of('--sw-beep'), gap = c > 9 ? Math.max(1, c * 0.08) : 0;
-    g.fillStyle = of('--sw-well'); g.fillRect(0, 0, px, px);
-    if (!gap) { // squares too small for lines of their own: the ground lies under them, in eight by eight fields
-      const wide = (n / 8) * c;
-      g.imageSmoothingEnabled = false; g.drawImage(soil, -vx * c, -vy * c, n * c, n * c);
-      g.fillStyle = '#07152766';
-      for (let k = 0; k <= 8; k++) { g.fillRect(k * wide - vx * c - 1, 0, 2, px); g.fillRect(0, k * wide - vy * c - 1, px, 2); }
-    }
-    if (gap) {
-      const y1 = Math.min(n, Math.ceil(vy + n / zoom)), x1 = Math.min(n, Math.ceil(vx + n / zoom));
-      for (let row = Math.floor(vy); row < y1; row++) for (let col = Math.floor(vx); col < x1; col++) {
-        const v = b[row * n + col], x = (col - vx) * c, y = (row - vy) * c;
-        g.fillStyle = !v ? SOIL[floor[row * n + col]] : v === PIP_CELL ? pips : v === BEEP_CELL ? beeps : mine;
-        if (c >= 20 && g.roundRect) {
-          g.beginPath(); g.roundRect(x + gap / 2, y + gap / 2, c - gap, c - gap, c * .105); g.fill();
-          if (v) {
-            g.fillStyle = '#ffffff6b'; g.fillRect(x + c * .15, y + gap, c * .7, gap * .68);
-            g.fillStyle = '#07193652'; g.fillRect(x + c * .1, y + c - gap * 1.65, c * .8, gap);
-          }
-        } else g.fillRect(x + gap / 2, y + gap / 2, c - gap, c - gap);
-        if (v === PIP_CELL) { // Pip's squares have his eyes, so nobody needs the colours
-          g.fillStyle = '#14173A';
-          g.fillRect(x + c * 0.28, y + c * 0.32, c * 0.14, c * 0.22); g.fillRect(x + c * 0.58, y + c * 0.32, c * 0.14, c * 0.22);
-        } else if (v === BEEP_CELL) { // and Beep's the one long eye of a robot
-          g.fillStyle = '#14173A';
-          g.fillRect(x + c * 0.24, y + c * 0.36, c * 0.52, c * 0.15);
-        }
-      }
-    } else for (const [colour, side] of /** @type {[string, number][]} */ ([[mine, color], [pips, PIP_CELL], [beeps, BEEP_CELL]])) { // small squares, one path for each side
-      g.fillStyle = colour; g.beginPath();
-      for (let i = 0; i < b.length; i++) if (b[i] === side) {
-        const x = (i % n - vx) * c, y = (Math.floor(i / n) - vy) * c;
-        if (x > -c && y > -c && x < px && y < px) g.rect(x, y, Math.max(c, 1), Math.max(c, 1));
-      }
-      g.fill();
-    }
+    const gap = squaresOn(g, { board: b, px, view: hand.view, floor, soil, color, colours: { mine: of('--sw-you'), pips: of('--sw-pip'), beeps: of('--sw-beep'), well: of('--sw-well') } });
     if (w.step && w.mode === 'draw') { // where the old board ended
       g.lineWidth = Math.max(1.5, px / 320); g.strokeStyle = of('--sw-edge'); g.setLineDash([px / 60, px / 90]);
       g.strokeRect((n / 4 - vx) * c, (n / 4 - vy) * c, (n / 2) * c, (n / 2) * c); g.setLineDash([]);
@@ -226,24 +256,15 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
         }
         g.setLineDash([]);
       }
-      const bright = by && by !== BEEP_CELL, line = dark ? '#A9B2C6' : by === BEEP_CELL ? beeps : '#FFE08A';
-      g.fillStyle = '#0B1730'; g.fillRect(x - s * 0.5, y - s * 0.5, s, s); // its own dark ground, so it stands out everywhere
-      g.lineWidth = Math.max(1.5, s * 0.09); g.strokeStyle = line; g.fillStyle = line;
-      if (bright) { g.beginPath(); for (let a = 0; a < 8; a++) { const u = Math.cos(a * Math.PI / 4), v = Math.sin(a * Math.PI / 4); g.moveTo(x + u * s * 0.58, y + v * s * 0.58); g.lineTo(x + u * s * 0.82, y + v * s * 0.82); } g.stroke(); }
-      g.fillRect(x - s * 0.12, y - s * 0.44, s * 0.24, s * 0.14);
-      if (by) g.fillRect(x - s * 0.28, y - s * 0.28, s * 0.56, s * 0.62); else g.strokeRect(x - s * 0.26, y - s * 0.26, s * 0.52, s * 0.58);
-      if (soon) g.fillRect(x - s * 0.1, y - s * 0.08, s * 0.2, s * 0.22);
-      if (by === BEEP_CELL) { g.fillStyle = '#14173A'; g.fillRect(x - s * 0.2, y - s * 0.06, s * 0.4, s * 0.14); }
+      lampOn(g, x, y, s, by, dark, soon, beeps);
     });
   }
   /** Works out the ground under the board, with what the running world adds to it. @param {Uint8Array} [seen] */
   function lay(seen) {
     let { marks } = w;
     if (seen) { marks = marks.slice(); leaveMarks(marks, seen); }
-    const n = size(), pen = /** @type {CanvasRenderingContext2D} */ (soil.getContext('2d')), dots = new ImageData(n, n);
-    floor = kindsOf(ground, marks, n);
-    floor.forEach((kind, i) => { const v = parseInt(SOIL[kind].slice(1), 16); dots.data.set([v >> 16, (v >> 8) & 255, v & 255, 255], i * 4); });
-    soil.width = soil.height = n; pen.putImageData(dots, 0, 0);
+    floor = kindsOf(ground, marks, size());
+    soilOn(soil, floor);
   }
   const litNow = () => w.lit.filter((by) => by && by !== BEEP_CELL).length;
   /** @param {Uint8Array} b */

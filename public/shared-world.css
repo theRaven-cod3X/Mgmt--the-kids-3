@@ -17,7 +17,7 @@
 .sw-ladder { list-style: none; flex: 1; padding: 0; display: flex; gap: 8px; align-items: center; }
 .sw-ladder li { display: flex; align-items: center; gap: 7px; font-size: .92rem; line-height: 1.1; }
 .sw-ladder i { flex: none; display: block; width: 8px; aspect-ratio: 1; border: 2px solid currentColor; opacity: .75; }
-.sw-ladder li:nth-child(2) i { width: 11px; } .sw-ladder li:nth-child(3) i { width: 14px; } .sw-ladder li:nth-child(4) i { width: 17px; } .sw-ladder li:nth-child(5) i { width: 20px; } .sw-ladder li:nth-child(6) i { width: 24px; }
+.sw-ladder li:nth-child(2) i { width: 11px; } .sw-ladder li:nth-child(3) i { width: 14px; } .sw-ladder li:nth-child(4) i { width: 17px; } .sw-ladder li:nth-child(5) i { width: 20px; } .sw-ladder li:nth-child(n+6) i { width: 24px; }
 .sw-ladder .past i { background: currentColor; }
 .sw-ladder .now i { background: var(--pl-here, #FFCC73); border-color: var(--pl-here, #FFCC73); opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
 .sw-ladder .now { margin-inline: 4px; } .sw-ladder .now b { white-space: nowrap; }

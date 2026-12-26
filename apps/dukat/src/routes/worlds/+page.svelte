@@ -4,12 +4,11 @@
 	import { page } from '$app/state';
 	import { wallet, whyNot, worldDrawn, worldOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import { BEEP_JOINS, first, met, nextStep, PLAYED, WIDTHS } from '#lib/beep.ts';
+	import { BEEP_FROM, first, met, nextStep } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
-	import { CORNER, Drawing, HAND, hand, handCells, handText, inside, KINDS, lines, onChain, onNew, type Look, type Table } from '#lib/hand.svelte.ts';
-	import { cameTo, codeWords } from '#lib/lanterns.ts';
+	import { hand, onChain } from '#lib/hand.svelte.ts';
+	import { cameTo, codeWords, say } from '#lib/lanterns.ts';
 	import { hint, stopAt, tour, tourEnds } from '#lib/hint.ts';
-	import { trimmed } from '#lib/patterns.ts';
 	import { play as player } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
 	import type { Carries, Film, Game, Mining, OneWorld, World } from '#lib/types.ts';
@@ -17,16 +16,14 @@
 	import Beep from '#lib/ui/Beep.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
-	import Easel from '#lib/ui/Easel.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import InkPicker from '#lib/ui/InkPicker.svelte';
+	import Kept from '#lib/ui/Kept.svelte';
 	import Lanterns from '#lib/ui/Lanterns.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Payments from '#lib/ui/Payments.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
-	import ShapeMenu from '#lib/ui/ShapeMenu.svelte';
-	import Zoom from '#lib/ui/Zoom.svelte';
 	import Views from '#lib/ui/Views.svelte';
 	import Watch from '#lib/ui/Watch.svelte';
 
@@ -94,8 +91,8 @@
 		void beeps;
 		return world ? met(world.id) : {};
 	});
-	const step = $derived(world && nextStep(world, quest, scores));
-	type Now = { title: string; says: string; press?: string; act?: () => unknown };
+	const step = $derived(world && nextStep(world, quest));
+	type Now = { title: string; says: string; press?: string; act?: (e: Event) => unknown };
 	/** The one thing to do now: a title, a sentence, and at most one button. */
 	const now = $derived.by((): Now | null => {
 		const w = world;
@@ -106,13 +103,12 @@
 		const alone = { title: t('A computer searches'), says: t('Automatic mining looks for the board and finishes the growth by itself.') + (miner?.world === w.id ? ' ' + t('Tries: {0}. Time: {1}.', miner.tries ?? 0, time(miner.seconds ?? 0)) : '') };
 		const all: Record<typeof step, () => Now> = {
 			pip: () => ({ title: t('Pip is drawing…'), says: t('Pip answers in the next block.') }),
-			grow: () => ({ title: t('Ready to grow'), says: draws ? t('Draw on the next board, then let it grow.') : w.next && w.next.side > w.side ? t('The next board is {0}.', square(w.next.side)) : t('Round {0}', w.next?.round ?? 0), press: t('Grow it'), act: () => open('grow', w) }),
+			grow: () => ({ title: t('Ready to grow'), says: draws ? say('Together you win with more living squares than Beep.') : w.next && w.next.side > w.side ? t('The next board is {0}.', square(w.next.side)) : t('Round {0}', w.next?.round ?? 0), press: t('Grow it'), act: () => open('grow', w) }),
 			stake: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('Nothing happens until a computer finds the board. Yours can look for it.'), press: t('Start the search'), act: () => open('join', w) }),
 			look: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('You are in. Your computer can look for the board now.'), press: t('Start the search'), act: () => search(w.id) }),
 			looking: () => ({ title: t('A computer searches'), says: tried + (s?.usual && s.tries > 9 && s.seconds ? ' ' + t('On average it takes about {0} tries: {1} on this computer. Luck decides, so it can end at once or take several times longer.', s.usual, time((s.usual * s.seconds) / s.tries)) : '') + ' ' + t('It goes on while this app is open, and from here when you open the app again.') }),
 			finish: () => ({ title: t('Found. It waits here until you sign it.'), says: t('Your computer has found it. Sign once more, and it happens. Whoever found the bigger board gets the fee.'), press: t('Finish growing'), act: solve(w, s?.nonce ?? 0) }),
 			playing: () => ({ title: t('It is growing now.'), says: w.playing ? t('The chain plays the new board of {0}: generation {1} of {2}.', square(w.playing.side), count(w.playing.done), count(w.playing.of)) : '' }),
-			beep: () => ({ title: t('Beep wants to play'), says: t('Board: {0}', square(w.side)) + '. ' + t('Pip') + ': “' + t('That is Beep. He only wants more squares than you. Nothing here can be lost.') + '”', press: t('Play Beep'), act: () => (beep = w) }),
 			vote: () => ({ title: t('This is the biggest board on this chain.'), says: t('This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.', square(w.side), square(PLANET)), ...again }),
 			empty: () => ({ title: t('Nothing lived here, so it cannot grow.'), says: '', ...again }),
 			planet: () => ({ title: t('As wide as it gets'), says: t('Your world becomes the first land of a new planet in the big world. You see the fee first.'), press: t('Open its planet'), act: () => open('planet', w) }),
@@ -126,14 +122,7 @@
 		return all[step]();
 	});
 
-	let told = $state(''); // beside the shapes
 	let film = $state<Film | null>(null);
-	type Paint = (g: CanvasRenderingContext2D, cell: number, colour: (name: string) => string) => void;
-	function fill(g: CanvasRenderingContext2D, c: number, cells: Uint8Array, colour: string, who = 1) {
-		g.fillStyle = colour;
-		const n = Math.sqrt(cells.length);
-		cells.forEach((v, i) => v === who && g.fillRect((i % n) * c, Math.floor(i / n) * c, c, c));
-	}
 	/** Hands in a finished lantern game: what was drawn in it. The chain plays it again and keeps the world. */
 	async function finish(played: { number: number; drawings: { drawn: string; added: string }[] }) {
 		wrong = '';
@@ -152,98 +141,18 @@
 		}
 	}
 
-	// ---------- drawing on the next board, at every growth ----------
-	// A close-up of the corner where the old board ends. The chain says how many squares it takes ("hand"), if any.
+	/** Whether the owner can draw on the next board. The chain says how many squares it takes ("hand"), if any. */
 	const draws = $derived(Boolean(world && step === 'grow' && game?.hand && world.next && world.next.side > world.side));
-	const plot = $derived(draws ? world!.id + '/' + world!.next!.side : '');
-	const sown = $derived(plot ? new Drawing([HAND]) : null);
-	const given = $derived(world?.asked?.drawing ? handCells(world.asked.drawing) : null); // one that is signed already
-	const left = $derived((game?.hand ?? 0) - (sown?.count(0) ?? 0));
-	let corner = $state.raw<Uint8Array | null>(null); // the old board's last squares
-	const cornerOf = $derived(draws || given ? world!.id + '/' + world!.side : '');
-	$effect(() => {
-		const key = cornerOf;
-		corner = null;
-		told = '';
-		if (!key) return;
-		wallet<OneWorld>('world', { world: key.split('/')[0] }).then(
-			({ now, side }) => {
-				if (key !== cornerOf || !now || key !== world!.id + '/' + side) return; // of a wide board there is only a small picture
-				const cells = new Uint8Array(HAND * HAND);
-				for (let i = 0; i < CORNER * CORNER; i++) {
-					const who = Number(now[(side - CORNER + Math.floor(i / CORNER)) * side + side - CORNER + (i % CORNER)]);
-					cells[Math.floor(i / CORNER) * HAND + (i % CORNER)] = who && who < 4 ? 1 : who;
-				}
-				corner = cells;
-			},
-			() => {}
-		);
-	});
-	const paintNext: Paint = (g, c, colour) => {
-		if (corner) for (const [who, ink] of [[1, hand.ink], [4, colour('--c4')], [5, colour(world?.lanterns ? '--beep' : '--c5')]] as const) fill(g, c, corner, ink, who);
-		else {
-			g.save();
-			g.beginPath();
-			g.rect(0, 0, CORNER * c, CORNER * c);
-			g.clip();
-			g.strokeStyle = colour('--rule');
-			g.lineWidth = 2;
-			g.beginPath();
-			for (let k = -CORNER; k < CORNER; k += 2) {
-				g.moveTo(k * c, 0);
-				g.lineTo((k + CORNER) * c, CORNER * c);
-			}
-			g.stroke();
-			g.restore();
-		}
-		fill(g, c, sown?.boards[0] ?? given ?? new Uint8Array(1), hand.ink);
-		lines(g, HAND, colour('--rule'));
-		g.strokeStyle = colour('--hue');
-		g.lineWidth = 4;
-		g.strokeRect(-4, -4, CORNER * c + 4, CORNER * c + 4);
-	};
-	const freeNext = (squares: number[]) => squares.length <= left && squares.every((i) => onNew(i) && !sown?.boards[0][i]);
-	function putNext(squares: number[]) {
-		if (freeNext(squares)) sown?.put(0, squares);
-		told = freeNext(squares) || squares.every((i) => sown?.boards[0][i]) ? '' : squares.length > left ? t('Squares left: {0}', left) : squares.some((i) => !onNew(i)) ? t('Your world lives there. Choose new ground.') : t('Something lives there already. Press a free place.');
-	}
-	function penNext(squares: number[], first: boolean) {
-		if (first) told = onNew(squares[0]) ? '' : t('Your world lives there. Choose new ground.');
-		sown?.pen(0, squares.filter(onNew), first, game?.hand);
-	}
-	/** One animal and a few seeds, on free places. */
-	function sowByChance() {
-		const cells = new Uint8Array(HAND * HAND);
-		const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
-		let more = game?.hand ?? 0;
-		for (let turn = 0; turn < 60 && more > 4; turn++) {
-			const { rows } = turn ? any([...KINDS.seeds, ...KINDS.conway.slice(0, 3)]) : any(KINDS.zodiac);
-			const at = inside(rows, Math.floor(Math.random() * HAND), Math.floor(Math.random() * HAND), HAND) ?? [];
-			if (at.length > more || at.some((i) => !onNew(i) || cells[i])) continue;
-			for (const i of at) cells[i] = 1;
-			more -= at.length;
-		}
-		sown?.all([cells]);
-	}
-	let near = $state.raw<Look>();
-	const forNext: Table = {
-		zooms: true,
-		get most() {
-			return game?.hand;
-		},
-		undo: () => sown?.undo(),
-		canUndo: () => Boolean(sown?.canUndo()),
-		clear: () => sown?.clear(),
-		forMe: sowByChance,
-		keep: () => (sown ? trimmed(sown.boards[0], HAND) : null)
-	};
+	let sown = ''; // what was drawn there. Nothing of it is sent before the growth is signed
+	const next = $derived(draws && world?.next && game?.hand ? { side: world.next.side, squares: game.hand, grow: (drawing: string) => open('grow', world, drawing) } : null);
 
 	// ---------- growing ----------
 	type Form = 'grow' | 'join' | 'give' | 'bring' | 'auto' | 'planet';
 	let form = $state<{ is: Form; world?: World } | null>(null);
 	let amount = $state('');
 	let to = $state('');
-	function open(is: Form, world?: World) {
+	function open(is: Form, world?: World, drawing = '') {
+		sown = drawing;
 		amount = is === 'join' ? number(game?.minStake) : is === 'auto' ? wanting(world) : '';
 		to = name = '';
 		looks = !mines;
@@ -276,7 +185,7 @@
 	let looks = $state(true);
 	const grow = (w: World) => async () => {
 		const amount = looks && !w.stake ? number(game?.minStake) : undefined;
-		const drawing = (w.id === world?.id && sown && handText(sown.boards[0])) || undefined;
+		const drawing = sown || undefined;
 		form = null;
 		wrong = '';
 		if (!(await app.sign({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee, amount, drawing }, t('Your world wants to grow')))) return;
@@ -412,7 +321,7 @@
 			{#if mine && w.next && step !== 'grow'}<button onclick={() => open('grow', w)} {@attach hint(t('Asks for a bigger board on which life goes on longer. Your computer then searches for it. You see the fee first.'))}>{t('Grow it')}</button>{/if}
 			{#if me && w.asked && !w.stake && !stage}<button class="go" onclick={() => open('join', w)} {@attach hint(t('You stake a little, and your computer searches for the bigger board. If it finds one first, the fee is yours.'))}>{mine ? t('Start the search') : t('Help it grow')}</button>{/if}
 			{#if mine && w.carries && !nothing(w.carries.earned)}<button onclick={act({ do: 'collect_world', world: w.id }, t('Collected'))} {@attach hint(t('Brings what this world has earned into your wallet.'))}>{t('Collect {0} DUKT', nice(w.carries.earned))}</button>{/if}
-			{#if stage && w.side >= BEEP_JOINS && !w.playing && step !== 'beep'}<button onclick={() => (beep = w)}>{t('Play Beep')}</button>{/if}
+			{#if stage && w.side >= BEEP_FROM && !w.playing}<button onclick={() => (beep = w)}>{t('Play Beep')}</button>{/if}
 			{#if stage && (step === 'looking' || step === 'planet-looking')}<button onclick={() => wallet('search_end').then(look)}>{t('Stop')}</button>{/if}
 			<button onclick={() => watch(w.id)} {@attach hint(t('Plays the whole life of this world, from the first board until now. It costs nothing.'))}>{t('Watch its life')}</button>
 			<button class="ask" onclick={(e) => tour(e.currentTarget.closest('.world')!)}>{t('What do these buttons do?')}</button>
@@ -441,7 +350,8 @@
 {/snippet}
 
 <div class="lantern-room" bind:this={room}>
-{#if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}><Lanterns finish={me ? finish : undefined} /></div>{/if}
+{#if view === 'play' && world && now}<Kept {world} {next} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
+{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}><Lanterns finish={me ? finish : undefined} /></div>{/if}
 <div class="below">
 <div class="head">
 	<h1>{t('Create the block world')}</h1>
@@ -452,29 +362,11 @@
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
 	<div><div style="margin-bottom:20px" {@attach view === 'play' && stopAt(t('Your worlds'), t('Here you find your worlds. You can make them bigger, and you see what they earn.'), true)}><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
 	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'play' && me}
-	{const wide = $derived(world?.side ?? 0)}
-	<ol class="way" aria-label={t('A planet at {0}', square(PLANET))}>{#each WIDTHS as n (n)}<li class={[n < wide && 'done', n === wide && 'now', n === BEEP_JOINS && 'beep', n === PLANET && 'planet']} title={square(n)} aria-label={square(n)} aria-current={n === wide ? 'step' : undefined}>{#if n === BEEP_JOINS}<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5M2.5 15v6M29.5 15v6" /><rect x="5" y="8" width="22" height="19" rx="5" /><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z" /></svg>{:else if n === PLANET}<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" /><path d="M8.5 21C3 24.5 1 26 2 27.5c2 2.5 27-15 27.5-19C30 6 26 7.5 23 9.3" /></svg>{/if}</li>{/each}</ol>
-	<p class="quiet way-says">{t('Board: {0}', square(wide || PLAYED))}{wide < BEEP_JOINS ? ' · ' + t('Beep joins at {0}', square(BEEP_JOINS)) : ''}{wide < PLANET ? ' · ' + t('A planet at {0}', square(PLANET)) : ''}</p>
-	{#if world && now}
+	<InkPicker />
+	{#if world}
 		{const w = $derived(world)}
-		{const n = $derived(now)}
-		{const wider = $derived((w.playing || w.asked || w.next)?.side ?? 0)}
-		<section class="block stage">
-			<div class="states" style:--mine={hand.ink}>
-				<figure><figcaption><b>{t('The board now')}</b> <span class="quiet">{square(w.side)}</span></figcaption><Picture world={w} /></figure>
-				{#if wider > w.side}<figure class="next"><figcaption><b>{t('The next board')}</b> <span class="quiet">{square(wider)}</span>{#if sown}<span role="status">{t('Squares left: {0}', left)}</span><Zoom look={near} />{/if}</figcaption>{#if sown || given}{#key plot + cornerOf}<Easel n={HAND} label={t('The next board')} open={Boolean(sown)} paint={paintNext} free={freeNext} put={putNext} pen={penNext} says={(x) => (told = x)} bind:look={near} />{/key}{:else}<div class="ground"><Picture world={w} label={t('The next board')} /></div>{/if}</figure>{/if}
-			</div>
-			<div>
-				<h2>{n.title}</h2>
-				<p role="status">{n.says}</p>
-				{#if sown}<p class="quiet">{t('The corner of your world. Draw on the new ground, and Pip answers there with up to 5% fewer squares.')}</p><InkPicker /><ShapeMenu table={forNext} bind:says={told} />{/if}
-				{#if w.playing}<progress max={w.playing.of} value={w.playing.done} aria-label={n.title}></progress>{/if}
-				{#if n.press}<div class="acts"><button class="go main" disabled={opening} onclick={n.act}>{n.press}</button></div>{/if}
-				<details><summary>{t('More')}</summary><h3>{t('World {0}', w.id.slice(0, 6))}</h3>{@render about(w, true)}</details>
-			</div>
-		</section>
+		<section class="block"><details><summary>{t('More')}</summary><h3>{t('World {0}', w.id.slice(0, 6))}</h3>{@render about(w, true)}</details></section>
 	{:else}
-		<InkPicker />
 		<p class="quiet small" {@attach stopAt(t('Put this world on the chain'), t('After the sixth board you sign once. The chain plays your whole game again and keeps the world.'))}>{t('Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</p>
 		<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
 	{/if}
@@ -558,46 +450,6 @@
 </div>
 
 <style>
-	/* The way to a planet: a road of steps, with Beep and the planet standing on it. */
-	.way { list-style: none; padding: 5px 5px 0; display: flex; align-items: center; gap: 5px; }
-	.way li { flex: 1; display: grid; place-items: center; height: 12px; background: var(--raise); }
-	.way .done { background: var(--go-edge); }
-	.way .now { height: 20px; background: var(--here); outline: 2px solid var(--hue); outline-offset: 2px; }
-	.way :is(.beep, .planet) { flex: 0 0 38px; height: 38px; }
-	.way .planet { border-radius: 50%; }
-	.way svg { width: 24px; height: 24px; fill: none; stroke: var(--quiet); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-	.way .beep svg { stroke: var(--beep); }
-	.way .beep :global(.eyes) { fill: var(--beep); stroke: none; }
-	.way .done svg { stroke: #fff; }
-	.way .done :global(.eyes) { fill: #fff; }
-	.way .now svg { stroke: var(--ink); }
-	.way .now :global(.eyes) { fill: var(--ink); }
-	.way-says { margin: 8px 0 18px; }
-	.stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; margin-bottom: 28px; align-items: start; }
-	.stage > div:last-child { display: grid; gap: 14px; }
-	/* Now and next, always both. */
-	.states { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }
-	.states figure:only-child { grid-column: 1 / -1; }
-	.states figure { margin: 0; min-width: 0; }
-	.states figcaption { display: grid; justify-items: start; gap: 2px; margin-bottom: 6px; }
-	.states .next figcaption { grid-template-columns: minmax(0, 1fr) auto; }
-	.states .next figcaption :global(.zoom) { grid-area: 1 / 2 / span 3; align-self: end; }
-	.states figcaption b { padding: 1px 10px 2px; background: var(--here); color: var(--ink); font-size: .92rem; }
-	.states figure + figure b { background: var(--well); color: var(--word); outline: 1px solid var(--rule); outline-offset: -1px; }
-	.states figure > :global(canvas), .ground { border: 2px solid var(--rule); }
-	.ground { direction: ltr; aspect-ratio: 1; background: repeating-linear-gradient(45deg, var(--well) 0 9px, var(--rule) 9px 10px); }
-	.ground :global(canvas) { width: 50%; }
-	/* A phone: the board to draw on takes the whole width. */
-	@media (max-width: 599px) {
-					.states:has(:global(.open)) { grid-template-columns: 1fr; }
-		.states:has(:global(.open)) figure:first-child { width: 45%; }
-	}
-	.stage progress { appearance: none; width: 100%; height: 18px; border: 0; background: var(--well); outline: 1px solid var(--rule); }
-	.stage progress::-webkit-progress-bar { background: var(--well); }
-	.stage progress::-webkit-progress-value { background: var(--go-edge); }
-	.stage progress::-moz-progress-bar { background: var(--go-edge); }
-	.main { min-height: 58px; width: 100%; font-size: 1.15rem; }
-	.stage .acts:has(.main) { display: grid; }
 	.shelf { list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 	.shelf button { width: 100%; height: 100%; padding: 10px; display: grid; gap: 8px; align-content: space-between; background: var(--raise); }
 	.shelf [aria-pressed='true'] { background: var(--here); color: var(--ink); }

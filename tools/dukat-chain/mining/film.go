@@ -103,7 +103,7 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 		if r.Number < uint32(from) {
 			walked = 0 // nobody watches this one
 		}
-		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0], Drawing: r.Drawing}
+		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0], Drawing: r.Drawing, Beep: w.Lanterns != nil}
 		if err := p.check(); err != nil {
 			return nil, err
 		}
@@ -216,8 +216,20 @@ func (p Puzzle) pipDraws(b *board, word int) bool {
 	return x >= half && y < b.n/2
 }
 
+// beepDraws says the same for Beep, where he plays: as many new cells as the player and Pip have together.
+func (p Puzzle) beepDraws(b *board, word int) bool {
+	x, y, half := word%b.w, word/b.w, b.n/2
+	if !p.Beep {
+		return false
+	}
+	if Rounds(p.Revision) > 1 {
+		return x%(b.w/2) >= b.w/4
+	}
+	return x >= b.w/2 && y >= half+half*3/8
+}
+
 // colored is start with the colours of the world so far. Pip has his part of the new cells, and the solver the rest.
-// They have the player's colour when the player solved it.
+// They have the player's colour when the player solved it. Where Beep plays, the third side is his alone.
 func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 	b := colored{all: p.start(nonce)}
 	old := Side(p.Revision - 1)
@@ -235,18 +247,17 @@ func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 		added := b.all.cells[i] &^ theirs
 		if p.pipDraws(b.all, i) {
 			b.pip.cells[i] |= added
-		} else if !own {
+		} else if p.beepDraws(b.all, i) || !p.Beep && !own {
 			b.solver.cells[i] |= added
 		}
 	}
-	if len(p.Drawing) > 0 { // drawn by hand: the owner's squares are the player's, and Pip's answer is his
-		hers, his, before := newBoard(b.all.n), newBoard(b.all.n), lay(before[0])
-		hers.draw(p.Drawing, old)
-		his.draw(p.answers(nonce), old)
-		for i := range hers.cells {
-			drawn, answer := hers.cells[i]&^before.cells[i], his.cells[i]&^before.cells[i]
-			b.pip.cells[i] = b.pip.cells[i]&^drawn | answer
-			b.solver.cells[i] &^= drawn | answer
+	if len(p.Drawing) > 0 { // drawn by hand: the owner's squares are the player's, and each answer is of who gave it
+		pip, beep := p.answers(nonce)
+		on := func(field []byte) *board { b := newBoard(b.all.n); b.draw(field, old); return b }
+		hers, his, beeps, before := on(p.Drawing), on(pip), on(beep), lay(before[0])
+		for i, was := range before.cells {
+			b.pip.cells[i] = b.pip.cells[i]&^((hers.cells[i]|beeps.cells[i])&^was) | his.cells[i]&^was
+			b.solver.cells[i] = b.solver.cells[i]&^((hers.cells[i]|his.cells[i])&^was) | beeps.cells[i]&^was
 		}
 	}
 	return newColoredRun(b)

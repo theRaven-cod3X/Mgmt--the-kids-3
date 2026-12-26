@@ -208,10 +208,7 @@ func (p Puzzle) plant(old *board, before int, nonce uint64) *board {
 	filled.Wait()
 	at := before + (before-testSide)/2
 	old.lay(p.start(nonce).bytes(), testSide, at, at)
-	if len(p.Drawing) > 0 {
-		old.draw(p.Drawing, before)
-		old.draw(p.answers(nonce), before)
-	}
+	p.drawn(old, nonce, before)
 	return old
 }
 
@@ -255,7 +252,7 @@ func (k Keeper) play(ctx context.Context, w World, to uint64) (*board, error) {
 
 // puzzle is what a solver of the open round works on.
 func (w World) puzzle(chain, solver string, cells []byte) Puzzle {
-	return Puzzle{Chain: chain, World: w.Id, Head: w.Head, Solver: solver, Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: cells, Drawing: w.Round.Drawing}
+	return Puzzle{Chain: chain, World: w.Id, Head: w.Head, Solver: solver, Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: cells, Drawing: w.Round.Drawing, Beep: w.Lanterns != nil}
 }
 
 func playKey(height int64, id string) []byte {

@@ -95,6 +95,8 @@ type Puzzle struct {
 	Board []byte
 	// Drawing is what the owner drew on the next board, or nothing (hand.go).
 	Drawing []byte
+	// Beep says that he plays on this world, as he does on every one from a lantern game.
+	Beep bool
 }
 
 // start lays out the next board as the game does when a player continues a world (placeContinued in public/life.js):
@@ -130,10 +132,7 @@ func (p Puzzle) start(nonce uint64) *board {
 	}
 	draw('s', small, half+small/2, small/2)
 	draw('b', half, half, half)
-	if len(p.Drawing) > 0 {
-		b.draw(p.Drawing, old)
-		b.draw(p.answers(nonce), old)
-	}
+	p.drawn(b, nonce, old)
 	return b
 }
 

@@ -3,7 +3,6 @@
 import { chanceSeed, COLOURS, isColour, MINT, PEN, taken } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/palette.js';
 export { COLOURS, costs, inside, KINDS, onChain, PEN } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/palette.js';
 export { easel, lines } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/easel.js';
-export { CORNER, HAND, handCells, handText, onNew } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/hand.js';
 
 export type Shape = { name: string; rows: string[]; own?: boolean };
 /** What the board in use can do. "most" is how many squares there are at most, "zooms" says that the board has small squares to look closer at, and "keep" gives the drawing as a shape. */

@@ -138,7 +138,7 @@ func mineCommand() *cobra.Command {
 				return err
 			}
 			p := mining.Puzzle{Chain: status.NodeInfo.Network, World: w.Id, Head: w.Head, Solver: who.String(),
-				Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing}
+				Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing, Beep: w.Lanterns != nil}
 			fmt.Fprintf(os.Stderr, "Looking for squares that still develop after %d generations, for a board of %d by %d and %s micro-dukáty.\n",
 				w.Round.Target, w.Round.Side, w.Round.Side, w.Round.Fee)
 			begin := time.Now()

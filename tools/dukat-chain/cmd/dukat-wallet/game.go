@@ -248,7 +248,7 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 		return p, errors.New("the chain is playing this board now. Nobody has to look for anything")
 	}
 	return mining.Puzzle{Chain: c.ChainID, World: w.Id, Head: w.Head, Solver: who.String(),
-		Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing}, nil
+		Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing, Beep: w.Lanterns != nil}, nil
 }
 
 // ---------- what the page shows ----------
@@ -620,6 +620,7 @@ type oneWorld struct {
 	Now    string   `json:"now,omitempty"`    // the board in the same colours, with 5 for other solvers' squares
 	Points []byte   `json:"points,omitempty"` // a wider board as 512 by 512 points: how much lives there, 0 to 255
 	Land   []byte   `json:"land,omitempty"`   // where life has been in its lantern game, a number for each square of the first 256 by 256: the website's marks
+	Lamps  []byte   `json:"lamps,omitempty"`  // whose life lit each lantern of the game's last board: 0 for nobody, or a colour as in Now
 	Done   uint64   `json:"done,omitempty"`   // the generation of a board that is played now
 }
 
@@ -656,9 +657,11 @@ func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 		if err != nil {
 			return nil, plain(err)
 		}
-		if _, end, w.Land, err = lanternBoards(&got.World); err != nil {
+		var parts []mining.LanternPart
+		if parts, end, w.Land, err = lanternBoards(&got.World); err != nil {
 			return nil, err
 		}
+		w.Lamps = parts[len(parts)-1].Lit
 	}
 	if w.Side > shownInColour || w.Playing != nil {
 		got, err := mining.NewQueryClient(c).Picture(ctx, &mining.QueryPictureRequest{Id: id})
