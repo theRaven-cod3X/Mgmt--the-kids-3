@@ -156,26 +156,36 @@ function colourStep(sides, was, now, out, n, three) {
  * @property {(generations: number) => void} run
  * @property {() => Uint8Array} board the squares now
  * @property {() => number} count how many are alive now
+ * @property {() => Uint8Array} seen 1 for every square that was alive in any generation so far
+ * @property {{ gen: number, cell: number }[]} met for each watched square, when life first came to it and whose it was; cell 0 while nobody did
  */
-/** @param {Uint8Array} start @param {number} [color] the player's colour; 0 when nobody asks whose squares they are @returns {Field} */
-export function field(start, color = 0) {
-  const n = Math.sqrt(start.length);
+/** @param {Uint8Array} start @param {number} [color] the player's colour; 0 when nobody asks whose squares they are @param {readonly number[]} [watch] squares to keep an eye on @returns {Field} */
+export function field(start, color = 0, watch = []) {
+  const n = Math.sqrt(start.length), met = watch.map((i) => ({ gen: 0, cell: start[i] }));
   if (n < 32) {
     let now = start;
-    const f = { gen: 0, run: (/** @type {number} */ k) => { for (; k > 0; k--) { now = step(now, n); f.gen++; } }, board: () => now, count: () => now.reduce((sum, v) => sum + (v ? 1 : 0), 0) };
+    const been = start.map((v) => (v ? 1 : 0));
+    const f = { gen: 0, met, run: (/** @type {number} */ k) => { for (; k > 0; k--) {
+      now = step(now, n); f.gen++;
+      for (let i = 0; i < now.length; i++) if (now[i]) been[i] = 1;
+      watch.forEach((i, k) => { if (!met[k].cell && now[i]) met[k] = { gen: f.gen, cell: now[i] }; });
+    } }, board: () => now, count: () => now.reduce((sum, v) => sum + (v ? 1 : 0), 0), seen: () => been.slice() };
     return f;
   }
   const cycle = 12 * n; // everything that only blinks or glides round is back where it was after this many generations
   let stir = new Uint8Array(start.length / 32 + n).fill(1), still = new Uint8Array(stir.length);
   let now = pack(start, (v) => v > 0), next = new Uint32Array(now.length), sides = [pack(start, (v) => v > 0 && v < PIP_CELL), pack(start, (v) => v === BEEP_CELL)], other = sides.map((a) => new Uint32Array(a.length));
   const three = start.includes(BEEP_CELL) && start.includes(PIP_CELL);
+  // What is left out below repeats generations that were here already, so nothing is missed.
+  const been = now.slice(), bit = (/** @type {Uint32Array} */ a, /** @type {number} */ i) => (a[i >> 5] >>> (i & 31)) & 1;
+  const whose = (/** @type {number} */ i) => (bit(sides[0], i) ? color || 1 : bit(sides[1], i) ? BEEP_CELL : PIP_CELL);
   /** @type {Uint32Array[] | null} */
   let before = null;
   let round = false; // the world has come back to itself
   const same = (/** @type {Uint32Array} */ a, /** @type {Uint32Array} */ b) => a.every((v, i) => v === b[i]);
   /** @type {Field} */
   const f = {
-    gen: 0,
+    gen: 0, met,
     run(k) {
       const to = f.gen + k;
       while (f.gen < to) {
@@ -186,6 +196,8 @@ export function field(start, color = 0) {
         if (color) { colourStep(sides, now, next, other, n, three); [sides, other] = [other, sides]; }
         [now, next] = [next, now];
         f.gen++;
+        if (stirred) for (let i = 0; i < been.length; i++) been[i] |= now[i];
+        for (let k = 0; k < watch.length; k++) if (!met[k].cell && bit(now, watch[k])) met[k] = { gen: f.gen, cell: whose(watch[k]) };
         // Nothing but two generations that take turns: without colours to follow, the rest can be left out.
         if (!stirred && !color && f.gen > 2) f.gen += Math.floor((to - f.gen) / 2) * 2;
         if (!round && f.gen % cycle === 0) {
@@ -194,10 +206,8 @@ export function field(start, color = 0) {
         }
       }
     },
-    board: () => Uint8Array.from({ length: n * n }, (_, i) => {
-      const on = (/** @type {Uint32Array} */ a) => (a[i >> 5] >>> (i & 31)) & 1;
-      return !on(now) ? 0 : on(sides[0]) ? color || 1 : on(sides[1]) ? BEEP_CELL : PIP_CELL;
-    }),
+    board: () => Uint8Array.from({ length: n * n }, (_, i) => (bit(now, i) ? whose(i) : 0)),
+    seen: () => Uint8Array.from({ length: n * n }, (_, i) => bit(been, i)),
     count() {
       let sum = 0;
       for (let v of now) { v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); sum += Math.imul((v + (v >>> 4)) & 0x0F0F0F0F, 0x01010101) >>> 24; }
@@ -305,10 +315,10 @@ function worth(board, rival, color, look) {
 /**
  * His squares for a round: on free ground only, and never more than the player used.
  * @param {'pip' | 'beep'} rival @param {Uint8Array} board the world with the player's drawing on it @param {number} color the player's @param {number} used how many squares the player drew
- * @param {number} generations how long the round lasts @param {number} seed @returns {Generator<void, Uint8Array, void>} 1 for each of his squares. It works in small pieces, so that a page can draw in between: call next() until done.
+ * @param {number} generations how long the round lasts @param {number} seed @param {Uint8Array} [closed] 1 where nobody may draw @returns {Generator<void, Uint8Array, void>} 1 for each of his squares. It works in small pieces, so that a page can draw in between: call next() until done.
  */
-export function* rivalDraws(rival, board, color, used, generations, seed) {
-  const n = Math.sqrt(board.length), free = board.reduce((sum, v) => sum + (v ? 0 : 1), 0), tries = rival === 'beep' ? beepAt(n).tries : PIP_TRIES;
+export function* rivalDraws(rival, board, color, used, generations, seed, closed = new Uint8Array(board.length)) {
+  const n = Math.sqrt(board.length), free = board.reduce((sum, v, i) => sum + (v || closed[i] ? 0 : 1), 0), tries = rival === 'beep' ? beepAt(n).tries : PIP_TRIES;
   const budget = Math.min(rival === 'beep' ? Math.round(used * beepAt(n).share) : used, Math.floor(free / 3));
   let mix = seed;
   const theirs = [...board.keys()].filter((i) => board[i] === color);
@@ -321,7 +331,7 @@ export function* rivalDraws(rival, board, color, used, generations, seed) {
     for (let turn = budget * 2 + 8; left > 2 && turn; turn--) {
       const near = rival === 'beep' && theirs.length ? theirs[Math.floor(roll() * theirs.length)] : -1;
       const spots = laid(hands[Math.floor(roll() * hands.length)], n, roll, near);
-      if (spots.length > left || new Set(spots).size < spots.length || spots.some((i) => all[i])) continue;
+      if (spots.length > left || new Set(spots).size < spots.length || spots.some((i) => all[i] || closed[i])) continue;
       for (const i of spots) { his[i] = 1; all[i] = cellOf(rival); }
       left -= spots.length;
     }
@@ -332,9 +342,9 @@ export function* rivalDraws(rival, board, color, used, generations, seed) {
   return best;
 }
 /**
- * His one pattern at half-time. @param {'pip' | 'beep'} rival @param {Uint8Array} board @param {number} color @param {number} generations how many are still to come @param {number} seed @returns {number[]} its squares
+ * His one pattern at half-time. @param {'pip' | 'beep'} rival @param {Uint8Array} board @param {number} color @param {number} generations how many are still to come @param {number} seed @param {Uint8Array} [closed] @returns {number[]} its squares
  */
-export function rivalAdds(rival, board, color, generations, seed) {
+export function rivalAdds(rival, board, color, generations, seed, closed = new Uint8Array(board.length)) {
   const n = Math.sqrt(board.length), roll = dice(seed ^ (n * 31)), hands = HANDS[rival], look = Math.min(LOOK, generations);
   const theirs = [...board.keys()].filter((i) => board[i] === color);
   /** @type {number[]} */
@@ -343,7 +353,7 @@ export function rivalAdds(rival, board, color, generations, seed) {
   const spotsNow = rival === 'beep' ? beepAt(n).spots : SPOTS;
   for (let k = 0; k < spotsNow; k++) {
     const near = rival === 'beep' && theirs.length ? theirs[Math.floor(roll() * theirs.length)] : -1, spots = laid(hands[Math.floor(roll() * hands.length)], n, roll, near);
-    if (new Set(spots).size < spots.length || spots.some((i) => board[i])) continue;
+    if (new Set(spots).size < spots.length || spots.some((i) => board[i] || closed[i])) continue;
     const all = board.slice();
     for (const i of spots) all[i] = cellOf(rival);
     const good = worth(all, rival, color, look);

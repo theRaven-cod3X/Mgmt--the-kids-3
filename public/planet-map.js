@@ -181,10 +181,11 @@ export function painted({ tiles, heights }) {
 /**
  * The map of a planet, of a finished board or of any seed. A tap comes closer, down to single squares. With a board, and
  * where there is no wish for less motion, it begins on that board and moves out until the whole planet is in view.
- * @param {{ t: (text: string, values?: Record<string, string | number>) => string, board?: Uint8Array, seed?: string, ink?: (cell: number) => string, calm: boolean, label: string, button: (sign: string, press: () => void) => HTMLButtonElement, onShow?: (shown: Shown) => void }} options
+ * `cover` is the board's own ground, drawn over the planet's where the board lies.
+ * @param {{ t: (text: string, values?: Record<string, string | number>) => string, board?: Uint8Array, cover?: CanvasImageSource, seed?: string, ink?: (cell: number) => string, calm: boolean, label: string, button: (sign: string, press: () => void) => HTMLButtonElement, onShow?: (shown: Shown) => void }} options
  * @returns {{ el: HTMLElement, stop: () => void }}
  */
-export function planetView({ t, board = new Uint8Array(0), seed = planetOf(board), ink = () => '', calm, label, button, onShow = () => {} }) {
+export function planetView({ t, board = new Uint8Array(0), cover, seed = planetOf(board), ink = () => '', calm, label, button, onShow = () => {} }) {
   const canvas = document.createElement('canvas'), pen = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), side = VIEW * 3;
   const last = ZOOMS.length - 1;
   /** @type {Map<string, { c: HTMLCanvasElement, tiles: Uint8Array, heights: Uint8Array }>} the pieces worked out so far */
@@ -224,6 +225,7 @@ export function planetView({ t, board = new Uint8Array(0), seed = planetOf(board
       pen.imageSmoothingEnabled = false;
       pen.drawImage(c, 0, 0, side, side);
       const left = (land.x - at.x) * px, top = (land.y - at.y) * px;
+      if (cover) pen.drawImage(cover, left, top, LAND * px, LAND * px);
       if (step <= 4) for (let i = 0; i < board.length; i++) if (board[i]) { pen.fillStyle = ink(board[i]); pen.fillRect(left + (i % LAND) * px, top + Math.floor(i / LAND) * px, Math.max(1, px), Math.max(1, px)); }
       // The frame is as thick on a phone as on a large screen.
       const thin = Math.max(1, side / (canvas.clientWidth || side)), room = LAND * px + thin * 5;

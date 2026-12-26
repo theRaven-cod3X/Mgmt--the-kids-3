@@ -77,6 +77,23 @@
 .shared-world .sw-shapes .is-dear { opacity: .75; }
 .shared-world .sw-prize.btn { opacity: .85; overflow-wrap: normal; background: none; border: 2px dashed currentColor; clip-path: none; color: inherit; }
 .sw-new { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The lanterns, the stars of a round, and a word on the board when a square cannot be drawn. */
+.sw-lamps { font-variant-numeric: tabular-nums; }
+.sw-key .sw-lamps i { width: 12px; height: 15px; background: #FFE08A; border-block-start: 4px solid #14173A; }
+.sw-frame { position: relative; }
+.sw-warning { position: absolute; inset: auto 8px 8px; justify-self: center; max-width: max-content; margin-inline: auto !important; padding: 8px 14px; background: #FFCC73; color: #14173A; font-weight: 750; text-align: center; pointer-events: none; }
+.sw-warning[hidden] { display: none; }
+.sw-stars { list-style: none; padding: 0; display: grid; gap: 4px; }
+.sw-stars li { display: flex; align-items: center; gap: 10px; }
+.sw-stars i { font-style: normal; font-size: 1.5em; line-height: 1; }
+.sw-stars .has { font-weight: 750; } .sw-stars .has i { color: var(--pl-here, #FFCC73); -webkit-text-stroke: 1px #14173A; }
+.sw-look[aria-disabled="true"] { opacity: .5; cursor: default; }
+/* The code of a world. */
+.sw-code { display: grid; gap: 8px; padding: 12px 14px; background: var(--pl-raise, #28326E); }
+.sw-code label { font-weight: 800; }
+.sw-code-now { font-size: 1.6rem; letter-spacing: .08em; user-select: all; }
+.sw-code-row { display: flex; gap: 8px; }
+.sw-code input { flex: 1; min-width: 0; min-height: 46px; padding: 6px 12px; border: 2px solid currentColor; background: #fff; color: #14173A; font: inherit; font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; }
 /* All the drawing tools of a large board stay on one line. */
 .shared-world .bt-row.is-large { width: min(100%, 680px); }
 /* At half-time only the board is moved and zoomed: the pattern in the hand is all there is to draw. */
@@ -100,15 +117,18 @@
   .sw-shapes { flex: none; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 5px; }
   .shared-world .sw-shapes .btn { flex: 0 0 84px; min-height: 70px; } .shared-world .sw-shapes .sw-prize.btn { flex-basis: 132px; }
   .shared-world.sw-larger .sw-shapes .btn { flex-basis: 112px; }
+  .shared-world[data-mode="draw"] .sw-side > .sw-lampgoal { order: 5; } .shared-world[data-mode="draw"] .sw-side > .sw-lampgoal.is-first { order: 3; }
+  .sw-side > .sw-look { order: 3; }
   .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); }
   /* While drawing, the explaining lines come after the first screen, so the board keeps its size. */
   .shared-world[data-mode="draw"] .sw-play { min-height: calc(var(--sw-room) + 118px); }
 }
 @media (max-width: 520px) {
+  .sw-key { gap: 2px 11px; font-size: .92em; } .sw-key span { gap: 5px; }
+  .shared-world .sw-steps > .sw-look { flex: 0 1 45%; padding-inline: 8px; font-size: .95em; }
   .sw-top { gap: 6px; } .sw-ladder { gap: 4px; } .sw-ladder .now { gap: 5px; } .sw-ladder .now b { font-size: .86rem; }
   .sw-ladder li:not(.now) i { width: 9px; } .sw-ladder .now i { width: 14px !important; }
-  .sw-rounds span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sw-rounds { gap: 3px; }
+  .sw-rounds { gap: 3px; font-size: .86rem; }
   .shared-world .sw-menu-key.btn { padding-inline: 10px; }
 }
 /* A short phone shows the words of a round on one screen, with a smaller board. */
