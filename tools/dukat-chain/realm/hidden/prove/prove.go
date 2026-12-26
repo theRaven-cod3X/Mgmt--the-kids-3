@@ -10,6 +10,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254/kzg"
 	"github.com/consensys/gnark/backend"
 	"github.com/consensys/gnark/backend/plonk"
+	"github.com/consensys/gnark/backend/witness"
 	"github.com/consensys/gnark/constraint"
 	"github.com/consensys/gnark/logger"
 
@@ -19,7 +20,8 @@ import (
 //go:embed ignition.srs
 var ceremony []byte // ../ceremony writes it
 
-type keys struct {
+// Keys are what it takes to make proofs of one rule.
+type Keys struct {
 	rules constraint.ConstraintSystem
 	pk    plonk.ProvingKey
 	vk    plonk.VerifyingKey
@@ -27,9 +29,12 @@ type keys struct {
 }
 
 // made is worked out once, when the first proof is needed.
-var made = sync.OnceValue(func() (k keys) {
+var made = sync.OnceValue(func() Keys { return KeysOf(hidden.Rules) })
+
+// KeysOf works out the keys of a rule, which can be that of another package (../../../puzzle).
+func KeysOf(rules func() (constraint.ConstraintSystem, error)) (k Keys) {
 	logger.Disable() // it would tell how long each proof took, in between the program's own words
-	if k.rules, k.err = hidden.Rules(); k.err != nil {
+	if k.rules, k.err = rules(); k.err != nil {
 		return k
 	}
 	var srs, other kzg.SRS
@@ -44,10 +49,28 @@ var made = sync.OnceValue(func() (k keys) {
 	srs.Pk.G1 = srs.Pk.G1[:size]
 	k.pk, k.vk, k.err = plonk.Setup(k.rules, &srs, &other)
 	return k
-})
+}
 
 // Key is what everybody needs to check proofs.
-func Key() (plonk.VerifyingKey, error) { return made().vk, made().err }
+func (k Keys) Key() (plonk.VerifyingKey, error) { return k.vk, k.err }
+
+// Prove makes a proof. all are the values that everybody sees and those that nobody does.
+func (k Keys) Prove(all witness.Witness) ([]byte, error) {
+	if k.err != nil {
+		return nil, k.err
+	}
+	// The option hides the secret whatever computers can do one day, not only from those of today.
+	proof, err := plonk.Prove(k.rules, k.pk, all, backend.WithStatisticalZeroKnowledge())
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	_, err = proof.WriteTo(&out)
+	return out.Bytes(), err
+}
+
+// Key is what everybody needs to check proofs of walks.
+func Key() (plonk.VerifyingKey, error) { return made().Key() }
 
 // Prove makes the proof of one walk.
 func Prove(m *hidden.Map, l *hidden.StartList, w hidden.Walk, bound hidden.Number) ([]byte, hidden.Public, error) {
@@ -55,18 +78,9 @@ func Prove(m *hidden.Map, l *hidden.StartList, w hidden.Walk, bound hidden.Numbe
 	if err != nil {
 		return nil, public, err
 	}
-	k := made()
-	if k.err != nil {
-		return nil, public, k.err
-	}
-	// The option hides the walk whatever computers can do one day, not only from those of today.
-	proof, err := plonk.Prove(k.rules, k.pk, all, backend.WithStatisticalZeroKnowledge())
+	proof, err := made().Prove(all)
 	if err != nil {
 		return nil, public, err
 	}
-	var out bytes.Buffer
-	if _, err := proof.WriteTo(&out); err != nil {
-		return nil, public, err
-	}
-	return out.Bytes(), public, hidden.Verify(public, out.Bytes())
+	return proof, public, hidden.Verify(public, proof)
 }

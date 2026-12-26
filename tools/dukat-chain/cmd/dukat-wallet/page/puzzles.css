@@ -39,3 +39,6 @@ textarea{overflow-wrap:anywhere}
 }
 @media(min-height:560px){#play .acts,#draw .acts{position:sticky;bottom:0;padding-block:12px calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--ground);z-index:2}}
 @media(max-height:480px){.board{width:min(100%,max(17rem,100dvh - 24px))}}
+/* The puzzle of the day: both squares belong inside the frame. */
+.framed button:not([data-framed="1"]):not(.lives){background:var(--raise)}
+.day section{margin-top:20px}.day .news{margin-top:14px}.day .helps{margin-top:6px}

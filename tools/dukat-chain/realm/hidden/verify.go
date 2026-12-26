@@ -40,47 +40,58 @@ const (
 //go:embed walk.vk
 var walkKey []byte
 
-var key = sync.OnceValue(func() plonk.VerifyingKey {
-	vk := plonk.NewVerifyingKey(ecc.BN254)
-	if _, err := vk.ReadFrom(bytes.NewReader(walkKey)); err != nil {
-		panic(err) // it is a part of the program
-	}
-	return vk
-})
+var key = ReadKey(walkKey)
+
+// ReadKey reads a part of the program that go generate wrote, when it is needed first. The rules of other packages with one
+// look-up table (../../puzzle) use it, and CheckProof too.
+func ReadKey(data []byte) func() plonk.VerifyingKey {
+	return sync.OnceValue(func() plonk.VerifyingKey {
+		vk := plonk.NewVerifyingKey(ecc.BN254)
+		if _, err := vk.ReadFrom(bytes.NewReader(data)); err != nil {
+			panic(err) // it is a part of the program
+		}
+		return vk
+	})
+}
 
 // ErrProof is every way in which a proof can be wrong.
 var ErrProof = errors.New("this proof does not show a walk over open ground")
 
 // Verify checks a proof. It takes about a millisecond, whatever is in it.
-func Verify(p Public, proof []byte) (err error) {
-	// The two lengths inside are looked at first, because the library makes room for as much as they say.
-	first := 8 * point
-	second := first + 4 + claimed*fr.Bytes + point + fr.Bytes
-	if len(proof) != ProofSize || binary.BigEndian.Uint32(proof[first:]) != claimed || binary.BigEndian.Uint32(proof[second:]) != extra {
-		return ErrProof
-	}
-	defer func() {
-		if recover() != nil { // the bytes come from anybody
-			err = ErrProof
-		}
-	}()
+func Verify(p Public, proof []byte) error {
 	for _, n := range []Number{p.Map, p.Starts, p.From, p.To, p.Bound} {
 		if _, err := read(n[:]); err != nil {
 			return err
 		}
 	}
-	got := plonk.NewProof(ecc.BN254)
-	if _, err := got.ReadFrom(bytes.NewReader(proof)); err != nil {
-		return ErrProof
-	}
 	public, err := p.witness()
 	if err != nil {
 		return err
 	}
-	if plonk.Verify(got, key(), public) != nil {
+	if !CheckProof(key(), public, proof) {
 		return ErrProof
 	}
 	return nil
+}
+
+// CheckProof checks a proof of any rule that has one look-up table.
+func CheckProof(key plonk.VerifyingKey, public witness.Witness, proof []byte) (good bool) {
+	// The two lengths inside are looked at first, because the library makes room for as much as they say.
+	first := 8 * point
+	second := first + 4 + claimed*fr.Bytes + point + fr.Bytes
+	if len(proof) != ProofSize || binary.BigEndian.Uint32(proof[first:]) != claimed || binary.BigEndian.Uint32(proof[second:]) != extra {
+		return false
+	}
+	defer func() {
+		if recover() != nil { // the bytes come from anybody
+			good = false
+		}
+	}()
+	got := plonk.NewProof(ecc.BN254)
+	if _, err := got.ReadFrom(bytes.NewReader(proof)); err != nil {
+		return false
+	}
+	return plonk.Verify(got, key, public) == nil
 }
 
 func (p Public) witness() (witness.Witness, error) {

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puzzle of the day</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="puzzles.css">
+<script type="module" src="in-app.js"></script>
+<script type="module" src="day-puzzle.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span>
+<nav class="rooms" aria-label="Pages"><a href="game.html">Create the block world</a><a href="realm.html" aria-current="true">Lanterntide</a><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="life.html">Testing grounds</a></nav>
+</header>
+<main class="day">
+  <p class="kick">On this computer only</p>
+  <h1>Puzzle of the day</h1>
+  <p class="lead" id="lead">Looking for today’s puzzle …</p>
+  <p class="wrong" id="trouble" role="alert" hidden></p>
+  <section id="table" hidden aria-labelledby="goal">
+    <p id="goal"></p>
+    <div class="table"><div class="board framed" id="board" role="group" aria-label="The squares of the puzzle"></div>
+      <figure><canvas id="end" width="132" height="132" role="img" aria-label="The shape at the end"></canvas><figcaption>It has to end like this</figcaption></figure></div>
+    <p class="news" id="news" role="status"></p>
+    <div class="helps"><button type="button" class="go" id="try">Let it live</button><button type="button" class="raised" id="clear">Take mine off</button></div>
+  </section>
+  <section id="prove" class="step" hidden aria-labelledby="prove-title">
+    <h2 id="prove-title" tabindex="-1">Show that you solved it</h2>
+    <p>Your computer makes a proof that you know the two squares, without telling which ones. It takes a few seconds, the first time up to half a minute. The answer stays with you, so nobody can copy it from the chain.</p>
+    <p id="cost"></p>
+    <p class="wrong" id="wrong" role="alert" hidden></p>
+    <p class="actions"><button type="button" class="go" id="send">Prove it</button><button type="button" id="connect">Connect Keplr</button></p>
+    <p class="quiet small" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+  </section>
+  <p id="count" class="quiet"></p>
+  <p class="actions"><a class="button raised" href="puzzles.html">Puzzles by players</a><a class="button raised" href="realm.html">To the world</a></p>
+  <p class="stamp">Solving pays no coins. Playing without a proof is free and needs no wallet.</p>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p></footer>
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
+</body>
+</html>

@@ -1,6 +1,7 @@
 package app
 
 import "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily"
+import "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle"
 
 // versions lists every upgrade a running chain can take to reach this program, the oldest first. A change to the
 // chain's rules adds one here, and nothing is ever taken out: a program that does not know the last upgrade of a chain
@@ -58,4 +59,6 @@ var versions = []step{
 	// Who holds the ground of a lantern game decides the nature of its planet: meadows, forests or rock and swamp, and who
 	// lives there (../realm/nature.go). An older planet keeps its land.
 	{name: "land-and-life"},
+	// Miners search for a fair puzzle each day, and players prove that they solved it (../puzzle/keeper.go).
+	{name: "puzzle-of-the-day", stores: []string{puzzle.StoreKey}},
 }

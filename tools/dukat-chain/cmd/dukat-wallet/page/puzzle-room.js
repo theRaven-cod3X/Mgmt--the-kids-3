@@ -2,10 +2,10 @@
 // The rules are in puzzles.js. A friend's words are only ever set as text.
 import { LIMITS, SIDE, add, codeOf, drop, ending, full, has, make, next, read, shelf, solved, solves, ways, KEEP } from './puzzles.js';
 import { starOf } from './sky-book.js';
+import { $, el } from './parts.js';
+import { board, draw } from './puzzle-board.js';
 import { animalName } from './names.js';
 
-const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const plural = (n, one) => `${['no', 'one', 'two', 'three'][n] ?? n} ${one}${n === 1 ? '' : 's'}`;
 const cap = (text) => text[0].toUpperCase() + text.slice(1);
@@ -15,40 +15,6 @@ const TENANTS = { 'oo/oo': 'Tortoise', '.o/o.o/o.o/.o': 'Bee', '..o/.o.o/o..o/.o
 const tenant = (shape) => animalName(TENANTS[shape] || 'Raven').toLowerCase();
 const shapeWords = (shape) => (starOf(shape)?.name || 'A rare shape').toLowerCase();
 
-/** Draws a shape as big as fits. */
-function draw(canvas, places) {
-  const p = canvas.getContext('2d'), side = canvas.width;
-  p.fillStyle = '#10234a'; p.fillRect(0, 0, side, side);
-  if (!places?.length) return;
-  const xs = places.map((i) => i % SIDE), ys = places.map((i) => Math.floor(i / SIDE)), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x + 1, h = Math.max(...ys) - y + 1;
-  const q = Math.floor(side / (Math.max(w, h) + 2)), left = (side - w * q) / 2, top = (side - h * q) / 2;
-  p.fillStyle = '#5CE6F2';
-  for (const i of places) p.fillRect(left + (i % SIDE - x) * q + 1, top + (Math.floor(i / SIDE) - y) * q + 1, q - 2, q - 2);
-}
-
-const STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-/** A board of 144 buttons. One of them is in the order of the Tab key, and the arrows move from there. */
-function board(host, press) {
-  const all = Array.from({ length: SIDE * SIDE }, (_, i) => {
-    const b = el('button', { type: 'button', tabIndex: i ? -1 : 0 });
-    b.addEventListener('click', () => { all.forEach((o) => { o.tabIndex = -1; }); b.tabIndex = 0; press(i); });
-    b.addEventListener('keydown', (e) => {
-      const to = STEPS[e.key]; if (!to) return;
-      e.preventDefault();
-      const x = i % SIDE + to[0], y = Math.floor(i / SIDE) + to[1];
-      if (Math.min(x, y) < 0 || Math.max(x, y) >= SIDE) return;
-      b.tabIndex = -1; all[y * SIDE + x].tabIndex = 0; all[y * SIDE + x].focus();
-    });
-    return b;
-  });
-  host.append(...all);
-  return (lives, marks = [], mark = '') => all.forEach((b, i) => {
-    const alive = lives.includes(i), marked = marks.includes(i);
-    b.className = marked ? mark : alive ? 'lives' : '';
-    b.setAttribute('aria-label', `Row ${Math.floor(i / SIDE) + 1}, column ${i % SIDE + 1}${marked ? (mark === 'taken' ? ', taken away' : ', yours') : alive ? ', alive' : ''}`);
-    b.setAttribute('aria-pressed', String(marked || alive));
-  });
-}
 let film = 0; // only the newest film goes on
 /** Shows the life of a board until it stands still. False if something else has begun meanwhile. */
 async function live(show, places, steps) {
