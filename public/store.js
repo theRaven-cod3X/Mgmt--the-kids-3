@@ -23,7 +23,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {string} id
  * @property {string} small the drawings, one digit per cell
  * @property {string} big
- * @property {'lives' | 'dies'} guess
+ * @property {import('./duel.js').Guess} guess
  * @property {boolean} right
  * @property {number} generations
  * @property {string} levels the mosaic, one digit per cell
