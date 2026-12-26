@@ -19,7 +19,7 @@ export const WIDTHS = Array.from({ length: Math.log2(PLANET / FIRST) + 1 }, (_, 
  * @param {World} w the world, as dukat-wallet shows it
  * @param {Search | null | undefined} search what this computer looks for now
  * @param {Record<string, { won: boolean }>} met the matches against Beep on this world, by its width
- * @returns {'pip' | 'finish' | 'looking' | 'look' | 'stake' | 'playing' | 'planet-found' | 'planet-looking' | 'planet-look' | 'beep' | 'grow' | 'planet' | 'visit' | 'done' | 'vote' | 'empty'}
+ * @returns {'pip' | 'finish' | 'looking' | 'look' | 'stake' | 'playing' | 'planet-found' | 'planet-looking' | 'planet-look' | 'beep' | 'grow' | 'join' | 'planet' | 'visit' | 'done' | 'vote' | 'empty'}
  */
 export function nextStep(w, search, met) {
   const mine = search?.world === w.id ? search : null;

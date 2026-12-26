@@ -113,6 +113,7 @@
 			'planet-looking': () => ({ title: t('A computer searches'), says: tried }),
 			'planet-found': () => ({ title: t('Found. It waits here until you sign it.'), says: '', press: t('Open its planet'), act: find(w, s?.nonce ?? 0) }),
 			visit: () => ({ title: t('As wide as it gets'), says: t('This board is as wide as a planet, and finished. It stays yours, and you can begin another world.'), press: t('Go there'), act: () => visit(w.planet?.id ?? 0) }),
+			join: () => all.done(), // its place on the map of all planets is taken on the wallet's own page (map.html)
 			done: () => ({ title: t('As wide as it gets'), says: t('This board is as wide as a planet, and finished. It stays yours, and you can begin another world.'), ...again })
 		};
 		return all[step]();
