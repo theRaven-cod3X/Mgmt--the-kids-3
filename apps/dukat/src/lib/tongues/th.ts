@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'ผิด {0} ภาพ ล่าสุดบนดาวเคราะห์ {1}',
 	'It has lost {0}.': 'เสียไปแล้ว {0}',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'เหรียญค้ำของตัวเองต้องกลับมาเป็น 1,000 DUKT ภายใน {0} ไม่เช่นนั้นอาจต้องหยุดพัก',
+	'The world of the day': 'โลกประจำวัน',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'เชนวาดโลกใหม่ทุกวัน เหมือนกันสำหรับทุกคน โลกนี้มีชีวิตนาทีละหนึ่งรุ่นจนถึงเที่ยงคืน UTC ไม่มีค่าใช้จ่ายและไม่เป็นของใคร',
+	'Since generation {0} it only repeats itself.': 'ตั้งแต่รุ่นที่ {0} มันแค่ซ้ำตัวเอง',
+	'Watch it from midnight': 'ดูตั้งแต่เที่ยงคืน',
+	'Day before': 'วันก่อนหน้า',
+	'Day after': 'วันถัดไป',
+	'Which colour will have the most squares at midnight?': 'ตอนเที่ยงคืนสีไหนจะมีช่องมากที่สุด',
+	'This computer keeps nothing, so your pick is lost.': 'คอมพิวเตอร์นี้ไม่เก็บอะไรไว้ ตัวเลือกของคุณจึงหายไป',
+	'Most squares at midnight: {0}.': 'ช่องมากที่สุดตอนเที่ยงคืน: {0}',
+	'You did not pick that day.': 'วันนั้นคุณไม่ได้เลือก',
+	'Picking has ended for today. You can pick again in the next world.': 'วันนี้หมดเวลาเลือกแล้ว คุณเลือกได้อีกครั้งในโลกถัดไป',
+	'Your pick: {0}.': 'ตัวเลือกของคุณ: {0}',
+	'You can choose until noon UTC, {0} on your clock.': 'คุณเลือกได้ถึงเที่ยงวัน UTC ตรงกับ {0} ตามนาฬิกาของคุณ',
+	'The day ends at midnight UTC, {0} on your clock.': 'วันนี้จบตอนเที่ยงคืน UTC ตรงกับ {0} ตามนาฬิกาของคุณ',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'ตัวเลือกของคุณอยู่ในคอมพิวเตอร์นี้เท่านั้น ไม่มีค่าใช้จ่าย ไม่ได้รางวัล และไม่ส่งให้ใคร',
+	'You were right.': 'คุณทายถูก',
+	'Not this time.': 'ครั้งนี้ไม่ใช่'
 };
 
 export const chain: Book = {

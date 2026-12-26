@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '잘못된 그림 {0}개, 마지막은 행성 {1}',
 	'It has lost {0}.': '{0}을(를) 잃었어요.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0}까지 자기 스테이킹이 다시 1,000 DUKT가 되어야 해요. 그러지 않으면 쉬어야 할 수도 있어요.',
+	'The world of the day': '오늘의 세계',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': '체인은 매일 모두에게 똑같은 새 세계를 그려요. UTC 자정까지 1분에 한 세대씩 살아요. 돈이 들지 않고 누구의 것도 아니에요.',
+	'Since generation {0} it only repeats itself.': '{0}세대부터는 같은 모습만 되풀이해요.',
+	'Watch it from midnight': '자정부터 보기',
+	'Day before': '전날',
+	'Day after': '다음 날',
+	'Which colour will have the most squares at midnight?': '자정에 칸이 가장 많은 색은 무엇일까요?',
+	'This computer keeps nothing, so your pick is lost.': '이 컴퓨터는 아무것도 저장하지 않아 선택이 사라져요.',
+	'Most squares at midnight: {0}.': '자정에 칸이 가장 많은 색: {0}.',
+	'You did not pick that day.': '그날은 선택하지 않았어요.',
+	'Picking has ended for today. You can pick again in the next world.': '오늘 선택은 끝났어요. 다음 세계에서 다시 고를 수 있어요.',
+	'Your pick: {0}.': '내 선택: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'UTC 정오까지 고를 수 있어요. 내 시계로는 {0}이에요.',
+	'The day ends at midnight UTC, {0} on your clock.': '하루는 UTC 자정에 끝나요. 내 시계로는 {0}이에요.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': '선택은 이 컴퓨터에만 남아요. 돈이 들지 않고, 얻는 것도 없으며, 누구에게도 보내지 않아요.',
+	'You were right.': '맞혔어요.',
+	'Not this time.': '이번에는 아니에요.'
 };
 
 export const chain: Book = {

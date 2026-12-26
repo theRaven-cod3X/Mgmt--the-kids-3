@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} نادرست، آخری روی سیارهٔ {1}',
 	'It has lost {0}.': '{0} از دست داده است.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'سپردهٔ خودش باید تا {0} دوباره به 1,000 DUKT برسد. وگرنه شاید مجبور شود استراحت کند.',
+	'The world of the day': 'جهان روز',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'زنجیره هر روز یک جهان تازه می‌کشد که برای همه یکی است. تا نیمه‌شب UTC در هر دقیقه یک نسل زندگی می‌کند. هزینه‌ای ندارد و مال کسی نیست.',
+	'Since generation {0} it only repeats itself.': 'از نسل {0} به بعد فقط خودش را تکرار می‌کند.',
+	'Watch it from midnight': 'تماشا از نیمه‌شب',
+	'Day before': 'روز قبل',
+	'Day after': 'روز بعد',
+	'Which colour will have the most squares at midnight?': 'نیمه‌شب کدام رنگ بیشترین خانه را دارد؟',
+	'This computer keeps nothing, so your pick is lost.': 'این رایانه چیزی را نگه نمی‌دارد، پس انتخاب تو از دست می‌رود.',
+	'Most squares at midnight: {0}.': 'بیشترین خانه‌ها در نیمه‌شب: {0}.',
+	'You did not pick that day.': 'آن روز انتخابی نکردی.',
+	'Picking has ended for today. You can pick again in the next world.': 'انتخاب برای امروز تمام شده است. در جهان بعدی دوباره می‌توانی انتخاب کنی.',
+	'Your pick: {0}.': 'انتخاب تو: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'تا ظهر، ساعت ۱۲ به وقت UTC، می‌توانی انتخاب کنی؛ روی ساعت تو {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'روز در نیمه‌شب UTC تمام می‌شود؛ روی ساعت تو {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'انتخاب تو روی همین رایانه می‌ماند. هزینه‌ای ندارد، چیزی نمی‌برد و برای کسی فرستاده نمی‌شود.',
+	'You were right.': 'درست حدس زدی.',
+	'Not this time.': 'این بار نه.'
 };
 
 export const chain: Book = {

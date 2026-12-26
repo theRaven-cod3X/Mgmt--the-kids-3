@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'الخاطئة: {0}، وآخرها على الكوكب {1}',
 	'It has lost {0}.': 'خسر {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'يجب أن تعود وديعته الخاصة إلى 1,000 DUKT حتى {0}. وإلا فقد يضطر إلى التوقف.',
+	'The world of the day': 'عالم اليوم',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'ترسم السلسلة عالمًا جديدًا كل يوم، وهو نفسه للجميع. يعيش جيلًا واحدًا في الدقيقة حتى منتصف الليل بتوقيت UTC. لا يكلّف شيئًا ولا يملكه أحد.',
+	'Since generation {0} it only repeats itself.': 'منذ الجيل {0} لا يفعل سوى تكرار نفسه.',
+	'Watch it from midnight': 'شاهده منذ منتصف الليل',
+	'Day before': 'اليوم السابق',
+	'Day after': 'اليوم التالي',
+	'Which colour will have the most squares at midnight?': 'أي لون سيملك أكثر المربعات عند منتصف الليل؟',
+	'This computer keeps nothing, so your pick is lost.': 'هذا الحاسوب لا يحفظ شيئًا، لذلك يضيع اختيارك.',
+	'Most squares at midnight: {0}.': 'أكثر المربعات عند منتصف الليل: {0}.',
+	'You did not pick that day.': 'لا يوجد اختيار لك في ذلك اليوم.',
+	'Picking has ended for today. You can pick again in the next world.': 'انتهى الاختيار لهذا اليوم. يمكنك الاختيار من جديد في العالم التالي.',
+	'Your pick: {0}.': 'اختيارك: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'يمكنك الاختيار حتى الظهر بتوقيت UTC، أي {0} على ساعتك.',
+	'The day ends at midnight UTC, {0} on your clock.': 'ينتهي اليوم عند منتصف الليل بتوقيت UTC، أي {0} على ساعتك.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'يبقى اختيارك على هذا الحاسوب. لا يكلّف شيئًا ولا يربح شيئًا ولا يُرسل إلى أحد.',
+	'You were right.': 'إجابة صحيحة.',
+	'Not this time.': 'ليس هذه المرة.'
 };
 
 export const chain: Book = {

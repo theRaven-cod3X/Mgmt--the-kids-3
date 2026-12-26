@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'שגויים: {0}, האחרון בכוכב לכת {1}',
 	'It has lost {0}.': 'הוא הפסיד {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'ההפקדה שלו עצמו צריכה לחזור ל-1,000 DUKT עד {0}. אחרת ייתכן שיצטרך לנוח.',
+	'The world of the day': 'העולם של היום',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'השרשרת מציירת כל יום עולם חדש, אותו עולם לכולם. הוא חי דור אחד בדקה עד חצות לפי UTC. הוא לא עולה דבר ולא שייך לאיש.',
+	'Since generation {0} it only repeats itself.': 'מדור {0} הוא רק חוזר על עצמו.',
+	'Watch it from midnight': 'לצפות מחצות',
+	'Day before': 'היום הקודם',
+	'Day after': 'היום הבא',
+	'Which colour will have the most squares at midnight?': 'לאיזה צבע יהיו הכי הרבה משבצות בחצות?',
+	'This computer keeps nothing, so your pick is lost.': 'המחשב הזה לא שומר דבר, ולכן הבחירה שלך אובדת.',
+	'Most squares at midnight: {0}.': 'הכי הרבה משבצות בחצות: {0}.',
+	'You did not pick that day.': 'ביום ההוא לא הייתה בחירה שלך.',
+	'Picking has ended for today. You can pick again in the next world.': 'הבחירה להיום הסתיימה. אפשר לבחור שוב בעולם הבא.',
+	'Your pick: {0}.': 'הבחירה שלך: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'אפשר לבחור עד הצהריים, 12:00 לפי UTC, בשעון שלך {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'היום מסתיים בחצות לפי UTC, בשעון שלך {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'הבחירה שלך נשארת במחשב הזה. היא לא עולה דבר, לא מזכה בדבר ולא נשלחת לאיש.',
+	'You were right.': 'ניחוש נכון.',
+	'Not this time.': 'לא הפעם.'
 };
 
 export const chain: Book = {

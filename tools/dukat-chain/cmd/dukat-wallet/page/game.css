@@ -43,6 +43,12 @@
 .daily{display:grid;gap:20px}
 .daily canvas{width:100%;max-width:512px;aspect-ratio:1;image-rendering:pixelated;background:var(--well)}
 .daily .acts{margin-top:14px}
+.daily-pick{display:grid;gap:12px;margin-top:14px}
+.daily-pick .pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.daily-pick .pick span::before{content:"";flex:none;width:14px;height:14px;margin-inline-end:8px;background:var(--dot)}
+.daily-pick label:nth-of-type(1){--dot:var(--c1)}.daily-pick label:nth-of-type(2){--dot:var(--c2)}.daily-pick label:nth-of-type(3){--dot:var(--c3)}
+.daily-pick .pick input:checked+span::before{outline:2px solid currentColor}
+.daily-pick .pick input:disabled+span{opacity:.6;cursor:default}.daily-pick .pick input:disabled:checked+span{opacity:1}
 @media(min-width:760px){.daily{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
 
 /* One world, one step. */

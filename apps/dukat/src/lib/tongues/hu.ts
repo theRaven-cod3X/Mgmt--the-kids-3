@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} hamis, az utolsó a(z) {1}. bolygón',
 	'It has lost {0}.': 'Ennyit veszített: {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'A saját lekötésének eddig újra el kell érnie az 1000 DUKT-ot: {0}. Különben lehet, hogy pihennie kell.',
+	'The world of the day': 'A nap világa',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'A lánc minden nap újat rajzol, mindenkinek ugyanazt. Percenként egy generációt él, UTC szerint éjfélig. Nem kerül semmibe, és nem tartozik senkihez.',
+	'Since generation {0} it only repeats itself.': 'A(z) {0}. generáció óta csak ismétli önmagát.',
+	'Watch it from midnight': 'Megnézem éjféltől',
+	'Day before': 'Előző nap',
+	'Day after': 'Következő nap',
+	'Which colour will have the most squares at midnight?': 'Melyik színnek lesz éjfélkor a legtöbb négyzete?',
+	'This computer keeps nothing, so your pick is lost.': 'Ez a számítógép nem őriz meg semmit, így a tipped elvész.',
+	'Most squares at midnight: {0}.': 'A legtöbb négyzet éjfélkor: {0}.',
+	'You did not pick that day.': 'Azon a napon nem tippeltél.',
+	'Picking has ended for today. You can pick again in the next world.': 'Mára vége a tippelésnek. A következő világban újra tippelhetsz.',
+	'Your pick: {0}.': 'A tipped: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'UTC szerint délig tippelhetsz, a te órádon {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'A nap UTC szerint éjfélkor ér véget, a te órádon {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'A tipped ezen a számítógépen marad. Nem kerül semmibe, nem hoz semmit, és senkinek sem küldjük el.',
+	'You were right.': 'Eltaláltad.',
+	'Not this time.': 'Most nem sikerült.'
 };
 
 export const chain: Book = {

@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} hình sai, hình cuối ở hành tinh {1}',
 	'It has lost {0}.': 'Nó đã mất {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Ký gửi của chính nó phải trở lại 1.000 DUKT trước {0}. Nếu không, nó có thể phải nghỉ.',
+	'The world of the day': 'Thế giới trong ngày',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Mỗi ngày chuỗi vẽ một thế giới mới, giống nhau cho mọi người. Nó sống một thế hệ mỗi phút cho đến nửa đêm UTC. Nó không tốn gì và không thuộc về ai.',
+	'Since generation {0} it only repeats itself.': 'Từ thế hệ {0} nó chỉ lặp lại chính mình.',
+	'Watch it from midnight': 'Xem từ nửa đêm',
+	'Day before': 'Ngày trước',
+	'Day after': 'Ngày sau',
+	'Which colour will have the most squares at midnight?': 'Màu nào sẽ có nhiều ô nhất lúc nửa đêm?',
+	'This computer keeps nothing, so your pick is lost.': 'Máy tính này không lưu gì cả, nên lựa chọn của bạn bị mất.',
+	'Most squares at midnight: {0}.': 'Nhiều ô nhất lúc nửa đêm: {0}.',
+	'You did not pick that day.': 'Hôm đó bạn không chọn.',
+	'Picking has ended for today. You can pick again in the next world.': 'Hôm nay đã hết giờ chọn. Bạn có thể chọn lại ở thế giới tiếp theo.',
+	'Your pick: {0}.': 'Lựa chọn của bạn: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Bạn có thể chọn đến 12 giờ trưa UTC, {0} theo đồng hồ của bạn.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Ngày kết thúc lúc nửa đêm UTC, {0} theo đồng hồ của bạn.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Lựa chọn của bạn ở lại trên máy tính này. Nó không tốn gì, không thắng gì và không gửi cho ai.',
+	'You were right.': 'Bạn đã đoán đúng.',
+	'Not this time.': 'Lần này thì không.'
 };
 
 export const chain: Book = {

@@ -1,5 +1,8 @@
 <script lang="ts">
 	// The planets that all validators grow, one after the other (docs/PLANET.md). An older chain has none, and this room says so.
+	// The second view is the world of the day.
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { bytes } from '#lib/board.ts';
@@ -7,7 +10,10 @@
 	import type { Planet } from '#lib/types.ts';
 	import { count, day, square, until } from '#lib/words.ts';
 	import NoChain from '#lib/ui/NoChain.svelte';
+	import Today from '#lib/ui/Today.svelte';
+	import Views from '#lib/ui/Views.svelte';
 
+	const view = $derived(page.url.searchParams.get('view') === 'day' ? 'day' : 'planet');
 	const SIDE = 512;
 	/** A block, and with it a generation, takes about so many seconds. */
 	const PACE = 5;
@@ -23,7 +29,7 @@
 	// Once a block, and one question after the other.
 	let asking = false;
 	$effect(() => {
-		if (!height || asking || document.hidden) return;
+		if (!height || asking || document.hidden || view === 'day') return;
 		asking = true;
 		const number = chosen;
 		wallet<Planet>('planet', { address: app.me?.address, number })
@@ -53,9 +59,11 @@
 	}
 </script>
 
-<div class="head"><h1>{t('Planet')}</h1><p>{t('One world that all validators grow together, one generation in each block. Nobody owns it.')}</p></div>
+<div class="head"><h1>{t('Planet')}</h1><p>{view === 'day' ? t('The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.') : t('One world that all validators grow together, one generation in each block. Nobody owns it.')}</p></div>
+<div style="margin-bottom:16px"><Views label={t('View')} all={[{ is: 'planet', name: t('Planet') }, { is: 'day', name: t('The world of the day') }]} now={view} pick={(v) => void goto('/planet?view=' + v, { replace: true, reset: false })} /></div>
 
 {#if !app.look}<NoChain />
+{:else if view === 'day'}<Today />
 {:else if wrong}<p class="wrong" role="alert">{wrong}</p>
 {:else if planet && !planet.number}
 	<div class="block"><h2>{t('Your chain has no planet yet')}</h2><p class="quiet" style="margin-top:8px">{t('A later version of the chain can bring it, if the members vote for it. Until then there is nothing to do in this room.')}</p></div>

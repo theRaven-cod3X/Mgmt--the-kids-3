@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Хибних: {0}, останній на планеті {1}',
 	'It has lost {0}.': 'Він втратив {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Його власний внесок має до {0} знову стати 1000 DUKT. Інакше йому, можливо, доведеться відпочивати.',
+	'The world of the day': 'Світ дня',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Ланцюг щодня малює новий, однаковий для всіх. Він живе одне покоління за хвилину до півночі UTC. Він нічого не коштує й нікому не належить.',
+	'Since generation {0} it only repeats itself.': 'Від покоління {0} він лише повторюється.',
+	'Watch it from midnight': 'Дивитися від півночі',
+	'Day before': 'Попередній день',
+	'Day after': 'Наступний день',
+	'Which colour will have the most squares at midnight?': 'Який колір матиме опівночі найбільше клітинок?',
+	'This computer keeps nothing, so your pick is lost.': 'Цей комп’ютер нічого не зберігає, тому твій вибір зникне.',
+	'Most squares at midnight: {0}.': 'Найбільше клітинок опівночі: {0}.',
+	'You did not pick that day.': 'Того дня вибору не було.',
+	'Picking has ended for today. You can pick again in the next world.': 'На сьогодні вибір завершено. У наступному світі можна вибрати знову.',
+	'Your pick: {0}.': 'Твій вибір: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Вибирати можна до полудня UTC, на твоєму годиннику {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'День закінчується опівночі UTC, на твоєму годиннику {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Твій вибір лишається на цьому комп’ютері. Він нічого не коштує, нічого не дає й нікому не надсилається.',
+	'You were right.': 'Вгадано!',
+	'Not this time.': 'Цього разу ні.'
 };
 
 export const chain: Book = {

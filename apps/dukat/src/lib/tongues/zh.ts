@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} 次错误，最近一次在行星 {1}',
 	'It has lost {0}.': '它失去了 {0}。',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '它自己的质押必须在 {0} 之前回到 1,000 DUKT。否则它可能需要休息。',
+	'The world of the day': '每日世界',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': '链每天画出一个新世界，对所有人都一样。它每分钟活一代，直到 UTC 午夜。它不花钱，也不属于任何人。',
+	'Since generation {0} it only repeats itself.': '从第 {0} 代起，它只是在重复自己。',
+	'Watch it from midnight': '从午夜开始看',
+	'Day before': '前一天',
+	'Day after': '后一天',
+	'Which colour will have the most squares at midnight?': '午夜时哪种颜色的格子最多？',
+	'This computer keeps nothing, so your pick is lost.': '这台电脑不保存任何内容，所以你的选择会丢失。',
+	'Most squares at midnight: {0}.': '午夜时格子最多的颜色：{0}。',
+	'You did not pick that day.': '那天你没有选择。',
+	'Picking has ended for today. You can pick again in the next world.': '今天的选择已经结束。下一个世界里你可以再选。',
+	'Your pick: {0}.': '你的选择：{0}。',
+	'You can choose until noon UTC, {0} on your clock.': '你可以选到 UTC 中午，你的时间是 {0}。',
+	'The day ends at midnight UTC, {0} on your clock.': '这一天在 UTC 午夜结束，你的时间是 {0}。',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': '你的选择只留在这台电脑上。它不花钱，不赢任何东西，也不会发给任何人。',
+	'You were right.': '你猜对了。',
+	'Not this time.': '这次没猜对。'
 };
 
 export const chain: Book = {

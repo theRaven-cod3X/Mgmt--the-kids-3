@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0}টি ভুল, শেষটি গ্রহ {1}-এ',
 	'It has lost {0}.': 'এটি {0} হারিয়েছে।',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0}-এর মধ্যে এর নিজের স্টেক আবার 1,000 DUKT হতে হবে। না হলে একে বিশ্রামে যেতে হতে পারে।',
+	'The world of the day': 'আজকের দুনিয়া',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'চেইন প্রতিদিন একটি নতুন দুনিয়া আঁকে, সবার জন্য একই। UTC মধ্যরাত পর্যন্ত এটি প্রতি মিনিটে এক প্রজন্ম বাঁচে। এর কোনো দাম নেই এবং এটি কারও নয়।',
+	'Since generation {0} it only repeats itself.': 'প্রজন্ম {0} থেকে এটি শুধু নিজেকে পুনরাবৃত্তি করছে।',
+	'Watch it from midnight': 'মধ্যরাত থেকে দেখুন',
+	'Day before': 'আগের দিন',
+	'Day after': 'পরের দিন',
+	'Which colour will have the most squares at midnight?': 'মধ্যরাতে কোন রঙের ঘর সবচেয়ে বেশি হবে?',
+	'This computer keeps nothing, so your pick is lost.': 'এই কম্পিউটার কিছু রাখে না, তাই আপনার পছন্দ হারিয়ে যায়।',
+	'Most squares at midnight: {0}.': 'মধ্যরাতে সবচেয়ে বেশি ঘর: {0}।',
+	'You did not pick that day.': 'সেদিন আপনি কিছু বাছেননি।',
+	'Picking has ended for today. You can pick again in the next world.': 'আজকের মতো বাছাই শেষ। পরের দুনিয়ায় আবার বাছতে পারবেন।',
+	'Your pick: {0}.': 'আপনার পছন্দ: {0}।',
+	'You can choose until noon UTC, {0} on your clock.': 'UTC দুপুর ১২টা পর্যন্ত বাছতে পারবেন, আপনার ঘড়িতে {0}।',
+	'The day ends at midnight UTC, {0} on your clock.': 'দিন শেষ হয় UTC মধ্যরাতে, আপনার ঘড়িতে {0}।',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'আপনার পছন্দ এই কম্পিউটারেই থাকে। এর কোনো দাম নেই, এতে কিছু জেতা যায় না এবং এটি কাউকে পাঠানো হয় না।',
+	'You were right.': 'আপনার অনুমান ঠিক ছিল।',
+	'Not this time.': 'এবার হলো না।'
 };
 
 export const chain: Book = {

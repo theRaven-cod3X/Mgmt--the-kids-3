@@ -2122,6 +2122,23 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'まちがい {0} 回、最後は惑星 {1}',
 	'It has lost {0}.': '{0} を失いました。',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0} までに、自分のステークを 1,000 DUKT に戻す必要があります。戻らないと、休むことになるかもしれません。',
+	'The world of the day': '今日の世界',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'チェーンは毎日、みんなに同じ新しい世界を描きます。UTC の真夜中まで、1 分に 1 世代ずつ生きます。お金はかからず、だれのものでもありません。',
+	'Since generation {0} it only repeats itself.': '第 {0} 世代からは同じことを繰り返しているだけです。',
+	'Watch it from midnight': '真夜中から見る',
+	'Day before': '前の日',
+	'Day after': '次の日',
+	'Which colour will have the most squares at midnight?': '真夜中にマスがいちばん多いのは何色？',
+	'This computer keeps nothing, so your pick is lost.': 'このコンピューターには何も保存されないため、選んだ色は失われます。',
+	'Most squares at midnight: {0}.': '真夜中にいちばん多かった色：{0}。',
+	'You did not pick that day.': 'その日は選んでいません。',
+	'Picking has ended for today. You can pick again in the next world.': '今日はもう選べません。次の世界でまた選べます。',
+	'Your pick: {0}.': 'あなたの選択：{0}。',
+	'You can choose until noon UTC, {0} on your clock.': 'UTC の正午まで選べます。あなたの時計では {0} です。',
+	'The day ends at midnight UTC, {0} on your clock.': '1 日は UTC の真夜中に終わります。あなたの時計では {0} です。',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': '選んだ色はこのコンピューターにだけ残ります。お金はかからず、何ももらえず、だれにも送られません。',
+	'You were right.': '当たりです。',
+	'Not this time.': '今回は外れです。'
 };
 
 export const chain: Book = {
