@@ -47,6 +47,66 @@ service Msg {
   rpc TakePlace(MsgTakePlace) returns (MsgTakePlaceResponse);
   // MoveOn makes another place the player's base.
   rpc MoveOn(MsgMoveOn) returns (MsgMoveOnResponse);
+  // SaveCity hands in what the owner of a land did in its city since the last save. Every validator plays it again. The
+  // first save founds the city.
+  rpc SaveCity(MsgSaveCity) returns (MsgSaveCityResponse);
+  // KeepSpirit records the animal of the Chinese zodiac as which a wallet plays, or changes it. The first part of the
+  // wallet's main profile.
+  rpc KeepSpirit(MsgKeepSpirit) returns (MsgKeepSpiritResponse);
+}
+
+message MsgSaveCity {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/SaveCity";
+  string owner = 1;
+  uint32 planet = 2;
+  uint32 land = 3;
+  // How often the city was saved before. Two sessions that began at the same save can't both be handed in.
+  uint32 number = 4;
+  // The moves and the times between them (realm/city/moves.go).
+  bytes log = 5;
+}
+
+message MsgSaveCityResponse {
+  // The city's clock, in its own minutes since its first midnight.
+  uint64 minutes = 1;
+}
+
+message MsgKeepSpirit {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/KeepSpirit";
+  string owner = 1;
+  Spirit spirit = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgKeepSpiritResponse {}
+
+// Spirit is the animal as which a wallet plays, on all planets. No birth date is ever asked for or kept here.
+message Spirit {
+  // One of the twelve: rat, ox, tiger, rabbit, dragon, snake, horse, goat, monkey, rooster, dog, pig.
+  string animal = 1;
+  // Of the year in which the player was born: wood, fire, earth, metal or water. Empty if the player does not say.
+  string element = 2;
+  // The player says that it is the animal of that year. Nobody can check it, so it is worth no coins.
+  bool own = 3;
+}
+
+// City is what the chain keeps of the city on a land. It belongs to the land's owner, whoever that is.
+message City {
+  uint32 planet = 1;
+  uint32 land = 2;
+  uint32 saves = 3;
+  // When it was founded and last saved, in seconds since 1970.
+  int64 founded = 4;
+  int64 saved = 5;
+  // Where the camp was then, and how far the sea had risen. The city's ground follows from them (realm/town.go).
+  uint32 x = 6;
+  uint32 y = 7;
+  uint32 tide = 8;
+  // The city itself (realm/city/store.go), or nothing if nobody has founded one yet.
+  bytes data = 9;
+  // What its first moves are played from, as long as there is no data.
+  uint32 seed = 10;
 }
 
 message MsgHelpBridge {
@@ -533,6 +593,19 @@ service Query {
   rpc Bridges(QueryBridgesRequest) returns (QueryBridgesResponse);
   // Traveller is a player's base on the map of all planets, the eight places around it, and planets that have no place yet.
   rpc Traveller(QueryTravellerRequest) returns (QueryTravellerResponse);
+  // City is the city on somebody's land, or how one would begin there.
+  rpc City(QueryCityRequest) returns (QueryCityResponse);
+  // Spirit is the animal of a wallet, or nothing if it recorded none.
+  rpc Spirit(QuerySpiritRequest) returns (QuerySpiritResponse);
+}
+
+message QueryCityRequest {
+  uint32 planet = 1;
+  uint32 land = 2;
+}
+
+message QueryCityResponse {
+  City city = 1 [(gogoproto.nullable) = false];
 }
 
 message QueryTravellerRequest {
@@ -700,4 +773,12 @@ message GenesisState {
   int64 born = 4;
   // Micro-dukáty that the owner of a finished game pays for its planet. Half is burned, and half goes to Pip's purse.
   string planet_fee = 5;
+}
+
+message QuerySpiritRequest {
+  string address = 1;
+}
+
+message QuerySpiritResponse {
+  Spirit spirit = 1 [(gogoproto.nullable) = false];
 }

@@ -11,7 +11,8 @@ export const DEEDS = {
     name: 'Open the store to a neighbour', about: `A town nearby has empty bowls. Your people send ${BREAD} grain. Homes are proud of it for two days, and the town makes room at your border in the world.`,
     felt: ['a shared loaf', 8], lasts: 2 * DAY, no: (city) => (city.goods.grain < BREAD ? `The neighbours need ${BREAD} grain.` : null),
     does(city) {
-      const w = outside(city), [x, y] = seat(city); city.goods.grain -= BREAD;
+      city.goods.grain -= BREAD; if (city.chain) return `A cart with ${BREAD} grain went to a town in need.`; // there is no practice world around it
+      const w = outside(city), [x, y] = seat(city);
       const town = placesNear(x, y, 24).filter((p) => p.kind === 'town' && !(p.n in w.been)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
       if (!town) return `A cart with ${BREAD} grain went to a town in need.`;
       w.been[town.n] = today(city); uncover(town.x, town.y, 3); return `A cart with ${BREAD} grain went to ${town.name}. The town is on your map now, and pushes less against your border.`;

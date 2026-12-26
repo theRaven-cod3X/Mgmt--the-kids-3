@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const page = '../tools/dukat-chain/cmd/dukat-wallet/page/';
-const { GOODS, HOMES, KINDS, SIZE, build, doing, fresh, hinder, pass, people, read, room, wide } = await import(page + 'city-rules.js');
+const { GOALS, GOODS, HOMES, KINDS, SIZE, build, doing, fresh, hinder, pass, people, read, room, wide } = await import(page + 'city-rules.js');
 const { ADVISERS, LAWS, LAW_DAYS, TOLLS, TROUBLES, answer, borders, chain, counsel, decree, judge, letCome, listened, polisOf, wet } = await import(page + 'polis.js');
 
 const DAY = 1440;
@@ -22,7 +22,7 @@ test('spikes keep wolves out and walls keep out everybody, as long as no gap is 
   ring(c, 'spikes'); assert.equal(borders(c).wolves, 6, 'the road is a gap');
   const t = put(c, 'tower', 49, 61); assert.equal(borders(c).wolves, 6); assert.equal(chain(c, t), null); assert.equal(borders(c).wolves, 0); assert.equal(borders(c).people, 6);
   const d = village(); ring(d, 'wall'); const u = put(d, 'tower', 49, 61); chain(d, u); assert.equal(borders(d).people, 0);
-  d.goods.stone = 0; pass(d, DAY); assert.equal(d.polis.worn, true); assert.equal(borders(d).people, 6); d.goods.stone = 200; pass(d, DAY); assert.equal(borders(d).people, 0);
+  d.goods.stone = 0; d.done = GOALS.map((g) => g.id); pass(d, DAY); assert.equal(d.polis.worn, true); assert.equal(borders(d).people, 6); d.goods.stone = 200; pass(d, DAY); assert.equal(borders(d).people, 0);
   assert.match(chain(c, c.items[0]), /Only a gate tower/);
 });
 

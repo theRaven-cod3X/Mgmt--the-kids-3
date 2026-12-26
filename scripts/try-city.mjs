@@ -1,7 +1,7 @@
 // Optional local check of the balance: a player who does nothing but what Pip says, once an hour, in the practice city.
-// node scripts/try-city.mjs [days] [land 1-4] [law: stoic, cynic, mixed or none] [soul animal or none] [stays, if nobody is sent out] prints on
+// node scripts/try-city.mjs [days] [land 1-4] [law: stoic, cynic, mixed or none] [spirit animal or none] [stays, if nobody is sent out] prints on
 // which day each step is reached. At the calm pace a day is 96 seconds. With `wishes` as a last word it also measures how many days each wish of
-// the council takes. The numbers behind it are named at the top of page/balance.js.
+// the council takes. With `own` the animal is the one of the player's own year. The numbers behind it are named at the top of page/balance.js.
 import { BREATH } from '../tools/dukat-chain/cmd/dukat-wallet/page/balance.js';
 const page = new URL('../tools/dukat-chain/cmd/dukat-wallet/page/', import.meta.url).href;
 const [city, craft, view, polis, folk, journey, council, guests, deeds] = await Promise.all(['city-rules', 'craft', 'city-view', 'polis', 'folk', 'journey', 'council', 'guests', 'deeds'].map((n) => import(`${page}${n}.js`)));
@@ -44,8 +44,8 @@ export function wish(saved, id, law, most = 20) {
   for (let hour = 1; hour <= most * 24; hour++) { follow(c, view.nextStep(c), law); follow(c, view.nextStep(c), law); city.pass(c, 60); if (k.won.length > had) return +(hour / 24).toFixed(1); }
   return null;
 }
-export function play(land, days, law = 'mixed', soul = null, stays = false, test = null) {
-  guests.playAs(soul);
+export function play(land, days, law = 'mixed', soul = null, stays = false, test = null, own = false) {
+  guests.playAs(soul, own);
   const c = city.tread(city.fresh(land)), first = {}, full = {}; let hungry = 0;
   folk.folkOf(c, 137); polis.polisOf(c);
   const note = (what, is) => { if (is && !(what in first)) first[what] = +(c.minutes / 1440 + 1).toFixed(1); };
@@ -63,7 +63,7 @@ if (process.argv[1]?.endsWith('try-city.mjs')) {
   const [days = 40, land = 0, law, soul, ...more] = process.argv.slice(2);
   for (const [n, { name }] of city.LANDS.entries()) {
     if (+land && +land !== n + 1) continue;
-    const { trips, first, hungry, people, crafts, wishes, full } = play(n, +days, law, soul === 'none' ? null : soul, more.includes('stays'), more.includes('wishes') && ((c, hour) => { if (![36, 48].includes((hour + 1) / 24) || !council.councilOf(c)) return; c = structuredClone(c); council.councilOf(c).pick = null; console.log(`${name}, from day ${(hour + 1) / 24 + 1}: ${Object.entries(council.WANTED).map(([id, w]) => `${id} ${w.can?.(c) ?? true ? wish(c, id, law) ?? 'never' : 'not offered'}`).join(', ')}`); }));
+    const { trips, first, hungry, people, crafts, wishes, full } = play(n, +days, law, soul === 'none' ? null : soul, more.includes('stays'), more.includes('wishes') && ((c, hour) => { if (![36, 48].includes((hour + 1) / 24) || !council.councilOf(c)) return; c = structuredClone(c); council.councilOf(c).pick = null; console.log(`${name}, from day ${(hour + 1) / 24 + 1}: ${Object.entries(council.WANTED).map(([id, w]) => `${id} ${w.can?.(c) ?? true ? wish(c, id, law) ?? 'never' : 'not offered'}`).join(', ')}`); }), more.includes('own'));
     console.log(`${name}: ${Object.entries(first).map(([what, day]) => `${what} on day ${day}`).join(', ')}. ${people} people, ${crafts} crafts, ${wishes} wishes, ${trips} trips. Hours without food: ${hungry}. Store full, in percent of the time: ${JSON.stringify(full)}`);
   }
 }

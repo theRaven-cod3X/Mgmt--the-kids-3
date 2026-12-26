@@ -55,6 +55,8 @@ export const BREATH = 330;
 export const FAIR = { day: 2, again: 5, full: 0.9, lasts: 1440, keep: 0.4, least: 60 };
 /** Loads that a wish for goods takes, and minutes until the cart is back for the next one. */
 export const LOADS = { of: 4, every: 1440 };
+/** How much more content every home is when the player's spirit animal is the one of the own birth year. The same for all twelve. */
+export const OWN = 3;
 /** Days between two wishes of the council. */
 export const WISHES = 7;
 /** Days between two deeds of a law (page/deeds.js), and the grain that a neighbour in need gets. */

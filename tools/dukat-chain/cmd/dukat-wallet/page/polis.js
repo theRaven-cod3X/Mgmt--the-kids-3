@@ -63,7 +63,7 @@ export function decree(city, law) {
 // ---------- the borders ----------
 
 /** What a day of each plot, or of a whole gate, costs to keep. */
-const KEEP = { spikes: { timber: 0.04 }, wall: { stone: 0.02 }, dike: { stone: 0.01 }, toll: { timber: 0.5 }, tower: { stone: 1 } };
+export const KEEP = { spikes: { timber: 0.04 }, wall: { stone: 0.02 }, dike: { stone: 0.01 }, toll: { timber: 0.5 }, tower: { stone: 1 } };
 export const TOLLS = [
   { name: 'No toll', gives: null, come: 1, about: 'Every traveller is welcome and leaves a small gift for the store.' },
   { name: 'Fair toll', gives: ['iron', 1], come: 1, about: 'One iron from each group of travellers.' },

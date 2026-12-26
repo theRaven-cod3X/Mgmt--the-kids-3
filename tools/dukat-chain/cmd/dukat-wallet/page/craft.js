@@ -60,7 +60,7 @@ export function closed(city, kind) {
   return null;
 }
 /** The goods that people have heard of here. Travellers offer no others. */
-const FROM = { meat: 'oven', fruit: 'graft', flour: 'wheel', bread: 'oven', cakes: 'graft', 'smoked food': 'oven', boards: 'saw', tools: 'smith', arms: 'watch', 'travel food': 'watch' };
+export const FROM = { meat: 'oven', fruit: 'graft', flour: 'wheel', bread: 'oven', cakes: 'graft', 'smoked food': 'oven', boards: 'saw', tools: 'smith', arms: 'watch', 'travel food': 'watch' };
 export const heardOf = (city) => GOODS.filter((g) => !FROM[g] || knows(city, FROM[g]));
 
 // ---------- the academy ----------
