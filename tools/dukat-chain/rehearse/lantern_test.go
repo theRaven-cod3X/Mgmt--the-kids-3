@@ -163,7 +163,7 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	result, problem := carry(t, me, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]})
 	require.Empty(t, problem)
 	require.Equal(t, true, result["accepted"])
-	require.EqualValues(t, 512, world()["side"])
+	require.True(t, assertWithin(time.Minute, func() bool { return world()["side"] == 512.0 }), "the chain plays the wide board in the next blocks")
 	film, problem = visit(t, "/api/film?id="+id, nil)
 	require.Empty(t, problem)
 	require.Len(t, film["grown"], 7, "the game, and the board it grew to")
