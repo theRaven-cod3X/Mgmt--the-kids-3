@@ -1,6 +1,7 @@
 <script lang="ts">
 	// All nodes of one person, and the way to one more.
 	import { addresses } from '#lib/api.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { guests } from '#lib/guests.svelte.ts';
 	import { doorOf, heart, isTail } from '#lib/nodes.ts';
@@ -9,7 +10,6 @@
 	import { count } from '#lib/words.ts';
 	import Guests from '#lib/ui/Guests.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
-	import Pixels from '#lib/ui/Pixels.svelte';
 
 	const node = $derived(app.node);
 	const door = $derived(doorOf(node?.openAt));
@@ -28,10 +28,10 @@
 {#if !app.look || !node?.chain}<NoChain />{:else}
 	<div class="block row"><div><h2>Tailscale</h2><p class="quiet">{tail ? t('This computer is {0} in your Tailscale network.', tail) : t('This computer is in no Tailscale network now. Install it from tailscale.com, and leave its Funnel off.')}</p></div></div>
 	<div class="pair" style="margin-top:14px">
-		<div class="block"><span class="pic"><Pixels icon="home" size={38} /></span><h2>{t('A computer at home')}</h2><p>{t('It has a screen and Dukát on it. The two apps do the rest.')}</p><div class="acts"><a class="button go" href="/settings/home">{t('Set it up')}</a></div></div>
-		<div class="block"><span class="pic"><Pixels icon="machine" size={38} /></span><h2>{t('A server (VPS)')}</h2><p>{t('A rented server, also called VPS. The app shows the lines, and you run them yourself.')}</p><div class="acts"><a class="button go" href="/settings/vps">{t('Set it up')}</a></div></div>
+		<div class="block"><Banner is="card" /><h2>{t('A computer at home')}</h2><p>{t('It has a screen and Dukát on it. The two apps do the rest.')}</p><div class="acts"><a class="button go" href="/settings/home">{t('Set it up')}</a></div></div>
+		<div class="block"><Banner is="choose" /><h2>{t('A server (VPS)')}</h2><p>{t('A rented server, also called VPS. The app shows the lines, and you run them yourself.')}</p><div class="acts"><a class="button go" href="/settings/vps">{t('Set it up')}</a></div></div>
 	</div>
-	<div class="block" style="margin-top:14px"><h2>{t('How they are joined')}</h2>
+	<div class="block" style="margin-top:14px"><Banner is="meet" /><h2>{t('How they are joined')}</h2>
 		<div class="map">
 			<div class="net"><b class="cap">{t('Your private network')}</b>
 				<div class="mid"><div class="box"><b>{t('This computer')}</b><small>{door || t('Not open yet')}</small></div><i class={{ on: door }}></i>
@@ -61,9 +61,6 @@
 	}
 	th {
 		color: var(--quiet);
-	}
-	.pic {
-		color: var(--sun);
 	}
 	.map {
 		display: flex;

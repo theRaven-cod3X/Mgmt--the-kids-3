@@ -20,6 +20,8 @@
 	import Guide from '#lib/ui/Guide.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import Proof from '#lib/ui/Proof.svelte';
+	import { ABOVE } from '#lib/scenes.ts';
+	import Scene from '#lib/ui/Scene.svelte';
 	import Season from '#lib/ui/Season.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
@@ -177,6 +179,7 @@
 	{#if play.kept.seasons}<Season />{/if}
 	<main class="room" bind:this={room}>
 		{#if app.ready}
+			{#if ABOVE[path]}{#key path}<div class="above"><Scene name={ABOVE[path]} /></div>{/key}{/if}
 			<svelte:boundary>
 				{@render children()}
 				{#snippet failed(_, again)}

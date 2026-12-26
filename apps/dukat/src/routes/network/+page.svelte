@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The whole chain at a glance: its blocks, its validators, what its pools hold, and what is planned for it.
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { pay } from '#lib/pay.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -40,7 +41,7 @@
 					<td><span class="load"><i style:--w="{(100 * s.power) / all}%"></i></span> {nice(((100 * s.power) / all).toFixed(1))}%</td><td class="n">{count(s.missed)}</td></tr>{/each}</tbody></table></div></div>
 		{#if chairs.length > 1}
 			<div class="block">
-				<h2>{t('What if one sleeps?')}</h2>
+				<Banner is="sleeps" /><h2>{t('What if one sleeps?')}</h2>
 				<p class="quiet" style="margin:6px 0 14px">{t('These are the validators of your chain. Send one to sleep and see what would happen. This is only a picture, and nobody notices.')}</p>
 				<Table {chairs} toggle={(id) => (asleep = asleep.includes(id) ? asleep.filter((a) => a !== id) : [...asleep, id])} middle={enough(chairs) ? t('Goes on') : t('Waits')} under={enough(chairs) ? t('new blocks come') : t('no new block')} />
 			</div>
@@ -49,7 +50,7 @@
 			<div class="block"><p class="quiet">{t('The treasury')}</p><p class="big">{nice(look.treasury)} <small>DUKT</small></p></div>
 			{#if pay.jobs}<div class="block"><p class="quiet">{t('Daily jobs')}</p><p class="big">{nice(pay.jobs.pool)} <small>DUKT</small></p></div>{/if}
 		</div>
-		<div class="block"><div class="between"><h2>{t('Three rooms in every block')}</h2><span class="soon">{t('Planned')}</span></div>
+		<div class="block"><Banner is="rooms" /><div class="between"><h2>{t('Three rooms in every block')}</h2><span class="soon">{t('Planned')}</span></div>
 			<p class="quiet">{t('Each room gets space of its own, so a busy game never blocks a vote.')}</p>
 			<ul class="rooms3">{#each ROOMS as [holds, face] (holds)}<li><img src={face} alt="" width="40" height="40" /><p>{holds}</p></li>{/each}</ul></div>
 	</div>

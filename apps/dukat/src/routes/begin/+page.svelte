@@ -4,8 +4,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { whyNot } from '#lib/api.ts';
+	import Scene from '#lib/ui/Scene.svelte';
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { keep, kept, resume, steps, type Step, type Way } from '#lib/begin.ts';
+	import type { SceneName } from '#lib/scenes.ts';
 	import { netJoin, netKnock } from '#lib/net.ts';
 	import { change, t, tongue, TONGUES, type Tongue } from '#lib/tongue.ts';
 	import { nice, nothing } from '#lib/words.ts';
@@ -100,6 +103,7 @@
 		return mine ? { address: mine.address, name: mine.name, mine: true } : other ? { address: other.account, name: other.name, mine: false } : null;
 	});
 
+	const PICTURE: Record<Step, SceneName> = { hello: 'hello', what: 'book', way: 'roads', invitation: 'letter', wallet: 'paper', chain: 'first', coins: 'donate', first: 'pay', end: 'quests' };
 	/** What Pip says on each screen. */
 	const PIP = $derived<Record<Step, string>>({
 		hello: t('Hi, I am Pip. I will walk with you until your first payment. It takes about five minutes.'),
@@ -129,6 +133,7 @@
 
 		{#key step}
 		<div class="screen">
+			<Banner is={PICTURE[step]} />
 			{#if step === 'hello'}
 				<h1 tabindex="-1" bind:this={title}>{t('Welcome to Dukát')}</h1>
 				<p>{t('A wallet, a small chain and a world to play in, all for practice. The coins are test coins: they are worth nothing, and nobody can buy or sell them.')}</p>
@@ -138,9 +143,9 @@
 			{:else if step === 'what'}
 				<h1 tabindex="-1" bind:this={title}>{t('What is what')}</h1>
 				<ul class="three">
-					<li><span class="tile"><Pixels icon="wallet" size={64} /></span><h2>{t('A wallet')}</h2><p>{t('It holds the key to your coins. The key never leaves this device.')}</p></li>
-					<li><span class="tile"><Pixels icon="network" size={64} /></span><h2>{t('A chain')}</h2><p>{t('A notebook that several computers keep together. Nobody can tear out a page.')}</p></li>
-					<li><span class="tile"><img src={coin} alt="" width="64" height="64" /></span><h2>{t('A dukát')}</h2><p>{t('A practice coin. You can send it, stake it and vote with the others.')}</p></li>
+					<li><span class="tile"><Scene name="keys" high={42} /></span><h2>{t('A wallet')}</h2><p>{t('It holds the key to your coins. The key never leaves this device.')}</p></li>
+					<li><span class="tile"><Scene name="chain" high={42} /></span><h2>{t('A chain')}</h2><p>{t('A notebook that several computers keep together. Nobody can tear out a page.')}</p></li>
+					<li><span class="tile"><Scene name="prices" high={42} /></span><h2>{t('A dukát')}</h2><p>{t('A practice coin. You can send it, stake it and vote with the others.')}</p></li>
 				</ul>
 				<div class="acts"><button class="go" onclick={on}>{t('Go on')}</button><button class="raised" onclick={back}>{t('Back')}</button></div>
 
@@ -261,8 +266,7 @@
 	.acts{margin-top:6px}.acts button{min-height:52px;padding-inline:24px;font-size:1.08rem}
 	.three{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 	.three li{display:grid;gap:8px;align-content:start}.three h2{font-size:1.5rem}
-	.tile{display:grid;place-items:center;height:128px;background:var(--raise);color:var(--hue);clip-path:var(--steps)}
-	.tile img{image-rendering:pixelated}
+	.tile{height:126px;overflow:hidden}
 	.doors3{display:grid;gap:10px}
 	.door{justify-content:flex-start;gap:22px;min-height:92px;padding:14px 24px 18px;background:var(--raise);text-align:start;font-size:1.2rem}
 	.door:hover:not(:disabled){background:color-mix(in srgb,var(--raise) 80%,var(--hue))}
@@ -279,7 +283,7 @@
 	@media(prefers-reduced-motion:reduce){.screen,.pip{animation:none}}
 	@media(max-width:640px){
 		.top{padding:calc(12px + env(safe-area-inset-top)) 16px 0}.card{padding:20px 18px 24px;margin:12px 0 18px}
-		.three{grid-template-columns:minmax(0,1fr);gap:14px}.three li{grid-template-columns:76px minmax(0,1fr);column-gap:14px;row-gap:2px}.three .tile{grid-row:1/3;height:76px}.tile :global(:is(svg,img)){width:44px;height:auto}
+		.three{grid-template-columns:minmax(0,1fr);gap:14px}.three li{grid-template-columns:120px minmax(0,1fr);column-gap:14px;row-gap:2px}.three .tile{grid-row:1/3}
 		.door{gap:14px;padding:12px 16px 15px}.door :global(svg){width:36px;height:auto}
 		.acts button{flex:1 1 100%}
 		.ground{min-height:112px;padding-bottom:10px;gap:10px}.pip :global(svg){width:64px;height:64px}.bubble{margin-bottom:14px;padding:9px 14px 11px;font-size:.95rem}

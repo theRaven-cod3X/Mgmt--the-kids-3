@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Whose coins stand behind this validator, on which terms, and what it is paid for.
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { dukaty } from '#lib/away.ts';
 	import Days from '#lib/ui/Days.svelte';
@@ -27,11 +28,11 @@
 {:else}
 	<div class="set">
 		<div class="pair">
-			<div class="block"><h2>{t('Who stands behind you')}</h2>
+			<div class="block"><Banner is="stake" /><h2>{t('Who stands behind you')}</h2>
 				<div><p class="big">{nice(v.stake)} <small>DUKT</small></p><Parts parts={[{ name: t('You'), size: own, says: coins(v.mine), ink: 'var(--pos)' }, { name: t('Others'), size: all - own, says: coins(dukaty(Math.max(0, all - own))), ink: 'var(--sun)' }]} /></div>
 				<p class="quiet small">{t('Your own stake: {0} of {1} DUKT', nice(v.mine), nice(app.network?.bond ?? '1000'))}</p>
 				<div class="acts"><button class="go" disabled={nothing(look.balance)} onclick={() => (open = 'stake')}>{t('Stake')}</button><button onclick={() => (open = 'unstake')}>{t('Take back')}</button></div></div>
-			<div class="block"><h2>{t('Your terms')}</h2>
+			<div class="block"><Banner is="licence" /><h2>{t('Your terms')}</h2>
 				<dl class="lines">
 					<div><dt>{t('What it keeps of the pay')}</dt><dd>{v.commission}%</dd></div>
 					<div><dt>{t('Weight')}</dt><dd>{weight ? nice(((100 * seat.power) / weight).toFixed(1)) : 0}%</dd></div>

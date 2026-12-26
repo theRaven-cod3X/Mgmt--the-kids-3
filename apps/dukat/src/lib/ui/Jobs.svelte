@@ -1,6 +1,7 @@
 <script lang="ts">
 	// What this computer can do for Pip beside keeping blocks (docs/PIP-NODE.md). Only the wallet that runs the validator offers it.
 	import { wallet } from '#lib/api.ts';
+	import Banner from './Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { coins, heard, nice, t } from '#lib/tongue.ts';
 	import { jobNames } from '#lib/shares.ts';
@@ -31,7 +32,7 @@
 
 {#if now}
 	<div class="block" style="margin-top:14px">
-		<h2>{t('Jobs for Pip')}</h2>
+		<Banner is="school" /><h2>{t('Jobs for Pip')}</h2>
 		<p class="quiet" style="margin:8px 0 14px">{t('Your computer can also work for Pip. The chain gives it one job a day, at midnight UTC. The weight of your validator stays the same.')}</p>
 		<fieldset class="ticks" style="margin:0"><legend class="hush">{t('Jobs for Pip')}</legend>
 			{#each Object.entries(JOBS) as [job, does] (job)}<label class="tick"><input type="checkbox" checked={wants.includes(job)} onchange={(e) => tick(job, e.currentTarget.checked)} /><span>{does}</span></label>{/each}

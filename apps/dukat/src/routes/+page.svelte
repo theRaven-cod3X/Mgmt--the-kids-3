@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The start page: the newest world, what waits for a word, and each place at a glance.
+	import Scene from '#lib/ui/Scene.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
@@ -57,12 +58,12 @@
 </script>
 
 {#if !app.me}<Welcome />{:else}
-	<div class="land"><h1>{t('Home')}</h1></div>
+	<div class="land"><Scene name="sky" high={50} over /><h1>{t('Home')}</h1></div>
 	{#if care}<div class="block row care" role="status"><div><p>{care.text}</p></div><a class="button" href={care.at}>{care.go}</a></div>{/if}
 	{#if look}
 		<Stay />
 		<div class="block first">
-			{#if world}<Moving {world} />{:else}<div class="empty"><Pixels icon="worlds" size={132} /></div>{/if}
+			{#if world}<Moving {world} />{:else}<div class="empty"><Scene name="grows" high={60} /></div>{/if}
 			<div>
 				<h2>{world ? t('World {0}', world.id.slice(0, 6)) : t('The main game')}</h2>
 				{#if world}<p class="quiet">{t('Board: {0}', square(world.side))} · {t('{0|generation|generations}', world.generations)}</p>

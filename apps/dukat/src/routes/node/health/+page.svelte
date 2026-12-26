@@ -1,5 +1,6 @@
 <script lang="ts">
 	// What keeps the validator well, and what it costs when it stays away or lies (tools/dukat-chain/dukat/ground.go).
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { dukaty } from '#lib/away.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -32,9 +33,9 @@
 				<div class="meter" aria-hidden="true"><i style:--w="{(100 * seat.missed) / seat.window}%"></i></div>
 				<p class="quiet">{t('At {0} the chain puts it to rest. That is about {1|hour|hours} away.', count(most), hours)}</p></div>
 		{/if}
-		<div class="block"><h2>{t('If it stays away for too long')}</h2><p class="quiet" style="margin-top:6px">{t('Each rest within one year costs more. The coins are burned, also those of people who stake with you.')}</p>
+		<div class="block"><Banner is="sleeps" /><h2>{t('If it stays away for too long')}</h2><p class="quiet" style="margin-top:6px">{t('Each rest within one year costs more. The coins are burned, also those of people who stake with you.')}</p>
 			<ol class="rests">{#each RESTS as cut, i (cut)}<li style:border-top-width="{4 + 5 * i}px"><p class="quiet">{i + 1}.{i === 2 ? ' +' : ''}</p><p class="big">{nice(String(cut))}%</p>{#if stake}<p><b>{coins(dukaty((stake * cut) / 100))}</b></p>{/if}{#if i === 2}<p class="quiet small">{t('The Assembly also votes about the licence.')}</p>{/if}</li>{/each}</ol></div>
-		<div class="block"><h2>{t('Two different blocks signed')}</h2><p style="margin-top:8px">{t('5% of the stake and the licence, for good. It happens when one key runs on two computers, so never do that.')}</p></div>
+		<div class="block"><Banner is="check" /><h2>{t('Two different blocks signed')}</h2><p style="margin-top:8px">{t('5% of the stake and the licence, for good. It happens when one key runs on two computers, so never do that.')}</p></div>
 		<div class="pair">
 			<div class="block"><h2>{node.card?.name ?? t('This node')}</h2>
 				<dl class="lines">
@@ -42,7 +43,7 @@
 					<div><dt>{t('Free disk')}</dt><dd>{units(node.freeGb + ' GB')}</dd></div>
 					{#if node.shared}<div><dt>{t('Others')}</dt><dd>{t('{0|computer is|computers are} connected', node.connected ?? 0)}</dd></div>{/if}
 				</dl></div>
-			<div class="block"><h2>{t('Messages')}</h2>
+			<div class="block"><Banner is="phone" /><h2>{t('Messages')}</h2>
 				<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, also while this app is closed')}</span></label>
 				<div class="acts"><a class="button" href="/node/machines">{t('Machines and backups')}</a></div></div>
 		</div>

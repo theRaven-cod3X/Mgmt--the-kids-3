@@ -1,5 +1,6 @@
 <script lang="ts">
 	// All the work a computer can do for the chain on one page: what each needs, what it brings, and how it stands now.
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { pay } from '#lib/pay.svelte.ts';
 	import Days from '#lib/ui/Days.svelte';
@@ -38,6 +39,7 @@
 </script>
 
 {#snippet head(name: string, icon: Icon, proof: Kind, on: boolean | 'soon')}
+	<Banner is={({ PoW: 'mining', PoG: 'bots', PoS: 'towers', ZK: 'proofs' } as const)[proof]} />
 	<div class="top"><Pixels {icon} size={34} /><div><h2>{name}</h2><Proof is={proof} long /></div>{#if on === 'soon'}<span class="soon">{t('Planned')}</span>{:else}<span class={['on', on && 'yes']}>{on ? t('It runs.') : t('It is off.')}</span>{/if}</div>
 {/snippet}
 {#snippet lines(all: [string, string][])}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { type Background, background, quit, whyNot } from '#lib/api.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { seasonOf } from '#lib/season.ts';
@@ -25,21 +26,22 @@
 		</label>
 	</div>
 	<div class="block">
-		<h2>{t('Look and helpers')}</h2>
+		<Banner is="hello" /><h2>{t('Look and helpers')}</h2>
 		<div class="mood">
 			<label class="tick"><input type="checkbox" checked={play.kept.guide} onchange={(e) => play.set('guide', e.currentTarget.checked)} /><span>{t('Pip helps from the corner')}</span></label>
 			<label class="tick"><input type="checkbox" checked={play.kept.seasons} onchange={(e) => play.set('seasons', e.currentTarget.checked)} /><span>{t('The seasons are here too. Now it is {0}', tongue === 'en' && !['birthday', 'christmas'].includes(now.id) ? now.name.toLowerCase() : now.name)}</span></label>
+			<label class="tick"><input type="checkbox" checked={play.kept.moving} onchange={(e) => play.set('moving', e.currentTarget.checked)} /><span>{t('The pictures move')}</span></label>
 			<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.set('party', e.currentTarget.checked)} /><span>{t('Squares fly when a quest is done')}</span></label>
 		</div>
 	</div>
 	<div class="block">
-		<h2>{t('Messages')}</h2>
+		<Banner is="phone" /><h2>{t('Messages')}</h2>
 		<div class="mood">
 			<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, also while this app is closed')}</span></label>
 			{#if app.unwatched && play.kept.alarms}<p class="note">{t('This computer cannot look after it while the app is closed.')}</p>{/if}
 		</div>
 	</div>
-	{#if back}<div class="block"><h2>{t('In the background')}</h2>
+	{#if back}<div class="block"><Banner is="machines" /><h2>{t('In the background')}</h2>
 	<div class="mood">
 		<label class="tick"><input type="checkbox" checked={back.stay} onchange={(e) => hold({ stay: e.currentTarget.checked })} /><span>{t('When I close the window, Dukát goes on in the background, with its messages, searches and practice members')}</span></label>
 		<label class="tick"><input type="checkbox" checked={back.login} onchange={(e) => hold({ login: e.currentTarget.checked })} /><span>{t('Start Dukát by itself in the background after I log in')}</span></label>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Scene from '#lib/ui/Scene.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { day, groupOf, nice, nothing, rode } from '#lib/words.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -39,7 +40,7 @@
 </script>
 
 {#if !app.me}<Welcome />{:else}
-	<div class="land"><h1>{app.me.name}</h1></div>
+	<div class="land"><Scene name="sky" high={50} over /><h1>{app.me.name}</h1></div>
 	{#if look}
 		<div class="purse">
 			<div class="block">

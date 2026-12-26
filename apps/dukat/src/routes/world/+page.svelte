@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The Block Worlds (docs/REALM.md): the big world and the city. They run in this window (ui/Game.svelte), or in the browser with Keplr.
 	import { whyNot, worldDrawn, worldHere, worldOpen, type GameRoom } from '#lib/api.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
@@ -59,12 +60,12 @@
 	{#if realm}
 		<p>{app.me ? t('It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.', app.me.name) : t('You can also try a walk as a guest, without a wallet. What a guest finds is not kept.')}</p>
 		<h2 style="margin-top:20px"><Pixels icon="temple" /> {AGES[realm.age] ?? realm.age}</h2>
-		<p class="quiet">{realm.nextAge ? t('This age of the world lasts {0} more. Then the sea is higher.', until(realm.nextAge, 0)) : t('This is the last age. The sea rises no further.')}</p>
+		<p class="quiet">{realm.nextAge ? t('This age of the world lasts {0} more. Then the sea is higher.', until(realm.nextAge, 0)) : t('This is the last age. The sea rises no further.')} <a href="/world/ages" style="color:var(--hue);font-weight:800">{t('The rising sea')}</a></p>
 	{/if}
 </section>
 
 <section class="block">
-	<h2><Pixels icon="city" /> {t('Kocúrkovo')}</h2>
+	<Banner is="stroll" /><h2><Pixels icon="city" /> {t('Kocúrkovo')}</h2>
 	<p>{t('Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.')}</p>
 	<p>{t('Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.')}</p>
 	<p class="quiet">{t('This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.')}</p>

@@ -64,6 +64,15 @@ The chain keeps no history of a wallet's pay. So the app looks once a minute at 
 
 The window has the indigo of Slovak blue print, by night and by day, with the cream of its flowers for the button to press. The kinds of work keep one colour each everywhere: orange for mining, green for jobs, blue for staking, violet for proofs. All of them are variables at the top of `src/app.css`. The game keeps its own night colours.
 
+## Pictures that move
+
+Every page has a banner in pixel art, and every large step has a picture of its own, for example each step of setting up a validator. They are drawn by code, so they cost no download and follow the width of the window.
+
+- [pixels.ts](../apps/dukat/src/lib/pixels.ts) is the brush and the colours, [scenes.ts](../apps/dukat/src/lib/scenes.ts) holds the figures and pictures, and `ABOVE` in it says which banner belongs to which page. [animals.ts](../apps/dukat/src/lib/animals.ts) draws the spirit animals from the game's own models.
+- Put a picture into a page with `<Banner is="name" />` from `src/lib/ui`. A picture is only decoration: screen readers skip it, so the text must say everything.
+- They stand still when the system asks for less motion or "The pictures move" is off in the settings, and they rest while nobody sees them.
+- `npm test` draws every picture at three widths and checks that every banner has its page.
+
 ## Quests, XP and levels
 
 45 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
