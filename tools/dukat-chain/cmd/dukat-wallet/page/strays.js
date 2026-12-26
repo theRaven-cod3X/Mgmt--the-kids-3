@@ -72,7 +72,7 @@ function nearest(ok, x, y) {
 export function strays(city) {
   const door = doorstep(city), seed = Math.abs(Math.floor(city.folk?.seed ?? 0)), ok = (x, y) => free(city, x, y) && [1, 2, 3, 4].every((k) => !what(city, x + k, y + k)); // not behind a house, when north is up
   const one = (kind, dx, doing, left, coat) => ({ kind, coat, ...(nearest(ok, Math.floor(door.x) + dx, Math.floor(door.y) + 1) || door), way: [0, 1], path: [], doing, next: doing, left, fish: false, runs: false, who: null });
-  const all = [one('dog', -2, 'puzzled', 3, seed % 4), one('cat', 3, 'sun', 9, (seed >> 2) % 4)];
+  const all = [one('dog', -2, 'puzzled', 3, seed % 4), one('cat', 3, 'sun', 9, (seed >>> 2) % 4)];
   grow(city, all); return all;
 }
 /** Brings in as many as a city of this size has, or lets the last ones go. */

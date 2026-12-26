@@ -1,30 +1,31 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
 import { BREATH, SPARE_GRAIN, TEMPLE } from './balance.js';
-import { SIGNS, WANTED, asked, away as cartBack, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
-import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, reachOf, read as sound, stock, restore, room, send, supply, swap, swapped, swapsOf, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
-import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
-import { CREW, brimful, rations, spareGrain, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
+import { SIGNS, WANTED, asked, away as cartBack, councilOf, meets, pause, progress } from './council.js';
+import { banquet, bored, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, aim, angry, doing, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, reachOf, read as sound, stock, restore, room, send, supply, swapped, swapsOf, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
+import { asksFor, MEAL, STEPS, TOOLED, TOOLS, closed, heardOf, hindered, knows, recipe, spare } from './craft.js';
+import { CREW, brimful, rations, spareGrain, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, hold, marching, outfit, ready, shutGoal, units, untrained } from './journey.js';
 import { chart } from './journey-map.js';
-import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, prepared, today, surge } from './polis.js';
+import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, asks, borders, counsel, groups, listened, polisOf, prepared, today, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
 import { soldier, Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, mayor, route, step } from './mayor.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
-import { caught, fetch as sendDog, peace, prank } from './mischief.js';
+import { peace, prank } from './mischief.js';
 import { CAT, DOG, VOICE } from './lines.js';
 import { ANIMALS, RACE, daysLeft, everybody, guestsOf, helpOf, ringOf, spot as spotOf, yearOf } from './guests.js';
 import { ZODIAC } from './zodiac.js';
 import { askSoul, costumed, soul, whenSoul } from './soul.js';
 import { said, speaker, story, tale } from './speaker.js';
-import { act as doDeed, deedOf, undone } from './deeds.js';
+import { deedOf, undone } from './deeds.js';
+import { chainRoom } from './chain-room.js';
 import { preview, sample, tilesOf } from './mosaic.js';
 import { unload } from './haul.js';
 import { atlas } from './world-view.js';
 import { recall, uncovered, wake, written } from './world.js';
-import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
+import { ROLES, deed, quarrel, roleOf, titleOf } from './roles.js';
 import { about, aside, heel, nameOf as strayName, ownDog, roam, strays, thief } from './strays.js';
-import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
+import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, tie, waiting } from './folk.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'dukat-city-to-try', HERE = 'dukat-city-here'; // one city on each land, and the land the player is on
@@ -40,7 +41,7 @@ const few = (n) => ({ 0.25: '¼', 0.5: '½' }[n] || String(n));
 const read = (land) => { try { return localStorage.getItem(slot(land)); } catch { return null; } };
 /** The city on a land, or null if there is none or it can't be read. */
 const cityOn = (land) => { const c = sound(read(land)); return c && landIn(c) === land ? c : null; };
-const store = (c) => { try { localStorage.setItem(slot(landIn(c)), JSON.stringify(c)); return true; } catch { return false; } };
+const store = (c) => { if (c.chain) return chain.store(); try { localStorage.setItem(slot(landIn(c)), JSON.stringify(c)); return true; } catch { return false; } };
 const ATLAS = 'dukat-atlas'; let drawnMap = 0; // what the player has seen of the world, the same for all four cities
 try { recall(localStorage.getItem(ATLAS) || ''); } catch { /* then fog lies everywhere */ }
 const keep = () => { if (uncovered() !== drawnMap) try { recall(localStorage.getItem(ATLAS) || ''); localStorage.setItem(ATLAS, written()); drawnMap = uncovered(); } catch { /* until the page is closed */ } return store(guest ? guest.own : city); };
@@ -59,6 +60,9 @@ let pace = 1, resume = 1, guided = false;
 let lane = null; // the plots of a road that Pip proposes
 let over = null; // the plot under the mouse
 const me = { on: false, x: null, y: null, way: [1, 0], path: [], keys: new Set() }; // the player's own figure, when it walks
+const chain = chainRoom({ city: () => city, whose: () => (guest ? guest.own : city), busy: () => Boolean(guest), show: () => show(), tell: (...a) => tell(...a), box: (id) => box(id), shut: () => shut(),
+  held() { const no = chain.held(); if (no) tell(no); return no; }, leave() { if (me.on) rest(); keep(); chain.leave(); shut(); me.x = null; },
+  enter(next) { if (guest) { guest.own = next; return; } change(next); founded = LANDS.filter((_, n) => cityOn(n)).length; show(); } }); // the cities on lands of the chain
 let pets = strays(city); // the stray dog and the stray cat. Nobody's, and never saved
 const dog = ownDog(coat); // the player's own dog, which is there whenever the figure walks
 const animals = () => (me.on && dog.x !== null ? [...pets, dog] : pets);
@@ -109,8 +113,8 @@ GROUPS.forEach(([name, kind, kinds], i) => {
 });
 /** A row of choices of which one is taken, such as the laws or the tolls. */
 const choices = (id, all, does) => all.map((a, i) => { const b = el('button', '', a.name); b.type = 'button'; b.addEventListener('click', () => { does(i); keep(); show(); }); $(id).append(b); return b; });
-const lawKeys = Object.keys(LAWS), lawButtons = choices('laws', Object.values(LAWS), (i) => { const no = decree(city, lawKeys[i]); tell(no || `Now the ${LAWS[lawKeys[i]].name.toLowerCase()} counts.`, !no); });
-const tollButtons = choices('tolls', TOLLS, (i) => { city.polis.toll = i; tell(TOLLS[i].about); });
+const lawKeys = Object.keys(LAWS), lawButtons = choices('laws', Object.values(LAWS), (i) => { const no = chain.act('law', [lawKeys[i]]); tell(no || `Now the ${LAWS[lawKeys[i]].name.toLowerCase()} counts.`, !no); });
+const tollButtons = choices('tolls', TOLLS, (i) => tell(chain.act('toll', [i]) || TOLLS[i].about));
 /** Opens a group of buildings, or closes them with -1. */
 function open(i) {
   guided = false; lane = null; over = null; group = i;
@@ -197,13 +201,13 @@ function here() {
   const left = !tool && !item && seen(city).find((g) => g.x === spot.x && g.y === spot.y);
   const name = left ? 'From a guest' : item ? title(item) : tool ? KINDS[tool].name : GROUNDS[g.ground];
   words($('card-name'), name);
-  words($('here'), lane ? `${plural(lane.length, 'plot')} of road to the market square · ${cost}. An ox cart on it carries twice as much and goes three times as fast.` : item ? `${state(item).replace(`${name}. `, '')} ${reaches(item.kind, item.x, item.y)}`.trim() : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}. ${reaches(tool, ...site)}`.trim() : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
+  words($('here'), chain.news() + (lane ? `${plural(lane.length, 'plot')} of road to the market square · ${cost}. An ox cart on it carries twice as much and goes three times as fast.` : item ? `${state(item).replace(`${name}. `, '')} ${reaches(item.kind, item.x, item.y)}`.trim() : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}. ${reaches(tool, ...site)}`.trim() : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`)));
   const preview = item || (site && !no ? { kind: tool, x: site[0], y: site[1], left: 0 } : null);
   const look = [k, preview?.id, preview?.x, preview?.y, city.best, city.folk.seed, daylight(city.minutes).season.name, !!city.party, item?.left > 0, item?.shut, item?.kind === 'home' && doing(city, item).word].join();
   $('face').hidden = !k;
   if (k && look !== shown) { shown = look; new Picture($('face')).portrait(k, city, preview || undefined); }
   $('do').hidden = !tool || !spot || Boolean(item) || Boolean(no);
-  words($('do'), lane ? 'Build this road' : 'Build here'); $('go-on').hidden = !waits(item); if (waits(item)) words($('go-on'), `Begin the ${TEMPLE[item.paid].name.replace(/^The /, '').toLowerCase()}`);
+  words($('do'), `${lane ? 'Build this road' : 'Build here'}${chain.price()}`); $('go-on').hidden = !waits(item); if (waits(item)) words($('go-on'), `Begin the ${TEMPLE[item.paid].name.replace(/^The /, '').toLowerCase()}${chain.price()}`);
   $('more').hidden = Boolean(tool) || Boolean(item) || ['sea', 'forest'].includes(g?.ground);
   $('rest').hidden = !item || !(recipe(city, item) || KINDS[item.kind]?.uses) || item.left > 0;
   $('research').hidden = item?.kind !== 'academy' || item.left > 0; $('set-out').hidden = item?.kind !== 'drill' || item.left > 0;
@@ -211,7 +215,7 @@ function here() {
   $('gate').hidden = item?.kind !== 'tower' || item.left > 0; words($('gate'), item?.shut ? 'Open the gate' : 'Close the gate');
   $('trade').hidden = item?.kind !== 'quay' || item.left > 0 || !joined(city).has(item.id);
   const who = livesIn(city, item); $('visit').hidden = !who; if (who) words($('visit'), `Visit ${nameOf(who)}`);
-  $('away').hidden = !item || item.kind === 'market';
+  $('away').hidden = !item || item.kind === 'market' || Boolean(chain.held()); words($('away'), `Take away${chain.price()}`);
   $('tiles').hidden = item?.kind !== 'market'; words($('tiles'), city.mosaic ? 'Change the mosaic' : 'Lay a mosaic');
 }
 function bar(name, right, part, small, won) {
@@ -243,7 +247,7 @@ function show() {
   $('stores').setAttribute('aria-label', `Stores. ${Object.entries(totals).map(([g, total]) => total.textContent + ' ' + g).join(', ')}`);
   const { day, hour, season } = daylight(city.minutes), next = STAGES[city.best + 1], events = streets(city);
   const date = `Day ${day} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(city.minutes % 60).padStart(2, '0')}`;
-  words($('stage-name'), `${founded > 1 ? LANDS[landIn(city)].name : STAGES[city.best].name} · ${season.name}`);
+  words($('stage-name'), `${city.chain ? chain.name().split(',')[0] : founded > 1 ? LANDS[landIn(city)].name : STAGES[city.best].name} · ${season.name}`);
   words($('date'), date);
   $('hall').setAttribute('aria-label', `Council. ${$('stage-name').textContent}. ${date}. ${events}`);
   for (const id of ['street', 'hall-street']) { $(id).hidden = !events; words($(id), events); }
@@ -266,7 +270,7 @@ function show() {
     for (const [g, n] of Object.entries(KINDS[kind].cost)) prices[g].classList.toggle('short', city.goods[g] < n);
   }
   $('needle').dataset.turn = String(view.turn);
-  here();
+  here(); chain.paint();
   verdict(); call();
   if (me.on) stand();
   if ($('folk-box').open) meetings();
@@ -294,7 +298,7 @@ function show() {
       $('swaps').replaceChildren(...list.map((o, k) => {
         const b = el('button', 'go', gone.includes(k) ? 'Done' : 'Swap'); b.type = 'button'; b.disabled = gone.includes(k) || gone.length >= swapsOf(city) || city.goods[o.give] < o.n;
         b.setAttribute('aria-label', `Swap ${o.n} ${o.give} for ${o.m} ${o.get}`);
-        b.addEventListener('click', () => { const no = swap(city, k); if (!no) deed(city, 'swap'); tell(no || `${o.m} ${o.get} for ${o.n} ${o.give}. A fair swap.`); keep(); show(); });
+        b.addEventListener('click', () => { const no = chain.act('swap', [k]); tell(no || `${o.m} ${o.get} for ${o.n} ${o.give}. A fair swap.`); keep(); show(); });
         return el('li', '', el('span', 'deal', icon(o.give), `${o.n} ${o.give}`, el('b', '', 'for'), icon(o.get), `${o.m} ${o.get}`), b);
       }));
     }
@@ -325,7 +329,7 @@ function school() {
       if (!has && !now) {
         const cost = el('p', 'cost'), b = el('button', 'go', 'Learn this'); b.type = 'button'; b.disabled = Boolean(no); b.setAttribute('aria-label', `Learn ${s.name}`);
         for (const [g, n] of Object.entries(s.cost)) cost.append(el('span', city.goods[g] < n ? 'short' : '', icon(g, 40), `${n} ${g}`));
-        b.addEventListener('click', () => { const why = learn(city, id); tell(why || `Your academy learns “${s.name}” now.`); keep(); show(); });
+        b.addEventListener('click', () => { const why = chain.act('learn', [id]); tell(why || `Your academy learns “${s.name}” now.`); keep(); show(); });
         li.append(cost); if (no) li.append(el('p', 'quiet small', no)); li.append(b);
       }
       return li;
@@ -352,7 +356,7 @@ const counters = [...Object.entries(UNITS).map(([id, u]) => counter('who', u.nam
 const troop = Object.entries(UNITS).map(([id, u]) => {
   const has = el('b', ''), b = el('button', '', 'Train'), why = el('p', 'quiet small'), pic = el('canvas', ''); b.type = 'button'; b.setAttribute('aria-label', `Train ${u.one}`); pic.width = pic.height = 104; pic.setAttribute('aria-hidden', 'true');
   soldier(pic, id);
-  b.addEventListener('click', () => { const no = train(city, id); tell(no || `${u.name} are training now.`); keep(); show(); });
+  b.addEventListener('click', () => { const no = chain.act('train', [id]); tell(no || `${u.name} are training now.`); keep(); show(); });
   $('crew').append(el('li', '', pic, has, el('p', '', u.about), el('p', 'quiet small', `${CREW} people. ${u.arms} arms, ${long(u.time)} of training. Finds the way ${u.way}, holds ${u.hold}.`), b, why));
   return () => { const mine = bandOf(city).filter((r) => r.kind === id), rest = mine.filter((r) => r.rest).length, no = untrained(city, id); words(has, `${u.name}: ${mine.length - rest} ready${rest ? `, ${rest} ${rest === 1 ? 'rests' : 'rest'}` : ''}`); b.disabled = Boolean(no); words(why, no || ''); why.hidden = !no; };
 });
@@ -382,7 +386,7 @@ function away() {
   words($('why-not'), o.who.length && no ? no : ''); $('depart').disabled = Boolean(no);
 }
 $('spare-go').addEventListener('click', () => box(knows(city, 'watch') ? 'trip-box' : 'study-box'));
-$('depart').addEventListener('click', () => { const no = depart(city, plan); tell(no || 'They set out! From now on they follow their own program.'); if (!no) { plan.units = {}; shut(); $('stage').focus(); } keep(); show(); });
+$('depart').addEventListener('click', () => { const no = chain.act('depart', [plan.goal, plan.units.scouts || 0, plan.units.guards || 0, plan.units.riders || 0, plan.spare || 0, plan.order]); tell(no || 'They set out! From now on they follow their own program.'); if (!no) { plan.units = {}; shut(); $('stage').focus(); } keep(); show(); });
 /** The part of the council that waits for the player: the trouble of the week, the two advisers, the families, the law and the borders. */
 let sat = '';
 function council() {
@@ -393,13 +397,13 @@ function council() {
     sat = key;
     const at = $('hall-box').contains(document.activeElement) && document.activeElement.closest('#trouble,#says,#asks');
     $('trouble').hidden = !t;
-    if (t) $('trouble').replaceChildren(el('h3', '', `${t.name}, tomorrow at dawn`), el('p', '', t.tell), el('p', '', el('b', '', 'Prepare: '), t.keep), el('p', '', el('b', '', `${t.let}: `), t.does), el('div', 'acts', button(t.let, () => letCome(city, !p.trouble.yield), p.trouble.yield), button('We have prepared', () => prepared(city), Boolean(p.trouble.ready))), el('p', 'quiet small', 'Both are good answers. Nothing is ever destroyed, and nobody dies.'));
+    if (t) $('trouble').replaceChildren(el('h3', '', `${t.name}, tomorrow at dawn`), el('p', '', t.tell), el('p', '', el('b', '', 'Prepare: '), t.keep), el('p', '', el('b', '', `${t.let}: `), t.does), el('div', 'acts', button(t.let, () => { const no = chain.act('letCome', [!p.trouble.yield]); if (no) tell(no); }, p.trouble.yield), button('We have prepared', () => prepared(city), Boolean(p.trouble.ready))), el('p', 'quiet small', 'Both are good answers. Nothing is ever destroyed, and nobody dies.'));
     $('says').hidden = !said && !t;
     const speak = said || (t && { stoic: t.stoic, cynic: t.cynic });
     if (speak) $('says').replaceChildren(...(said && said.moment !== 'trouble' ? [el('p', '', said.text)] : []), ...['stoic', 'cynic'].map((k) => el('p', 'said', el('b', '', `${ADVISERS[k].name}, ${ADVISERS[k].about}: `), speak[k])), ...(said && said.moment !== 'trouble' ? [el('div', 'acts', button('I have heard you both', () => listened(city, said.moment)))] : []));
     $('asks').hidden = !p.asks.length;
     $('asks').replaceChildren(el('h3', '', 'Families ask you'), ...p.asks.map((a, k) => el('div', 'block ask', el('p', '', asks(a)), el('div', 'acts',
-      button('Show me the place', () => { shut(); if (me.on) rest(); picture.go(a.x + 1.5, a.y + 1.5); spot = { x: a.x + 1, y: a.y + 1 }; tool = null; $('stage').focus(); }), button('Yes', () => { const no = answer(city, k, true); tell(no || 'The family thanks you.'); if (!no) flash('done', a.x, a.y, 3); }), button('Not now', () => answer(city, k, false))))));
+      button('Show me the place', () => { shut(); if (me.on) rest(); picture.go(a.x + 1.5, a.y + 1.5); spot = { x: a.x + 1, y: a.y + 1 }; tool = null; $('stage').focus(); }), button('Yes', () => { const no = chain.act('answer', [k, true]); tell(no || 'The family thanks you.'); if (!no) flash('done', a.x, a.y, 3); }), button('Not now', () => { const no = chain.act('answer', [k, false]); if (no) tell(no); })))));
     $('years').replaceChildren(...(p.log.length ? p.log.slice(-12).reverse().map((l) => el('li', '', el('b', '', `Day ${l.day}: `), l.text)) : [el('li', 'quiet', 'Nothing yet.')]));
     if (at) $('hall-title').focus({ preventScroll: true });
   }
@@ -425,8 +429,8 @@ function chamber() {
   words($('council-word'), p ? `${w.name}. ${w.text} For it ${SIGNS[w.sign]} will stand on the market square. It has all the time in the world.` : days ? `The council meets again in ${plural(days, 'day')}.${won ? ` ${plural(won, 'wish', 'wishes')} came true so far.` : ''}` : 'Three things for the common good. Pick one, or none. Nothing is lost if you wait.');
   $('wish-bar').hidden = !p; if (p) $('wish-bar').replaceChildren(...(wants ? [bar('Loads on their way', `${far.far}/${far.need}`, far.far / far.need), ...Object.entries(wants).map(([g, n]) => bar(cap(g), `${Math.min(n, Math.floor(city.goods[g]))}/${n}`, city.goods[g] / n, '', city.goods[g] >= n))] : [bar(w.party ? 'Days of dancing' : w.all ? 'Good days' : w.days ? 'Good days in a row' : 'So far', `${far.far}/${far.need}`, far.far / far.need, '', far.far >= far.need)]));
   $('wishes').hidden = Boolean(p) || !c.offer.length;
-  $('wishes').replaceChildren(...(p ? [] : c.offer).map((id) => { const o = WANTED[id], g = o.gives && goodsOf(asked(city, id)), b = act('', () => pickWish(city, id)); b.replaceChildren(el('b', '', o.name), el('span', '', `${o.text}${g ? ` Four loads of ${g}, one a day.` : ''}`), el('span', '', `${ADVISERS[o.side].name} likes this one. Thanks: ${SIGNS[o.sign]}.`)); return b; }));
-  $('wish-acts').replaceChildren(...(p ? [...(wants ? [act(cartBack(city) ? `The cart is back in ${plural(Math.ceil(cartBack(city) / 60), 'hour')}` : `Send ${goodsOf(wants)}`, (news) => handOver(city, news), true)] : []), act('Pick another one', () => pickWish(city, null))] : []));
+  $('wishes').replaceChildren(...(p ? [] : c.offer).map((id) => { const o = WANTED[id], g = o.gives && goodsOf(asked(city, id)), b = act('', () => chain.act('wish', [id])); b.replaceChildren(el('b', '', o.name), el('span', '', `${o.text}${g ? ` Four loads of ${g}, one a day.` : ''}`), el('span', '', `${ADVISERS[o.side].name} likes this one. Thanks: ${SIGNS[o.sign]}.`)); return b; }));
+  $('wish-acts').replaceChildren(...(p ? [...(wants ? [act(cartBack(city) ? `The cart is back in ${plural(Math.ceil(cartBack(city) / 60), 'hour')}` : `Send ${goodsOf(wants)}`, (news) => chain.act('give', [], news), true)] : []), act('Pick another one', () => chain.act('wish', [null]))] : []));
   if (wants) $('wish-acts').firstChild.disabled = !far.ready;
   if (at) $('council-title').focus({ preventScroll: true });
 }
@@ -474,7 +478,7 @@ function meetings() {
     if (n?.say) rest.append(el('p', 'you', `You: ${n.say}.`), el('p', 'said', n.end));
     if (about) rest.append(el('p', 'quiet', about));
     const can = answers(c);
-    if (can.length) rest.append(el('div', 'acts', ...can.map((a) => { const b = el('button', '', a.say); b.type = 'button'; b.setAttribute('aria-label', `${a.say}, to ${p.name}`); b.addEventListener('click', () => { reply(city, c, a.id); keep(); show(); const h = $('folk').querySelector(`[data-who="${c.id}"] h3`); h.tabIndex = -1; h.focus({ preventScroll: true }); h.closest('li').scrollIntoView({ block: 'nearest' }); }); return b; })));
+    if (can.length) rest.append(el('div', 'acts', ...can.map((a) => { const b = el('button', '', a.say); b.type = 'button'; b.setAttribute('aria-label', `${a.say}, to ${p.name}`); b.addEventListener('click', () => { const no = chain.act('say', [c.id, a.id]); if (no) tell(no); keep(); show(); const h = $('folk').querySelector(`[data-who="${c.id}"] h3`); h.tabIndex = -1; h.focus({ preventScroll: true }); h.closest('li').scrollIntoView({ block: 'nearest' }); }); return b; })));
     return li;
   }));
   $('tales').replaceChildren(...(f.log.length ? f.log.slice(-15).reverse().map((l) => el('li', '', el('b', '', `Day ${day(l.at)}: `), l.text)) : [el('li', 'quiet', 'Nothing yet.')]));
@@ -519,11 +523,11 @@ function roles() {
   if (q) {
     words($('case-end'), ''); words($('case-word'), q.about);
     for (const k of ['a', 'b']) $(`case-${k}`).replaceChildren(el('b', '', `${q[k].name}: `), `“${q[k].says}”`);
-    $('case-say').replaceChildren(...q.say.map(({ at, text }) => { const b = el('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const end = rule(city, at); if (!end) return; keep(); show(); words($('case-end'), end); $('role-title').focus({ preventScroll: true }); $('role-box').scrollTop = 0; }); return b; }));
+    $('case-say').replaceChildren(...q.say.map(({ at, text }) => { const b = el('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const out = [], no = chain.act('judge', [at], out), end = no || out[0]; keep(); show(); words($('case-end'), end); $('role-title').focus({ preventScroll: true }); $('role-box').scrollTop = 0; }); return b; }));
   }
   $('roles').replaceChildren(...Object.entries(ROLES).map(([k, r]) => {
     const title = titleOf(city, k, done), b = el('button', k === now ? 'go' : '', k === now ? 'This is you' : `Become ${r.name.toLowerCase()}`), c = el('canvas'), li = el('li', 'block'); b.type = 'button'; b.dataset.role = k; b.setAttribute('aria-pressed', String(k === now));
-    b.addEventListener('click', () => { become(city, k); words($('case-end'), ''); keep(); show(); });
+    b.addEventListener('click', () => { words($('case-end'), chain.act('role', [k]) || ''); keep(); show(); });
     c.width = 160; c.height = 200; c.setAttribute('aria-hidden', 'true'); figure(c, mayor(look, k), 1);
     li.append(c, el('div', '', el('h3', '', r.name), el('p', '', r.about), title ? el('p', 'said', `Title: ${title}`) : '', el('ul', '', ...r.tasks.map((t) => { const far = Math.min(t.need, Math.floor(t.far(city, done))); return bar(t.text, `${far}/${t.need}`, far / t.need, '', far >= t.need); })), el('div', 'acts', b)));
     if (k === now && LEADS[k]) { const [word, to] = LEADS[k], a = to ? el('button', '', word) : el('a', 'button', word); if (to) { a.type = 'button'; a.addEventListener('click', () => box(to)); } else a.href = 'puzzles.html'; li.querySelector('.acts').append(a); }
@@ -545,7 +549,7 @@ function mischief() {
   if (kept) $('strays').querySelector(`[data-item="${kept}"]`)?.focus({ preventScroll: true });
   if (lost) $('fuss-title').focus({ preventScroll: true });
 }
-$('send-dog').addEventListener('click', () => { const did = sendDog(city); if (!did) return; $('fuss-title').focus({ preventScroll: true }); keep(); show(); shut(); speak(DOG, 'sent', did); if (!wishes.voices) tell(did, false, true); $('stage').focus({ preventScroll: true }); });
+$('send-dog').addEventListener('click', () => { const out = [], no = chain.act('dog', [], out), did = out[0]; if (no) { tell(no); return; } $('fuss-title').focus({ preventScroll: true }); keep(); show(); shut(); speak(DOG, 'sent', did); if (!wishes.voices) tell(did, false, true); $('stage').focus({ preventScroll: true }); });
 $('let-play').addEventListener('click', () => { if (city.polis.mess) city.polis.mess.seen = true; keep(); show(); shut(); speak(CAT, 'played'); $('stage').focus({ preventScroll: true }); });
 /** Where the things lie that they knocked over: at the market square, or on a road beside it. */
 function mess() {
@@ -558,13 +562,13 @@ function mess() {
 
 function put() {
   if (lane) { // the whole road that Pip proposed, at once
-    let n = 0, no = null; for (const [x, y] of lane) { const why = build(city, 'road', x, y); if (why) no = why; else n++; }
+    let n = 0, no = null; chain.start(); for (const [x, y] of lane) { const why = chain.act('build', ['road', x, y]); if (why) no = why; else n++; } chain.end();
     tell(n ? `${plural(n, 'plot')} of road. ${no || 'The builders begin.'}` : no); lane = null; guided = false; spot = null; tool = null; over = null;
     show(); $(wishes.guide ? 'suggest' : 'show-tip').focus({ preventScroll: true }); keep(); return;
   }
   if (!tool) { if (spot && !what(city, spot.x, spot.y)) open(0); return; }
   if (!spot || what(city, spot.x, spot.y)) return;
-  const [x, y] = fit(city, tool, spot.x, spot.y), no = build(city, tool, x, y);
+  const [x, y] = fit(city, tool, spot.x, spot.y), no = chain.act('build', [tool, x, y]);
   if (no) tell(no); else if (!KINDS[tool].line) flash('done', x, y, wide(tool));
   if (!no && guided) {
     guided = false; spot = null; tool = null; over = null;
@@ -575,16 +579,16 @@ function put() {
 function drop() {
   const item = spot && what(city, spot.x, spot.y);
   if (!item) return;
-  const no = clear(city, item); tell(no || `${KINDS[item.kind].name} taken away. ${KINDS[item.kind].line ? '' : 'Some of the goods came back.'}`);
+  const no = chain.act('clear', [item.x, item.y]); tell(no || `${KINDS[item.kind].name} taken away. ${KINDS[item.kind].line ? '' : 'Some of the goods came back.'}`);
   if (!no) flash('fall', item.x, item.y, wide(item.kind));
   keep(); show();
   if (document.activeElement === document.body) $('stage').focus();
 }
 const off = () => { if (me.on) { rest(); return; } guided = false; lane = null; over = null; tool = null; spot = null; group = -1; show(); $('stage').focus(); };
-$('do').addEventListener('click', put); $('away').addEventListener('click', drop); $('gate').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = chain(city, i); tell(no || (i.shut ? 'The gate is closed.' : 'The gate is open.')); keep(); show(); }); $('rest').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y); if (i) { i.rest = !i.rest; keep(); show(); } }); $('more').addEventListener('click', () => open(0)); $('card-off').addEventListener('click', off);
+$('do').addEventListener('click', put); $('away').addEventListener('click', drop); $('gate').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = i ? chain.act('gate', [i.x, i.y]) : 'Nothing stands here.'; tell(no || (i.shut ? 'The gate is closed.' : 'The gate is open.')); keep(); show(); }); $('rest').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y); if (i) { const no = chain.act('rest', [i.x, i.y]); if (no) tell(no); keep(); show(); } }); $('more').addEventListener('click', () => open(0)); $('card-off').addEventListener('click', off);
 $('research').addEventListener('click', () => box('study-box'));
-$('go-on').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = goOn(city, i); tell(no || `The builders begin with ${TEMPLE[i.paid - 1].name.toLowerCase()}.`); if (!no) flash('done', i.x, i.y, wide(i.kind)); keep(); show(); });
-$('bake').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = bake(city, i, !i?.bakes); tell(no || (i.bakes ? 'Now they bake cakes from flour and fruit.' : 'Now they bake bread from flour.')); keep(); show(); });
+$('go-on').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = chain.act('goOn', [i.x, i.y]); tell(no || `The builders begin with ${TEMPLE[i.paid - 1].name.toLowerCase()}.`); if (!no) flash('done', i.x, i.y, wide(i.kind)); keep(); show(); });
+$('bake').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = chain.act('bake', [i.x, i.y, !i.bakes]); tell(no || (i.bakes ? 'Now they bake cakes from flour and fruit.' : 'Now they bake bread from flour.')); keep(); show(); });
 $('pace').addEventListener('click', () => { pace = (pace + 1) % PACES.length; show(); });
 
 // ---------- the bar and its boxes ----------
@@ -610,7 +614,7 @@ $('suggest').addEventListener('click', () => {
   show(); $('card').scrollTop = 0;
   $('stage').focus({ preventScroll: true });
 });
-$('menu').addEventListener('click', () => { words($('menu-word'), keep() ? 'Saved. This browser keeps the city.' : 'Saving is off. This city lasts until you leave.'); box('menu-box'); });
+$('menu').addEventListener('click', () => { words($('menu-word'), keep() ? (city.chain ? 'This browser keeps what comes after the last save.' : 'Saved. This browser keeps the city.') : 'Saving is off. This city lasts until you leave.'); box('menu-box'); });
 $('calls').addEventListener('click', () => { box('folk-box'); $('folk-box').scrollTop = 0; });
 $('visit').addEventListener('click', () => { const c = livesIn(city, spot && what(city, spot.x, spot.y)); box('folk-box'); $('folk').querySelector(`[data-who="${c?.id}"]`)?.scrollIntoView({ block: 'center' }); });
 $('trade').addEventListener('click', () => box('swap-box'));
@@ -637,8 +641,8 @@ function respectMotion() {
 still.addEventListener('change', respectMotion); respectMotion();
 $('hide-tip').addEventListener('click', () => { preference('guide', false); $('show-tip').focus(); });
 $('show-tip').addEventListener('click', () => { preference('guide', true); $('suggest').focus(); });
-$('deed-do').addEventListener('click', () => { const no = doDeed(city); tell(no || city.polis.log.at(-1).text, !no); keep(); show(); if (!no) $('deed-title').focus({ preventScroll: true }); });
-for (const [id, great] of [['feast', false], ['banquet', true]]) $(id).addEventListener('click', () => { const no = feast(city, great); tell(no || (great ? 'The great feast begins!' : 'The feast begins!'), !no); if (!no) shut(); keep(); show(); });
+$('deed-do').addEventListener('click', () => { const no = chain.act('deed'); tell(no || city.polis.log.at(-1).text, !no); keep(); show(); if (!no) $('deed-title').focus({ preventScroll: true }); });
+for (const [id, great] of [['feast', false], ['banquet', true]]) $(id).addEventListener('click', () => { const no = chain.act('feast', [great]); tell(no || (great ? 'The great feast begins!' : 'The feast begins!'), !no); if (!no) shut(); keep(); show(); });
 const JOINED = 'dukat-practice-connected'; // the other pages open the wallet by themselves while this is kept
 try { $('logout').hidden = !localStorage.getItem(JOINED); } catch { /* nobody is logged in */ }
 $('logout').addEventListener('click', () => { keep(); localStorage.removeItem(JOINED); $('logout').hidden = true; words($('menu-word'), 'Logged out. Your wallet stays safe in Keplr, and the city is saved.'); });
@@ -663,7 +667,7 @@ const point = (e) => { const r = stage.getBoundingClientRect(); return [(e.clien
 function pave(at) {
   const from = spot || { x: at[0], y: at[1] }; let { x, y } = from, no = null;
   for (;;) {
-    if (!what(city, x, y)) no = build(city, tool, x, y) || no;
+    if (!what(city, x, y)) no = chain.act('build', [tool, x, y]) || no;
     if (x === at[0] && y === at[1]) break;
     if (x !== at[0]) x += Math.sign(at[0] - x); else y += Math.sign(at[1] - y);
   }
@@ -672,7 +676,7 @@ function pave(at) {
 }
 stage.addEventListener('pointerdown', (e) => {
   stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId, point(e));
-  if (pointers.size === 1) { moved = 0; drawing = Boolean(tool && KINDS[tool].line); if (drawing) { const at = picture.pick(...point(e)); spot = at && { x: at[0], y: at[1] }; } } else { moved = 99; spread = 0; mid = null; drawing = false; }
+  if (pointers.size === 1) { moved = 0; drawing = Boolean(tool && KINDS[tool].line); if (drawing) { const at = picture.pick(...point(e)); spot = at && { x: at[0], y: at[1] }; chain.start(); } } else { moved = 99; spread = 0; mid = null; drawing = false; chain.end(); }
 });
 stage.addEventListener('pointermove', (e) => {
   const now = point(e), was = pointers.get(e.pointerId);
@@ -693,7 +697,7 @@ stage.addEventListener('pointermove', (e) => {
 let met = null, until = 0; // the stray that was asked for last has a ring around it for a while
 /** The animals of the zodiac that are here now, each with its place. */
 const visitors = () => guestsOf(city).map((animal) => ({ animal, ...spotOf(city, animal) })).filter((g) => g.x !== undefined);
-const others = () => LANDS.map((land, n) => (n === landIn(city) ? null : cityOn(n))).filter(Boolean).map((c) => ({ name: LANDS[landIn(c)].name, goods: c.goods, room: room(c) }));
+const others = () => LANDS.map((land, n) => (!city.chain && n === landIn(city) ? null : cityOn(n))).filter(Boolean).map((c) => ({ name: LANDS[landIn(c)].name, goods: c.goods, room: room(c) }));
 /** What an animal can tell now, and the button that leads to it. */
 function hint(animal) {
   const h = helpOf(city, animal, others()), where = h.item || h.at;
@@ -742,7 +746,7 @@ const petAt = (px, py) => animals().find((a) => { if (!unhidden(Math.floor(a.x),
 const guestAt = (px, py) => !guest && visitors().find((g) => { if (!g.over && !unhidden(Math.floor(g.x), Math.floor(g.y))) return false; const [x, y] = picture.at(...picture.spin(g.x, g.y), picture.level(Math.floor(g.x), Math.floor(g.y)) * picture.lift + picture.cube * ((g.over || 0) + 7)); return Math.hypot(px - x, py - y) < Math.max(picture.step * 1.1, 16 * picture.dpr); });
 const up = (e) => {
   if (!pointers.delete(e.pointerId)) return;
-  mid = null;
+  mid = null; if (!pointers.size) chain.end();
   if (drawing && moved > 6) { drawing = false; keep(); show(); return; }
   if (e.type !== 'pointerup' || moved > 6) return;
   const at = picture.pick(...point(e));
@@ -905,6 +909,7 @@ $('mosaic-find').addEventListener('click', () => findWorlds());
 $('mosaic-try').addEventListener('click', () => { looking++; $('mosaic-find').disabled = false; words($('mosaic-word'), 'This one is made up. It belongs to nobody.'); $('mosaic-list').replaceChildren(stone({ id: SAMPLE, side: 32 }, sample())); });
 $('mosaic-off').addEventListener('click', () => { delete city.mosaic; keep(); show(); $('mosaic-title').focus({ preventScroll: true }); });
 { const from = /^#mosaic=([0-9a-zA-Z-]{1,80})$/.exec(location.hash); if (from) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!guest) { box('mosaic-box'); findWorlds(from[1]); } }, 0); } }
+{ const to = /^#land=(\d{1,9})-(\d{1,9})$/.exec(location.hash); if (to) { history.replaceState(null, '', location.pathname); setTimeout(() => { box('city-box'); chain.list({ planet: Number(to[1]), land: Number(to[2]) }); }, 0); } } // from the Block Worlds to the city of a land
 if (location.hash === '#walk') { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!me.on && !guest) walk(); }, 0); } // somebody comes in from the wide world, on foot
 $('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
 for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());
@@ -913,28 +918,31 @@ for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('cli
 
 /** Goes to another own city. The one left behind waits, and no time goes by there. */
 function travel(next) {
-  if (me.on) rest(); keep(); shut(); me.x = null;
+  { const no = chain.held(); if (no) { tell(no); return; } }
+  if (me.on) rest(); keep(); chain.leave(); shut(); me.x = null;
   change(known(next)); keep(); founded = LANDS.filter((_, n) => cityOn(n)).length; try { localStorage.setItem(HERE, String(landIn(city))); } catch { /* until the page is closed */ }
   picture.go(50, 46); show(); tell(LANDS[landIn(city)].name, true); $('stage').focus({ preventScroll: true });
 }
 /** Another tab has saved the city of this one, or this page comes back from the browser's memory. The saved city is the newer one, so it counts here too. */
 function renew() {
+  if ((guest ? guest.own : city).chain) return;
   const now = cityOn(landIn(guest ? guest.own : city));
   if (!now) return;
   if (guest) { guest.own = known(now); return; }
   change(known(now)); show();
 }
 addEventListener('storage', (e) => {
+  chain.heard(e.key);
   if (e.key === slot(landIn(guest ? guest.own : city))) renew();
   else if (e.key?.startsWith(SAVE)) { counted = ''; if (!guest) show(); }
 });
 addEventListener('pageshow', (e) => { if (e.persisted) renew(); cartIn(); });
 /** A cart with wood and stone from a walk in the world is unloaded, once in a city day. */
-function cartIn() { const text = !guest && unload(city); if (text) { keep(); show(); tell(text); } }
+function cartIn() { const text = !guest && !city.chain && unload(city); if (text) { keep(); show(); tell(text); } }
 for (const g of GOODS) { const o = el('option', '', cap(g)); o.value = g; $('cargo').append(o); }
 let counted = '';
 function cities() {
-  const here = landIn(city), no = moored(city), key = [here, no, city.best, people(city), city.goods[$('cargo').value] >= CARGO].join();
+  const here = city.chain ? -1 : landIn(city), no = city.chain ? 'Ships leave from your practice cities.' : moored(city), key = [here, no, city.best, people(city), city.goods[$('cargo').value] >= CARGO].join();
   if (key === counted) return;
   counted = key;
   const all = LANDS.map((_, n) => (n === here ? city : cityOn(n))), at = document.activeElement?.dataset.land;
@@ -946,7 +954,7 @@ function cities() {
     return el('li', '', pic, el('div', '', el('h3', '', land.name), el('p', 'quiet', c ? `${STAGES[c.best].name} · ${plural(people(c), 'person', 'people')}` : 'Nobody lives here yet')), el('div', 'rest', el('p', '', land.about),
       n === here ? el('p', 'quiet', 'You are here.') : el('div', 'acts', c ? button(`Go to ${land.name}`, () => { const next = cityOn(n); if (next) travel(next); }, false) : button('Found a city', () => { if (!keep()) { words($('ship-word'), 'Saving is off in this browser, so a second city would be lost.'); return; } if (cityOn(n)) { counted = ''; cities(); return; } const next = found(city, n); if (next) { deed(city, 'found'); travel(next); } }, Boolean(no)))));
   }));
-  $('boats').hidden = founded < 2;
+  $('boats').hidden = founded < 2 || Boolean(city.chain);
   $('boat-to').replaceChildren(...all.flatMap((c, n) => {
     if (!c || n === here) return [];
     const b = el('button', '', `Send to ${LANDS[n].name}`); b.type = 'button';
@@ -1154,11 +1162,11 @@ function frame(now) {
   const seconds = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = drawn = now;
   owed += seconds * PACES[pace][1];
-  const minutes = Math.floor(owed / 5) * 5;
+  const passed = Math.floor(owed / 5) * 5, minutes = guest ? passed : chain.time(passed); owed -= passed - minutes;
   if (minutes && guest) { owed -= minutes; city.minutes += minutes; changed = true; } // only the sun moves on a visit
   else if (minutes) {
     owed -= minutes; changed = true; snapshot = '';
-    const slow = near && Date.now() > rests, news = live(city, minutes, slow || thinks);
+    const slow = !city.chain && near && Date.now() > rests, news = live(city, minutes, !city.chain && (slow || thinks));
     if (slow) think();
     moments();
     if (news.length) {
@@ -1178,7 +1186,7 @@ function frame(now) {
   const wet = (x, y) => Boolean(flood?.now && flood.far[y * SIZE + x] > 0 && flood.far[y * SIZE + x] <= flood.most);
   if (animate) { const { hour, season } = daylight(city.minutes); roam(city, pets, seconds, { walkers, me: me.on ? me : null, hour, winter: season.name === 'Winter', wet, shown: unhidden }); } else aside(city, pets, wet);
 
-  if (thief(pets, !guest && city.polis?.mess?.kind === 'fish', me.on ? me : null, animate)) { const said = caught(city); pets[1].fish = pets[1].thief = false; keep(); show(); tell(said, false, true); }
+  if (thief(pets, !guest && city.polis?.mess?.kind === 'fish', me.on ? me : null, animate)) { const out = [], no = chain.act('caught', [], out); pets[1].fish = pets[1].thief = false; if (!no) { keep(); show(); tell(out[0], false, true); } }
 
   if ($('world-box').open) { globe.draw(now, seconds); return; }
   picture.fit();

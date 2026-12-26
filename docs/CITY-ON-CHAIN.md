@@ -1,10 +1,12 @@
 # The city on the chain
 
-The owner of a land can build a Slovak city on it (`tools/dukat-chain/realm/town.go`). The browser plays it at once, and the chain has the last word. So far the chain, the wallet and the rules can do this. The city's page still plays only its practice lands.
+The owner of a land can build a Slovak city on it (`tools/dukat-chain/realm/town.go`). The browser plays it at once, and the chain has the last word. In the city's page, under “Your cities”, “Show my lands” lists the lands of a wallet. The four practice cities stay in the browser and need no wallet.
 
 **Nothing is believed.** The page writes down each move with the time that went by before it (`page/moves.js`). A save hands in this log, `MsgSaveCity { owner, planet, land, number, log }`. Every validator plays it again by the same rules (`realm/city`) and keeps what comes out. A log with a move that was not possible is refused as a whole.
 
 **What costs a groš.** Each save. Whatever is built, made bigger or taken away must be the last thing in a log, and alone, so each building is a transaction of its own that a block takes in. A piece of road or wall drawn in one go counts as one. Everything else, such as research, expeditions and feasts, goes along with the next save. One save holds at most ten days of the city.
+
+**The page** (`page/chain-room.js`) stands still while a block takes a building in. If the wallet or the chain says no, the player tries again or takes the building back, and nothing else happens until then. If it is not clear whether a block has it, the page looks before it sends anything twice. What comes after the last save waits in the browser. If the chain has a newer city, that one counts. `node scripts/check-lands.cjs` tries all this with a stand-in for the chain.
 
 **The ground** follows from the world alone (`realm/city/land.go`). It is the land around the camp, three squares for each plot. Where it lacks room or soil it is completed, so that a great temple can stand on every land.
 
