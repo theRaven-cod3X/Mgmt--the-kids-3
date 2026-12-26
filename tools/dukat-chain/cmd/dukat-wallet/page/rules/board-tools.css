@@ -1,0 +1,31 @@
+/* The drawing tools under every board (board-tools.js). The colours come from the place they stand in. */
+.bt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(100%, 520px); margin-inline: auto; }
+.bt-tool { appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; margin: 0; padding: 4px 10px; border: 2px solid transparent; border-radius: 0;
+  font: inherit; font-size: .92rem; font-weight: 700; line-height: 1.1; color: var(--pl-word, var(--ink, inherit)); background: var(--pl-raise, var(--paper, #28326E)); cursor: pointer; clip-path: var(--pl-steps, none); touch-action: manipulation; }
+.bt-row[hidden], .bt-tool[hidden] { display: none !important; }
+.bt-tool svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bt-tool:is([data-tool="pencil"], [data-tool="eraser"], [data-tool="undo"]) { flex: 1 1 auto; white-space: nowrap; }
+.bt-row .bt-tool:not([data-tool="pencil"], [data-tool="eraser"], [data-tool="undo"]) { flex: 1 1 44px; }
+/* On a phone a larger board has all seven tools in one row, as pictures; each keeps its name for a screen reader and as a tip. */
+@media (max-width: 519px), (max-height: 480px) {
+  .bt-row.is-large { flex-wrap: nowrap; gap: 4px; }
+  .bt-row.is-large .bt-tool.bt-tool { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+  .bt-row.is-large .bt-tool span { display: none; }
+}
+.bt-tool[aria-pressed="true"] { color: #14173A; background: var(--pl-here, #FFCC73); }
+.bt-tool:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+/* The pieces under the adults' drawing boards. */
+.draw-tools { display: grid; gap: 8px; width: 100%; min-width: 0; }
+.draw-tools > p { margin: 0; text-align: center; }
+.piece-tray { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 2px 2px 6px; }
+.piece-tray .btn { flex: 1 0 84px; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 70px; padding: 6px; font-size: .88rem; }
+.piece-tray canvas { max-width: 44px; max-height: 32px; padding: 3px; box-sizing: content-box; background: #14173A; }
+@media (min-width: 800px) { .piece-tray.is-phone { display: none; } }
+.toy-desk .piece-tray { margin-bottom: 8px; max-width: 520px; }
+.cell.is-spot { outline: 3px solid #E39B1C; outline-offset: -2px; }
+/* A finger that goes up or down takes the piece along; sideways it moves the row of pieces. */
+.bt-piece { touch-action: pan-x; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bt-piece:active { cursor: grabbing; }
+.bt-held { position: fixed; z-index: 90; inset: 0 auto auto 0; pointer-events: none; filter: drop-shadow(0 3px 5px #0009); opacity: .92; }
+@media (min-width: 800px), (max-height: 480px) and (min-width: 520px) { .bt-piece { touch-action: none; } }
+@media (forced-colors: active) { .bt-tool { border-color: ButtonText; } .bt-tool[aria-pressed="true"] { background: Highlight; color: HighlightText; } }

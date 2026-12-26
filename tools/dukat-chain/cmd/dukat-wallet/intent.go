@@ -19,6 +19,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
@@ -56,8 +57,11 @@ type intent struct {
 	Small  string `json:"small,omitempty"`  // play: the 8 by 8 drawing, 0 or 1 for each square
 	Big    string `json:"big,omitempty"`    // play: the 16 by 16 drawing
 	Color  uint32 `json:"color,omitempty"`  // play: 1 red, 2 green, 3 blue
-	Guess  string `json:"guess,omitempty"`  // play: few, same or more; lives or dies on an older chain
-	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
+	Number uint32 `json:"number,omitempty"` // lanterns: which world, as its code says
+	// lanterns: what the player drew on each of the six boards, and at half-time
+	Drawings []mining.LanternDrawing `json:"drawings,omitempty"`
+	Guess    string                  `json:"guess,omitempty"`  // play: few, same or more; lives or dies on an older chain
+	MaxFee   string                  `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
 	// open_world: what the owner draws on the next board (mining/hand.go), or nothing
 	Drawing []byte `json:"drawing,omitempty"`
 	Nonce   uint64 `json:"nonce,omitempty"` // solve_world, find_planet: the answer

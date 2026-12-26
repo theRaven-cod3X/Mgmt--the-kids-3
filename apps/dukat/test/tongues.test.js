@@ -10,6 +10,9 @@ import { PUZZLES } from '../src/lib/puzzles.ts';
 import { CHAPTERS, LEVELS, QUESTS } from '../src/lib/quests.ts';
 import { PIECES, PRIZES, WEEK_ANIMALS } from '../src/lib/rules.ts';
 import { SEEDS } from '../../../tools/dukat-chain/cmd/dukat-wallet/page/shapes.js';
+import { sharedWords } from '../../../public/shared-words.js';
+import { appWords, gameTexts } from '../../../scripts/app-words.mjs';
+import { gameWords } from '../src/lib/game-words.js';
 import { STORY } from '../src/lib/story.ts';
 import { coins, count, dir, heard, nice, speak, t, TONGUES, typed } from '../src/lib/tongue.ts';
 
@@ -67,6 +70,11 @@ test('every text of the translated rooms is there in each language, and none is 
 		assert.deepEqual(Object.keys(words).sort(), wanted, to);
 		assert.deepEqual(Object.keys(chain), heard, to);
 	}
+});
+
+test('the lantern game speaks every language of the window, in the website’s words', () => {
+	assert.equal(readFileSync(new URL('lib/game-words.js', SOURCE), 'utf8'), appWords(), 'run node scripts/app-words.mjs');
+	for (const to of OTHERS) for (const text of gameTexts()) assert.ok(sharedWords[to][text] ?? gameWords[to][text], to + ': ' + text);
 });
 
 test('the languages are those of the website, in its order', () => {

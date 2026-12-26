@@ -30,7 +30,8 @@ import { GROUND, LAMPS, SEA, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf,
  * @property {('both' | 'beep')[]} rounds who won each round so far: the player and Pip, or Beep
  * @property {Unit[]} units the player's own patterns, for this visit
  * @property {Uint8Array | null} first the board when this round began to run
- * @property {{ start: Uint8Array, half: Uint8Array }[]} past every finished round, to show it again
+ * @property {{ start: Uint8Array, half: Uint8Array, drawn: number[], added: number[] }[]} past every finished round, to show it again, with the squares the player drew in it
+ * @property {number[]} [added] what the player added at half-time of this round, once it goes on
  * @property {number[]} lit for each lantern of this board whose life came first, or 0
  * @property {number} looks how often the player may still look ahead in this round
  * @property {boolean[][]} stars the three stars of every finished round
@@ -49,6 +50,7 @@ import { GROUND, LAMPS, SEA, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf,
  * @property {(state: SharedState) => void} [onState]
  * @property {() => Node[]} [menu] what the page adds to the game menu
  * @property {(state: SharedState) => Node[]} [after] what the page adds below the result of a round
+ * @property {(state: SharedState) => { label: string, press: () => void } | null} [finish] where the way on leads at the end of the last round, in place of the planet, which keeps a smaller button
  * @property {(message: string) => void} [announce]
  * @property {(way: { back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }) => void} [bar] a page with a bar of its own shows the way back and on there
  */
@@ -66,8 +68,21 @@ const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', 
 export const freshWorld = (world, units = []) => ({ world, step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
   board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
 
-/** @param {SharedOptions} options @returns {{ el: HTMLElement, stop: () => void }} */
-export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], announce, bar, review }) {
+/** A game to put away on this device and take up again (placeFrom). @param {SharedState} state */
+export const placeAsText = (state) => JSON.stringify(state, (_, value) => (value instanceof Uint8Array ? { cells: Array.from(value).join('') } : value));
+/** The game that was put away, or null where there is none that fits. A round that was running begins again. @param {string | null} text @returns {SharedState | null} */
+export function placeFrom(text) {
+  try {
+    /** @type {SharedState} */
+    const w = JSON.parse(text || 'null', (_, value) => (value && typeof value.cells === 'string' ? Uint8Array.from(value.cells, Number) : value));
+    if (!w || !STEPS[w.step] || ![w.land, w.mine, w.his].every((cells) => cells.length === STEPS[w.step].size ** 2) || w.marks.length !== GROUND * GROUND) return null;
+    if (['draw', 'half', 'result'].includes(w.mode)) return w;
+    return w.mode === 'planet' ? { ...w, mode: 'result' } : null;
+  } catch { return null; }
+}
+
+/** @param {SharedOptions} options @returns {{ el: HTMLElement, recolour: (colour: string) => void, stop: () => void }} */
+export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], finish = () => null, announce, bar, review }) {
   const kids = view === 'kids', slow = larger, thisWeek = weekOf(Date.now());
   let w = state || freshWorld(worldOfWeek(thisWeek));
   let timer = 0, thinking = 0, growing = 0, at = 0, framed = false;
@@ -342,6 +357,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   }
   function goOn() {
     const b = withExtra();
+    w.added = [...new Set(w.extra)];
     for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, b, color, total() - w.gen, rivalIn(w.world) + w.step, closed, true)) b[i] = cellOf(who); // each on free ground
     w.half = w.board = b; w.extra = []; w.mode = 'watch'; running = null;
     if (calm) { ahead(total()); return; }
@@ -351,7 +367,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     pause(); running = null;
     const [two, beep] = sidesOf(/** @type {Uint8Array} */ (w.board));
     w.won = two > beep;
-    w.past.push({ start: /** @type {Uint8Array} */ (w.first), half: /** @type {Uint8Array} */ (w.half) });
+    w.past.push({ start: /** @type {Uint8Array} */ (w.first), half: /** @type {Uint8Array} */ (w.half), drawn: [...w.mine.keys()].filter((i) => w.mine[i]), added: w.added || [] });
     w.rounds.push(w.won ? 'both' : 'beep');
     w.stars.push(starsOf(w.step, w.won, litNow(), held(w.mine, 1)));
     w.mode = 'result';
@@ -409,7 +425,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function drop(rows, spot) {
     const spots = pieceSquares(rows, spot, size());
     at = spot;
-    if (w.mode === 'half') { const now = /** @type {Uint8Array} */ (w.half); if (spots.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; } w.extra = spots.filter((i) => !now[i]); }
+    if (w.mode === 'half') { const now = /** @type {Uint8Array} */ (w.half); if (spots.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; } if (spots.length > STEPS[w.step].ink) { tooFew(); return; } w.extra = spots.filter((i) => !now[i]); }
     else {
       const fresh = spots.filter((i) => !w.land[i] && !w.mine[i]);
       if (fresh.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; }
@@ -443,11 +459,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   const row = (/** @type {Node[]} */ ...list) => make('div', 'sw-row', list);
   /** Each sentence is a text of its own, because the young pages look sentences up whole (playground/shell.js). */
   const text = (/** @type {string | string[]} */ words, cls = '') => make('p', cls, [words].flat().flatMap((one, i) => (i ? [' ', one] : [one])));
+  const ending = () => (w.step === LAST_STEP ? finish(w) : null);
   /** The way back and on. @returns {{ back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }} */
   function ways() {
     if (w.mode === 'draw') return { back: null, next: { label: t('Next'), ready: w.mine.some(Boolean) || w.land.some(Boolean), press: think } };
     if (w.mode === 'half') return { back: null, next: { label: t('Go on'), ready: true, press: goOn } };
-    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world'), ready: true, press: bigger } : { label: t('See its planet'), ready: true, press: visit('planet') } };
+    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world'), ready: true, press: bigger } : { ready: true, ...(ending() || { label: t('See its planet'), press: visit('planet') }) } };
     if (w.mode === 'planet') return { back: visit('result'), next: { label: t('New game'), ready: true, press: () => again(w.world) } };
     return { back: null, next: null };
   }
@@ -606,7 +623,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? t('You and Pip both won') : t('Beep won the round');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...steps()];
+      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -719,5 +736,5 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   lay();
   show();
   if (w.mode === 'half') chooseAgain();
-  return { el: root, stop: () => { globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(reviewing); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
+  return { el: root, recolour: (colour) => { root.style.setProperty('--sw-you', colour); paint(); }, stop: () => { globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(reviewing); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
 }

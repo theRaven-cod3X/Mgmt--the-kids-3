@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 )
 
@@ -63,9 +64,17 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 	heads, player := []string{w.Id}, w.Owner
 	if w.Match != nil {
 		heads[0], player = matchHead(w.Id, w.Match.Seed, now[0]), w.Match.Player
+	} else if w.Lanterns != nil {
+		heads[0], player = lanternHead(w.Id, now[0]), w.Lanterns.Player
+		for i, c := range first {
+			if c == beepCell { // Beep's squares are those of another side
+				now[2][i/8] |= 1 << (i % 8)
+			}
+		}
 	}
+	begins := int(w.Begins())
 	for i, r := range revisions {
-		if r.Number != uint32(i+1) {
+		if r.Number != uint32(begins+i+1) {
 			return nil, errHistory
 		}
 		heads = append(heads, grownHead(heads[i], r))
@@ -73,11 +82,11 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 	if heads[len(revisions)] != w.Head {
 		return nil, errHistory
 	}
-	for to = min(to, len(revisions)); to > 0 && revisions[to-1].Side > 0; to-- { // the chain's Picture shows the wide ones
+	for to = min(to-begins, len(revisions)); to > 0 && revisions[to-1].Side > 0; to-- { // the chain's Picture shows the wide ones
 	}
-	from = max(from, 1)
+	from = max(from, begins+1)
 	begin := 0
-	for i := from - 1; i > 0 && i <= len(revisions); i-- {
+	for i := from - begins - 1; i > 0 && i <= len(revisions); i-- {
 		if b, ok := known.get(heads[i]); ok {
 			begin, now = i, b
 			break
@@ -133,6 +142,14 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 	return all, nil
 }
 
+// Begins is the revision of a world's first board: 0 for 32 by 32, and 3 for the 256 by 256 that a lantern game ends with.
+func (w World) Begins() uint32 {
+	if w.Lanterns != nil {
+		return lanternRevision
+	}
+	return 0
+}
+
 var errHistory = errors.New("this is not the world's whole history")
 
 // walkColored moves a board of any side on by n generations, with its colours.
@@ -147,21 +164,25 @@ func walkColored(n int, before [3][]byte, generations uint64) [3][]byte {
 	return [3][]byte{r.now.all.packed(n), r.now.pip.packed(n), r.now.solver.packed(n)}
 }
 
-// WalkFirst moves a world's first board on, in the numbers of Match.Boards. Nobody has solved it, so it has no third side.
+// WalkFirst moves a world's first board on, in the numbers of Match.Boards. Nobody has solved it, so the third side is Beep's.
 func WalkFirst(first []byte, generations uint64) []byte {
-	pip, own := make([]byte, len(first)), byte(1)
+	pip, beep, own := make([]byte, len(first)), make([]byte, len(first)), byte(1)
 	for i, c := range first {
 		if c == pipCell {
 			pip[i] = 1
+		} else if c == beepCell {
+			beep[i] = 1
 		} else if c != 0 {
 			own = c
 		}
 	}
-	now := walkColored(firstSide, [3][]byte{pack(first), pack(pip), make([]byte, len(first)/8)}, generations)
+	now := walkColored(int(math.Sqrt(float64(len(first)))), [3][]byte{pack(first), pack(pip), pack(beep)}, generations)
 	out := make([]byte, len(first))
 	for i := range out {
 		if now[1][i/8]>>(i%8)&1 == 1 {
 			out[i] = pipCell
+		} else if now[2][i/8]>>(i%8)&1 == 1 {
+			out[i] = beepCell
 		} else if now[0][i/8]>>(i%8)&1 == 1 {
 			out[i] = own
 		}

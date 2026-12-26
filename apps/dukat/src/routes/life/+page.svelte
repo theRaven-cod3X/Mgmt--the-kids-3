@@ -12,8 +12,9 @@
 	import { t } from '#lib/tongue.ts';
 	import { count, square } from '#lib/words.ts';
 	import Beep from '#lib/ui/Beep.svelte';
-	import BigGame from '#lib/ui/BigGame.svelte';
 	import Board from '#lib/ui/Board.svelte';
+	import InkPicker from '#lib/ui/InkPicker.svelte';
+	import Lanterns from '#lib/ui/Lanterns.svelte';
 	import Rows from '#lib/ui/Rows.svelte';
 	import Stars from '#lib/ui/Stars.svelte';
 	import Views from '#lib/ui/Views.svelte';
@@ -195,7 +196,7 @@
 {#if practice}<Beep onclose={() => (practice = false)} />{/if}
 
 {#if mode === 'grow'}
-	<BigGame />
+	<div class="block"><InkPicker /><Lanterns /></div>
 {:else}
 <div class="life">
 	<div>

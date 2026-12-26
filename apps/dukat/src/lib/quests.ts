@@ -26,8 +26,11 @@ export type Facts = {
 	opened: number;
 	/** Payments that one's own worlds have carried. */
 	carried: number;
-	/** Matches won against Pip. */
+	/** Rounds won with Pip against Beep in all worlds on the chain, and the most rounds, lanterns and stars of one world. */
 	wins: number;
+	won: number;
+	lit: number;
+	lights: number;
 	node: boolean;
 	signs: boolean;
 	height: number;
@@ -90,11 +93,11 @@ export const CHAPTERS: Chapter[] = [
 		name: 'Worlds',
 		says: 'Boards that live on the chain and belong to you.',
 		quests: [
-			{ id: 'world', name: 'Let there be life', how: 'Play Pip on the chain. The world is yours afterwards.', xp: 20, at: '/worlds', far: (f) => [f.worlds, 1] },
-			{ id: 'win', name: 'Better than Pip', how: 'Win a match on the chain.', xp: 25, at: '/worlds', far: (f) => [f.wins, 1] },
+			{ id: 'world', name: 'Let there be life', how: 'Play the lantern game and put your world on the chain. It is yours afterwards.', xp: 20, at: '/worlds', far: (f) => [f.worlds, 1] },
+			{ id: 'win', name: 'Better than Beep', how: 'Win four of the six rounds in one world on the chain.', xp: 25, at: '/worlds', far: (f) => [f.won, 4] },
 			{ id: 'three', name: 'A small sky', how: 'Own three worlds.', xp: 25, at: '/worlds', far: (f) => [f.worlds, 3] },
-			{ id: 'grow', name: 'It grows', how: 'Get one of your worlds to 64 × 64.', xp: 30, at: '/worlds?view=mine', far: yes((f) => f.side >= 64) },
-			{ id: 'planet', name: 'A continent', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds?view=mine', far: yes((f) => f.side >= 256) },
+			{ id: 'grow', name: 'A row of lights', how: 'Light ten lanterns in one world on the chain.', xp: 30, at: '/worlds', far: (f) => [f.lit, 10] },
+			{ id: 'planet', name: 'Ten stars', how: 'Win ten of the 18 stars in one world on the chain.', xp: 60, at: '/worlds', far: (f) => [f.lights, 10] },
 			{ id: 'opened', name: 'A planet of its own', how: 'Let one of your worlds open its planet in the big world.', xp: 70, at: '/worlds?view=mine', planets: true, far: (f) => [f.opened, 1] },
 			{ id: 'widest', name: 'As wide as it gets', how: 'Get one of your worlds to 512 × 512.', xp: 70, at: '/worlds?view=mine', mail: true, far: yes((f) => f.side >= 512) },
 			{ id: 'forever', name: 'And on, and on', how: 'Get one of your worlds to 1,024 × 1,024.', xp: 80, at: '/worlds?view=mine', mail: true, far: (f) => [Math.max(0, f.round), 2] },

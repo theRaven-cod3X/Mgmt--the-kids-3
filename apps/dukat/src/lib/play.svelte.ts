@@ -99,6 +99,7 @@ class Play {
 	facts = $derived.by((): Facts => {
 		const { look, node, here, network, me } = app;
 		const own = this.game?.worlds.filter((w) => w.settled && w.owner === me?.address) ?? [];
+		const games = (this.game?.worlds ?? []).flatMap((w) => (w.lanterns && w.lanterns.player === me?.address ? [w.lanterns] : []));
 		return {
 			wallet: Boolean(me),
 			coins: Boolean(look?.balance) && !nothing(look?.balance),
@@ -114,7 +115,10 @@ class Play {
 			planets: Boolean(this.game?.planetFee),
 			opened: own.filter((w) => w.planet).length,
 			carried: own.reduce((n, w) => n + (w.carries?.carried ?? 0), 0),
-			wins: this.game?.worlds.filter((w) => w.match?.player === me?.address && w.match?.winner === 'player').length ?? 0,
+			wins: games.reduce((n, g) => n + g.won, 0),
+			won: Math.max(0, ...games.map((g) => g.won)),
+			lit: Math.max(0, ...games.map((g) => g.lit)),
+			lights: Math.max(0, ...games.map((g) => g.stars)),
 			node: Boolean(node?.running && node.answers),
 			signs: Boolean(node && node.power > 0),
 			height: node?.height ?? 0,

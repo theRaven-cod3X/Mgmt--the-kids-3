@@ -23,4 +23,5 @@ var versions = []step{
 	// Pip looks for a close match, so that no drawing beats him nearly every time (../mining/pip.go).
 	{name: "close-matches"},
 	{name: "three-builders"}, // a bridge in each age that three members build together (../realm/bridge.go)
+	{name: "lantern-game"},   // a world can begin with the lantern game of the website, six boards long (../mining/lantern.go)
 }

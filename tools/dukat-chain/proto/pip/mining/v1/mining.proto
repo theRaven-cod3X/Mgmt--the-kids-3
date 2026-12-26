@@ -12,6 +12,8 @@ service Msg {
   option (cosmos.msg.v1.service) = true;
   // PlayPip plays one game against Pip. The next block gives him his squares and settles it, and the world is an NFT.
   rpc PlayPip(MsgPlayPip) returns (MsgPlayPipResponse);
+  // PlayLanterns hands in a whole lantern game, six boards long. The chain plays it again, and the world is an NFT of 256 by 256.
+  rpc PlayLanterns(MsgPlayLanterns) returns (MsgPlayLanternsResponse);
   // MintWorld replays a finished 32 by 32 game, records it and makes the sender its owner.
   rpc MintWorld(MsgMintWorld) returns (MsgMintWorldResponse);
   rpc TransferWorld(MsgTransferWorld) returns (MsgTransferWorldResponse);
@@ -43,6 +45,31 @@ message MsgPlayPip {
 
 message MsgPlayPipResponse {
   string id = 1;
+}
+
+// The game of the website (public/shared-world.js): the player and Pip against Beep, on six boards from 8 by 8 to 256 by 256.
+// Only the player's squares are sent. Pip's, Beep's, the lanterns, the land and who won follow from them.
+message MsgPlayLanterns {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/PlayLanterns";
+  string player = 1;
+  // The number of the world, which its short code stands for.
+  uint32 world = 2;
+  // 1 red, 2 green, 3 blue.
+  uint32 color = 3;
+  repeated LanternDrawing drawings = 4 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgPlayLanternsResponse {
+  string id = 1;
+}
+
+// LanternDrawing is what the player draws on one board. A square is two bytes, the higher first: its row times the width
+// of the board, and its column. They stand in rising order.
+message LanternDrawing {
+  bytes drawn = 1;
+  // The pattern at half-time, or nothing.
+  bytes added = 2;
 }
 
 message MsgMintWorld {
@@ -242,6 +269,32 @@ message World {
   uint64 walked = 15;
   // How wide the board is, once it is wider than 512. Its revision alone does not say that.
   uint32 side = 16;
+  // The lantern game this world began with, if it did. Its first board is 256 by 256, so its revision begins at 3.
+  Lanterns lanterns = 17;
+}
+
+// Lanterns is a lantern game and what it came to. Anyone can replay it from the drawings.
+message Lanterns {
+  string player = 1;
+  uint32 world = 2;
+  uint32 color = 3;
+  repeated LanternDrawing drawings = 4 [(gogoproto.nullable) = false];
+  repeated LanternRound rounds = 5 [(gogoproto.nullable) = false];
+  // How much of the ground is land, in percent, and the stars of all rounds, at most 18.
+  uint32 land = 6;
+  uint32 stars = 7;
+}
+
+// LanternRound is how one board ended.
+message LanternRound {
+  // The living squares of each side. The player and Pip win together if they have more than Beep.
+  uint32 yours = 1;
+  uint32 pips = 2;
+  uint32 beeps = 3;
+  bool won = 4;
+  // Lanterns that the player or Pip reached in time, and Beep's.
+  uint32 lit = 5;
+  uint32 beeps_lit = 6;
 }
 
 // Match is a game against Pip. Anyone can replay it from what is written here.

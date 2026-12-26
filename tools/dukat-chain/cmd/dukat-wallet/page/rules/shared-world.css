@@ -1,0 +1,197 @@
+/* The one shared world (shared-world.js), the same on the game's site, in the garden and in the workshop. It fills the
+   screen: a thin line on top, then the board, as large as the room allows, and the words and tools of this round. The
+   colours come from the place it stands in; the board is always dark, so both players' squares stay easy to tell apart.
+   --sw-room is the height between the page's two bars. */
+.shared-world { --sw-you: #7CEBBF; --sw-pip: #F2A33A; --sw-beep: #D58BFF; --sw-well: #071527; --sw-soil: #1B3A5C; --sw-edge: #8FA6D8;
+  --sw-room: calc(100dvh - var(--vn-top, 70px) - var(--vn-hud, 0px)); --sw-peek: 58px;
+  display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: 100%; max-width: 1500px; min-height: calc(var(--sw-room) - var(--sw-peek)); margin: 0 auto; color: var(--pl-word, inherit); scroll-margin-top: calc(var(--vn-top, 0px) + 10px); }
+.shared-world[data-view="kids"] { --sw-well: #08231F; --sw-soil: #164A3F; --sw-edge: #7FC4AF; }
+.shared-world[data-view="teens"] { --sw-you: #7FE9D8; }
+.shared-world[data-view="adults"] { --sw-well: #0E1020; --sw-soil: #24273C; }
+.shared-world.sw-larger { font-size: 1.15em; }
+.shared-world * { min-width: 0; box-sizing: border-box; }
+.shared-world :is(h2, h3, p, ol, ul) { margin: 0; }
+.sw-small { font-size: .94em; }
+/* The line on top: the six boards, the rounds won and the game menu. */
+.sw-top { display: flex; align-items: center; gap: 8px 18px; }
+.sw-ladder { list-style: none; flex: 1; padding: 0; display: flex; gap: 8px; align-items: center; }
+.sw-ladder li { display: flex; align-items: center; gap: 7px; font-size: .92rem; line-height: 1.1; }
+.sw-ladder i { flex: none; display: block; width: 8px; aspect-ratio: 1; border: 2px solid currentColor; opacity: .75; }
+.sw-ladder li:nth-child(2) i { width: 11px; } .sw-ladder li:nth-child(3) i { width: 14px; } .sw-ladder li:nth-child(4) i { width: 17px; } .sw-ladder li:nth-child(5) i { width: 20px; } .sw-ladder li:nth-child(6) i { width: 24px; }
+.sw-ladder .past i { background: currentColor; }
+.sw-ladder .now i { background: var(--pl-here, #FFCC73); border-color: var(--pl-here, #FFCC73); opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
+.sw-ladder .now { margin-inline: 4px; } .sw-ladder .now b { white-space: nowrap; }
+.sw-ladder li:not(.now) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sw-rounds { display: flex; align-items: center; gap: 8px; font-size: .92rem; white-space: nowrap; }
+.sw-rounds[hidden] { display: none; }
+/* A board that is behind you wears the colour of who won it; with Pip, both. */
+.sw-ladder [data-won] i { opacity: 1; background: var(--sw-you); border-color: var(--sw-you); }
+.sw-ladder [data-won="both"] i { background: linear-gradient(135deg, var(--sw-you) 50%, var(--sw-pip) 50%); }
+.sw-ladder [data-won="pip"] i, .sw-ladder [data-won="world"] i { background: none; border-color: currentColor; }
+.sw-ladder [data-won="beep"] i { background: var(--sw-beep); border-color: var(--sw-beep); }
+.shared-world .sw-menu-key.btn { flex: none; min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+/* The board takes all the room that the words leave. */
+.sw-play { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.sw-frame { flex: 1 1 0; min-height: 210px; container-type: size; display: grid; place-items: center; }
+.sw-board { display: block; width: min(100cqw, 100cqh); aspect-ratio: 1; background: var(--sw-well); border: 5px solid var(--sw-well); touch-action: manipulation; }
+.sw-board.is-drawing { cursor: crosshair; touch-action: none; }
+.sw-board[data-tool="move"].is-drawing { cursor: grab; }
+.sw-board:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.sw-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+.sw-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sw-key i { width: 14px; height: 14px; background: var(--sw-you); box-shadow: 0 0 0 1px #14173A; }
+.sw-his i { background: var(--sw-pip); }
+.sw-beeps i { background: var(--sw-beep); }
+.sw-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sw-side h3 { font-size: clamp(1.25rem, 3.6vw, 1.7rem); line-height: 1.15; text-wrap: balance; }
+.sw-side h3:focus { outline: none; }
+.shared-world .btn { justify-content: center; text-align: center; }
+.sw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.shared-world .sw-row > .btn { flex: 1 1 auto; padding-inline: 12px; overflow-wrap: normal; }
+.sw-hint { display: flex; align-items: center; gap: 12px; }
+.sw-hint p { flex: 1; }
+.sw-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.shared-world .sw-shapes .btn { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 76px; padding: 8px 4px; font-size: .88em; line-height: 1.12; overflow-wrap: anywhere; }
+.shared-world .sw-shapes .btn[aria-pressed="true"] { background: var(--pl-here, #FFCC73); color: #14173A; }
+.sw-shape { display: block; width: auto; max-width: 72px; max-height: 38px; padding: 3px; box-sizing: content-box; background: var(--sw-well); }
+.sw-steps { display: flex; gap: 10px; }
+.sw-steps > .btn { flex: none; min-width: 92px; } .sw-steps > .sw-go { flex: 1; min-width: 0; }
+/* Side by side while both labels fit whole, else one under the other: some languages need long words here. */
+.sw-steps:has(> .sw-look) { flex-wrap: wrap; }
+.sw-steps > .sw-look, .sw-look + .sw-go { flex: 1 1 auto; min-width: 0; overflow-wrap: normal; }
+.sw-go:disabled { opacity: .5; }
+.sw-verdict { font-weight: 800; font-size: 1.12em; }
+/* Who plays: you and Pip, against Beep. */
+.sw-sides { display: flex; align-items: center; gap: 10px; }
+.sw-team { flex: none; display: flex; gap: 3px; }
+.sw-face { flex: none; display: block; width: 24px; height: 24px; background: var(--sw-pip); }
+.sw-face.is-pip { background: linear-gradient(#14173A 0 0) 28% 45% / 15% 26% no-repeat, linear-gradient(#14173A 0 0) 72% 45% / 15% 26% no-repeat, var(--sw-pip); }
+.sw-face.is-beep { background: linear-gradient(#14173A 0 0) 50% 44% / 58% 18% no-repeat, var(--sw-beep); }
+.sw-face.is-you { background: var(--sw-you); }
+.sw-goal { line-height: 1.3; }
+/* The squares a player has left, the price of each pattern, and what the next round won brings. */
+.sw-ink { font-weight: 800; font-variant-numeric: tabular-nums; }
+.sw-ink.is-short { color: #14173A; background: var(--pl-here, #FFCC73); padding-inline: 8px; }
+.shared-world .sw-shapes .btn { position: relative; }
+.shared-world .sw-shapes small { color: inherit; opacity: .85; }
+.sw-cost { font-size: .92em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.shared-world .sw-shapes .is-dear { opacity: .75; }
+.shared-world .sw-prize.btn { opacity: .85; overflow-wrap: normal; background: none; border: 2px dashed currentColor; clip-path: none; color: inherit; }
+.sw-new { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The lanterns, the stars of a round, and a word on the board when a square cannot be drawn. */
+.sw-lamps { font-variant-numeric: tabular-nums; }
+.sw-key .sw-lamps i { width: 12px; height: 15px; background: #FFE08A; border-block-start: 4px solid #14173A; }
+.sw-frame { position: relative; }
+.sw-warning { position: absolute; inset: auto 8px 8px; justify-self: center; max-width: max-content; margin-inline: auto !important; padding: 8px 14px; background: #FFCC73; color: #14173A; font-weight: 750; text-align: center; pointer-events: none; }
+.sw-warning[hidden] { display: none; }
+.sw-stars { list-style: none; padding: 0; display: grid; gap: 4px; }
+.sw-stars li { display: flex; align-items: center; gap: 10px; }
+.sw-stars i { font-style: normal; font-size: 1.5em; line-height: 1; }
+.sw-stars .has { font-weight: 750; } .sw-stars .has i { color: var(--pl-here, #FFCC73); -webkit-text-stroke: 1px #14173A; }
+.sw-look[aria-disabled="true"] { opacity: .5; cursor: default; }
+/* The code of a world. */
+.sw-code { display: grid; gap: 8px; padding: 12px 14px; background: var(--pl-raise, #28326E); }
+.sw-code label { font-weight: 800; }
+.sw-code-now { font-size: 1.6rem; letter-spacing: .08em; user-select: all; }
+.sw-code-row { display: flex; gap: 8px; }
+.sw-code input { flex: 1; min-width: 0; min-height: 46px; padding: 6px 12px; border: 2px solid currentColor; background: #fff; color: #14173A; font: inherit; font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; }
+/* All the drawing tools of a large board stay on one line. */
+.shared-world .bt-row.is-large { width: min(100%, 680px); }
+/* At half-time only the board is moved and zoomed: the pattern in the hand is all there is to draw. */
+.shared-world[data-mode="half"] .bt-row .bt-tool:nth-child(-n+3) { display: none; }
+.shared-world[data-mode="half"] .bt-row:not(.is-large) { display: none; }
+/* Whose squares are more: yours and Pip's, or Beep's. The mark is the middle. */
+.sw-life { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 4px 10px 15px; background: linear-gradient(var(--sw-beep) 0 0) bottom / 100% 9px no-repeat, var(--sw-well); color: #fff; }
+.sw-life i { position: absolute; inset-block: auto 0; height: 9px; inset-inline-start: 0; width: var(--sw-now, 50%); background: linear-gradient(to right, var(--sw-you) var(--sw-share, 50%), var(--sw-pip) 0); }
+.sw-life::after { content: ""; position: absolute; inset-block: auto 0; height: 14px; inset-inline-start: 50%; width: 3px; margin-inline-start: -1px; background: #FFCC73; }
+[dir="rtl"] .sw-life i { background: linear-gradient(to left, var(--sw-you) var(--sw-share, 50%), var(--sw-pip) 0); }
+.sw-life span { position: relative; z-index: 1; font-weight: 750; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #0008; }
+/* Upright: the heading, the board, its tools and the units, then the rest. */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .sw-desk, .sw-side { display: contents; }
+  .sw-play > * > * { order: 5; }
+  .sw-side > :is(h3, .sw-goal) { order: 1; } .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key, .sw-side > .sw-life { order: 3; }
+  .sw-desk > .bt-row { order: 4; } .sw-side > .sw-shapes { order: 4; }
+  .sw-shapes { flex: none; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 5px; }
+  .shared-world .sw-shapes .btn { flex: 0 0 84px; min-height: 70px; } .shared-world .sw-shapes .sw-prize.btn { flex-basis: 132px; }
+  .shared-world.sw-larger .sw-shapes .btn { flex-basis: 112px; }
+  .shared-world[data-mode="draw"] .sw-side > .sw-lampgoal { order: 5; } .shared-world[data-mode="draw"] .sw-side > .sw-lampgoal.is-first { order: 3; }
+  .sw-side > .sw-look { order: 3; }
+  .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); }
+  /* While drawing, the explaining lines come after the first screen, so the board keeps its size. */
+  .shared-world[data-mode="draw"] .sw-play { min-height: calc(var(--sw-room) + 118px); }
+}
+@media (max-width: 520px) {
+  .sw-key { gap: 2px 11px; font-size: .92em; } .sw-key span { gap: 5px; }
+  .shared-world .sw-steps { flex-wrap: nowrap; }
+  .shared-world .sw-steps > .sw-look { flex: 0 1 45%; padding-inline: 8px; font-size: .95em; }
+  .shared-world .sw-look + .sw-go { flex: 1; }
+  .sw-top { gap: 6px; } .sw-ladder { gap: 4px; } .sw-ladder .now { gap: 5px; } .sw-ladder .now b { font-size: .86rem; }
+  .sw-ladder li:not(.now) i { width: 9px; } .sw-ladder .now i { width: 14px !important; }
+  .sw-rounds { gap: 3px; font-size: .86rem; }
+  .shared-world .sw-menu-key.btn { padding-inline: 10px; }
+}
+/* A short phone shows the words of a round on one screen, with a smaller board. */
+@media (max-width: 520px) and (max-height: 720px) and (orientation: portrait) {
+  .shared-world:not([data-mode="draw"]) { --sw-peek: 0px; gap: 6px; } .shared-world:not([data-mode="draw"]) .sw-play { gap: 7px; }
+  .shared-world:not([data-mode="draw"]) .sw-frame { min-height: 132px; }
+}
+/* and what the opponent wants comes after the tools; it is said again while the opponent draws. */
+@media (max-width: 520px) and (max-height: 720px) and (orientation: portrait) {
+  .shared-world[data-mode="draw"] .sw-side > .sw-goal { order: 4; } .shared-world[data-mode="draw"] .sw-frame { min-height: 180px; }
+}
+@media (max-width: 350px), (max-height: 480px) and (min-width: 520px) {
+  .sw-face { width: 18px; height: 18px; } .sw-sides { gap: 7px; font-size: 1.1rem; }
+}
+@media (max-width: 350px) { .sw-ladder li:not(.now) { display: none; } .sw-top { flex-wrap: wrap; } .sw-ladder { flex: 1 0 auto; } }
+/* Lying down: the board on one side, everything else beside it. */
+@media (min-width: 800px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (min-width: 520px) {
+  .sw-play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 32%, 430px); gap: 22px; align-items: start; }
+  .sw-desk { position: sticky; top: calc(var(--vn-top, 0px) + 4px); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: max(240px, calc(var(--sw-room) - var(--sw-peek) - 58px)); }
+  .sw-desk .sw-frame { min-height: 0; grid-column: 2; grid-row: 1; } .sw-desk .sw-key { grid-column: 1 / -1; grid-row: 2; }
+  .sw-desk .bt-row { grid-column: 1; grid-row: 1; align-self: center; flex-direction: column; flex-wrap: nowrap; width: auto; max-height: 100%; margin: 0; overflow-y: auto; }
+  .sw-desk .bt-row .bt-tool { flex: none; }
+  .sw-side { display: grid; gap: 12px; }
+  .sw-shapes { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+}
+@media (min-width: 1000px) { .sw-ladder { gap: 18px; } .sw-ladder li:not(.now) b { position: static; width: auto; height: auto; clip-path: none; font-weight: 600; } }
+@media (max-height: 480px) and (min-width: 520px) {
+  .shared-world { --sw-peek: 0px; }
+  .sw-play { gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sw-desk { height: max(150px, calc(var(--sw-room) - 60px)); gap: 6px; }
+  .sw-desk .bt-row { align-self: start; width: 46px; } .sw-desk .bt-row .bt-tool { padding: 4px; } .sw-desk .bt-tool span { display: none; }
+  .shared-world:not([data-mode="draw"]) .sw-key, .shared-world[data-mode="draw"] .sw-key > :not(.sw-ink) { display: none; }
+  .sw-side { gap: 8px; }
+  .sw-shapes { display: flex; overflow-x: auto; scrollbar-width: thin; } .shared-world .sw-shapes .btn { flex: 0 0 88px; min-height: 64px; }
+  .sw-side > * { order: 4; } .sw-side > h3 { order: 1; } .sw-side > .sw-goal { order: 1; } .sw-side > .sw-life { order: 3; } .sw-side > .sw-shapes { order: 2; }
+  .sw-side > .sw-steps { order: 1; position: static !important; padding: 0; } .sw-side > .sw-steps:has(> :only-child:not(.sw-go)) { order: 5; }
+}
+/* The game menu: the rules, practice and everything that is not this round. */
+.sw-menu { width: min(94vw, 520px); max-height: 88dvh; padding: 20px; border: 0; color: var(--pl-word, #fff); background: var(--pl-ground, #14173A); overflow: auto; overscroll-behavior: contain; }
+.sw-menu[open] { display: grid; gap: 14px; align-content: start; }
+.sw-menu::backdrop { background: #0c0b25b8; }
+.sw-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sw-menu-head h2 { font-size: 1.5rem; line-height: 1.15; }
+.sw-about { padding: 4px 14px; background: var(--pl-raise, #28326E); }
+.sw-about summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+.sw-about summary::before { content: "+"; width: 1.2em; } .sw-about[open] summary::before { content: "−"; }
+.sw-about p { margin-block-end: 10px; }
+.sw-about ul { padding: 0 0 12px; list-style: none; display: grid; gap: 4px; }
+.sw-about li { display: flex; justify-content: space-between; gap: 12px; }
+.sw-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+.sw-week { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.shared-world .sw-turn.btn { flex: none; width: 46px; min-height: 46px; padding: 0; }
+[dir="rtl"] .sw-turn span { scale: -1 1; }
+@media (forced-colors: active) { .sw-ladder :is(.now, [data-won]) i, .sw-life i, .sw-life::after { background: Highlight; } .sw-menu, .sw-life, .sw-board { border: 1px solid; } }
+/* The garden's and the workshop's own board, under the shared world. */
+.own-board { margin: 0 auto 14px; padding-top: 22px; border-top: 2px dashed currentColor; text-align: center; }
+.own-board h2 { margin: 0; }
+
+/* The planet that a finished world opens. A tap on it comes closer, and so do the two keys in its corner. */
+.sw-globe { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
+.sw-globe .sw-map { width: 100%; cursor: zoom-in; image-rendering: pixelated; }
+.sw-near { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.shared-world .sw-near .btn { width: 44px; min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; line-height: 1; }
+.sw-near .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.shared-world[data-mode="planet"] .sw-frame { min-height: min(76vw, 300px); }
+@media (min-width: 800px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (min-width: 520px) { .shared-world[data-mode="planet"] .sw-desk { grid-template-columns: minmax(0, 1fr); } .shared-world[data-mode="planet"] .sw-frame { min-height: 0; grid-column: 1; } }

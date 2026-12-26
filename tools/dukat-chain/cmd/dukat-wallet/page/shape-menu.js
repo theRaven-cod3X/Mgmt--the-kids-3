@@ -163,8 +163,8 @@ export function zoomBar(title, zoom) {
 }
 
 const marks = []; // every place that shows which colour is chosen
-/** The colours, for a fieldset. */
-export function colours(box) {
+/** The colours, for a fieldset. @param {HTMLElement} box @param {() => void} [then] what else looks different in another colour */
+export function colours(box, then = () => {}) {
   const wrong = el('p', { className: 'off-colour small', hidden: true }); // not “wrong”: that is where the form around it says what is missing
   wrong.setAttribute('role', 'alert');
   const pick = (hex) => {
@@ -172,7 +172,7 @@ export function colours(box) {
     wrong.textContent = { pip: 'Too close to Pip’s orange. Choose another.', beep: 'Too close to Beep’s violet. Choose another.', pale: 'Too hard to see. Choose another.' }[bad] || '';
     wrong.hidden = !bad;
     if (bad) return;
-    colour = hex; write(INK, hex); marks.forEach((m) => m()); changed();
+    colour = hex; write(INK, hex); marks.forEach((m) => m()); changed(); then();
   };
   const mixer = el('input', { type: 'color', value: colour, title: 'Your own colour', onchange: () => pick(mixer.value) });
   mixer.setAttribute('aria-label', 'Your own colour');

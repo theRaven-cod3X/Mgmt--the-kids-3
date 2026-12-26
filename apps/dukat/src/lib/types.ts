@@ -138,6 +138,8 @@ export type Match = {
 	pip_points?: number;
 	winner?: string;
 };
+/** What a lantern game came to (cmd/dukat-wallet/game.go). "number" is what the code of its world stands for. */
+export type Lanterns = { player: string; number: number; color: number; rounds: { yours: number; pips: number; beeps: number; won: boolean; lit: number }[]; won: number; lit: number; stars: number; land: number };
 /** What a world of one's own does for payments (docs/PAYMENTS-IN-WORLDS.md). */
 export type Carries = {
 	carried: number;
@@ -185,6 +187,8 @@ export type World = {
 	players: number;
 	stake?: string;
 	match?: Match;
+	/** The game it began with. */
+	lanterns?: Lanterns;
 	settled: boolean;
 	/** How often it grew without getting wider, on 512 by 512. */
 	rounds?: number;
@@ -199,8 +203,8 @@ export type World = {
 	planet?: { id: number; name: string };
 };
 export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string };
-/** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
-export type Film = OneWorld & { boards: string[]; grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
+/** A world's whole life: every generation of a match, or the six boards of a lantern game, then each time it grew (mining/film.go). */
+export type Film = OneWorld & { grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {
 	/** How many squares a player may draw on the next board at each growth, on a chain where Pip draws on the next board only. */
 	hand?: number;
@@ -279,6 +283,9 @@ export type Intent = {
 	drawing?: string;
 	nonce?: number;
 	file?: string;
+	/** lanterns: the world's number, and what the player drew on each board and at its half-time */
+	number?: number;
+	drawings?: { drawn: string; added: string }[];
 	// the Senate and the common life
 	seat?: number;
 	text?: string;

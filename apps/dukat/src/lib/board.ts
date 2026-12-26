@@ -8,10 +8,10 @@ import { square } from './words.ts';
 export const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
 
-/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's. */
-export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '') {
+/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's, "beep" says that the fifth side is Beep, and "middle" puts the part into the middle. */
+export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '', { beep = false, middle = false } = {}) {
 	const style = getComputedStyle(document.documentElement);
-	const colours = [1, 2, 3, 4, 5].map((c) => parseInt((c < 4 && mine ? mine : style.getPropertyValue('--c' + c).trim()).slice(1), 16));
+	const colours = ['--c1', '--c2', '--c3', '--c4', beep ? '--beep' : '--c5'].map((c, i) => parseInt((i < 3 && mine ? mine : style.getPropertyValue(c).trim()).slice(1), 16));
 	const ctx = canvas.getContext('2d');
 	const small = new OffscreenCanvas(n, n); // one dot a cell, before it is drawn large
 	const dots = small.getContext('2d');
@@ -27,8 +27,9 @@ export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => n
 	const size = canvas.width * part;
 	ctx.imageSmoothingEnabled = n > canvas.width; // a wide board on a small picture fades, and loses nothing
 	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	ctx.drawImage(small, 0, 0, size, size);
-	if (n > canvas.width) stronger(ctx, size);
+	const edge = middle ? (canvas.width - size) / 2 : 0;
+	ctx.drawImage(small, edge, edge, size, size);
+	if (n > canvas.width && !edge) stronger(ctx, size);
 }
 
 /** A wide board made small is pale, since most of it is empty. This gives its fullest places their whole colour again. */
@@ -43,34 +44,36 @@ function stronger(ctx: CanvasRenderingContext2D, size: number) {
 
 /** So often a world gets wider. Every later round stays on that board. */
 export const WIDER = 4;
-/** The colour of squares that other solvers drew. 1 to 3 are the player's to choose from. */
+/** The colour of squares that other solvers drew, and Beep's in a lantern game. 1 to 3 are the player's to choose from. */
 export const SOLVERS = 5;
 /** How wide a planet is. A world grows no wider. */
 export const PLANET = 16384;
 
 /** One board of a world's life, with the generations there are pictures of. */
-export type Stage = { side: number; generations: number[]; round: number; own: boolean; picture: (k: number) => Uint8Array };
+export type Stage = { side: number; generations: number[]; round: number; own: boolean; /** One of the six boards of a lantern game. */ game?: boolean; picture: (k: number) => Uint8Array };
 export type Place = { stage: number; generation: number };
-/** What the replay shows, one after the other. Between two boards the old one moves into a corner of the new. */
+/** What the replay shows, one after the other. Between two boards the old one moves into a corner of the new, or into its middle in a lantern game. */
 export type Moment = Place & { stay: number; part?: number };
 
-export const colourOf = (world: Film) => world.match?.color || Number([...world.boards[0]].find((d) => d >= '1' && d <= '3') ?? 3);
+export const colourOf = (world: Film) => world.lanterns?.color || world.match?.color || Number([...(world.boards?.[0] ?? '')].find((d) => d >= '1' && d <= '3') ?? 3);
 
 /** The boards in one part of a world's life. The first part is the game it began with and every wider board. After that each round is a part. */
 export function stagesOf(world: Film, part = 0): Stage[] {
-	const first = world.boards.map((b) => Uint8Array.from(b, Number));
+	const first = (world.boards ?? []).map((b) => Uint8Array.from(b, Number));
 	const player = colourOf(world);
-	const grown = (world.grown ?? []).map(({ number, side, generations, boards, pip, solvers, own }): Stage => ({
+	const game = part ? 0 : (world.lanterns?.rounds.length ?? 0);
+	const grown = (world.grown ?? []).map(({ number, side, generations, boards, pip, solvers, own }, at): Stage => ({
 		side,
 		generations,
 		own,
-		round: (number ?? 0) - WIDER + 1,
+		game: at < game,
+		round: at < game ? at + 1 : (number ?? 0) - WIDER + 1,
 		picture: (k) => {
 			const [all, his, theirs] = [boards[k], pip[k], solvers[k]].map(bytes);
 			return Uint8Array.from({ length: side * side }, (_, i) => (!alive(all, i) ? 0 : alive(his, i) ? PIP_CELL : alive(theirs, i) ? SOLVERS : player));
 		}
 	}));
-	return part ? grown : [{ side: 32, generations: first.map((_, t) => t), round: 0, own: true, picture: (k) => first[k] }, ...grown];
+	return part || game ? grown : [{ side: 32, generations: first.map((_, t) => t), round: 0, own: true, picture: (k) => first[k] }, ...grown];
 }
 
 export function replay(stages: Stage[]): Moment[] {
@@ -141,15 +144,16 @@ export class Walk {
 	}
 
 	words({ stage, generation }: Place, growing = false) {
-		const { side, round, own } = this.stages[stage];
-		const later = round > 1;
+		const { side, round, own, game } = this.stages[stage];
+		const later = round > 1 || game;
 		if (growing) return t('The board grows to {0}.', square(side * 2));
+		if (game && !generation) return t('Round {0} begins on the {1} board.', round, square(side));
 		if (side > 32 && !generation)
 			return [
 				later ? t('Round {0} begins on the {1} board.', round, square(side)) : t('The board grows to {0}.', square(side)),
 				later ? t('Pip drew the left half of the new squares.') : t('Pip drew the small drawing.'),
-				own ? t('The player drew the rest.') : t('The solver drew the rest, in pink.')
-			].join(' ');
+				own ? t('The player drew the rest.') : this.stages[0].game ? '' : t('The solver drew the rest, in pink.')
+			].filter(Boolean).join(' ');
 		return [t('Board: {0}', square(side)), ...(later ? [t('Round {0}', round)] : []), t('Generation {0} of {1}', generation, this.last(stage))].join(' · ');
 	}
 }

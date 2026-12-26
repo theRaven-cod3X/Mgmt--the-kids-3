@@ -18,7 +18,7 @@ import { farApart, shares } from '../src/lib/land.ts';
 import { continents } from '../src/lib/planet-map.js';
 import { covered, MOST, PATTERNS, readPresets, trimmed, turned, WIDEST } from '../src/lib/patterns.ts';
 
-const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, planets: false, opened: 0, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, kinds: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
+const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, planets: false, opened: 0, carried: 0, wins: 0, won: 0, lit: 0, lights: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, kinds: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
 const all = Object.fromEntries(QUESTS.map((q) => [q.id, 1]));
 
 /** Runs a board as src/lib/life.svelte.ts does, until it repeats or the puzzle's time is over. */
@@ -184,6 +184,13 @@ test('a world can be walked one generation at a time, and its heat adds up', () 
 		cells = step(cells, 64);
 		assert.deepEqual(walk.at({ stage: 1, generation: g }), Uint8Array.from(cells, (c) => c * 5), 'generation ' + g);
 	}
+	// A lantern game has its own six boards, each in the middle of the next, and Beep's squares are the fifth side.
+	const side = (n, i) => ({ number: i, side: n, generations: [0, 6], boards: [pack(new Uint8Array(n * n).fill(1)), pack(new Uint8Array(n * n))], pip: [none, none], solvers: [pack(new Uint8Array(n * n).fill(1)), none], own: true });
+	const game = { lanterns: { color: 3, rounds: Array(3).fill({}) }, grown: [...[8, 16, 32].map(side), { ...side(64, 4), own: false }] };
+	const parts = stagesOf(game);
+	assert.deepEqual(parts.map((s) => [s.side, s.game, s.game && s.round]), [[8, true, 1], [16, true, 2], [32, true, 3], [64, false, false]]);
+	assert.ok(parts[0].picture(0).every((c) => c === 5));
+	assert.match(new Walk(parts, 3).words({ stage: 1, generation: 0 }), /^Round 2 begins on the 16 × 16 board/);
 	const { who, strong } = walk.heat({ stage: 0, generation: 4 });
 	assert.equal(alive(who.map((c) => (c ? 1 : 0))), new Set(boards.flatMap((b) => [...b.keys()].filter((i) => b[i]))).size);
 	assert.ok(Math.max(...strong) <= 1);

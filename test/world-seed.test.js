@@ -6,7 +6,8 @@ import { pieceSquares, turned } from '../public/board-tools.js';
 import { BEEP_CELL, STEPS, dice, field, grownBoard, rivalAdds, rivalDraws, weekOf } from '../public/world-rules.js';
 import { PIP_CELL } from '../public/duel.js';
 import { step } from '../public/life.js';
-import { GROUND, LAMPS, SAND, WORLDS, animalIn, apartOn, closedIn, codeOf, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from '../public/world-seed.js';
+import { freshWorld, placeAsText, placeFrom } from '../public/shared-world.js';
+import { GROUND, LAMPS, SAND, WORLDS, animalIn, apartOn, closedIn, codeOf, gameAsText, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from '../public/world-seed.js';
 
 /** Some worlds from everywhere among the codes. @param {number} many */
 const some = (many) => Array.from({ length: many }, (_, k) => (k * 7919 + 3) * 97711 % WORLDS);
@@ -160,4 +161,16 @@ test('three stars: the round, all lanterns, and squares to spare only with a rou
   assert.deepEqual(starsOf(2, false, 3, 20), [false, true, false]);
   assert.deepEqual(starsOf(2, true, 2, 48), [true, false, false]);
   STEPS.forEach(({ ink }, s) => assert.ok(thriftOf(s) < ink && thriftOf(s) > 0));
+});
+
+test('a game can be put away and taken up again, and a finished one is handed on as its drawings alone', () => {
+  const w = freshWorld(1234567);
+  w.mine[3] = 1;
+  assert.deepEqual(placeFrom(placeAsText(w)), w);
+  assert.equal(gameAsText(w), null, 'it is not over yet');
+  for (const broken of [null, '', 'x', '{}', placeAsText({ ...w, step: 1 }), placeAsText({ ...w, mode: 'watch' })]) assert.equal(placeFrom(broken), null);
+  const past = Array.from({ length: STEPS.length }, () => ({ start: new Uint8Array(1), half: new Uint8Array(1), drawn: [1, 258], added: [] }));
+  const game = gameAsText({ world: 1234567, past });
+  assert.equal(game?.number, 1234567);
+  assert.deepEqual(game?.drawings[5], { drawn: 'AAEBAg==', added: '' });
 });

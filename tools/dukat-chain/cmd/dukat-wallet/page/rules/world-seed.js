@@ -1,0 +1,176 @@
+// Worlds from a code. A short code stands for one world: its ground, its lanterns and the animal it begins with. The
+// same code gives everybody the same world, on every device, and what a player draws makes the rest. So a world is half
+// chance and half drawing: the code says where the sea is deep, and life turns the sea into land where it has been.
+//
+// Lanterns give a drawing something to aim at. They stand on the new ground of every board. Life has to reach them in the
+// first generations of a round, and nobody may draw inside a dashed line around them. The rules of Life stay as they are:
+// ground and lanterns only watch, they never change who lives or dies.
+//
+// Pure: no page, no storage, no requests. Copied as it is into playground/ (scripts/shared-world.mjs).
+import { STEPS, WEEK_ANIMALS, dice, field, stampRows, weekOf } from './world-rules.js';
+
+// ---------- the code ----------
+const SIGNS = '23456789CDFGHJKMNPQRTVWX'; // nothing that looks alike, and no vowels, so that no code spells a word
+const LONG = 6;
+/** How many worlds there are. */
+export const WORLDS = SIGNS.length ** LONG;
+/** A number well shaken, so that neighbours look nothing alike. @param {number} v */
+const shake = (v) => { let x = Math.imul(v ^ (v >>> 15), 0x2C1B3C6D); x = Math.imul(x ^ (x >>> 12), 0x297A2D39); return (x ^ (x >>> 15)) >>> 0; };
+/** The last sign belongs to the six before it, so a slip of the finger is noticed: the weights share no factor with 24.
+ * @param {readonly number[]} signs */
+const checkOf = (signs) => signs.reduce((sum, v, i) => sum + v * [1, 5, 7, 11, 13, 17][i], 3) % SIGNS.length;
+/** @param {number} world 0 to WORLDS - 1 @returns {string} such as `4K7-M2XP` */
+export function codeOf(world) {
+  const signs = Array.from({ length: LONG }, (_, i) => Math.floor(world / SIGNS.length ** (LONG - 1 - i)) % SIGNS.length), all = [...signs, checkOf(signs)].map((v) => SIGNS[v]).join('');
+  return `${all.slice(0, 3)}-${all.slice(3)}`;
+}
+/** The world of a typed code; small letters, spaces and dashes do not matter. @param {string} text @returns {number | null} null when it is not a code */
+export function worldOf(text) {
+  const signs = [...text.toUpperCase().replace(/[\s\-–—_]/g, '')].map((c) => SIGNS.indexOf(c));
+  if (signs.length !== LONG + 1 || signs.includes(-1) || checkOf(signs.slice(0, LONG)) !== signs[LONG]) return null;
+  return signs.slice(0, LONG).reduce((sum, v) => sum * SIGNS.length + v, 0);
+}
+/** The world everybody gets in a week. It begins with that week's animal. @param {number} week */
+export const worldOfWeek = (week) => (shake(week * 7919) % Math.floor(WORLDS / 12)) * 12 + (week - 1) % 12;
+/** The week whose world this is, or 0. @param {number} world @param {number} now */
+export function weekWith(world, now) { for (let week = weekOf(now); week > 0; week--) if (worldOfWeek(week) === world) return week; return 0; }
+/** @param {number} world */
+export const animalIn = (world) => WEEK_ANIMALS[world % 12];
+/** What Pip and Beep follow in a world. @param {number} world */
+export const rivalIn = (world) => shake(world + 1);
+
+/** The squares that a start does not reach by itself while the lanterns wait. @param {Uint8Array} start @returns {number[]} */
+function quiet(start) {
+  const alone = field(start);
+  alone.run(LAMPS[0].wait);
+  const seen = alone.seen();
+  return [...seen.keys()].filter((i) => !seen[i]);
+}
+/** The 8 by 8 start of a world: its animal, looking left or right. An animal whose life would fill the whole board by
+ * itself misses a few squares, other ones in every world, so that something is left to draw. @param {number} world @returns {Uint8Array} */
+export function startIn(world) {
+  const cells = new Uint8Array(64), { rows } = animalIn(world), seen = shake(world + 77) & 1 ? rows.map((row) => [...row].reverse().join('')) : rows;
+  stampRows(cells, 8, seen, (8 - rows[0].length) >> 1, (8 - rows.length) >> 1);
+  const roll = dice(shake(world + 99)), alive = [...cells.keys()].filter((i) => cells[i]);
+  for (let look = 0; look < 400; look++) {
+    const start = cells.slice();
+    for (let k = Math.ceil(look / 40); k > 0; k--) start[alive[Math.floor(roll() * alive.length)]] = 0;
+    if (quiet(start).length >= LAMPS[0].many * 2) return start;
+  }
+  return cells;
+}
+
+// ---------- the lanterns ----------
+/** How many lanterns a board has, how near to them nobody may draw, and for how many generations a lantern waits. One can always
+ * be reached: a glider needs four generations for a square, and starts just outside. */
+export const LAMPS = Object.freeze([
+  { many: 2, near: 0, wait: 6 }, { many: 2, near: 1, wait: 12 }, { many: 3, near: 2, wait: 24 },
+  { many: 4, near: 4, wait: 64 }, { many: 6, near: 7, wait: 128 }, { many: 8, near: 12, wait: 256 },
+]);
+/** How far two squares lie apart on a board without edges. @param {number} a @param {number} b @param {number} n */
+export const apartOn = (a, b, n) => { const x = Math.abs(a % n - b % n), y = Math.abs(Math.floor(a / n) - Math.floor(b / n)); return Math.max(Math.min(x, n - x), Math.min(y, n - y)); };
+/** The squares with a lantern on a board. On the first board they stand where the start alone does not come, so that
+ * something has to be drawn, and after it on the new ground, away from the old one.
+ * @param {number} world @param {number} step @returns {number[]} */
+export function lampsIn(world, step) {
+  const n = STEPS[step].size, { many, near } = LAMPS[step], roll = dice(shake(world * 8 + step + 1)), free = step ? [] : quiet(startIn(world));
+  /** @type {number[]} */
+  const lamps = [];
+  for (let room = n >> 1; lamps.length < many; room = Math.max(1, room - 1)) { // as far from one another as they can be
+    for (let look = 0; look < 40 && lamps.length < many; look++) {
+      const i = Math.floor(roll() * n * n), x = i % n, y = Math.floor(i / n), low = n / 4 - near - 1, high = n * 3 / 4 + near;
+      if (step ? x >= low && x <= high && y >= low && y <= high : !free.includes(i)) continue;
+      if (lamps.every((other) => apartOn(i, other, n) >= Math.max(room, 2 * near + 1))) lamps.push(i);
+    }
+  }
+  return lamps;
+}
+/** 1 for every square inside the dashed lines, where nobody may draw. @param {number} world @param {number} step @returns {Uint8Array} */
+export function closedIn(world, step) {
+  const n = STEPS[step].size, { near } = LAMPS[step], closed = new Uint8Array(n * n);
+  for (const i of lampsIn(world, step)) for (let y = -near; y <= near; y++) for (let x = -near; x <= near; x++) closed[((Math.floor(i / n) + y + n) % n) * n + (i % n + x + n) % n] = 1;
+  return closed;
+}
+
+// ---------- the stars ----------
+export const STARS = 3; // of a round
+/** How many squares may be used for the star of a saving hand. @param {number} step */
+export const thriftOf = (step) => (step ? Math.floor(STEPS[step].ink * 2 / 3) : STEPS[0].ink - 6);
+/** The three stars of a round: won, every lantern lit, squares saved. @param {number} step @param {boolean} won @param {number} lit @param {number} used @returns {[boolean, boolean, boolean]} */
+export const starsOf = (step, won, lit, used) => [won, lit === LAMPS[step].many, won && used <= thriftOf(step)];
+
+// ---------- the game, written down ----------
+/** Squares as the practice chain reads them: two bytes each, in rising order, as base64. The chain plays the whole game
+ * again from these (tools/dukat-chain/mining/lantern.go), and a test compares it with this one. @param {readonly number[]} squares */
+export const squaresAsText = (squares) => btoa([...squares].sort((a, b) => a - b).map((i) => String.fromCharCode(i >> 8, i & 255)).join(''));
+/** A finished game of six boards, or null while it is not finished. @param {{ world: number, past: readonly { drawn: number[], added: number[] }[] }} state */
+export const gameAsText = ({ world, past }) => (past.length < STEPS.length ? null : { number: world, drawings: past.map(({ drawn, added }) => ({ drawn: squaresAsText(drawn), added: squaresAsText(added) })) });
+
+// ---------- the ground ----------
+// It is as wide as the last board, and every smaller board lies in its middle. Life leaves a mark for each half of a
+// round in which it touched a square. The marks raise the ground, and the sea there becomes land.
+export const GROUND = STEPS[STEPS.length - 1].size;
+export const [DEEP, SEA, SAND, GRASS, WOOD, ROCK, SNOW] = [0, 1, 2, 3, 4, 5, 6];
+const SHORE = 200, DRY = 0.2; // a fifth of every world is dry before anybody draws
+/** How much hills of each size count. Only sums, products and divisions make the ground: every browser works those out
+ * alike, to the last digit, which is not sure for powers and roots. @type {Record<number, number>} */
+const WEIGHTS = { 2: 1.75, 4: 3, 8: 5.25, 16: 9.25, 32: 16, 64: 28 };
+/** Hills of several sizes, one on the other. @param {number} world @param {readonly number[]} sizes @returns {Float64Array} */
+function hills(world, sizes) {
+  const out = new Float64Array(GROUND * GROUND), ease = (/** @type {number} */ t) => t * t * (3 - 2 * t);
+  for (const size of sizes) {
+    const roll = dice(shake(world * 64 + size)), wide = GROUND / size + 1, at = Float64Array.from({ length: wide * wide }, roll), weight = WEIGHTS[size];
+    for (let i = 0; i < out.length; i++) {
+      const x = (i % GROUND) / size, y = Math.floor(i / GROUND) / size, cx = Math.floor(x), cy = Math.floor(y), tx = ease(x - cx), ty = ease(y - cy), k = cy * wide + cx;
+      out[i] += weight * ((at[k] * (1 - tx) + at[k + 1] * tx) * (1 - ty) + (at[k + wide] * (1 - tx) + at[k + wide + 1] * tx) * ty);
+    }
+  }
+  return out;
+}
+/** How high the ground of a world lies before anybody draws, 0 to 255, and where woods like to grow. Heights are handed
+ * out by rank, so that no code gives a world of nothing but sea or nothing but land.
+ * @param {number} world @returns {{ high: Uint8Array, woods: Uint8Array }} */
+export function groundIn(world) {
+  const rough = hills(world, [64, 32, 16, 8, 4, 2]), high = new Uint8Array(rough.length), half = GROUND / 2;
+  for (let i = 0; i < rough.length; i++) { // sea at the edges
+    const out = Math.max(Math.abs(i % GROUND + 0.5 - half), Math.abs(Math.floor(i / GROUND) + 0.5 - half)) / half, cube = out * out * out;
+    rough[i] -= 34 * cube * cube;
+  }
+  // The first boards lie in the middle. It begins as shallow sea with a little coast, so that the first life already makes land.
+  let middling = 0;
+  for (let i = 0; i < 576; i++) middling += rough[onGround(i, 24)] / 576;
+  const shallow = [...rough].sort((a, b) => a - b)[Math.floor(rough.length * 0.68)];
+  for (let i = 0; i < rough.length; i++) { const x = i % GROUND + 0.5 - half, y = Math.floor(i / GROUND) + 0.5 - half, near = 1 + (x * x + y * y) / 2000; rough[i] += (shallow - middling) / (near * near); }
+  const order = Uint32Array.from(rough, (_, i) => i).sort((a, b) => rough[a] - rough[b] || a - b), sea = Math.floor(order.length * (1 - DRY));
+  order.forEach((i, rank) => { high[i] = rank < sea ? Math.floor(rank / sea * SHORE) : SHORE + Math.floor((rank - sea) / (order.length - sea) * (256 - SHORE)); });
+  const wet = hills(world + 1, [32, 16, 8, 4]), middle = [...wet].sort((a, b) => a - b)[wet.length >> 1];
+  return { high, woods: Uint8Array.from(wet, (v) => (v > middle ? 1 : 0)) };
+}
+/** Where a square of a board lies on the ground. @param {number} i @param {number} n the board's width */
+export const onGround = (i, n) => { const off = (GROUND - n) / 2; return (Math.floor(i / n) + off) * GROUND + i % n + off; };
+/** Life was on these squares for half a round. @param {Uint8Array} marks changed in place @param {Uint8Array} seen 1 for each square of a board where it was */
+export function leaveMarks(marks, seen) {
+  const n = Math.sqrt(seen.length);
+  for (let i = 0; i < seen.length; i++) if (seen[i]) { const k = onGround(i, n); marks[k] = Math.min(255, marks[k] + 1); }
+}
+/** A lantern that is lit lifts an island around itself. @param {Uint8Array} marks changed in place @param {number} lamp its square @param {number} step */
+export function liftIsland(marks, lamp, step) {
+  const n = STEPS[step].size, wide = LAMPS[step].near + 1, k = onGround(lamp, n), x0 = k % GROUND, y0 = Math.floor(k / GROUND);
+  for (let y = Math.max(0, y0 - wide); y <= Math.min(GROUND - 1, y0 + wide); y++) for (let x = Math.max(0, x0 - wide); x <= Math.min(GROUND - 1, x0 + wide); x++) {
+    if ((x - x0) * (x - x0) + (y - y0) * (y - y0) <= wide * (wide + 1)) marks[y * GROUND + x] = Math.min(255, marks[y * GROUND + x] + 12);
+  }
+}
+/** What the ground is made of in the middle `n` squares. @param {{ high: Uint8Array, woods: Uint8Array }} ground @param {Uint8Array} marks @param {number} n @returns {Uint8Array} */
+export function kindsOf({ high, woods }, marks, n) {
+  const out = new Uint8Array(n * n);
+  for (let i = 0; i < out.length; i++) {
+    const k = onGround(i, n), x = k % GROUND, y = Math.floor(k / GROUND);
+    let all = 0; // the marks around count too, so that a path of life has a coast
+    for (let v = Math.max(0, y - 1); v <= Math.min(GROUND - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(GROUND - 1, x + 1); u++) all += marks[v * GROUND + u];
+    const h = high[k] + all * 2;
+    out[i] = h < 120 ? DEEP : h < SHORE ? SEA : h < SHORE + 14 ? SAND : h < 310 ? (woods[k] ? WOOD : GRASS) : h < 370 ? ROCK : SNOW;
+  }
+  return out;
+}
+/** How much of it is dry, in percent. @param {Uint8Array} kinds */
+export const landShare = (kinds) => Math.round(kinds.reduce((sum, v) => sum + (v >= SAND ? 1 : 0), 0) / kinds.length * 100);

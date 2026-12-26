@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -36,6 +38,8 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 	switch in.Do {
 	case "play":
 		return &mining.MsgPlayPip{Player: me, Small: in.Small, Big: in.Big, Color: in.Color, Guess: in.Guess}, nil
+	case "lanterns":
+		return &mining.MsgPlayLanterns{Player: me, World: in.Number, Color: in.Color, Drawings: in.Drawings}, nil
 	case "open_world":
 		return &mining.MsgOpenWorld{Owner: me, Id: in.World, MaxFee: in.MaxFee, Drawing: in.Drawing}, nil
 	case "close_world":
@@ -149,6 +153,8 @@ func gameWords(msgs []sdk.Msg) string {
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:
 			return "Play Pip. My prophecy: " + prophecies[m.Guess]
+		case *mining.MsgPlayLanterns:
+			return "Put my lantern game on the chain, with all six drawings, for everyone to see"
 		case *mining.MsgMintWorld, *dukat.MsgRecordWorld:
 			return "Bring a finished world to the chain, for everyone to see"
 		case *mining.MsgOpenWorld:
@@ -262,6 +268,7 @@ type worldView struct {
 	Players     uint32        `json:"players"`
 	Stake       string        `json:"stake,omitempty"` // what this wallet has behind it
 	Match       *mining.Match `json:"match,omitempty"`
+	Lanterns    *lanterns     `json:"lanterns,omitempty"` // the game it began with
 	Settled     bool          `json:"settled"`
 	Rounds      uint32        `json:"rounds,omitempty"`  // how often it grew without getting wider, on 512 by 512
 	Playing     *playing      `json:"playing,omitempty"` // the board that the chain plays now
@@ -271,6 +278,41 @@ type worldView struct {
 	Opens       bool          `json:"opens,omitempty"`  // it is big enough to open a planet, and has not yet (realm.go)
 	Sought      *sought       `json:"sought,omitempty"` // its owner asks for one now
 	Planet      *planetView   `json:"planet,omitempty"` // the one it has opened
+}
+
+// lanterns is what a lantern game came to, without its drawings.
+type lanterns struct {
+	Player string         `json:"player"`
+	Number uint32         `json:"number"` // what the code of its world stands for (public/world-seed.js)
+	Color  uint32         `json:"color"`
+	Rounds []lanternRound `json:"rounds"`
+	Won    int            `json:"won"`
+	Lit    uint32         `json:"lit"`
+	Stars  uint32         `json:"stars"`
+	Land   uint32         `json:"land"` // percent
+}
+
+type lanternRound struct {
+	Yours uint32 `json:"yours"`
+	Pips  uint32 `json:"pips"`
+	Beeps uint32 `json:"beeps"`
+	Won   bool   `json:"won"`
+	Lit   uint32 `json:"lit"`
+}
+
+func lanternsOf(g *mining.Lanterns) *lanterns {
+	if g == nil {
+		return nil
+	}
+	out := &lanterns{Player: g.Player, Number: g.World, Color: g.Color, Stars: g.Stars, Land: g.Land, Rounds: []lanternRound{}}
+	for _, r := range g.Rounds {
+		out.Rounds = append(out.Rounds, lanternRound{r.Yours, r.Pips, r.Beeps, r.Won, r.Lit})
+		out.Lit += r.Lit
+		if r.Won {
+			out.Won++
+		}
+	}
+	return out
 }
 
 // playing is how far the chain is with a board that is too wide for one block.
@@ -428,7 +470,7 @@ const widestShown = 4
 
 func viewOf(w mining.World, r mining.Rules) worldView {
 	v := worldView{ID: w.Id, Owner: w.Owner, Side: w.Width(), Revision: w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
-		Settled: w.Match == nil || w.Match.Winner != ""}
+		Lanterns: lanternsOf(w.Lanterns), Settled: w.Match == nil || w.Match.Winner != ""}
 	grow := func(n mining.Round) *growth {
 		g := &growth{Side: n.Side, Target: n.Target, Play: n.Play, Fee: inWhole(n.Fee), MaxFee: n.Fee, Drawing: n.Drawing}
 		if n.Play == 0 {
@@ -605,6 +647,18 @@ func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 			return nil, plain(err)
 		} // a node that has just started has nothing of the new board yet, so the old one is shown
 	}
+	if w.Lanterns != nil && w.Revision == firstOfLanterns {
+		got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
+		if err != nil {
+			return nil, plain(err)
+		}
+		_, end, err := lanternBoards(&got.World)
+		if err != nil {
+			return nil, err
+		}
+		w.Now = inDigits([][]byte{mining.WalkFirst(end, w.Walked)})[0]
+		return w, nil
+	}
 	if w.Side == 32 && w.Boards != nil {
 		w.Now = walked(w.Boards[len(w.Boards)-1], w.Walked)
 		return w, nil
@@ -631,12 +685,13 @@ func walked(first string, generations uint64) string {
 
 // now is the last board of a film in colours, one digit a cell.
 func (f *film) now() string {
-	first := f.Boards[len(f.Boards)-1]
 	if len(f.Grown) == 0 {
-		return walked(first, f.Walked)
+		return walked(f.Boards[len(f.Boards)-1], f.Walked)
 	}
 	color := byte('3')
-	if i := strings.IndexAny(f.Boards[0], "123"); i >= 0 {
+	if f.Lanterns != nil {
+		color = '0' + byte(f.Lanterns.Color)
+	} else if i := strings.IndexAny(f.Boards[0], "123"); i >= 0 {
 		color = f.Boards[0][i]
 	}
 	g := f.Grown[len(f.Grown)-1]
@@ -694,6 +749,9 @@ func (c *chain) life(ctx context.Context, w *oneWorld, most uint64, from, to int
 	if err != nil {
 		return nil, plain(err)
 	}
+	if got.World.Lanterns != nil {
+		return c.lanternLife(ctx, w, got, most, from, to)
+	}
 	if w.Match == nil { // it came from the website, and the chain keeps the record of that game
 		record, err := dukat.NewQueryClient(c).World(ctx, &dukat.QueryWorldRequest{Id: id})
 		if err != nil {
@@ -713,12 +771,59 @@ func (c *chain) life(ctx context.Context, w *oneWorld, most uint64, from, to int
 	if err != nil {
 		return nil, err
 	}
-	w.Rounds = 0
-	for _, r := range got.Revisions {
+	w.Rounds = roundsOf(got.Revisions)
+	return &film{*w, grown}, nil
+}
+
+// roundsOf counts how often a world grew without getting wider.
+func roundsOf(all []mining.Revision) (n uint32) {
+	for _, r := range all {
 		if r.Side == 0 && r.Number > widestShown {
-			w.Rounds++
+			n++
 		}
 	}
+	return n
+}
+
+// firstOfLanterns is the revision of a world that has just come out of a lantern game.
+const firstOfLanterns = 3
+
+// lanternGames keeps the games this program has played again, by the world's ID. A page asks for the same one often.
+var lanternGames sync.Map
+
+type lanternGame struct {
+	parts []mining.LanternPart
+	end   []byte
+}
+
+func lanternBoards(w *mining.World) ([]mining.LanternPart, []byte, error) {
+	if had, ok := lanternGames.Load(w.Id); ok {
+		g := had.(lanternGame)
+		return g.parts, slices.Clone(g.end), nil
+	}
+	end, parts, err := w.Lanterns.Play()
+	if err != nil {
+		return nil, nil, err
+	}
+	lanternGames.Store(w.Id, lanternGame{parts, end})
+	return parts, slices.Clone(end), nil
+}
+
+// lanternLife is the life of a world that began with a lantern game: the six boards of the game, when the first part is
+// asked for, and then every board it grew to.
+func (c *chain) lanternLife(ctx context.Context, w *oneWorld, got *mining.QueryWorldResponse, most uint64, from, to int) (*film, error) {
+	parts, end, err := lanternBoards(&got.World)
+	if err != nil {
+		return nil, err
+	}
+	grown, err := got.World.Growths(ctx, c.ChainID, end, got.Revisions, most, from, to, &played)
+	if err != nil {
+		return nil, err
+	}
+	if from == 1 {
+		grown = append(mining.LanternFilm(parts, most), grown...)
+	}
+	w.Rounds = roundsOf(got.Revisions)
 	return &film{*w, grown}, nil
 }
 
@@ -747,6 +852,12 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 		switch any.TypeUrl {
 		case sdk.MsgTypeURL(&mining.MsgPlayPipResponse{}):
 			var x mining.MsgPlayPipResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["world"] = x.Id
+		case sdk.MsgTypeURL(&mining.MsgPlayLanternsResponse{}):
+			var x mining.MsgPlayLanternsResponse
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
@@ -962,6 +1073,8 @@ func (p *program) worlds(ctx context.Context, a []string) error {
 			fmt.Println("   Pip answers in the next block")
 		case m != nil:
 			fmt.Printf("   The match: player %d, Pip %d\n", m.Points, m.PipPoints)
+		case w.Lanterns != nil:
+			fmt.Printf("   The lantern game: %d of %d rounds won, %d stars, %d%% land\n", w.Lanterns.Won, len(w.Lanterns.Rounds), w.Lanterns.Stars, w.Lanterns.Land)
 		}
 		if p := w.Playing; p != nil {
 			fmt.Printf("   The chain is playing its board of %d by %d: generation %d of %d\n", p.Side, p.Side, p.Done, p.Of)
