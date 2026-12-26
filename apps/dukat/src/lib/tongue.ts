@@ -211,7 +211,10 @@ export const purse = (text?: string) => small(nice(text) + ' DUKT').split(/ (?=\
 export function typed<T extends string | undefined>(text: T): T {
 	const named = /^([\d.,\s]*\d)\s*gro[sš]\p{L}*$/iu.exec(text?.trim() ?? '');
 	if (named) {
-		const [whole, parts = ''] = typed(named[1]).split('.');
+		const plain = typed(named[1]).replace(/\s/g, '');
+		const number = /^(\d+)(?:\.(\d*))?$/.exec(/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(plain) ? plain.replaceAll(',', '') : plain);
+		if (!number) return text;
+		const [, whole, parts = ''] = number;
 		const all = whole.padStart(3, '0');
 		return `${Number(all.slice(0, -2))}.${all.slice(-2)}${parts}` as T;
 	}

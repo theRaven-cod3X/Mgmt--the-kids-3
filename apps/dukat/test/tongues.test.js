@@ -149,9 +149,10 @@ test('less than one DUKT is shown in groš, and every other amount stays as it i
 	assert.deepEqual([purse('0.2 DUKT'), purse('1200 DUKT')], [['20', 'groš'], ['1,200', 'DUKT']]);
 	assert.equal(t('**{0} DUKT** in rewards wait at {1}.', nice('0.25 DUKT'), 'Ada'), '**25 groš** in rewards wait at Ada.');
 	assert.deepEqual(['50 groš', '1 gros', '250 Groš', '1.5 groš', '0.0001 groš'].map(typed), ['0.50', '0.01', '2.50', '0.015', '0.000001'], 'a field that asks for DUKT also takes groš');
+	assert.deepEqual(['1 234 groš', '1,500 groš', '1,234.5 groš', '1,5 groš', '1.2.3 groš'].map(typed), ['12.34', '15.00', '12.345', '1,5 groš', '1.2.3 groš'], 'what could be read in two ways stays as it was typed, and the wallet program refuses it');
 	await speak('cs');
 	assert.deepEqual(['0.01', '0.03', '0.05', '0.015'].map((n) => coins(n)), ['1 groš', '3 groše', '5 grošů', '1,5 groše']);
-	assert.equal(typed('1,5 groše'), '0.015');
+	assert.deepEqual(['1,5 groše', '1 234,5 grošů'].map(typed), ['0.015', '12.345']);
 	await speak('sk');
 	assert.deepEqual(['0.03', '0.05', '0.015', '0.22'].map((n) => coins(n)), ['3 groše', '5 grošov', '1,5 groša', '22 grošov']);
 	await speak('ar');
