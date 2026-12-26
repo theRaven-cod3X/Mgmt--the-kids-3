@@ -3,6 +3,7 @@
 import { BEEP_JOINS, LINES } from './beep.js';
 import { met, playBeep } from './beep-room.js';
 import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
+import { isOpen, isOver, lastPicked, midnight, most as mostOf, noon, pick, picks, stands } from './day-pick.js';
 import { drawing, easel, lines } from './easel.js';
 import { CORNER, HAND, handCells, handText, onNew } from './hand.js';
 import { inside, KINDS, onChain } from './palette.js';
@@ -823,23 +824,62 @@ setInterval(() => { if (seen?.search && !seen.search.found && !page.busy && !doc
 let day = null; // the day on the screen
 let dayRuns = 0; // the film that plays, or 0
 
+const dateOf = (number) => new Date(number * 86_400_000).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' });
+
 function showDay(v) {
   day = v;
   $('daily').hidden = false;
   paint($('daily-board'), v.side, (i) => Number(v.board[i]));
   const alive = ['red', 'green', 'blue'].map((colour, i) => count(v.alive[i]) + ' ' + colour).join(', ');
-  $('daily-date').textContent = new Date(v.number * 86_400_000).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' });
+  $('daily-date').textContent = dateOf(v.number);
   $('daily-words').textContent = 'Generation ' + count(v.generation) + ' of ' + count(v.generations) + '. Alive: ' + alive + '.' + (v.settled ? ' Since generation ' + count(v.settled) + ' it only repeats itself.' : '');
   $('daily-board').setAttribute('aria-label', 'The board at generation ' + count(v.generation));
   $('daily-back').disabled = v.number <= v.first;
   $('daily-next').disabled = v.number >= v.newest;
+  showPick(v);
 }
+
+// ---------- the pick: red, green or blue, before noon ----------
+
+const NAMES = ['', 'red', 'green', 'blue'];
+const named = (colours) => colours.map((c) => NAMES[c]).join(' and ') || 'none, nothing lives';
+const clockAt = (at) => at.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const verdict = (v, mine) => 'You picked ' + NAMES[mine] + '. The most squares at midnight: ' + named(mostOf(v)) + '. ' + (stands(v, mine) === 'right' ? 'You were right.' : 'Not this time.');
+
+function showPick(v) {
+  const mine = picks()[v.number] || 0, now = stands(v, mine);
+  for (const one of $('daily-picks').querySelectorAll('input')) { one.checked = Number(one.value) === mine; one.disabled = !isOpen(v); }
+  $('daily-picks').hidden = isOver(v) && !mine;
+  const end = 'The day ends at midnight UTC, ' + clockAt(midnight(v.number)) + ' on your clock.';
+  $('daily-says').textContent = now === 'right' || now === 'wrong' ? verdict(v, mine)
+    : now === 'none' ? 'The most squares at midnight: ' + named(mostOf(v)) + '. You did not pick that day.'
+    : now === 'late' ? 'Picking has ended for today. ' + end + ' Then a new world begins, and you can pick again.'
+    : (now === 'waits' ? 'You picked ' + NAMES[mine] + '. ' : '') + (isOpen(v) ? (mine ? 'You can change it' : 'Pick') + ' until noon UTC, ' + clockAt(noon(v.number)) + ' on your clock. ' : '') + end;
+  $('daily-title').textContent = 'The world of the day' + (now === 'open' ? ': pick a colour' : '');
+  showLast(v);
+}
+
+const ends = new Map(); // how earlier days ended, asked for once
+/** How the last day with a pick ended. It stands beside the newest day, because that is where somebody comes back to. */
+async function showLast(v) {
+  const all = picks(), n = v.number === v.newest ? lastPicked(all, v.number) : 0;
+  if (n && !ends.has(n)) await ask('today?day=' + n).then((d) => ends.set(n, d), () => {});
+  if (day !== v) return;
+  const then = ends.get(n);
+  $('daily-last').hidden = !then;
+  if (then) $('daily-last').textContent = dateOf(n) + ': ' + verdict(then, all[n]);
+}
+$('daily-picks').addEventListener('change', (e) => {
+  if (!isOpen(day)) return showPick(day);
+  if (!pick(day.number, Number(e.target.value))) { $('daily-says').textContent = 'This browser keeps nothing, so your pick is lost.'; e.target.checked = false; return; }
+  showPick(day);
+});
 
 /** Asks for a day and shows it. A step to a day on which the chain stood still goes on to the one after it. */
 async function askDay(number, step = 0) {
   stopDay();
   for (let n = number; ; n += step) {
-    try { return showDay(await ask('/api/today' + (n ? '?day=' + n : ''))); } catch { if (!step || n <= day.first || n >= day.newest) return; }
+    try { return showDay(await ask('today' + (n ? '?day=' + n : ''))); } catch { if (!step || n <= day.first || n >= day.newest) return; }
   }
 }
 
@@ -853,7 +893,7 @@ $('daily-back').addEventListener('click', () => askDay(day.number - 1, -1));
 $('daily-next').addEventListener('click', () => askDay(day.number + 1, 1));
 $('daily-film').addEventListener('click', async () => {
   if (dayRuns) { stopDay(); showDay(day); return; }
-  const v = await ask('/api/today?film&day=' + day.number).catch(() => null);
+  const v = await ask('today?film&day=' + day.number).catch(() => null);
   if (!v) return;
   stopDay();
   $('daily-film').textContent = 'Stop';

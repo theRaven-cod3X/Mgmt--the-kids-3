@@ -22,7 +22,7 @@ test('the quiz has 42 different questions in six chapters, and Pip answers every
   assert.equal(CHAPTERS.length, 6);
   assert.equal(new Set(all.map(({ ask }) => ask)).size, 42);
   for (const { ask, answers, say } of all) {
-    assert.ok(answers.length >= 2, ask);
+    assert.equal(new Set(answers).size, 3, ask);
     if (Array.isArray(say)) assert.equal(say.length, answers.length, ask);
     assert.doesNotMatch([ask, answers, say].flat(2).join(' '), /\b(wrong answer|score|coin|crypto|money|wallet)\b/i, ask);
   }

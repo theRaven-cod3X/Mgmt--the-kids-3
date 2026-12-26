@@ -2122,6 +2122,28 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} falska, den senaste på planet {1}',
 	'It has lost {0}.': 'Den har förlorat {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Dess egen insats måste vara tillbaka på 1 000 DUKT senast {0}. Annars kan den behöva vila.',
+	'Show me my world': 'Visa mig min värld',
+	'Show me the next one': 'Visa mig nästa',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Värld {0} planterades här vid generation {1}. Sedan dess lever och förändras den tillsammans med sina grannar.',
+	'None of your worlds lies on this planet.': 'Ingen av dina världar ligger på den här planeten.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Ingen av dina världar ligger här än. Nya planteras när planeten växer.',
+	'The world of the day': 'Dagens värld',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Kedjan ritar en ny varje dag, samma för alla. Den lever en generation i minuten till midnatt UTC. Den kostar inget och tillhör ingen.',
+	'Since generation {0} it only repeats itself.': 'Sedan generation {0} upprepar den bara sig själv.',
+	'Watch it from midnight': 'Se den från midnatt',
+	'Day before': 'Dagen före',
+	'Day after': 'Dagen efter',
+	'Which colour will have the most squares at midnight?': 'Vilken färg har flest rutor vid midnatt?',
+	'This computer keeps nothing, so your pick is lost.': 'Den här datorn sparar inget, så ditt val går förlorat.',
+	'Most squares at midnight: {0}.': 'Flest rutor vid midnatt: {0}.',
+	'You did not pick that day.': 'Den dagen valde du inte.',
+	'Picking has ended for today. You can pick again in the next world.': 'Det går inte att välja mer i dag. Du kan välja igen i nästa värld.',
+	'Your pick: {0}.': 'Ditt val: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Du kan välja till klockan 12 mitt på dagen UTC, {0} på din klocka.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Dagen slutar vid midnatt UTC, {0} på din klocka.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Ditt val stannar på den här datorn. Det kostar inget, ger inget och skickas inte till någon.',
+	'You were right.': 'Du hade rätt.',
+	'Not this time.': 'Inte den här gången.'
 };
 
 export const chain: Book = {

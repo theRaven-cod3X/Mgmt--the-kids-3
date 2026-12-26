@@ -2122,6 +2122,28 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} falsch, zuletzt auf Planet {1}',
 	'It has lost {0}.': 'Er hat {0} verloren.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Sein eigener Stake muss bis {0} wieder 1.000 DUKT betragen. Sonst muss er vielleicht ruhen.',
+	'Show me my world': 'Zeig mir meine Welt',
+	'Show me the next one': 'Zeig mir die nächste',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Welt {0} wurde hier in Generation {1} eingepflanzt. Seitdem lebt und verändert sie sich mit ihren Nachbarn.',
+	'None of your worlds lies on this planet.': 'Keine deiner Welten liegt auf diesem Planeten.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Noch liegt keine deiner Welten hier. Neue werden eingepflanzt, wenn der Planet wächst.',
+	'The world of the day': 'Die Welt des Tages',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Die Kette zeichnet jeden Tag eine neue, für alle dieselbe. Sie lebt eine Generation pro Minute, bis Mitternacht UTC. Sie kostet nichts und gehört niemandem.',
+	'Since generation {0} it only repeats itself.': 'Seit Generation {0} wiederholt sie sich nur noch.',
+	'Watch it from midnight': 'Ab Mitternacht ansehen',
+	'Day before': 'Tag davor',
+	'Day after': 'Tag danach',
+	'Which colour will have the most squares at midnight?': 'Welche Farbe hat um Mitternacht die meisten Felder?',
+	'This computer keeps nothing, so your pick is lost.': 'Dieser Computer behält nichts, deine Wahl geht also verloren.',
+	'Most squares at midnight: {0}.': 'Die meisten Felder um Mitternacht: {0}.',
+	'You did not pick that day.': 'An diesem Tag hast du nichts gewählt.',
+	'Picking has ended for today. You can pick again in the next world.': 'Für heute ist die Wahl vorbei. In der nächsten Welt kannst du wieder wählen.',
+	'Your pick: {0}.': 'Deine Wahl: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Du kannst bis zwölf Uhr mittags UTC wählen, auf deiner Uhr {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Der Tag endet um Mitternacht UTC, auf deiner Uhr {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Deine Wahl bleibt auf diesem Computer. Sie kostet nichts, bringt nichts ein und geht an niemanden.',
+	'You were right.': 'Richtig getippt.',
+	'Not this time.': 'Diesmal nicht.'
 };
 
 export const chain: Book = {

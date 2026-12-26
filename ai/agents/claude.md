@@ -477,6 +477,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Its protobuf files need `generate.sh`. A newer protoc also rewrites the headers of the other modules: put those back.
 - `rehearse/upgrade_test.go` takes the module out again to build the program before it. The next version does the same with its own lines.
 
+- The pick of a colour (26 Dec 2026) is `page/day-pick.js`, for the page and the app. It must stay a file that asks nobody. `ask()` in `page/keplr.js` puts `/api/` in front by itself: `ask('/api/today')` got a 404, and the page hid the whole part without a word until then.
+
 ## A new version, from the proposal to the first block (25 Dec 2026)
 - `deploy/dukat-upgrade.sh` is the one command. It calls `dukat-wallet new-version` for the votes, then `dukat-laptop upgrade` and `dukat-machines.sh upgrade`. It keeps no state: every run asks the chain and the files where things stand.
 - `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.

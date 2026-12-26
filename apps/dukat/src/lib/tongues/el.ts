@@ -2122,6 +2122,28 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Ψευδή: {0}, το τελευταίο στον πλανήτη {1}',
 	'It has lost {0}.': 'Έχασε {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Το δικό του μερίδιο πρέπει να είναι ξανά στα 1.000 DUKT έως {0}. Αλλιώς ίσως χρειαστεί να ξεκουραστεί.',
+	'Show me my world': 'Δείξε μου τον κόσμο μου',
+	'Show me the next one': 'Δείξε μου τον επόμενο',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Ο κόσμος {0} φυτεύτηκε εδώ στη γενιά {1}. Από τότε ζει και αλλάζει μαζί με τους γείτονές του.',
+	'None of your worlds lies on this planet.': 'Κανένας από τους κόσμους σου δεν βρίσκεται σε αυτόν τον πλανήτη.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Κανένας από τους κόσμους σου δεν βρίσκεται ακόμη εδώ. Νέοι φυτεύονται όταν μεγαλώνει ο πλανήτης.',
+	'The world of the day': 'Ο κόσμος της ημέρας',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Η αλυσίδα σχεδιάζει κάθε μέρα έναν καινούργιο, ίδιο για όλους. Ζει μία γενιά το λεπτό ως τα μεσάνυχτα UTC. Δεν κοστίζει τίποτα και δεν ανήκει σε κανέναν.',
+	'Since generation {0} it only repeats itself.': 'Από τη γενιά {0} απλώς επαναλαμβάνεται.',
+	'Watch it from midnight': 'Δες τον από τα μεσάνυχτα',
+	'Day before': 'Προηγούμενη μέρα',
+	'Day after': 'Επόμενη μέρα',
+	'Which colour will have the most squares at midnight?': 'Ποιο χρώμα θα έχει τα περισσότερα τετράγωνα τα μεσάνυχτα;',
+	'This computer keeps nothing, so your pick is lost.': 'Αυτός ο υπολογιστής δεν κρατά τίποτα, οπότε η επιλογή σου χάνεται.',
+	'Most squares at midnight: {0}.': 'Τα περισσότερα τετράγωνα τα μεσάνυχτα: {0}.',
+	'You did not pick that day.': 'Εκείνη τη μέρα δεν διάλεξες.',
+	'Picking has ended for today. You can pick again in the next world.': 'Για σήμερα η επιλογή τελείωσε. Μπορείς να διαλέξεις ξανά στον επόμενο κόσμο.',
+	'Your pick: {0}.': 'Η επιλογή σου: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Μπορείς να διαλέξεις ως το μεσημέρι, 12:00 UTC, {0} στο ρολόι σου.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Η μέρα τελειώνει τα μεσάνυχτα UTC, {0} στο ρολόι σου.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Η επιλογή σου μένει σε αυτόν τον υπολογιστή. Δεν κοστίζει τίποτα, δεν κερδίζει τίποτα και δεν στέλνεται σε κανέναν.',
+	'You were right.': 'Το βρήκες.',
+	'Not this time.': 'Όχι αυτή τη φορά.'
 };
 
 export const chain: Book = {

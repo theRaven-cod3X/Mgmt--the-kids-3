@@ -2122,6 +2122,28 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Vääriä: {0}, viimeisin planeetalla {1}',
 	'It has lost {0}.': 'Se on menettänyt {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Sen oman osuuden on oltava taas 1 000 DUKT viimeistään {0}. Muuten se voi joutua lepäämään.',
+	'Show me my world': 'Näytä oma maailmani',
+	'Show me the next one': 'Näytä seuraava',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Maailma {0} istutettiin tähän sukupolvessa {1}. Siitä lähtien se on elänyt ja muuttunut naapuriensa kanssa.',
+	'None of your worlds lies on this planet.': 'Yksikään maailmoistasi ei ole tällä planeetalla.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Yksikään maailmoistasi ei ole vielä täällä. Uusia istutetaan, kun planeetta kasvaa.',
+	'The world of the day': 'Päivän maailma',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Ketju piirtää joka päivä uuden, kaikille saman. Se elää yhden sukupolven minuutissa keskiyöhön asti (UTC). Se ei maksa mitään eikä kuulu kenellekään.',
+	'Since generation {0} it only repeats itself.': 'Sukupolvesta {0} lähtien se vain toistaa itseään.',
+	'Watch it from midnight': 'Katso keskiyöstä alkaen',
+	'Day before': 'Edellinen päivä',
+	'Day after': 'Seuraava päivä',
+	'Which colour will have the most squares at midnight?': 'Millä värillä on keskiyöllä eniten ruutuja?',
+	'This computer keeps nothing, so your pick is lost.': 'Tämä tietokone ei säilytä mitään, joten valintasi katoaa.',
+	'Most squares at midnight: {0}.': 'Eniten ruutuja keskiyöllä: {0}.',
+	'You did not pick that day.': 'Sinä päivänä et valinnut.',
+	'Picking has ended for today. You can pick again in the next world.': 'Tältä päivältä valinta on ohi. Voit valita taas seuraavassa maailmassa.',
+	'Your pick: {0}.': 'Valintasi: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Voit valita keskipäivään asti (UTC), sinun kellossasi {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Päivä päättyy keskiyöllä (UTC), sinun kellossasi {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Valintasi pysyy tällä tietokoneella. Se ei maksa mitään, ei tuota mitään eikä sitä lähetetä kenellekään.',
+	'You were right.': 'Olit oikeassa.',
+	'Not this time.': 'Ei tällä kertaa.'
 };
 
 export const chain: Book = {
