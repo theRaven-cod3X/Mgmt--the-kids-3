@@ -6,20 +6,22 @@
 // stops once at half-time for one more pattern each, and runs to its end. Whoever has more living squares wins: the
 // player and Pip, or Beep. Then the board grows, whoever won, and everything that lives moves on in the colour it has.
 //
-// The practice chain plays the same game in Go (tools/dukat-chain/mining/lantern.go).
-// A new world begins every Monday (UTC) with one of the twelve animals,
+// The practice chain plays the same game in Go (tools/dukat-chain/mining/lantern.go). `RIVALS` and the goals below are
+// from the time when the player chose an opponent; tests still measure Pip's and Beep's strength with them. A new world begins every Monday (UTC) with one of the twelve animals,
 // worked out from the calendar, so nothing has to be fetched or sent. Pure: no page, no storage, no requests.
 //
 // Copied as it is into playground/ (scripts/shared-world.mjs).
 import { step } from './life.js';
 import { PIP_CELL } from './duel.js';
 export const BEEP_CELL = 5; // after the players' three and Pip's (life.js, duel.js)
-/** @typedef {{ key: string, name: string, gens: number, size: number, ink: number }} Step */
-/** @type {readonly Step[]} `gens` is how long a round lasts, `ink` how many squares a player may draw in it. */
+/** @typedef {{ key: string, name: string, gens: number, size: number, ink: number, goals: { pip: number, world: number } }} Step */
+/** @type {readonly Step[]} `gens` is how long a round lasts, `ink` how many squares a player may draw in it, and `goals`
+ * how many squares have to be alive at the end, with Pip's help and without. The goals come from many test games: a
+ * player who puts down any patterns at all reaches them in half to three quarters of the rounds, good ones more often. */
 export const STEPS = Object.freeze([
-  { key: 'seed', name: 'Seed', size: 8, gens: 6, ink: 34 }, { key: 'patch', name: 'Patch', size: 16, gens: 12, ink: 36 },
-  { key: 'meadow', name: 'Meadow', size: 32, gens: 24, ink: 48 }, { key: 'forest', name: 'Forest', size: 64, gens: 216, ink: 96 },
-  { key: 'island', name: 'Island', size: 128, gens: 1944, ink: 192 }, { key: 'continent', name: 'Continent', size: 256, gens: 17496, ink: 384 },
+  { key: 'seed', name: 'Seed', size: 8, gens: 6, ink: 34, goals: { pip: 16, world: 16 } }, { key: 'patch', name: 'Patch', size: 16, gens: 12, ink: 36, goals: { pip: 60, world: 40 } },
+  { key: 'meadow', name: 'Meadow', size: 32, gens: 24, ink: 48, goals: { pip: 150, world: 100 } }, { key: 'forest', name: 'Forest', size: 64, gens: 216, ink: 96, goals: { pip: 250, world: 220 } },
+  { key: 'island', name: 'Island', size: 128, gens: 1944, ink: 192, goals: { pip: 490, world: 480 } }, { key: 'continent', name: 'Continent', size: 256, gens: 17496, ink: 384, goals: { pip: 1700, world: 1500 } },
 ]);
 export const LAST_STEP = STEPS.length - 1;
 
@@ -256,6 +258,8 @@ export function unitOf(cells) {
 // purpose. They try a few places for a few patterns, look some generations ahead and keep the best one. They have no
 // memory and learn nothing about anyone.
 /** @typedef {'pip' | 'world' | 'beep'} Rival */
+/** @type {readonly Rival[]} in the order they take turns when the player does not choose */
+export const RIVALS = Object.freeze(['pip', 'world', 'beep']);
 /** @param {Rival} rival his squares on the board; 0 for the world, which has none */
 export const cellOf = (rival) => (rival === 'pip' ? PIP_CELL : rival === 'beep' ? BEEP_CELL : 0);
 
