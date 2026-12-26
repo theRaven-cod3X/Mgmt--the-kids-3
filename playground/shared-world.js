@@ -1,5 +1,5 @@
-// The one shared world on the page. Six rounds on one growing board: pick who to play, draw with a set number of
-// squares, let Pip or Beep draw, and watch it run. Life has to reach the lanterns, and where it has been the sea turns
+// The one shared world on the page. Six rounds on one growing board, the player and Pip against Beep: draw with a
+// set number of squares, let Pip and Beep draw, and watch it run. Life has to reach the lanterns, and where it has been the sea turns
 // into land (world-seed.js). At half-time everybody may add one pattern. Then the board becomes twice as wide, from the
 // Seed to the Continent, and everything that lives moves on in its own colour. A round won brings a new pattern. At the end the world becomes the first land of a planet, to look at (planet-map.js). The same tools draw on every size. Children, teenagers and adults all get this same game, with the
 // words and the pace that suit them. The rules are in world-rules.js and life.js.
@@ -9,10 +9,9 @@
 import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, toolRow, turned } from './board-tools.js';
 import { PIP_CELL, held } from './duel.js';
 import { LAND, PLANET, painted, planetView } from './planet-map.js';
-import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, RIVALS, STEPS, animalOf, cellOf, costOf, field, grownBoard, patternsOf, rivalAdds, rivalDraws, unitOf, weekOf } from './world-rules.js';
+import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, animalOf, cellOf, costOf, field, grownBoard, othersDraw, patternsOf, rivalAdds, sidesOf, unitOf, weekOf } from './world-rules.js';
 import { GROUND, LAMPS, SEA, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
 /** @typedef {'kids' | 'teens' | 'adults'} View */
-/** @typedef {import('./world-rules.js').Rival} Rival */
 /** @typedef {import('./world-rules.js').Unit} Unit */
 /**
  * Where a player is in the shared world. The page may hold on to it and show the same world again.
@@ -20,17 +19,15 @@ import { GROUND, LAMPS, SEA, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf,
  * @property {number} world which one it is (world-seed.js)
  * @property {number} step
  * @property {'draw' | 'think' | 'watch' | 'half' | 'result' | 'planet'} mode
- * @property {Rival} who the round is played with Pip, against the world or against Beep
  * @property {Uint8Array} land the world from the round before, in the middle of this board
  * @property {Uint8Array} mine what the player draws in this round
- * @property {Uint8Array} his what Pip or Beep answers
+ * @property {Uint8Array} his what Pip and Beep answer, each with his own cell
  * @property {Uint8Array | null} board the world now, once it runs
  * @property {Uint8Array | null} half the world at half-time, with nobody's new pattern on it yet
  * @property {number[]} extra the player's pattern at half-time
  * @property {number} gen
- * @property {number} alive how many squares were alive at the end
- * @property {boolean} won did the player win the last round?
- * @property {(Rival | 'you' | 'both')[]} rounds who won each round so far
+ * @property {boolean} won did the player and Pip win the last round?
+ * @property {('both' | 'beep')[]} rounds who won each round so far: the player and Pip, or Beep
  * @property {Unit[]} units the player's own patterns, for this visit
  * @property {Uint8Array | null} first the board when this round began to run
  * @property {{ start: Uint8Array, half: Uint8Array }[]} past every finished round, to show it again
@@ -66,8 +63,8 @@ const LOOKS = 3; // how often a player may look ahead in a round
 const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'], ON_PLANET = [0, 1, 2, 3, 4, 6, 7];
 
 /** @param {number} world @param {Unit[]} [units] @returns {SharedState} */
-export const freshWorld = (world, units = []) => ({ world, step: 0, mode: 'draw', who: RIVALS[0], land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
-  board: null, half: null, extra: [], gen: 0, alive: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
+export const freshWorld = (world, units = []) => ({ world, step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
+  board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
 
 /** @param {SharedOptions} options @returns {{ el: HTMLElement, stop: () => void }} */
 export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], announce, bar, review }) {
@@ -128,9 +125,9 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   const num = (/** @type {number} */ n) => n.toLocaleString(document.documentElement.lang || 'en', { numberingSystem: 'latn' });
   const size = () => STEPS[w.step].size, total = () => STEPS[w.step].gens;
   const turnedRows = (/** @type {readonly string[]} */ rows) => { for (let k = 0; k < turns % 4; k++) rows = turned(rows); return rows; };
-  const start = () => w.land.map((v, i) => v || (w.mine[i] ? color : w.his[i] ? cellOf(w.who) : 0));
-  /** The rival's squares come one after the other, in no particular order. */
-  const shown = () => (w.mode === 'half' ? withExtra() : w.board || (w.mode === 'think' ? start().map((v, i) => (w.his[i] && ((i * 7919) % 1009) / 1009 >= shownPart ? 0 : v)) : start()));
+  const start = () => w.land.map((v, i) => v || (w.mine[i] ? color : w.his[i]));
+  /** Pip's squares come one after the other, in no particular order, and then Beep's. */
+  const shown = () => (w.mode === 'half' ? withExtra() : w.board || (w.mode === 'think' ? start().map((v, i) => (w.his[i] && (w.his[i] === BEEP_CELL ? 1 : 0) + ((i * 7919) % 1009) / 1009 >= shownPart * 2 ? 0 : v)) : start()));
   const withExtra = () => { const b = /** @type {Uint8Array} */ (w.half).slice(); for (const i of w.extra) if (!b[i]) b[i] = color; return b; };
 
   // ---------- the board ----------
@@ -243,23 +240,16 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     lamp.setAttribute('role', 'img'); lamp.setAttribute('aria-label', lampWords());
     key.replaceChildren(...list, lamp);
     const life = /** @type {HTMLElement | null} */ (side.querySelector('.sw-life'));
-    if (life) { if (w.who === 'beep') tug(life, yours, beeps); else lifeline(life, alive); }
+    if (life) tug(life, yours, pips, beeps);
     for (const one of /** @type {NodeListOf<HTMLElement>} */ (side.querySelectorAll('.sw-shapes [data-cost]'))) one.classList.toggle('is-dear', w.mode === 'draw' && Number(one.dataset.cost) > left());
   }
-  /** How much is alive, and the line it has to reach. @param {HTMLElement} box @param {number} alive */
-  function lifeline(box, alive) {
-    const goal = goalNow(), most = goal * 2;
-    box.style.setProperty('--sw-now', `${Math.min(100, (alive / most) * 100)}%`);
-    box.classList.toggle('is-enough', alive >= goal);
-    box.replaceChildren(make('i', ''), make('span', '', [t('{a} alive, {b} needed', { a: num(alive), b: num(goal) })]));
+  /** Which side has more squares. @param {HTMLElement} box @param {number} yours @param {number} pips @param {number} beeps */
+  function tug(box, yours, pips, beeps) {
+    const two = yours + pips;
+    box.style.setProperty('--sw-now', `${two + beeps ? (two / (two + beeps)) * 100 : 50}%`);
+    box.style.setProperty('--sw-share', `${two ? (yours / two) * 100 : 50}%`);
+    box.replaceChildren(make('i', ''), make('span', '', [make('b', '', [t('You and Pip')]), ` ${num(two)}`]), make('span', '', [`Beep ${num(beeps)}`]));
   }
-  /** Against Beep: whose squares are more. @param {HTMLElement} box @param {number} yours @param {number} beeps */
-  function tug(box, yours, beeps) {
-    box.classList.add('sw-tug');
-    box.style.setProperty('--sw-now', `${yours + beeps ? (yours / (yours + beeps)) * 100 : 50}%`);
-    box.replaceChildren(make('i', ''), make('span', '', [make('b', '', [t('You')]), ` ${num(yours)}`]), make('span', '', [`Beep ${num(beeps)}`]));
-  }
-  const goalNow = () => (w.who === 'beep' ? 0 : STEPS[w.step].goals[w.who]);
   /** Says why nothing was drawn, on the board's own line too. @param {string} why */
   function note(why) {
     if (short) return;
@@ -351,31 +341,29 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     say(`${t('Half-time')}. ${t('Add one pattern anywhere, or go on without.')}`);
   }
   function goOn() {
-    const b = withExtra(), before = b.slice();
-    if (w.who !== 'world') for (const i of rivalAdds(w.who, b, color, total() - w.gen, rivalIn(w.world) + w.step, closed)) if (!before[i]) b[i] = cellOf(w.who);
+    const b = withExtra();
+    for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, b, color, total() - w.gen, rivalIn(w.world) + w.step, closed, true)) b[i] = cellOf(who); // each on free ground
     w.half = w.board = b; w.extra = []; w.mode = 'watch'; running = null;
     if (calm) { ahead(total()); return; }
     run(); show();
   }
   function ended() {
     pause(); running = null;
-    const b = /** @type {Uint8Array} */ (w.board);
-    w.alive = b.reduce((sum, v) => sum + (v ? 1 : 0), 0);
-    w.won = w.who === 'beep' ? held(b, color) > held(b, BEEP_CELL) : w.alive >= goalNow();
+    const [two, beep] = sidesOf(/** @type {Uint8Array} */ (w.board));
+    w.won = two > beep;
     w.past.push({ start: /** @type {Uint8Array} */ (w.first), half: /** @type {Uint8Array} */ (w.half) });
-    w.rounds.push(!w.won ? w.who : w.who === 'pip' ? 'both' : 'you');
+    w.rounds.push(w.won ? 'both' : 'beep');
     w.stars.push(starsOf(w.step, w.won, litNow(), held(w.mine, 1)));
     w.mode = 'result';
     show();
     say([...side.querySelectorAll('h3, .sw-verdict')].map((n) => n.textContent).join('. '));
   }
-  const wins = () => w.rounds.filter((r) => r === 'you' || r === 'both').length;
-  /** Pip or Beep draws. The world does not, so its round begins at once. */
+  const wins = () => w.rounds.filter((r) => r === 'both').length;
+  /** Pip draws, and then Beep. */
   function think() {
     past.forget(); settle(); trail = null;
     w.gen = 0; w.half = null; w.extra = [];
-    if (w.who === 'world') { begin(); return; }
-    const drawing = rivalDraws(w.who, start(), color, held(w.mine, 1), total(), rivalIn(w.world) + w.step, closed), from = performance.now(), least = calm ? 0 : slow ? 1800 : 1100;
+    const drawing = othersDraw(start(), color, held(w.mine, 1), total(), rivalIn(w.world) + w.step, closed), from = performance.now(), least = calm ? 0 : slow ? 2600 : 1700;
     w.mode = 'think'; shownPart = 0;
     let ready = 0; // since when his drawing is known
     const work = () => {
@@ -409,7 +397,6 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   /** The next board, whoever won. Everything that lives moves on. */
   function bigger() {
     w.land = grownBoard(/** @type {Uint8Array} */ (w.board));
-    w.who = RIVALS[(RIVALS.indexOf(w.who) + 1) % RIVALS.length];
     w.step++; place(); w.looks = LOOKS; w.mode = 'draw'; w.board = null; w.half = null; w.gen = 0;
     w.mine = new Uint8Array(size() ** 2); w.his = new Uint8Array(size() ** 2);
     at = (size() / 2) * size() + size() / 2; past.forget();
@@ -532,10 +519,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }, 'sw-keep');
     return { box, keep, turn: toolButton('turn', t('Turn the pieces'), () => { turns++; lay(); }) };
   }
-  /** @param {Rival} who */
-  const rivalName = (who) => (who === 'pip' ? t('With Pip') : who === 'world' ? t('The world') : t('Against Beep'));
-  const goalWords = () => (w.who === 'pip' ? t('Pip helps. You both win with {n} living squares at the end.', { n: num(goalNow()) })
-    : w.who === 'world' ? t('You draw alone. You win with {n} living squares at the end.', { n: num(goalNow()) }) : t('Beep draws against you. Win with more living squares than Beep at the end.'));
+  const goalWords = () => t('Together you win with more living squares than Beep.') + (w.step < LAST_STEP ? ' ' + t('After this round the world grows to {n} × {n}.', { n: size() * 2 }) : '');
   const lampWords = () => t('Lanterns lit: {a} of {b}', { a: litNow(), b: lamps.length });
   const lampGoal = () => (kids ? t('Life must reach the lanterns within {n} days.', { n: num(LAMPS[w.step].wait) }) : t('Life must reach the lanterns within {n} generations.', { n: num(LAMPS[w.step].wait) }))
     + (w.step ? ' ' + t('Nobody can draw inside the dashed lines.') : '');
@@ -545,21 +529,10 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const names = [t('Round won'), t('All lanterns lit'), t('Won with at least {n} squares left', { n: num(STEPS[w.step].ink - thriftOf(w.step)) })];
     return make('ul', 'sw-stars', w.stars[w.step].map((has, i) => { const li = make('li', has ? 'has' : '', [make('i', '', [has ? '★' : '☆']), make('span', '', [names[i]])]); li.firstElementChild?.setAttribute('aria-hidden', 'true'); li.setAttribute('aria-label', `${names[i]}: ${has ? '★' : '☆'}`); return li; }));
   }
-  /** Who this round is played with. */
-  function picker() {
-    const box = make('div', 'sw-rivals'), goal = text(goalWords(), 'sw-goal');
-    box.setAttribute('role', 'group'); box.setAttribute('aria-label', t('Who do you play this round?'));
-    goal.setAttribute('role', 'status');
-    for (const who of RIVALS) {
-      const b = button(rivalName(who), () => {
-        w.who = who; goal.textContent = goalWords();
-        for (const other of box.children) other.setAttribute('aria-pressed', String(other === b));
-        onState(w);
-      }, '', [make('i', 'sw-face is-' + who)]);
-      b.setAttribute('aria-pressed', String(w.who === who));
-      box.append(b);
-    }
-    return [box, goal];
+  /** Who plays: the player's and Pip's faces, the words, and Beep's. */
+  function sides() {
+    const face = (/** @type {string} */ who) => make('i', 'sw-face is-' + who);
+    return make('h3', 'sw-sides', [make('span', 'sw-team', [face('you'), face('pip')]), make('span', '', [t('You and Pip against Beep')]), face('beep')]);
   }
   // Scrubbing runs a separate field on demand and keeps at most 25 snapshots.
   function replay() {
@@ -609,14 +582,14 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function panel() {
     if (w.mode === 'draw') {
       const units = tray();
-      return [make('h3', '', [t('Who do you play this round?')]), ...picker(), text(lampGoal(), 'sw-goal sw-lampgoal' + (w.step ? '' : ' is-first')), ...(bar ? [button(lookLabel(), lookAhead, 'sw-look')] : []),
+      return [sides(), text(goalWords(), 'sw-goal'), text(lampGoal(), 'sw-goal sw-lampgoal' + (w.step ? '' : ' is-first')), ...(bar ? [button(lookLabel(), lookAhead, 'sw-look')] : []),
         units.box, make('div', 'sw-hint', [text(t('Tap a unit, then the board. You can also drag it.'), 'sw-small'), units.turn]),
         row(button(t('Random'), byChance), button(t('Clear'), () => { past.remember(); w.mine.fill(0); trail = null; paint(); ready(); }), units.keep),
         text(!w.step ? (weekWith(w.world, Date.now()) === thisWeek ? t('This week everyone gets the same start, at every age. Tap squares to change it.') : t('The same code gives everyone the same start, lanterns and ground. Your drawing makes the rest.'))
           : w.land.some(Boolean) ? t('Everything that lived moved here in its own colour. Draw around it.') : t('Nothing was left alive. Draw a new world.'), 'sw-small'),
         ...steps()];
     }
-    if (w.mode === 'think') return [make('h3', '', [w.who === 'pip' ? t('Pip is drawing…') : t('Beep is drawing…')]), text(goalWords(), 'sw-goal')];
+    if (w.mode === 'think') return [make('h3', '', [t('Pip and Beep are drawing…')]), text(goalWords(), 'sw-goal')];
     const line = make('div', 'sw-life');
     if (w.mode === 'half') {
       const units = tray();
@@ -629,7 +602,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }
     if (w.mode === 'planet') return [make('h3', '', [t('Your planet')]), text(t('Your continent is the first land of a whole planet, {n} squares wide. The golden frame shows where it lies.', { n: num(PLANET) })), text(t('Tap the map to look closer.'), 'sw-small'), ...steps()];
     const won = wins(), prize = w.won && w.step < LAST_STEP ? PRIZES[won - 1] : null;
-    const title = w.won ? (w.who === 'pip' ? t('You and Pip both won') : t('You won the round')) : w.who === 'beep' ? t('Beep won the round') : w.who === 'world' ? t('The world won the round') : t('Not enough life this time');
+    const title = w.won ? t('You and Pip both won') : t('Beep won the round');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text(`${t('Land: {n}%', { n: landShare(floor) })}. ${t('Where life has been, the sea turns into land.')}`, 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
       ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...steps()];
@@ -673,8 +646,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   }
   function fill() {
     const about = make('details', 'sw-about', [make('summary', '', [t('How this game works')]),
-      text(t('Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.')),
-      text(t('Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.')),
+      text(t('Draw with patterns or by hand. Every round has a set number of squares.')),
+      text(t('Pip draws with you, and Beep draws against you both. The side with more living squares at the end wins.')),
       text(t('At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.')),
       text(t('Every round you win brings a new pattern.')),
       text(`${kids ? lampGoal() : t('Every round has three stars: win it, light all its lanterns, and win with squares to spare.')} ${t('Where life has been, the sea turns into land.')}`),

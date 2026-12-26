@@ -58,15 +58,13 @@
 .sw-steps > .btn { flex: none; min-width: 92px; } .sw-steps > .sw-go { flex: 1; min-width: 0; }
 .sw-go:disabled { opacity: .5; }
 .sw-verdict { font-weight: 800; font-size: 1.12em; }
-/* Who this round is played with. */
-.sw-rivals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.shared-world .sw-rivals .btn { display: flex; align-items: center; min-height: 48px; padding: 6px 8px; gap: 8px; font-size: .95em; line-height: 1.1; overflow-wrap: normal; }
-.shared-world .sw-rivals .btn[aria-pressed="true"] { background: var(--pl-here, #FFCC73); color: #14173A; }
+/* Who plays: you and Pip, against Beep. */
+.sw-sides { display: flex; align-items: center; gap: 10px; }
+.sw-team { flex: none; display: flex; gap: 3px; }
 .sw-face { flex: none; display: block; width: 24px; height: 24px; background: var(--sw-pip); }
 .sw-face.is-pip { background: linear-gradient(#14173A 0 0) 28% 45% / 15% 26% no-repeat, linear-gradient(#14173A 0 0) 72% 45% / 15% 26% no-repeat, var(--sw-pip); }
 .sw-face.is-beep { background: linear-gradient(#14173A 0 0) 50% 44% / 58% 18% no-repeat, var(--sw-beep); }
-.sw-face.is-world { border-radius: 50%; background: radial-gradient(circle at 34% 30%, #9BE0C2 0 22%, transparent 23%), radial-gradient(circle at 68% 66%, #9BE0C2 0 26%, transparent 27%), #3C6FB5; }
-.shared-world.sw-larger .sw-rivals .btn { display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 3px; font-size: .86em; }
+.sw-face.is-you { background: var(--sw-you); }
 .sw-goal { line-height: 1.3; }
 /* The squares a player has left, the price of each pattern, and what the next round won brings. */
 .sw-ink { font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -99,20 +97,17 @@
 /* At half-time only the board is moved and zoomed: the pattern in the hand is all there is to draw. */
 .shared-world[data-mode="half"] .bt-row .bt-tool:nth-child(-n+3) { display: none; }
 .shared-world[data-mode="half"] .bt-row:not(.is-large) { display: none; }
-/* How much is alive now, and the mark it has to reach. */
-.sw-life { position: relative; display: grid; align-items: center; padding: 4px 10px 15px; background: var(--sw-well); color: #fff; }
-.sw-life i { position: absolute; inset-block: auto 0; height: 9px; inset-inline-start: 0; width: var(--sw-now, 0%); background: #E0714F; }
-.sw-life.is-enough i { background: #3FC48D; }
+/* Whose squares are more: yours and Pip's, or Beep's. The mark is the middle. */
+.sw-life { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 4px 10px 15px; background: linear-gradient(var(--sw-beep) 0 0) bottom / 100% 9px no-repeat, var(--sw-well); color: #fff; }
+.sw-life i { position: absolute; inset-block: auto 0; height: 9px; inset-inline-start: 0; width: var(--sw-now, 50%); background: linear-gradient(to right, var(--sw-you) var(--sw-share, 50%), var(--sw-pip) 0); }
 .sw-life::after { content: ""; position: absolute; inset-block: auto 0; height: 14px; inset-inline-start: 50%; width: 3px; margin-inline-start: -1px; background: #FFCC73; }
-.sw-life.sw-tug { display: flex; justify-content: space-between; background: linear-gradient(var(--sw-beep) 0 0) bottom / 100% 9px no-repeat, var(--sw-well); }
-.sw-life.sw-tug i { background: var(--sw-you); }
+[dir="rtl"] .sw-life i { background: linear-gradient(to left, var(--sw-you) var(--sw-share, 50%), var(--sw-pip) 0); }
 .sw-life span { position: relative; z-index: 1; font-weight: 750; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #0008; }
 /* Upright: the heading, the board, its tools and the units, then the rest. */
 @media (max-width: 799px), (max-aspect-ratio: 1/1) {
   .sw-desk, .sw-side { display: contents; }
   .sw-play > * > * { order: 5; }
-  .sw-side > :is(h3, .sw-rivals, .sw-goal) { order: 1; } .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key, .sw-side > .sw-life { order: 3; }
-  .shared-world[data-mode="draw"] .sw-side > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sw-side > :is(h3, .sw-goal) { order: 1; } .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key, .sw-side > .sw-life { order: 3; }
   .sw-desk > .bt-row { order: 4; } .sw-side > .sw-shapes { order: 4; }
   .sw-shapes { flex: none; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 5px; }
   .shared-world .sw-shapes .btn { flex: 0 0 84px; min-height: 70px; } .shared-world .sw-shapes .sw-prize.btn { flex-basis: 132px; }
@@ -141,7 +136,7 @@
   .shared-world[data-mode="draw"] .sw-side > .sw-goal { order: 4; } .shared-world[data-mode="draw"] .sw-frame { min-height: 180px; }
 }
 @media (max-width: 350px), (max-height: 480px) and (min-width: 520px) {
-  .sw-rivals { gap: 5px; } .shared-world .sw-rivals .btn { display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 3px; font-size: .86em; } .sw-face { width: 18px; height: 18px; }
+  .sw-face { width: 18px; height: 18px; } .sw-sides { gap: 7px; font-size: 1.1rem; }
 }
 @media (max-width: 350px) { .sw-ladder li:not(.now) { display: none; } .sw-top { flex-wrap: wrap; } .sw-ladder { flex: 1 0 auto; } }
 /* Lying down: the board on one side, everything else beside it. */
@@ -163,7 +158,7 @@
   .shared-world:not([data-mode="draw"]) .sw-key, .shared-world[data-mode="draw"] .sw-key > :not(.sw-ink) { display: none; }
   .sw-side { gap: 8px; }
   .sw-shapes { display: flex; overflow-x: auto; scrollbar-width: thin; } .shared-world .sw-shapes .btn { flex: 0 0 88px; min-height: 64px; }
-  .sw-side > * { order: 4; } .sw-side > h3 { order: 1; } .sw-side > :is(.sw-rivals, .sw-goal) { order: 1; } .sw-side > .sw-life { order: 3; } .sw-side > .sw-shapes { order: 2; }
+  .sw-side > * { order: 4; } .sw-side > h3 { order: 1; } .sw-side > .sw-goal { order: 1; } .sw-side > .sw-life { order: 3; } .sw-side > .sw-shapes { order: 2; }
   .sw-side > .sw-steps { order: 1; position: static !important; padding: 0; } .sw-side > .sw-steps:has(> :only-child:not(.sw-go)) { order: 5; }
 }
 /* The game menu: the rules, practice and everything that is not this round. */
