@@ -196,6 +196,11 @@ func gameWords(msgs []sdk.Msg) string {
 			}
 		case *realm.MsgSaveCity:
 			return "Save my city on " + landName(m.Land) + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.CityFee).String())
+		case *realm.MsgKeepSpirit:
+			if m.Spirit.Own {
+				return "Record that I play as the " + m.Spirit.Element + " " + m.Spirit.Animal + ", the animal of the year I was born in. Everybody can see it"
+			}
+			return "Record that I play as the " + m.Spirit.Animal + strings.TrimSuffix(", my element is "+m.Spirit.Element, ", my element is ") + ". Everybody can see it"
 		case *realm.MsgBanner:
 			return "Raise the red banner over " + landName(m.Number) + onPlanet(m.Planet) + " for a week, so that rivals may attack it"
 		case *realm.MsgChallenge:

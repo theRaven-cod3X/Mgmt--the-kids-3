@@ -112,6 +112,9 @@ func (c *City) View() map[string]any {
 		}
 	}
 	o["went"] = went
+	if c.Spirit >= 0 {
+		o["spirit"] = object{"animal": t.Animals[c.Spirit].ID, "yours": c.Own}
+	}
 	if k := c.Trip; k != nil {
 		trip := object{"goal": t.Places[k.Goal].ID, "units": ids(k.Units, unitName), "order": t.Orders[k.Order], "food": k.Food, "packed": k.Packed, "quick": k.Quick, "at": k.At, "step": k.Step,
 			"back": k.Back, "there": k.There, "clock": k.Clock, "hurt": k.Hurt, "gone": k.Gone, "load": amounts(k.Load), "lately": k.Lately, "story": []any{}}

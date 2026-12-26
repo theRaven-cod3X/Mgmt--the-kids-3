@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { BREATH } from '../tools/dukat-chain/cmd/dukat-wallet/page/balance.js';
 import { written } from './city-tables.mjs';
 const page = new URL('../tools/dukat-chain/cmd/dukat-wallet/page/', import.meta.url).href;
-const [rules, craft, view, polis, folk, journey, council, moves, roles, chain] = await Promise.all(['city-rules', 'craft', 'city-view', 'polis', 'folk', 'journey', 'council', 'moves', 'roles', 'chain-city'].map((n) => import(`${page}${n}.js`)));
+const [rules, craft, view, polis, folk, journey, council, moves, roles, chain, guests] = await Promise.all(['city-rules', 'craft', 'city-view', 'polis', 'folk', 'journey', 'council', 'moves', 'roles', 'chain-city', 'guests'].map((n) => import(`${page}${n}.js`)));
 const { act } = moves;
 export const FILE = new URL('../tools/dukat-chain/realm/city/testdata/logs.json', import.meta.url);
 
@@ -55,14 +55,14 @@ function fuss(c, pick) {
   ][pick(21)]();
 }
 export const PLAYERS = [
-  { name: 'follows Pip', land: 0, law: 'mixed', days: 34, seed: 137 }, { name: 'follows Pip and makes a fuss', land: 1, law: 'cynic', days: 34, seed: 5, fuss: 3 },
-  { name: 'follows Pip and makes a fuss', land: 2, law: 'stoic', days: 34, seed: 77, fuss: 2 }, { name: 'follows Pip and makes a fuss', land: 3, law: 'mixed', days: 34, seed: 4_000_000_000, fuss: 1 },
+  { name: 'follows Pip', land: 0, law: 'mixed', days: 34, seed: 137 }, { name: 'follows Pip and makes a fuss', land: 1, law: 'cynic', days: 34, seed: 5, fuss: 3, spirit: { animal: 'snake', yours: true } },
+  { name: 'follows Pip and makes a fuss', land: 2, law: 'stoic', days: 34, seed: 77, fuss: 2, spirit: { animal: 'dragon', yours: false } }, { name: 'follows Pip and makes a fuss', land: 3, law: 'mixed', days: 34, seed: 4_000_000_000, fuss: 1 },
   { name: 'does whatever', land: 0, law: 'mixed', days: 12, seed: 9, fuss: 6, alone: true },
 ];
 /** Plays one of them. `each` is called after every hour. Returns the city and its log. */
-export function play({ land, law, days, seed, fuss: much = 0, alone, ground = written(land) }, each = () => {}) {
+export function play({ land, law, days, seed, fuss: much = 0, alone, spirit, ground = written(land) }, each = () => {}) {
   rules.settleOn(rules.landFrom(...ground));
-  const c = chain.found({ planet: 0, land }, seed), pick = dice(seed); rules.tread(c); moves.begin(c); // its own yields are those of everywhere
+  const c = chain.found({ planet: 0, land }, seed), pick = dice(seed); if (spirit) c.spirit = spirit; rules.tread(c); moves.begin(c); // its own yields are those of everywhere
   for (let hour = 0; hour < days * 24; hour++) {
     if (!alone) for (let k = 0; k < 2; k++) follow(c, view.nextStep(c), law, much ? Object.keys(journey.ORDERS)[(hour >> 5) % 3] : 'safe');
     for (let k = 0; k < much; k++) if (!pick(4)) fuss(c, pick);
@@ -73,7 +73,7 @@ export function play({ land, law, days, seed, fuss: much = 0, alone, ground = wr
 if (process.argv[1]?.endsWith('city-logs.mjs')) {
   // With a file, the number of the first player and how many, it lets that many others play instead, to look for differences.
   const [file = FILE, first = 0, many = 0] = process.argv.slice(2);
-  const others = Array.from({ length: +many }, (_, k) => k + +first).map((k) => ({ name: `player ${k}`, land: k % 4, law: ['mixed', 'stoic', 'cynic'][k % 3], days: 24 + k % 3 * 10, seed: roll(`${k}`), fuss: k % 7, alone: k % 9 === 8 }));
-  const all = (+many ? others : PLAYERS).map((p) => { const { city, log } = play(p); return { name: p.name, land: p.land, seed: p.seed, days: p.days, log: Buffer.from(log).toString('base64'), city: chain.bare(city) }; });
+  const others = Array.from({ length: +many }, (_, k) => k + +first).map((k) => ({ name: `player ${k}`, land: k % 4, law: ['mixed', 'stoic', 'cynic'][k % 3], days: 24 + k % 3 * 10, seed: roll(`${k}`), fuss: k % 7, alone: k % 9 === 8, spirit: k % 13 ? { animal: Object.keys(guests.ANIMALS)[k % 13 - 1], yours: k % 2 === 1 } : undefined }));
+  const all = (+many ? others : PLAYERS).map((p) => { const { city, log } = play(p); return { name: p.name, land: p.land, seed: p.seed, spirit: p.spirit, days: p.days, log: Buffer.from(log).toString('base64'), city: chain.bare(city) }; });
   writeFileSync(file, JSON.stringify({ grounds: rules.LANDS.map((_, n) => written(n)), logs: all }) + '\n');
 }

@@ -132,3 +132,15 @@ func (c *chain) citiesOf(r *http.Request, who sdk.AccAddress) (any, error) {
 	}
 	return c.cities(ctx, who, func(p, l uint32) bool { return p == planet && l == uint32(land) })
 }
+
+// spiritOf is the animal that a wallet recorded, with what it costs to record another.
+func (c *chain) spiritOf(ctx context.Context, who sdk.AccAddress) (any, error) {
+	if who == nil {
+		return nil, errors.New("whose animal?")
+	}
+	res, err := realm.NewQueryClient(c).Spirit(ctx, &realm.QuerySpiritRequest{Address: who.String()})
+	if err != nil {
+		return nil, plain(err)
+	}
+	return object{"spirit": res.Spirit, "fee": inWhole(math.NewInt(realm.SpiritFee).String())}, nil
+}

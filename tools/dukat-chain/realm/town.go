@@ -123,6 +123,12 @@ func (srv server) SaveCity(ctx context.Context, msg *MsgSaveCity) (*MsgSaveCityR
 	line := fmt.Sprintf("pip-city/1\n%s\n%d\n%d\n%d\n%x\n%x", now.ChainID(), one.Planet, one.Land, one.Saves, now.HeaderHash(), now.BlockHeader().AppHash)
 	sum := sha256.Sum256([]byte(line))
 	c.Seed = binary.BigEndian.Uint32(sum[:])
+	// The owner's animal comes along from here on. The moves before were played without it, or with the one before it.
+	mine, err := srv.spirit(ctx, who)
+	if err != nil {
+		return nil, err
+	}
+	c.Spirit, c.Own = city.Animal(mine.Animal), mine.Own
 	if one.Saves == 0 {
 		one.Founded = now.BlockTime().Unix()
 	}

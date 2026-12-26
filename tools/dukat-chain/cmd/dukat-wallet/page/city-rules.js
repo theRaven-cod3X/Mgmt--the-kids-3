@@ -2,8 +2,8 @@
 // The Game of Life runs through the streets: a home with two or three homes around it thrives, alone it stays small, and
 // crowded it grumbles. Homes take what they need from the store, by road. Borders, law, weekly troubles and what the
 // people ask for are in polis.js, goods made in steps and the academy in craft.js. This is for trying out. Nothing here is on the chain, and all numbers are first proposals.
-import { gift } from './guests.js';
-import { ENOUGH, FEAST, FOLK, GIVES, IDLE, LANDS as YIELDS, MAKES, REPAIRS, STAGES, TEMPLE, WEAR } from './balance.js';
+import { gift, spiritIn } from './guests.js';
+import { ENOUGH, FEAST, FOLK, GIVES, IDLE, LANDS as YIELDS, MAKES, OWN, REPAIRS, STAGES, TEMPLE, WEAR } from './balance.js';
 import { asked, councilOf } from './council.js';
 import { TOOLED, closed, heardOf, open, recipe, schooled, serve, spare, uses } from './craft.js';
 import { march, missing, packed } from './journey.js';
@@ -226,6 +226,7 @@ export function feels(city, home) {
   if (city.polis?.proud > city.minutes) out.push(['a trouble well met', 10]);
   { const { felt } = lasting(city) || {}; if (felt) out.push([...felt]); }
   if (stands(city, 'moot')) out.push(['the moot', 4]);
+  if (spiritIn(city)?.yours) out.push(['the animal of your own year', OWN]);
   if (city.items.some((i) => i.kind === 'sports' && i.open && close(i, home, NEAR.sports))) out.push(['the sports hall', 8]);
   if (prank(city)?.on) out.push(prank(city).on);
   if (home.sad) { // a bad day is felt, however much else is fine

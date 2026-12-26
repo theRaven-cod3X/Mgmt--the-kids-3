@@ -206,6 +206,8 @@ type City struct {
 	Guests                            []int
 	GuestsNext                        int // 0 before the first
 	Council                           *council
+	Spirit                            int  // the animal of the player, or -1. Its gift counts in every year
+	Own                               bool // it is the animal of the player's own year, so homes are a little more content
 
 	// What it keeps in folk.
 	FolkSeed            uint32
@@ -223,7 +225,7 @@ type City struct {
 
 // Fresh is a new camp: a market square, three homes and what the boat brought.
 func Fresh(ground *Ground, seed uint32) *City {
-	c := &City{Minutes: 480, Next: 1, SwapDay: 1, StudyID: -1, DrillKind: -1, Law: -1, Toll: 1, Last: -1, Mess: -1, Prank: -1, Role: -1, LawDeed: -1, Due: -1,
+	c := &City{Minutes: 480, Next: 1, SwapDay: 1, StudyID: -1, DrillKind: -1, Law: -1, Toll: 1, Last: -1, Mess: -1, Prank: -1, Role: -1, LawDeed: -1, Spirit: -1, Due: -1,
 		Went: make([]int, len(t.Places)), FolkSeed: seed, FolkNext: 540, Seed: roll(strconv.FormatUint(uint64(seed), 10), "polis"), ground: ground}
 	c.Goods = spread(t.Ship)
 	c.add(&item{Kind: market, X: 44, Y: 44})

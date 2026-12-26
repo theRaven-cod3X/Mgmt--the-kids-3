@@ -93,6 +93,9 @@ func (c *City) air() (a air) {
 	if c.stands(moot) {
 		a.all += 4
 	}
+	if c.Own {
+		a.all += t.Own
+	}
 	if c.Mess == messStall {
 		a.all -= 3
 	}

@@ -1,37 +1,36 @@
-# A player's profile on the chain
+# A wallet's main profile on the chain
 
-This is a plan. Nothing of it is built, and it needs an upgrade by vote of its own.
+Its first part is built: the spirit animal (`tools/dukat-chain/realm/spirit.go`). The picture, the NFT around it and everything else that a profile may hold one day are a plan.
 
-## What it is
+## The spirit animal
 
-One NFT for each player that shows the soul animal, which the game works out from the birth date (`page/soul.js`). Apps can draw a picture from it. It can't be sold or given away, because it says something about one person, and badges about a person must not become goods.
-
-## What it holds
+The game in the browser asks for the birth date (`page/soul.js`). It works out the animal and the element of that year in the Chinese calendar and whether the player is 18 or older, and forgets the date. The player takes that animal, any other of the twelve, or lets chance pick one. Whoever wants to can then record the choice in the profile of their wallet.
 
 | Field | Meaning |
 | --- | --- |
-| `owner` | The address, one profile each |
-| `animal` | 1 to 12, in the order of the race, from the rat to the pig |
-| `height` | The block in which it was made |
+| `animal` | One of the twelve, from `rat` to `pig` |
+| `element` | `wood`, `fire`, `earth`, `metal` or `water`, of the year in which the player was born. Empty if they gave no date |
+| `own` | The player says that it is the animal of that year |
 
-There is no birth date, no year, no age group and no sign that somebody is an adult. The chain can't check any of it, and it can't erase what was once written.
+There is no field for a birth date, and the chain refuses any other word in these. That the rabbit goes about as a cat, as in Vietnam, is only a look and stays in the browser.
+
+- `MsgKeepSpirit { owner, spirit }` is signed by the wallet and costs a groš, also to change it. Half goes to the validators' purse and half is burned, like the fee of an NFT.
+- The query `Spirit` answers for one address.
+- It belongs to the wallet and can't be sold or given away, because it says something about one person. It gives no coins, no votes and no rank.
 
 ## What the player is told before signing
 
-- The profile is public. Everybody can see that this address chose this animal.
-- The animal comes back every twelve years. Together with other facts it can hint at an age.
-- Taking the profile away hides it from now on. Old blocks still contain it.
-- Nobody needs it. The game, the costume and the gift work the same without it.
-
-## What the chain needs
-
-1. A message `MsgSetProfile { owner, animal }`, signed by the owner. A second one replaces the first. Anything outside 1 to 12 is refused.
-2. A message `MsgRemoveProfile { owner }`.
-3. A query for one address. No query lists all players with one animal, although anybody with the blocks could work that out.
-4. A place in the genesis export and in `workshop carry`, and a step in the upgrade that adds the new store.
-5. The fee of an ordinary message. Making a profile gives no coins, no votes and no rank.
-6. The wallet explains the message in plain words before it signs, in the terminal, in the app and for Keplr.
+- Everybody can see that this wallet plays as this animal.
+- An animal and its element come back together only every sixty years. Marked as the own one, they tell in which Chinese year the player was born, and the page names that year.
+- What was once written can't be erased. A change hides the old choice from the query, and old blocks still contain it.
+- Nobody needs it. The costume and the gifts in the practice city work the same without it.
 
 ## What the game reads from it
 
-Only the animal, and only to save the player from typing the birth date again on a new device. The gift in the practice city never depends on the chain. The question whether somebody is 18 or older stays on the device and is asked there again.
+A city on the chain takes in the animal of its owner with each save, and from then on its gift counts there in every year. The animal of the own year also makes every home 3 more content, the same for all twelve. The chain can't check whose year it is, so this is worth only a little and never coins. Whether somebody is 18 or older stays on the device.
+
+## What a full profile still needs
+
+1. The NFT with its picture, drawn from the record, one for each wallet. It should take in the record `Spirit` as it is, under the same address.
+2. A message that takes the record away.
+3. A place in `workshop carry` for a chain that carries its state to a new one.

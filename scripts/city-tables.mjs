@@ -13,7 +13,7 @@ export const tables = () => ({
   kinds: [{ id: 'market', wide: 6 }, ...Object.entries(rules.KINDS).map(([id, k]) => ({ id, wide: k.wide, line: k.line, cost: list(k.cost), time: k.time, on: k.on, hands: k.hands, takes: list(k.takes), gives: list(k.gives), uses: list(k.uses), beast: k.beast, stage: k.stage, step: k.step, keep: list(polis.KEEP[id]) }))],
   stages: balance.STAGES.map(({ from, crafts, builders }) => ({ from, crafts, builders })), folk: balance.FOLK, repairs: { home: list(balance.REPAIRS.home), work: list(balance.REPAIRS.work), spare: balance.REPAIRS.spare, worn: balance.REPAIRS.worn },
   idle: balance.IDLE, weighs: balance.WEIGHS, feastfor: balance.FEAST.people, feast: list(balance.FEAST).filter((p) => p.good !== 'people'), temple: balance.TEMPLE.map((t) => list(t.cost)), sparegrain: balance.SPARE_GRAIN, wear: balance.WEAR, fair: balance.FAIR,
-  loads: balance.LOADS, wishes: balance.WISHES, deed: balance.DEED, bread: balance.BREAD,
+  loads: balance.LOADS, wishes: balance.WISHES, deed: balance.DEED, own: balance.OWN, bread: balance.BREAD,
   laws: Object.entries(polis.LAWS).map(([id, l]) => ({ id, room: l.room, builds: l.builds, works: l.works, eats: l.eats, endure: l.endure })), tolls: polis.TOLLS.map((t) => ({ good: t.gives?.[0], n: t.gives?.[1], come: t.come })),
   steps: Object.entries(craft.STEPS).map(([id, s]) => ({ id, needs: s.needs, cost: list(s.cost), time: s.time })),
   units: Object.entries(journey.UNITS).map(([id, u]) => ({ id, arms: u.arms, time: u.time, way: u.way, hold: u.hold })),

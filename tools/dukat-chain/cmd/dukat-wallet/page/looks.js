@@ -1,12 +1,12 @@
 // The box in which the player chooses how the own figure looks. It is saved apart from the city, because one figure walks through all of them.
 import { LOOKS, anyLook, faceOf, mayor, readLook } from './mayor.js';
 import { figure, person } from './city-draw.js';
-import { costumed, soulChoice, whenSoul } from './soul.js';
+import { costumed, disguise, soul, soulChoice, whenSoul } from './soul.js';
 import { DOGS, readDog, stray } from './strays.js';
 
 const SAVE = 'dukat-mayor', DOG = 'dukat-dog';
-/** The figure with the costume of the soul animal, if the player goes about in it. Friends and saved figures never get to know it. */
-const costume = (l) => (costumed() ? { ...l, soul: costumed() } : l);
+/** The figure with the costume of the spirit animal, if the player goes about in it. Friends and saved figures never get to know it. */
+const costume = (l) => (costumed() ? { ...l, soul: disguise(), element: soul.element } : l);
 export let look = costume(readLook(null));
 try { look = costume(readLook(localStorage.getItem(SAVE))); } catch { /* then the free one */ }
 export let dog = 0; // the colour of the player's dog

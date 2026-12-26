@@ -154,6 +154,7 @@ var t = func() (t struct {
 	Says, Roles []string
 	Hands       []int
 	Animals     []struct{ ID, At string }
+	Own         float64 // how much more content homes are with the animal of the player's own year
 	Deeds       []struct {
 		ID    string
 		Felt  float64

@@ -102,6 +102,66 @@ func TestACityIsSavedOnALand(t *testing.T) {
 	require.Equal(t, one.Founded, w.city(land.Number).Founded)
 }
 
+func (w walkers) spirit(who *secp256k1.PrivKey) realm.Spirit {
+	var res realm.QuerySpiritResponse
+	w.ask("Spirit", &realm.QuerySpiritRequest{Address: account(who).String()}, &res)
+	return res.Spirit
+}
+
+func TestAWalletRecordsItsAnimal(t *testing.T) {
+	player := secp256k1.GenPrivKey()
+	w := walkers{miners{newChain(t, 1, give(account(player), 50)), t}}
+	keep := func(s realm.Spirit) *realm.MsgKeepSpirit {
+		return &realm.MsgKeepSpirit{Owner: account(player).String(), Spirit: s}
+	}
+	require.Empty(t, w.spirit(player))
+	for what, bad := range map[string]realm.Spirit{
+		"no animal":            {},
+		"a cat":                {Animal: "cat"},
+		"gold":                 {Animal: "ox", Element: "gold"},
+		"own without element":  {Animal: "ox", Own: true},
+		"a date in its place":  {Animal: "ox", Element: "1985-05-05"},
+		"a date by the animal": {Animal: "ox 1985"},
+	} {
+		require.NotZero(t, w.send(player, keep(bad)).Code, what)
+	}
+	require.Empty(t, w.spirit(player))
+
+	had := w.balance(account(player))
+	ox := realm.Spirit{Animal: "ox", Element: "wood", Own: true}
+	w.must(player, keep(ox))
+	require.Equal(t, int64(realm.SpiritFee+sendFee), had-w.balance(account(player)), "a groš, and the network's fee")
+	require.Equal(t, ox, w.spirit(player))
+	require.NotZero(t, w.send(player, keep(ox)).Code, "it is there already")
+	require.Empty(t, w.spirit(secp256k1.GenPrivKey()), "nobody else has it")
+
+	// A city takes the animal in with a save, and not in the middle of one.
+	gate := realm.Gates("Pip")[2]
+	p, err := pilot.Trip(realm.Start{World: realm.World{Seed: "Pip"}, Player: account(player).String(), Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
+	require.NoError(t, err)
+	w.must(player, &realm.MsgTrip{Player: account(player).String(), Number: 1, Start: landOf(gate.X, gate.Y), Log: p.Log})
+	land := w.lands()[0].Number
+	in := func() (int, bool) {
+		c, err := w.city(land).Open("Pip")
+		require.NoError(t, err)
+		return c.Spirit, c.Own
+	}
+	animal, own := in()
+	require.Equal(t, -1, animal)
+	require.False(t, own)
+	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Log: firstDays(1)})
+	animal, own = in()
+	require.Equal(t, city.Animal("ox"), animal)
+	require.True(t, own)
+	w.must(player, keep(realm.Spirit{Animal: "pig", Element: "wood"}))
+	animal, _ = in()
+	require.Equal(t, city.Animal("ox"), animal, "the city is still as it was saved")
+	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Number: 1, Log: firstDays(1)})
+	animal, own = in()
+	require.Equal(t, city.Animal("pig"), animal)
+	require.False(t, own)
+}
+
 func seedOf(t *testing.T, one realm.City) uint32 {
 	c, err := one.Open("Pip")
 	require.NoError(t, err)
@@ -118,6 +178,11 @@ func TestABigCityFitsIntoABlock(t *testing.T) {
 			Land int
 			Seed uint32
 			Log  string
+
+			Spirit *struct {
+				Animal string
+				Yours  bool
+			}
 		}
 	}
 	require.NoError(t, json.Unmarshal(text, &all))
@@ -125,6 +190,9 @@ func TestABigCityFitsIntoABlock(t *testing.T) {
 		log, err := base64.StdEncoding.DecodeString(l.Log)
 		require.NoError(t, err)
 		c, work := city.Fresh(city.GroundFrom(all.Grounds[l.Land]), l.Seed), uint64(0)
+		if l.Spirit != nil {
+			c.Spirit, c.Own = city.Animal(l.Spirit.Animal), l.Spirit.Yours
+		}
 		require.NoError(t, c.Play(log, 100*city.Day, func(uint64) {}))
 		ten := []byte{}
 		for range realm.CityDays {

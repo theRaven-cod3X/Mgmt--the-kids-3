@@ -204,9 +204,9 @@ func (c *City) keep(t *tape) {
 	})
 	seed, folk := int(c.Seed), int(c.FolkSeed)
 	t.ints(&seed, &c.Law, &c.Changed, &c.Toll, &c.Shut, &c.Dry, &c.Flood, &c.Tides, &c.Proud, &c.Last, &c.Mess, &c.MessUntil, &c.MessFish, &c.Prank, &c.Calm,
-		&c.FairHeld, &c.FairUntil, &c.Role, &c.Court, &c.LawDeed, &c.LawDeedDay, &c.LawDeedUntil, &c.GuestsNext, &folk, &c.FolkNext, &c.FolkCount, &c.Due)
+		&c.FairHeld, &c.FairUntil, &c.Role, &c.Court, &c.LawDeed, &c.LawDeedDay, &c.LawDeedUntil, &c.GuestsNext, &folk, &c.FolkNext, &c.FolkCount, &c.Due, &c.Spirit)
 	c.Seed, c.FolkSeed = uint32(seed), uint32(folk)
-	t.flags(&c.Worn, &c.Shabby, &c.FairBegun)
+	t.flags(&c.Worn, &c.Shabby, &c.FairBegun, &c.Own)
 	t.float(&c.FairTook)
 	for k := range c.Deeds {
 		t.int(&c.Deeds[k])

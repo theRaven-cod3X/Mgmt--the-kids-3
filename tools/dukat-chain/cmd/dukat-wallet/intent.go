@@ -85,6 +85,7 @@ type intent struct {
 	East      int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
 	South     int32          `json:"south,omitempty"`
 	Log       []byte         `json:"log,omitempty"`    // save_city: the moves since the last save. Number says how many saves came before
+	Spirit    *realm.Spirit  `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
 	Age       uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
 	Role      uint32         `json:"role,omitempty"`   // help_bridge: from 1
 	Answer    []byte         `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y

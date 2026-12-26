@@ -831,9 +831,14 @@ func (c *City) gather() {
 
 const year = 28 // days: four seasons of seven
 
-// gift says if the gift of an animal counts now, which is in its year.
+// Animal is the number of an animal of the zodiac, or -1.
+func Animal(id string) int {
+	return slices.IndexFunc(t.Animals, func(a struct{ ID, At string }) bool { return a.ID == id })
+}
+
+// gift says if the gift of an animal counts now: in its year, and always for who plays as it.
 func (c *City) gift(animal string) bool {
-	return c.Best >= 2 && t.Animals[(c.today()-1)/year%len(t.Animals)].ID == animal
+	return c.Spirit >= 0 && t.Animals[c.Spirit].ID == animal || c.Best >= 2 && t.Animals[(c.today()-1)/year%len(t.Animals)].ID == animal
 }
 
 func (c *City) arrive() {

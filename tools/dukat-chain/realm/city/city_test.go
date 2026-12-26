@@ -22,6 +22,19 @@ type example struct {
 	Seed       uint32
 	Log        []byte
 	City       map[string]any
+	Spirit     *struct {
+		Animal string
+		Yours  bool
+	}
+}
+
+// begin is the new camp in which this player played.
+func (e example) begin(grounds []*Ground) *City {
+	c := Fresh(grounds[e.Land], e.Seed)
+	if e.Spirit != nil {
+		c.Spirit, c.Own = Animal(e.Spirit.Animal), e.Spirit.Yours
+	}
+	return c
 }
 
 // examples are cities that the page played (scripts/city-logs.mjs), with the grounds they stand on.
@@ -111,7 +124,7 @@ func TestPage(t *testing.T) {
 	for _, e := range logs {
 		t.Run(e.Name, func(t *testing.T) {
 			t.Parallel()
-			c := Fresh(grounds[e.Land], e.Seed)
+			c := e.begin(grounds)
 			if err := c.Play(e.Log, e.Days*Day, func(uint64) {}); err != nil {
 				t.Error(err)
 			}
@@ -189,7 +202,7 @@ func TestProducts(t *testing.T) {
 func TestSaves(t *testing.T) {
 	grounds, logs := examples(t)
 	e := logs[1]
-	c, most, cuts := Fresh(grounds[e.Land], e.Seed), 0, 0
+	c, most, cuts := e.begin(grounds), 0, 0
 	for at := 0; at < len(e.Log); {
 		end, begun := at, c.Minutes
 		for end < len(e.Log) { // one move after the other, until a day has gone by
@@ -230,7 +243,7 @@ func TestFalse(t *testing.T) {
 		}
 		log := slices.Clone(e.Log[:min(len(e.Log), k+40)])
 		log[k] ^= byte(1 + k%255)
-		if c := Fresh(grounds[e.Land], e.Seed); c.Play(log, 3*Day, func(uint64) {}) != nil {
+		if c := e.begin(grounds); c.Play(log, 3*Day, func(uint64) {}) != nil {
 			refused++
 		}
 	}
@@ -251,7 +264,7 @@ func BenchmarkDays(b *testing.B) {
 		b.Run(e.Name, func(b *testing.B) {
 			work := uint64(0)
 			for range b.N {
-				c := Fresh(grounds[e.Land], e.Seed)
+				c := e.begin(grounds)
 				work = 0
 				if err := c.Play(e.Log, e.Days*Day, func(n uint64) { work += n }); err != nil {
 					b.Fatal(err)
@@ -319,7 +332,7 @@ func BenchmarkCrowds(b *testing.B) {
 // BenchmarkMoves is a log full of moves without time between them, which cost the validators work too.
 func BenchmarkMoves(b *testing.B) {
 	grounds, logs := examples(b)
-	big := Fresh(grounds[logs[0].Land], logs[0].Seed)
+	big := logs[0].begin(grounds)
 	if err := big.Play(logs[0].Log, 100*Day, func(uint64) {}); err != nil {
 		b.Fatal(err)
 	}

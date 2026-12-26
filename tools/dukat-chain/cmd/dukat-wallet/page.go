@@ -346,6 +346,13 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		}
 		return c.citiesOf(r, who)
 	})
+	answer("GET /api/spirit", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return c.spiritOf(r.Context(), who)
+	})
 	answer("GET /api/ships", func(r *http.Request, c *chain) (any, error) {
 		who, err := whose(r)
 		if err != nil {

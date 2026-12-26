@@ -1,6 +1,6 @@
 // The player's own figure: how it looks, where it can walk in a city, and what people say to it. It is only a look. Every
 // choice is there from the first minute, none can be bought or sold, and none changes a rule of the city. The costume of the
-// soul animal is the exception: its small gift counts in the player's cities (soul.js).
+// spirit animal is the exception: its small gift counts in the player's cities (soul.js).
 import { KINDS, SIZE, angry, doing, fed, ground, paved, supply, what, wide } from './city-rules.js';
 import { Blocks, luck } from './blocks.js';
 import { daylight } from './city-view.js';
@@ -28,8 +28,10 @@ const of = (look, k) => LOOKS[k].all[look[k]][1];
 /** The figure in the words of `person` in city-draw.js: `[hair, clothes, skin, what the hair and the head are like]`. */
 export const faceOf = (look) => [of(look, 'shade'), of(look, 'coat'), of(look, 'skin'), [of(look, 'hair'), of(look, 'beard') === 'beard' && 'beard', of(look, 'head')].filter(Boolean).join(' ').replaceAll('none', of(look, 'hair') === 'none' ? 'bald' : '')];
 
-/** The costume of a soul animal: a hood with ears over the head, and a tail. `[fur, inside, tail]` */
-const FURS = { rat: ['#8C8794', '#EFA3A0', '#EFA3A0'], ox: ['#7A4A2B', '#E9DFC8', '#5E3720'], tiger: ['#E8892B', '#FFFAEE', '#24130A'], rabbit: ['#F3EADC', '#EFA3A0', '#FFFFFF'], dragon: ['#2F8F5B', '#F0B63A', '#C8352F'], snake: ['#4E9B57', '#D9E8B0', '#4E9B57'], horse: ['#A8642F', '#3A2418', '#3A2418'], goat: ['#EDE6DA', '#8A7A66', '#FFFAEE'], monkey: ['#7B4A2A', '#F0CFA6', '#7B4A2A'], rooster: ['#FFFAEE', '#C8352F', '#2F8F83'], dog: ['#B9793F', '#8A5630', '#F3E3C3'], pig: ['#EFA3A0', '#D98280', '#D98280'] };
+/** The costume of a spirit animal: a hood with ears over the head, and a tail. `[fur, inside, tail]`. The rabbit can go as a cat. */
+const FURS = { rat: ['#8C8794', '#EFA3A0', '#EFA3A0'], ox: ['#7A4A2B', '#E9DFC8', '#5E3720'], tiger: ['#E8892B', '#FFFAEE', '#24130A'], rabbit: ['#F3EADC', '#EFA3A0', '#FFFFFF'], dragon: ['#2F8F5B', '#F0B63A', '#C8352F'], snake: ['#4E9B57', '#D9E8B0', '#4E9B57'], horse: ['#A8642F', '#3A2418', '#3A2418'], goat: ['#EDE6DA', '#8A7A66', '#FFFAEE'], monkey: ['#7B4A2A', '#F0CFA6', '#7B4A2A'], rooster: ['#FFFAEE', '#C8352F', '#2F8F83'], dog: ['#B9793F', '#8A5630', '#F3E3C3'], pig: ['#EFA3A0', '#D98280', '#D98280'], cat: ['#8D8A88', '#EFA3A0', '#33303A'] };
+/** The colours of the five elements, for a scarf around the neck. */
+export const TINTS = { wood: '#3F8F4B', fire: '#D4472F', earth: '#D9A13A', metal: '#C9CED6', water: '#2C62B4' };
 const EARS = {
   rat: (m, f, i) => { for (const y of [0, 5]) { m.box(1, y, 16, 1, 2, 3, f); m.box(2, y, 16, 1, 2, 3, i); } },
   ox: (m, f, i) => { for (const y of [0, 6]) { m.box(2, y, 15, 1, 1, 1, i); m.box(2, y, 16, 1, 1, 3, i); } m.box(3, 2, 16, 1, 3, 1, '#C8352F'); },
@@ -42,6 +44,7 @@ const EARS = {
   monkey: (m, f, i) => { for (const y of [0, 6]) { m.box(1, y, 12, 1, 1, 3, f); m.box(2, y, 12, 1, 1, 3, i); } m.box(1, 2, 17, 2, 3, 1, '#C8352F'); },
   rooster: (m, f, i) => { m.box(1, 3, 17, 3, 1, 2, i); m.set(2, 3, 19, i); m.set(5, 3, 11, '#F0B63A'); m.set(4, 3, 10, i); },
   dog: (m, f, i) => { for (const y of [0, 6]) m.box(1, y, 11, 2, 1, 5, i); m.set(3, 3, 16, '#F3E3C3'); },
+  cat: (m, f, i) => { for (const [y, h] of [[0, 4], [1, 3], [2, 1], [4, 1], [5, 3], [6, 4]]) m.box(2, y, 16, 1, 1, h, f); for (const y of [1, 5]) m.box(3, y, 17, 1, 1, 1, i); for (const x of [0, 2]) m.box(x, 3, 17, 1, 1, 1, '#33303A'); for (const y of [0, 6]) m.box(3, y, 12, 2, 1, 1, '#FFFFFF'); },
   pig: (m, f, i) => { for (const y of [1, 5]) m.box(3, y, 16, 1, 1, 2, i); m.box(5, 2, 11, 1, 3, 1, i); },
 };
 function hood(m, soul, skin) {
@@ -73,6 +76,7 @@ export function mayor(look, role) {
   if (head === 'scarf') { m.box(0, 0, 11, 4, 7, 5, RED); m.box(1, 1, 16, 3, 5, 1, RED); m.box(1, 1, 11, 4, 5, 4, skin); for (const y of [2, 4]) m.set(4, y, 13, '#24130A'); for (const y of [1, 3, 5]) m.set(3, y, 15, '#FFC857'); m.box(4, 1, 15, 1, 5, 1, RED); }
   if (head === 'fur') { m.box(0, 0, 15, 6, 7, 2, '#7A5B3A'); m.box(1, 1, 17, 4, 5, 2, coat); }
   if (look.soul) hood(m, look.soul, skin);
+  if (look.soul && TINTS[look.element]) { m.box(0, 1, 9, 5, 5, 1, TINTS[look.element]); m.box(4, 4, 7, 1, 1, 2, TINTS[look.element]); }
   return carry(m, role);
 }
 
