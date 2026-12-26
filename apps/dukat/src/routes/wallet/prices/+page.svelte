@@ -21,9 +21,9 @@
 			[t('Deposit'), game?.minStake]
 		] as [string, string | undefined][]).filter(([, fee]) => fee && !nothing(fee))
 	);
-	const PLANS = $derived([
+	const GAMES = $derived([
 		{ name: t('The lantern game'), says: t('Groš for each of the six boards. You sign once for the whole game.'), bars: [['8', 1], ['16', 2], ['32', 3], ['64', 4], ['128', 5], ['256', 6]] as [string, number][] },
-		{ name: t('Camps in the big world'), says: t('Groš. Each further camp costs double, and a camp cannot be moved.'), bars: [['1', 20], ['2', 40], ['3', 80]] as [string, number][] }
+		{ name: t('Camps in the big world'), says: t('Groš. Each further camp costs double, and a camp cannot be moved.'), bars: [['1', 20], ['2', 40], ['3', 80], ['4', 160]] as [string, number][] }
 	]);
 </script>
 
@@ -42,8 +42,8 @@
 		<div class="block"><Banner is="donate" /><h2>{t('A gift')}</h2><div><Parts parts={gift()} /></div></div>
 	</div>
 	<div class="pair">
-		{#each PLANS as p (p.name)}
-			<div class="block"><div class="between"><h2>{p.name}</h2><span class="soon">{t('Planned')}</span></div><p class="quiet">{p.says}</p>
+		{#each GAMES as p (p.name)}
+			<div class="block"><h2>{p.name}</h2><p class="quiet">{p.says}</p>
 				<ol class="cost">{#each p.bars as [name, n] (name)}<li><b>{n}</b><i aria-hidden="true" style:height="{(90 * n) / p.bars[p.bars.length - 1][1]}px"></i><small>{name}</small></li>{/each}</ol></div>
 		{/each}
 	</div>
