@@ -29,7 +29,7 @@ export const PROOFS = Object.freeze([
  * @property {number} maxValidators
  * @property {bigint} selfBond what every validator bonds of its own
  * @property {number} slashDoubleSign in basis points (1/100 of a percent) of the validator's stake
- * @property {number} slashDowntime
+ * @property {readonly number[]} slashDowntime for the first long absence in a year, the second, and each one after it
  * @property {number} maxCommission the most a validator keeps of its delegators' rewards
  * @property {number} jailsBeforeRecall this many times jailed for staying away in a year puts a recall to the vote
  * @property {number} blockWork how much replaying fits in one block, in cell-steps
@@ -40,13 +40,13 @@ export const KEEPING = Object.freeze({
   maxValidators: 99,
   selfBond: 1_000n * ONE,
   slashDoubleSign: 500, // 5%, as on the Cosmos Hub
-  slashDowntime: 0, // silence costs no stake
+  slashDowntime: Object.freeze([10, 100, 500]), // 0.1%, 1%, then 5% (tools/dukat-chain/dukat/ground.go)
   maxCommission: 0.1,
   jailsBeforeRecall: 3,
   blockWork: 100_000_000,
 });
 /** @type {Partial<Record<keyof Keeping, [number, number]>>} */
-const KEEPING_BOUNDS = { maxValidators: [4, 300], slashDoubleSign: [100, 2000], slashDowntime: [0, 100], maxCommission: [0, 0.2], jailsBeforeRecall: [1, 12], blockWork: [10_000_000, 1_000_000_000] };
+const KEEPING_BOUNDS = { maxValidators: [4, 300], slashDoubleSign: [100, 2000], maxCommission: [0, 0.2], jailsBeforeRecall: [1, 12], blockWork: [10_000_000, 1_000_000_000] };
 
 /** A change by an ordinary vote, within bounds. Four validators is the floor no vote can lower. @param {Readonly<Keeping>} rules @param {Record<string, unknown>} changes @returns {Readonly<Keeping>} */
 export function changeKeeping(rules, changes) {
@@ -114,13 +114,14 @@ export function mayDelegate(stakes, to, amount, rules = KEEPING, { from = '', lo
 
 /**
  * What a fault costs. Signing two different blocks at one height is lying: 5% of the stake is taken, and the
- * licence is gone for good. Staying away costs no stake: the validator rests until it
- * comes back, and the licence stays.
+ * licence is gone for good. Staying away costs a part of the stake, and more each time
+ * in a year: the validator rests until its operator brings it back, and the licence stays.
  * @param {'double-sign' | 'downtime'} fault @param {bigint} stake @param {Readonly<Keeping>} [rules]
+ * @param {number} [absences] the long absences within a year, this one included
  */
-export function slashFor(fault, stake, rules = KEEPING) {
+export function slashFor(fault, stake, rules = KEEPING, absences = 1) {
   if (fault === 'double-sign') return { slashed: stake * BigInt(rules.slashDoubleSign) / 10_000n, jailed: true, licenceRevoked: true };
-  if (fault === 'downtime') return { slashed: stake * BigInt(rules.slashDowntime) / 10_000n, jailed: true, licenceRevoked: false };
+  if (fault === 'downtime') return { slashed: stake * BigInt(rules.slashDowntime[Math.min(Math.max(absences, 1), rules.slashDowntime.length) - 1]) / 10_000n, jailed: true, licenceRevoked: false };
   throw new Error(`Unknown fault: ${fault}`);
 }
 /** @param {number} jailsThisYear @param {Readonly<Keeping>} [rules] */
