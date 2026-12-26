@@ -13,7 +13,7 @@
 	const now = $derived(app.signing || app.drawing || play.away ? null : (play.cheers[0] ?? null));
 	const id = $derived(now?.id);
 	const fossil = $derived(SPECIES.find((s) => s.id === now?.fossil));
-	const at = $derived(now?.chapters ? '/node?view=cockpit' : fossil ? '/museum' : '/quests');
+	const at = $derived(now?.chapters ? '/node' : fossil ? '/museum' : '/quests');
 	/** With others waiting, each one is shorter. */
 	const stay = $derived(play.cheers.length > 1 ? 2600 : now?.level === undefined ? 5500 : 8500);
 	const away = () => void play.cheers.shift();

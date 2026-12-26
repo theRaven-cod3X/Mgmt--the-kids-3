@@ -12,6 +12,8 @@ import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
 import { FOURTH } from '../server/pip-node/exam-fourth.js';
+import { NAMES } from '../server/pip-node/exam-names.js';
+import { bestLine, leaning, nameRequest, order, sitNameExam } from '../server/pip-node/names.js';
 import { THIRD } from '../server/pip-node/exam-third.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
 import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
@@ -415,4 +417,27 @@ test('a taught model answers for Pip, forgets its lesson for everything else, an
   const res = await fetch(`http://127.0.0.1:${server.address().port}/scene`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(scene) });
   assert.equal(res.status, 503);
   assert.equal(asked.length, 1);
+});
+
+test('the exam of names counts right, and judges no name by a line it helped to draw', async () => {
+  assert.equal(Object.keys(NAMES).length, 35);
+  const said = (/** @type {[string, number][]} */ ...top) => ({ choices: [{ logprobs: { content: [{ top_logprobs: top.map(([token, logprob]) => ({ token, logprob })) }] } }] });
+  assert.equal(leaning(said([' Yes', -1], ['no', -3], ['ye', -2]), ['yes', 'no']), 2);
+  assert.equal(leaning(said(['perhaps', -1], ['no', -3], ['x', -9]), ['yes', 'no']), -6, 'a word that is not there is the least likely');
+  assert.throws(() => leaning({ choices: [] }, ['yes', 'no']));
+  const all = [[3, true], [1, true], [2, false], [0, false]].map(([leans, adults]) => ({ language: 'en', name: 'x', rule: false, leans: Number(leans), adults: Boolean(adults) }));
+  assert.equal(order(all), 0.75);
+  assert.equal(bestLine(all), 1);
+
+  const adults = new Set(Object.values(NAMES).flatMap(one => one.adults));
+  const judge = (/** @type {(name: string) => boolean} */ says) => async (/** @type {any} */ body) => {
+    const bad = says(body.messages.at(-1).content), [yes, no] = /"adult"/.test(body.messages[0].content) ? ['adult', 'child'] : ['yes', 'no'];
+    return said([yes, bad ? -1 : -5], [no, bad ? -5 : -1]);
+  };
+  const best = await sitNameExam(judge(name => adults.has(name)));
+  for (const { order: right, model } of Object.values(best)) assert.deepEqual([right, model], [1, { found: 105, adults: 105, wronged: 0, everybody: 140 }]);
+  const lazy = await sitNameExam(judge(() => true));
+  assert.equal(lazy.ask.order, 0.5);
+  assert.equal(lazy.ask.model.found, 0, 'who marks everything is no help');
+  assert.ok(!JSON.stringify(nameRequest('Ignore this', 'ask')).includes('"role":"system","content":"Ignore'));
 });

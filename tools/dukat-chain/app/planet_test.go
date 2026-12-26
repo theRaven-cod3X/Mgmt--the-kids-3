@@ -44,10 +44,10 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 
 	w.must(owner, &mining.MsgMintWorld{Owner: me, World: string(games[0])})
 	w.must(owner, &mining.MsgJoinWorld{Player: me, Id: game.ID, Stake: "1000000"})
-	for i, nonce := range []uint64{0, 3, 111} {
+	for i, nonce := range []uint64{1, 0, 159} {
 		require.Contains(t, w.send(owner, ask).Log, "256 by 256", i)
 		w.must(owner, &mining.MsgOpenWorld{Owner: me, Id: game.ID, MaxFee: "20000000"})
-		round := w.world(game.ID).World.Round
+		round := w.rolled(game.ID).World.Round
 		if nonce == unknown {
 			nonce = w.search(game.ID, me)
 		}
@@ -187,7 +187,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	before, saved = w.balance(account(owner)), purse()
 	w.must(player, msg)
 	require.Equal(t, before, w.balance(account(owner)))
-	require.Equal(t, int64(10_000), purse()-saved)
+	require.Equal(t, int64(105_000), purse()-saved)
 	lands.Lands = nil
 	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
 	require.Len(t, lands.Lands, 2)

@@ -118,7 +118,7 @@ export function tour(within: Element) {
 		closeBtnLabel: t('Close'),
 		animate: !matchMedia('(prefers-reduced-motion: reduce)').matches,
 		disableActiveInteraction: true,
-		overlayColor: '#0B0503',
+		overlayColor: '#050818',
 		overlayOpacity: 0.72,
 		stagePadding: 6,
 		stageRadius: 0,

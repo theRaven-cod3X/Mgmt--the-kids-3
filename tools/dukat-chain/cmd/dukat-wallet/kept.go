@@ -12,7 +12,7 @@ import (
 )
 
 // Trips and voyages outlive this program: each wallet's newest one is a file with its beginning and its log, and playing
-// that log again brings it back. It holds no secret.
+// that log again brings it back. A trip from a sealed place holds that place's secret, and nothing else here is one.
 
 // saveEvery is how much of a trip is lost at most when the program is killed.
 const saveEvery = 2 * time.Second
@@ -20,6 +20,8 @@ const saveEvery = 2 * time.Second
 type keptWalk struct {
 	realm.Start
 	Owns                       []int  // it stands before Start.Owns, which is a function
+	Lost                       []int  // the same
+	Secret                     []byte // of the sealed place it began at
 	Herds                      *board // and this one before Start.Herds, which can be anything
 	Planet                     uint32
 	Chain                      string
@@ -111,7 +113,7 @@ func (all *walks) save(t *walk) {
 		return
 	}
 	t.saved = time.Now()
-	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
+	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Lost: numbers(t.lost), Secret: t.secret, Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
 		Animals: numbers(t.animals), Log: t.log, Tick: t.Tick, AtX: t.X, AtY: t.Y, HeartsLeft: t.Hearts})
 }
 
@@ -129,11 +131,12 @@ func (all *walks) trip(address string) *walk {
 	if all.kept("trips", address, &k) != nil || k.Player != address {
 		return nil
 	}
-	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, mine: setOf(k.Owns), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
+	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, secret: k.Secret, mine: setOf(k.Owns), lost: setOf(k.Lost), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
 	if k.Herds != nil {
 		k.Start.Herds = k.Herds
 	}
 	k.Start.Owns = func(land int) bool { return t.mine[land] }
+	k.Start.Lost = func(land int) bool { return t.lost[land] }
 	var err error
 	if t.Trip, err = again(k.Start, k.Log, nil); err != nil || t.Tick != k.Tick || t.X != k.AtX || t.Y != k.AtY || t.Hearts != k.HeartsLeft {
 		return nil // the rules have changed since

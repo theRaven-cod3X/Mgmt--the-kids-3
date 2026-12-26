@@ -191,7 +191,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	if at.frame != "" {
 		frame = at.frame
 	}
-	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, dir: dir}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -207,6 +207,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	if shell != nil { // a game engine's build runs WebAssembly
 		mux.Handle("GET /shell/", http.StripPrefix("/shell", static(shell, " 'wasm-unsafe-eval'")))
 	}
+	games := newTables(dir)
 	// here answers without the chain. A trip asks several times a second.
 	here := func(path string, do func(*http.Request) (any, error)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
@@ -242,6 +243,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 			if err != nil {
 				return nil, err
 			}
+			c.tables = games
 			return do(r, c)
 		})
 	}
@@ -270,6 +272,20 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		}
 		v.Search = looking.look(v.ChainID, v.Worlds)
 		return v, nil
+	})
+	answer("POST /api/lanterns", func(r *http.Request, c *chain) (any, error) {
+		var ask struct {
+			Address string      `json:"address"`
+			Move    lanternMove `json:"move"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<16)).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		who, err := account(ask.Address)
+		if err != nil {
+			return nil, err
+		}
+		return games.play(r.Context(), c, who, ask.Move)
 	})
 	answer("GET /api/world", func(r *http.Request, c *chain) (any, error) { return c.picture(r.Context(), r.URL.Query().Get("id")) })
 	answer("GET /api/ground", func(r *http.Request, c *chain) (any, error) {
@@ -374,8 +390,12 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	// written gives the messages of an intent. Those of a trip and a voyage come from what this program has seen.
 	written := func(r *http.Request, c *chain, who sdk.AccAddress, in intent) (msgs []sdk.Msg, err error) {
 		switch in.Do {
+		case "begin_lanterns":
+			in.gameKey, err = games.newKey()
 		case "trip":
 			in.trip, err = out.message(who.String(), c.ChainID)
+		case "set_out":
+			in.setOut, err = out.seal(r.Context(), c, who, in.Planet)
 		case "patron":
 			err = out.idle(who.String(), c.ChainID, in.Planet)
 		case "sail":

@@ -3,10 +3,11 @@
 	import { wallet } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { coins, heard, nice, t } from '#lib/tongue.ts';
+	import { jobNames } from '#lib/shares.ts';
 	import type { Jobs } from '#lib/types.ts';
 	import { nothing } from '#lib/words.ts';
 
-	const JOBS = $derived<Record<string, string>>({ answer: t('Answer questions as Pip'), characters: t('Play the characters of the world game'), beep: t('Choose Beep’s plans for tomorrow'), train: t('Teach Pip’s model when the Assembly posts a task') });
+	const JOBS = $derived(jobNames());
 	let now = $state<Jobs | null>(null);
 	/** What is ticked. Nothing yet means: as the chain has it. */
 	let ticked = $state<string[] | null>(null);

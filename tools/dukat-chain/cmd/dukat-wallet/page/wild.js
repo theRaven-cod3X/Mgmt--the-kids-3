@@ -104,6 +104,8 @@ function reeds() { const m = new Blocks(9, 9, 13); for (let k = 0; k < 12; k++) 
 /** What the flood has left of the old empire: a wall, a pillar and a carved stone. */
 function ruin() { const m = new Blocks(18, 18, 20), stone = mixed('#C7BFB0', '#B9B0A0', '#A79D8C', '#9FB08A'); m.box(1, 1, 0, 14, 3, 6, stone); m.box(1, 1, 6, 8, 3, 4, stone); m.box(1, 1, 10, 4, 3, 5, stone); m.box(5, 1, 1, 3, 3, 5, null); m.box(12, 11, 0, 4, 4, 14, stone); m.box(11, 10, 14, 6, 6, 2, stone); m.box(3, 11, 0, 5, 5, 3, stone); m.ball(5, 13, 4, 1, GOLD); return m; }
 /** The cave of a great monster. */
+/** Eight logs, tied together, with a stick and a piece of cloth. One is three squares wide. */
+function raft() { const m = new Blocks(27, 27, 22), log = mixed('#9A6A3C', '#8A5C32', '#A97848'); for (let i = 0; i < 9; i++) m.box(i % 2, i * 3, 0, 26 - (i % 3), 2, 3, log); for (const x of [4, 21]) m.box(x, 0, 3, 2, 26, 1, '#D9C08C'); m.box(24, 13, 3, 1, 1, 18, '#6B4526'); m.box(24, 14, 13, 1, 7, 7, '#F1E7D2'); m.box(24, 14, 16, 1, 7, 1, RED); return m; }
 function lair() { const m = new Blocks(36, 36, 24), rock = mixed('#6E6A72', '#5E5A63', '#7D7982', '#86807A'); m.ball(17, 15, 0, 15, rock, 1.1); m.ball(9, 20, 0, 9, rock); m.ball(27, 18, 0, 8, rock); m.box(12, 20, 0, 11, 16, 11, null); m.box(12, 20, 0, 11, 2, 11, '#1B1418'); m.box(12, 22, 11, 11, 3, 2, rock); for (const [x, y] of [[8, 32], [26, 31], [20, 33]]) { m.box(x, y, 0, 4, 1, 1, BONE); m.box(x + 1, y - 1, 0, 1, 3, 1, BONE); } for (const x of [14, 20]) m.set(x, 21, 7, RED); return m; }
 /** A camp that sleeps under water: only its roof looks out. */
 function asleep() { const m = new Blocks(24, 20, 12), roof = mixed('#8E9A8C', '#7D8A7E', '#9AA697'); for (let k = 0; k < 9; k++) m.box(k >> 1, k, k, 24 - (k >> 1) * 2, 20 - k * 2, 1, roof); m.box(4, 9, 9, 16, 2, 1, '#6B7A6E'); return m; }
@@ -115,5 +117,5 @@ export const WILD = {
   satyr: skriatok, centaur: polkan, minotaur: turon, cyclops: licho, harpy: poludnica, hoplite: guard,
   lion: vlkolak, hydra: () => dragon(9, ['#4F7D4A', '#5E8E55', '#426B40'], '#D9C77A'), boar, bird: raroh, bull: tur, cerberus: () => dragon(3, ['#5B4A78', '#6C5A8C', '#4C3E66'], '#C9A57A'),
   Tortoise: hedgehog, Bee: bee, Hare: hare, Seal: otter, Goat: goat, Frog: frog, Ant: ant, Owl: owl, Raven: raven, hind: deer,
-  glow: () => glow(false), dim: () => glow(true), reed: reeds, ruin, lair, asleep, banner: () => flag(RED), flag: () => flag(GOLD),
+  glow: () => glow(false), dim: () => glow(true), reed: reeds, ruin, raft, lair, asleep, banner: () => flag(RED), flag: () => flag(GOLD),
 };

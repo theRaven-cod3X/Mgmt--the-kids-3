@@ -133,7 +133,10 @@ func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorld
 	if err := validDrawing(msg.Drawing); err != nil {
 		return nil, err
 	}
-	round.Drawing, round.Chance = msg.Drawing, rolled(ctx, w.Id)
+	round.Drawing = msg.Drawing
+	if err := s.chanceFor(ctx, w.Id, &round); err != nil {
+		return nil, err
+	}
 	fee, _ := math.NewIntFromString(round.Fee)
 	if most, ok := math.NewIntFromString(msg.MaxFee); !ok || fee.GT(most) {
 		return nil, sdkerrors.ErrInsufficientFee.Wrapf("growing this world costs %s micro-dukáty now", round.Fee)

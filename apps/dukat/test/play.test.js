@@ -87,7 +87,7 @@ test('a day can always be won with twelve squares', () => {
 
 test('quests have their own names, lead to a room and are not done from the start', () => {
 	assert.equal(new Set(QUESTS.map((q) => q.id)).size, QUESTS.length);
-	const rooms = readdirSync(new URL('../src/routes', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => '/' + d.name);
+	const rooms = readdirSync(new URL('../src/routes', import.meta.url), { recursive: true, withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => (d.parentPath + '/' + d.name).split('/src/routes')[1]);
 	for (const q of QUESTS) {
 		assert.ok(['/', ...rooms].includes(q.at.split('?')[0]), q.at);
 		assert.equal(isDone(q, nobody), false, q.id);

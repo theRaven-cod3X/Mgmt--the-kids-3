@@ -13,6 +13,8 @@ import (
 	"sync"
 	"time"
 
+	"cosmossdk.io/math"
+
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
@@ -30,6 +32,8 @@ type walk struct {
 	start   uint32
 	knows   uint32          // MsgTrip.bridges
 	friend  uint32          // the animal's ID + 1, or 0
+	secret  []byte          // of the sealed place it began at (setout.go), or nothing
+	lost    map[int]bool    // the player's own lands whose camp is under water
 	mine    map[int]bool    // the player's own lands when the trip began
 	owned   map[int]bool    // lands that have an owner: nobody can free them again
 	animals map[uint32]bool // animals that somebody won over before
@@ -42,6 +46,7 @@ type walks struct {
 	sails   map[string]*crossing
 	planets map[uint32]planet // those the page has asked about, by number
 	heard   map[string]*echo  // trips of others (echoes.go), by transaction; nil for one that cannot be shown
+	seals   map[string]sealed // the secrets of sealed places, by address (setout.go)
 	guests  map[string]bool   // addresses without a key: their trips are not written down
 	dir     string            // where trips are written down, or nothing
 }
@@ -59,6 +64,11 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return nil, true, errors.New("a trip is walked on the page")
 		}
 		return in.trip, true, nil
+	case "set_out":
+		if in.setOut == nil {
+			return nil, true, errors.New("chance sets you down from the page")
+		}
+		return in.setOut, true, nil
 	case "harvest":
 		return &realm.MsgCollect{Planet: in.Planet, Owner: from.String(), Numbers: in.Lands}, true, nil
 	case "build":
@@ -194,6 +204,8 @@ type realmView struct {
 	Animals   []realmAnimal   `json:"animals"` // the wallet's own
 	Won       int             `json:"won"`     // by everyone
 	Room      int             `json:"room"`
+	CampFees  []string        `json:"campFees"`         // what each camp costs that the wallet can still build here, the next one first
+	SetOut    *setOutView     `json:"setOut,omitempty"` // the place where chance sets this wallet down. Without a wallet there is none
 	Buildings any             `json:"buildings"`
 	Goods     realm.Goods     `json:"goods"`
 	Holds     int64           `json:"holds,omitempty"` // for how many seconds the player has a challenge open or holds a rival's harvest, and challenges nobody
@@ -432,12 +444,16 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	}
 	me := who.String()
 	var player realm.Player
+	var out *realm.SettingOut
 	if who != nil {
 		p, err := realm.NewQueryClient(c).Player(ctx, &realm.QueryPlayerRequest{Planet: number, Address: me})
 		if err != nil {
 			return nil, plain(err)
 		}
-		player = p.Player
+		player, out = p.Player, p.SettingOut
+	}
+	if v.CampFees, err = campFees(g.MintFee, player); err != nil {
+		return nil, err
 	}
 	for _, l := range lands {
 		at := status.SyncInfo.LatestBlockTime.Unix()
@@ -493,6 +509,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		return v, nil
 	}
 	v.Room, v.Trips, v.Goods, v.Patron = player.Room(), player.Trips, player.Goods, player.Patron
+	v.SetOut = all.settingOut(w, c.ChainID, me, number, out, status.SyncInfo.LatestBlockTime)
 	v.Swears = player.Trips > 0 && (player.Patron == 0 || player.PatronAge != g.AgesSince(g.Born, status.SyncInfo.LatestBlockTime.Unix()))
 	for i := range v.Did {
 		v.Did[i] = player.Did(i)
@@ -658,6 +675,7 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		Start   uint32 `json:"start"`
 		Friend  uint32 `json:"friend"` // the animal's ID + 1, or 0
 		Attack  uint32 `json:"attack"` // the number of a rival's land + 1, or 0
+		Sealed  bool   `json:"sealed"` // where chance set the wallet down, and then "start" is not read
 		Guest   bool   `json:"guest"`  // the address came from guest, perhaps before this program started again
 	}
 	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
@@ -685,9 +703,21 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	}
 	t.mine = map[int]bool{}
 	s.Owns = func(land int) bool { return t.mine[land] }
+	t.lost = map[int]bool{}
+	s.Lost = func(land int) bool { return t.lost[land] }
 	found := false
+	if ask.Sealed {
+		all.mutex.Lock()
+		_, secret, at, err := all.place(s.World, c.ChainID, s.Player, ask.Planet, p.SettingOut)
+		all.mutex.Unlock()
+		if err != nil {
+			return nil, err
+		}
+		t.secret, t.start = secret, uint32(at.Land())
+		s.X, s.Y, s.Raft, found = int(at.X), int(at.Y), at.Raft, true
+	}
 	for _, g := range realm.Gates(s.Seed) {
-		if g.Land() == int(ask.Start) {
+		if !ask.Sealed && g.Land() == int(ask.Start) {
 			s.X, s.Y, found = g.X, g.Y, true
 		}
 	}
@@ -697,7 +727,8 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 			continue
 		}
 		t.mine[int(l.Number)] = true
-		if l.Number == ask.Start {
+		t.lost[int(l.Number)] = s.Drowned(l)
+		if !ask.Sealed && l.Number == ask.Start {
 			found = true
 			s.From(l)
 		}
@@ -858,9 +889,11 @@ type tripView struct {
 	Enemies   []enemyView    `json:"enemies"`
 	Finds     []findView     `json:"finds"`
 	Camps     []realm.CampAt `json:"camps"`
-	New       int            `json:"new"`   // NFTs the chain would make, unless somebody was quicker
-	Raid      *realm.Raid    `json:"raid"`  // the rival's camp it attacks
-	Seize     string         `json:"seize"` // why that camp cannot be conquered now, or nothing
+	Afloat    bool           `json:"afloat"` // on the raft
+	Sealed    bool           `json:"sealed"` // it began where chance set the player down
+	New       int            `json:"new"`    // NFTs the chain would make, unless somebody was quicker
+	Raid      *realm.Raid    `json:"raid"`   // the rival's camp it attacks
+	Seize     string         `json:"seize"`  // why that camp cannot be conquered now, or nothing
 	Conquered bool           `json:"conquered"`
 	Slain     []int          `json:"slain"` // the places of the monsters beaten on this trip
 	Land      int            `json:"land"`
@@ -881,7 +914,7 @@ const seen = 260
 
 func (t *walk) view() *tripView {
 	v := &tripView{Number: t.Number, Start: t.start, Tide: t.Tide, Bridges: t.knows, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Most: t.Most(), Wood: t.Wood, Stone: t.Stone,
-		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, New: len(t.Finds)}
+		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, Afloat: t.Afloat, Sealed: t.secret != nil, New: len(t.Finds)}
 	for _, e := range t.Enemies() {
 		if max(e.X-t.X, t.X-e.X, e.Y-t.Y, t.Y-e.Y) <= seen {
 			v.Enemies = append(v.Enemies, enemyView{e.Kind, e.X, e.Y, e.Hearts, e.Awake, e.Raised, e.Kin(t.Seed), e.Which, e.Reach()})
@@ -964,5 +997,19 @@ func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
 	case !t.Over:
 		return nil, errors.New("this trip is still under way. Go home first")
 	}
-	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows}, nil
+	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret}, nil
+}
+
+// campFees is the price of each camp that a wallet can still build on a planet.
+func campFees(mint string, p realm.Player) ([]string, error) {
+	each, ok := math.NewIntFromString(mint)
+	if !ok {
+		return nil, errors.New("the chain's fee cannot be read")
+	}
+	all := []string{}
+	for range p.Room() {
+		all = append(all, inWhole(each.MulRaw(int64(p.CampFee())).String()))
+		p.Freed++
+	}
+	return all, nil
 }

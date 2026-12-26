@@ -105,7 +105,7 @@ func (k Keeper) Shape(ctx context.Context, id string) (string, error) {
 type Arrival struct {
 	World, Owner string
 	Height       int64
-	// Roll is the chance in the transaction that recorded it, and in its block.
+	// Roll is the chance of the transaction that recorded it (chance.go).
 	Roll []byte
 }
 
@@ -121,7 +121,21 @@ func (k Keeper) arrive(ctx context.Context, id string) error {
 		return err
 	}
 	entry := binary.BigEndian.AppendUint64(nil, uint64(sdk.UnwrapSDKContext(ctx).BlockHeight()))
-	return kv.Set(numbered(arrivalPrefix, n), append(append(entry, rolled(ctx, "continent "+id)...), id...))
+	if err := kv.Set(numbered(arrivalPrefix, n), append(append(entry, make([]byte, 16)...), id...)); err != nil {
+		return err
+	}
+	return k.wait(ctx, landWaits, binary.BigEndian.AppendUint32(nil, n))
+}
+
+// landRolled gives an arrival its chance. The land is settled later in the same block.
+func (k Keeper) landRolled(ctx context.Context, number uint32, chance []byte) error {
+	kv, at := k.store.OpenKVStore(ctx), numbered(arrivalPrefix, number)
+	data, err := kv.Get(at)
+	if err != nil || len(data) <= 8+16 {
+		return err
+	}
+	copy(data[8:], chance)
+	return kv.Set(at, data)
 }
 
 // Arrival is one of them by its number from 1.

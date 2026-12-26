@@ -92,7 +92,10 @@ func (k Keeper) OpenFor(ctx context.Context, id string, payer sdk.AccAddress, he
 	if !can {
 		return sdkerrors.ErrInvalidRequest.Wrap("this world cannot grow")
 	}
-	round.Payer, round.Helped, round.Chance = payer.String(), helped.String(), rolled(ctx, id)
+	round.Payer, round.Helped = payer.String(), helped.String()
+	if err := k.chanceFor(ctx, id, &round); err != nil {
+		return err
+	}
 	w.Round = &round
 	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(sdk.NewEvent("world_opened", sdk.NewAttribute("world", id), sdk.NewAttribute("fee", round.Fee)))
 	return k.save(ctx, key(worldPrefix, id), &w)

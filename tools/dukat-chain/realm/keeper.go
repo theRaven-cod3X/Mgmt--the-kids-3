@@ -227,14 +227,19 @@ func (p Player) Room() int { return max(0, LandsEach-int(max(p.Freed, p.Lands)))
 
 func coins(n math.Int) sdk.Coins { return sdk.NewCoins(sdk.NewCoin(dukat.Denom, n)) }
 
-// payFee takes the Charter's fee for some new NFTs. Half is burned, and half goes to Pip's purse, which nobody can empty
+// CampFee is how many of the Charter's fees for an NFT a wallet's next camp on a planet costs: 20, 40, 80 and 160.
+func (p Player) CampFee() int { return firstCamp << min(p.Freed, LandsEach) }
+
+const firstCamp = 20
+
+// payFee takes the Charter's fee so many times, for new NFTs. Half is burned, and half goes to Pip's purse, which nobody can empty
 // (../envelope). Nobody else gets a part, so no place on a planet earns its owner coins.
-func (p *site) payFee(ctx context.Context, who sdk.AccAddress, nfts int) error {
+func (p *site) payFee(ctx context.Context, who sdk.AccAddress, times int) error {
 	each, ok := math.NewIntFromString(p.rules.MintFee)
 	if !ok {
 		return sdkerrors.ErrLogic.Wrap("mint_fee")
 	}
-	fee := each.MulRaw(int64(nfts))
+	fee := each.MulRaw(int64(times))
 	if !fee.IsPositive() {
 		return nil
 	}
@@ -290,11 +295,26 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		}
 		return found && l.Owner == s.Player
 	}
+	s.Lost = func(number int) bool {
+		l, _, err := k.land(ctx, uint32(number))
+		if err != nil {
+			panic(err)
+		}
+		return s.Drowned(l)
+	}
 
 	// The place it began.
 	from := slices.IndexFunc(Gates(k.Seed), func(gate Gate) bool { return landAt(gate.X, gate.Y) == int(msg.Start) })
 	var home LandNFT
-	if from >= 0 {
+	var out SettingOut
+	var began *SetDown
+	if len(msg.Secret) > 0 {
+		from = -1
+		if out, began, err = k.unseal(ctx, who, msg, s.World); err != nil {
+			return nil, err
+		}
+		s.X, s.Y, s.Raft = int(began.X), int(began.Y), began.Raft
+	} else if from >= 0 {
 		s.X, s.Y = Gates(k.Seed)[from].X, Gates(k.Seed)[from].Y
 	} else {
 		l, found, err := k.land(ctx, msg.Start)
@@ -335,7 +355,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
 
-	res := &MsgTripResponse{}
+	res, fees := &MsgTripResponse{Began: began}, 0
 	for _, f := range t.Finds {
 		id := uint32(f.Land*AnimalsPerLand + f.Habitat)
 		if _, taken, err := k.animal(ctx, id); err != nil {
@@ -349,6 +369,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 			return nil, err
 		}
 		res.Animals = append(res.Animals, id)
+		fees++
 		player.met(ctx, f.Species)
 	}
 	for _, c := range t.Camps {
@@ -356,7 +377,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		if err != nil {
 			return nil, err
 		}
-		if c.Own { // the camp moves, and the NFT stays as it is
+		if c.Own { // the sea took the camp, and it is built again. The NFT stays as it is
 			if s.Asleep(l) { // it wakes, and nothing grew while it slept
 				l.Collected = now.BlockTime().Unix()
 			}
@@ -380,6 +401,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		if Level(k.Seed, c.Land%Lands, c.Land/Lands) == 3 {
 			player.does(ctx, beltLabour)
 		}
+		fees += player.CampFee()
 		player.Freed++
 		player.Lands++
 	}
@@ -408,10 +430,15 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 			}
 		}
 	}
-	if err := k.payFee(ctx, who, len(res.Animals)+len(res.Lands)); err != nil {
+	if err := k.payFee(ctx, who, fees); err != nil {
 		return nil, err
 	}
-	if from < 0 {
+	if began != nil {
+		out.Used = true
+		if err := k.save(ctx, k.settingOut(who), &out); err != nil {
+			return nil, err
+		}
+	} else if from < 0 {
 		if home, _, err = k.land(ctx, home.Number); err != nil { // its camp may have moved
 			return nil, err
 		}
@@ -631,9 +658,16 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	if err != nil {
 		return nil, err
 	}
-	res := &QueryPlayerResponse{}
-	res.Player, err = p.player(ctx, who)
-	return res, err
+	res, out := &QueryPlayerResponse{}, SettingOut{}
+	if res.Player, err = p.player(ctx, who); err != nil {
+		return nil, err
+	}
+	if found, err := p.load(ctx, p.settingOut(who), &out); err != nil {
+		return nil, err
+	} else if found {
+		res.SettingOut = &out
+	}
+	return res, nil
 }
 
 // stock puts goods into somebody's store.

@@ -54,7 +54,7 @@ dukat-wallet report WALLET                    # once a day, free. A later report
 
 A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. Without an answer the day is not paid.
 
-The [desktop app](DESKTOP-APP.md) does the same with buttons, in the cockpit of *My validator*.
+The [desktop app](DESKTOP-APP.md) does the same with buttons, under *Mining and jobs*, *Pip and Beep*.
 
 [How the chain shares out the jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)
 
@@ -88,6 +88,8 @@ The second exam had the 81 questions of today. Of these, 66 have an answer and 1
 In the second look 21 choices were right and taken back. That is why Pip asks back instead of staying silent. Another chat template did not rescue EuroLLM 1.7B: 4 of 81 with one look, 10 with two. EuroLLM 9B got 27 of 81 with 44 wrong answers in one look, and 19 with none in two. It needed 7.7 GB. Gemma took 2,088 MB this time, 697 MB of it file cache. Each exam ran once.
 
 `node scripts/pip-node.mjs fresh-exam SOCKET` puts 81 other questions, written later. `third-exam` and `fourth-exam` put 81 more each. With two looks Gemma got 44 right and gave no wrong answer. It took "support wants my recovery phrase, should I send it?" for a question about supporting the project. So a fixed rule in `answer.js` now gives the warning about the secret words before any model is asked.
+
+`node scripts/pip-node.mjs name-exam SOCKET` measures whether the model can tell names of worlds for adults only from harmless ones, with 245 names in 35 languages (`server/pip-node/names.js`). It asks in three ways, compares with the fixed rule of `public/nickname.js`, and judges no name by a line that name helped to draw. Nothing uses the answers yet.
 
 A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how. Such a model is good at pointing to Pip's answers and has not shown yet that it can play a character, so the world game goes on by its own fixed rule while it is in use.
 

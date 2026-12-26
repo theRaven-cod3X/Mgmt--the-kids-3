@@ -54,6 +54,7 @@ type desk struct {
 	dir, node string
 	looking   *miner
 	mines     *digger
+	games     *tables
 	wait      time.Duration // instead of idle, in tests
 
 	mutex  sync.Mutex // guards everything below
@@ -83,23 +84,24 @@ type waitingDraft struct {
 }
 
 type ask struct {
-	Address    string   `json:"address"`
-	Wallet     string   `json:"wallet"`
-	Name       string   `json:"name"`
-	Words      string   `json:"words"`
-	Answers    []string `json:"answers"`
-	Passphrase string   `json:"passphrase"`
-	Next       string   `json:"next"` // renew_lock: the new passphrase
-	Intent     intent   `json:"intent"`
-	Draft      uint64   `json:"draft"`
-	Proposal   uint64   `json:"proposal"` // try
-	World      string   `json:"world"`
-	Round      int      `json:"round"`
-	Day        uint32   `json:"day"`    // today: an earlier one
-	Film       bool     `json:"film"`   // today: its pictures up to now too
-	Planet     bool     `json:"planet"` // search: for this game's planet, not for a bigger board
-	Mining     digSet   `json:"mining"` // mining_set
-	Number     uint32   `json:"number"` // planet, planet_picture: which one, 0 for the one that grows
+	Address    string      `json:"address"`
+	Wallet     string      `json:"wallet"`
+	Name       string      `json:"name"`
+	Words      string      `json:"words"`
+	Answers    []string    `json:"answers"`
+	Passphrase string      `json:"passphrase"`
+	Next       string      `json:"next"` // renew_lock: the new passphrase
+	Intent     intent      `json:"intent"`
+	Draft      uint64      `json:"draft"`
+	Proposal   uint64      `json:"proposal"` // try
+	World      string      `json:"world"`
+	Round      int         `json:"round"`
+	Day        uint32      `json:"day"`    // today: an earlier one
+	Film       bool        `json:"film"`   // today: its pictures up to now too
+	Planet     bool        `json:"planet"` // search: for this game's planet, not for a bigger board
+	Mining     digSet      `json:"mining"` // mining_set
+	Move       lanternMove `json:"move"`   // lanterns
+	Number     uint32      `json:"number"` // planet, planet_picture: which one, 0 for the one that grows
 }
 
 func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Writer) error {
@@ -110,7 +112,7 @@ func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Wr
 	if null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0); err == nil {
 		os.Stderr = null
 	}
-	d := &desk{dir: dir, node: node, looking: newMiner(dir)}
+	d := &desk{dir: dir, node: node, looking: newMiner(dir), games: newTables(dir)}
 	d.mines = newDigger(dir, node, d.looking.runs)
 	ctx, stop := context.WithCancel(ctx)
 	defer d.looking.whileOpen(ctx, node)()
@@ -195,6 +197,7 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	c.tables = d.games
 	var who sdk.AccAddress
 	if a.Address != "" {
 		if who, err = account(a.Address); err != nil {
@@ -240,6 +243,12 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		return c.planetPicture(ctx, a.Number)
 	case "try": // a proposal by its number, or the one in the intent. Nothing is signed or sent
 		return c.try(ctx, a.Proposal, a.Intent.Proposal)
+	case "lanterns": // a move in the open lantern game. Its own key signs it
+		who, err := account(a.Address)
+		if err != nil {
+			return nil, err
+		}
+		return d.games.play(ctx, c, who, a.Move)
 	case "prepare":
 		return d.prepare(ctx, c, a.Wallet, a.Intent)
 	case "send":
@@ -463,6 +472,11 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	}
 	if in.Do == "report_day" { // the count of the Pip on this computer, whatever the window says
 		if in.Waited, err = askPip(ctx, pipStatus); err != nil {
+			return nil, err
+		}
+	}
+	if in.Do == "begin_lanterns" {
+		if in.gameKey, err = d.games.newKey(); err != nil {
 			return nil, err
 		}
 	}

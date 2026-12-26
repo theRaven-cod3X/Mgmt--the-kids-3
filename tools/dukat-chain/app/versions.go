@@ -37,4 +37,10 @@ var versions = []step{
 	{name: "fair-penalties"},
 	{name: "cities"},         // the owner of a land builds a city on it, and every validator plays its moves again (../realm/town.go)
 	{name: "spirit-animals"}, // a wallet records its animal of the zodiac, which helps in its cities (../realm/spirit.go)
+	// The lantern game is played on the chain, a transaction for every decision, and each board has a price (../mining/moves.go).
+	// Chance is rolled in the block after the one that asks for it (../mining/chance.go).
+	{name: "lantern-moves"},
+	// Chance sets a player down at a place that only they know, and each camp costs twice as much as the one before
+	// (../realm/setout.go).
+	{name: "sealed-starts"},
 }

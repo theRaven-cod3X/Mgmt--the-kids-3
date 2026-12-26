@@ -7,7 +7,7 @@ import { BEEP_CELL, STEPS, dice, field, grownBoard, rivalAdds, rivalDraws, weekO
 import { PIP_CELL } from '../public/duel.js';
 import { step } from '../public/life.js';
 import { freshWorld, placeAsText, placeFrom } from '../public/shared-world.js';
-import { GROUND, LAMPS, SAND, WORLDS, animalIn, apartOn, closedIn, codeOf, gameAsText, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from '../public/world-seed.js';
+import { GROUND, LAMPS, SAND, WORLDS, animalIn, apartOn, closedIn, codeOf, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, squaresAsText, squaresFrom, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from '../public/world-seed.js';
 
 /** Some worlds from everywhere among the codes. @param {number} many */
 const some = (many) => Array.from({ length: many }, (_, k) => (k * 7919 + 3) * 97711 % WORLDS);
@@ -167,12 +167,11 @@ test('a game can be put away and taken up again, and a finished one is handed on
   const w = freshWorld(1234567);
   w.mine[3] = 1;
   assert.deepEqual(placeFrom(placeAsText(w)), w);
+  w.marks[7] = 24;
+  assert.equal(placeFrom(placeAsText(w))?.marks[7], 24, 'a lit lantern lifts the ground by more than nine');
   const against = freshWorld(1234567, [], { plan: 2, squares: 9 });
   assert.deepEqual(placeFrom(placeAsText(against))?.beep, { plan: 2, squares: 9 }, 'Beep keeps his plan');
-  assert.equal(gameAsText(w), null, 'it is not over yet');
   for (const broken of [null, '', 'x', '{}', placeAsText({ ...w, step: 1 }), placeAsText({ ...w, mode: 'watch' })]) assert.equal(placeFrom(broken), null);
-  const past = Array.from({ length: STEPS.length }, () => ({ start: new Uint8Array(1), half: new Uint8Array(1), drawn: [1, 258], added: [] }));
-  const game = gameAsText({ world: 1234567, past });
-  assert.equal(game?.number, 1234567);
-  assert.deepEqual(game?.drawings[5], { drawn: 'AAEBAg==', added: '' });
+  assert.equal(squaresAsText([258, 1]), 'AAEBAg==');
+  assert.deepEqual([squaresFrom('AAEBAg=='), squaresFrom(''), squaresFrom(null)], [[1, 258], [], []]);
 });

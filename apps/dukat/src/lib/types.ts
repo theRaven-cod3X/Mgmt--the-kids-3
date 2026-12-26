@@ -207,13 +207,16 @@ export type World = {
 export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string; /** The same for Pip's squares and for Beep's, how many each side holds, and the corner where the next drawing begins. */ pips?: string; beeps?: string; held?: number[]; corner?: string; /** Where life has been in its lantern game (lantern-land.js). */ land?: string; /** Whose life lit each lantern of its last board. */ lamps?: string };
 /** A world's whole life: every generation of a match, or the six boards of a lantern game, then each time it grew (mining/film.go). */
 export type Film = OneWorld & { grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
-/** An open lantern game: the number of its world, and how Beep plays there. */
-export type Begun = { number: number; beep: { plan?: number; squares?: number } };
+/** An open lantern game, as the chain has it. */
+export type Begun = import('../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-again.js').Begun;
 export type Game = {
 	/** How many squares a player may draw on the next board at each growth, on a chain where Pip draws on the next board only. */
 	hand?: number;
-	/** The world that the chain chose for this wallet's next lantern game, until that game is handed in. */
+	/** The world that the chain chose for this wallet's next lantern game, until that game is over. */
 	begun?: Begun;
+	/** What the boards of a lantern game cost, and what is set aside for them and the fees. */
+	lanternCost: string;
+	lanternAside: string;
 	chainId: string;
 	height: number;
 	mintFee: string;
@@ -314,9 +317,6 @@ export type Intent = {
 	drawing?: string;
 	nonce?: number;
 	file?: string;
-	/** lanterns: the world's number, and what the player drew on each board and at its half-time */
-	number?: number;
-	drawings?: { drawn: string; added: string }[];
 	// the Senate and the common life
 	seat?: number;
 	text?: string;
@@ -332,7 +332,7 @@ export type Intent = {
 	body?: string;
 };
 export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
-export type Landed = { height: number; hash: string; fee: string; world?: string; begun?: Begun; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
+export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
 
 /** The practice members (src-tauri/src/practice.rs). */
 export type Crowd = { members: { name: string; character: string; address: string }[]; at_work: boolean; said: string[] };

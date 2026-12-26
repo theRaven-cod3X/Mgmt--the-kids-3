@@ -74,6 +74,9 @@ func plays(v *node, a *app.App) *player {
 
 func (p *player) do(args ...string) {
 	p.t.Helper()
+	if args[0] == "mine" { // the block after the one that opened this board gives it its chance
+		p.reach(p.height() + 2)
+	}
 	cmd := p.command(append([]string{"world", args[0], p.card.Operator}, args[1:]...)...)
 	var notes strings.Builder
 	cmd.Stderr = &notes

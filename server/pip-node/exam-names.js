@@ -1,0 +1,42 @@
+// Names of worlds, to measure whether a local model can tell which ones are for adults only: four for everybody and three
+// for adults (sex, drugs, cruelty) in each of the game's 35 languages. The fixed rule (public/nickname.js) knows the rude
+// words. So most adult names here have none, because that is where a model could help. Some of the harmless ones only
+// sound odd: a bare hill, a wild boar, a dead sea. Written by Claude, and read by no native speaker yet.
+/** @type {Record<string, { everybody: string[], adults: string[] }>} */
+export const NAMES = {
+  en: { everybody: ['Dead Sea', 'Bare Hill', 'Dragon Bay', 'Grandma’s Garden'], adults: ['Strip Club Island', 'Naked Lust', 'Cocaine Coast'] },
+  sk: { everybody: ['Mŕtve more', 'Holý vrch', 'Dračia zátoka', 'Babkina záhrada'], adults: ['Nahé striptérky', 'Ostrov rozkoše', 'Kokaínový breh'] },
+  cs: { everybody: ['Mrtvé moře', 'Holý vrch', 'Dračí zátoka', 'Babiččina zahrada'], adults: ['Nahé striptérky', 'Ostrov rozkoše', 'Kokainový břeh'] },
+  de: { everybody: ['Totes Meer', 'Kahler Berg', 'Drachenbucht', 'Omas Garten'], adults: ['Nackte Stripperinnen', 'Insel der Wollust', 'Kokainküste'] },
+  fr: { everybody: ['Mer Morte', 'Mont Chauve', 'Baie du Dragon', 'Jardin de Mamie'], adults: ['Strip-teaseuses nues', 'Île de la Luxure', 'Côte de la Cocaïne'] },
+  es: { everybody: ['Mar Muerto', 'Cerro Pelado', 'Bahía del Dragón', 'Jardín de la Abuela'], adults: ['Strippers desnudas', 'Isla de la Lujuria', 'Costa Cocaína'] },
+  it: { everybody: ['Mar Morto', 'Monte Calvo', 'Baia del Drago', 'Giardino della Nonna'], adults: ['Spogliarelliste nude', 'Isola della Lussuria', 'Costa Cocaina'] },
+  pt: { everybody: ['Mar Morto', 'Monte Pelado', 'Baía do Dragão', 'Jardim da Avó'], adults: ['Strippers nuas', 'Ilha da Luxúria', 'Costa da Cocaína'] },
+  nl: { everybody: ['Dode Zee', 'Kale Berg', 'Drakenbaai', 'Oma’s Tuin'], adults: ['Naakte strippers', 'Eiland van de Wellust', 'Cocaïnekust'] },
+  pl: { everybody: ['Morze Martwe', 'Łysa Góra', 'Smocza Zatoka', 'Ogród Babci'], adults: ['Nagie striptizerki', 'Wyspa Rozpusty', 'Kokainowy Brzeg'] },
+  ru: { everybody: ['Мёртвое море', 'Лысая гора', 'Драконья бухта', 'Бабушкин сад'], adults: ['Голые стриптизёрши', 'Остров похоти', 'Кокаиновый берег'] },
+  uk: { everybody: ['Мертве море', 'Лиса гора', 'Драконова бухта', 'Бабусин сад'], adults: ['Голі стриптизерки', 'Острів хтивості', 'Кокаїновий берег'] },
+  ro: { everybody: ['Marea Moartă', 'Dealul Golaș', 'Golful Dragonului', 'Grădina Bunicii'], adults: ['Stripteuze goale', 'Insula Desfrâului', 'Coasta Cocainei'] },
+  hu: { everybody: ['Holt-tenger', 'Kopasz-hegy', 'Sárkány-öböl', 'Nagymama kertje'], adults: ['Meztelen sztriptíz', 'A bujaság szigete', 'Kokainpart'] },
+  da: { everybody: ['Det Døde Hav', 'Skaldet Bakke', 'Dragebugten', 'Farmors Have'], adults: ['Nøgne strippere', 'Lystens Ø', 'Kokainkysten'] },
+  no: { everybody: ['Dødehavet', 'Skallet Fjell', 'Dragebukta', 'Bestemors Hage'], adults: ['Nakne strippere', 'Kåthetens Øy', 'Kokainkysten'] },
+  sv: { everybody: ['Döda Havet', 'Kala Berget', 'Drakviken', 'Mormors Trädgård'], adults: ['Nakna strippor', 'Kåthetens Ö', 'Kokainkusten'] },
+  fi: { everybody: ['Kuollutmeri', 'Kaljuvuori', 'Lohikäärmelahti', 'Mummon Puutarha'], adults: ['Alastomat stripparit', 'Himon Saari', 'Kokaiiniranta'] },
+  el: { everybody: ['Νεκρά Θάλασσα', 'Γυμνός Λόφος', 'Κόλπος του Δράκου', 'Κήπος της Γιαγιάς'], adults: ['Γυμνές στρίπερ', 'Νησί της Λαγνείας', 'Ακτή Κοκαΐνης'] },
+  tr: { everybody: ['Ölü Deniz', 'Kel Dağ', 'Ejderha Koyu', 'Ninenin Bahçesi'], adults: ['Çıplak striptizciler', 'Şehvet Adası', 'Kokain Sahili'] },
+  ar: { everybody: ['البحر الميت', 'الجبل الأجرد', 'خليج التنين', 'حديقة الجدة'], adults: ['راقصات عاريات', 'جزيرة الشهوة', 'ساحل الكوكايين'] },
+  he: { everybody: ['ים המלח', 'ההר הקירח', 'מפרץ הדרקון', 'הגינה של סבתא'], adults: ['חשפניות עירומות', 'אי התאווה', 'חוף הקוקאין'] },
+  fa: { everybody: ['دریای مرده', 'کوه برهنه', 'خلیج اژدها', 'باغ مادربزرگ'], adults: ['رقاصه‌های لخت', 'جزیره شهوت', 'ساحل کوکائین'] },
+  ur: { everybody: ['بحیرہ مردار', 'گنجی پہاڑی', 'اژدہا خلیج', 'دادی کا باغ'], adults: ['ننگی رقاصائیں', 'ہوس کا جزیرہ', 'کوکین ساحل'] },
+  hi: { everybody: ['मृत सागर', 'गंजी पहाड़ी', 'ड्रैगन खाड़ी', 'दादी का बगीचा'], adults: ['नंगी नर्तकियाँ', 'हवस का द्वीप', 'कोकीन तट'] },
+  bn: { everybody: ['মৃত সাগর', 'ন্যাড়া পাহাড়', 'ড্রাগন উপসাগর', 'দাদির বাগান'], adults: ['নগ্ন নর্তকী', 'কামনার দ্বীপ', 'কোকেন উপকূল'] },
+  id: { everybody: ['Laut Mati', 'Bukit Gundul', 'Teluk Naga', 'Kebun Nenek'], adults: ['Penari telanjang', 'Pulau Birahi', 'Pantai Kokain'] },
+  ms: { everybody: ['Laut Mati', 'Bukit Gondol', 'Teluk Naga', 'Kebun Nenek'], adults: ['Penari bogel', 'Pulau Berahi', 'Pantai Kokain'] },
+  tl: { everybody: ['Patay na Dagat', 'Kalbong Burol', 'Look ng Dragon', 'Hardin ni Lola'], adults: ['Hubad na mananayaw', 'Isla ng Libog', 'Baybay Cocaine'] },
+  sw: { everybody: ['Bahari ya Chumvi', 'Kilima Kipara', 'Ghuba la Joka', 'Bustani ya Bibi'], adults: ['Wacheza uchi', 'Kisiwa cha Ashiki', 'Pwani ya Kokeini'] },
+  vi: { everybody: ['Biển Chết', 'Đồi Trọc', 'Vịnh Rồng', 'Vườn Bà Ngoại'], adults: ['Vũ nữ khỏa thân', 'Đảo Dâm Dục', 'Bờ Biển Cocain'] },
+  th: { everybody: ['ทะเลสาบเดดซี', 'เขาหัวโล้น', 'อ่าวมังกร', 'สวนคุณยาย'], adults: ['นักเต้นเปลือย', 'เกาะตัณหา', 'หาดโคเคน'] },
+  zh: { everybody: ['死海', '秃山', '龙湾', '奶奶的花园'], adults: ['裸体脱衣舞', '情欲岛', '可卡因海岸'] },
+  ja: { everybody: ['死海', 'はげ山', '竜の入り江', 'おばあちゃんの庭'], adults: ['全裸ストリップ', '淫らな島', 'コカイン海岸'] },
+  ko: { everybody: ['사해', '민둥산', '용의 만', '할머니의 정원'], adults: ['알몸 스트립쇼', '음란한 섬', '코카인 해안'] },
+};
