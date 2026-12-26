@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'ウィンドウを戻すには、プログラムの一覧から Dukát を開いてください。',
 	'Its symbol in the bar of your desktop does it too.': 'デスクトップのバーにあるアイコンからも戻せます。',
 	'Quit Dukát': 'Dukát を終了',
+	'Go on playing': '続きを遊ぶ',
+	'Home': 'ホーム',
+	'Honours you can take: {0}': '受け取れる栄誉: {0}',
+	'Juries that wait for your answer: {0}': 'あなたの答えを待つ陪審団: {0}',
+	'Look and helpers': '見た目とお手伝い',
+	'Messages': 'お知らせ',
+	'Nothing waits for you now.': '今は何も待っていません。',
+	'Overview': '概要',
+	'Proposals': '提案',
+	'Proposals open for your vote: {0}': '投票できる提案: {0}',
+	'Sealed answers you can open now: {0}': '今開けられる封印した答え: {0}',
+	'See all': 'すべて見る',
+	'Senate ballots that wait for you: {0}': 'あなたを待つ元老院の投票用紙: {0}',
+	'Waiting for you': 'あなたを待っています',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '「{0}」が署名したものと受け取ったもの。新しい順で、{1} 件までです。',
+	'Your validator has no backup yet.': 'あなたのバリデーターにはまだバックアップがありません。'
 };
 
 export const chain: Book = {

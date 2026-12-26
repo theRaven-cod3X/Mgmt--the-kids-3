@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Để lấy lại cửa sổ, hãy mở Dukát từ danh sách chương trình.',
 	'Its symbol in the bar of your desktop does it too.': 'Biểu tượng của nó trên thanh màn hình cũng làm được việc đó.',
 	'Quit Dukát': 'Thoát Dukát',
+	'Go on playing': 'Chơi tiếp',
+	'Home': 'Trang chủ',
+	'Honours you can take: {0}': 'Danh hiệu bạn có thể nhận: {0}',
+	'Juries that wait for your answer: {0}': 'Bồi thẩm đoàn đang chờ câu trả lời của bạn: {0}',
+	'Look and helpers': 'Giao diện và trợ giúp',
+	'Messages': 'Thông báo',
+	'Nothing waits for you now.': 'Hiện không có gì đang chờ bạn.',
+	'Overview': 'Tổng quan',
+	'Proposals': 'Đề xuất',
+	'Proposals open for your vote: {0}': 'Đề xuất đang mở để bạn bỏ phiếu: {0}',
+	'Sealed answers you can open now: {0}': 'Câu trả lời niêm phong bạn có thể mở ngay: {0}',
+	'See all': 'Xem tất cả',
+	'Senate ballots that wait for you: {0}': 'Phiếu bầu Thượng viện đang chờ bạn: {0}',
+	'Waiting for you': 'Đang chờ bạn',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Những gì “{0}” đã ký và nhận, mới nhất trước. Danh sách dừng sau {1} mục.',
+	'Your validator has no backup yet.': 'Trình xác thực của bạn chưa có bản sao lưu.'
 };
 
 export const chain: Book = {

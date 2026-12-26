@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Щоб повернути вікно, відкрий Dukát зі списку програм.',
 	'Its symbol in the bar of your desktop does it too.': 'Його символ на панелі робочого столу теж це вміє.',
 	'Quit Dukát': 'Завершити Dukát',
+	'Go on playing': 'Грати далі',
+	'Home': 'Початок',
+	'Honours you can take: {0}': 'Відзнаки, які можна взяти: {0}',
+	'Juries that wait for your answer: {0}': 'Журі, які чекають на твою відповідь: {0}',
+	'Look and helpers': 'Вигляд і помічники',
+	'Messages': 'Повідомлення',
+	'Nothing waits for you now.': 'Зараз на тебе нічого не чекає.',
+	'Overview': 'Огляд',
+	'Proposals': 'Пропозиції',
+	'Proposals open for your vote: {0}': 'Пропозиції, відкриті для твого голосу: {0}',
+	'Sealed answers you can open now: {0}': 'Запечатані відповіді, які вже можна відкрити: {0}',
+	'See all': 'Показати все',
+	'Senate ballots that wait for you: {0}': 'Бюлетені Сенату, які чекають на тебе: {0}',
+	'Waiting for you': 'Чекає на тебе',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Що підписав і отримав «{0}», спочатку нове. Список закінчується після {1}.',
+	'Your validator has no backup yet.': 'Твій валідатор ще не має резервної копії.'
 };
 
 export const chain: Book = {

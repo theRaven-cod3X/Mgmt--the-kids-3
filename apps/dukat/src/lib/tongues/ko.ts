@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': '창을 다시 열려면 프로그램 목록에서 Dukát을 여세요.',
 	'Its symbol in the bar of your desktop does it too.': '바탕 화면 막대의 아이콘으로도 열 수 있어요.',
 	'Quit Dukát': 'Dukát 끝내기',
+	'Go on playing': '이어서 하기',
+	'Home': '홈',
+	'Honours you can take: {0}': '받을 수 있는 영예: {0}',
+	'Juries that wait for your answer: {0}': '내 답을 기다리는 배심원단: {0}',
+	'Look and helpers': '모양과 도우미',
+	'Messages': '알림',
+	'Nothing waits for you now.': '지금 기다리는 일이 없어요.',
+	'Overview': '한눈에 보기',
+	'Proposals': '제안',
+	'Proposals open for your vote: {0}': '투표할 수 있는 제안: {0}',
+	'Sealed answers you can open now: {0}': '지금 열 수 있는 봉인한 답: {0}',
+	'See all': '모두 보기',
+	'Senate ballots that wait for you: {0}': '나를 기다리는 원로원 투표지: {0}',
+	'Waiting for you': '기다리는 일',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}” 지갑이 서명하고 받은 것, 최신순이에요. 목록은 {1}개까지예요.',
+	'Your validator has no backup yet.': '내 검증인은 아직 백업이 없어요.'
 };
 
 export const chain: Book = {

@@ -1,33 +1,24 @@
 <script lang="ts">
 	import { play } from '#lib/play.svelte.ts';
 	import { CHAPTERS, isDone, LEVELS, offered, QUESTS, STAR_XP } from '#lib/quests.ts';
-	import { seasonOf } from '#lib/season.ts';
 	import { count } from '#lib/words.ts';
-	import { goto } from '$app/navigation';
-	import { type Background, background, quit, whyNot } from '#lib/api.ts';
-	import { app } from '#lib/app.svelte.ts';
 	import Creature from '#lib/ui/Creature.svelte';
 	import Next from '#lib/ui/Next.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
-	import { work } from '#lib/ui/Work.svelte';
 	import Views from '#lib/ui/Views.svelte';
-	import { change, t, tongue, TONGUES, type Tongue, units } from '#lib/tongue.ts';
+	import { t, units } from '#lib/tongue.ts';
 
-	/** What Dukát does in the background. Null where it cannot. */
-	let back = $state<Background | null>(null);
-	let wrong = $state('');
-	const hold = (set: Parameters<typeof background>[0]) => background(set).then((is) => ((back = is), (wrong = '')), (e) => (wrong = whyNot(e)));
-	void hold({});
-	const now = seasonOf(new Date());
 	const f = $derived(play.facts);
 	const done = $derived(QUESTS.filter((q) => q.id in play.kept.done).length);
 	const level = $derived(LEVELS[play.level]);
 	const share = $derived(play.next ? (100 * (play.xp - level.from)) / (play.next.from - level.from) : 100);
+
+	/** One chapter at a time. It begins with the first that has something to do. */
+	let chosen = $state(CHAPTERS.find((c) => c.quests.some((q) => !(q.id in play.kept.done)))?.name ?? CHAPTERS[0].name);
+	const c = $derived(CHAPTERS.find((c) => c.name === chosen) ?? CHAPTERS[0]);
 </script>
 
 <div class="head"><h1>{t('Quests')}</h1><p>{t('You get XP for things you really did in this app or on the chain. XP is not a coin: it is worth nothing, and it stays on this computer.')}</p></div>
-
-<div style="margin-bottom:16px"><Views label={t('View')} all={[{ is: 'quests', name: t('Quests') }, { is: 'museum', name: t('Museum') }]} now="quests" pick={(v) => void goto('/' + v)} /></div>
 
 <div class="block player">
 	<div class="tank"><Creature {level} size={132} /></div>
@@ -44,21 +35,9 @@
 {#if play.open.length}<section><h2>{t('Try next')}</h2><Next n={3} /></section>{/if}
 
 <section>
-	<h2>{t('The creatures')}</h2>
-	<p class="quiet">{t('Each level is a creature of the Game of Life. They live by its rule, also here.')}</p>
-	<ol class="creatures">
-		{#each LEVELS as l, i (l.name)}
-			<li class={{ met: i <= play.level, now: i === play.level }}>
-				<div class="tank"><Creature level={l} size={64} still={i > play.level} /></div>
-				<b>{i <= play.level ? t(l.name) : '?'}</b><span class="quiet small">{units(l.from + ' XP')}</span>
-			</li>
-		{/each}
-	</ol>
-</section>
-
-{#each CHAPTERS as c (c.name)}
+	<div style="margin-bottom:18px"><Views label={t('Quests')} all={CHAPTERS.map((c) => ({ is: c.name, name: t(c.name) }))} now={c.name} pick={(name) => (chosen = name)} /></div>
 	{const got = $derived(c.quests.filter((q) => q.id in play.kept.done).length)}
-	<section>
+	<div>
 		<div class="between"><h2>{t(c.name)}</h2><b class="quiet">{t('{0} of {1}', got, c.quests.length)}</b></div>
 		<p class="quiet">{t(c.says)}</p>
 		<ul class="quests">
@@ -74,29 +53,18 @@
 				</li>
 			{/each}
 		</ul>
-	</section>
-{/each}
-
-<section id="settings">
-	<h2>{t('Settings')}</h2>
-	<label class="tongues"><b>{tongue === 'en' ? 'Language' : `Language · ${t('Language')}`}</b>
-		<select value={tongue} disabled={!!work.now} onchange={(e) => change(e.currentTarget.value as Tongue)}>
-			{#each TONGUES as [is, name] (is)}<option value={is} lang={is}>{name}</option>{/each}
-		</select>
-	</label>
-	<div class="mood">
-	<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, also while this app is closed')}</span></label>
-	{#if app.unwatched && play.kept.alarms}<p class="note">{t('This computer cannot look after it while the app is closed.')}</p>{/if}
-	<label class="tick"><input type="checkbox" checked={play.kept.guide} onchange={(e) => play.set('guide', e.currentTarget.checked)} /><span>{t('Pip helps from the corner')}</span></label>
-	<label class="tick"><input type="checkbox" checked={play.kept.seasons} onchange={(e) => play.set('seasons', e.currentTarget.checked)} /><span>{t('The seasons are here too. Now it is {0}', tongue === 'en' && !['birthday', 'christmas'].includes(now.id) ? now.name.toLowerCase() : now.name)}</span></label>
-	<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.set('party', e.currentTarget.checked)} /><span>{t('Squares fly when a quest is done')}</span></label>
 	</div>
-	{#if back}<h3>{t('In the background')}</h3>
-	<div class="mood">
-		<label class="tick"><input type="checkbox" checked={back.stay} onchange={(e) => hold({ stay: e.currentTarget.checked })} /><span>{t('When I close the window, Dukát goes on in the background, with its messages, searches and practice members')}</span></label>
-		<label class="tick"><input type="checkbox" checked={back.login} onchange={(e) => hold({ login: e.currentTarget.checked })} /><span>{t('Start Dukát by itself in the background after I log in')}</span></label>
-		<p class="quiet small">{t('To bring the window back, open Dukát from your list of programs.')}{#if back.symbol}{' '}{t('Its symbol in the bar of your desktop does it too.')}{/if}</p>
-		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
-		<div class="acts"><button onclick={() => quit().catch((e) => (wrong = whyNot(e)))}>{t('Quit Dukát')}</button></div>
-	</div>{/if}
+</section>
+
+<section>
+	<h2>{t('The creatures')}</h2>
+	<p class="quiet">{t('Each level is a creature of the Game of Life. They live by its rule, also here.')}</p>
+	<ol class="creatures">
+		{#each LEVELS as l, i (l.name)}
+			<li class={{ met: i <= play.level, now: i === play.level }}>
+				<div class="tank"><Creature level={l} size={64} still={i > play.level} /></div>
+				<b>{i <= play.level ? t(l.name) : '?'}</b><span class="quiet small">{units(l.from + ' XP')}</span>
+			</li>
+		{/each}
+	</ol>
 </section>

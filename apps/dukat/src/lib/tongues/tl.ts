@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Para maibalik ang window, buksan ang Dukát mula sa listahan ng mga programa mo.',
 	'Its symbol in the bar of your desktop does it too.': 'Magagawa rin ito ng simbolo nito sa bar ng desktop.',
 	'Quit Dukát': 'Isara ang Dukát',
+	'Go on playing': 'Ituloy ang laro',
+	'Home': 'Simula',
+	'Honours you can take: {0}': 'Mga parangal na puwede mong kunin: {0}',
+	'Juries that wait for your answer: {0}': 'Mga hurado na naghihintay sa sagot mo: {0}',
+	'Look and helpers': 'Itsura at mga katulong',
+	'Messages': 'Mga mensahe',
+	'Nothing waits for you now.': 'Walang naghihintay sa iyo ngayon.',
+	'Overview': 'Buod',
+	'Proposals': 'Mga panukala',
+	'Proposals open for your vote: {0}': 'Mga panukalang bukas sa boto mo: {0}',
+	'Sealed answers you can open now: {0}': 'Mga selyadong sagot na mabubuksan mo na: {0}',
+	'See all': 'Tingnan lahat',
+	'Senate ballots that wait for you: {0}': 'Mga balota ng Senado na naghihintay sa iyo: {0}',
+	'Waiting for you': 'Naghihintay sa iyo',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Ang nilagdaan at natanggap ng “{0}”, pinakabago muna. Nagtatapos ang listahan pagkatapos ng {1}.',
+	'Your validator has no backup yet.': 'Wala pang backup ang validator mo.'
 };
 
 export const chain: Book = {

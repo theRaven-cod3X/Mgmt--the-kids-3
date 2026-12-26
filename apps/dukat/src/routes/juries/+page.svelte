@@ -78,7 +78,7 @@
 <div class="head">
 	<h1>{t('Juries')}</h1>
 	{#if app.me && juries}<button class="go" disabled={!look?.votes} onclick={() => (bringing = true)}>{t('Bring a case')}</button>{/if}
-	{#if juries}<p>{t('Up to {0} members, drawn by lot, answer one question. The lot comes from a public number that nobody knows beforehand, so drawing a jury needs the internet.', juries.seats)}{#if juries.pay && juries.pay !== '0 DUKT'} {t('A juror who answers is paid {0} for a case.', coins(juries.pay))}{/if}</p>{/if}
+	{#if juries}<p>{t('Up to {0} members, drawn by lot, answer one question. The lot comes from a public number that nobody knows beforehand, so drawing a jury needs the internet.', juries.seats)}{#if juries.pay && juries.pay !== '0 DUKT'}{' '}{t('A juror who answers is paid {0} for a case.', coins(juries.pay))}{/if}</p>{/if}
 </div>
 {#if juries?.owed}
 	<div class="block row" style="margin-bottom:14px">
