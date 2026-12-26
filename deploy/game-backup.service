@@ -7,6 +7,8 @@ Description=PIP the Bot LLM: save a copy of the database
 
 [Service]
 Type=oneshot
+# A missing source must make the production backup fail.
+Environment=PIP_REQUIRE_DATABASES=1
 ExecStart=/usr/local/sbin/game-backup
 # Let the live game go first.
 Nice=10
