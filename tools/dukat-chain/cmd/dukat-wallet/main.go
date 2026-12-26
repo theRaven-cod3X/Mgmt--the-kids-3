@@ -87,6 +87,9 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "send", To: to.String(), Amount: a[2]}, fmt.Sprintf("Send %s DUKT to %s", a[2], to))
 	})
+	add("donate WALLET AMOUNT", "Give test coins: 80% to the treasury, 20% to the Founder", cobra.ExactArgs(2), func(ctx context.Context, a []string) error {
+		return p.do(ctx, a[0], intent{Do: "donate", Amount: a[1]}, fmt.Sprintf("Give %s DUKT, 80%% to the treasury and 20%% to the Founder", a[1]))
+	})
 	add("validators", "Show who secures the chain", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.validators(ctx) })
 	add("move WALLET AMOUNT FROM TO", "Move stake to another validator at once", cobra.ExactArgs(4), func(ctx context.Context, a []string) error {
 		from, err := p.pick(ctx, a[2:3])

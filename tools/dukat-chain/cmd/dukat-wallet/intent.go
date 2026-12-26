@@ -27,7 +27,7 @@ import (
 type intent struct {
 	Do        string    `json:"do"`
 	To        string    `json:"to,omitempty"`        // send: who gets it
-	Amount    string    `json:"amount,omitempty"`    // send, stake, unstake: in dukáty
+	Amount    string    `json:"amount,omitempty"`    // send, donate, stake, unstake: in dukáty
 	Validator string    `json:"validator,omitempty"` // stake, unstake
 	ID        uint64    `json:"id,omitempty"`        // of a proposal; for carry_out, its place in the timelock's list
 	Choice    string    `json:"choice,omitempty"`    // vote
@@ -304,6 +304,16 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 			return nil, errors.New("this is the same wallet")
 		}
 		return banktypes.NewMsgSend(from, to, sdk.NewCoins(n)), nil
+	case "donate":
+		n, err := amount(in.Amount)
+		if err != nil {
+			return nil, err
+		}
+		g, err := c.giving(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return g.gift(from, n)
 	case "stake", "unstake":
 		n, err := amount(in.Amount)
 		if err != nil {
