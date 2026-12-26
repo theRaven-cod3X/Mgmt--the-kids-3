@@ -29,4 +29,7 @@ var versions = []step{
 	// Only who signed a block earns the validators' pay for it (../dukat/keeper.go). The contributor pool has a budget for the
 	// year (../dukat/budget.go). A growth fee is shared by the solver, the validators and the pool (../mining/keeper.go).
 	{name: "fair-pay"},
+	// Staying away costs stake again, more each time in a year (../dukat/ground.go). A solver rests after three false
+	// answers, the Assembly can ban one, and a stake waits seven days after its player left (../mining/standing.go).
+	{name: "fair-penalties"},
 }

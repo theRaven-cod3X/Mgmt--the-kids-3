@@ -280,13 +280,39 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	_, err = got.World.Growths(t.Context(), "dukat-workshop-test", first, got.Revisions[:2], 50, 1, 4, &known)
 	require.Error(t, err)
 
-	// Everyone takes their stake back, and nothing is left behind.
-	for _, p := range []*secp256k1.PrivKey{solver, rival} {
+	// The Assembly can ban a solver, and nobody else can. A banned one cannot put a stake behind a world.
+	ban := &mining.MsgBanSolver{Authority: account(owner).String(), Solver: account(owner).String(), Banned: true}
+	require.Contains(t, m.send(owner, ban).Log, "only the Assembly")
+	ban.Authority = m.assembly.Authority
+	require.NoError(t, m.decide(ban))
+	require.Contains(t, m.send(owner, &mining.MsgJoinWorld{Player: account(owner).String(), Id: id, Stake: "1000000"}).Log, "banned")
+	ban.Banned = false
+	require.NoError(t, m.decide(ban))
+	m.must(owner, &mining.MsgJoinWorld{Player: account(owner).String(), Id: id, Stake: "1000000"})
+
+	// Everyone takes their stake from behind the world. It waits seven days, and then nothing is left behind.
+	had := map[string]int64{}
+	held := m.held()
+	for _, p := range []*secp256k1.PrivKey{solver, rival, owner} {
 		m.must(p, &mining.MsgLeaveWorld{Player: account(p).String(), Id: id})
 		require.Contains(t, m.send(p, &mining.MsgLeaveWorld{Player: account(p).String(), Id: id}).Log, "has not joined")
+		had[account(p).String()] = m.balance(account(p))
 	}
-	require.Zero(t, m.held())
+	require.Equal(t, held, m.held(), "the stakes wait")
 	require.Zero(t, m.world(id).World.Players)
+	var standing mining.QuerySolverResponse
+	asked, err := (&mining.QuerySolverRequest{Address: account(solver).String()}).Marshal()
+	require.NoError(t, err)
+	answer, err := m.Query(context.Background(), &abci.RequestQuery{Path: "/pip.mining.v1.Query/Solver", Data: asked})
+	require.NoError(t, err)
+	require.NoError(t, standing.Unmarshal(answer.Value))
+	require.Len(t, standing.Leaving, 1)
+	require.Equal(t, "1000000", standing.Leaving[0].Amount)
+	m.block(mining.LeaveWait-time.Hour, nil)
+	require.Equal(t, held, m.held(), "not before seven days")
+	m.block(time.Hour, nil)
+	require.Zero(t, m.held())
+	require.Equal(t, had[account(solver).String()]+1_000_000, m.balance(account(solver)))
 	m.must(owner, give)
 	require.Equal(t, account(rival).String(), m.world(id).World.Owner)
 	require.Contains(t, m.send(owner, give).Log, "only the world's owner")

@@ -39,7 +39,7 @@ func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) 
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
 	r.RegisterImplementations((*sdk.Msg)(nil), &MsgPlayPip{}, &MsgOpenLanterns{}, &MsgPlayLanterns{}, &MsgMintWorld{}, &MsgTransferWorld{}, &MsgOpenWorld{}, &MsgCloseWorld{},
-		&MsgJoinWorld{}, &MsgLeaveWorld{}, &MsgSolveWorld{}, &MsgSetRules{})
+		&MsgJoinWorld{}, &MsgLeaveWorld{}, &MsgSolveWorld{}, &MsgSetRules{}, &MsgBanSolver{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 
@@ -108,6 +108,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one world's NFT, its history and its board", PositionalArgs: arg("id")},
 			{RpcMethod: "Worlds", Use: "worlds", Short: "List the worlds, and what their owners ask for"},
 			{RpcMethod: "Stake", Use: "stake [id] [player]", Short: "Show what a player has behind a world", PositionalArgs: arg("id", "player")},
+			{RpcMethod: "Solver", Use: "solver [address]", Short: "Show a solver's false answers, a pause or a ban, and stakes on their way back", PositionalArgs: arg("address")},
 			{RpcMethod: "Piece", Use: "piece [id] [x] [y]", Short: "Show 256 by 256 squares of a world wider than 512", PositionalArgs: arg("id", "x", "y")},
 			{RpcMethod: "Picture", Use: "picture [id]", Short: "Show a world wider than 512 in 512 by 512 points, also while the chain plays it", PositionalArgs: arg("id")},
 			{RpcMethod: "LanternGame", Use: "lantern-game [player]", Short: "Show the lantern game a player has begun", PositionalArgs: arg("player")},

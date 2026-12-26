@@ -279,16 +279,16 @@ func (l Licence) recentJails(ctx context.Context) []int64 {
 	return slices.DeleteFunc(slices.Clone(l.Jails), func(at int64) bool { return at <= yearAgo })
 }
 
-// noteAbsence counts a jail for staying away.
-func (k Keeper) noteAbsence(ctx context.Context, operator sdk.ValAddress) error {
+// noteAbsence counts a jail for staying away, and answers how many there were within a year, this one included.
+func (k Keeper) noteAbsence(ctx context.Context, operator sdk.ValAddress) (int, error) {
 	l, found, err := k.licence(ctx, operator)
 	if err != nil || !found {
-		return err
+		return 0, err
 	}
 	c := sdk.UnwrapSDKContext(ctx)
 	l.Jails = append(l.recentJails(ctx), c.BlockTime().Unix())
 	if len(l.Jails) == jailsBeforeRecall {
 		c.EventManager().EmitEvent(sdk.NewEvent("recall_due", sdk.NewAttribute("operator", l.Operator)))
 	}
-	return k.setLicence(ctx, l)
+	return len(l.Jails), k.setLicence(ctx, l)
 }

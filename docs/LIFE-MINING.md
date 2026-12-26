@@ -106,7 +106,7 @@ The fee is 0.0001 dukát for every million squares the validators play, for the 
 
 ## 3. Solve it
 
-- **Proof of stake.** A solver first puts at least 1 dukát behind the world. It comes back whenever they leave. A false answer burns 5% of it.
+- **Proof of stake.** A solver first puts at least 1 dukát behind the world. When they leave, it comes back seven days later. A stake that waits can go behind another world at once, so a solver moves from world to world with the same dukát. A false answer burns 5% of it. Three false answers within 30 days put the solver to rest for 30 days, on every world, and the Assembly can ban an address for good by vote. `dukatd query mining solver ADDRESS` shows how an address stands.
 - **Proof of work.** The solver's computer tries numbers. Each number is hashed into a small and a big drawing, which join the old world on the new board as in the game. From 1,024 × 1,024 on one big drawing joins 512 × 512 squares of the world. Most boards settle too early.
 - **Proof of game.** Every validator replays the answer once by the rules of Life. A true one grows the NFT, and the owner's fee is shared in nine parts: six for the solver, two for the validators, who replay the answer and play the wide board, and one for the contributor pool. No new coins are made, and nobody can win another player's stake.
 
@@ -156,7 +156,7 @@ dukat-wallet world list                               # every world; the first l
 dukat-wallet world open my-first 3fa9                 # ask for a bigger board; then somebody has to look for it
 dukat-wallet world join my-second 3fa9 1              # one dukát behind the world
 dukat-wallet world mine my-second 3fa9                # looks for an answer and hands it in; the owner may do this too
-dukat-wallet world leave my-second 3fa9               # takes the stake back
+dukat-wallet world leave my-second 3fa9               # takes the stake from behind the world; it is back after 7 days
 ```
 
 **In the terminal, with any other wallet.** `dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.

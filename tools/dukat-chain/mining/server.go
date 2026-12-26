@@ -201,6 +201,9 @@ func (s server) JoinWorld(ctx context.Context, msg *MsgJoinWorld) (*MsgJoinWorld
 	if err != nil {
 		return nil, err
 	}
+	if err := s.maySolve(ctx, player); err != nil {
+		return nil, err
+	}
 	before, err := s.stake(ctx, w.Id, player)
 	if err != nil {
 		return nil, err
@@ -210,8 +213,15 @@ func (s server) JoinWorld(ctx context.Context, msg *MsgJoinWorld) (*MsgJoinWorld
 	if !ok || !more.IsPositive() || before.Add(more).LT(least) {
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("a player puts at least %s%s behind a world", rules.MinStake, dukat.Denom)
 	}
-	if err := s.bank.SendCoinsFromAccountToModule(ctx, player, ModuleName, coins(more)); err != nil {
+	// What waits to come back from another world is staked first, and only the rest comes from the account.
+	waiting, err := s.restake(ctx, player, more)
+	if err != nil {
 		return nil, err
+	}
+	if fresh := more.Sub(waiting); fresh.IsPositive() {
+		if err := s.bank.SendCoinsFromAccountToModule(ctx, player, ModuleName, coins(fresh)); err != nil {
+			return nil, err
+		}
 	}
 	if before.IsZero() {
 		w.Players++
@@ -223,7 +233,7 @@ func (s server) JoinWorld(ctx context.Context, msg *MsgJoinWorld) (*MsgJoinWorld
 	return &MsgJoinWorldResponse{}, s.save(ctx, key(stakePrefix, w.Id, player...), &after)
 }
 
-// LeaveWorld gives back the whole stake, at once.
+// LeaveWorld takes the whole stake from behind the world. It comes back to the player after LeaveWait.
 func (s server) LeaveWorld(ctx context.Context, msg *MsgLeaveWorld) (*MsgLeaveWorldResponse, error) {
 	player, err := address("player", msg.Player)
 	if err != nil {
@@ -233,8 +243,8 @@ func (s server) LeaveWorld(ctx context.Context, msg *MsgLeaveWorld) (*MsgLeaveWo
 	if err != nil {
 		return nil, err
 	}
-	at := key(stakePrefix, w.Id, player...)
-	if joined, err := s.store.OpenKVStore(ctx).Has(at); err != nil {
+	behind := key(stakePrefix, w.Id, player...)
+	if joined, err := s.store.OpenKVStore(ctx).Has(behind); err != nil {
 		return nil, err
 	} else if !joined {
 		return nil, sdkerrors.ErrNotFound.Wrap("this player has not joined")
@@ -243,16 +253,15 @@ func (s server) LeaveWorld(ctx context.Context, msg *MsgLeaveWorld) (*MsgLeaveWo
 	if err != nil {
 		return nil, err
 	}
-	if stake.IsPositive() {
-		if err := s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, player, coins(stake)); err != nil {
-			return nil, err
-		}
+	freeAt, err := s.leave(ctx, w.Id, player, stake)
+	if err != nil {
+		return nil, err
 	}
-	if err := s.store.OpenKVStore(ctx).Delete(at); err != nil {
+	if err := s.store.OpenKVStore(ctx).Delete(behind); err != nil {
 		return nil, err
 	}
 	w.Players--
-	return &MsgLeaveWorldResponse{}, s.save(ctx, key(worldPrefix, w.Id), &w)
+	return &MsgLeaveWorldResponse{FreeAt: freeAt}, s.save(ctx, key(worldPrefix, w.Id), &w)
 }
 
 func (s server) SolveWorld(ctx context.Context, msg *MsgSolveWorld) (*MsgSolveWorldResponse, error) {

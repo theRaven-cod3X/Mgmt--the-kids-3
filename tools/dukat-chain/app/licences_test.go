@@ -11,6 +11,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"github.com/stretchr/testify/require"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
@@ -136,29 +137,39 @@ func TestThreeJailsInAYearCallForARecall(t *testing.T) {
 		c.query("Licences", &dukat.QueryLicencesRequest{}, &got)
 		return got.RecallDue
 	}
-	jail := func() {
+	stake := func() int64 {
+		v, err := c.Staking.GetValidator(c.ctx(), sdk.ValAddress(account(key)))
+		require.NoError(t, err)
+		return v.Tokens.Int64()
+	}
+	// jail lets the validator stay away until it rests, and answers what that cost. Then the operator stakes what is
+	// missing, because nobody comes back with less than the full bond.
+	jail := func() (cost int64) {
 		c.away = signer
 		for i := 0; !c.jailed(key); i++ {
 			require.Less(t, i, 40, "it is never jailed")
 			c.block(5*time.Second, nil)
 		}
 		c.away = nil
+		cost = 1000*udukat - stake()
 		c.block(11*time.Minute, nil)
 		code, log := c.unjail(key)
+		require.NotZero(t, code, "with less than the full bond nobody comes back")
+		res := c.send(key, stakingtypes.NewMsgDelegate(account(key).String(), operator(key), sdk.NewInt64Coin(dukat.Denom, cost)))
+		require.Zero(t, res.Code, res.Log)
+		code, log = c.unjail(key)
 		require.Zero(t, code, log)
 		c.block(5*time.Second, nil)
+		return cost
 	}
-	jail()
+	require.EqualValues(t, 1*udukat, jail(), "the first rest in a year costs a thousandth")
 	c.block(200*24*time.Hour, nil)
-	jail()
+	require.EqualValues(t, 10*udukat, jail(), "the second a hundredth")
 	require.Empty(t, due())
 	c.block(200*24*time.Hour, nil)
-	jail()
+	require.EqualValues(t, 10*udukat, jail(), "the first one is more than a year ago, so this is a second again")
 	require.Empty(t, due(), "the first one is more than a year ago")
-	jail()
+	require.EqualValues(t, 50*udukat, jail(), "the third in a year a twentieth")
 	require.Equal(t, []string{operator(key)}, due())
 	require.False(t, c.jailed(key), "the chain only tells: the members decide")
-	v, err := c.Staking.GetValidator(c.ctx(), sdk.ValAddress(account(key)))
-	require.NoError(t, err)
-	require.Equal(t, coin(1000).Amount, v.Tokens, "silence costs no stake")
 }

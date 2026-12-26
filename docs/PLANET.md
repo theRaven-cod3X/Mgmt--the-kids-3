@@ -51,7 +51,7 @@ When the board doubles, the old one stays as the top left quarter. The other thr
 - **The first false drawing** is a warning. It earns nothing, and the validator is out of that race.
 - **Each one after it** costs 5% of the stake. The licence stays.
 - **Below 1,000 dukáty** of its own through that penalty, the operator has 30 days to add what is missing. After that the validator rests until it has them, and keeps its licence. It does not have to rest while fewer than four others would stay at work.
-- **Silence** costs no stake. A validator that misses more than 9,500 of the last 10,000 blocks rests until its operator brings it back. Three times in a year put its recall to the vote.
+- **Silence** costs a part of the stake, and more each time. A validator that misses more than 9,500 of the last 10,000 blocks rests until its operator brings it back, and loses 0.1% of its stake the first time in a year, 1% the second and 5% from the third on. Nobody comes back with less than 1,000 dukáty of their own, so the operator stakes what is missing first. Three times in a year put its recall to the vote.
 
 The program checks its own drawing before it sends it. So an honest validator never sends a false one, unless its computer is broken or its program was changed.
 
