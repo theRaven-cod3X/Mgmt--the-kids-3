@@ -17,6 +17,8 @@ import { ANIMALS, RACE, daysLeft, everybody, guestsOf, helpOf, ringOf, spot as s
 import { ZODIAC } from './zodiac.js';
 import { askSoul, costumed, soul, whenSoul } from './soul.js';
 import { said, speaker, story, tale } from './speaker.js';
+import { act as doDeed, deedOf, undone } from './deeds.js';
+import { preview, sample, tilesOf } from './mosaic.js';
 import { unload } from './haul.js';
 import { atlas } from './world-view.js';
 import { recall, uncovered, wake, written } from './world.js';
@@ -210,6 +212,7 @@ function here() {
   $('trade').hidden = item?.kind !== 'quay' || item.left > 0 || !joined(city).has(item.id);
   const who = livesIn(city, item); $('visit').hidden = !who; if (who) words($('visit'), `Visit ${nameOf(who)}`);
   $('away').hidden = !item || item.kind === 'market';
+  $('tiles').hidden = item?.kind !== 'market'; words($('tiles'), city.mosaic ? 'Change the mosaic' : 'Lay a mosaic');
 }
 function bar(name, right, part, small, won) {
   const fill = el('progress'), li = el('li', won ? 'won' : '', el('b', '', name), el('span', '', right), fill);
@@ -300,6 +303,7 @@ function show() {
   if ($('trip-box').open) away();
   { const { trip } = city; $('afar').hidden = Boolean(guest) || !trip; if (trip) words($('afar'), `Your company is ${trip.back ? 'on its way home' : `on its way to ${low(PLACES[trip.goal].name)}`}`); }
   if ($('visit-box').open) gifts();
+  if ($('mosaic-box').open) mosaicNow();
   if ($('city-box').open) cities();
   if ($('goal-box').open) $('goal-list').replaceChildren(...[...GOALS].sort((a, b) => city.done.includes(a.id) - city.done.includes(b.id)).map((g) => { const won = city.done.includes(g.id), far = won ? g.need : Math.min(g.need, g.far(city)); return bar(g.name, `${far}/${g.need}`, far / g.need, `${g.text} Gift: ${Object.entries(g.gift).map(([k, n]) => `${n} ${k}`).join(', ')}.`, won); }));
 }
@@ -404,6 +408,7 @@ function council() {
   words($('law-word'), p.law ? `${LAWS[p.law].name}. ${LAWS[p.law].about}` : 'There is no law yet. Each has something good, and none is the right one.');
   lawButtons.forEach((e, i) => { e.setAttribute('aria-pressed', String(lawKeys[i] === p.law)); e.title = LAWS[lawKeys[i]].about; });
   $('law-list').replaceChildren(...lawKeys.filter((k) => k !== p.law).map((k) => el('li', '', el('b', '', `${LAWS[k].name}: `), LAWS[k].about)));
+  { const deed = deedOf(city), no = deed && undone(city); $('deed').hidden = !deed; if (deed) { words($('deed-word'), deed.about); words($('deed-do'), deed.name); $('deed-do').disabled = Boolean(no); words($('deed-why'), no || 'Once a week, and it costs nothing else.'); } }
   $('border').hidden = city.best < 1 && !hasBorder;
   const keepUp = Object.entries(b.keep).filter(([, n]) => n > 0).map(([g, n]) => `${Math.round(n * 10) / 10} ${g}`).join(' and ');
   words($('border-word'), [b.homes && (b.wolves ? `Wolves can reach ${b.wolves} of ${b.homes} homes.` : 'No wolf can reach a home.'), b.homes && (b.people ? `Raiders can reach ${b.people}.` : 'No raider can.'), keepUp && `Repairs take ${keepUp} a day.`, b.worn && 'The borders are worn, because goods for repairs are missing.', b.toll ? `Every way in passes a toll place, and ${plural(groups(city), 'group')} of travellers come a day.` : b.way ? 'There is a way in without a toll, so travellers leave a small gift.' : 'No open road leads out of the land, so no travellers come.'].filter(Boolean).join(' '));
@@ -632,6 +637,7 @@ function respectMotion() {
 still.addEventListener('change', respectMotion); respectMotion();
 $('hide-tip').addEventListener('click', () => { preference('guide', false); $('show-tip').focus(); });
 $('show-tip').addEventListener('click', () => { preference('guide', true); $('suggest').focus(); });
+$('deed-do').addEventListener('click', () => { const no = doDeed(city); tell(no || city.polis.log.at(-1).text, !no); keep(); show(); if (!no) $('deed-title').focus({ preventScroll: true }); });
 for (const [id, great] of [['feast', false], ['banquet', true]]) $(id).addEventListener('click', () => { const no = feast(city, great); tell(no || (great ? 'The great feast begins!' : 'The feast begins!'), !no); if (!no) shut(); keep(); show(); });
 const JOINED = 'dukat-practice-connected'; // the other pages open the wallet by themselves while this is kept
 try { $('logout').hidden = !localStorage.getItem(JOINED); } catch { /* nobody is logged in */ }
@@ -863,6 +869,42 @@ function wander(seconds) {
   const dx = me.x - view.x, dy = me.y - view.y;
   if (walks || me.behind) { const k = glides() && Math.hypot(dx, dy) < 30 ? Math.min(1, seconds * 5) : 1; me.behind = Math.hypot(dx, dy) > 0.05; picture.go(view.x + dx * k, view.y + dy * k); }
 }
+// ---------- a grown world as a mosaic ----------
+const SAMPLE = 'example', worldName = (id) => (id === SAMPLE ? 'the example' : `World ${id.slice(0, 6)}`);
+let looking = 0; // only the newest search may write into the list
+function mosaicNow() {
+  const m = city.mosaic; words($('mosaic-now'), m ? `Now ${worldName(m.id)} lies on the market square.` : 'Now the market square is bare.'); $('mosaic-off').hidden = !m;
+}
+/** One world to lay. */
+function stone(world, tiles) {
+  const li = el('li'), c = el('canvas'), b = el('button', 'go', 'Lay it'), name = world.id === SAMPLE ? 'An example, not your world' : `${worldName(world.id)}, ${world.side} by ${world.side}`;
+  c.width = c.height = 208; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name}, as a mosaic`); preview(c, tiles);
+  b.type = 'button'; b.setAttribute('aria-label', `Lay ${worldName(world.id)}`);
+  b.addEventListener('click', () => { city.mosaic = { id: world.id, side: world.side, tiles }; keep(); shut(); const m = city.items.find((i) => i.kind === 'market'); picture.go(m.x + 3, m.y + 3); zoom(Math.max(0, 3 - view.zoom)); tell(`${world.id === SAMPLE ? 'The example' : worldName(world.id)} lies on the market square now.`, false, true); show(); });
+  li.append(c, el('span', '', name), b); return li;
+}
+async function findWorlds(only = '') {
+  const turn = ++looking, say = (text) => { if (turn === looking) words($('mosaic-word'), text); }, list = $('mosaic-list');
+  list.replaceChildren(); say('Looking for your worlds…'); $('mosaic-find').disabled = true;
+  try {
+    const { account, ask, fromBase64 } = await import('./sign.js'), me = await account();
+    if (!me) { say('Your worlds belong to a wallet. Open this page in the Dukát app, or in a browser with Keplr.'); return; }
+    const { worlds } = await ask(`game?address=${encodeURIComponent(me.address)}`);
+    const mine = (worlds || []).filter((w) => w.owner === me.address && w.settled && (!only || w.id === only)).sort((a, b) => b.generations - a.generations);
+    if (!mine.length) { say(only ? 'This is not one of your worlds.' : 'You have no grown world yet. Make one in “Create the block world”.'); return; }
+    let laid = 0;
+    for (const w of mine.slice(0, 12)) {
+      const got = await ask(`world?id=${encodeURIComponent(w.id)}`).catch(() => null); if (turn !== looking) return;
+      const tiles = got && tilesOf({ side: got.side, now: got.now, points: got.points && fromBase64(got.points) });
+      if (tiles) { list.append(stone({ id: w.id, side: got.side }, tiles)); laid++; }
+    }
+    say(laid ? `${plural(laid, 'world')} to choose from.${mine.length > 12 ? ' These are the twelve that lived longest.' : ''}` : 'Nothing lives in your worlds just now, so there is nothing to lay.');
+  } catch { say('The chain does not answer here. Your worlds are in the wallet page on your computer. An example shows how it looks.'); } finally { if (turn === looking) $('mosaic-find').disabled = false; }
+}
+$('mosaic-find').addEventListener('click', () => findWorlds());
+$('mosaic-try').addEventListener('click', () => { looking++; $('mosaic-find').disabled = false; words($('mosaic-word'), 'This one is made up. It belongs to nobody.'); $('mosaic-list').replaceChildren(stone({ id: SAMPLE, side: 32 }, sample())); });
+$('mosaic-off').addEventListener('click', () => { delete city.mosaic; keep(); show(); $('mosaic-title').focus({ preventScroll: true }); });
+{ const from = /^#mosaic=([0-9a-zA-Z-]{1,80})$/.exec(location.hash); if (from) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!guest) { box('mosaic-box'); findWorlds(from[1]); } }, 0); } }
 if (location.hash === '#walk') { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!me.on && !guest) walk(); }, 0); } // somebody comes in from the wide world, on foot
 $('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
 for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());
@@ -1147,7 +1189,7 @@ function frame(now) {
   if (!animate && !snapshot) snapshot = stillFrame(city, wishes.night);
   const water = guest ? null : sea();
   const canPay = tool && at && Object.entries(KINDS[tool].cost).every(([g, n]) => city.goods[g] >= n);
-  const scene = animate ? '' : [map, tool, lane?.length, city.trips, city.polis.council?.won.length, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && visitors().map((g) => [g.x, g.y]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
+  const scene = animate ? '' : [city.mosaic?.tiles, map, tool, lane?.length, city.trips, city.polis.council?.won.length, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && visitors().map((g) => [g.x, g.y]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
   if (scene && scene === lastScene && !picture.unfinished) return;
   lastScene = scene;
   const item = at && what(city, at.x, at.y);

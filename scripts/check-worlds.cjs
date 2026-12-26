@@ -18,14 +18,14 @@ async function chain() {
   const fresh = () => ({ number: 1, tide: 0, tick: 0, maxTicks: 6000, ...temple, hearts: 5, wood: 0, stone: 0, beaten: 0, friend: -1, enemies: [enemy(-14, -10), enemy(14, 10, { raised: 2, awake: true }), enemy(12, 12, { kind: 4, beast: 1, hearts: 6 })], finds: [], camps: [], new: 0, land: 0, level: 1, guards: 4, safe: true, camp: 'no', near: null, over: false, slain: [], said: [] });
   let trip = null, begun = 0;
   const base = { chainId: 'check', height: 9, seed: 'Pip', name: 'Slovjacko', tide: 0, age: 0, ages: ['Highlands', 'Mainland', 'Wetlands', 'Islands', 'Atolls', 'Last peaks'], nextAge: 7e6, mintFee: '0.01 DUKT', landsEach: 4, reached: true, gates: [temple, { x: 5120, y: 9000 }], temples: ['Zeus', 'Hera'],
-    species: named('Tortoise', 'Bee', 'Hare', 'Seal', 'Goat', 'Frog', 'Ant', 'Owl', 'Raven'), beasts: named('Lion', 'Hydra', 'Boar', 'Bird', 'Bull', 'Cerberus'), lairs: [], lands: [], animals: [], patrons: [], patron: 0, labours: [], did: [], formations: named('Line'), shipCost: {}, swears: false, trips: 0 };
+    species: named('Tortoise', 'Bee', 'Hare', 'Seal', 'Goat', 'Frog', 'Ant', 'Owl', 'Raven'), beasts: named('Lion', 'Hydra', 'Boar', 'Bird', 'Bull', 'Cerberus'), lairs: [], lands: [], animals: [], patrons: [['Mokoš', 'The arm rests one tick less after a strike'], ['Devana', 'Enemies notice you one square later'], ['Veles', 'Six pieces more before the load slows you down'], ['Živa', 'A camp takes a quarter less wood and stone'], ['Bohyňa', 'One more heart on every trip'], ['Vodník', 'Ships have one plank more when they leave from here'], ['Svarog', 'Buildings take a tenth less'], ['Leší', 'Four animals can come home at once']].map(([god, gift]) => ({ god, gift })), patron: 0, labours: [], did: [], formations: named('Line'), shipCost: {}, swears: false, trips: 0 };
   // The bridge of this age, where the chain puts it on this planet (realm/bridge.go), and one that a wallet can help to build.
   const span = { x: 13899, y: 9960, long: 100, east: true }, bridge = { age: 0, span, land: 2486, builders: [{ role: 2, name: 'Bohuš', mine: false }], stands: false }, cost = { wood: 200, ore: 100 };
   const role = (name, more) => ({ name, does: '', cost: {}, swap: {}, ...more });
   const helps = { votes: true, goods: { wood: 360, ore: 40, fish: 30 }, roles: [role('Mayor', { cost, swap: { wood: 320, ore: 40 } }), role('Ferryman', { cost: { fish: 120 }, swap: { wood: 180, fish: 30 } }), role('Puzzle master')] };
   return { begun: () => begun, wet: ([x, y]) => tile(x, y) < 2, bridge, helps, answer(url, body) {
     const q = url.searchParams, at = url.pathname.slice(4);
-    if (at === '/realm') return { ...base, trip, bridge: 0, bridges: [bridge], ...helps };
+    if (at === '/realm') return { ...base, trip, bridge: 0, bridges: [bridge], ...helps, ...(q.get('address') === 'dukat1check' ? { trip: null, goods: { wood: 0, stone: 0 }, swears: true, trips: 1 } : {}) };
     if (at === '/realm/guest') return { address: 'dukat1guest' };
     if (at === '/realm/begin') { begun++; return trip = Object.assign(fresh(), bridge.stands && { x: span.x - 2, y: span.y, bridges: 1, enemies: [] }); }
     if (at === '/realm/map') { const g = land(Number(q.get('x')), Number(q.get('y')), Number(q.get('step'))), text = (a) => Buffer.from(a).toString('base64'); return { tiles: text(g.tiles), heights: text(g.heights) }; }
@@ -117,6 +117,10 @@ async function check(browser, folder, size) {
   await page.goto(page.url().replace(/realm\.html.*/, 'city.html')); await page.waitForSelector('#dock'); await wait(500); assert.match(await text('#told'), /brings 20 timber and 10 stone/); await shot('cart');
   const got = await store(); assert.ok(got[0] - had[0] >= 19 && got[1] - had[1] >= 9 && got[2] === 1, `${had} ${got}`); await page.reload(); await page.waitForSelector('#dock'); await wait(500); assert.equal((await store())[2], 1, 'the cart is unloaded once');
   await threes();
+  // With a wallet: eight patrons in three groups.
+  await page.addInitScript(() => { window.keplr = { experimentalSuggestChain: async () => {}, enable: async () => {}, getKey: async () => ({ bech32Address: 'dukat1check', pubKey: new Uint8Array(33), name: 'check' }) }; localStorage.setItem('dukat-practice-connected', '1'); });
+  await page.goto(origin + '/realm.html'); await page.waitForSelector('#choose:not([hidden])', { state: 'attached' }); await page.locator('#gods h3').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await shot('patrons');
+  assert.deepEqual(await page.locator('#gods h3').allTextContents(), ['Order', 'Chaos', 'The middle']); assert.equal(await page.locator('#gods input').count(), 8);
   assert.deepEqual(errors, [], size); await context.close(); server.close(); console.log(`${size} is fine`);
 }
 
