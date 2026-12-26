@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Para maibalik ang window, buksan ang Dukát mula sa listahan ng mga programa mo.',
 	'Its symbol in the bar of your desktop does it too.': 'Magagawa rin ito ng simbolo nito sa bar ng desktop.',
 	'Quit Dukát': 'Isara ang Dukát',
+	'Your validators on this computer': 'Mga validator mo sa computer na ito',
+	'{0} of {1} sign blocks.': '{0} sa {1} ang pumipirma ng mga block.',
+	'Any one of them may be missing, and the chain goes on.': 'Puwedeng mawala ang alinman sa kanila, at tuloy ang chain.',
+	'If one more is missing, the chain can stand still.': 'Kung may isa pang mawala, puwedeng huminto ang chain.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Nakahinto ang chain hanggang bumalik ang mga validator na may higit sa dalawang-katlo ng bigat.',
+	'It stops again and again': 'Paulit-ulit itong humihinto',
+	'Stop {0}?': 'Ihinto ang {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Tuloy ang chain kahit wala ito. Hindi nawawala ang inilagak nito, pero pagkatapos ng mahabang pagliban kailangan nitong bumalik sa trabaho.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Kapag wala ito, hihinto ang chain, dahil higit sa dalawang-katlo ng bigat ang kailangang pumirma.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Kasama ang mga validator na nasa container sa computer na ito at pumipirma mula sa unang block.',
 };
 
 export const chain: Book = {

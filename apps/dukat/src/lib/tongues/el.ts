@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Για να επιστρέψει το παράθυρο, άνοιξε το Dukát από τη λίστα προγραμμάτων σου.',
 	'Its symbol in the bar of your desktop does it too.': 'Το κάνει και το σύμβολό του στη γραμμή της επιφάνειας εργασίας.',
 	'Quit Dukát': 'Τερματισμός του Dukát',
+	'Your validators on this computer': 'Οι επικυρωτές σου σε αυτόν τον υπολογιστή',
+	'{0} of {1} sign blocks.': '{0} από {1} υπογράφουν μπλοκ.',
+	'Any one of them may be missing, and the chain goes on.': 'Οποιοσδήποτε από αυτούς μπορεί να λείπει, και η αλυσίδα συνεχίζει.',
+	'If one more is missing, the chain can stand still.': 'Αν λείψει ένας ακόμη, η αλυσίδα μπορεί να σταματήσει.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Η αλυσίδα στέκεται μέχρι να επιστρέψουν επικυρωτές με πάνω από τα δύο τρίτα του βάρους.',
+	'It stops again and again': 'Σταματά ξανά και ξανά',
+	'Stop {0}?': 'Να σταματήσει ο {0};',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Η αλυσίδα συνεχίζει χωρίς αυτόν. Δεν χάνει το μερίδιό του, αλλά μετά από μεγάλη απουσία πρέπει να επιστρέψει στη δουλειά.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Χωρίς αυτόν η αλυσίδα σταματά, γιατί πρέπει να υπογράψουν πάνω από τα δύο τρίτα του βάρους.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Οι επικυρωτές σε κοντέινερ αυτού του υπολογιστή έρχονται μαζί και υπογράφουν από το πρώτο μπλοκ.',
 };
 
 export const chain: Book = {

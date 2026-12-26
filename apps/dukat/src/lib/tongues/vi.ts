@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Để lấy lại cửa sổ, hãy mở Dukát từ danh sách chương trình.',
 	'Its symbol in the bar of your desktop does it too.': 'Biểu tượng của nó trên thanh màn hình cũng làm được việc đó.',
 	'Quit Dukát': 'Thoát Dukát',
+	'Your validators on this computer': 'Các trình xác thực của bạn trên máy tính này',
+	'{0} of {1} sign blocks.': '{0} trên {1} đang ký khối.',
+	'Any one of them may be missing, and the chain goes on.': 'Bất kỳ trình nào trong số đó vắng mặt thì chuỗi vẫn chạy tiếp.',
+	'If one more is missing, the chain can stand still.': 'Nếu thiếu thêm một trình nữa, chuỗi có thể đứng lại.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Chuỗi đứng yên cho đến khi các trình xác thực có hơn hai phần ba trọng số quay lại.',
+	'It stops again and again': 'Nó dừng đi dừng lại',
+	'Stop {0}?': 'Dừng {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Chuỗi vẫn chạy khi không có nó. Nó không mất phần góp, nhưng sau khi vắng lâu nó phải quay lại làm việc.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Không có nó chuỗi đứng lại, vì hơn hai phần ba trọng số phải ký.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Các trình xác thực trong container trên máy tính này đi cùng và ký từ khối đầu tiên.',
 };
 
 export const chain: Book = {

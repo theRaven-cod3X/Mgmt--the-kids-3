@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'כדי להחזיר את החלון, פותחים את Dukát מרשימת התוכניות.',
 	'Its symbol in the bar of your desktop does it too.': 'גם הסמל שלו בסרגל של שולחן העבודה עושה זאת.',
 	'Quit Dukát': 'יציאה מ-Dukát',
+	'Your validators on this computer': 'המאמתים שלך במחשב הזה',
+	'{0} of {1} sign blocks.': '{0} מתוך {1} חותמים על בלוקים.',
+	'Any one of them may be missing, and the chain goes on.': 'כל אחד מהם יכול להיעדר, והשרשרת ממשיכה.',
+	'If one more is missing, the chain can stand still.': 'אם ייעדר עוד אחד, השרשרת עלולה לעצור.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'השרשרת עומדת עד שיחזרו מאמתים עם יותר משני שלישים מהמשקל.',
+	'It stops again and again': 'הוא נעצר שוב ושוב',
+	'Stop {0}?': 'לעצור את {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'השרשרת ממשיכה בלעדיו. הוא לא מפסיד את חלקו, אבל אחרי היעדרות ארוכה עליו לחזור לעבודה.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'בלעדיו השרשרת נעצרת, כי יותר משני שלישים מהמשקל צריכים לחתום.',
+	'The validators in containers on this computer come along and sign from the first block.': 'המאמתים במכולות שבמחשב הזה באים יחד וחותמים מהבלוק הראשון.',
 };
 
 export const chain: Book = {

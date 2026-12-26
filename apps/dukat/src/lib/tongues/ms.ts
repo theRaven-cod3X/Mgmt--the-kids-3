@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Untuk mendapatkan semula tetingkap, buka Dukát daripada senarai program anda.',
 	'Its symbol in the bar of your desktop does it too.': 'Simbolnya di bar desktop juga boleh melakukannya.',
 	'Quit Dukát': 'Keluar dari Dukát',
+	'Your validators on this computer': 'Pengesah anda di komputer ini',
+	'{0} of {1} sign blocks.': '{0} daripada {1} menandatangani blok.',
+	'Any one of them may be missing, and the chain goes on.': 'Mana-mana satu boleh tiada, dan rantaian tetap berjalan.',
+	'If one more is missing, the chain can stand still.': 'Jika satu lagi tiada, rantaian boleh terhenti.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Rantaian terhenti sehingga pengesah dengan lebih dua pertiga berat kembali.',
+	'It stops again and again': 'Ia berhenti berulang kali',
+	'Stop {0}?': 'Hentikan {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Rantaian berjalan tanpanya. Pegangannya tidak hilang, tetapi selepas lama tiada ia perlu kembali bekerja.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Tanpanya rantaian terhenti, kerana lebih dua pertiga berat mesti menandatangani.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Pengesah dalam kontena di komputer ini turut serta dan menandatangani dari blok pertama.',
 };
 
 export const chain: Book = {

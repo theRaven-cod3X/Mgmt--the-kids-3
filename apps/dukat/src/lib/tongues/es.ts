@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Para recuperar la ventana, abre Dukát desde tu lista de programas.',
 	'Its symbol in the bar of your desktop does it too.': 'Su símbolo en la barra del escritorio también lo hace.',
 	'Quit Dukát': 'Salir de Dukát',
+	'Your validators on this computer': 'Tus validadores en este ordenador',
+	'{0} of {1} sign blocks.': '{0} de {1} firman bloques.',
+	'Any one of them may be missing, and the chain goes on.': 'Puede faltar cualquiera de ellos y la cadena sigue.',
+	'If one more is missing, the chain can stand still.': 'Si falta uno más, la cadena puede quedarse parada.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'La cadena está parada hasta que vuelvan validadores con más de dos tercios del peso.',
+	'It stops again and again': 'Se para una y otra vez',
+	'Stop {0}?': '¿Parar {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'La cadena sigue sin él. No pierde lo aportado, pero tras una larga ausencia tiene que volver al trabajo.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Sin él la cadena se queda parada, porque deben firmar más de dos tercios del peso.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Los validadores en contenedores de este ordenador vienen también y firman desde el primer bloque.',
 };
 
 export const chain: Book = {

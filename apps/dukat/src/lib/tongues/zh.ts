@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': '想找回窗口，请从程序列表打开 Dukát。',
 	'Its symbol in the bar of your desktop does it too.': '桌面栏上的图标也可以。',
 	'Quit Dukát': '退出 Dukát',
+	'Your validators on this computer': '这台电脑上你的验证者',
+	'{0} of {1} sign blocks.': '{1} 个中有 {0} 个在签署区块。',
+	'Any one of them may be missing, and the chain goes on.': '其中任何一个可以缺席，链照样继续。',
+	'If one more is missing, the chain can stand still.': '如果再缺一个，链可能会停下。',
+	'The chain stands still until validators with more than two thirds of the weight are back.': '在拥有超过三分之二权重的验证者回来之前，链停着不动。',
+	'It stops again and again': '它一次又一次地停下',
+	'Stop {0}?': '停止 {0}？',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': '没有它，链也会继续。它不会失去质押，但长时间缺席后必须重新回到工作。',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': '没有它，链就会停下，因为必须有超过三分之二的权重签名。',
+	'The validators in containers on this computer come along and sign from the first block.': '这台电脑上容器里的验证者会一起过去，并从第一个区块开始签名。',
 };
 
 export const chain: Book = {

@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'ウィンドウを戻すには、プログラムの一覧から Dukát を開いてください。',
 	'Its symbol in the bar of your desktop does it too.': 'デスクトップのバーにあるアイコンからも戻せます。',
 	'Quit Dukát': 'Dukát を終了',
+	'Your validators on this computer': 'このコンピューターのあなたのバリデーター',
+	'{0} of {1} sign blocks.': '{1} のうち {0} がブロックに署名しています。',
+	'Any one of them may be missing, and the chain goes on.': 'どれか 1 つが欠けても、チェーンは続きます。',
+	'If one more is missing, the chain can stand still.': 'もう 1 つ欠けると、チェーンが止まることがあります。',
+	'The chain stands still until validators with more than two thirds of the weight are back.': '重みの 3 分の 2 を超えるバリデーターが戻るまで、チェーンは止まっています。',
+	'It stops again and again': '何度も止まっています',
+	'Stop {0}?': '{0} を止めますか？',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'それがなくてもチェーンは続きます。預けた分は減りませんが、長く留守にしたあとは仕事に戻す必要があります。',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': '重みの 3 分の 2 を超える署名が必要なので、それがないとチェーンは止まります。',
+	'The validators in containers on this computer come along and sign from the first block.': 'このコンピューターのコンテナにいるバリデーターも一緒に移り、最初のブロックから署名します。',
 };
 
 export const chain: Book = {

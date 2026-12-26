@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Az ablakot úgy hozhatod vissza, hogy megnyitod a Dukátot a programjaid listájából.',
 	'Its symbol in the bar of your desktop does it too.': 'Az asztal sávjában lévő jele is visszahozza.',
 	'Quit Dukát': 'Kilépés a Dukátból',
+	'Your validators on this computer': 'Validátoraid ezen a számítógépen',
+	'{0} of {1} sign blocks.': '{1} közül {0} ír alá blokkokat.',
+	'Any one of them may be missing, and the chain goes on.': 'Bármelyikük hiányozhat, a lánc akkor is megy tovább.',
+	'If one more is missing, the chain can stand still.': 'Ha még egy hiányzik, a lánc megállhat.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'A lánc áll, amíg vissza nem térnek a súly több mint kétharmadát adó validátorok.',
+	'It stops again and again': 'Újra és újra leáll',
+	'Stop {0}?': 'Leállítod ezt: {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'A lánc nélküle is megy tovább. A letétje megmarad, de hosszú távollét után vissza kell térnie a munkához.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Nélküle a lánc megáll, mert a súly több mint kétharmadának alá kell írnia.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Az ezen a számítógépen konténerben futó validátorok is átjönnek, és az első blokktól aláírnak.',
 };
 
 export const chain: Book = {

@@ -2144,6 +2144,16 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'উইন্ডো ফিরিয়ে আনতে আপনার প্রোগ্রামের তালিকা থেকে Dukát খুলুন।',
 	'Its symbol in the bar of your desktop does it too.': 'ডেস্কটপের বারে তার প্রতীকটিও এটি করে।',
 	'Quit Dukát': 'Dukát বন্ধ করুন',
+	'Your validators on this computer': 'এই কম্পিউটারে আপনার যাচাইকারীরা',
+	'{0} of {1} sign blocks.': '{1}-এর মধ্যে {0} ব্লকে স্বাক্ষর করে।',
+	'Any one of them may be missing, and the chain goes on.': 'এদের যেকোনো একজন না থাকলেও চেইন চলতে থাকে।',
+	'If one more is missing, the chain can stand still.': 'আরও একজন না থাকলে চেইন থেমে যেতে পারে।',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'দুই-তৃতীয়াংশের বেশি ওজনের যাচাইকারীরা না ফেরা পর্যন্ত চেইন থেমে আছে।',
+	'It stops again and again': 'এটি বারবার থেমে যায়',
+	'Stop {0}?': '{0} থামাবেন?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'চেইন এটি ছাড়াই চলে। এর অংশ হারায় না, তবে দীর্ঘ অনুপস্থিতির পর একে কাজে ফিরতে হয়।',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'এটি ছাড়া চেইন থেমে যায়, কারণ দুই-তৃতীয়াংশের বেশি ওজনের স্বাক্ষর লাগে।',
+	'The validators in containers on this computer come along and sign from the first block.': 'এই কম্পিউটারের কনটেইনারে থাকা যাচাইকারীরাও সঙ্গে আসে এবং প্রথম ব্লক থেকেই স্বাক্ষর করে।',
 };
 
 export const chain: Book = {
