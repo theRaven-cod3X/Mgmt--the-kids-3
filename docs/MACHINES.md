@@ -62,6 +62,8 @@ A validator that misses more than 9,500 of the last 10,000 blocks, which takes o
 
 **Before a restart or an upgrade** nothing special is needed. `dukat-upgrade.sh`, beside this script, takes the whole chain [to a new version](LAPTOP-CHAIN.md#when-the-program-changes): the votes, then this computer's own node, then every machine. By hand it is `dukat-laptop upgrade` first, which waits up to two minutes for the others and says that the node waits, and then `dukat-machines.sh upgrade`. The chain goes on when more than two thirds of the stake run the new version, so with four equal validators one machine may come later. Until then it stands at the block of the new version. Run the same command again to bring it along.
 
+**A new chain.** [`dukat-fresh.sh`](LAPTOP-CHAIN.md#when-the-program-changes) begins a new practice chain with the same machines and wallets. Each machine makes a new signing key and signs from the first block. The steps with `next` are not needed again.
+
 ## Never
 
 - Never copy a machine's folder, and never run one twice. Two nodes with one key sign twice, which costs 5% of the stake and the licence for good. That is also why there is no backup command: a machine that lost its folder is made anew.
