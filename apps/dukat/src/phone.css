@@ -8,7 +8,8 @@
 	.side>:not(.brand,.menu,.go){display:none}.side>.go{grid-column:1/-1;margin-top:8px}
 	.side.open{position:fixed;inset:0;align-content:start;row-gap:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 	.side.open>:not(.brand,.menu){display:grid;grid-column:1/-1}
-	.rooms a{min-height:48px;font-size:1.1rem}.foot{margin-top:0}
+	.rooms a,.rooms ul a{min-height:48px;font-size:1.1rem}
+	.first{grid-template-columns:minmax(0,1fr)}.first :is(canvas,.empty){width:min(100%,260px);margin-inline:auto}.foot{margin-top:0}
 	.room{padding:20px 16px calc(90px + env(safe-area-inset-bottom));scrollbar-gutter:auto}
 	.season{inset:0;width:100%}
 	.cols,.doors3{grid-template-columns:minmax(0,1fr)}

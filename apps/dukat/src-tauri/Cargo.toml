@@ -1,6 +1,6 @@
 [package]
 name = "dukat-desktop"
-version = "0.24.0"
+version = "0.25.0"
 description = "Dukát: a wallet and a validator for the practice chain, in one window"
 authors = ["R.P.T.P"]
 license-file = "../../../LICENSING.md"
@@ -22,6 +22,10 @@ serde_json = "1"
 tauri = { version = "2", features = [] }
 tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
 ureq = { version = "3", default-features = false }
+
+# The symbol on the desktop's bar (stay.rs).
+[target.'cfg(target_os = "linux")'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
 
 [dev-dependencies]
 tempfile = "3"

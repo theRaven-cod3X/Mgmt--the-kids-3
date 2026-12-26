@@ -1,6 +1,5 @@
 <script lang="ts">
 	// What the player really made: worlds, firsts and fossils.
-	import { goto } from '$app/navigation';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { SPECIES } from '#lib/fossils.ts';
@@ -14,7 +13,6 @@
 	import Moving from '#lib/ui/Moving.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import Shape from '#lib/ui/Shape.svelte';
-	import Views from '#lib/ui/Views.svelte';
 	import Watch from '#lib/ui/Watch.svelte';
 
 	const worlds = $derived(play.game?.worlds.filter((w) => w.settled && w.owner === app.me?.address).toSorted((a, b) => b.side - a.side || b.generations - a.generations) ?? []);
@@ -44,7 +42,6 @@
 </script>
 
 <div class="head"><h1>{t('Museum')}</h1><p>{t('Everything here is something you made. It is worth no money.')}</p></div>
-<div style="margin-bottom:16px"><Views label={t('View')} all={[{ is: 'quests', name: t('Quests') }, { is: 'museum', name: t('Museum') }]} now="museum" pick={(v) => void goto('/' + v)} /></div>
 
 <section class="hall">
 	<div class="between"><h2>{t('The gallery')}</h2><a class="more" href={worlds.length ? '/worlds?view=mine' : '/worlds'}>{worlds.length ? t('{0|world|worlds}', worlds.length) : t('Make your first world')}</a></div>

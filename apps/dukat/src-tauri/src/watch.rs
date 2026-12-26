@@ -1,4 +1,4 @@
-//! Looks after the validator while the window is closed. A timer of this user starts this program once a minute with
+//! Looks after the validator while the window is closed or hidden. A timer of this user starts this program once a minute with
 //! `--watch`. It then opens no window: it looks at the node, says on the desktop when somebody is needed, and ends.
 
 use std::path::{Path, PathBuf};
@@ -32,7 +32,7 @@ fn go_on(before: Option<Seen>, now: Option<Alarm>) -> (Option<Seen>, bool) {
 
 /// One look, for the timer.
 pub async fn look(home: PathBuf, tongue: &str) {
-    if is_open() {
+    if is_open() && !is_hidden() {
         return; // the window says it itself
     }
     let Ok(found) = parts::find(None) else { return };
@@ -51,7 +51,15 @@ pub async fn look(home: PathBuf, tongue: &str) {
     }
 }
 
-/// The window of this app is open: another process of the same name, and of this user, that is no look like this one.
+/// The app runs without a window that anybody sees. The page in it hardly works then, so this look does it.
+fn is_hidden() -> bool {
+    #[cfg(target_os = "linux")]
+    return crate::stay::is_hidden();
+    #[cfg(not(target_os = "linux"))]
+    false
+}
+
+/// This app runs: another process of the same name, and of this user, that is no look like this one.
 fn is_open() -> bool {
     let Ok(all) = std::fs::read_dir("/proc") else { return false };
     let own = std::fs::read_to_string("/proc/self/comm").unwrap_or_default();

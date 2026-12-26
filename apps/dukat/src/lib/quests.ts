@@ -72,9 +72,9 @@ export const CHAPTERS: Chapter[] = [
 		name: 'First steps',
 		says: 'Your purse, and what it can do.',
 		quests: [
-			{ id: 'wallet', name: 'A purse of your own', how: 'Make a wallet, or bring one back.', xp: 10, at: '/', far: yes((f) => f.wallet) },
-			{ id: 'coins', name: 'Something in it', how: 'Hold a few test coins.', xp: 10, at: '/', far: yes((f) => f.coins || f.staked) },
-			{ id: 'send', name: 'A gift', how: 'Send test coins to somebody.', xp: 15, at: '/', far: did('send') },
+			{ id: 'wallet', name: 'A purse of your own', how: 'Make a wallet, or bring one back.', xp: 10, at: '/wallet', far: yes((f) => f.wallet) },
+			{ id: 'coins', name: 'Something in it', how: 'Hold a few test coins.', xp: 10, at: '/wallet', far: yes((f) => f.coins || f.staked) },
+			{ id: 'send', name: 'A gift', how: 'Send test coins to somebody.', xp: 15, at: '/wallet', far: did('send') },
 			{ id: 'stake', name: 'Stand behind someone', how: 'Stake with a validator.', xp: 20, at: '/stake', far: yes((f) => f.staked) },
 			{ id: 'collect', name: 'Pay day', how: 'Collect the rewards of your stake.', xp: 15, at: '/stake', far: did('collect') }
 		]

@@ -250,7 +250,10 @@ export type Node = {
 	connected: number;
 	memoryMb?: number;
 	freeGb?: number;
+	machines: Machine[];
 };
+/** A validator in a container of this computer (Machine in node.rs). */
+export type Machine = { name: string; title: string; operator: string; running: boolean; failing: boolean; answers: boolean; height: number; catchingUp: boolean; power: number; memoryMb?: number };
 /** A finished block, seen from this computer (Block in node.rs). */
 export type Block = { height: number; time: string; txs: number; hash: string; signers: number; signed: boolean; ours: boolean };
 /** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed.
@@ -312,6 +315,7 @@ export type PhonePage = { open: boolean; url: string; code: string | null; until
 /** One thing the node can have done (Task in node.rs). */
 export type Task =
 	| { do: 'renew'; chain: string }
+	| { do: 'machine_start' | 'machine_stop'; name: string }
 	| { do: 'prepare' | 'upgrade' | 'keep_version' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
 	| { do: 'install'; name: string; address: string; members: string[] }
 	| { do: 'restore'; file: string }

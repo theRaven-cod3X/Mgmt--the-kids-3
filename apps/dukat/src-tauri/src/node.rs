@@ -52,6 +52,9 @@ pub enum Task {
     Accept,
     NextKey,
     SwapKey,
+    /// Lets one of the validators in a container of this computer go on, or stand still.
+    MachineStart { name: String },
+    MachineStop { name: String },
 }
 
 /// The version that the members of this chain decided on.
@@ -102,6 +105,26 @@ pub struct Status {
     connected: i64,
     memory_mb: Option<u64>,
     free_gb: Option<u64>,
+    /// The validators in containers beside this one, which deploy/dukat-machines.sh made.
+    machines: Vec<Machine>,
+}
+
+#[derive(Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Machine {
+    /// machine-1 to machine-9, as the script calls it.
+    name: String,
+    /// What the chain calls its validator.
+    title: String,
+    operator: String,
+    running: bool,
+    /// Its service starts it again and again.
+    failing: bool,
+    answers: bool,
+    height: i64,
+    catching_up: bool,
+    power: i64,
+    memory_mb: Option<u64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -171,6 +194,8 @@ pub struct Print {
 const LOOK_BACK: i64 = 1000;
 /// How many blocks the window asks for at once. The node gives no more than 20 in one answer.
 const BLOCKS: i64 = 20;
+/// It belongs beside dukat-laptop.sh.
+const MACHINES: &str = "dukat-machines.sh";
 /// Asks the chain which version comes next.
 const PLAN: &str = "abci_query?path=%22/cosmos.upgrade.v1beta1.Query/CurrentPlan%22";
 /// Asks it for the validators, in the order of their addresses and no more than a hundred.
@@ -230,11 +255,17 @@ impl Node {
                 if chain_id(&self.chain().join("config/genesis.json")).as_deref() != Some(chain.as_str()) {
                     return Err("this is not the name of your chain. Nothing was changed".into());
                 }
-                self.script(&["renew"], &[]).await
+                if self.machines().is_empty() {
+                    return self.script(&["renew"], &[]).await;
+                }
+                // "renew" leaves the machines behind, and without them the new chain would lack its other validators.
+                self.told("dukat-fresh.sh", &[], &[], "new chain\n").await
             }
             Task::Upgrade => self.script(&["upgrade"], &[]).await,
             Task::KeepVersion => self.script(&["keep-version"], &[]).await,
             Task::Aside => self.script(&["aside"], &[]).await,
+            Task::MachineStart { name } => self.told(MACHINES, &["start", self.machine(&name)?], &[], "").await,
+            Task::MachineStop { name } => self.told(MACHINES, &["stop", self.machine(&name)?], &[], "").await,
             Task::Remove => self.script(&["remove"], &[]).await,
             Task::Open { address } => self.script(&["open", ip(&address)?], &[]).await,
             Task::Close => self.script(&["close"], &[]).await,
@@ -294,19 +325,41 @@ impl Node {
     }
 
     async fn script(&self, args: &[&str], settings: &[(&str, &str)]) -> Result<String, String> {
-        let out = parts::command("bash")
-            .arg(&self.script)
+        self.told(&self.script, args, settings, "").await
+    }
+
+    /// Runs a script from the folder of dukat-laptop.sh, and answers what it asks.
+    async fn told(&self, script: impl AsRef<Path>, args: &[&str], settings: &[(&str, &str)], answer: &str) -> Result<String, String> {
+        let failed = |e: std::io::Error| format!("bash does not start: {e}");
+        let mut child = parts::command("bash")
+            .arg(self.script.with_file_name("").join(script))
             .args(args)
             .envs(settings.iter().copied())
-            .stdin(Stdio::null())
-            .output()
-            .await
-            .map_err(|e| format!("bash does not start: {e}"))?;
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(failed)?;
+        if let Some(mut to) = child.stdin.take() {
+            // One that ends without asking has closed its side already.
+            let _ = to.write_all(answer.as_bytes()).await;
+        }
+        let out = child.wait_with_output().await.map_err(failed)?;
         let said = String::from_utf8_lossy(&out.stdout).trim().to_string();
         if out.status.success() {
             return Ok(said);
         }
         Err(why(&said, &String::from_utf8_lossy(&out.stderr)))
+    }
+
+    /// The machines of this chain, by their names.
+    fn machines(&self) -> Vec<String> {
+        let at = self.base.with_file_name("dukat-machines");
+        (1..=9).map(|n| format!("machine-{n}")).filter(|name| at.join(name).join("card.json").is_file()).collect()
+    }
+
+    fn machine<'a>(&self, name: &'a str) -> Result<&'a str, String> {
+        self.machines().iter().any(|m| m == name).then_some(name).ok_or_else(|| "there is no such machine on this computer".into())
     }
 
     pub async fn logs(&self) -> Result<String, String> {
@@ -407,6 +460,14 @@ impl Node {
         let folder = self.base.parent().unwrap_or(Path::new("/"));
         if let Some(free) = run("df", &["--output=avail", "-k", &folder.to_string_lossy()]).await {
             s.free_gb = free.lines().last().and_then(|l| l.trim().parse::<u64>().ok()).map(|kb| kb >> 20);
+        }
+        if s.chain {
+            let folder = self.base.with_file_name("dukat-machines");
+            // All at once, because one that hangs takes three seconds.
+            let looks: Vec<_> = self.machines().into_iter().map(|name| tokio::spawn(look_at(folder.join(&name), name))).collect();
+            for look in looks {
+                s.machines.extend(look.await);
+            }
         }
         s.running = run("systemctl", &["--user", "is-active", "--quiet", UNIT]).await.is_some();
         if !s.running {
@@ -749,12 +810,38 @@ fn making(state: &Value, me: &Value, pool: &Value, last: &Value) -> Option<Makin
     })
 }
 
+async fn look_at(folder: PathBuf, name: String) -> Machine {
+    let card = read_json(&folder.join("card.json")).unwrap_or_default();
+    let says = |what: &str| card[what].as_str().unwrap_or_default().to_string();
+    let mut m = Machine { title: says("name"), operator: says("operator"), ..Default::default() };
+    let unit = format!("dukat-{name}.service");
+    let show = run("systemctl", &["--user", "show", "-p", "ActiveState", "-p", "MemoryCurrent", &unit]).await.unwrap_or_default();
+    let is = |what: &str| show.lines().find_map(|l| l.strip_prefix(what)?.strip_prefix('=')).unwrap_or_default();
+    m.running = is("ActiveState") == "active";
+    m.failing = ["activating", "failed"].contains(&is("ActiveState"));
+    if m.running {
+        m.memory_mb = is("MemoryCurrent").parse::<u64>().ok().map(|b| b >> 20);
+        let nth: u8 = name.trim_start_matches("machine-").parse().unwrap_or_default();
+        if let Some(about) = ask(format!("http://127.0.0.{}:26667/status", 10 + nth)).await {
+            m.answers = true;
+            m.height = number(&about["sync_info"]["latest_block_height"]);
+            m.catching_up = about["sync_info"]["catching_up"].as_bool().unwrap_or_default();
+            m.power = number(&about["validator_info"]["voting_power"]);
+        }
+    }
+    m.name = name;
+    m
+}
+
 async fn rpc(what: impl Into<String>) -> Option<Value> {
-    let what = what.into();
+    ask(format!("{RPC}/{}", what.into())).await
+}
+
+async fn ask(at: String) -> Option<Value> {
     tokio::task::spawn_blocking(move || {
         // Straight to this computer, whatever proxy the desktop has set.
         let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(3))).proxy(None).build().into();
-        let body = agent.get(format!("{RPC}/{what}")).call().ok()?.body_mut().read_to_string().ok()?;
+        let body = agent.get(at).call().ok()?.body_mut().read_to_string().ok()?;
         Some(serde_json::from_str::<Value>(&body).ok()?["result"].take())
     })
     .await
@@ -847,6 +934,31 @@ mod tests {
         }
         assert!(renew("dukat-workshop-abc-1").await.is_ok());
         assert!(serde_json::from_str::<Task>(r#"{"do":"renew"}"#).is_err());
+    }
+
+    #[tokio::test]
+    async fn the_machines_of_this_computer_are_found_and_come_along() {
+        let dir = tempfile::tempdir().unwrap();
+        for (script, does) in [("dukat-laptop.sh", "echo laptop $*"), ("dukat-machines.sh", "echo machines $*"), ("dukat-fresh.sh", "read -r a; echo fresh $a")] {
+            std::fs::write(dir.path().join(script), does).unwrap();
+        }
+        let node = Node::new(dir.path().join("dukat-laptop.sh"), dir.path().into(), dir.path().into());
+        std::fs::create_dir_all(node.chain().join("config")).unwrap();
+        std::fs::write(node.chain().join("config/genesis.json"), r#"{"chain_id":"dukat-workshop-abc-1"}"#).unwrap();
+        let renew = || node.run(Task::Renew { chain: "dukat-workshop-abc-1".into() });
+        assert_eq!(renew().await.unwrap(), "laptop renew");
+        let machine = dir.path().join(".local/share/dukat-machines/machine-2");
+        std::fs::create_dir_all(&machine).unwrap();
+        assert!(node.machines().is_empty(), "it has no card yet");
+        std::fs::write(machine.join("card.json"), r#"{"name":"Second","operator":"cosmos1abc"}"#).unwrap();
+        assert_eq!(node.machines(), ["machine-2"]);
+        assert_eq!(renew().await.unwrap(), "fresh new chain");
+        assert_eq!(node.run(Task::MachineStop { name: "machine-2".into() }).await.unwrap(), "machines stop machine-2");
+        for bad in ["machine-1", "machine-2; x", "--help", "../machine-2", ""] {
+            assert!(node.run(Task::MachineStart { name: bad.into() }).await.is_err(), "{bad}");
+        }
+        let seen = look_at(machine, "machine-2".into()).await;
+        assert_eq!((seen.title.as_str(), seen.operator.as_str(), seen.running), ("Second", "cosmos1abc", false));
     }
 
     #[test]

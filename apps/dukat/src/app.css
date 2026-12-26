@@ -25,7 +25,7 @@ html,body{height:100%}
 body{background:var(--ground);color:var(--word);font:500 1rem/1.5 Nunito,sans-serif;overflow:hidden;cursor:default}
 h1,h2,h3{font-family:"Berkshire Swash",Nunito,serif;font-weight:400;line-height:1.1;text-wrap:balance}
 /* Half of the Vietnamese letters are missing in the heading font. Korean lines break between words. */
-:lang(vi) :is(h1,h2,h3){font-family:Nunito;font-weight:700}:lang(ko){word-break:keep-all}
+:lang(vi) :is(h1,h2,h3,.glance strong){font-family:Nunito;font-weight:700}:lang(ko){word-break:keep-all}
 h1{font-size:2.5rem}h2{font-size:1.85rem}h3{font-size:1.3rem}
 code,.log{font-family:ui-monospace,"DejaVu Sans Mono",monospace}
 p{text-wrap:pretty}
@@ -36,14 +36,16 @@ p{text-wrap:pretty}
 .brand img{width:40px;height:40px;image-rendering:pixelated}
 .rooms{display:grid;gap:2px}
 .rooms a{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 12px 6px;color:var(--quiet);font-weight:800;text-decoration:none}
-.rooms .main{min-height:46px;color:var(--word);background:color-mix(in srgb,var(--go-edge) 34%,var(--ground));font-size:1.12rem}.rooms .main svg{color:var(--go);opacity:1}
+.rooms .main{min-height:46px;color:var(--word);background:color-mix(in srgb,var(--go-edge) 34%,var(--ground));font-size:1.12rem}.rooms .main svg{color:var(--life);opacity:1}
 .rooms a:hover{color:var(--word);background:color-mix(in srgb,var(--sky) 80%,var(--hue))}
 .rooms [aria-current]{color:var(--word);background:var(--raise);box-shadow:inset 5px 0 0 var(--hue)}
+.rooms ul{list-style:none;margin:0 0 8px;padding:2px 0 4px;margin-inline-start:22px;box-shadow:inset 2px 0 0 var(--rule)}[dir=rtl] .rooms ul{box-shadow:inset -2px 0 0 var(--rule)}
+.rooms ul a{min-height:36px;padding-block:3px 5px;font-weight:700}
+.rooms .open{color:var(--word)}.rooms .open>svg{color:var(--hue);opacity:1}
 .rooms b{margin-inline-start:auto;min-width:24px;padding:0 7px;background:var(--here);color:var(--ink);font-size:.9rem;text-align:center;font-variant-numeric:tabular-nums}
-.rooms hr{border:0;height:1px;margin:8px 12px;background:var(--rule)}
 .foot{margin-top:auto;display:grid;gap:4px;padding-inline:12px;color:var(--quiet);font-size:.93rem;line-height:1.35;overflow-wrap:anywhere}
-.rooms a,.me b,.creatures b{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
-.foot a{color:inherit;font-weight:800}
+.rooms a,.me strong,.creatures b{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.foot a{color:inherit;font-weight:800}.foot [aria-current]{color:var(--hue)}
 .beat{display:flex;align-items:center;gap:8px;color:var(--word);font-weight:800;font-variant-numeric:tabular-nums}
 .beat i{flex:none;width:12px;height:12px;background:var(--rule)}.beat.on i{background:var(--go)}.beat.off i{background:var(--stop)}
 .room{overflow:hidden auto;padding:28px 34px 110px;scrollbar-gutter:stable}
@@ -238,10 +240,10 @@ h4{font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 .xp{color:var(--hue);font-weight:850;font-variant-numeric:tabular-nums}
 .creature{display:block}
 .tank{display:grid;place-items:center;flex:none;background:var(--well);color:var(--life);clip-path:var(--steps)}
-.me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:8px;color:var(--word);text-decoration:none}
-.me:hover{background:color-mix(in srgb,var(--sky) 80%,var(--hue))}.me[aria-current]{background:var(--raise);box-shadow:inset 5px 0 0 var(--hue)}
+.rooms .me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px;padding:8px;font-weight:500;color:var(--word);text-decoration:none}
+.me:hover{background:color-mix(in srgb,var(--sky) 80%,var(--hue))}.rooms .me.open{margin-bottom:0}.rooms .me+ul{margin-bottom:12px}
 .me .tank{width:58px;height:58px;--step:3px}
-.me>span:last-child{display:grid;gap:3px;min-width:0}.me b{line-height:1.15}.me small{color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums}
+.me>span:last-child{display:grid;gap:3px;min-width:0}.me strong{line-height:1.15;font-weight:800}.me small{color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums}
 .me .bar{display:block}
 .rooms svg{flex:none;opacity:.85}.rooms [aria-current] svg{color:var(--hue);opacity:1}
 .tongues{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:14px}.tongues select{width:auto;min-width:240px}
@@ -379,3 +381,18 @@ dialog .acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}dialog .acts.th
 [dir=rtl] select{background-position:14px 52%,22px 52%!important}
 [dir=rtl] :is(.people li,.does){background-position:100% 0}
 [dir=rtl] :is(.rooms [aria-current],.me[aria-current]){box-shadow:inset -5px 0 0 var(--hue)}
+
+/* The start page: the newest world, what waits, and the places at a glance. */
+.first{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:26px;align-items:center}
+.first>div{display:grid;gap:12px;justify-items:start}.first .acts{margin-top:4px}
+.first .go{min-height:54px;padding-inline:28px;font-size:1.15rem}
+.first .empty{display:grid;place-items:center;aspect-ratio:1;background:var(--well);color:var(--life);width:100%}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:14px}
+.glance a{display:grid;gap:2px;padding:16px 20px 18px;color:var(--word);text-decoration:none;align-content:start}
+.glance a:hover{background:color-mix(in srgb,var(--raise) 82%,var(--hue))}
+.glance span{display:flex;align-items:center;gap:9px;color:var(--quiet);font-weight:800}.glance svg{flex:none}
+.glance strong{font:400 1.7rem/1.15 "Berkshire Swash",Nunito,serif;overflow-wrap:anywhere}.glance small{color:var(--quiet);font-size:.94rem}
+.waits .block{padding:14px 20px 16px}.block.care{margin-bottom:14px;padding-block:14px 16px;box-shadow:inset 6px 0 0 var(--stop)}
+.block a.button{background:var(--well)}
+.block a.button:hover{background:color-mix(in srgb,var(--well) 78%,var(--hue))}.block a.button.go{background:var(--go);color:var(--ink)}.block a.button.go:hover{background:color-mix(in srgb,var(--go) 80%,#fff)}
+.set{display:grid;gap:14px}.set .mood{margin-top:12px}.set .tongues{margin:12px 0 0}

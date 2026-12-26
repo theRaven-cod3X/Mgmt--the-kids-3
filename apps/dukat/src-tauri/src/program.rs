@@ -38,6 +38,9 @@ struct Says {
     jailed: String,
     waits: String,
     late: String,
+    stays: String,
+    open: String,
+    quit: String,
 }
 
 static WORDS: LazyLock<HashMap<String, Says>> =
@@ -60,6 +63,13 @@ impl Alarm {
 /// A language that the messages have, by its short name.
 pub fn is_tongue(tongue: &str) -> bool {
     WORDS.contains_key(tongue)
+}
+
+/// The words of the symbol's menu: open, and quit.
+#[cfg(target_os = "linux")]
+pub fn menu(tongue: &str) -> (&'static str, &'static str) {
+    let says = WORDS.get(tongue).unwrap_or(&WORDS["en"]);
+    (&says.open, &says.quit)
 }
 
 fn mark(path: &Path) -> Option<Mark> {
@@ -107,8 +117,19 @@ impl Program {
 /// a validator, so the others have nothing to say.
 pub async fn tell(alarm: Alarm, tongue: &str) {
     let (title, words) = alarm.words(tongue);
+    message("dialog-warning", title, words).await;
+}
+
+/// Says once where the window went when it was closed.
+#[cfg(target_os = "linux")]
+pub async fn tell_it_stays(tongue: &str) {
+    let says = WORDS.get(tongue).unwrap_or(&WORDS["en"]);
+    message("dialog-information", &says.title, &says.stays).await;
+}
+
+async fn message(icon: &str, title: &str, words: &str) {
     let _ = parts::command("notify-send")
-        .args(["--app-name=Dukát", "--icon=dialog-warning", title, words])
+        .args(["--app-name=Dukát", &format!("--icon={icon}"), title, words])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
