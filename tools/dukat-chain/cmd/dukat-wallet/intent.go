@@ -84,6 +84,7 @@ type intent struct {
 	Offer     uint32         `json:"offer,omitempty"` // take_place: which of the three, from 1
 	East      int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
 	South     int32          `json:"south,omitempty"`
+	Log       []byte         `json:"log,omitempty"`    // save_city: the moves since the last save. Number says how many saves came before
 	Age       uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
 	Role      uint32         `json:"role,omitempty"`   // help_bridge: from 1
 	Answer    []byte         `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y

@@ -67,7 +67,7 @@ const UNDER = ['road', 'wall', 'spikes', 'dike']; // a gate can be set into thes
 /** How many people a home holds, by what its neighbours make of it. `mood` is where the mood goes, before anything else counts. */
 export const HOMES = { lone: { name: 'Hut under turf', people: 3, mood: 40 }, thrives: { name: 'Painted house', people: 8, mood: 52 }, crowded: { name: 'Crowded house', people: 5, mood: 34 } };
 /** What a person uses in an hour. Without grain people go. The others make them content. */
-const EATS = { grain: 0.07, fish: 0.022, beer: 0.018, flax: 0.012 };
+export const EATS = { grain: 0.07, fish: 0.022, beer: 0.018, flax: 0.012 };
 const LOAF = 1.5; // so much grain one bread stands for
 const CRUST = 30; // homes leave so much bread to the academy and the sports hall, as long as there is grain
 const PACE = 10; // minutes for three plots
@@ -107,7 +107,12 @@ export const landOf = (n) => (lands[n] ||= rise(LANDS[n]));
 /** The land of the city that is played or visited now. All rules look at this one. */
 export let LAND = landOf(0);
 export const landIn = (city) => city.land || 0;
-export function tread(city) { LAND = landOf(landIn(city)); return city; }
+/** The ground of a land on the chain, as the chain works it out: a letter for each plot, and its height. */
+export const landFrom = (letters, heights) => Array.from(letters, (c, i) => ({ ground: GROUND_OF[c], height: parseInt(heights[i], 36) }));
+const GROUND_OF = { w: 'sea', b: 'beach', g: 'grass', s: 'soil', l: 'slope', f: 'forest', r: 'rock', i: 'iron' };
+let own = null; // the ground of the land on the chain that is played now
+export function settleOn(land) { own = land; }
+export function tread(city) { LAND = city.chain ? own : landOf(landIn(city)); return city; }
 const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
 export const ground = (x, y) => (inside(x, y) ? LAND[y * SIZE + x] : null);
 
@@ -429,7 +434,7 @@ function toil(city, news) {
   }
 }
 /** What travellers think a good is worth, to swap goods for goods. Never for coins. */
-const WORTH = { grain: 1, timber: 1, stone: 1.2, fish: 1.2, flax: 2, beer: 2.2, iron: 4, amber: 8, meat: 1.8, fruit: 1.8, flour: 1.5, bread: 1.6, cakes: 3, 'smoked food': 2.2, boards: 1.2, tools: 7, arms: 9, 'travel food': 2.5 };
+export const WORTH = { grain: 1, timber: 1, stone: 1.2, fish: 1.2, flax: 2, beer: 2.2, iron: 4, amber: 8, meat: 1.8, fruit: 1.8, flour: 1.5, bread: 1.6, cakes: 3, 'smoked food': 2.2, boards: 1.2, tools: 7, arms: 9, 'travel food': 2.5 };
 /** How often the travellers of a day swap. */
 export const swapsOf = (city) => (gift(city, 'monkey') ? 4 : 3);
 export const swapped = (city) => (city.swaps.day === today(city) ? city.swaps.gone : []);
@@ -519,9 +524,8 @@ export function pass(city, minutes) {
     if (city.party) { city.party = Math.max(0, city.party - STEP); if (!city.party) news.push('The feast is over.'); }
     const now = STAGES.findLastIndex((s) => people(city) >= s.from && (city.known?.length || 0) >= s.crafts);
     if (now > city.best) { city.best = now; news.push(`Your ${STAGES[now - 1].name.toLowerCase()} is now a ${STAGES[now].name.toLowerCase()}. New buildings are open.`); }
-    if (city.minutes % 60 === 0) hour(city, news);
+    if (city.minutes % 60 === 0) { hour(city, news); reach(city, news); } // by the clock, so that it never matters in how many steps time goes by
   }
-  reach(city, news);
   return news;
 }
 const count = (city, kind) => city.items.filter((i) => i.kind === kind && !i.left).length;

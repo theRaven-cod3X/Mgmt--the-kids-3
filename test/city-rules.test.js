@@ -110,7 +110,7 @@ test('stages and goals can be reached, and each gift comes once', () => {
   assert.deepEqual(STAGES.map((s) => s.from), [...STAGES.map((s) => s.from)].sort((a, b) => a - b));
   assert.equal(new Set(GOALS.map((g) => g.id)).size, GOALS.length);
   const c = fresh(); for (const g of GOALS) { assert.ok(g.need >= g.far(c)); assert.ok(Object.keys(g.gift).every((k) => GOODS.includes(k))); }
-  put(c, 'farm', 48, 60); pass(c, 5); assert.ok(c.done.includes('farm')); const t = c.goods.timber; pass(c, 5); assert.equal(c.goods.timber, t);
+  put(c, 'farm', 48, 60); pass(c, 60); assert.ok(c.done.includes('farm')); const t = c.goods.timber; pass(c, 60); assert.ok(c.goods.timber <= t);
 });
 
 test('a building moves up to what stands beside it', () => {

@@ -15,7 +15,7 @@ const BEST = 6, FACTS = 10, LOG = 40;
 const FROM = [10, 18, 28, 40, 55, 72, 92, 115, 140, 170]; // so many people live here when the next one gets a name
 
 const one = (city, kind) => city.items.some((i) => i.kind === kind && !i.left);
-const by = (kind, far) => ({ kind, done: (city, home) => city.items.some((i) => i.kind === kind && !i.left && close(i, home, far)) });
+const by = (kind, far) => ({ kind, far, done: (city, home) => city.items.some((i) => i.kind === kind && !i.left && close(i, home, far)) });
 const any = (kind) => ({ kind, done: (city) => one(city, kind) });
 /** What somebody can wish for. `kind` is the building it takes, and `fits` says when the wish makes sense. */
 export const WISHES = {
@@ -224,6 +224,8 @@ export function settle(city, c, move, words) {
   return news;
 }
 
+/** All that a player can say, for the log of a city on the chain (moves.js). New words only at the end. */
+export const SAYS = ['yes', 'no', 'right', 'peace', 'sorry', 'stay', 'go', 'glad'];
 /** What the player can say to somebody now: { id, say }. */
 export function answers(c) {
   const n = c.now;

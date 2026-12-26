@@ -63,6 +63,8 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		return &realm.MsgCollect{Planet: in.Planet, Owner: from.String(), Numbers: in.Lands}, true, nil
 	case "build":
 		return &realm.MsgBuild{Planet: in.Planet, Owner: from.String(), Number: in.Land, Building: in.Building, Swap: in.Swap}, true, nil
+	case "save_city":
+		return &realm.MsgSaveCity{Planet: in.Planet, Owner: from.String(), Land: in.Land, Number: in.Number, Log: in.Log}, true, nil
 	case "banner":
 		return &realm.MsgBanner{Planet: in.Planet, Owner: from.String(), Number: in.Land}, true, nil
 	case "challenge":
