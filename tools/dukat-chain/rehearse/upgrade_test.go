@@ -96,6 +96,13 @@ func decided(name string, sum [sha256.Size]byte, at int64) [3]string {
 `, name, sum, at)}
 }
 
+// took is how a chain says that it has every version in app/versions.go, and "more" that only the rehearsal knows.
+func took(t *testing.T, more int) string {
+	text, err := os.ReadFile("../app/versions.go")
+	require.NoError(t, err)
+	return fmt.Sprintf(`"name": ?"versions",\s*"version": ?"%d"`, strings.Count(string(text), "\n\t{name: ")+more)
+}
+
 // withoutDaily takes the module daily out of the program again.
 var withoutDaily = [][3]string{
 	{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
@@ -109,6 +116,8 @@ var withoutDaily = [][3]string{
 	{"versions.go", "\t{name: \"shared-planet\", change: silenceIsFree},\n", ""},
 	{"versions.go", "\t{name: \"boards-to-planets\"},\n", ""},
 	{"versions.go", "\t{name: \"fairer-pip\"},\n", ""},
+	{"versions.go", "\t{name: \"the-lantern\"},\n", ""},
+	{"versions.go", "\t{name: \"close-matches\"},\n", ""},
 	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
 	{"genesis.go", ", daily.StoreKey}", "}"},
 }
@@ -136,7 +145,7 @@ func TestAChainTakesTheVersionsBetween(t *testing.T) {
 	v.start()
 	v.reach(at + 3)
 	require.Contains(t, v.run("query", "daily", "day", "--output", "json"), fmt.Sprintf(`"height": "%d"`, at), "the version between came along")
-	require.Regexp(t, `"name": ?"versions",\s*"version": ?"9"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, took(t, 1), v.run("query", "upgrade", "module-versions", "--output", "json"))
 	v.stop(syscall.SIGKILL)
 	v.start()
 	v.reach(at + 6)
@@ -278,7 +287,7 @@ func TestARunningChainGetsTheOpenJobs(t *testing.T) {
 	if source == "" {
 		t.Skip("OLD_SOURCE names no earlier commit")
 	}
-	const newest, day, at = "fairer-pip", 60, 30
+	const newest, day, at = "close-matches", 60, 30
 	shortDays(t, "dukat/register.go", day)
 	next := program
 	data, err := os.ReadFile(next)
@@ -319,7 +328,7 @@ func TestARunningChainGetsTheOpenJobs(t *testing.T) {
 	require.Equal(t, world, nodes[0].run("query", "dukat", "world", id, "--output", "json"))
 	require.Contains(t, nodes[0].run("query", "dukat", "jobs", "--output", "json"), helper, "an offer from before still stands")
 	require.Contains(t, nodes[0].run("query", "daily", "day", "--output", "json"), `"height"`)
-	require.Regexp(t, `"name": ?"versions",\s*"version": ?"8"`, nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, took(t, 0), nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
 	require.Regexp(t, `"slash_fraction_downtime": ?"0\.0+"`, nodes[0].run("query", "slashing", "params", "--output", "json"), "silence is free")
 	began := nodes[0].planet()
 	require.Equal(t, 1, began.Planet.Number)
@@ -339,7 +348,7 @@ func TestWorldsFromBeforePipIsFairerGoOn(t *testing.T) {
 	data, err := os.ReadFile(next)
 	require.NoError(t, err)
 	t.Cleanup(func() { program = next })
-	program = changedIn(t, source, decided("fairer-pip", sha256.Sum256(data), at))
+	program = changedIn(t, source, decided("close-matches", sha256.Sum256(data), at))
 
 	nodes := network(t, 4)
 	for _, v := range nodes {
@@ -424,7 +433,7 @@ func TestTheWalletPlaysBeforeAndAfter(t *testing.T) {
 	data, err := os.ReadFile(next)
 	require.NoError(t, err)
 	t.Cleanup(func() { program = next })
-	program = changedIn(t, source, decided("fairer-pip", sha256.Sum256(data), at))
+	program = changedIn(t, source, decided("close-matches", sha256.Sum256(data), at))
 	v := network(t, 1)[0]
 	v.start()
 	v.reach(3)

@@ -1,5 +1,5 @@
 // The website's match against Pip as it was before 26 December 2026 (public/duel.js). Matches on the chain from before the
-// version "fairer-pip" are worth what this says, and TestPipPlaysAsInTheGame compares the two.
+// version "fairer-pip" are worth what this says, and TestOldMatchesKeepTheirPoints compares the two.
 import { fromDigits, place, step } from '../../../../public/life.js';
 
 export const PIP_NAME = 'Pip';
