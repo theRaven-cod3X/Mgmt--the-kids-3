@@ -347,6 +347,8 @@ func (p *program) answerOf(ctx context.Context, job string, today *dukat.QueryJo
 	switch job {
 	case "answer", "characters", "beep":
 		return askSample(ctx, pipSample, object{"job": job, "seed": today.Seed})
+	case "maps":
+		return p.mapOfTheDay(ctx, today)
 	case "teach":
 		return dayLesson(ctx, today.Seed)
 	case "story":

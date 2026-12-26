@@ -77,10 +77,11 @@ type Keeper struct {
 	games Games
 	// votes says whether somebody is a member of the Assembly with a vote. It lets each person in once.
 	votes func(ctx context.Context, who sdk.AccAddress) (bool, error)
+	maps  Agreements // unseen.go
 }
 
 func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Games, votes func(context.Context, sdk.AccAddress) (bool, error)) Keeper {
-	return Keeper{kv, bank, games, votes}
+	return Keeper{store: kv, bank: bank, games: games, votes: votes}
 }
 
 func DefaultGenesis() GenesisState {
@@ -677,7 +678,8 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	} else if found {
 		res.SettingOut = &out
 	}
-	return res, nil
+	res.Maps, err = p.groundMaps(ctx)
+	return res, err
 }
 
 // stock puts goods into somebody's store.

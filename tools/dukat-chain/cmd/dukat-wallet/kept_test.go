@@ -13,7 +13,7 @@ import (
 )
 
 func keeping(dir string) *walks {
-	return &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, dir: dir}
+	return &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, unseen: map[string]*unseen{}, dir: dir}
 }
 
 // A trip and a voyage go on where they stopped when the program starts again.

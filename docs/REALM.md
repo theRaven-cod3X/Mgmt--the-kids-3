@@ -147,6 +147,41 @@ If the sea reaches the place before the trip, the same secret leads to another o
 
 What stays open to see: that a wallet asked, when, and whether it has begun. The walk itself is hidden only until it is handed in. SHA-256 is that of Go's standard library; this part has no cryptography of its own. The sealed places belong to the Groš room, the lands and camps to the Dukát room.
 
+### Go on unseen
+
+A trip is played again by everybody, so it cannot stay hidden. The way to its beginning can. On Slovjacko a wallet may ask chance for a hidden start, always on foot, and then walk on without telling anybody where it is (`realm/unseen.go`, `realm/hidden`). A hidden start costs a groš, and so does each hidden walk. There are at most 16 from one start.
+
+1. The chain keeps a **note**: a hash of the place and of a random number that only the player's computer knows.
+2. For a walk, that computer makes a **zero-knowledge proof**: "I know the place behind the old note. I went from it over at most 224 squares, each beside the one before and all of them open ground, and the new note holds the place where I am." The chain checks the proof and learns nothing else, not even how far the walk was.
+3. The first proof also shows that the walk began at the one of 4,096 places that the secret and the block's chance lead to. So nobody picks a start, as above.
+4. A trip from the end of the way names that place and its number. From then on everybody knows this place. The way there and the start stay hidden for good.
+
+A proof is bound to the chain, the wallet, the planet and the number of the walk, so nobody can use another's or the same one twice. The sea and snow are closed, and so is the edge of the planet. One walk can touch 13 blocks of 16 by 16 squares, which is about 200 squares straight on.
+
+**The map.** The chain keeps two hashes of a planet's map, one of its ground and one of the 4,096 starts. To work them out a computer has to look at every one of the 268 million squares, which is too slow for a block. So it is a job of the day that validators can choose, `maps` ([all jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)). What more than half of them agree on counts from the next day. Until a chain has its first map, nobody can walk unseen, and the page offers only the ordinary start.
+
+**What was measured** on a computer with four processor cores: the map 17 seconds, the first proof 18 to 31 seconds (it makes its keys and reads the map once), each later proof 2 to 5 seconds, checking 1.3 to 1.4 thousandths of a second. A proof has 584 bytes.
+
+**What it rests on.** No part of the cryptography is our own.
+
+| Library | Version | Licence | What for | Reviewed by others |
+| --- | --- | --- | --- | --- |
+| [gnark](https://github.com/Consensys/gnark) | 0.16.5 | Apache 2.0 | The proofs: PLONK over the curve BN254 | [Nine audits](https://github.com/Consensys/gnark/blob/v0.16.5/README.md#audits) from 2022 to 2024. One of June 2024, by OpenZeppelin, is about the PLONK prover and verifier. All are older than this version |
+| [gnark-crypto](https://github.com/Consensys/gnark-crypto) | the commit that gnark 0.16.5 names | Apache 2.0 | The curve, and the hash Poseidon2 | BN254 by Kudelski in 2022, its commitments (KZG) by Sigma Prime in 2024. Its makers call it “not fully audited” |
+| [gnark-ignition-verifier](https://github.com/Consensys/gnark-ignition-verifier) | 0.1.0 | Apache 2.0 | Checks the public numbers below, once, on a developer's computer | None that we know of |
+
+PLONK needs public numbers that somebody once made with a secret. They come from Aztec's Ignition ceremony of 2019 with 176 participants. They are safe if one of these threw their secret away. `realm/hidden/ceremony` downloads the first file, checks its checksum, that all points are on the curve and that they are the powers of one number. We did not check the whole chain of participants, 1.1 terabytes.
+
+**What stays open.**
+
+- The rule itself (`realm/hidden/circuit.go`) is ours, 128 lines on top of the library. Its tests try forbidden walks, but **nobody outside has reviewed it**. That has to happen before it guards anything of worth.
+- If more than half of the computers with the job `maps` agreed on a false map, somebody could prove a walk over water, until the next day's map. Every wallet works the map out itself and signs nothing if the chain's is another one. With one computer on the job nobody compares.
+- Everybody sees that a wallet walks unseen, when and how often. The end of the way shows roughly how far away the start may have been.
+- The makers of gnark do not promise that a program beside it on the same computer learns nothing from how long it works.
+- The secrets lie in the wallet's own folder (`starts/`). Without them the way is lost, and nothing else.
+
+The proofs and hidden walks belong to the Groš room, the map of the planet to the Dukát room.
+
 **The compass.** Before a trip the player chooses where it points: a monster, the deer with golden antlers, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
 
 **Echoes.** Players do not meet, but they see where others went: a see-through walker beside them repeats a trip that somebody handed in. `dukat-wallet` reads the newest 60 trips from the blocks and plays them again. An echo has no name, sees nobody and changes nothing. A trip whose beginning cannot be worked out any more is left out. Echoes set out with the player's first step.
@@ -478,6 +513,7 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | Message | What it does |
 | --- | --- |
 | `MsgSetOut` | Seals a wish to be set down by chance. The next block draws the place |
+| `MsgWalkHidden` | Goes on from a hidden start with a proof that shows neither the way nor its end |
 | `MsgTrip` | Plays a trip again and makes its NFTs |
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |

@@ -43,7 +43,9 @@ main:has(#stage.on) #planets{display:none}
 #own h2{margin-top:30px}#own .block+h2{margin-top:30px}
 @media(hover:none){#keys{display:none}}
 #begin{display:grid;gap:16px;margin-top:22px}#begin select{background:var(--well)}
-#chance{display:grid;gap:12px;margin-top:22px}#chance[hidden]{display:none}#chance h2,#chance p{margin:0}
+#chance{display:grid;gap:12px;margin-top:22px}#chance[hidden]{display:none}#chance h2,#chance h3,#chance p{margin:0}
+#hide,#unseen{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}#hide[hidden],#unseen[hidden],#unseen-wrong[hidden]{display:none}
+#unseen-map{display:block;width:min(100%,449px);height:auto;aspect-ratio:1;border-radius:8px;cursor:crosshair;touch-action:manipulation}
 .how p+p{margin-top:10px}.how p{max-width:65ch}
 .guide{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
 .guide li{display:flex;gap:14px;align-items:center}

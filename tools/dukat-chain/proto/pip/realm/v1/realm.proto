@@ -55,6 +55,8 @@ service Msg {
   rpc KeepSpirit(MsgKeepSpirit) returns (MsgKeepSpiritResponse);
   // SetOut asks for a place to begin at that only the player knows (realm/setout.go).
   rpc SetOut(MsgSetOut) returns (MsgSetOutResponse);
+  // WalkHidden goes on from such a place with a proof, so that nobody learns the way or its end (realm/unseen.go).
+  rpc WalkHidden(MsgWalkHidden) returns (MsgWalkHiddenResponse);
 }
 
 message MsgSetOut {
@@ -64,6 +66,9 @@ message MsgSetOut {
   uint32 planet = 2;
   // The SHA-256 of a secret of 32 bytes. The trip from there brings the secret.
   bytes seal = 3;
+  // The place is one of the list that belongs to the map of the planet, always on land, and the wallet goes on from there
+  // with proofs. Then the seal is the one of realm/hidden.
+  bool hidden = 4;
 }
 
 message MsgSetOutResponse {}
@@ -77,6 +82,40 @@ message SettingOut {
   bytes chance = 3;
   // A trip from there was handed in, so everyone can know the place, and no other trip begins at it.
   bool used = 4;
+  bool hidden = 5;
+  // Where the wallet is on its hidden way, sealed: the start at first, then the end of the last walk.
+  bytes note = 6;
+  // How many walks were proved.
+  uint32 walks = 7;
+}
+
+// MsgWalkHidden says only that somebody walked over open ground, at most 224 squares far.
+message MsgWalkHidden {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/WalkHidden";
+  string player = 1;
+  uint32 planet = 2;
+  // The sealed place at the end.
+  bytes to = 3;
+  // For which height of the sea the map was that the proof used.
+  uint32 tide = 4;
+  bytes proof = 5;
+}
+
+message MsgWalkHiddenResponse {}
+
+// GroundMap is what the chain knows of a planet's map: the roots of two trees (realm/hidden).
+message GroundMap {
+  uint32 tide = 1;
+  bytes ground = 2;
+  bytes starts = 3;
+}
+
+// GroundMaps are the newest ones of a planet, the last of them at the end.
+message GroundMaps {
+  repeated GroundMap maps = 1 [(gogoproto.nullable) = false];
+  // The day whose agreement was taken over last.
+  int64 day = 2;
 }
 
 message MsgSaveCity {
@@ -508,6 +547,8 @@ message MsgTrip {
   uint32 bridges = 9;
   // The secret of the sealed place it began at (MsgSetOut), and then "start" is the land there. None is a temple or an own camp.
   bytes secret = 10;
+  // The end of a hidden way. The secret is then the salt of its last note.
+  SetDown place = 11;
 }
 
 // Raid is an attack on a camp, and who defended it (realm/raid.go).
@@ -741,6 +782,8 @@ message QueryPlayerResponse {
   Player player = 1 [(gogoproto.nullable) = false];
   // The sealed place to begin at, if this player ever asked for one.
   SettingOut setting_out = 2;
+  // The maps for hidden ways on this planet.
+  repeated GroundMap maps = 3 [(gogoproto.nullable) = false];
 }
 
 // LandNFT is 256 by 256 squares of the world that somebody freed.
