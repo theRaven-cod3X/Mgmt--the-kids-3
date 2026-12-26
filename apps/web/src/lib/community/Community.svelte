@@ -245,7 +245,7 @@
 						</div>
 						<div class="about">
 							<h3 dir={world.name ? 'auto' : 'ltr'}>{callOf(world)}{#if world.adultName && (sensitive || mine.has(world.id))}{' '}<b class="adult">18+</b>{/if}</h3>
-							<p class="small">{#if world.name && world.code}<bdi dir="ltr">{world.code}</bdi>, {/if}{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}{world.sensitive ? ', sensitive' : ''}</p>
+							<p class="small">{#if world.name && world.code}<bdi dir="ltr">{world.code}</bdi>{', '}{/if}{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}{world.sensitive ? ', sensitive' : ''}</p>
 							{#if world.removed}<p class="bad">Removed after reports. Only you see it here.</p>{/if}
 							<dl>
 								<div><dt>Size</dt><dd>{world.side} × {world.side}</dd></div>
