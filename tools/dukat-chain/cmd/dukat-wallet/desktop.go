@@ -543,6 +543,7 @@ func (d *desk) send(ctx context.Context, c *chain, number uint64) (any, error) {
 
 // ---------- in words ----------
 
+// validatorNames names validators by their operator's address, and the two that share a gift (donate.go).
 type validatorNames map[string]string
 
 func (c *chain) names(ctx context.Context) (validatorNames, error) {
@@ -553,6 +554,9 @@ func (c *chain) names(ctx context.Context) (validatorNames, error) {
 	names := validatorNames{}
 	for _, v := range all.Validators {
 		names[v.OperatorAddress] = printable(v.Description.Moniker)
+	}
+	if g, err := c.giving(ctx); err == nil { // a chain without an Assembly has nobody to name
+		names[g.Timelock], names[g.Founder] = treasuryName, founderName
 	}
 	return names, nil
 }
@@ -573,6 +577,8 @@ func (n validatorNames) tell(msg sdk.Msg, me string) string {
 			return fmt.Sprintf("Receive %s from %s", inDukaty(m.Amount.AmountOf(dukat.Denom)), m.FromAddress)
 		}
 		return fmt.Sprintf("Send %s to %s", inDukaty(m.Amount.AmountOf(dukat.Denom)), m.ToAddress)
+	case *banktypes.MsgMultiSend:
+		return n.tellShared(m, me)
 	case *stakingtypes.MsgDelegate:
 		return fmt.Sprintf("Stake %s with %s", inDukaty(m.Amount.Amount), n.of(m.ValidatorAddress))
 	case *stakingtypes.MsgUndelegate:

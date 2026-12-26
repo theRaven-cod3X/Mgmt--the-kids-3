@@ -50,6 +50,12 @@ The app keeps the city of this window, because the store of a frame is forgotten
 
 A groš is a hundredth of a dukát, and the same coin. The window shows every amount below 1 DUKT in groše (0.01 DUKT is 1 groš), and 1 DUKT and more as before. The chain, the wallets and the terminal go on counting in DUKT, so the form that you sign shows the fee both ways. The fields ask for DUKT and also take `50 groš`. Czech and Slovak bend the word, for the other languages it is a name. The code is `small` in `src/lib/tongue.ts`.
 
+## Take part, and give
+
+*Wallet*, *Take part* shows the four ways to do something for the chain, each with what it needs, what it brings and how it stands now: stake (Proof of Stake), mine boards (Proof of Work), teach Pip's model (the useful part of Proof of Game; playing never pays), or run a validator. A validator needs 1,000 DUKT of its own and a licence. With an invitation others can connect to it and mine through it, and it can mine as well.
+
+*Donate* takes an idea to the Assembly, shows where time helps, and gives test coins. One message pays both parts of a gift: 80% to the treasury and 20% to the Founder. The page says so beside the button, and the form that is signed names both amounts. In the terminal it is `dukat-wallet donate WALLET AMOUNT`. The program makes the split (`donate.go`); no contract does it yet.
+
 ## Quests, XP and levels
 
 45 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.

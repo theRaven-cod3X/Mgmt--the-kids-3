@@ -23,8 +23,10 @@ export function places(waits: Waits = {}, node = true): Place[] {
 		]),
 		place(t('Wallet'), 'wallet', [
 			page('/wallet', t('Overview'), 'wallet'),
+			page('/wallet/ways', t('Take part'), 'quests'),
 			page('/stake', t('Staking'), 'stake'),
 			...(node ? [page('/wallet/mining', t('Automatic mining'), 'pick')] : []),
+			page('/wallet/donate', t('Donate'), 'heart'),
 			page('/wallet/history', t('What happened'), 'history'),
 			page('/wallet/keys', t('Your wallets'), 'key')
 		]),
