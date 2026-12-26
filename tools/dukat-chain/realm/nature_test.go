@@ -1,6 +1,7 @@
 package realm
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"fmt"
 	"os"
@@ -8,6 +9,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // played is the seed of a planet from a real game, of which three rounds were won.
@@ -114,5 +119,97 @@ func TestASeedSaysWhoHoldsTheGround(t *testing.T) {
 	for i, at := range [][4]int{{0, 0, 64, 256}, {5000, 7000, 40, 1}, {4096, 8192, 64, 16}} { // test/planet-map.test.js has the same
 		g := World{Seed: seed}.Look(at[0], at[1], at[2], at[3])
 		require.Equal(t, []string{"cbc787c21baf5b7e", "ef058d7ee00663ef", "67903a47b8647542"}[i], fmt.Sprintf("%x", sha256.Sum256(append(g.Tiles, g.Heights...)))[:16])
+	}
+}
+
+// A wide board gives the wild ground of its planet new holders. Whatever somebody could own or stand on stays as it is.
+func TestWildGroundChangesHands(t *testing.T) {
+	s, ctx, _ := empty(t)
+	shape, err := os.ReadFile("testdata/nature.txt")
+	require.NoError(t, err)
+	owner, held := sdk.AccAddress(strings.Repeat("a", 20)), mining.Held{}
+	all := []mining.Arrival{{World: strings.Repeat("a", 64), Owner: owner.String(), Height: 100, Roll: []byte{37, 1}}}
+	s.games = recorded{finished{}, string(shape), &all, &held}
+	require.NoError(t, s.settleNext(ctx))
+	id, there, err := s.at(ctx, Place{East: 1})
+	require.NoError(t, err)
+	for _, at := range []Place{{East: -1}, {South: 1}, {South: -1}} {
+		if !there {
+			id, there, err = s.at(ctx, at)
+			require.NoError(t, err)
+		}
+	}
+	require.True(t, there)
+	p, err := s.on(ctx, id)
+	require.NoError(t, err)
+	before := p.world(ctx)
+	_, _, was := shapeIn(p.Seed)
+	won := uint32(20*Lands + 40)
+	require.NoError(t, p.saveAnimal(ctx, &AnimalNFT{Id: won*AnimalsPerLand + 3, Owner: owner.String()}))
+
+	held = mining.Held{X: 0, Y: 0, Side: Lands, Holders: bytes.Repeat([]byte{beeps}, Lands*Lands)} // now everything is Beep's
+	require.NoError(t, s.changeHands(ctx))
+	p, err = s.on(ctx, id)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, p.Nature.Number)
+	list, err := s.Planets(ctx, &QueryPlanetsRequest{From: id})
+	require.NoError(t, err)
+	require.Equal(t, p.Nature, list.Planets[0].Nature)
+	after, changed := p.world(ctx), 0
+	for n := range Lands * Lands {
+		near := func(m uint32) bool {
+			x, y := n%Lands-int(m)%Lands, n/Lands-int(m)/Lands
+			return max(x, -x, y, -y) < wildFrom
+		}
+		if who := after.holder(n%Lands, n/Lands); near(p.First) || near(won) {
+			require.Equal(t, was[n], who)
+		} else if require.EqualValues(t, beeps, who); was[n] != beeps {
+			changed++
+		}
+	}
+	require.Greater(t, changed, 1000)
+	for _, n := range []uint32{p.First, won} { // nothing moved on the lands that belong to somebody, not even a habitat
+		x, y := int(n)%Lands, int(n)/Lands
+		require.Equal(t, before.MakeLand(x, y), after.MakeLand(x, y))
+	}
+	require.NotEqual(t, before.Look(0, 0, 512, Side/512).Tiles, after.Look(0, 0, 512, Side/512).Tiles)
+	require.Equal(t, before.Look(0, 0, 512, Side/512).Heights, after.Look(0, 0, 512, Side/512).Heights, "no coast moves")
+	require.Equal(t, after.Look(0, 0, 512, Side/512), World{Seed: p.Drawn()}.Look(0, 0, 512, Side/512), "the picture is that of the planet now")
+	for i := range 20 { // a sealed place stays where it was
+		one, err := before.SetDown([]byte{byte(i)}, []byte("chance"))
+		require.NoError(t, err)
+		two, err := after.SetDown([]byte{byte(i)}, []byte("chance"))
+		require.NoError(t, err)
+		require.Equal(t, one, two)
+	}
+
+	// A trip may still be handed in that began on the lands as they were before, and none from further back.
+	text, ok := p.Nature.at(0)
+	require.True(t, ok)
+	require.Equal(t, before.Holders, text)
+	require.NoError(t, s.changeHands(ctx))
+	p, err = s.on(ctx, id)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, p.Nature.Number, "the same holders again change nothing")
+	held = mining.Held{X: 32, Y: 16, Side: 8, Holders: append(bytes.Repeat([]byte{players}, 63), nobodys)} // a round on a board of 4,096
+	require.NoError(t, s.changeHands(ctx))
+	p, err = s.on(ctx, id)
+	require.NoError(t, err)
+	require.EqualValues(t, 2, p.Nature.Number)
+	_, ok = p.Nature.at(0)
+	require.False(t, ok)
+	text, ok = p.Nature.at(1)
+	require.True(t, ok)
+	require.Equal(t, after.Holders, text)
+	last := p.world(ctx)
+	for n := range Lands * Lands {
+		x, y := n%Lands, n/Lands
+		inside := x >= 32 && x < 40 && y >= 16 && y < 24 && n != 23*Lands+39
+		away := max(x-40, 40-x, y-20, 20-y) >= wildFrom && max(x-int(p.First)%Lands, int(p.First)%Lands-x, y-int(p.First)/Lands, int(p.First)/Lands-y) >= wildFrom
+		if inside && away {
+			require.EqualValues(t, players, last.holder(x, y))
+		} else {
+			require.Equal(t, after.holder(x, y), last.holder(x, y), "only the ground that was played for changes")
+		}
 	}
 }

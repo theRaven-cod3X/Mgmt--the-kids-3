@@ -60,6 +60,8 @@ type Games interface {
 	Shape(ctx context.Context, id string) (string, error)
 	// Arrival is a world from a lantern game by its number from 1, in the order they came to the chain.
 	Arrival(ctx context.Context, number uint32) (mining.Arrival, bool, error)
+	// Held is a world of whose planet a part changed hands in a round on its wide board, and that part, or no world.
+	Held(ctx context.Context) (world string, part mining.Held, err error)
 	// MayPlay is an error while the game's writes are paused.
 	MayPlay(ctx context.Context) error
 	// SharedBoard is the hash of a board that all validators have grown, by its number from 1, once it is ready. SharedPiece is one
@@ -174,7 +176,11 @@ func (k Keeper) on(ctx context.Context, planet uint32) (*site, error) {
 		return nil, err
 	}
 	p := &site{k, g.planet(), g}
-	if planet == 0 {
+	nature, err := k.nature(ctx, planet)
+	if err != nil {
+		return nil, err
+	}
+	if p.Nature = nature; planet == 0 {
 		return p, nil
 	}
 	p.Planet = Planet{} // reading adds to what is there
@@ -185,7 +191,7 @@ func (k Keeper) on(ctx context.Context, planet uint32) (*site, error) {
 	if !found {
 		return nil, sdkerrors.ErrNotFound.Wrap("there is no such planet")
 	}
-	p.rules.Seed, p.rules.Born = p.Seed, p.Born
+	p.rules.Seed, p.rules.Born, p.Nature = p.Seed, p.Born, nature
 	return p, nil
 }
 
@@ -219,7 +225,9 @@ func (p *site) savePlayer(ctx context.Context, who sdk.AccAddress, one *Player) 
 }
 
 // world is the planet as it is now, without the finished board on its first land.
-func (p *site) world(ctx context.Context) World { return World{Seed: p.Seed, Tide: p.rules.tide(ctx)} }
+func (p *site) world(ctx context.Context) World {
+	return World{Seed: p.Seed, Tide: p.rules.tide(ctx), Holders: p.Nature.GetHolders()}
+}
 
 // grown is that board, or nothing where no game of 256 by 256 squares opened the planet.
 func (p *site) grown(ctx context.Context) (*Grown, error) {
@@ -289,7 +297,11 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	if tide := k.rules.tide(ctx); int(msg.Tide) != tide && int(msg.Tide)+1 != tide {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen since this trip began")
 	}
-	s := Start{World: World{Seed: k.Seed, Tide: int(msg.Tide), Grown: grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
+	holders, ok := k.Nature.at(msg.Nature)
+	if !ok {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("the lands have changed hands since this trip began")
+	}
+	s := Start{World: World{Seed: k.Seed, Tide: int(msg.Tide), Holders: holders, Grown: grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
 	if k.Shared > 0 || k.Whole() {
 		s.Herds = herds{ctx, k.games, k.Planet}
 	}

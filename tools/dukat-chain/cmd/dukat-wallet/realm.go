@@ -31,6 +31,7 @@ type walk struct {
 	chain   string
 	start   uint32
 	knows   uint32          // MsgTrip.bridges
+	nature  uint32          // MsgTrip.nature
 	friend  uint32          // the animal's ID + 1, or 0
 	secret  []byte          // of the sealed place it began at (setout.go), or nothing
 	place   *realm.SetDown  // that place, if a hidden way ended there
@@ -200,6 +201,7 @@ type realmView struct {
 	Away      *uint32         `json:"away,omitempty"`    // the planet on which this wallet's trip waits, when it is another one
 	Seed      string          `json:"seed"`
 	Tide      int             `json:"tide"`
+	Nature    uint32          `json:"nature"` // how often its lands have changed hands
 	Age       int             `json:"age"`
 	Ages      []string        `json:"ages"`
 	NextAge   int64           `json:"nextAge"` // in seconds, or 0 in the last one
@@ -297,7 +299,7 @@ func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealm
 
 // worldOf is a planet as a trip needs it, with the finished board on its first land or on all of it.
 func (c *chain) worldOf(now *realm.QueryRealmResponse) realm.World {
-	w := realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
+	w := realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide), Holders: now.Planet.Nature.GetHolders()}
 	if p := now.Planet; p.Opened() || p.Continent() {
 		w.Grown = &realm.Grown{Land: int(p.First), Board: now.Board}
 	} else if p.Shared > 0 || p.Whole() {
@@ -307,11 +309,12 @@ func (c *chain) worldOf(now *realm.QueryRealmResponse) realm.World {
 }
 
 type planetView struct {
-	ID    uint32 `json:"id"`
-	Name  string `json:"name"`
-	Tide  int    `json:"tide"`
-	Mine  bool   `json:"mine"`            // this wallet opened it
-	World string `json:"world,omitempty"` // the game it came from
+	ID     uint32 `json:"id"`
+	Name   string `json:"name"`
+	Tide   int    `json:"tide"`
+	Nature uint32 `json:"nature"`
+	Mine   bool   `json:"mine"`            // this wallet opened it
+	World  string `json:"world,omitempty"` // the game it came from
 	// A planet has no end. Its parts lie side by side, and each is named by how many parts it lies from the first one.
 	Of    uint32 `json:"of"` // the planet it is a part of, or its own number
 	East  int32  `json:"east"`
@@ -406,10 +409,10 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 		}
 		tide := now.Realm.TideOf(p.Born, status.SyncInfo.LatestBlockTime.Unix())
 		one := viewOfPlanet(p, who)
-		one.Tide = tide
+		one.Tide, one.Nature = tide, p.Nature.GetNumber()
 		out = append(out, one)
-		if all.planets[p.Id].world.Seed != p.Seed {
-			all.planets[p.Id] = planet{world: realm.World{Seed: p.Seed, Tide: tide}} // enough for its picture
+		if kept := all.planets[p.Id].world; kept.Seed != p.Seed || kept.Holders != p.Nature.GetHolders() {
+			all.planets[p.Id] = planet{world: realm.World{Seed: p.Seed, Tide: tide, Holders: p.Nature.GetHolders()}} // enough for its picture
 		}
 	}
 	return object{"planets": out, "endless": now.Endless}, nil
@@ -461,7 +464,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		return nil, err
 	}
 	g, w := now.Realm, c.worldOf(now)
-	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
+	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Nature: now.Planet.Nature.GetNumber(), Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
 		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
 		Formations: realm.Formations, HopliteCost: realm.HopliteCost, MostHoplites: realm.MostHoplites, Watch: realm.Watch,
@@ -736,7 +739,7 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	if !p.Player.Reached(ask.Planet) && now.Planet.Shared != 1 {
 		return nil, errors.New("this planet lies across the ocean. Sail there first")
 	}
-	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
+	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, nature: now.Planet.Nature.GetNumber(), owned: map[int]bool{}, animals: map[uint32]bool{}}
 	s := realm.Start{World: c.worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
 	if bridges, err := c.bridges(r.Context(), ask.Planet); err == nil { // an older chain has none
 		s.Bridges, t.knows = finished(bridges, everyAge)
@@ -1043,7 +1046,7 @@ func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
 	case !t.Over:
 		return nil, errors.New("this trip is still under way. Go home first")
 	}
-	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret, Place: t.place}, nil
+	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Nature: t.nature, Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret, Place: t.place}, nil
 }
 
 // campFees is the price of each camp that a wallet can still build on a planet.

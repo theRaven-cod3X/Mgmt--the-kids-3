@@ -84,7 +84,7 @@ function picture({ tiles, heights }) {
   ctx.putImageData(dots, 0, 0);
   return c;
 }
-const piece = (x, y, step) => keep(pieces, [planet, tide(), step, x, y].join(), 160, async () => {
+const piece = (x, y, step) => keep(pieces, [planet, seen.nature, tide(), step, x, y].join(), 160, async () => {
   const got = await ask('realm/map?' + whole() + '&x=' + x + '&y=' + y + '&step=' + step + '&tide=' + tide());
   const tiles = fromBase64(got.tiles);
   const heights = fromBase64(got.heights);
@@ -118,7 +118,7 @@ function patch(x, y, wooded, until) {
   if (patches.size > 700) patches.delete(patches.keys().next().value);
   return c;
 }
-const home = (n) => keep(homes, planet + ',' + tide() + ',' + n, 80, () => ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide()));
+const home = (n) => keep(homes, planet + ',' + seen.nature + ',' + tide() + ',' + n, 80, () => ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide()));
 
 // ---------- drawing ----------
 
@@ -561,7 +561,7 @@ function shores() {
   for (let i = 0; i < 16; i++) for (let far = 4; far <= 400; far += 4) {
     const x = Math.round(trip.x + Math.cos(i * Math.PI / 8) * far), y = Math.round(trip.y + Math.sin(i * Math.PI / 8) * far);
     if (Math.min(x, y) < 0 || Math.max(x, y) >= SIDE) break;
-    const p = pieces.get([planet, tide(), 1, Math.floor(x / LAND) * LAND, Math.floor(y / LAND) * LAND].join())?.value;
+    const p = pieces.get([planet, seen.nature, tide(), 1, Math.floor(x / LAND) * LAND, Math.floor(y / LAND) * LAND].join())?.value;
     if (p && p.tiles[y % LAND * LAND + x % LAND] > 1) { found.push({ x, y }); break; }
   }
   return found;
@@ -1321,7 +1321,7 @@ $('when').onchange = () => { later = Number($('when').value); if (later) { view 
 
 const globes = new Map(); // pictures of planets, by number and sea
 function globe(p) {
-  const key = p.id + ',' + p.tide;
+  const key = p.id + ',' + p.nature + ',' + p.tide;
   if (!globes.has(key)) {
     const c = el('canvas', { width: LAND, height: LAND });
     c.setAttribute('aria-hidden', 'true');

@@ -496,6 +496,17 @@ message Planet {
   sint32 map_south = 19;
   // The owner's name for it, if they marked it as one for adults. Only somebody who switched on 18+ may see it.
   string adult_name = 20;
+  // Who holds its lands now, if the board behind it has grown past 256 squares since. It is kept apart from the rest.
+  Nature nature = 21;
+}
+
+// Nature says who holds each land of a planet, as the third part of a seed does (realm/nature.go).
+message Nature {
+  // How often it has changed, from 1. 0 is the planet as it came.
+  uint32 number = 1;
+  string holders = 2;
+  // The one before. A trip that began on it can still be handed in.
+  string before = 3;
 }
 
 // MsgJoinMap costs what the NFT of the planet's first land costs. Sent again, it changes the name. It also asks for other
@@ -626,6 +637,8 @@ message MsgTrip {
   bytes secret = 10;
   // The end of a hidden way. The secret is then the salt of its last note.
   SetDown place = 11;
+  // Who held the lands when the trip began (Nature.number): as now, or one less.
+  uint32 nature = 12;
 }
 
 // Raid is an attack on a camp, and who defended it (realm/raid.go).

@@ -189,6 +189,7 @@ func (d SetDown) Land() int { return landAt(int(d.X), int(d.Y)) }
 // sealed place never goes under before its trip.
 func (w World) SetDown(secret, drawn []byte) (SetDown, error) {
 	sum := sha256.Sum256(fmt.Appendf(nil, "pip-set-down/1\n%s\n%x\n%x", w.Seed, secret, drawn))
+	w = w.asItCame()
 	dice := chance(binary.BigEndian.Uint64(sum[:]))
 	raft := dice.next(raftOne) == 0
 	chart := w.chart()

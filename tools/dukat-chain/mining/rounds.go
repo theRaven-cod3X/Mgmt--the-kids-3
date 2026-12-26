@@ -208,6 +208,9 @@ func (s server) endRound(ctx context.Context, player sdk.AccAddress, g LanternGa
 	if err := s.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
 		return nil, err
 	}
+	if err := s.store.OpenKVStore(ctx).Set(key(landPrefix, w.Id), heldAfter(b, w.Width(), g.Place).bytes()); err != nil { // its lands may change hands (holders.go)
+		return nil, err
+	}
 	if _, err := s.leaveGame(ctx, player, g); err != nil {
 		return nil, err
 	}

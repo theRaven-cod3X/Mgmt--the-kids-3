@@ -271,6 +271,7 @@ func TestAWideBoardIsPlayedLikeTheSmallOnes(t *testing.T) {
 		sides, err := p.s.roundGround(p.ctx, after, x, y)
 		require.NoError(t, err)
 		require.Equal(t, partsOf(last.board), sides, "its squares are back in the world, in their colours")
+		p.held(side, g.Place, last)
 		again, parts, err := done.play(start.board, 2)
 		require.NoError(t, err, "anyone can play it again")
 		require.Equal(t, last.board, again)
@@ -291,6 +292,38 @@ func TestAWideBoardIsPlayedLikeTheSmallOnes(t *testing.T) {
 		_, err = NextRound(after, DefaultRules())
 		require.NoError(t, err, "now the world can grow")
 	}
+}
+
+// held checks that a round gives the lands under its squares to whoever holds them at its end.
+func (p *table) held(side int, place uint32, last *lanternBoard) {
+	p.t.Helper()
+	world, h, err := p.s.Held(p.ctx)
+	require.NoError(p.t, err)
+	require.Equal(p.t, p.id, world)
+	fine := side / shapeSide
+	require.Equal(p.t, []int{int(place&0xffff) * pieceSide / fine, int(place>>16) * pieceSide / fine, roundSide / fine, roundSide * roundSide / fine / fine}, []int{h.X, h.Y, h.Side, len(h.Holders)})
+	require.LessOrEqual(p.t, max(h.X, h.Y)+h.Side, shapeSide)
+	// Whoever holds a land has more squares than anybody else on all lands around it together, or lies nearer. So most of the
+	// lands that one side has for itself are theirs.
+	theirs, all := 0, 0
+	for n, who := range h.Holders {
+		var on [4]int
+		for i := range fine * fine {
+			cell := last.board[(n/h.Side*fine+i/fine)*roundSide+n%h.Side*fine+i%fine]
+			if cell != 0 {
+				on[max(1, sideOf(cell))]++
+			}
+		}
+		if most := slices.Max(on[:]); most > 0 && 10*most > 9*(on[1]+on[2]+on[3]) {
+			if all++; on[who] == most {
+				theirs++
+			}
+		}
+	}
+	p.t.Log(side, "lands that one side has for itself", all, "held by it", theirs)
+	world, _, err = p.s.Held(p.ctx)
+	require.NoError(p.t, err)
+	require.Empty(p.t, world, "it is said once after a round")
 }
 
 // No board can be fuller than one of blocks that stand one square apart: four squares in nine live, and all of them for ever.

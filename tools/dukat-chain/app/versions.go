@@ -58,4 +58,6 @@ var versions = []step{
 	// Who holds the ground of a lantern game decides the nature of its planet: meadows, forests or rock and swamp, and who
 	// lives there (../realm/nature.go). An older planet keeps its land.
 	{name: "land-and-life"},
+	// A round on a wide board gives the lands it was played for to whoever holds them then, where nobody has a camp (../realm/nature.go).
+	{name: "changing-hands"},
 }

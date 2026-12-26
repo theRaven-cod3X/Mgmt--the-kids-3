@@ -18,6 +18,7 @@ type recorded struct {
 	finished
 	shape string
 	all   *[]mining.Arrival
+	held  *mining.Held // what changes hands on the first of them
 }
 
 func (r recorded) Finished(context.Context, string, int) (string, []byte, error) {
@@ -37,7 +38,7 @@ func TestNeighboursInTheChainAreNeighboursOnTheMap(t *testing.T) {
 	shape, err := os.ReadFile("testdata/shape.txt")
 	require.NoError(t, err)
 	var all []mining.Arrival
-	s.games = recorded{finished{}, string(shape), &all}
+	s.games = recorded{finished{}, string(shape), &all, nil}
 	require.NoError(t, s.settleNext(ctx), "nothing has come yet")
 	before, players := Place{}, []string{strings.Repeat("a", 20), strings.Repeat("b", 20)}
 	for i := range 7 {
@@ -110,4 +111,11 @@ func TestAContinentHasTheLandOfItsGame(t *testing.T) {
 		require.Equal(t, bad, proper)
 		require.Nil(t, shape)
 	}
+}
+
+func (r recorded) Held(context.Context) (string, mining.Held, error) {
+	if r.held == nil {
+		return "", mining.Held{}, nil
+	}
+	return (*r.all)[0].World, *r.held, nil
 }

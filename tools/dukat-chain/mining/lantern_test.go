@@ -83,7 +83,7 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 		}
 		_, _, _, held, err := g.play()
 		require.NoError(t, err)
-		require.Equal(t, w.Shape, shapeOf(q.World, wide)+"~"+packRuns(held.holders()), "world %d, the shape of its planet and who holds it", q.World)
+		require.Equal(t, w.Shape, shapeOf(q.World, wide)+"~"+PackRuns(held.holders()), "world %d, the shape of its planet and who holds it", q.World)
 		for k, part := range parts {
 			require.Equal(t, w.Boards[k], part.Board, "world %d, half %d", q.World, k)
 		}

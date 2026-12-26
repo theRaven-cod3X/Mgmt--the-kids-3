@@ -183,6 +183,13 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 
 	// The same game goes on there: no next board before this one is played, and its price is on the paper that is signed.
 	playRound(t, me, world, 6, 512)
+	// The lands it was played for went to whoever held them at its end, and the coasts stayed.
+	parts, held := strings.Split(place["seed"].(string), "~"), []string{}
+	require.True(t, assertWithin(time.Minute, func() bool {
+		held = strings.Split(atlas(mine)["seed"].(string), "~")
+		return held[2] != parts[2]
+	}), "the planet changes hands with the next block")
+	require.Equal(t, parts[:2], held[:2])
 	film, problem = visit(t, "/api/film?id="+id, nil)
 	require.Empty(t, problem)
 	require.Len(t, film["grown"], 8, "and the round on it")

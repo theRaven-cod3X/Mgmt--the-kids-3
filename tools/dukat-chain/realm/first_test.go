@@ -26,7 +26,7 @@ func TestTheFounderMakesTheFirstPlanet(t *testing.T) {
 	require.NoError(t, s.save(ctx, genesisKey, &g))
 
 	var all []mining.Arrival
-	s.games = recorded{finished{}, string(shape), &all}
+	s.games = recorded{finished{}, string(shape), &all, nil}
 	record := func(who sdk.AccAddress, letter string) {
 		all = append(all, mining.Arrival{World: strings.Repeat(letter, 64), Owner: who.String(), Height: int64(100 + len(all)), Roll: []byte{byte(len(all)), 1}})
 	}
@@ -90,7 +90,7 @@ func TestANameForAdults(t *testing.T) {
 	require.NoError(t, err)
 	owner := sdk.AccAddress(strings.Repeat("a", 20)).String()
 	all := []mining.Arrival{{World: strings.Repeat("a", 64), Owner: owner, Height: 100, Roll: []byte{1}}}
-	s.games = recorded{finished{}, string(shape), &all}
+	s.games = recorded{finished{}, string(shape), &all, nil}
 	require.NoError(t, s.settleNext(ctx))
 	name := func(name string, adult bool) error {
 		_, err := s.JoinMap(ctx, &MsgJoinMap{Owner: owner, World: all[0].World, Name: name, Adult: adult})
