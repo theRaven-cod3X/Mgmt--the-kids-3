@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep ekkor száll be: {0}',
 	'Beep on {0}: won {1} of {2}': 'Beep, {0}: {1} győzelem, összesen {2} meccs',
 	'Beep wants to play': 'Beep játszani akar',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'Gyakorló játszma egy kész táblán. Tárca nem kell hozzá, és semmit sem őrzünk meg vagy küldünk el.',
 	'Begin another world': 'Másik világ kezdése',
 	'Choose a shape, then press the board.': 'Válassz egy alakzatot, aztán nyomj a táblára.',
 	'Let it live': 'Hadd éljen',

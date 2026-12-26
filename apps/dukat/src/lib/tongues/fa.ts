@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep در {0} می‌پیوندد',
 	'Beep on {0}: won {1} of {2}': 'Beep روی {0}: {1} برد از {2}',
 	'Beep wants to play': 'Beep می‌خواهد بازی کند',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'یک بازی تمرینی روی صفحه‌ای آماده. به کیف پول نیاز نداری و چیزی نگه داشته یا فرستاده نمی‌شود.',
 	'Begin another world': 'جهان دیگری آغاز کن',
 	'Choose a shape, then press the board.': 'شکلی انتخاب کن و بعد روی صفحه بزن.',
 	'Let it live': 'بگذار زندگی کند',

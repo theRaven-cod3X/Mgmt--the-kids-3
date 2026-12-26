@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep은 {0}에서 들어와요',
 	'Beep on {0}: won {1} of {2}': '{0}에서 Beep: {2}번 중 {1}번 승리',
 	'Beep wants to play': 'Beep이 놀고 싶어 해요',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': '준비된 판에서 하는 연습 경기예요. 지갑이 필요 없고, 아무것도 보관하거나 보내지 않아요.',
 	'Begin another world': '다른 세계 시작하기',
 	'Choose a shape, then press the board.': '모양을 고른 다음 판을 누르세요.',
 	'Let it live': '살아가게 하기',

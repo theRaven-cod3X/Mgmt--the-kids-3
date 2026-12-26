@@ -9,6 +9,8 @@
 // wins. What lived there before counts for nobody.
 // Nothing in the match is left to chance: the same drawing on the same piece always ends the same way.
 //
+// Before that anybody can practise with him on a ready piece (readyGround), without a world, a wallet or a chain.
+//
 // It is played on a copy, on this computer. The world, its NFT and all coins stay as they are, whoever wins.
 import { step } from './rules/life.js';
 import { BEEP_CELL, costOf, dice, PIECES, PRIZES } from './rules/world-rules.js';
@@ -35,6 +37,11 @@ export const LINES = {
 
 /** The piece as the wallet sends it: one bit a square. @param {Uint8Array} bits */
 export const ground = (bits) => Uint8Array.from({ length: GROUND * GROUND }, (_, i) => ((bits[i >> 3] >> (i & 7)) & 1 ? WILD : 0));
+/** A ready piece to practise on: chance squares that have lived for a while. Each place is another one, the same for everybody. @param {number} place */
+export function readyGround(place) {
+  const roll = dice(Math.imul(place + 1, 2654435761));
+  return later(Uint8Array.from({ length: GROUND * GROUND }, () => (roll() < 0.3 ? WILD : 0)), 300);
+}
 /** @param {Uint8Array} board @param {number} who */
 export const held = (board, who) => board.reduce((sum, v) => sum + (v === who ? 1 : 0), 0);
 

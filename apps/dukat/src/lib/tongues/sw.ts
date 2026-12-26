@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep anajiunga ikifika {0}',
 	'Beep on {0}: won {1} of {2}': 'Beep kwenye {0}: ushindi {1} kati ya {2}',
 	'Beep wants to play': 'Beep anataka kucheza',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'Mechi ya mazoezi kwenye ubao ulio tayari. Huhitaji pochi, na hakuna kinachohifadhiwa wala kutumwa.',
 	'Begin another world': 'Anza ulimwengu mwingine',
 	'Choose a shape, then press the board.': 'Chagua umbo, kisha bonyeza ubao.',
 	'Let it live': 'Uache uishi',

@@ -99,6 +99,8 @@
   grid-template-columns: repeat(auto-fit, minmax(clamp(45%, 8.5em, 100%), 1fr));
   gap: 10px;
 }
+/* Three answers against Pip stand side by side, or below each other where words are long. */
+.forecast-choices.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); }
 .forecast-help { grid-column: 1 / -1; font-weight: 750; }
 .forecast-choices .btn {
   justify-content: start;

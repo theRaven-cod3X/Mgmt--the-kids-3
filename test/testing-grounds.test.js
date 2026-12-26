@@ -64,5 +64,6 @@ test('the page loads its own files only and needs no wallet', () => {
     for (const [, file] of source.matchAll(/(?:src="|href="|from '\.\/)([\w.-]+\.(?:css|js|svg|png))["']/g)) files.add(file);
   }
   for (const name of ['life.css', 'life.js', 'testing.js', 'shapes.js']) assert.ok(files.has(name), name);
-  assert.ok(!files.has('keplr.js'));
+  assert.ok(files.has('beep-room.js'), 'the practice match');
+  for (const name of ['keplr.js', 'sign.js']) assert.ok(!files.has(name), name + ' belongs to a wallet');
 });

@@ -443,7 +443,7 @@ func TestPipPlaysAsInTheGame(t *testing.T) {
 	}
 	var want []result
 	js(t, `import { fromDigits, createWorld } from './life.js';
-		import { pipDraws, placeMatch, pipProphecy, matchResult } from './duel.js';
+		import { pipDraws, placeMatch, pipProphecy, matchResult } from '../tools/dukat-chain/mining/testdata/duel-before.js';
 		console.log(JSON.stringify(input.map((m) => {
 			const small = fromDigits(m.small), big = fromDigits(m.big), seed = m.seed ?? 0;
 			const foe = { small: pipDraws(small, 8, seed), big: pipDraws(big, 16, seed) };
