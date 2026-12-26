@@ -13,6 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // TestTheAppMinesByItself lets the desktop app's wallet program find, hand in and be paid for boards that owners ask for,
@@ -115,4 +117,19 @@ func TestTheAppMinesByItself(t *testing.T) {
 	require.True(t, strings.HasPrefix(is["balance"].(string), "0.000"), is["balance"])
 	require.Nil(t, world(miner)["stake"])
 	t.Log("the owner had", before, "and has", balanceOf(t, mine), "while", is["balance"], "stay behind")
+
+	// The stake that stood behind the world waits on the chain, and follows by itself.
+	waits, _ := is["leaving"].([]any)
+	require.NotEmpty(t, waits)
+	last := waits[len(waits)-1].(answers)
+	wait := time.Until(time.Unix(int64(last["until"].(float64)), 0))
+	if wait > time.Minute { // a chain whose wait is shorter shows the rest: mining.LeaveWait
+		require.InDelta(t, mining.LeaveWait.Hours(), wait.Hours(), 1)
+		return
+	}
+	before = balanceOf(t, mine)
+	is = until("the stake follows", func(is answers) bool {
+		return is["leaving"] == nil && strings.HasPrefix(is["balance"].(string), "0.000")
+	})
+	t.Log("then the owner had", before, "and has", balanceOf(t, mine), "while", is["balance"], "stay behind")
 }

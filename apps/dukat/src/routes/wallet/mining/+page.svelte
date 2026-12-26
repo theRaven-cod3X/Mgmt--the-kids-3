@@ -7,7 +7,7 @@
 	import Welcome from '#lib/ui/Welcome.svelte';
 	import { purse, t } from '#lib/tongue.ts';
 	import type { Mining } from '#lib/types.ts';
-	import { count, nice, nothing } from '#lib/words.ts';
+	import { count, day, nice, nothing } from '#lib/words.ts';
 
 	let is = $state<Mining | null>(null);
 	let wrong = $state('');
@@ -79,6 +79,10 @@
 						<button class="go" disabled={busy || nothing(app.look?.balance)} onclick={() => (filling = true)}>{t('Put coins in')}</button>
 						{#if home}<button disabled={busy || !is.balance} onclick={() => ask('mining_empty').then(() => app.refresh())}>{t('Send everything back to {0}', home.name)}</button>{/if}
 					</div>
+					{#if !is.on && is.leaving}
+						{#each is.leaving as l, i (i)}<p class="quiet" style="margin-top:12px">{t('{0} DUKT come back to you on {1}.', nice(l.amount), day(l.until))}</p>{/each}
+						<p class="quiet small">{t('It stood behind a world, and the chain holds it for 7 days. Dukát then sends it on by itself, as soon as it runs.')}</p>
+					{/if}
 				{/if}
 			</div>
 		</div>

@@ -71,7 +71,7 @@
 	<h2>{t('What you get, and what it can cost')}</h2>
 	<dl class="facts wide" style="margin-top:14px">
 		<div><dt>{t('Your pay')}</dt><dd>{t('5% a year on what is staked with you, in test coins, a little with every block that you signed. You keep up to 10% of what others earn with you.')}</dd></div>
-		<div><dt>{t('Your computer sleeps')}</dt><dd>{t('Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.')}</dd></div>
+		<div><dt>{t('Your computer sleeps')}</dt><dd>{t('Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. “Return to work” brings it back.')} {t('Each time costs a part of the stake: 0.1% the first time in a year, 1% the second and 5% from the third on.')}</dd></div>
 		<div><dt>{t('Less than {0} DUKT of your own', nice(app.network?.bond ?? '1000'))}</dt><dd>{t('Your validator is out at once. The app warns you before.')}</dd></div>
 		<div><dt>{t('Two different blocks signed')}</dt><dd>{t('5% of the stake and the licence, for good. It happens when one key runs on two computers, so never do that.')}</dd></div>
 		<div><dt>{t('The licence is over')}</dt><dd>{t('The Assembly gives it for three years. Ask for a new one in time.')}</dd></div>
