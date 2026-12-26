@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Повертається до тебе',
 	'Your stake has moved': 'Твій внесок перенесено',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Внесок допомагає валідатору й заробляє частину його платні. Якщо валідатор підпише два різні блоки, 5% твого внеску буде втрачено. Забрати його можна будь-коли, вільним він стане за 21 день.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Якщо валідатора немає надто довго, ти втрачаєш 0,1 % свого внеску. Удруге протягом року це 1 %, а далі 5 %.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Відтепер він нічого не заробляє і стане вільним за 21 день.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Перенесений внесок заробляє далі. Знову перенести його не можна 21 день.',
 	'Validator': 'Валідатор',

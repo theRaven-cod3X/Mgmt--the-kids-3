@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': '돌아오는 중',
 	'Your stake has moved': '스테이킹을 옮겼어요',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': '스테이킹은 검증인을 돕고 그 보수의 일부를 벌어요. 검증인이 서로 다른 두 블록에 서명하면 스테이킹의 5%를 잃어요. 언제든 되찾을 수 있고, 21일 뒤에 쓸 수 있어요.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': '검증인이 너무 오래 자리를 비우면 스테이킹의 0.1%를 잃어요. 한 해 안에 두 번째는 1%, 그 뒤로는 5%예요.',
 	'It earns nothing from now on, and it is free after 21 days.': '이제부터는 아무것도 벌지 않고, 21일 뒤에 쓸 수 있어요.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': '옮긴 스테이킹은 계속 벌어요. 21일 동안은 다시 옮길 수 없어요.',
 	'Validator': '검증인',

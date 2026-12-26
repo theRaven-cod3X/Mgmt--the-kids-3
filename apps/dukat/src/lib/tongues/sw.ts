@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Njiani kurudi kwako',
 	'Your stake has moved': 'Dhamana yako imehama',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Dhamana humsaidia mthibitishaji na hupata sehemu ya malipo yake. Mthibitishaji akitia sahihi bloku mbili tofauti, 5% ya dhamana yako inapotea. Unaweza kuirudisha wakati wowote, na inakuwa huru siku 21 baadaye.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Mthibitishaji akikosekana kwa muda mrefu mno, unapoteza 0.1% ya dhamana yako. Mara ya pili ndani ya mwaka mmoja ni 1%, na baada ya hapo 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Kuanzia sasa haipati chochote, na inakuwa huru baada ya siku 21.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Dhamana iliyohamishwa inaendelea kupata zawadi. Haiwezi kuhama tena kwa siku 21.',
 	'Validator': 'Mthibitishaji',

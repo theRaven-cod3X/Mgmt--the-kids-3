@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': '正在回到你这里',
 	'Your stake has moved': '你的质押已转移',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': '质押帮助一个验证者，并赚取它报酬的一部分。如果验证者给两个不同的区块签名，你的质押会损失 5%。你随时可以取回，21 天后就能用。',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': '如果验证者离开太久，你会失去质押的 0.1%。一年之内第二次是 1%，之后是 5%。',
 	'It earns nothing from now on, and it is free after 21 days.': '从现在起它不再赚取报酬，21 天后就能用。',
 	'A moved stake goes on earning. It cannot move again for 21 days.': '转移后的质押继续赚取报酬。21 天内不能再次转移。',
 	'Validator': '验证者',

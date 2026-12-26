@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Đang trên đường về với bạn',
 	'Your stake has moved': 'Khoản ký gửi của bạn đã chuyển',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Khoản ký gửi giúp một trình xác thực và kiếm được một phần tiền công của nó. Nếu trình xác thực ký hai khối khác nhau, bạn mất 5% khoản ký gửi. Bạn có thể lấy lại bất cứ lúc nào, và nó tự do sau 21 ngày.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Nếu trình xác thực vắng mặt quá lâu, bạn mất 0,1% khoản ký gửi. Lần thứ hai trong vòng một năm là 1%, và sau đó là 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Từ bây giờ nó không kiếm được gì nữa, và sẽ tự do sau 21 ngày.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Khoản ký gửi đã chuyển vẫn tiếp tục kiếm tiền. Trong 21 ngày không thể chuyển nó lần nữa.',
 	'Validator': 'Trình xác thực',

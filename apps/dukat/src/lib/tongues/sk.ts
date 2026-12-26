@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Vracia sa ti',
 	'Your stake has moved': 'Tvoj vklad je presunutý',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Vklad pomáha validátoru a prináša časť jeho odmeny. Ak validátor podpíše dva rôzne bloky, stratíš 5 % vkladu. Vybrať ho môžeš kedykoľvek a voľný je o 21 dní.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Keď je validátor preč príliš dlho, stratíš 0,1 % svojho vkladu. Druhý raz počas jedného roka je to 1 % a potom 5 %.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Odteraz nič nezarába a voľný je po 21 dňoch.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Presunutý vklad zarába ďalej. Znova ho môžeš presunúť až po 21 dňoch.',
 	'Validator': 'Validátor',

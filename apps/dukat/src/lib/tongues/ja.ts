@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': '戻ってくる途中',
 	'Your stake has moved': 'ステークを移しました',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'ステークはバリデーターを助け、報酬の一部を得ます。バリデーターが二つの違うブロックに署名すると、ステークの 5% を失います。いつでも取り戻せて、21 日後に使えるようになります。',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'バリデーターが長く留守にしすぎると、ステークの 0.1% を失います。一年のうちに二度目は 1%、その後は 5% です。',
 	'It earns nothing from now on, and it is free after 21 days.': '今からは何も得られず、21 日後に使えるようになります。',
 	'A moved stake goes on earning. It cannot move again for 21 days.': '移したステークは報酬を得続けます。21 日間はもう一度移せません。',
 	'Validator': 'バリデーター',

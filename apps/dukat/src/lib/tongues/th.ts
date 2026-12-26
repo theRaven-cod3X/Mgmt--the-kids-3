@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'กำลังกลับมาหาคุณ',
 	'Your stake has moved': 'ย้ายเหรียญค้ำของคุณแล้ว',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'เหรียญค้ำช่วยผู้ตรวจสอบและได้ส่วนแบ่งค่าตอบแทน ถ้าผู้ตรวจสอบลงนามในสองบล็อกที่ต่างกัน คุณจะเสีย 5% ของเหรียญค้ำ คุณรับคืนได้ทุกเมื่อ และใช้ได้หลังจากนั้น 21 วัน',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'ถ้าผู้ตรวจสอบหายไปนานเกินไป คุณเสียเหรียญค้ำ 0.1% ครั้งที่สองภายในหนึ่งปีเป็น 1% และหลังจากนั้น 5%',
 	'It earns nothing from now on, and it is free after 21 days.': 'จากนี้ไปจะไม่ได้อะไรอีก และจะใช้ได้หลังจาก 21 วัน',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'เหรียญค้ำที่ย้ายแล้วยังได้รางวัลต่อไป ย้ายอีกไม่ได้เป็นเวลา 21 วัน',
 	'Validator': 'ผู้ตรวจสอบ',

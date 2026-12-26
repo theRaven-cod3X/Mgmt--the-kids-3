@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'در راه برگشت به تو',
 	'Your stake has moved': 'سپرده‌ات جابه‌جا شد',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'سپرده به یک اعتبارسنج کمک می‌کند و بخشی از مزد او را به دست می‌آورد. اگر اعتبارسنج دو بلوک متفاوت را امضا کند، 5% از سپرده‌ات از دست می‌رود. هر وقت بخواهی می‌توانی پسش بگیری و 21 روز بعد آزاد می‌شود.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'اگر اعتبارسنج زیاد غایب بماند، 0.1% از سپرده‌ات را از دست می‌دهی. بار دوم در طول یک سال 1% است و پس از آن 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'از این پس چیزی به دست نمی‌آورد و پس از 21 روز آزاد می‌شود.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'سپردهٔ جابه‌جاشده همچنان درآمد دارد. تا 21 روز نمی‌تواند دوباره جابه‌جا شود.',
 	'Validator': 'اعتبارسنج',

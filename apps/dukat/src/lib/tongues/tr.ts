@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Sana dönüyor',
 	'Your stake has moved': 'Payın taşındı',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Bir pay bir doğrulayıcıya yardım eder ve kazancından bir bölüm alır. Doğrulayıcı iki farklı blok imzalarsa payının %5 kadarı yok olur. Payını istediğin an geri alabilirsin, 21 gün sonra serbest kalır.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Doğrulayıcı çok uzun süre yok olursa payının %0,1’ini kaybedersin. Bir yıl içinde ikinci kez olursa bu %1, sonrasında %5 olur.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Artık hiçbir şey kazanmaz ve 21 gün sonra serbest kalır.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Taşınan pay kazanmaya devam eder. 21 gün boyunca yeniden taşınamaz.',
 	'Validator': 'Doğrulayıcı',

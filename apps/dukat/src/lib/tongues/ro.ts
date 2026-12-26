@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Pe drum înapoi la tine',
 	'Your stake has moved': 'Participarea ta s-a mutat',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'O participare ajută un validator și câștigă o parte din plata lui. Dacă validatorul semnează două blocuri diferite, se pierd 5% din participarea ta. O poți retrage oricând și e liberă după 21 de zile.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Dacă validatorul lipsește prea mult, pierzi 0,1% din participarea ta. A doua oară în același an este 1%, iar apoi 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'De acum nu mai câștigă nimic și e liberă după 21 de zile.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'O participare mutată câștigă în continuare. Nu se poate muta din nou timp de 21 de zile.',
 	'Validator': 'Validator',

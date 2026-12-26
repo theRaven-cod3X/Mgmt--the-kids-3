@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Dalam perjalanan kembali kepadamu',
 	'Your stake has moved': 'Jaminanmu sudah pindah',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Jaminan membantu validator dan memperoleh sebagian bayarannya. Kalau validator menandatangani dua blok yang berbeda, 5% jaminanmu hilang. Kamu bisa mengambilnya kembali kapan saja, dan jaminan itu bebas 21 hari kemudian.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Jika validator pergi terlalu lama, kamu kehilangan 0,1% jaminanmu. Kedua kalinya dalam satu tahun 1%, dan setelah itu 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Mulai sekarang ia tidak memperoleh apa-apa, dan bebas setelah 21 hari.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Jaminan yang dipindahkan tetap memperoleh imbalan. Ia tidak bisa pindah lagi selama 21 hari.',
 	'Validator': 'Validator',

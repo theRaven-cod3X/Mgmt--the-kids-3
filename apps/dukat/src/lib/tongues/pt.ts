@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'De volta para ti',
 	'Your stake has moved': 'A tua participação mudou',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Uma participação ajuda um validador e ganha parte do seu pagamento. Se o validador assinar dois blocos diferentes, perdem-se 5% da tua participação. Podes retirá-la a qualquer momento, e fica livre 21 dias depois.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Se o validador faltar demasiado tempo, perdes 0,1% da tua participação. Da segunda vez no mesmo ano é 1%, e depois 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'A partir de agora não ganha nada, e fica livre após 21 dias.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Uma participação que mudou continua a ganhar. Não pode mudar de novo durante 21 dias.',
 	'Validator': 'Validador',

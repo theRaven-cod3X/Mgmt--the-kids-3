@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Επιστρέφουν σε σένα',
 	'Your stake has moved': 'Το μερίδιό σου μετακινήθηκε',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Ένα μερίδιο βοηθά έναν επικυρωτή και κερδίζει μέρος της αμοιβής του. Αν ο επικυρωτής υπογράψει δύο διαφορετικά μπλοκ, χάνεται το 5% του μεριδίου σου. Μπορείς να το πάρεις πίσω όποτε θέλεις, και είναι ελεύθερο 21 μέρες μετά.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Αν ο επικυρωτής λείψει για πολύ, χάνεις το 0,1% του μεριδίου σου. Τη δεύτερη φορά μέσα σε έναν χρόνο είναι 1%, και μετά 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Από τώρα δεν κερδίζει τίποτα, και είναι ελεύθερο μετά από 21 μέρες.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Ένα μερίδιο που μετακινήθηκε συνεχίζει να κερδίζει. Δεν μετακινείται ξανά για 21 μέρες.',
 	'Validator': 'Επικυρωτής',

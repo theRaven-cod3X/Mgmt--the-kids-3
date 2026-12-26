@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Matkalla takaisin sinulle',
 	'Your stake has moved': 'Osuutesi on siirretty',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Osuus auttaa validaattoria ja ansaitsee osan sen palkasta. Jos validaattori allekirjoittaa kaksi eri lohkoa, osuudestasi menetetään 5 %. Voit ottaa sen takaisin milloin tahansa, ja se vapautuu 21 päivän päästä.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Jos validaattori on poissa liian kauan, menetät 0,1 % osuudestasi. Toisella kerralla vuoden aikana se on 1 % ja sen jälkeen 5 %.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Se ei enää ansaitse mitään, ja se vapautuu 21 päivän päästä.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Siirretty osuus ansaitsee edelleen. Sitä ei voi siirtää uudelleen 21 päivään.',
 	'Validator': 'Validaattori',

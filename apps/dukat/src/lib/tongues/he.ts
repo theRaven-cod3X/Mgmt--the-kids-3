@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'בדרך חזרה אליך',
 	'Your stake has moved': 'ההפקדה שלך עברה',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'הפקדה עוזרת למאמת ומרוויחה חלק מהשכר שלו. אם המאמת חותם על שני בלוקים שונים, 5% מההפקדה שלך אבודים. אפשר לקחת אותה חזרה בכל רגע, והיא פנויה אחרי 21 יום.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'אם המאמת נעדר יותר מדי זמן, הולכים לאיבוד 0.1% מההפקדה שלך. בפעם השנייה בתוך שנה זה 1%, ואחר כך 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'מעכשיו היא לא מרוויחה כלום, והיא פנויה אחרי 21 יום.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'הפקדה שעברה ממשיכה להרוויח. אי אפשר להעביר אותה שוב במשך 21 יום.',
 	'Validator': 'מאמת',

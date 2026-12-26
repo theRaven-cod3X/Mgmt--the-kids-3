@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Pabalik na sa iyo',
 	'Your stake has moved': 'Nailipat na ang iyong stake',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'Tumutulong ang stake sa isang validator at kumikita ng bahagi ng sahod nito. Kung pumirma ang validator sa dalawang magkaibang block, mawawala ang 5% ng iyong stake. Mababawi mo ito anumang oras, at malaya ito pagkaraan ng 21 araw.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Kung matagal na wala ang validator, mawawala ang 0.1% ng iyong stake. Sa ikalawang beses sa loob ng isang taon ay 1% ito, at pagkatapos ay 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Mula ngayon ay wala na itong kikitain, at malaya ito pagkaraan ng 21 araw.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Patuloy na kumikita ang inilipat na stake. Hindi na ito maililipat ulit sa loob ng 21 araw.',
 	'Validator': 'Validator',

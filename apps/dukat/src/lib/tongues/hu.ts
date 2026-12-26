@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'Úton van vissza hozzád',
 	'Your stake has moved': 'A lekötésed átkerült',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'A lekötés segít egy validátornak, és megkeresi a bére egy részét. Ha a validátor két különböző blokkot ír alá, a lekötésed 5%-a elvész. Bármikor visszaveheted, és 21 nap múlva szabad.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Ha a validátor túl sokáig távol marad, a lekötésed 0,1%-át elveszíted. Egy éven belül másodszor ez 1%, utána pedig 5%.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Mostantól nem keres semmit, és 21 nap múlva szabad.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'Az áthelyezett lekötés tovább keres. 21 napig nem helyezhető át újra.',
 	'Validator': 'Validátor',

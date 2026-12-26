@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'آپ کی طرف واپسی کے راستے میں',
 	'Your stake has moved': 'آپ کا اسٹیک منتقل ہو گیا',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'اسٹیک ایک ویلیڈیٹر کی مدد کرتا ہے اور اس کی کمائی کا کچھ حصہ پاتا ہے۔ اگر ویلیڈیٹر دو مختلف بلاکوں پر دستخط کرے تو آپ کے اسٹیک کا 5% ضائع ہو جاتا ہے۔ آپ اسے کسی بھی وقت واپس لے سکتے ہیں، اور یہ 21 دن بعد آزاد ہوتا ہے۔',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'اگر ویلیڈیٹر بہت دیر غائب رہے تو آپ اپنے اسٹیک کا 0.1% کھو دیتے ہیں۔ ایک سال کے اندر دوسری بار یہ 1% ہے، اور اس کے بعد 5%۔',
 	'It earns nothing from now on, and it is free after 21 days.': 'اب سے یہ کچھ نہیں کمائے گا، اور 21 دن بعد آزاد ہو گا۔',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'منتقل کیا ہوا اسٹیک کماتا رہتا ہے۔ یہ 21 دن تک دوبارہ منتقل نہیں ہو سکتا۔',
 	'Validator': 'ویلیڈیٹر',

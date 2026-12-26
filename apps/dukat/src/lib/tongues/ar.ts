@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'في طريقها إليك',
 	'Your stake has moved': 'انتقلت وديعتك',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'الوديعة تساعد مدقّقًا وتكسب جزءًا من أجره. إذا وقّع المدقّق كتلتين مختلفتين ضاع 5% من وديعتك. يمكنك استرجاعها متى شئت، وتصبح حرة بعد 21 يومًا.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'إذا غاب المدقّق مدة طويلة، تخسر 0.1% من وديعتك. في المرة الثانية خلال سنة واحدة تكون الخسارة 1%، ثم 5% بعد ذلك.',
 	'It earns nothing from now on, and it is free after 21 days.': 'لن تكسب شيئًا من الآن، وتصبح حرة بعد 21 يومًا.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'الوديعة المنقولة تواصل الكسب. لا يمكن نقلها مرة أخرى خلال 21 يومًا.',
 	'Validator': 'مدقّق',

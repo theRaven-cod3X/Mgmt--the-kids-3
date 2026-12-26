@@ -182,6 +182,7 @@ export const words: Book = {
 	'On its way back to you': 'På väg tillbaka till dig',
 	'Your stake has moved': 'Din insats har flyttat',
 	'A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.': 'En insats hjälper en validator och får en del av dess lön. Om validatorn signerar två olika block förloras 5 % av din insats. Du kan ta tillbaka den när som helst, och 21 dagar senare är den fri.',
+	'If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.': 'Om validatorn är borta för länge förlorar du 0,1 % av din insats. Andra gången inom ett år är det 1 %, och därefter 5 %.',
 	'It earns nothing from now on, and it is free after 21 days.': 'Den ger inget från och med nu och är fri efter 21 dagar.',
 	'A moved stake goes on earning. It cannot move again for 21 days.': 'En flyttad insats fortsätter att ge lön. Den kan inte flyttas igen på 21 dagar.',
 	'Validator': 'Validator',
