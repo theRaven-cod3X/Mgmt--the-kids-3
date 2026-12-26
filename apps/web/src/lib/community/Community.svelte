@@ -4,10 +4,12 @@
 	// it shows numbers only when a node gave them.
 	import Action from '#lib/ui/Action.svelte';
 	import { codeOf, worldOf, worldOfWeek } from '#lib/game/world-seed.ts';
+	import Enter from './Enter.svelte';
+	import Flag from './Flag.svelte';
 	import Ground, { type Board } from './Ground.svelte';
 	import {
 		chainWorlds, chosen, coins, inScope, QUIET,
-		type ChainStatus, type Order, type Scope, type World
+		type ChainStatus, type Members, type Order, type Report, type Scope, type World
 	} from './worlds.ts';
 
 	type Props = {
@@ -21,9 +23,14 @@
 		ownedBy: (address: string) => Promise<string[] | null>;
 		play: string;
 		player: string;
-		onlike?: (world: World, liked: boolean) => void;
+		/** Only where adults may share worlds. */
+		members?: Members;
+		/** The name of the player who is signed in here now. */
+		name?: string | null;
+		liked?: string[];
+		report?: Report;
 	};
-	let { chain, web = [], own = [], ownedBy, play, player, onlike }: Props = $props();
+	let { chain, web = [], own = [], ownedBy, play, player, members, name = null, liked = [], report }: Props = $props();
 
 	const PAGE = 12;
 	const BOARDS: Board[] = [8, 16, 32, 64, 128, 256];
@@ -38,7 +45,13 @@
 	let address = $state('');
 	let found: string[] = $state([]);
 	let asked: 'no' | 'busy' | 'wrong' | 'failed' | 'yes' = $state('no');
-	const liked: Record<string, boolean> = $state({});
+	let sensitive = $state(false);
+	/** Sensitive worlds this visitor chose to see. */
+	let looked: string[] = $state([]);
+	let entering = $state(false);
+	let flagging: World | null = $state(null);
+	let busy = $state('');
+	let trouble = $state('');
 
 	const running = $derived(chain?.state === 'running' ? chain : null);
 	const quiet = $derived(!!running && running.blockAge > QUIET);
@@ -49,9 +62,11 @@
 	const mine = $derived(new Set([...own, ...found]));
 	const sides = $derived([...new Set(worlds.map((w) => w.side))].sort((a, b) => a - b));
 	const likes = $derived(worlds.some((w) => w.likes !== undefined));
-	const visible = $derived(chosen(worlds, { scope, mine, side, code, order }));
+	const visible = $derived(chosen(worlds, { scope, mine, side, code, order, sensitive: true }));
+	const covered = $derived(visible.filter((w) => w.sensitive).length);
+	const listed = $derived(sensitive ? visible : visible.filter((w) => !w.sensitive));
 	const cards = $derived(
-		visible.slice(0, shown).map((world) => ({ world, number: world.code === null ? null : worldOf(world.code) }))
+		listed.slice(0, shown).map((world) => ({ world, number: world.code === null ? null : worldOf(world.code) }))
 	);
 	const many = (which: Scope) => worlds.filter((w) => inScope(w, which, mine)).length;
 
@@ -70,9 +85,18 @@
 			asked = 'failed';
 		}
 	}
-	function like(world: World) {
-		liked[world.id] = !liked[world.id];
-		onlike?.(world, liked[world.id]);
+	/** One change of a world at a time. Without a player open, the way in comes first. */
+	async function change(world: World, work: (id: string) => Promise<unknown>) {
+		if (name === null) { entering = true; return; }
+		if (busy) return;
+		busy = world.id;
+		trouble = '';
+		try {
+			await work(world.id);
+		} catch {
+			trouble = world.id;
+		}
+		busy = '';
 	}
 </script>
 
@@ -159,19 +183,29 @@
 					<p role="status">
 						{#if asked === 'busy'}Asking the chain…{:else if asked === 'wrong'}This is not a dukát address. It begins with dukat1.{:else if asked === 'failed'}The chain could not be asked. Try again in a minute.{:else if asked === 'yes' && !found.length}No worlds belong to this address.{/if}
 					</p>
-					<p>Planets you named in the browser game are kept with your player. <a href={player} rel="external">Open your player</a></p>
+					{#if !members}<p>Planets you named in the browser game are kept with your player. <a href={player} rel="external">Open your player</a></p>{/if}
 				</form>
+				{#if members}
+					<div class="door">
+						{#if name === null}
+							<p>Worlds you shared from the browser game are kept with your game account.</p>
+							<Action onclick={() => (entering = true)}>Open your player</Action>
+						{:else}
+							<p>{name || 'Player'} is signed in. Worlds you share after the last round of a game show here.</p>
+						{/if}
+					</div>
+				{/if}
 			{/if}
 
 			{#if worlds.length}
 				<div class="filters">
-					<label>Size
+					<label><span>Size</span>
 						<select bind:value={side} onchange={() => (shown = PAGE)}>
 							<option value={0}>Every size</option>
 							{#each sides as wide (wide)}<option value={wide}>{wide} × {wide}</option>{/each}
 						</select>
 					</label>
-					<label>Sort by
+					<label><span>Sort by</span>
 						<select bind:value={order}>
 							<option value="widest">Widest</option>
 							<option value="oldest">Most generations</option>
@@ -180,22 +214,35 @@
 							{#if likes}<option value="likes">Most liked</option>{/if}
 						</select>
 					</label>
-					<label>World code
+					<label><span>World code</span>
 						<input type="search" bind:value={code} placeholder={codeOf(weeks[0])} autocomplete="off" spellcheck="false" dir="ltr" />
 					</label>
+					{#if worlds.some((w) => w.sensitive)}
+						<button type="button" class="hush" aria-pressed={sensitive} onclick={() => (sensitive = !sensitive)}>
+							{@render eye()}Show sensitive
+						</button>
+					{/if}
 				</div>
+				{#if covered && !sensitive}<p class="small" role="status">Sensitive worlds left out: {covered}</p>{/if}
 			{/if}
 
 			<ul class="cards">
 				{#each cards as { world, number } (world.id)}
 					<li>
 						<div class="picture">
-							{#if number !== null}<Ground world={number} />{:else}<span class="blank">{world.side}</span>{/if}
+							{#if world.sensitive && !looked.includes(world.id)}
+								<div class="cover">
+									{@render eye()}
+									<p><b>Sensitive</b> People reported this world. Look only if you want to.</p>
+									<Action onclick={() => looked.push(world.id)}>Show it</Action>
+								</div>
+							{:else if number !== null}<Ground world={number} picture={world.picture} />{:else}<span class="blank">{world.side}</span>{/if}
 							{#if world.growing}<span class="growing">Growing now</span>{/if}
 						</div>
 						<div class="about">
 							<h3 dir="ltr">{world.code ?? world.id.slice(0, 8)}</h3>
-							<p class="small">{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}</p>
+							<p class="small">{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}{world.sensitive ? ', sensitive' : ''}</p>
+							{#if world.removed}<p class="bad">Removed after reports. Only you see it here.</p>{/if}
 							<dl>
 								<div><dt>Size</dt><dd>{world.side} × {world.side}</dd></div>
 								<div><dt>Generations</dt><dd>{world.generations.toLocaleString('en')}</dd></div>
@@ -204,20 +251,30 @@
 									<div><dt>Land</dt><dd>{world.land}%</dd></div>
 								{/if}
 							</dl>
-							{#if world.likes !== undefined}
-								<button type="button" class="like" aria-pressed={!!liked[world.id]} onclick={() => like(world)} aria-label="Like world {world.code ?? world.id.slice(0, 8)}">
-									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" /></svg>{world.likes + (liked[world.id] ? 1 : 0)}
-								</button>
+							{#if world.likes !== undefined && !world.removed}
+								<div class="acts">
+									<button type="button" class="like" aria-pressed={liked.includes(world.id)} disabled={!members} onclick={() => members && change(world, (id) => members.like(id, !liked.includes(id)))} aria-label="Like world {world.code}: {world.likes}">
+										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" /></svg>{world.likes}
+									</button>
+									{#if mine.has(world.id) && members}
+										<button type="button" onclick={() => change(world, members.takeBack)} aria-label="Take back world {world.code}">Take back</button>
+									{:else if report}
+										<button type="button" onclick={() => (flagging = world)} aria-label="Report world {world.code}">
+											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6" /></svg>Report
+										</button>
+									{/if}
+								</div>
+								{#if trouble === world.id}<p class="bad" role="alert">That did not work. Try again.</p>{/if}
 							{/if}
 						</div>
 					</li>
 				{/each}
 			</ul>
-			{#if !visible.length && chain}
-				<p class="note">{worlds.length ? 'No worlds match. Try another size or code.' : 'No worlds to show yet. The first ones come with the public node.'}</p>
+			{#if !listed.length && chain}
+				<p class="note">{worlds.length ? 'No worlds match. Try another size or code.' : members ? 'No worlds yet. Finish a game in the browser and share the first one.' : 'No worlds to show yet. The first ones come with the public node.'}</p>
 			{/if}
-			{#if visible.length > shown}<div class="row"><Action onclick={() => (shown += PAGE)}>Show more</Action></div>{/if}
-			{#if visible.length}<p class="small">A picture shows the ground a world began with. Its code gives everybody the same ground and lanterns.</p>{/if}
+			{#if listed.length > shown}<div class="row"><Action onclick={() => (shown += PAGE)}>Show more</Action></div>{/if}
+			{#if listed.length}<p class="small">A shared world shows the land its player made. A world on the chain shows the ground it began with. The same code gives everybody the same ground and lanterns.</p>{/if}
 		</section>
 
 		<section class="band practise" id="practise" aria-labelledby="practise-title">
@@ -238,6 +295,12 @@
 		<p><a href="/dao.html" rel="external">The DAO</a> <a href="/tokenomics.html" rel="external">The dukát</a> <a href="/#about" rel="external">About and privacy</a></p>
 	</footer>
 </div>
+
+{#snippet eye()}
+	<svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4 20 20 4" /></svg>
+{/snippet}
+{#if members && entering}<Enter {members} {player} close={() => (entering = false)} />{/if}
+{#if report && flagging}<Flag world={flagging} {report} close={() => (flagging = null)} />{/if}
 
 <style>
 	@font-face { font-family: Fredoka; src: url('../../../../../public/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
@@ -289,9 +352,9 @@
 	.tabs button { min-height: 2.75rem; padding-inline: 1rem; border: 2px solid var(--line); border-radius: 0.75rem; font-weight: 700; cursor: pointer; }
 	.tabs button[aria-pressed='true'] { background: #f4f1ff; color: var(--deep); border-color: #f4f1ff; }
 	.tabs span { opacity: 0.75; font-variant-numeric: tabular-nums; }
-	form { background: var(--sea); padding: 1.25rem; margin-bottom: 1.25rem; display: grid; gap: 0.6rem; }
+	form { background: var(--sea); padding: 1.25rem; margin-bottom: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 	form label { font-weight: 700; }
-	form input { flex: 1 1 16rem; }
+	form input { flex: 1 1 min(16rem, 100%); }
 	.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 	.filters label { display: grid; gap: 0.3rem; font-weight: 700; }
 	input, select { min-height: 2.75rem; min-width: 0; padding-inline: 0.75rem; border: 2px solid var(--line); border-radius: 0.6rem; background: var(--deep); color: inherit; font-size: 1rem; }
@@ -306,8 +369,17 @@
 	.about dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
 	.about dt { font-size: 0.85rem; color: var(--pale); }
 	.about dd { font-weight: 700; font-variant-numeric: tabular-nums; }
-	.like { justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; min-width: 4rem; font-weight: 800; cursor: pointer; }
-	.like svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; }
+	.door { background: var(--sea); padding: 1.25rem; margin-bottom: 1.25rem; display: grid; gap: 0.75rem; justify-items: start; }
+	.acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+	.acts button, .hush { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+	.acts .like { min-width: 4rem; font-weight: 800; }
+	.acts .like:disabled { cursor: default; }
+	.acts svg, .eye { width: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+	.hush { align-self: end; justify-content: center; padding-inline: 1rem; border: 2px solid var(--line); border-radius: 0.6rem; }
+	.hush[aria-pressed='true'] { background: #f4f1ff; color: var(--deep); border-color: #f4f1ff; }
+	.cover { aspect-ratio: 1; grid-template-columns: minmax(0, 1fr); display: grid; gap: 0.6rem; align-content: center; justify-items: center; text-align: center; padding: 1rem; background: repeating-linear-gradient(45deg, #0d2948 0 0.75rem, #14365c 0.75rem 1.5rem); }
+	.cover .eye { width: 2.25rem; color: var(--lamp); }
+	.cover b { display: block; font-size: 1.15rem; }
 	.like[aria-pressed='true'] svg { fill: #ff9db4; stroke: #ff9db4; }
 
 	@media (max-width: 45rem) {

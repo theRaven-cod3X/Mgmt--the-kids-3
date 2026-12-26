@@ -24,6 +24,7 @@ import { worldFacts } from '../public/traits.js';
 import { firebaseAccess } from './firebase-access.js';
 import { createFiles } from './static-files.js';
 import { createCommunity } from './community.js';
+import { createLanternApi } from './lantern-api.js';
 import { APP_ORIGINS, adultOrigin, adultSurface, separatePipSite } from './adult-origin.js';
 import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
@@ -49,7 +50,7 @@ import { createForumEraser, retryForumErasures } from './forum-erase.js';
 import { createAppLink } from './app-link.js';
 import { createOtherVoice } from './other-voice.js';
 import { suggestNickname } from '../public/nickname.js';
-import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, cleanWords, nameKey } from '../public/reports.js';
+import { LANTERN_ID, REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
 import { isScoreGame, scoreFromEntry, validScore } from '../public/game-scores.js';
 import { addressBytes, withPrefix } from '../public/bech32.js';
@@ -124,6 +125,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {{ snapshot(): Promise<Record<string, unknown>> } | null} [daoContracts] the DAO's contracts on the chain, read-only (DAO_ADDRESSES_FILE)
  * @property {Pick<ReturnType<typeof import('./practice-chain.js').createPracticeChain>, 'snapshot' | 'worlds'> | null} [practiceChain] the practice chain on this computer, read-only (DUKAT_RPC_URL)
+ * @property {boolean} [communityWorlds] signed-in adults may share finished lantern worlds (COMMUNITY_WORLDS=1)
  * @property {boolean} [communityChain] show it on the community page too (COMMUNITY_CHAIN=1)
  * @property {import('./book-chain.js').MintCheck | null} [mintCheck] checks a mint against the chain before the back office records it (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
@@ -229,7 +231,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, daoContracts = null, practiceChain = null, communityChain = false, ballotJournal = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, daoContracts = null, practiceChain = null, communityChain = false, communityWorlds = false, ballotJournal = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // One Node process owns the game. Reserve a signed identity before the online lookup until
@@ -471,6 +473,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   /** @param {Moderation} m */
   const moderate = async (m) => { await store.saveModeration(m); remember(await hiddenNow(), m); };
+  const lanternWorlds = createLanternApi({ store: theStore, accounts, now, changing, tooMany, heavyAllowed, allowed: daily(20), states: async () => (await hiddenNow()).worlds, adultBody, send });
   const reportDesk = createReportDesk({ store: theStore, hiddenNow, moderate, now });
   // Two reports of the same thing on the same day are told apart by a one-way code of the sender's network address and
   // the item, made with a key that lives in memory and is replaced at midnight UTC. The address itself is never kept, the
@@ -881,7 +884,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     // ---------- registration: the bot check, Google sign-in, sessions ----------
     // What the browser needs to show the bot check and the sign-in button. Public values only.
     if (parts[1] === 'config' && parts.length === 2 && req.method === 'GET') {
-      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}), ...(childOn && adultOrigin(req.headers.host) ? { pipTogether: true } : {}) });
+      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(communityWorlds ? { sharedWorlds: true } : {}), ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}), ...(childOn && adultOrigin(req.headers.host) ? { pipTogether: true } : {}) });
     }
     // The bot check: { token } from Turnstile, or { ai: true } from "See me as an AI instead". Nothing is stored:
     // the verdict comes back signed, and the browser hands it in at registration.
@@ -1092,7 +1095,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       const scores = await store.arcadeScoresOf(a.id);
       const arcadeScores = Object.fromEntries(Object.entries(scores).filter(([game, score]) => validScore(game, score)));
-      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), planets: readPlanets(a.planets), ...await exportInvite(store, a, now()),
+      const lanternShares = (await store.lanternsOf(a.tag)).map(({ tag: _, ...w }) => w);
+      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), planets: readPlanets(a.planets), lanternWorlds: lanternShares, lanternLikes: await store.lanternLikesOf(a.tag), ...await exportInvite(store, a, now()),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile && profile.address === a.wallet ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: safePublicKey(profile.publicKey, profile.address), joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
@@ -1199,7 +1203,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         // with or by its line on the leaderboard. Nothing that is not shown to others can be reported.
         const h = await hiddenNow();
         let target = null;
-        if (typeof body.id === 'string' && GAME_ID.test(body.id)) {
+        if (typeof body.id === 'string' && LANTERN_ID.test(body.id)) target = kind === 'world' && h.worlds.get(body.id) !== 'removed' && await store.getLantern(body.id) ? body.id : null;
+        else if (typeof body.id === 'string' && GAME_ID.test(body.id)) {
           const g = await store.getGame(body.id);
           target = !g ? null : kind === 'world' ? g.id : g.isPublic ? g.publicName : null;
         } else if (kind === 'name' && typeof body.handle === 'string' && body.handle.length <= 80) {
@@ -1215,8 +1220,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         const report = { id: newRef(), kind, target, reason, note: note || null, reporter, day: now().toISOString().slice(0, 10), createdAt: now().toISOString(), status: 'open', decidedAt: null };
         try { await store.saveReport(report); } catch { report.id = newRef(); await store.saveReport(report); } // a receipt number already taken: one more try
         // Reports from enough different people hide the item until the owner has looked. One he kept counts again from his decision.
+        // A lantern world stays to be seen: it is flagged as sensitive.
         const reporters = new Set([...open.map((r) => r.reporter), reporter]).size, now_ = h.all.get(`${kind}:${target}`);
-        if (reporters >= REPORTS_TO_HIDE && (!now_ || now_.state === 'kept')) await moderate({ kind, target, state: 'hidden', since: report.createdAt, statement: null });
+        if (reporters >= REPORTS_TO_HIDE && (!now_ || now_.state === 'kept')) await moderate({ kind, target, state: LANTERN_ID.test(target) && kind === 'world' ? 'flagged' : 'hidden', since: report.createdAt, statement: null });
         return send(res, 201, receipt(report));
       }
       if (parts.length === 3 && REPORT_REF.test(parts[2]) && req.method === 'GET') {
@@ -1287,6 +1293,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       return send(res, 200, { milestone: MILESTONE, ...(chain ? chain.status() : { enabled: false }) });
     }
 
+    // Lantern worlds that signed-in adults shared, and their likes: server/lantern-api.js.
+    if (communityWorlds && parts[1] === 'community' && parts[2] === 'worlds') return lanternWorlds(req, res, parts.slice(3));
     // GET /api/community/chain → the practice chain for the community page: blocks, validators, worlds without owners.
     // GET /api/community/chain/worlds?owner=dukat1… → which of those worlds belong to an address the visitor names.
     if (parts[1] === 'community' && parts[2] === 'chain' && req.method === 'GET') {
@@ -1543,7 +1551,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pipLibrary = await openPipLibrary();
   const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
   createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, sharedQuestions, transfer: projectTransfer(process.env),
-    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, communityChain: process.env.COMMUNITY_CHAIN === '1', booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
+    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, communityChain: process.env.COMMUNITY_CHAIN === '1', communityWorlds: process.env.COMMUNITY_WORLDS === '1', booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
     pipCross: process.env.PIP_CROSS === 'passed', ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);

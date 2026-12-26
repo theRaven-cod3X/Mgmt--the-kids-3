@@ -1,5 +1,6 @@
 {
   "indexes": [
+    { "collectionGroup": "lantern_worlds", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "likes", "order": "DESCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
     { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "is_crypto", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
     { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "is_public", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
     { "collectionGroup": "mosaics", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "player_tag", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] },
@@ -7,6 +8,7 @@
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" } ] }
   ],
   "fieldOverrides": [
+    { "collectionGroup": "lantern_worlds", "fieldPath": "picture", "indexes": [] },
     { "collectionGroup": "invites", "fieldPath": "game", "indexes": [] },
     { "collectionGroup": "invites", "fieldPath": "seed", "indexes": [] },
     { "collectionGroup": "accounts", "fieldPath": "device_summary", "indexes": [] },

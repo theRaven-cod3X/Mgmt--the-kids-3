@@ -1,5 +1,7 @@
 // What the community page knows of the chain and of worlds, and how it sorts and filters them.
 
+import { codeOf, GROUND, STEPS } from '#lib/game/world-seed.ts';
+
 /** The answer of GET /api/community/chain (server/community.js). */
 export type ChainStatus =
 	| { state: 'none' | 'silent' }
@@ -44,7 +46,42 @@ export type World = {
 	growing: boolean;
 	/** Only where likes exist. */
 	likes?: number;
+	/** The finished ground of a shared world, 64 by 64, one digit a square. */
+	picture?: string;
+	/** Reported by three people: covered until a visitor chooses to look. */
+	sensitive?: boolean;
+	/** The owner of the site took it away. Only its maker still sees this. */
+	removed?: boolean;
 };
+
+/** A world as GET /api/community/worlds gives it (server/lantern-api.js). */
+export type SharedWorld = {
+	id: string;
+	number: number;
+	land: number;
+	stars: number;
+	won: number;
+	picture: string;
+	likes: number;
+	sensitive: boolean;
+	removed?: boolean;
+};
+const GENERATIONS = STEPS.reduce((sum, step) => sum + step.gens, 0);
+export const webWorlds = (shared: readonly SharedWorld[]): World[] =>
+	shared.map(({ number, ...w }) => ({ ...w, where: 'web', code: codeOf(number), side: GROUND, generations: GENERATIONS, growing: false }));
+
+/** What a signed-in player can do here. Each action throws when it did not work. */
+export type Members = {
+	/** Players of this device with a game account. */
+	players: () => { name: string }[];
+	/** Opens one of them with the PIN. A number is how many seconds to wait after too many wrong tries. */
+	open: (which: number, pin: string) => Promise<'open' | 'wrong' | number>;
+	/** The new number of likes. */
+	like: (id: string, on: boolean) => Promise<number>;
+	takeBack: (id: string) => Promise<void>;
+};
+/** Sends a report and gives its number. */
+export type Report = (id: string, reason: string, note: string) => Promise<string>;
 export type Scope = 'all' | 'chain' | 'web' | 'mine';
 export type Order = 'widest' | 'oldest' | 'stars' | 'land' | 'likes';
 
@@ -75,6 +112,7 @@ const rank: Record<Order, (w: World) => number> = {
 };
 
 export type Filter = {
+	sensitive: boolean;
 	scope: Scope;
 	mine: ReadonlySet<string>;
 	side: number;
@@ -86,11 +124,12 @@ export const inScope = (w: World, scope: Scope, mine: ReadonlySet<string>) =>
 	scope === 'all' || (scope === 'mine' ? mine.has(w.id) : w.where === scope);
 
 /** The worlds a visitor asked for, best first. Equal ones keep their order. `side` 0 means every size. */
-export const chosen = (worlds: readonly World[], { scope, mine, side, code, order }: Filter) =>
+export const chosen = (worlds: readonly World[], { scope, mine, side, code, order, sensitive }: Filter) =>
 	worlds
 		.filter(
 			(w) =>
 				inScope(w, scope, mine) &&
+				(sensitive || !w.sensitive) &&
 				(!side || w.side === side) &&
 				(!code || plain(w.code ?? w.id).includes(plain(code)))
 		)

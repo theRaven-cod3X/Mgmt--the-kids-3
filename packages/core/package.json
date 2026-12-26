@@ -15,6 +15,7 @@
     "./governance": "./governance.js",
     "./consensus": "./consensus.js",
     "./reports": "./reports.js",
+    "./world-rules": "./world-rules.js",
     "./world-seed": "./world-seed.js"
   }
 }

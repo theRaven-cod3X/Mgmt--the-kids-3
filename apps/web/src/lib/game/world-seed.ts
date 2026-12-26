@@ -9,3 +9,4 @@ export {
 	worldOf,
 	worldOfWeek
 } from 'pip-core/world-seed';
+export { STEPS } from 'pip-core/world-rules';

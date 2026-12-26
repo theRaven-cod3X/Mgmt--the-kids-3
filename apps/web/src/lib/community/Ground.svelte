@@ -23,20 +23,30 @@
 			g.fillRect((lamp % side) - (wide >> 1), Math.floor(lamp / side) - (wide >> 1), wide, wide);
 		}
 	}
+	/** Paints a finished ground that came with a shared world. */
+	function copy(canvas: HTMLCanvasElement, picture: string) {
+		const g = canvas.getContext('2d'), side = Math.sqrt(picture.length);
+		if (!g || !Number.isInteger(side)) return;
+		const dots = new ImageData(side, side);
+		[...picture].forEach((kind, i) => dots.data.set([...(SOIL[Number(kind)] ?? SOIL[0]), 255], i * 4));
+		canvas.width = canvas.height = side;
+		g.putImageData(dots, 0, 0);
+	}
 </script>
 
 <script lang="ts">
 	// The ground of a lantern world. It is worked out from the world's code, when it comes into view.
-	let { world, side = 256 }: { world: number; side?: Board } = $props();
+	let { world, side = 256, picture }: { world: number; side?: Board; picture?: string } = $props();
 	let canvas: HTMLCanvasElement | undefined = $state();
 
 	$effect(() => {
-		const [on, which, wide] = [canvas, world, side];
+		const [on, which, wide, finished] = [canvas, world, side, picture];
 		if (!on) return;
 		const seen = new IntersectionObserver((entries) => {
 			if (!entries.some((entry) => entry.isIntersecting)) return;
 			seen.disconnect();
-			paint(on, which, wide);
+			if (finished) copy(on, finished);
+			else paint(on, which, wide);
 		}, { rootMargin: '200px' });
 		seen.observe(on);
 		return () => seen.disconnect();

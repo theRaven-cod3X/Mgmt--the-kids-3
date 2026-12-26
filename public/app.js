@@ -6,6 +6,7 @@ import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
 import { followLanguage } from './flags.js';
 import { sharedWorld } from './shared-world.js';
+import { gameAsText } from './world-seed.js';
 import { patternsOf } from './world-rules.js';
 import { carryPiece, pieceArt, pieceSquares, stepsBack, toolRow } from './board-tools.js';
 import { checkGame } from './fair-play.js';
@@ -3570,6 +3571,7 @@ const pages = {
       plain(PIP_SUPPORT_NOTE),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
       plain('The server counts wins using a private player tag. The leaderboard shows a generated name and player number unless you share an approved nickname.'),
+      plain('If you share a finished world, we keep its land, stars and day with your account, and which worlds you like. Others see the world and the number of likes, never who made or liked it. You can take both back at any time.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
       plain('Once the forum and wiki open, you can use your game account to sign in. Each site receives its own alias, identifier and placeholder address. You decide separately at each sign-in whether to share a DAO badge. We never send them your email, wallet or Google account.'),
       plain('The forum keeps posts and uses IP addresses to prevent abuse. Daily cleanup removes covered addresses after 24 hours, normally within 48 hours. Seven daily backups may retain copies. Failed runs can delay deletion. Critical diagnostics, mail and abuse records have separate retention. Erasing your game account makes your forum account anonymous. Wiki edits stay under your public name. Each site has its own privacy notice.'),
@@ -4149,6 +4151,7 @@ function planetShelf(me) {
 }
 function playShared() {
   const me = /** @type {Player} */ (store.current()), slow = store.slow();
+  void remoteConfig(); // says whether finished worlds can be shared
   let placed = false; // the first bar goes up with the page itself
   const shared = sharedWorld({
     view: 'adults', larger: slow, t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
@@ -4162,7 +4165,7 @@ function playShared() {
       ]),
       el('p', { class: 'soft small', text: t('Nothing is published automatically.') + ' ' + t('Only shared games count on the public leaderboard.') }),
     ],
-    after: (state) => [el('div', { class: 'sw-row' }, [button(t('Make a film'), async () => {
+    after: (state) => [...shareLantern(me, state), el('div', { class: 'sw-row' }, [button(t('Make a film'), async () => {
       const { filmDialog } = await import('./world-film.js');
       const colour = (/** @type {string} */ name) => getComputedStyle(shared.el).getPropertyValue('--sw-' + name).trim();
       await filmDialog({ rounds: state.past, won: state.rounds.filter((r) => r === 'both').length, color: colorOf(teamOf(me)),
@@ -4185,6 +4188,31 @@ function playShared() {
   disposePage = () => { shared.stop(); room.disconnect(); previous(); };
   placed = true;
   return el('div', { class: 'column shared-page' }, [shared.el, afterGame()]);
+}
+/** @type {WeakMap<object, string>} finished games shared in this visit, and what was said about it */
+const lanternsShared = new WeakMap();
+/** After the last round a signed-in adult may share the world. The server plays the game again, and nothing else is sent.
+ * @param {Player} me @param {import('./shared-world.js').SharedState} state */
+function shareLantern(me, state) {
+  const game = serverFacts?.sharedWorlds && isAdult(me) ? gameAsText(state) : null, session = me.session;
+  if (!game) return [];
+  const said = el('p', { class: 'sw-small', role: 'status', text: lanternsShared.get(state.past) || t('Others will see its land, its stars and how many like it, never who made it.') });
+  if (!session || !reusableSession(me)) return [el('p', { class: 'sw-small' }, [link(t('Sign in to share this world'), '#players')])];
+  const share = /** @type {HTMLButtonElement} */ (button(t('Share this world'), async () => {
+    share.disabled = true; said.textContent = t('Sending…');
+    try {
+      await api.shareLantern(session, game);
+      lanternsShared.set(state.past, t('Your world is shared. You can take it back on the page of worlds.'));
+      said.textContent = lanternsShared.get(state.past) || '';
+    } catch (error) {
+      if (expiredLogin(me, session, error)) return;
+      const code = /** @type {import('./api.js').ApiError} */ (error).status;
+      share.disabled = code === 409 || code === 451;
+      said.textContent = share.disabled ? t('This world cannot be shared.') : t('That did not work. Try again in a minute.');
+    }
+  }));
+  share.disabled = lanternsShared.has(state.past);
+  return [el('div', { class: 'sw-row' }, [share]), said];
 }
 /** Under the main game: the leaderboard, and Pip's other games. */
 function afterGame() {

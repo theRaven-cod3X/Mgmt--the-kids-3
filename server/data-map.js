@@ -80,6 +80,17 @@ export const DATA_MAP = {
       erase: 'The player removes a score; erasing all results or the account removes them.',
       fields: { tag: ['link', 'the player\'s random tag'], game: ['none', 'which mini-game'], score: ['person', 'the best score'] },
     },
+    lantern_worlds: {
+      purpose: 'A finished lantern game that a signed-in adult shared on purpose. Shown to everyone, without whose it is.', keptFor: UNTIL_ERASED,
+      erase: 'The player takes a world back; erasing all results or the account removes all of them.',
+      fields: { id: ['none', 'the world\'s public name, made from the game itself'], tag: ['link', 'the player\'s random tag, never shown'], number: ['none', 'the world it began with'],
+        land: ['none', 'how much of it is land'], stars: ['none', 'stars earned'], won: ['none', 'rounds won'], picture: ['person', 'a small map of the land the player shaped'], created_at: ['person', 'when it was shared; others see the day'] },
+    },
+    lantern_likes: {
+      purpose: 'One like of one account for a shared lantern world. Others see only how many there are.', keptFor: UNTIL_ERASED,
+      erase: 'The player takes the like back; erasing the world, all results or the account removes it.',
+      fields: { world_id: ['link', 'the world that is liked'], tag: ['link', 'the player\'s random tag'] },
+    },
     player_ids: {
       purpose: 'Player numbers, handed out before a player exists and tied to their tag with the first shared game.', keptFor: UNTIL_ERASED,
       erase: 'Erasing the account removes the number; erasing results alone keeps it reserved for the account.',
@@ -106,7 +117,7 @@ export const DATA_MAP = {
     moderation: {
       purpose: 'What was decided about a reported world or nickname, with the statement of reasons.', keptFor: 'No limit set: the decision is the record.',
       erase: 'No path of its own. Erasing the game removes the world it speaks of, not the decision.',
-      fields: { kind: ['none', 'world or nickname'], target: ['link', 'what it is about'], state: ['none', 'hidden, kept or removed'], since: ['none', 'since when'], statement: ['none', 'the reasons given'] },
+      fields: { kind: ['none', 'world or nickname'], target: ['link', 'what it is about'], state: ['none', 'hidden, flagged as sensitive, kept or removed'], since: ['none', 'since when'], statement: ['none', 'the reasons given'] },
     },
     ledger: {
       purpose: 'One fingerprint for each shared game, so a published day never changes.', keptFor: 'For good, by design: it stays when the game is erased.',
@@ -252,7 +263,7 @@ export const DATA_MAP = {
  * Tables that hold something about a person, or a link to one, and that the code never erases on its own. Each is a
  * decision still to be made or confirmed by the owner, not a finding hidden in a sentence.
  */
-export const NO_LIMIT = Object.freeze(['life.mosaics', 'life.accounts', 'life.arcade_scores', 'life.player_ids', 'life.dao_profiles', 'life.moderation',
+export const NO_LIMIT = Object.freeze(['life.mosaics', 'life.accounts', 'life.arcade_scores', 'life.player_ids', 'life.dao_profiles', 'life.lantern_likes', 'life.lantern_worlds', 'life.moderation',
   'office.credentials', 'office.wallets', 'office.wallet_tags', 'office.tag_log', 'office.civic_community', 'office.civic_follow', 'office.civic_motion', 'office.civic_response']);
 
 /**

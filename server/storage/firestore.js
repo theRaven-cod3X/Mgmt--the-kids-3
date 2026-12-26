@@ -14,6 +14,8 @@
 //   account_subs/{subHash}   one account per Google account, created once
 //   sessions/{hash}          sign-in sessions, by the hash of the token
 //   invites/{sender}         latest private invitation per account, code digest only
+//   lantern_worlds/{W-id}    a finished lantern game an adult shared: what the server worked out, and how many like it
+//   lantern_likes/{W-id_tag} one like of one account
 //   reports/{R-ABCD2345}     reports of a world or a nickname (the DSA's notice and action); no network address, ever
 //   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
@@ -49,6 +51,8 @@ const toDoc = (g) => ({
   parent_id: g.parentId ?? null, level: g.level ?? 0, size: g.size ?? 32, team: g.team ?? null, user_id: g.userId ?? null, end_state: g.end ?? null,
   ...(storedFacts(g.worldFacts) ? { world_facts: g.worldFacts } : {}), ...(g.profileVersion === 1 ? { profile_version: 1 } : {}),
 });
+/** @type {(d: import('../types.js').LanternDoc) => import('../types.js').LanternWorld} */
+const toLantern = (d) => ({ id: d.id, tag: d.tag, number: d.number, land: d.land, stars: d.stars, won: d.won, picture: d.picture, createdAt: d.created_at, likes: d.likes });
 /** @type {(d: GameDoc) => Game} */
 const toGame = (d) => d && ({
   id: d.id, small: d.small, big: d.big, guess: d.guess, alive: !!d.alive, right: !!d.right, generations: d.generations, levels: d.levels,
@@ -266,6 +270,10 @@ export function createFirestoreStore({ client }) {
     // Each batch removes its public and private contributions in the same commit.
     // Keep the tag-only scan so even a restored game missing created_at can be erased.
     async erasePlayer(tag, { keepNumber = false, keepArcade = false } = {}) {
+      if (!keepArcade) {
+        for (const id of await this.lanternLikesOf(tag)) await this.likeLantern(id, tag, false);
+        for (const w of await this.lanternsOf(tag)) await this.deleteLantern(w.id, tag);
+      }
       const batch = 100;
       let erased = 0;
       for (;;) {
@@ -315,6 +323,50 @@ export function createFirestoreStore({ client }) {
         if (!more) return erased;
       }
     },
+
+    // ---------- shared lantern worlds ----------
+    async saveLantern(w) {
+      return transaction(async (tx, out) => {
+        const path = /** @type {const} */ (`lantern_worlds/${w.id}`);
+        if (await client.get(path, { tx })) return false;
+        out.push({ path, exists: false, set: { id: w.id, tag: w.tag, number: w.number, land: w.land, stars: w.stars, won: w.won, picture: w.picture, created_at: w.createdAt, likes: 0 } });
+        return true;
+      });
+    },
+    async getLantern(id) { const d = await client.get(`lantern_worlds/${id}`); return d ? toLantern(d.data) : null; },
+    async listLanterns(order, limit) {
+      return (await client.query({ collection: 'lantern_worlds', orderBy: order === 'likes' ? [['likes', 'desc'], ['created_at', 'desc'], ['__name__', 'desc']] : [['created_at', 'desc'], ['__name__', 'desc']], limit })).map((d) => toLantern(d.data));
+    },
+    async lanternsOf(tag) {
+      return (await client.query({ collection: 'lantern_worlds', where: [['tag', '==', tag]] })).map((d) => toLantern(d.data))
+        .sort((a, b) => (a.createdAt + a.id < b.createdAt + b.id ? 1 : -1));
+    },
+    // Its likes go first, in batches. The last batch and the world go together, so no like stays behind without its world.
+    async deleteLantern(id, tag) {
+      for (;;) {
+        const done = await transaction(async (tx, out) => {
+          const path = /** @type {const} */ (`lantern_worlds/${id}`), world = await client.get(path, { tx });
+          if (world?.data.tag !== tag) return 'none';
+          const likes = await client.query({ collection: 'lantern_likes', where: [['world_id', '==', id]], limit: 400, tx });
+          for (const like of likes) out.push({ path: `lantern_likes/${like.id}`, delete: true });
+          if (likes.length === 400) { out.push({ path, set: {}, merge: true, increment: { likes: -400 } }); return 'more'; }
+          out.push({ path, delete: true, exists: true });
+          return 'gone';
+        });
+        if (done !== 'more') return done === 'gone';
+      }
+    },
+    async likeLantern(id, tag, on) {
+      return transaction(async (tx, out) => {
+        const path = /** @type {const} */ (`lantern_worlds/${id}`), mine = /** @type {const} */ (`lantern_likes/${id}_${tag}`);
+        const world = await client.get(path, { tx }), before = await client.get(mine, { tx });
+        if (!world) return null;
+        if (!!before === on) return world.data.likes;
+        out.push(on ? { path: mine, set: { world_id: id, tag }, exists: false } : { path: mine, delete: true }, { path, set: {}, merge: true, increment: { likes: on ? 1 : -1 } });
+        return world.data.likes + (on ? 1 : -1);
+      });
+    },
+    async lanternLikesOf(tag) { return (await client.query({ collection: 'lantern_likes', where: [['tag', '==', tag]] })).map((d) => d.data.world_id).sort(); },
 
     async issueInvite(owner, playerNumber, invite) {
       await transaction(async (tx, out) => {
