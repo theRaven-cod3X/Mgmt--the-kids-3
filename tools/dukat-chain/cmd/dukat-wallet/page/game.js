@@ -548,7 +548,7 @@ function card(w) {
   if (w.asked) text.append(work(w) || '');
   if (page.me && w.asked && !w.stake) button('Help it grow', () => stake(w), 'go', 'You stake a little, and your computer searches for the bigger board. If it finds one first, two thirds of the fee are yours.');
   button('Watch its life', look_at(w));
-  if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'), '', 'Without it you cannot finish a search here.');
+  if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake comes back in 7 days'), '', 'Without it you cannot finish a search here.');
   text.append(acts);
   return el('li', { className: 'block world' }, picture(w), text);
 }
@@ -637,7 +637,7 @@ function stand(w) {
   add(w.carries && number(w.carries.earned) !== '0', 'Collect ' + nice(w.carries?.earned || '0') + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'), '', 'Brings what this world has earned into your wallet.');
   add(w.asked, 'Take the request back', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
   add(w.sought?.mine, 'Take the planet request back', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
-  add(w.stake, 'Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'), '', 'Without it you cannot finish a search here.');
+  add(w.stake, 'Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake comes back in 7 days'), '', 'Without it you cannot finish a search here.');
   add(w.carries?.cost, w.carries?.automatic ? 'Add to the deposit' : 'Grow automatically', () => automate(w), '', 'The world asks for bigger boards by itself and pays from a deposit. You can stop at any time.');
   add(w.carries?.automatic, 'Stop growing automatically', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
   add(w.settled && !w.asked && !w.playing, 'Give it away', () => form('give', w));

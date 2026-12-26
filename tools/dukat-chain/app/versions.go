@@ -32,4 +32,7 @@ var versions = []step{
 	// The validators' model chooses how Beep plays a lantern game, a day ahead (../dukat/proof.go), and he adapts to each
 	// player (../mining/beep.go).
 	{name: "beeps-plans"},
+	// Staying away costs stake again, more each time in a year (../dukat/ground.go). A solver rests after three false
+	// answers, the Assembly can ban one, and a stake waits seven days after its player left (../mining/standing.go).
+	{name: "fair-penalties"},
 }

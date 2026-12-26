@@ -177,8 +177,12 @@ func (k Keeper) restShort(ctx context.Context, atWork int) error {
 
 // ---------- Staying away ----------
 
+// sleepCuts is what staying away costs, in hundredths of a percent of the stake: the first rest within a year, the
+// second, and every one from the third on (the owner's choice of 26 December 2026).
+var sleepCuts = []int64{10, 100, 500}
+
 // Absences is x/staking for x/slashing. A validator that stays away for long rests until it comes back, and three such
-// times in a year put its recall to the vote, but silence costs no stake.
+// times in a year put its recall to the vote. Each rest costs a part of the stake, and more each time.
 type Absences struct {
 	*stakingkeeper.Keeper
 	watch Keeper
@@ -198,5 +202,10 @@ func (a *Absences) SlashWithInfractionReason(ctx context.Context, signer sdk.Con
 	if err != nil {
 		return math.ZeroInt(), err
 	}
-	return math.ZeroInt(), a.watch.noteAbsence(ctx, operator)
+	rests, err := a.watch.noteAbsence(ctx, operator)
+	if err != nil || rests == 0 {
+		return math.ZeroInt(), err
+	}
+	cut := math.LegacyNewDecWithPrec(sleepCuts[min(rests, len(sleepCuts))-1], 4)
+	return a.Keeper.SlashWithInfractionReason(ctx, signer, height, power, cut, why)
 }

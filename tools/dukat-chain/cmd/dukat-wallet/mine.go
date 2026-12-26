@@ -375,6 +375,14 @@ func (d *digger) step(ctx context.Context) (state string, err error) {
 		if err != nil {
 			return "", plain(err)
 		}
+		// A stake that left another world waits seven days, but the chain puts it behind the next world at once.
+		if standing, err := mining.NewQueryClient(c).Solver(ctx, &mining.QuerySolverRequest{Address: who.String()}); err == nil {
+			for _, l := range standing.Leaving {
+				if waits, ok := math.NewIntFromString(l.Amount); ok {
+					has.Amount = has.Amount.Add(waits)
+				}
+			}
+		}
 		if has.Amount.LT(least.AddRaw(digReserve)) {
 			d.looking.rest()
 			return "coins", nil

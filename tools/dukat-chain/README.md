@@ -28,7 +28,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | No validator with a third of all stake, or twice an equal share | Checked on every new delegation once there are four validators. Leaving is never refused |
 | The Founder's locked pools never stake | A list in the genesis. The workshop has no such pools |
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
-| Staying away: jail, and no stake | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts it and takes nothing |
+| Staying away: jail, and a part of the stake that grows | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts the rests of a year and takes 0.1% for the first, 1% for the second and 5% from the third on (the owner's choice of 26 December 2026; the Charter still says that silence costs nothing) |
 | All validators grow one planet | One generation in each block, a race for new ground, a warning for the first false drawing and 5% for each one after it ([rules](../../docs/PLANET.md)) |
 | Below 1,000 dukáty through that penalty: 30 days to top up | Then the validator rests until it has them. This waits while fewer than four others would stay |
 | 5% a year from the reserve, the rest stays owed | Paid every block to the validators that signed the block before, by their stake. A validator that was away earns nothing for that block, and its part stays in the reserve |
@@ -294,6 +294,9 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - If the beacon stops for good, a tie in an election or in the Games cannot be broken, and that seat stays empty.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
+- The Assembly's ban of a solver (`MsgBanSolver`) has no action in the timelock contract yet, like the mining settings. Until it has one, only the pause after three false answers works on a running chain.
+- A ban or a pause holds an address. A new wallet gets around it, at the price of a new stake.
+- A stake that left a world waits seven days before it is paid out. Behind another world it can go at once.
 - Tips go to all validators by stake, not to the one that made the block.
 - The validators' two ninths of a growth fee go to all validators by stake, like tips, not by who played the board. A validator that is away for one block still gets its part of tips and fees, though not of the 5%.
 - The Charter and the tokenomics still say that the solver gets the whole growth fee and that jobs share a hundredth of the pool a day. Their wording is the Founder's to give.

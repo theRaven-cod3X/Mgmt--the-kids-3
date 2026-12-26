@@ -274,6 +274,9 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	if open == nil || open.Playing() || open.Revision != msg.Revision || open.Target != msg.Target || !bytes.Equal(msg.Drawn, Drawn(open.Drawing)) {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("nobody is asking for this answer now")
 	}
+	if err := k.maySolve(ctx, solver); err != nil {
+		return nil, err
+	}
 	rules, err := k.rules(ctx)
 	if err != nil {
 		return nil, err
@@ -307,6 +310,9 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		left := stake.Sub(lost)
 		now.EventManager().EmitEvent(sdk.NewEvent("false_answer", sdk.NewAttribute("world", w.Id),
 			sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("burned", lost.String())))
+		if err := k.noteFalse(ctx, solver); err != nil {
+			return nil, err
+		}
 		return &MsgSolveWorldResponse{Paid: "0"}, k.save(ctx, key(stakePrefix, w.Id, solver...), &left)
 	}
 	fee, ok := math.NewIntFromString(open.Fee)

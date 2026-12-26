@@ -30,6 +30,8 @@ service Msg {
   rpc SolveWorld(MsgSolveWorld) returns (MsgSolveWorldResponse);
   // SetRules changes the numbers below. Only the Assembly's timelock may send it.
   rpc SetRules(MsgSetRules) returns (MsgSetRulesResponse);
+  // BanSolver keeps an address from handing in answers, or lets it again. Only the Assembly's address may send it.
+  rpc BanSolver(MsgBanSolver) returns (MsgBanSolverResponse);
 }
 
 message MsgPlayPip {
@@ -153,7 +155,10 @@ message MsgLeaveWorld {
   string id = 2;
 }
 
-message MsgLeaveWorldResponse {}
+message MsgLeaveWorldResponse {
+  // free_at is when the stake comes back, in Unix seconds.
+  int64 free_at = 1;
+}
 
 message MsgSolveWorld {
   option (cosmos.msg.v1.signer) = "solver";
@@ -186,12 +191,24 @@ message MsgSetRules {
 
 message MsgSetRulesResponse {}
 
+message MsgBanSolver {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/BanSolver";
+  string authority = 1;
+  string solver = 2;
+  bool banned = 3;
+}
+
+message MsgBanSolverResponse {}
+
 service Query {
   rpc World(QueryWorldRequest) returns (QueryWorldResponse);
   // Worlds lists every NFT, without the boards.
   rpc Worlds(QueryWorldsRequest) returns (QueryWorldsResponse);
   rpc Stake(QueryStakeRequest) returns (QueryStakeResponse);
   rpc Rules(QueryRulesRequest) returns (QueryRulesResponse);
+  // Solver is how one address stands: its false answers, a pause, a ban, and stakes on their way back.
+  rpc Solver(QuerySolverRequest) returns (QuerySolverResponse);
   // Planet is the world that all validators grow together (docs/PLANET.md), and what it waits for.
   rpc Planet(QueryPlanetRequest) returns (QueryPlanetResponse);
   // PlanetPicture shrinks the planet to 512 by 512 points. It is what this node has computed last.
@@ -292,6 +309,27 @@ message QueryStakeRequest {
 
 message QueryStakeResponse {
   string stake = 1;
+}
+
+message QuerySolverRequest {
+  string address = 1;
+}
+
+message QuerySolverResponse {
+  // false_answers are the moments of the false answers of the last 30 days, in Unix seconds.
+  repeated int64 false_answers = 1;
+  // paused_until is 0 for a solver that may answer.
+  int64 paused_until = 2;
+  bool banned = 3;
+  repeated Leaving leaving = 4 [(gogoproto.nullable) = false];
+}
+
+// Leaving is a stake that waits to come back to its player.
+message Leaving {
+  string world = 1;
+  string player = 2;
+  string amount = 3;
+  int64 free_at = 4;
 }
 
 message QueryRulesRequest {}

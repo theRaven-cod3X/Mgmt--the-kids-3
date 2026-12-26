@@ -233,7 +233,12 @@ func (s server) PlayPip(ctx context.Context, msg *MsgPlayPip) (*MsgPlayPipRespon
 }
 
 // BeginBlock settles the matches of the block before.
-func (k Keeper) BeginBlock(ctx context.Context) error { return k.settleMatches(ctx) }
+func (k Keeper) BeginBlock(ctx context.Context) error {
+	if err := k.giveBack(ctx); err != nil {
+		return err
+	}
+	return k.settleMatches(ctx)
+}
 
 // settleMatches finds what each match came to. Each has paid its gas, which bounds how many there are.
 func (k Keeper) settleMatches(ctx context.Context) error {
