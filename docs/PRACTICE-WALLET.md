@@ -94,9 +94,18 @@ Only members vote, one vote each. On a practice chain the validators' operators 
 | Wait | nothing to do | 7 minutes for a payment, 3 for a new member |
 | Carry it out | `dukat-wallet carry-out founder 1` | then |
 
-`dukat-wallet proposals` shows where each one stands and what comes next. The page shows the same steps with buttons. Others can be proposed too: `--add-member`, `--remove-member`, `--stake-treasury` and [`--upgrade`](LAPTOP-CHAIN.md#when-the-program-changes) with `--program`, or a text that carries out nothing. A member who is not the Founder first needs other members to `endorse` the proposal. A new member's vote counts after 30 of the Charter's days.
+`dukat-wallet proposals` shows where each one stands and what comes next. The page shows the same steps with buttons. Others can be proposed too: `--add-member`, `--stake-treasury` and [`--upgrade`](LAPTOP-CHAIN.md#when-the-program-changes) with `--program`, or a text that carries out nothing. A member who is not the Founder first needs other members to `endorse` the proposal. A new member's vote counts after 30 of the Charter's days.
 
 **Try it first.** `dukat-wallet try 1` carries out proposal 1 on a copy of the chain in the node's memory, as if the vote were won now, and lists what changed, such as the treasury before and after. If it can't work, it says why. With `--try` after a `propose` command you see the same before the proposal is sent. Nothing is signed, and the chain itself does not change. The answer is true for today: money and rules can be different when the vote is over.
+
+**The lantern.** For each proposal the lot gives one member the task to write the best case against it. The proposer and whoever gives the official opinion are not drawn. It stops nothing: if nobody lights it, or the member stays silent, the vote goes on.
+
+| What | In the terminal | When, with quick days |
+| --- | --- | --- |
+| Draw the member | `dukat-wallet jury lantern founder 1` | half a minute after the talk begins |
+| Write the case against, if the lot drew you | `dukat-wallet jury against second 1 "It can wait."` | until the vote is over. Until it opens you can change your text |
+
+A chain that began before the lantern gets it with a [new version of its program](LAPTOP-CHAIN.md#when-the-program-changes).
 
 A ballot is final, and everyone can see it.
 
@@ -192,6 +201,7 @@ On a chain that already runs, each of them needs a vote of its own ("let in a me
 - **They back everything** a member proposes and everyone who stands, because backing only means that there should be a vote.
 - **In an election** the first person who stands gets two of them as rivals. A candidate needs ten others, and they are only nine for each other. So a practice member is on the ballot only if you back them.
 - **On a jury** they guess. They cannot look a fact up.
+- **With the lantern** they write the same few questions each time. Jonas lights it if nobody else has after a minute.
 - **What was decided is left to you:** they never queue or carry out a decision, and they send no coins.
 
 Their keys lie open in `~/.dukat-practice-members`, because nobody types a passphrase for them. So never send them anything you want to keep. Stop them before you copy that folder to another computer, or they act twice.

@@ -19,6 +19,9 @@
 //!   and publish what they recommend. It advises: most answers win, and the vote goes on whatever it says.
 //! - **The common life** (dao-civic): a jury says whether a grant's work was done, whether what an honour was given for
 //!   happened, and whether a mosaic keeps the rules.
+//! - **The lantern.** For each proposal one member drawn by lot writes the best case against it, which stands beside the
+//!   Senate's opinion. The proposer and those who give the opinion are not drawn. It stops nothing and holds nothing up:
+//!   if nobody draws the member, or the member stays silent, the vote goes on.
 //! - **Facts are never erased.** The Assembly may put its own verdict on top after a members' initiative.
 //! - A panel's answers and every opened answer are public.
 //! - **Pay for jury duty** (Part IX). When a case closes with a verdict, every juror who answered is owed the amount
@@ -34,7 +37,7 @@ use cosmwasm_std::{
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::jury::*;
 use dao_common::life::{salt_ok, seal};
-use dao_common::msg::{assembly, civic, members};
+use dao_common::msg::{assembly, civic, members, senate};
 use dao_common::{checksum_ok, day_secs, is_home, jury_heard, jury_opening_days, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY, SUBDENOM};
 use drand_verify::{derive_randomness, G2PubkeyRfc, Pubkey};
 use serde::{Deserialize, Serialize};
@@ -124,6 +127,14 @@ const FACTS: Map<(&str, u64), Fact> = Map::new("facts");
 /// Which world each verdict is about, in the order they were made.
 const ORDER_OF_FACTS: Map<u64, String> = Map::new("order_of_facts");
 const FACT_COUNT: Item<u64> = Item::new("fact_count");
+/// The member drawn to write against each proposal, and what they wrote.
+#[derive(Serialize, Deserialize, Clone)]
+struct Lantern {
+    bearer: Addr,
+    text: Option<String>,
+    written: Option<u64>,
+}
+const LANTERNS: Map<u64, Lantern> = Map::new("lanterns");
 /// Pay that waits for each juror, and for all of them together.
 const OWED: Map<&Addr, Uint128> = Map::new("owed");
 const OWED_TO_ALL: Item<Uint128> = Item::new("owed_to_all");
@@ -487,6 +498,83 @@ fn answered(deps: DepsMut, cfg: &Config, id: u64, mut c: Case, who: &Addr, answe
     Ok(Response::new().add_messages(took_part(cfg, who)?).add_attribute("action", "answer").add_attribute("case", id.to_string()))
 }
 
+/// A proposal with the round that draws its lantern's bearer, or None before its deliberation begins. The moment
+/// deliberation began sets the round, so whoever brings it cannot try for a better one.
+fn lantern_round(deps: Deps, cfg: &Config, id: u64) -> StdResult<Option<(assembly::ProposalResponse, u64, u64)>> {
+    let p: assembly::ProposalResponse = deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Proposal { id })?;
+    Ok(p.submitted.map(|began| (p, began, next_round(cfg, began))))
+}
+
+/// Is there still a vote to come, for which the case against could matter?
+fn undecided(p: &assembly::ProposalResponse) -> bool {
+    use assembly::Status::*;
+    matches!(p.status, Deliberation | Voting { .. } | Gap | Review)
+}
+
+/// Who writes the official opinion: the Founder in the founding term, the seated senators after it.
+fn advisers(deps: Deps, cfg: &Config) -> StdResult<Vec<String>> {
+    let c: assembly::ConfigResponse = deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Config {})?;
+    if c.founding {
+        return Ok(vec![c.founder]);
+    }
+    let Some(senate) = c.senate else { return Ok(vec![]) };
+    let seats: Vec<senate::SeatResponse> = deps.querier.query_wasm_smart(senate, &senate::QueryMsg::Seats { term: None })?;
+    Ok(seats.into_iter().filter_map(|s| s.holder).filter(|h| h.left.is_none()).map(|h| h.addr).collect())
+}
+
+fn light(deps: DepsMut, cfg: &Config, id: u64, signature: &[u8]) -> StdResult<Response> {
+    let Some((p, began, round)) = lantern_round(deps.as_ref(), cfg, id)? else {
+        return Err(refused("A proposal gets its lantern when its deliberation begins."));
+    };
+    if LANTERNS.has(deps.storage, id) {
+        return Err(refused("This proposal's lantern is already lit."));
+    }
+    if !undecided(&p) {
+        return Err(refused("This proposal's vote is over."));
+    }
+    if !signed(cfg, round, signature)? {
+        return Err(refused(format!("This is not round {round} of the beacon.")));
+    }
+    let mut seed = b"lantern".to_vec(); // never the seed of a jury
+    seed.extend(id.to_be_bytes());
+    seed.extend(derive_randomness(signature));
+    let mut except = advisers(deps.as_ref(), cfg)?;
+    except.push(p.proposer);
+    let among: u64 = deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::JoinedFor { at: began })?;
+    let lot = members::QueryMsg::Lot { seed: seed.into(), among, seats: 1, except };
+    let drawn: Vec<String> = deps.querier.query_wasm_smart(&cfg.members, &lot)?;
+    let Some(bearer) = drawn.into_iter().next() else {
+        return Err(refused("There is nobody to draw besides the proposer and those who give the opinion."));
+    };
+    LANTERNS.save(deps.storage, id, &Lantern { bearer: Addr::unchecked(&bearer), text: None, written: None })?;
+    Ok(Response::new().add_attribute("action", "light").add_attribute("proposal", id.to_string()).add_attribute("bearer", bearer))
+}
+
+fn against(deps: DepsMut, cfg: &Config, who: &Addr, id: u64, text: String, now: u64) -> StdResult<Response> {
+    let mut l = LANTERNS
+        .may_load(deps.storage, id)?
+        .filter(|l| l.bearer == who)
+        .ok_or_else(|| refused("The lot did not give you this proposal's lantern."))?;
+    if text.trim().is_empty() || text.chars().count() > 2000 {
+        return Err(refused("The case against has 1 to 2,000 letters."));
+    }
+    let p: assembly::ProposalResponse = deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Proposal { id })?;
+    if !undecided(&p) {
+        return Err(refused("This proposal's vote is over."));
+    }
+    if l.text.is_some() && now >= vote_opens(&p) {
+        return Err(refused("The vote has opened, so your text stays as it is."));
+    }
+    (l.text, l.written) = (Some(text), Some(now));
+    LANTERNS.save(deps.storage, id, &l)?;
+    Ok(Response::new().add_messages(took_part(cfg, who)?).add_attribute("action", "against").add_attribute("proposal", id.to_string()))
+}
+
+/// When the first vote opens, or opened. A review can set a vote aside, and then the earlier one counts.
+fn vote_opens(p: &assembly::ProposalResponse) -> u64 {
+    p.set_aside.iter().chain(&p.rounds).map(|r| r.opens).min().unwrap_or(0)
+}
+
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
 pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> StdResult<Response> {
     let mut cfg = CONFIG.load(deps.storage)?;
@@ -608,6 +696,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 .add_attribute("paid", now_paid.to_string())
                 .add_attribute("still_owed", (owed - now_paid).to_string()))
         }
+        ExecuteMsg::Light { proposal, signature } => light(deps, &cfg, proposal, &signature),
+        ExecuteMsg::Against { proposal, text } => against(deps, &cfg, &info.sender, proposal, text, now),
         ExecuteMsg::SetRules { rules } => {
             only_timelock()?;
             if let Some(why) = rules.problem() {
@@ -724,6 +814,18 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
         QueryMsg::RoundFrom { at } => {
             let round = round_from(&cfg.beacon, at);
             to_json_binary(&RoundResponse { round, at: round_at(&cfg.beacon, round) })
+        }
+        QueryMsg::Lantern { proposal } => {
+            let l = LANTERNS.may_load(deps.storage, proposal)?;
+            to_json_binary(&lantern_round(deps, &cfg, proposal)?.map(|(p, _, round)| LanternResponse {
+                round,
+                round_at: round_at(&cfg.beacon, round),
+                open: undecided(&p) && l.as_ref().map_or(true, |l| l.text.is_none()),
+                final_from: vote_opens(&p),
+                bearer: l.as_ref().map(|l| l.bearer.to_string()),
+                written: l.as_ref().and_then(|l| l.written),
+                text: l.and_then(|l| l.text),
+            }))
         }
         QueryMsg::Randomness { round, signature } => {
             if !signed(&cfg, round, &signature)? {

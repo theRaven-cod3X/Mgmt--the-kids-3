@@ -90,6 +90,7 @@ The seat for Children and future generations is held by an adult who speaks for 
 - **Every senator has one vote in the Assembly**, like every member.
 - **Deliberation.** Every proposal goes to the Senate first, for up to **21 days**. The Senate publishes an **opinion with its reasons** (for, against, or amended with the proposer's consent). The opinion is shown next to the ballot.
 - **No pocket veto.** When the 21 days are over, the vote opens, whether or not the Senate has published an opinion.
+- **The Lantern.** For every proposal, one member drawn by lot writes the best case against it. The proposer and those who give the official opinion are not drawn. The text is shown beside the opinion. The member can change it until the vote opens. It stops nothing: if nobody writes, the vote opens all the same.
 - **State of the DAO.** In the last year of every term, the Senate puts the **continuation** of the DAO to the vote: how it goes on, and what changes for the next three years.
 - **Report.** At the end of the term, the Senate publishes a report. The Assembly votes on it (**discharge**), as the European Parliament does for the Commission's budget. A refused discharge is a public judgement, and voters remember it at the next election.
 - **Conflicts of interest.** A senator declares any interest in a proposal and stays out of the Senate's deliberation on it.

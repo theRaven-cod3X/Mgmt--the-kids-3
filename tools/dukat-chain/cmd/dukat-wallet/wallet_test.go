@@ -181,6 +181,7 @@ func TestJuryIntents(t *testing.T) {
 			`{"open_answer":{"case":4,"answer":"contested","salt":"` + strings.Repeat("ab", 32) + `"}}`},
 		{intent{Do: "close_case", ID: 4}, `{"close":{"case":4}}`},
 		{intent{Do: "claim_pay"}, `{"claim_pay":{}}`},
+		{intent{Do: "write_against", ID: 3, Text: " It can wait. "}, `{"against":{"proposal":3,"text":"It can wait."}}`},
 	} {
 		msg, err := c.message(context.Background(), me, x.in)
 		require.NoError(t, err)

@@ -132,6 +132,22 @@ func TestPracticeMembersSitOnAJury(t *testing.T) {
 	require.Empty(t, alma.next(v, nil))
 }
 
+func TestPracticeMembersCarryTheLantern(t *testing.T) {
+	l := &lanternView{RoundAt: 480, Open: true}
+	v := &view{ChainID: "c", Address: "me", DaySeconds: 60, Time: 500, Proposals: []proposalView{{ID: 2, State: "deliberation", Lantern: l}}}
+	alma, jonas := practiceMembers[0], practiceMembers[9]
+	require.Empty(t, jonas.next(v, nil), "a person may bring the number first")
+	v.Time = 541
+	require.Equal(t, "light_lantern", jonas.next(v, nil)[0].Do)
+	require.Empty(t, alma.next(v, nil))
+	l.Bearer = "another"
+	require.Empty(t, jonas.next(v, nil))
+	l.Bearer, l.Mine = "me", true
+	require.Equal(t, "write_against", alma.next(v, nil)[0].Do)
+	l.Text, l.Open = "No.", false
+	require.Empty(t, alma.next(v, nil))
+}
+
 func TestPracticeKeysStayInTheirFolder(t *testing.T) {
 	setPrefixes()
 	dir := filepath.Join(t.TempDir(), "members")
