@@ -348,7 +348,8 @@ body[data-place] .scene-game .beat-pads button.beat-on {
   .scene-game .sf-panel .sf-scene { height: clamp(128px,41dvh,180px); }
   .scene-game .scene-quiz .sq-chat { min-height: 112px; padding: 8px; }
   .scene-game .scene-quiz .sq-chat .sq-picture { width: min(96px,23%); }
-  .scene-game .scene-quiz .sq-choices:not(.sq-seats) { grid-auto-flow: column; }
+  /* Side by side only while every answer keeps room for its longest word. */
+  .scene-game .scene-quiz .sq-choices:not(.sq-seats) { grid-template-columns: repeat(auto-fit,minmax(min(13em,100%),1fr)); }
   .scene-game .arcade-setting { padding-block: 4px; }
   .scene-game .pa-mail .arcade-setting { padding: 2%; }
   .scene-game .pa-seed > .arcade-setting { grid-area: 1 / 2 / span 3 / 3; }

@@ -68,7 +68,8 @@ async function solve(dialog, id) {
     for (let i = 0; i < 5; i++) await click('[data-route=clear]');
   } else if (id === 'ai') {
     for (let i = 0; i < 3; i++) {
-      await click('.sq-answer', i % 2);
+      assert.equal(await dialog.locator('.sq-answer').count(), 3, 'every question has a middle answer');
+      await click('.sq-answer', 2 - i);
       if (i < 2) await click('.sq-next');
     }
   } else if (id === 'music') {

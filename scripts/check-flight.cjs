@@ -30,7 +30,7 @@ async function questions(page, skip = true) {
   else for (let more = 6; more > 0; more--) {
     assert.equal(await panel.locator('.quiz-left').textContent(), String(more));
     assert.equal(await panel.locator('.quiz-said').textContent(), 'Questions to go: ' + more);
-    await panel.locator('.quiz-options button').nth(more % 2).press('Enter');
+    await panel.locator('.quiz-options button').nth(more % 3).press('Enter');
     assert.match(await panel.locator('.quiz-reply').textContent(), /^Pip says “.+”$/);
     await page.clock.fastForward(60000); // nobody is hurried
     assert.equal(await panel.locator('.quiz-next').textContent(), more > 1 ? 'Next question' : 'Start the countdown');

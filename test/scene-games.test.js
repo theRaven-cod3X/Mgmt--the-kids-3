@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chapters } from '../public/film.js';
 import { gameForShot, sceneGames } from '../public/scene-games.js';
+import { questions } from '../public/scene-quiz.js';
 import { LANGUAGES } from '../public/config.js';
 import { inEveryLanguage } from '../public/i18n.js';
 
@@ -31,6 +32,22 @@ test('each menu title and scene action has a translation in every human language
       assert.ok(words[lang], lang + ' ' + label);
       if (label.includes('{n}')) assert.match(words[lang], /\{n\}/);
     }
+  }
+});
+
+test('every question in Pip’s quiz has three answers with a reply, and the middle one stays last', () => {
+  for (const audience of /** @type {const} */ (['grown', 'kids'])) {
+    for (const variant of [0, 1]) {
+      const steps = questions(variant, audience);
+      assert.equal(steps.length, 3);
+      for (const { question, replies } of steps) assert.equal(new Set(replies.map(([label]) => label)).size, 3, question);
+      for (const { replies } of steps.slice(0, 2)) {
+        assert.equal(replies[2][0], 'Some of both');
+        assert.ok(replies.every(([, , answer]) => answer));
+      }
+    }
+    const first = (/** @type {number} */ variant) => questions(variant, audience)[variant].replies[0][0];
+    assert.notEqual(first(0), first(1), 'the two sides change places');
   }
 });
 
