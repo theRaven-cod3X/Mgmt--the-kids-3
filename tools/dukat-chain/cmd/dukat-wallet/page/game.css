@@ -57,10 +57,6 @@
 .ready .practice-hero .intro { inline-size: 100%; max-width: none; padding: 16px var(--gutter) 18px; }
 .ready .practice-hero h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); }
 .unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.way { font-size: .95rem; margin-top: -6px; font-variant-numeric: tabular-nums; }
-.now progress { inline-size: 100%; block-size: 14px; margin-top: 12px; accent-color: var(--go); }
-#now-go .go { flex: 1; min-height: 62px; font-size: 1.2rem; }
-.now details { margin-top: 12px; }
 #now-facts { display: grid; gap: 4px; margin-bottom: 14px; color: var(--quiet); overflow-wrap: anywhere; }
 .ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: 8px; }
 .ends[hidden] { display: none; }
@@ -113,46 +109,15 @@
 @media (min-width: 900px) and (min-height: 481px) { #beep { width: min(980px, 94vw); } }
 #beep .says { font-weight: 750; color: light-dark(#6b22a3, #dcb0ff); }
 
-/* The way to a planet: a road of steps, with Beep and the planet standing on it. */
-.ladder { list-style: none; padding: 4px 0 0; display: flex; align-items: center; gap: 5px; }
-.ladder li { padding: 0; grid-template-columns: 1fr; position: relative; flex: 1; display: grid; place-items: center; block-size: 12px; border-radius: 6px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
-.ladder .done { background: var(--go); box-shadow: inset 0 -3px 0 var(--go-edge); }
-.ladder .now { background: var(--here); block-size: 20px; box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px var(--hue); }
-.ladder :is(.beep, .planet) { flex: 0 0 38px; block-size: 38px; border-radius: 11px; }
-.ladder .planet { border-radius: 50%; }
-.ladder svg { inline-size: 24px; block-size: 24px; fill: none; stroke: var(--quiet); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.ladder .beep svg { stroke: light-dark(#8a35c4, #d18cff); }
-.ladder .beep .eyes { fill: light-dark(#8a35c4, #d18cff); stroke: none; }
-.ladder .done svg, .ladder .done.beep svg { stroke: #fff; }
-.ladder .done .eyes { fill: #fff; }
-.ladder .now svg, .ladder .now.beep svg { stroke: var(--ink); }
-.ladder .now .eyes { fill: var(--ink); }
-
-/* Drawing: the board of the present is small, the one of the future large, and what to draw with lies below them. */
-.now { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px 16px; margin: 0; padding: 16px 16px 20px; }
-.now[hidden] { display: none; }
-.now figure { margin: 0; min-inline-size: 0; }
-.now .do { align-self: center; min-inline-size: 0; }
-.now h2 { margin-bottom: 6px; font-size: clamp(1.45rem, 5vw, 2.1rem); line-height: 1.12; }
-.now > :is(.large-state, .menu-place, .after), .now.alone > .small-state, .now.alone > .do { grid-column: 1 / -1; }
-.now.alone #now-board { max-inline-size: 46dvh; }
 figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 figcaption b { padding: 1px 10px 2px; border-radius: 99px; background: var(--here); color: var(--ink); font-size: .9rem; }
-.large-state figcaption b, .two figure + figure figcaption b { background: var(--word); color: var(--ground); }
+.two figure + figure figcaption b { background: var(--word); color: var(--ground); }
 figcaption .count { margin: 0 0 0 auto; padding: 0; min-height: 0; font-weight: 800; }
-.easel, #now-board, .next-board { display: block; inline-size: 100%; aspect-ratio: 1; border: 2px solid var(--rule); border-radius: 8px; background: var(--well); overflow: hidden; }
-#now-board, #next-board { image-rendering: pixelated; }
+.easel { display: block; inline-size: 100%; aspect-ratio: 1; border: 2px solid var(--rule); border-radius: 8px; background: var(--well); overflow: hidden; }
 .easel { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
 .easel:focus-visible { outline: 3px solid var(--hue); outline-offset: 2px; }
-.easel[hidden], .next-board[hidden] { display: none; }
-.next-board { background: repeating-linear-gradient(45deg, var(--well) 0 9px, var(--rule) 9px 10px); }
-#next-board { display: block; inline-size: 50%; aspect-ratio: 1; background: var(--well); }
-.large-state > p { margin-top: 6px; }
+.easel[hidden] { display: none; }
 #ask { margin: 4px 0 10px; font-size: 1.25rem; }
-.now progress { appearance: none; border: 0; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; block-size: 18px; }
-.now progress::-webkit-progress-bar { background: var(--well); }
-.now progress::-webkit-progress-value { background: var(--go); border-radius: 9px; transition: inline-size .4s; }
-.now progress::-moz-progress-bar { background: var(--go); border-radius: 9px; }
 
 /* The player's colours. */
 .dots { display: grid; grid-template-columns: repeat(5, minmax(0, 44px)); gap: 4px; margin-top: 8px; }
@@ -193,22 +158,6 @@ figcaption .count { margin: 0 0 0 auto; padding: 0; min-height: 0; font-weight: 
 .maker label { margin: 0; }
 .off-colour { color: var(--bad); font-weight: 750; }
 :is(.zoom, .menu > div)[hidden], .plays .zoom { display: none; }
-@media (min-width: 760px) {
-  .now { grid-template-columns: minmax(0, 260px) minmax(0, 440px) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 14px 26px; padding: 24px 26px 26px; }
-  .now > .small-state { grid-area: 1 / 1; }
-  .now > .do { grid-area: 2 / 1 / span 3 / auto; align-self: start; }
-  .now > .large-state { grid-area: 1 / 2 / span 4 / auto; }
-  .now > .menu-place { grid-area: 1 / 3 / span 2 / auto; }
-  .now > .after { grid-area: 3 / 3 / span 2 / auto; }
-  .now > .menu-place[hidden] + .after { grid-area: 1 / 3 / span 4 / auto; align-self: center; }
-  .now.alone > .do { grid-column: 2 / -1; grid-row: 1; align-self: center; } .now.alone > .small-state { grid-column: 1; } .now.alone > .after { grid-area: 2 / 2 / auto / -1; }
-  .now .tiles { flex-wrap: wrap; overflow: visible; }
-}
-@media (min-width: 760px) and (max-width: 1079px) {
-  .now { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
-  .now > .menu-place { grid-area: 5 / 1 / auto / -1; } .now > .after, .now > .menu-place[hidden] + .after { grid-area: 6 / 1 / auto / -1; }
-}
-
 /* The result of a match with Pip. */
 #generation { min-height: 1.5em; }
 .score div { border-radius: 12px; border: 2px solid var(--rule); }

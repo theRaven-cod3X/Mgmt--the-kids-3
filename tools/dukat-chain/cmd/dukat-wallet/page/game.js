@@ -1,18 +1,15 @@
 // The game page: the lantern game, the worlds it leaves, and the search that makes them grow.
 // The chain plays every game again and checks every answer. This page only draws and asks.
-import { BEEP_JOINS, LINES } from './beep.js';
+import { BEEP_FROM } from './beep.js';
 import { met, playBeep } from './beep-room.js';
 import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
 import { isOpen, isOver, lastPicked, midnight, most as mostOf, noon, pick, picks, stands } from './day-pick.js';
-import { drawing, easel, lines } from './easel.js';
-import { CORNER, HAND, handCells, handText, onNew } from './hand.js';
-import { inside, KINDS, onChain } from './palette.js';
-import { colours, held as inHand, ink, serve, show as showMenu, tellHand, zoomBar } from './shape-menu.js';
-import { first, nextStep, PLANET, PLAYED, WIDTHS } from './steps.js';
+import { onChain } from './palette.js';
+import { colours, ink } from './shape-menu.js';
+import { first, nextStep, PLANET } from './steps.js';
 import { codeOf } from './rules/world-seed.js';
-import { lanternPage } from './lantern-page.js';
+import { keptPage, lanternPage } from './lantern-page.js';
 import { landUnder } from './lantern-land.js';
-import { trimmed } from './testing.js';
 
 let seen = null; // the last answer to "game"
 let chosen = null; // the world an open form is about
@@ -25,16 +22,6 @@ const time = (s) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second',
 const square = (n) => count(n) + ' × ' + count(n);
 
 // ---------- drawing ----------
-
-const probe = document.body.appendChild(el('i', { hidden: true }));
-/** A colour of the page's style as a canvas understands it. */
-const css = (name) => { probe.style.color = 'var(' + name + ')'; return getComputedStyle(probe).color; };
-/** Fills the squares of a board that "of" gives a colour for. */
-function squaresOn(g, c, cells, colour) {
-  g.fillStyle = colour;
-  const n = Math.sqrt(cells.length);
-  cells.forEach((v, i) => { if (v) g.fillRect((i % n) * c, Math.floor(i / n) * c, c, c); });
-}
 
 // ---------- the lantern game ----------
 // The game with its own page around it (lantern-page.js). It runs on this page alone. Only a finished one goes to the
@@ -53,12 +40,13 @@ function newGame() {
       })(event);
       return kept;
     } } });
-  $('lantern-game').replaceChildren(lantern.el);
 }
+/** The world on the page, on the same screen (kept-world.js). */
+const kept = keptPage({ look: dress, you: ink(), fresh: () => { choose('new'); show(); } });
 /** The game fills what the page's head leaves of the window. */
 const fit = () => $('lantern-game').style.setProperty('--over', (innerHeight < 480 ? 0 : document.querySelector('.mast').offsetHeight) + 'px'); // on a very low window the head scrolls away
 addEventListener('resize', fit);
-colours($('colours'), () => { lantern?.recolour(ink()); shelf(seen.worlds.filter((w) => w.owner === page.me.address)); }); colours($('now-colours'));
+colours($('colours'), () => { lantern?.recolour(ink()); kept.recolour(ink()); shelf(seen.worlds.filter((w) => w.owner === page.me.address)); });
 
 const sheet = document.createElement('canvas'); // one dot a cell, before it is drawn large
 
@@ -194,7 +182,7 @@ function draw(part = 1) {
   paint($('film'), side, (i) => cells[i], part, heat && ((i) => heat.strong[i]), mineOf(open.world), stages[stage + 1]?.game, heat ? null : open.world);
   const words = part < 1 ? 'The board grows to ' + square(side * 2) + '.'
     : stages[stage].game && !generation ? 'Round ' + (stage + 1) + ' on the ' + square(side) + ' board. You, Pip and Beep have drawn.'
-    : side > 32 && !generation ? (stages[stage].round > 1 ? 'Round ' + count(stages[stage].round) + ' begins on the ' + square(side) + ' board' : 'The board grows to ' + square(side)) + '. Pip drew ' + (stages[stage].round > 1 ? 'the left half of the new squares, ' : 'the small drawing, ') + (stages[stage].own ? 'the player the rest.' : 'the solver the rest, in grey.')
+    : side > 32 && !generation ? (stages[stage].round > 1 ? 'Round ' + count(stages[stage].round) + ' begins on the ' + square(side) + ' board' : 'The board grows to ' + square(side)) + '. ' + (open.world.lanterns ? 'You, Pip and Beep each have a part of the new squares.' : 'Pip drew ' + (stages[stage].round > 1 ? 'the left half of the new squares, ' : 'the small drawing, ') + (stages[stage].own ? 'the player the rest.' : 'the solver the rest, in grey.'))
       : square(side) + ' board · ' + (stages[stage].round > 1 ? 'round ' + count(stages[stage].round) + ' · ' : '') + 'generation ' + count(generation) + ' of ' + count(lastOf(stage));
   $('generation').textContent = words;
   $('moment').setAttribute('aria-valuetext', words);
@@ -336,7 +324,7 @@ async function watch(id) {
   if (played) $('match-words').textContent = lanternWords(played) + ' The chain played the whole game again from the drawings.' + (world.grown.length > played.rounds.length ? ' On the bigger boards it keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.' : '');
   else if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
   if (world.side > 512) $('match-words').textContent += ' This shows its life up to ' + square(512) + '. The chain plays the wider boards itself, and the picture beside the world shows how they look now.';
-  $('sides').replaceChildren(...[[colourOf(world), m || played ? you : 'The player', true], [PIP, 'Pip', m || world.grown.length], [SOLVERS, played ? (others ? 'Beep and solvers' : 'Beep') : 'Solvers', played || others]].filter((side) => side[2]).map(([c, who]) => {
+  $('sides').replaceChildren(...[[colourOf(world), m || played ? you : 'The player', true], [PIP, 'Pip', m || world.grown.length], [SOLVERS, played ? 'Beep' : 'Solvers', played || others]].filter((side) => side[2]).map(([c, who]) => {
     const li = el('li', {}, el('span', { textContent: who }), ' ', el('b'));
     li.dataset.color = c;
     li.style.setProperty('--c', c < 4 && mineOf(world) || 'var(--c' + (c === SOLVERS && played ? 6 : c) + ')');
@@ -362,11 +350,14 @@ function form(id, world) {
   $(id).showModal();
 }
 
-function askToGrow(w) {
+let sown = ''; // what was drawn on the next board. Nothing of it is sent before “Grow it” is signed
+function askToGrow(w, drawing = '') {
+  sown = drawing;
   const { side, target, round, play, fee } = w.next;
   $('grow-title').textContent = round > 1 ? 'Let it live on' : 'Grow to ' + square(side);
   $('grow-words').textContent = 'Your computer looks for new squares that keep your world alive. You sign now, and once more when it has found them.'
-    + (side === BEEP_JOINS ? ' On this board Beep comes to play against you.' : side === PLANET ? ' This is the last step: as wide as a planet.' : '');
+    + (drawing ? ' You have drawn on the next board. Pip answers there with you, and Beep against you both.' : '')
+    + (side === PLANET ? ' This is the last step: as wide as a planet.' : '');
   const row = (n, words) => [el('dt', { textContent: nice(n) + ' DUKT' }), el('dd', { textContent: words })];
   $('grow-price').replaceChildren(...row(fee, 'Set aside. It comes back if your computer finds the board.'),
     ...(w.stake ? [] : row(seen.minStake, 'Staked behind this world. You can take it back at any time.')));
@@ -378,8 +369,7 @@ function askToGrow(w) {
 }
 sends($('grow').querySelector('form'), (f) => {
   const { id, next, stake: has } = chosen;
-  const drawing = sowing(chosen) ? handText(sowing(chosen).of(0)) : '';
-  return [{ do: 'open_world', world: id, maxFee: next.maxFee, ...(drawing && { drawing }), ...(f.mine && !has && { amount: number(seen.minStake) }) }, f.mine ? looks(id) : 'Your world wants to grow'];
+  return [{ do: 'open_world', world: id, maxFee: next.maxFee, ...(sown && { drawing: sown }), ...(f.mine && !has && { amount: number(seen.minStake) }) }, f.mine ? looks(id) : 'Your world wants to grow'];
 });
 
 function automate(w) {
@@ -492,24 +482,8 @@ function work(w, planet = false) {
 
 // ---------- the worlds ----------
 
-/** A world's picture, in the colours of who holds the squares, on a new canvas or on the one that is there. The board changes only when the world grows. */
-function picture(w, canvas = null) {
-  if (canvas) canvas.dataset.world = w.id;
-  else {
-    canvas = el('canvas', { width: Math.max(256, Math.min(512, w.side)), height: Math.max(256, Math.min(512, w.side)) });
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'The board now');
-  }
-  canvas.dataset.beep = w.lanterns ? '1' : '';
-  if (!w.settled) return canvas;
-  const show = (got) => {
-    if (canvas.dataset.world && canvas.dataset.world !== w.id) return; // another world is there now
-    if (got?.points) {
-      // A point stands for up to 1,024 squares, and few of them live at once.
-      const points = fromBase64(got.points), colour = colourOf(w);
-      paint(canvas, 512, (i) => (points[i] ? colour : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(points[i] / 100)), mineOf(w), false, got, w.side);
-    } else if (got?.now) paint(canvas, got.side, (i) => Number(got.now[i]), 1, null, mineOf(w), false, got);
-  };
+/** Asks how a world looks now, once for each of its boards. */
+function withBoard(w, show) {
   const key = [w.side, w.generations, w.walked, w.playing?.done].join(), had = boards.get(w.id);
   if (had?.key === key) had.got.then(show);
   else {
@@ -518,6 +492,23 @@ function picture(w, canvas = null) {
     if (had) had.got.then((got) => { show(got); return now.got; }).then(show); // the picture before stays until the new one is here
     else now.got.then(show);
   }
+}
+
+/** A world's picture, in the colours of who holds the squares, on a new canvas The board changes only when the world grows. */
+function picture(w) {
+  const canvas = el('canvas', { width: Math.max(256, Math.min(512, w.side)), height: Math.max(256, Math.min(512, w.side)) });
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'The board now');
+  canvas.dataset.beep = w.lanterns ? '1' : '';
+  if (!w.settled) return canvas;
+  const show = (got) => {
+    if (got?.points) {
+      // A point stands for up to 1,024 squares, and few of them live at once.
+      const points = fromBase64(got.points), colour = colourOf(w);
+      paint(canvas, 512, (i) => (points[i] ? colour : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(points[i] / 100)), mineOf(w), false, got, w.side);
+    } else if (got?.now) paint(canvas, got.side, (i) => Number(got.now[i]), 1, null, mineOf(w), false, got);
+  };
+  withBoard(w, show);
   return canvas;
 }
 
@@ -561,95 +552,12 @@ let shown = localStorage.getItem(CHOSEN) || ''; // the world on the page, or "ne
 function choose(id) {
   shown = id;
   localStorage.setItem(CHOSEN, id);
-  if (id === 'new') requestAnimationFrame(() => scrollTo(0, 0)); // the game is at the top of the page
+  requestAnimationFrame(() => scrollTo(0, 0)); // the game is at the top of the page, and so is a world
 }
 const look_at = (w) => async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } };
 const quietly = (act) => async () => { try { await act(); } catch (e) { tell('Not done', whyNot(e)); } };
 const searching = (s) => 'Your computer has tried ' + plural(s.tries, 'board', 'boards') + ' in ' + time(s.seconds) + '.'
   + (s.usual && s.tries > 9 && s.seconds ? ' It usually takes about ' + time(Math.round(s.usual * s.seconds / s.tries)) + ', sometimes much longer.' : '');
-
-/** The drawing for the next board of the world on the page. Nothing of it is sent before “Grow it” is signed. */
-let sown = null;
-const sowing = (w) => sown?.key === w.id + '/' + w.next?.side ? sown.draw : null;
-let corner = null; // the old board's last squares, which lie in the corner of the field
-const zoomField = $('next-state').querySelector('figcaption');
-const field = easel($('next-draw'), {
-  n: HAND, hold: inHand, ink, zoomed: zoomBar(zoomField, (by) => field.zoom(by)), open: () => Boolean(sown),
-  paint: (g, c) => {
-    if (corner) for (const [who, colour] of [[1, ink()], [4, css('--c4')], [5, css($('now-board').dataset.beep ? '--c6' : '--c5')]]) squaresOn(g, c, corner.map((v) => (v === who ? 1 : 0)), colour);
-    else { // of a wide board the page has only a small picture
-      g.save(); g.beginPath(); g.rect(0, 0, CORNER * c, CORNER * c); g.clip(); g.strokeStyle = css('--rule'); g.lineWidth = 2;
-      for (let k = -CORNER; k < CORNER; k += 2) { g.beginPath(); g.moveTo(k * c, 0); g.lineTo((k + CORNER) * c, CORNER * c); g.stroke(); }
-      g.restore();
-    }
-    squaresOn(g, c, sown ? sown.draw.of(0) : given ?? [], ink());
-    lines(g, HAND, css('--rule'));
-    g.strokeStyle = css('--hue'); g.lineWidth = 4; g.strokeRect(-4, -4, CORNER * c + 4, CORNER * c + 4);
-  },
-  free: (squares) => squares.every((i) => onNew(i) && !sown.draw.of(0)[i]) && squares.length + sown.draw.count(0) <= seen.hand,
-  put: (squares) => {
-    const left = seen.hand - sown.draw.count(0);
-    if (squares.length > left) return tellHand('Only ' + plural(left, 'square', 'squares') + ' left. Undo something first.');
-    if (squares.some((i) => !onNew(i))) return tellHand('Your world lives there. Choose new ground.');
-    if (squares.some((i) => sown.draw.of(0)[i])) return tellHand('You drew there already.');
-    tellHand(''); sown.draw.put(0, squares);
-  },
-  pen: (squares, begins) => {
-    if (begins && !onNew(squares[0])) tellHand('Your world lives there. Choose new ground.');
-    sown.draw.pen(0, squares.filter(onNew), begins, seen.hand);
-  },
-  tells: (x, y) => tellHand('Row ' + (y + 1) + ', column ' + (x + 1)),
-});
-let given = null; // a drawing that is signed already
-/** One animal and a few seeds, on free places. */
-function sowByChance() {
-  const cells = new Uint8Array(HAND * HAND), any = (list) => list[Math.floor(Math.random() * list.length)];
-  let left = seen.hand;
-  for (let turn = 0; turn < 60 && left > 4; turn++) {
-    const { rows } = left === seen.hand ? any(KINDS.zodiac) : any([...KINDS.seeds, ...KINDS.conway.slice(0, 3)]);
-    const at = inside(rows, Math.floor(Math.random() * HAND), Math.floor(Math.random() * HAND), HAND);
-    if (at.length <= left && at.every((i) => onNew(i) && !cells[i])) { for (const i of at) cells[i] = 1; left -= at.length; }
-  }
-  sown.draw.all([cells]);
-}
-const forField = { zooms: true, undo: () => sown.draw.undo(), canUndo: () => sown?.draw.canUndo(), clear: () => sown.draw.all([new Uint8Array(HAND * HAND)]), forMe: sowByChance, keep: () => trimmed(sown.draw.of(0), HAND),
-  get most() { return seen.hand; } };
-function sownNow() {
-  if (sown && seen) { $('next-left').textContent = seen.hand - sown.draw.count(0) + ' left'; showMenu(); }
-  field.draw();
-}
-function recolour(w) { picture(w, $('now-board')); picture(w, $('next-board')); field.draw(); shelf(seen.worlds.filter((o) => o.owner === page.me.address)); }
-
-/** The next board: to draw on when the world can grow, and to look at while it does. The chain says whether it takes drawings ("hand"). */
-function nextBoard(w, step) {
-  const wider = (w.playing || w.asked || w.next)?.side, more = wider > w.side, draws = Boolean(more && seen.hand && step === 'grow');
-  $('next-state').hidden = !more;
-  $('now').classList.toggle('alone', !more);
-  given = w.asked?.drawing ? handCells(w.asked.drawing) : null;
-  if (!draws) sown = null;
-  else if (!sowing(w)) sown = { key: w.id + '/' + w.next.side, draw: drawing([HAND], sownNow) };
-  $('next-draw').hidden = !draws && !given; $('next-plain').hidden = draws || Boolean(given);
-  $('now-colours').hidden = $('now-menu').hidden = !draws;
-  $('next-words').hidden = zoomField.querySelector('.zoom').hidden = !draws;
-  $('next-left').textContent = draws ? seen.hand - sown.draw.count(0) + ' left' : '';
-  if (!more) return;
-  $('next-wide').textContent = square(wider);
-  if (!draws && !given) { picture(w, $('next-board')); return; }
-  $('next-words').textContent = (w.side === CORNER ? 'Your world keeps its corner. Draw on the new ground.' : 'Close up: the corner of your world. Draw on the new ground.') + ' Pip answers here with up to 5% fewer squares.';
-  if (draws) serve($('now-menu'), forField, () => recolour(w));
-  const key = w.id + '/' + w.side;
-  if (field.key === key) { field.draw(); return; }
-  field.key = key; corner = null; field.zoom(0);
-  boards.get(w.id)?.got.then((got) => {
-    if (field.key !== key || !got?.now || got.side !== w.side) return;
-    corner = new Uint8Array(HAND * HAND);
-    for (let i = 0; i < CORNER * CORNER; i++) {
-      const who = Number(got.now[(w.side - CORNER + Math.floor(i / CORNER)) * w.side + w.side - CORNER + (i % CORNER)]);
-      corner[Math.floor(i / CORNER) * HAND + (i % CORNER)] = who && who < 4 ? 1 : who;
-    }
-    field.draw();
-  });
-}
 
 /** The match against Beep on a real piece of this world, which the wallet reads from the chain. */
 const againstBeep = (w) => playBeep(w, show, async (place) => {
@@ -659,16 +567,18 @@ const againstBeep = (w) => playBeep(w, show, async (place) => {
   } catch (e) { throw new Error(whyNot(e)); }
 });
 
+/** Whether the owner can draw on the next board. The chain says how many squares it takes ("hand"). */
+const draws = (w) => Boolean(seen.hand && w.next?.side > w.side);
+
 /** The one thing to do now: a title, a sentence, and at most one button. */
 const STEPS = {
   pip: () => ['Pip is drawing', 'He answers in the next block.'],
-  grow: (w) => [w.next.round > 1 ? 'It can live on' : 'Ready to grow', w.next.round > 1 ? 'The next round puts new squares on the board.' : seen.hand ? 'Draw on the next board, then let it grow.' : 'The next board is ' + square(w.next.side) + '.', 'Grow it', () => askToGrow(w)],
+  grow: (w) => [w.next.round > 1 ? 'It can live on' : 'Ready to grow', w.next.round > 1 ? 'The next round puts new squares on the board.' : draws(w) ? 'Draw on the next board. Pip plays with you there, and Beep against you both.' : 'The next board is ' + square(w.next.side) + '.', 'Grow it', () => askToGrow(w)],
   stake: (w) => ['Somebody has to look', 'Your world wants to grow, and your computer can look for the board.', 'Start the search', () => stake(w)],
   look: (w) => ['Ready to look', 'Your computer can look for the bigger board now.', 'Start the search', quietly(() => search(w.id))],
   looking: (w, s) => ['Your computer is looking', searching(s) + ' You can close this page meanwhile.'],
   finish: (w, s) => ['The board is found', 'Sign once more, and your world grows to ' + square(w.asked.side) + '.', 'Finish growing', press({ do: 'solve_world', world: w.id, nonce: s.nonce }, solved)],
   playing: (w) => ['Your world is growing', 'The chain plays the new board of ' + square(w.playing.side) + ': generation ' + count(w.playing.done) + ' of ' + count(w.playing.of) + '. You have nothing to do.'],
-  beep: (w) => ['Beep wants to play', 'Your world is ' + square(w.side) + ' now. Pip says: “' + LINES.pip + '”', 'Play Beep', () => againstBeep(w)],
   vote: (w) => ['As wide as it gets here', 'This chain allows boards up to ' + square(w.side) + ' today. Boards up to ' + square(PLANET) + ' come with an upgrade that the members vote on.', 'To the votes', () => { location.href = '/'; }],
   empty: () => ['Nothing lived here', 'This world cannot grow. Draw another one.', 'Begin another world', () => { choose('new'); show(); }],
   planet: (w) => ['As wide as a planet', 'Your world is finished. Now it can become the first land of a planet in the big world.', 'Open its planet', () => openPlanet(w)],
@@ -688,38 +598,17 @@ function part(host, nodes) {
   const at = [...host.querySelectorAll('button')].indexOf(document.activeElement);
   host.dataset.for = shown;
   host.replaceChildren(...next.childNodes);
-  if (at >= 0) (host.querySelectorAll('button')[at] || $('now-title')).focus();
+  if (at >= 0) (host.querySelectorAll('button')[at] || host.parentElement.querySelector('summary')).focus();
 }
 
-const ROBOT = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5M2.5 15v6M29.5 15v6"/><rect x="5" y="8" width="22" height="19" rx="5"/><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z"/></svg>';
-const RING = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9"/><path d="M8.5 21C3 24.5 1 26 2 27.5c2 2.5 27-15 27.5-19C30 6 26 7.500 23 9.300"/></svg>';
-function ladder(side) {
-  part($('ladder'), WIDTHS.map((n) => {
-    const li = el('li', { className: (n < side ? 'done' : n === side ? 'now' : '') + (n === BEEP_JOINS ? ' beep' : n === PLANET ? ' planet' : ''), title: square(n) });
-    if (n === side) li.setAttribute('aria-current', 'step');
-    li.append(el('span', { className: 'unseen', textContent: square(n) + (n === BEEP_JOINS ? ', Beep joins' : n === PLANET ? ', a planet' : '') }));
-    if (n === BEEP_JOINS || n === PLANET) li.insertAdjacentHTML('beforeend', n === PLANET ? RING : ROBOT);
-    return li;
-  }));
-  $('way').textContent = side >= PLANET ? 'All the way: ' + square(PLANET) + '.' : (side ? 'Now ' + square(side) : 'Your game goes to ' + square(PLAYED)) + ' · '
-    + (side < BEEP_JOINS ? 'Beep joins at ' + square(BEEP_JOINS) : 'Beep plays now') + ' · A planet at ' + square(PLANET);
-}
-
+/** Shows a world on the game's screen, with the one thing to do now. */
 function stand(w) {
-  const s = seen.search?.address === page.me.address ? seen.search : null, all = met(w.id), step = nextStep(w, s, all);
-  const [title, words, press_, act] = STEPS[step](w, s);
-  if ($('now-title').textContent !== title) $('now-title').textContent = title;
-  if ($('now-words').textContent !== words) $('now-words').textContent = words;
-  $('now-bar').hidden = !w.playing;
-  if (w.playing) Object.assign($('now-bar'), { max: w.playing.of, value: w.playing.done });
+  const s = seen.search?.address === page.me.address ? seen.search : null, all = met(w.id), step = nextStep(w, s);
+  const [title, says, label, act] = STEPS[step](w, s);
   const button = (words, act, className = '', title = '') => el('button', { type: 'button', textContent: words, className, title, onclick: act });
-  // The number of the answer belongs to the button, so the button changes with it.
-  const go = press_ ? [button(press_, act, 'go')] : [];
-  if (go[0]) go[0].dataset.step = step + (s?.nonce || '') + (w.next?.maxFee || '');
-  part($('now-go'), go);
-  picture(w, $('now-board'));
-  $('now-wide').textContent = square(w.side);
-  nextBoard(w, step);
+  kept.tell({ id: w.id, side: w.side, lanterns: w.lanterns, now: { title, says, progress: w.playing, press: label && { label, act } },
+    next: step === 'grow' && draws(w) ? { side: w.next.side, squares: seen.hand, grow: (drawing) => askToGrow(w, drawing) } : null });
+  if (w.settled) withBoard(w, (got) => { if (got) kept.picture(w.id, got); });
 
   const m = w.match, facts = [], line = (words) => facts.push(el('p', { textContent: words })), acts = [];
   line(name(w.id) + ' · ' + square(w.side) + ' · ' + (w.rounds && w.side === 512 ? 'round ' + count(w.rounds + 1) + ' · ' : '') + plural(w.generations, 'generation', 'generations'));
@@ -732,8 +621,7 @@ function stand(w) {
   const add = (when, ...of) => { if (when) acts.push(button(...of)); };
   add(w.settled, 'Watch its life', look_at(w), '', 'Plays the whole life of this world. It costs nothing.');
   add(step === 'looking' || step === 'planet-looking', 'Stop looking', quietly(() => search('')));
-  add(w.settled && w.side >= BEEP_JOINS && !w.playing && step !== 'beep', 'Play Beep', () => againstBeep(w));
-  add(step === 'beep' && w.next, 'Grow it', () => askToGrow(w), '', 'You need not play Beep first.');
+  add(w.settled && w.side >= BEEP_FROM && !w.playing, 'Play Beep on a piece of it', () => againstBeep(w));
   add(w.opens && step !== 'planet', 'Open its planet', () => openPlanet(w), '', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
   add(w.planet && step !== 'visit', 'Go to its planet', () => { location.href = 'realm.html#planet=' + w.planet?.id; });
   add(w.settled, 'Lay it in your city', () => { location.href = 'city.html#mosaic=' + w.id; }, '', 'Your world becomes a mosaic on the market square of your city. It costs nothing and changes nothing else.');
@@ -752,7 +640,7 @@ function stand(w) {
 function shelf(own) {
   $('all-worlds').hidden = !own.length;
   const item = (id, picture, words) => {
-    const b = el('button', { type: 'button', onclick: () => { choose(id); show(); if (id !== 'new') $('ladder').scrollIntoView({ block: 'nearest' }); } }, picture, el('span', { textContent: words }));
+    const b = el('button', { type: 'button', onclick: () => { choose(id); show(); } }, picture, el('span', { textContent: words }));
     b.setAttribute('aria-pressed', String(shown === id));
     return el('li', {}, b);
   };
@@ -780,11 +668,13 @@ function show() {
     if (shown !== 'new' && !own.some((w) => w.id === shown)) shown = first(own, seen.search)?.id || 'new';
     const w = own.find((o) => o.id === shown);
     $('now').hidden = !w;
-    $('play').hidden = $('lantern-game').hidden = Boolean(w);
+    $('cost').hidden = Boolean(w);
+    $('lantern-game').hidden = false;
     fit();
-    ladder(w ? w.side : 0);
+    if (!w && !lantern) newGame();
+    const stage = w ? kept.el : lantern.el;
+    if (!stage.isConnected) $('lantern-game').replaceChildren(stage);
     if (w) stand(w);
-    else if (!lantern) newGame();
     shelf(own);
   }
   $('help-title').textContent = 'Help others grow' + (others.length ? ' (' + others.length + ')' : '');

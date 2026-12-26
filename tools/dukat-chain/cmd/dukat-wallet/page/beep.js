@@ -1,5 +1,5 @@
-// The match against Beep on a grown world. He joins once a world is BEEP_JOINS squares wide. Before that a player builds
-// it with Pip alone.
+// An extra match against Beep, on a piece of a grown world. In the game itself he plays from the first board on, and at
+// every growth (kept-world.js).
 //
 // The match takes a small piece of the world as it is, and always shows two boards: now, and next, which is what now
 // becomes a little later. The player draws on both, with a few squares for each. Pip and Beep draw on the next board
@@ -9,14 +9,14 @@
 // wins. What lived there before counts for nobody.
 // Nothing in the match is left to chance: the same drawing on the same piece always ends the same way.
 //
-// Before that anybody can practise with him on a ready piece (readyGround), without a world, a wallet or a chain.
+// Anybody can practise with him on a ready piece (readyGround), without a world, a wallet or a chain.
 //
 // It is played on a copy, on this computer. The world, its NFT and all coins stay as they are, whoever wins.
 import { step } from './rules/life.js';
 import { BEEP_CELL, costOf, dice, PIECES, PRIZES } from './rules/world-rules.js';
 
-/** How wide a world has to be before Beep plays. Boards double, so this is one of 1,024, 2,048, 4,096, 8,192 and 16,384. */
-export const BEEP_JOINS = 8192;
+/** How wide a world has to be for a match on a piece of it: the chain hands out pieces of its wide boards only. */
+export const BEEP_FROM = 1024;
 export const GROUND = 64; // the piece is so many squares wide
 export const DRAWS = 3; // how often both draw
 export const INK = 36; // how many squares the player may draw on each of the two boards, each time
@@ -32,7 +32,6 @@ export const LINES = {
   before: 'You draw first. I answer.',
   you: 'You win. I counted twice.', // the player won
   beep: 'My squares win. Try again?', // he won
-  pip: 'That is Beep. He only wants more squares than you. Nothing here can be lost.',
 };
 
 /** The piece as the wallet sends it: one bit a square. @param {Uint8Array} bits */

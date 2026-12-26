@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as B from '../tools/dukat-chain/cmd/dukat-wallet/page/beep.js';
-import { first, FIRST, nextStep, PLANET, WIDTHS } from '../tools/dukat-chain/cmd/dukat-wallet/page/steps.js';
+import { first, nextStep, PLANET } from '../tools/dukat-chain/cmd/dukat-wallet/page/steps.js';
 
 const roll = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 /** A piece with some life on it, one bit a square. */
@@ -22,12 +22,6 @@ function match(seed, how) {
   return board;
 }
 const byChance = (seed) => { const r = roll(seed); return (board, left) => B.drawFor(board, left, r); };
-
-test('Beep joins at one of the widths that a world really has, before it is a planet', () => {
-  assert.deepEqual([WIDTHS[0], WIDTHS.at(-1)], [FIRST, PLANET]);
-  assert.ok(WIDTHS.includes(B.BEEP_JOINS) && B.BEEP_JOINS < PLANET);
-  assert.equal(B.BEEP_JOINS, 8192);
-});
 
 const nextOf = (/** @type {Uint8Array} */ board, generations = B.NEXT) => B.later(board, generations);
 
@@ -121,19 +115,18 @@ test('who won is who has the most living squares, and wild ones count for nobody
 });
 
 test('a world always has one next step', () => {
-  const w = { id: 'a', settled: true, side: 64, generations: 240, next: {} }, wide = { ...w, side: B.BEEP_JOINS };
+  const w = { id: 'a', settled: true, side: 64, generations: 240, next: {} }, wide = { ...w, side: 8192 };
   const looks = { world: 'a', found: false }, found = { world: 'a', found: true };
-  const met = { [B.BEEP_JOINS]: { won: false } };
   for (const [step, ...given] of [
     ['pip', { ...w, settled: false }], ['grow', w], ['stake', { ...w, next: undefined, asked: {} }], ['look', { ...w, asked: {}, stake: '1 DUKT' }],
     ['looking', { ...w, asked: {}, stake: '1 DUKT' }, looks], ['finish', { ...w, asked: {}, stake: '1 DUKT' }, found],
-    ['playing', { ...wide, next: undefined, playing: {} }], ['beep', wide], ['grow', wide, null, met], ['grow', { ...wide, side: B.BEEP_JOINS / 2 }],
-    ['beep', { ...wide, side: PLANET, next: undefined }, null, met], ['vote', { ...w, side: 512, next: undefined }], ['empty', { ...w, generations: 0, next: undefined }],
-    ['join', { ...w, side: PLANET, next: undefined, opens: true, joins: true }, null, { [PLANET]: {} }],
-    ['planet', { ...w, side: PLANET, next: undefined, opens: true }, null, { [PLANET]: {} }], ['done', { ...w, side: PLANET, next: undefined }, null, { [PLANET]: {} }],
-    ['visit', { ...w, side: PLANET, next: undefined, planet: {} }, null, { [PLANET]: {} }],
+    ['playing', { ...wide, next: undefined, playing: {} }], ['grow', wide],
+    ['vote', { ...w, side: 512, next: undefined }], ['empty', { ...w, generations: 0, next: undefined }],
+    ['join', { ...w, side: PLANET, next: undefined, opens: true, joins: true }],
+    ['planet', { ...w, side: PLANET, next: undefined, opens: true }], ['done', { ...w, side: PLANET, next: undefined }],
+    ['visit', { ...w, side: PLANET, next: undefined, planet: {} }],
     ['planet-look', { ...w, sought: { mine: true } }], ['planet-looking', { ...w, sought: { mine: true } }, { ...looks, planet: true }], ['planet-found', { ...w, sought: { mine: true } }, { ...found, planet: true }],
-  ]) assert.equal(nextStep(given[0], given[1] ?? null, given[2] ?? {}), step, step + ' ' + JSON.stringify(given));
+  ]) assert.equal(nextStep(given[0], given[1]), step, step + ' ' + JSON.stringify(given));
 });
 
 test('the page opens with the world that needs its player, and then with the widest', () => {

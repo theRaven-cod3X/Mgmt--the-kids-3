@@ -9,3 +9,9 @@
 .btn:hover:not(:disabled) { background: #28396A; } .btn:disabled { cursor: default; }
 .btn.primary { background: #7CEBBF; color: #0D1730; } .btn.primary:hover:not(:disabled) { background: #96F3CE; }
 .btn:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* A world on the chain (kept-world.js): how far the chain is with its next board. */
+.sw-side progress { appearance: none; display: block; inline-size: 100%; block-size: 14px; border: 0; background: #071527; }
+.sw-side progress::-webkit-progress-bar { background: #071527; } .sw-side progress::-webkit-progress-value { background: #7CEBBF; } .sw-side progress::-moz-progress-bar { background: #7CEBBF; }
+.sw-board:not(.is-drawing) { touch-action: auto; }
+/* Upright, its board takes the width before the words. */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) { .is-kept[data-mode="result"] .sw-frame.sw-frame { min-height: min(100vw - 32px, 46dvh); } }

@@ -202,7 +202,7 @@ export type World = {
 	sought?: { name: string; fee: string; mine: boolean };
 	planet?: { id: number; name: string };
 };
-export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string; /** Where life has been in its lantern game (lantern-land.js). */ land?: string };
+export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string; /** Where life has been in its lantern game (lantern-land.js). */ land?: string; /** Whose life lit each lantern of its last board. */ lamps?: string };
 /** A world's whole life: every generation of a match, or the six boards of a lantern game, then each time it grew (mining/film.go). */
 export type Film = OneWorld & { grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {

@@ -153,9 +153,8 @@ export class Walk {
 		if (side > 32 && !generation)
 			return [
 				later ? t('Round {0} begins on the {1} board.', round, square(side)) : t('The board grows to {0}.', square(side)),
-				later ? t('Pip drew the left half of the new squares.') : t('Pip drew the small drawing.'),
-				own ? t('The player drew the rest.') : this.stages[0].game ? '' : t('The solver drew the rest, in pink.')
-			].filter(Boolean).join(' ');
+				...(this.stages[0].game ? [] : [later ? t('Pip drew the left half of the new squares.') : t('Pip drew the small drawing.'), own ? t('The player drew the rest.') : t('The solver drew the rest, in pink.')])
+			].join(' ');
 		return [t('Board: {0}', square(side)), ...(later ? [t('Round {0}', round)] : []), t('Generation {0} of {1}', generation, this.last(stage))].join(' · ');
 	}
 }

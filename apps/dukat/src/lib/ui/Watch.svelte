@@ -72,7 +72,7 @@
 		[
 			{ c: color, who: mine ? t('You') : t('The player'), is: true },
 			{ c: PIP_CELL, who: t('Pip'), is: Boolean(m || world.grown?.length) },
-			{ c: SOLVERS, who: [...(played ? [t('Beep')] : []), ...(others ? [t('Solvers')] : [])].join(', '), is: Boolean(played) || others }
+			{ c: SOLVERS, who: played ? t('Beep') : t('Solvers'), is: Boolean(played) || others }
 		].filter((s) => s.is)
 	);
 	const inkOf = (c: number) => (c < 4 && mine ? hand.ink : c === SOLVERS && played ? 'var(--beep)' : `var(--c${c})`);
