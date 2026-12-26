@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'يعرض حياة هذا العالم كلها، من اللوحة الأولى حتى الآن. لا يكلّف شيئًا.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'هنا تجد عوالمك. يمكنك تكبيرها، وترى ما تكسبه.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'المس اللوحة، أو نمطًا أولًا. تفوز أنت وPip بالجولة إذا كانت مربعاتكما الحية أكثر من مربعات Beep، والحياة تضيء الفوانيس في طريقها.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'بعد اللوحة السادسة توقّع مرة واحدة. تعيد السلسلة لعب لعبتك كلها وتحفظ العالم.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'اللعب مجاني. وضع العالم المكتمل على السلسلة يكلّف {0} DUKT تُحرق، ورسم الشبكة. تربح نقاطًا، ولا تربح عملات أبدًا.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'العب لعبة الفوانيس وضع عالمك على السلسلة. بعدها يصير لك.',
 	'Better than Beep': 'أفضل من Beep',
 	'Win four of the six rounds in one world on the chain.': 'اربح أربع جولات من ست في عالم واحد على السلسلة.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'الألواح التي وُجدت على هذه السلسلة: {0}. الرسوم المستلمة: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'لا يطلب بنفسه لوحًا أكبر أبدًا. في عوالمك أنت يعود إليك ثلثا رسمك فقط، فلا تتوقع ربحًا. عملات الاختبار لا قيمة لها.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'يبحث التعدين التلقائي عن اللوح ويُتم النمو من تلقاء نفسه.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'وقّع لتبدأ. تلك المعاملة وكتلتها تختاران الحيوان والفوانيس وكيف يرسم Pip وBeep.',
 	'Begin on the chain': 'ابدأ على السلسلة',
 	'Practise first': 'تدرّب أولًا',
 	'The chain chose this world.': 'اختارت السلسلة هذا العالم.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'لا يمكن استرجاع الهدية.',
 	'Give': 'أعطِ',
 	'The treasury holds {0} DUKT now.': 'في الخزينة الآن {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'وقّع مرة واحدة لتبدأ. بعدها يكون كل رسم وكل رد من Pip و Beep وكل لوح جديد معاملة مستقلة، والكتلة التالية تقرر الصدفة.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'تكلّف الألواح الستة معًا {0} DUKT، والعريضة أكثر من الصغيرة. يُوضع {1} DUKT جانبًا لها وللرسوم، وما يبقى يعود إليك.',
+	'The next block chooses your world.': 'الكتلة التالية تختار عالمك.',
+	'The next block decides the chance.': 'الكتلة التالية تقرر الصدفة.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'بدأت هذه اللعبة على حاسوب آخر، ومفتاحها هناك. واصل اللعب هناك، أو أنهها وابدأ لعبة جديدة هنا.',
+	'End this game': 'إنهاء هذه اللعبة',
+	'Try again': 'حاول مرة أخرى',
+	'Your game has ended': 'انتهت لعبتك',
+	'You win points, never coins.': 'تربح نقاطًا، لا عملات أبدًا.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'هذا الملف أكبر من أن يكون دعوة.',
 	'A part of the app is missing. Install it again.': 'ينقص جزء من التطبيق. ثبّته من جديد.',
 	'World {0}': 'العالم {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'وضع لعبة الفوانيس الخاصة بي على السلسلة، مع الرسوم الستة كلها، ليراها الجميع',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'بدء لعبة فوانيس. هذه المعاملة وكتلتها تختاران العالم وفوانيسه وكيف يلعب Pip وBeep'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'بدأت هذه اللعبة على حاسوب آخر، ومفتاحها هناك. واصل اللعب هناك، أو أنهها وابدأ لعبة جديدة هنا.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'بدء لعبة الفوانيس. تكلّف ألواحها الستة {0}، ويُوضع {1} جانبًا لها وللرسوم. وما لا يُستخدم يعود',
+	'End my open lantern game, and take back what it has not used': 'إنهاء لعبة الفوانيس المفتوحة لدي واسترداد ما لم تستخدمه',
+	'This wallet has no open game on the chain.': 'ليس لهذه المحفظة لعبة مفتوحة على السلسلة.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'لم تصل كتلة جديدة في الوقت المناسب. لعبتك تنتظر على السلسلة. حاول مرة أخرى بعد لحظة.'
 };

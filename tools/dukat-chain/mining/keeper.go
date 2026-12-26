@@ -64,14 +64,20 @@ type Keeper struct {
 	games     Recorder
 	authority string
 	carrier   Carrier
+	accounts  Accounts
 
 	validators Validators
 	ground     *ground
 	player     *player
 }
 
-func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Recorder, validators Validators, authority string) Keeper {
-	return Keeper{kv, bank, games, authority, nobody{}, validators, &ground{times: planetTimes}, &player{}}
+// Accounts opens the account of a game's key, which nobody has used before.
+type Accounts interface {
+	Begin(ctx context.Context, who sdk.AccAddress) error
+}
+
+func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Recorder, validators Validators, accounts Accounts, authority string) Keeper {
+	return Keeper{kv, bank, games, authority, nobody{}, accounts, validators, &ground{times: planetTimes}, &player{}}
 }
 
 // ---------- Rules ----------
@@ -276,6 +282,9 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	}
 	if err := k.maySolve(ctx, solver); err != nil {
 		return nil, err
+	}
+	if len(open.Chance) == 0 {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("the next block gives this board its chance first")
 	}
 	rules, err := k.rules(ctx)
 	if err != nil {

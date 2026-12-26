@@ -254,7 +254,8 @@ func TestBeepPlaysByTheChosenPlans(t *testing.T) {
 	}
 	k := c.operators[0]
 	begin := func() (plan uint32, animal int) {
-		require.Zero(t, c.send(k, &mining.MsgOpenLanterns{Player: account(k).String()}).Code)
+		require.Zero(t, c.send(k, &mining.MsgOpenLanterns{Player: account(k).String(), Color: 1}).Code)
+		c.block(5*time.Second, nil) // the chance comes with it
 		var got mining.QueryLanternGameResponse
 		c.ask("/pip.mining.v1.Query/LanternGame", &mining.QueryLanternGameRequest{Player: account(k).String()}, &got)
 		require.EqualValues(t, 8, got.Game.Beep.Squares)

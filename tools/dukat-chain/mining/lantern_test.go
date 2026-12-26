@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// packSquares writes a drawing down as MsgPlayLanterns has it.
+// packSquares writes a drawing down as MsgDrawLanterns has it.
 func packSquares(all []int) (out []byte) {
 	slices.Sort(all)
 	for _, i := range all {
@@ -36,6 +36,7 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 	type question struct {
 		World, Color, Seed uint32
 		Beep               BeepsWay
+		Seeds              []uint32 // the chance for each of the twelve answers, or as on the website
 	}
 	type answer struct {
 		Drawings []LanternDrawing
@@ -49,16 +50,21 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 	}
 	var in []question
 	for i := range 24 {
-		in = append(in, question{uint32(r.Intn(lanternWorlds)), uint32(1 + i%3), r.Uint32(), BeepsWay{Plan: uint32(i % beepPlans), Squares: uint32(fewestBeeps + i%5)}})
+		in = append(in, question{uint32(r.Intn(lanternWorlds)), uint32(1 + i%3), r.Uint32(), BeepsWay{Plan: uint32(i % beepPlans), Squares: uint32(fewestBeeps + i%5)}, nil})
 	}
 	in[0].World, in[1].World = 0, lanternWorlds-1
 	in[4].Beep = BeepsWay{} // as on the website
+	for i := range in {
+		for range 2 * lanternBoards * (i % 2) {
+			in[i].Seeds = append(in[i].Seeds, r.Uint32())
+		}
+	}
 	var want []answer
 	js(t, `import { playLanterns } from '../tools/dukat-chain/mining/testdata/lantern-game.js';
 		import { shapedSeed } from '../public/planet-map.js';
 		import { groundIn, planetHeights } from '../public/world-seed.js';
 		const text = (all) => Buffer.from(all).toString('base64');
-		console.log(JSON.stringify(input.map((q) => { const g = playLanterns(q.World, q.Color, q.Seed, q.Beep);
+		console.log(JSON.stringify(input.map((q) => { const g = playLanterns(q.World, q.Color, q.Seed, q.Beep, q.Seeds ?? undefined);
 			return { ...g, boards: g.boards.map(text), marks: text(g.marks),
 				shape: shapedSeed(planetHeights(groundIn(q.World), g.marks, g.lamps[5]), g.boards.at(-1)).split('~')[1] }; })));`, in, &want)
 	won := 0

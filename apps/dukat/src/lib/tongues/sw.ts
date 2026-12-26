@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Huonyesha maisha yote ya ulimwengu huu, kutoka ubao wa kwanza hadi sasa. Haigharimu chochote.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Hapa unapata ulimwengu zako. Unaweza kuzikuza, na unaona zinachopata.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Gusa ubao, au chagua mchoro kwanza. Wewe na Pip mnashinda raundi mkiwa na miraba hai mingi kuliko Beep, na uhai huwasha taa njiani mwake.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Baada ya ubao wa sita unatia sahihi mara moja. Mnyororo unacheza tena mchezo wako wote na kuutunza ulimwengu.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Kucheza ni bure. Kuweka ulimwengu uliokamilika kwenye mnyororo kunagharimu {0} DUKT, ambazo huchomwa, na ada ya mtandao. Unashinda pointi, kamwe si sarafu.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Cheza mchezo wa taa na uweke ulimwengu wako kwenye mnyororo. Baadaye ni wako.',
 	'Better than Beep': 'Bora kuliko Beep',
 	'Win four of the six rounds in one world on the chain.': 'Shinda raundi nne kati ya sita katika ulimwengu mmoja kwenye mnyororo.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Ubao zilizopatikana kwenye mnyororo huu: {0}. Ada zilizopokelewa: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Haiombi kamwe ubao mkubwa zaidi yenyewe. Kwa ulimwengu wako mwenyewe ni theluthi mbili tu za ada yako mwenyewe zinazorudi, kwa hiyo usitarajie faida. Sarafu za majaribio hazina thamani yoyote.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Uchimbaji wa kiotomatiki unatafuta ubao na kumaliza ukuaji wenyewe.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Saini ili uanze. Muamala huo na bloku yake huchagua mnyama, taa na jinsi Pip na Beep wanavyochora.',
 	'Begin on the chain': 'Anza kwenye mnyororo',
 	'Practise first': 'Fanya mazoezi kwanza',
 	'The chain chose this world.': 'Mnyororo ulichagua ulimwengu huu.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'Zawadi haiwezi kurudishwa.',
 	'Give': 'Toa',
 	'The treasury holds {0} DUKT now.': 'Hazina sasa ina DUKT {0}.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Tia sahihi mara moja kuanza. Baada ya hapo kila mchoro, kila jibu la Pip na Beep, na kila ubao mpya ni muamala wake, na bloku inayofuata huamua bahati.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Mbao sita zinagharimu {0} DUKT kwa jumla, zile pana zaidi ya zile ndogo. {1} DUKT zinawekwa kando kwa ajili yake na kwa ada, na kinachobaki hurudi kwako.',
+	'The next block chooses your world.': 'Bloku inayofuata huchagua ulimwengu wako.',
+	'The next block decides the chance.': 'Bloku inayofuata huamua bahati.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Mchezo huu ulianzishwa kwenye kompyuta nyingine, na ufunguo wake uko huko. Endelea kucheza huko, au uumalize na uanze mpya hapa.',
+	'End this game': 'Maliza mchezo huu',
+	'Try again': 'Jaribu tena',
+	'Your game has ended': 'Mchezo wako umekwisha',
+	'You win points, never coins.': 'Unashinda pointi, kamwe si sarafu.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Faili hii ni kubwa mno kuwa mwaliko.',
 	'A part of the app is missing. Install it again.': 'Sehemu ya programu inakosekana. Isakinishe tena.',
 	'World {0}': 'Ulimwengu {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Kuweka mchezo wangu wa taa kwenye mnyororo, pamoja na michoro yote sita, ili kila mtu auone',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Kuanza mchezo wa taa. Muamala huu na bloku yake huchagua ulimwengu, taa zake na jinsi Pip na Beep wanavyocheza'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Mchezo huu ulianzishwa kwenye kompyuta nyingine, na ufunguo wake uko huko. Endelea kucheza huko, au uumalize na uanze mpya hapa.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Anza mchezo wa taa. Mbao zake sita zinagharimu {0}, na {1} zinawekwa kando kwa ajili yake na kwa ada. Kisichotumika hurudi',
+	'End my open lantern game, and take back what it has not used': 'Maliza mchezo wangu wa taa ulio wazi na urudishe ambacho haukutumia',
+	'This wallet has no open game on the chain.': 'Pochi hii haina mchezo ulio wazi kwenye mnyororo.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Hakuna bloku mpya iliyofika kwa wakati. Mchezo wako unasubiri kwenye mnyororo. Jaribu tena baada ya muda mfupi.'
 };

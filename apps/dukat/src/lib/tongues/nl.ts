@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Speelt het hele leven van deze wereld af, van het eerste bord tot nu. Het kost niets.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Hier vind je je werelden. Je kunt ze groter maken en je ziet wat ze verdienen.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Tik op het bord, of eerst op een patroon. Jij en Pip winnen een ronde met meer levende vakjes dan Beep, en onderweg steekt het leven de lantaarns aan.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Na het zesde bord onderteken je één keer. De keten speelt je hele spel opnieuw en bewaart de wereld.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Spelen is gratis. De voltooide wereld op de keten zetten kost {0} DUKT, die wordt verbrand, en de netwerkkosten. Je wint punten, nooit munten.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Speel het lantaarnspel en zet je wereld op de keten. Daarna is ze van jou.',
 	'Better than Beep': 'Beter dan Beep',
 	'Win four of the six rounds in one world on the chain.': 'Win vier van de zes rondes in één wereld op de keten.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Gevonden borden op deze keten: {0}. Ontvangen vergoedingen: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Het vraagt nooit zelf om een groter bord. Bij je eigen werelden komt maar twee derde van je eigen vergoeding terug, dus verwacht geen winst. Testmunten zijn niets waard.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatisch minen zoekt het bord en maakt de groei vanzelf af.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Onderteken om te beginnen. Die transactie en haar blok kiezen het dier, de lantaarns en hoe Pip en Beep tekenen.',
 	'Begin on the chain': 'Beginnen op de keten',
 	'Practise first': 'Eerst oefenen',
 	'The chain chose this world.': 'De keten heeft deze wereld gekozen.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'Een gift kan niet worden teruggeroepen.',
 	'Give': 'Geven',
 	'The treasury holds {0} DUKT now.': 'De schatkist heeft nu {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Teken één keer om te beginnen. Daarna is elke tekening, elk antwoord van Pip en Beep en elk nieuw bord een eigen transactie, en het volgende blok bepaalt het toeval.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'De zes borden kosten samen {0} DUKT, de brede meer dan de kleine. {1} DUKT wordt daarvoor en voor de kosten opzijgezet, en wat overblijft komt bij je terug.',
+	'The next block chooses your world.': 'Het volgende blok kiest jouw wereld.',
+	'The next block decides the chance.': 'Het volgende blok bepaalt het toeval.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Dit spel is op een andere computer begonnen, en de sleutel ligt daar. Speel daar verder, of beëindig het en begin hier een nieuw spel.',
+	'End this game': 'Dit spel beëindigen',
+	'Try again': 'Opnieuw proberen',
+	'Your game has ended': 'Je spel is afgelopen',
+	'You win points, never coins.': 'Je wint punten, nooit munten.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Dit bestand is te groot voor een uitnodiging.',
 	'A part of the app is missing. Install it again.': 'Er ontbreekt een deel van de app. Installeer haar opnieuw.',
 	'World {0}': 'Wereld {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mijn lantaarnspel op de keten zetten, met alle zes tekeningen, voor iedereen te zien',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Een lantaarnspel beginnen. Deze transactie en haar blok kiezen de wereld, haar lantaarns en hoe Pip en Beep spelen'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Dit spel is op een andere computer begonnen, en de sleutel ligt daar. Speel daar verder, of beëindig het en begin hier een nieuw spel.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Een lantaarnspel beginnen. De zes borden kosten {0}, en {1} wordt daarvoor en voor de kosten opzijgezet. Wat niet gebruikt wordt, komt terug',
+	'End my open lantern game, and take back what it has not used': 'Mijn open lantaarnspel beëindigen en terugnemen wat het niet gebruikt heeft',
+	'This wallet has no open game on the chain.': 'Deze wallet heeft geen open spel op de keten.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Er kwam niet op tijd een nieuw blok. Je spel wacht op de keten. Probeer het zo nog eens.'
 };

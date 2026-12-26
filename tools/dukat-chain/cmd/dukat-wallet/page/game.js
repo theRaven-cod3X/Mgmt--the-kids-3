@@ -2,7 +2,7 @@
 // The chain plays every game again and checks every answer. This page only draws and asks.
 import { BEEP_FROM } from './beep.js';
 import { met, playBeep } from './beep-room.js';
-import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
+import { $, ask, begin, block, carry, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
 import { isOpen, isOver, lastPicked, midnight, most as mostOf, noon, pick, picks, stands } from './day-pick.js';
 import { onChain } from './palette.js';
 import { colours, ink } from './shape-menu.js';
@@ -24,29 +24,31 @@ const square = (n) => count(n) + ' × ' + count(n);
 // ---------- drawing ----------
 
 // ---------- the lantern game ----------
-// The game with its own page around it (lantern-page.js). A transaction begins it: its block chooses the world. The boards
-// run on this page alone. A finished game goes to the chain as what the player drew, and the chain plays it again.
+// The game with its own page around it (lantern-page.js). Keplr signs once, to begin it. Every move after that is a
+// transaction too, which dukat-wallet signs with a key that can do nothing else (../lanterns.go).
 let lantern = null;
-const roomWords = { sign: 'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.', begin: 'Begin on the chain',
-  practise: 'Practise first', chosen: 'The chain chose this world.', practice: 'A practice game. It stays on this device.',
-  plans: ['Beep chases your squares.', 'Beep goes for the lanterns.', 'Beep spreads over the whole board.', 'Beep goes after Pip.'], fewer: 'He draws fewer squares than usual.', more: 'He draws more squares than usual.' };
+const inGros = (dukaty) => { const n = Math.round(Number(number(dukaty)) * 10000) / 100; return n + (n === 1 ? ' groš' : ' groše'); };
+const signOnce = 'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.';
+const costs = () => 'The six boards cost ' + inGros(seen.lanternCost) + ' in all, the wide ones more than the small ones. ' + inGros(seen.lanternAside) + ' are set aside for them and for the fees, and what is left comes back to you.';
+const roomWords = () => ({ sign: signOnce, cost: costs(), begin: 'Begin on the chain',
+  practise: 'Practise first', chosen: 'The chain chose this world.', practice: 'A practice game. It stays on this device.', choosing: 'The next block chooses your world.', waits: 'The next block decides the chance.',
+  elsewhere: 'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.', leave: 'End this game', again: 'Try again', keep: 'Put this world on the chain', price: inGros,
+  plans: ['Beep chases your squares.', 'Beep goes for the lanterns.', 'Beep spreads over the whole board.', 'Beep goes after Pip.'], fewer: 'He draws fewer squares than usual.', more: 'He draws more squares than usual.' });
 const dress = (root) => root.append(...['rules/board-tools.css', 'rules/shared-world.css', 'lantern-page.css'].map((href) => el('link', { rel: 'stylesheet', href })));
+/** Has Keplr sign for a game, and says whether it did. */
+async function signed(intent, done) {
+  if (page.busy) return false;
+  try { await carry(intent, done); return true; } catch (e) { tell('Not done', whyNot(e)); return false; }
+}
 function newGame() {
-  lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(), chain: { begun: seen.begun, words: roomWords,
-      begin: async (event) => {
-        let open;
-        await press({ do: 'begin_lanterns' }, ({ begun }) => { open = begun; $('told').close(); })(event);
-        return open;
-      } },
-    finish: { label: 'Put this world on the chain', press: async (game, event) => {
-      let kept = false;
-      await press({ do: 'lanterns', ...game, color: onChain(ink()) }, async ({ world, ...block }, fee) => {
-        kept = true;
-        choose(world);
-        await page.look();
-        tell('Your world is on the chain', landed(block, fee));
-      })(event);
-      return kept;
+  lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(), chain: { begun: seen.begun, words: roomWords(),
+    begin: () => signed({ do: 'begin_lanterns', color: onChain(ink()) }, () => $('told').close()),
+    leave: () => signed({ do: 'leave_lanterns' }, 'Your game has ended'),
+    play: (move) => ask('lanterns', { address: page.me.address, move }),
+    done: async ({ world }) => {
+      choose(world);
+      await page.look();
+      tell('Your world is on the chain', lanternWords(seen.worlds.find((w) => w.id === world).lanterns));
     } } });
 }
 /** The world on the page, on the same screen (kept-world.js). */
@@ -666,7 +668,7 @@ function show() {
   if (!me) $('lantern-game').hidden = true;
   document.body.classList.toggle('ready', Boolean(me));
   $('bringing').hidden = !me;
-  $('cost').textContent = number(seen.balance || '0') === '0' && me ? 'You have no test coins yet. Someone has to send you some first.' : 'Playing is free. Putting the finished world on the chain costs ' + nice(seen.mintFee) + ' DUKT and the network’s fee. You have ' + nice(seen.balance || '0') + ' test DUKT.';
+  $('cost').textContent = number(seen.balance || '0') === '0' && me ? 'You have no test coins yet. Someone has to send you some first.' : costs() + ' You win points, never coins. You have ' + nice(seen.balance || '0') + ' test DUKT.';
   for (const span of document.querySelectorAll('[data-rule]')) span.textContent = nice(String(seen[span.dataset.rule]));
   $('rule').textContent = 'A bigger board has to develop for ' + seen.times + ' times as many generations as the world has lived. From ' + square(512) + ' on, each step is about four times as hard to find as the one before, until the board is as wide as a planet, ' + square(PLANET) + '. Whoever finds one is paid the owner’s fee.';
   // The biggest first. A match that waits for Pip comes before them.

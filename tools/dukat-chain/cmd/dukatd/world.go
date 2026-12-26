@@ -133,6 +133,9 @@ func mineCommand() *cobra.Command {
 			if w.Round.Playing() {
 				return errors.New("the chain is playing this board now, and nobody has to look for anything")
 			}
+			if len(w.Round.Chance) == 0 {
+				return errors.New("the next block gives this board its chance. Try again in a few seconds")
+			}
 			status, err := ctx.Client.Status(cmd.Context())
 			if err != nil {
 				return err

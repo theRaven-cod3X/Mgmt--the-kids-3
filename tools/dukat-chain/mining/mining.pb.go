@@ -154,9 +154,14 @@ func (m *MsgPlayPipResponse) GetId() string {
 	return ""
 }
 
-// MsgOpenLanterns begins a game. Each player has one open game, and a new one takes its place.
+// MsgOpenLanterns begins a game. Each player has one open game, and a new one ends it.
 type MsgOpenLanterns struct {
 	Player string `protobuf:"bytes,1,opt,name=player,proto3" json:"player,omitempty"`
+	// An address that nobody has used yet. Its key may make the moves of this game and can do nothing else with it, and the
+	// game pays its fees. Empty if the player signs each move.
+	Key string `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
+	// 1 red, 2 green, 3 blue.
+	Color uint32 `protobuf:"varint,3,opt,name=color,proto3" json:"color,omitempty"`
 }
 
 func (m *MsgOpenLanterns) Reset()         { *m = MsgOpenLanterns{} }
@@ -199,10 +204,23 @@ func (m *MsgOpenLanterns) GetPlayer() string {
 	return ""
 }
 
+func (m *MsgOpenLanterns) GetKey() string {
+	if m != nil {
+		return m.Key
+	}
+	return ""
+}
+
+func (m *MsgOpenLanterns) GetColor() uint32 {
+	if m != nil {
+		return m.Color
+	}
+	return 0
+}
+
 type MsgOpenLanternsResponse struct {
-	// The number of the world, which its short code stands for.
-	World uint32   `protobuf:"varint,1,opt,name=world,proto3" json:"world,omitempty"`
-	Beep  BeepsWay `protobuf:"bytes,2,opt,name=beep,proto3" json:"beep"`
+	// What was set aside, in micro-dukáty.
+	Aside string `protobuf:"bytes,1,opt,name=aside,proto3" json:"aside,omitempty"`
 }
 
 func (m *MsgOpenLanternsResponse) Reset()         { *m = MsgOpenLanternsResponse{} }
@@ -238,43 +256,36 @@ func (m *MsgOpenLanternsResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_MsgOpenLanternsResponse proto.InternalMessageInfo
 
-func (m *MsgOpenLanternsResponse) GetWorld() uint32 {
+func (m *MsgOpenLanternsResponse) GetAside() string {
 	if m != nil {
-		return m.World
+		return m.Aside
 	}
-	return 0
+	return ""
 }
 
-func (m *MsgOpenLanternsResponse) GetBeep() BeepsWay {
-	if m != nil {
-		return m.Beep
-	}
-	return BeepsWay{}
+// The moves name the board, from 0, and its half, 0 or 1. So a move that comes twice or too late does nothing.
+type MsgDrawLanterns struct {
+	// The player or the key of the game.
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	Player string `protobuf:"bytes,2,opt,name=player,proto3" json:"player,omitempty"`
+	Board  uint32 `protobuf:"varint,3,opt,name=board,proto3" json:"board,omitempty"`
+	Half   uint32 `protobuf:"varint,4,opt,name=half,proto3" json:"half,omitempty"`
+	// As in LanternDrawing. At half-time it may be empty.
+	Squares []byte `protobuf:"bytes,5,opt,name=squares,proto3" json:"squares,omitempty"`
 }
 
-// The game of the website (public/shared-world.js): the player and Pip against Beep, on six boards from 8 by 8 to 256 by 256.
-// Only the player's squares are sent. Pip's, Beep's, the lanterns, the land and who won follow from them.
-type MsgPlayLanterns struct {
-	Player string `protobuf:"bytes,1,opt,name=player,proto3" json:"player,omitempty"`
-	// The world of the game that MsgOpenLanterns began.
-	World uint32 `protobuf:"varint,2,opt,name=world,proto3" json:"world,omitempty"`
-	// 1 red, 2 green, 3 blue.
-	Color    uint32           `protobuf:"varint,3,opt,name=color,proto3" json:"color,omitempty"`
-	Drawings []LanternDrawing `protobuf:"bytes,4,rep,name=drawings,proto3" json:"drawings"`
-}
-
-func (m *MsgPlayLanterns) Reset()         { *m = MsgPlayLanterns{} }
-func (m *MsgPlayLanterns) String() string { return proto.CompactTextString(m) }
-func (*MsgPlayLanterns) ProtoMessage()    {}
-func (*MsgPlayLanterns) Descriptor() ([]byte, []int) {
+func (m *MsgDrawLanterns) Reset()         { *m = MsgDrawLanterns{} }
+func (m *MsgDrawLanterns) String() string { return proto.CompactTextString(m) }
+func (*MsgDrawLanterns) ProtoMessage()    {}
+func (*MsgDrawLanterns) Descriptor() ([]byte, []int) {
 	return fileDescriptor_6dfcbfbfd548bca5, []int{4}
 }
-func (m *MsgPlayLanterns) XXX_Unmarshal(b []byte) error {
+func (m *MsgDrawLanterns) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
 }
-func (m *MsgPlayLanterns) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+func (m *MsgDrawLanterns) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
 	if deterministic {
-		return xxx_messageInfo_MsgPlayLanterns.Marshal(b, m, deterministic)
+		return xxx_messageInfo_MsgDrawLanterns.Marshal(b, m, deterministic)
 	} else {
 		b = b[:cap(b)]
 		n, err := m.MarshalToSizedBuffer(b)
@@ -284,62 +295,68 @@ func (m *MsgPlayLanterns) XXX_Marshal(b []byte, deterministic bool) ([]byte, err
 		return b[:n], nil
 	}
 }
-func (m *MsgPlayLanterns) XXX_Merge(src proto.Message) {
-	xxx_messageInfo_MsgPlayLanterns.Merge(m, src)
+func (m *MsgDrawLanterns) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgDrawLanterns.Merge(m, src)
 }
-func (m *MsgPlayLanterns) XXX_Size() int {
+func (m *MsgDrawLanterns) XXX_Size() int {
 	return m.Size()
 }
-func (m *MsgPlayLanterns) XXX_DiscardUnknown() {
-	xxx_messageInfo_MsgPlayLanterns.DiscardUnknown(m)
+func (m *MsgDrawLanterns) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgDrawLanterns.DiscardUnknown(m)
 }
 
-var xxx_messageInfo_MsgPlayLanterns proto.InternalMessageInfo
+var xxx_messageInfo_MsgDrawLanterns proto.InternalMessageInfo
 
-func (m *MsgPlayLanterns) GetPlayer() string {
+func (m *MsgDrawLanterns) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgDrawLanterns) GetPlayer() string {
 	if m != nil {
 		return m.Player
 	}
 	return ""
 }
 
-func (m *MsgPlayLanterns) GetWorld() uint32 {
+func (m *MsgDrawLanterns) GetBoard() uint32 {
 	if m != nil {
-		return m.World
+		return m.Board
 	}
 	return 0
 }
 
-func (m *MsgPlayLanterns) GetColor() uint32 {
+func (m *MsgDrawLanterns) GetHalf() uint32 {
 	if m != nil {
-		return m.Color
+		return m.Half
 	}
 	return 0
 }
 
-func (m *MsgPlayLanterns) GetDrawings() []LanternDrawing {
+func (m *MsgDrawLanterns) GetSquares() []byte {
 	if m != nil {
-		return m.Drawings
+		return m.Squares
 	}
 	return nil
 }
 
-type MsgPlayLanternsResponse struct {
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+type MsgDrawLanternsResponse struct {
 }
 
-func (m *MsgPlayLanternsResponse) Reset()         { *m = MsgPlayLanternsResponse{} }
-func (m *MsgPlayLanternsResponse) String() string { return proto.CompactTextString(m) }
-func (*MsgPlayLanternsResponse) ProtoMessage()    {}
-func (*MsgPlayLanternsResponse) Descriptor() ([]byte, []int) {
+func (m *MsgDrawLanternsResponse) Reset()         { *m = MsgDrawLanternsResponse{} }
+func (m *MsgDrawLanternsResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgDrawLanternsResponse) ProtoMessage()    {}
+func (*MsgDrawLanternsResponse) Descriptor() ([]byte, []int) {
 	return fileDescriptor_6dfcbfbfd548bca5, []int{5}
 }
-func (m *MsgPlayLanternsResponse) XXX_Unmarshal(b []byte) error {
+func (m *MsgDrawLanternsResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
 }
-func (m *MsgPlayLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+func (m *MsgDrawLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
 	if deterministic {
-		return xxx_messageInfo_MsgPlayLanternsResponse.Marshal(b, m, deterministic)
+		return xxx_messageInfo_MsgDrawLanternsResponse.Marshal(b, m, deterministic)
 	} else {
 		b = b[:cap(b)]
 		n, err := m.MarshalToSizedBuffer(b)
@@ -349,21 +366,355 @@ func (m *MsgPlayLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]b
 		return b[:n], nil
 	}
 }
-func (m *MsgPlayLanternsResponse) XXX_Merge(src proto.Message) {
-	xxx_messageInfo_MsgPlayLanternsResponse.Merge(m, src)
+func (m *MsgDrawLanternsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgDrawLanternsResponse.Merge(m, src)
 }
-func (m *MsgPlayLanternsResponse) XXX_Size() int {
+func (m *MsgDrawLanternsResponse) XXX_Size() int {
 	return m.Size()
 }
-func (m *MsgPlayLanternsResponse) XXX_DiscardUnknown() {
-	xxx_messageInfo_MsgPlayLanternsResponse.DiscardUnknown(m)
+func (m *MsgDrawLanternsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgDrawLanternsResponse.DiscardUnknown(m)
 }
 
-var xxx_messageInfo_MsgPlayLanternsResponse proto.InternalMessageInfo
+var xxx_messageInfo_MsgDrawLanternsResponse proto.InternalMessageInfo
 
-func (m *MsgPlayLanternsResponse) GetId() string {
+type MsgDecideLanterns struct {
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	Player string `protobuf:"bytes,2,opt,name=player,proto3" json:"player,omitempty"`
+	Board  uint32 `protobuf:"varint,3,opt,name=board,proto3" json:"board,omitempty"`
+	Half   uint32 `protobuf:"varint,4,opt,name=half,proto3" json:"half,omitempty"`
+	// "pip" or "beep".
+	Who string `protobuf:"bytes,5,opt,name=who,proto3" json:"who,omitempty"`
+}
+
+func (m *MsgDecideLanterns) Reset()         { *m = MsgDecideLanterns{} }
+func (m *MsgDecideLanterns) String() string { return proto.CompactTextString(m) }
+func (*MsgDecideLanterns) ProtoMessage()    {}
+func (*MsgDecideLanterns) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{6}
+}
+func (m *MsgDecideLanterns) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgDecideLanterns) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgDecideLanterns.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgDecideLanterns) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgDecideLanterns.Merge(m, src)
+}
+func (m *MsgDecideLanterns) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgDecideLanterns) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgDecideLanterns.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgDecideLanterns proto.InternalMessageInfo
+
+func (m *MsgDecideLanterns) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgDecideLanterns) GetPlayer() string {
+	if m != nil {
+		return m.Player
+	}
+	return ""
+}
+
+func (m *MsgDecideLanterns) GetBoard() uint32 {
+	if m != nil {
+		return m.Board
+	}
+	return 0
+}
+
+func (m *MsgDecideLanterns) GetHalf() uint32 {
+	if m != nil {
+		return m.Half
+	}
+	return 0
+}
+
+func (m *MsgDecideLanterns) GetWho() string {
+	if m != nil {
+		return m.Who
+	}
+	return ""
+}
+
+type MsgDecideLanternsResponse struct {
+	// The chance he had, and the squares he chose.
+	Seed    uint32 `protobuf:"varint,1,opt,name=seed,proto3" json:"seed,omitempty"`
+	Squares []byte `protobuf:"bytes,2,opt,name=squares,proto3" json:"squares,omitempty"`
+}
+
+func (m *MsgDecideLanternsResponse) Reset()         { *m = MsgDecideLanternsResponse{} }
+func (m *MsgDecideLanternsResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgDecideLanternsResponse) ProtoMessage()    {}
+func (*MsgDecideLanternsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{7}
+}
+func (m *MsgDecideLanternsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgDecideLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgDecideLanternsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgDecideLanternsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgDecideLanternsResponse.Merge(m, src)
+}
+func (m *MsgDecideLanternsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgDecideLanternsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgDecideLanternsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgDecideLanternsResponse proto.InternalMessageInfo
+
+func (m *MsgDecideLanternsResponse) GetSeed() uint32 {
+	if m != nil {
+		return m.Seed
+	}
+	return 0
+}
+
+func (m *MsgDecideLanternsResponse) GetSquares() []byte {
+	if m != nil {
+		return m.Squares
+	}
+	return nil
+}
+
+type MsgGrowLanterns struct {
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	Player string `protobuf:"bytes,2,opt,name=player,proto3" json:"player,omitempty"`
+	Board  uint32 `protobuf:"varint,3,opt,name=board,proto3" json:"board,omitempty"`
+}
+
+func (m *MsgGrowLanterns) Reset()         { *m = MsgGrowLanterns{} }
+func (m *MsgGrowLanterns) String() string { return proto.CompactTextString(m) }
+func (*MsgGrowLanterns) ProtoMessage()    {}
+func (*MsgGrowLanterns) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{8}
+}
+func (m *MsgGrowLanterns) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgGrowLanterns) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgGrowLanterns.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgGrowLanterns) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgGrowLanterns.Merge(m, src)
+}
+func (m *MsgGrowLanterns) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgGrowLanterns) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgGrowLanterns.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgGrowLanterns proto.InternalMessageInfo
+
+func (m *MsgGrowLanterns) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgGrowLanterns) GetPlayer() string {
+	if m != nil {
+		return m.Player
+	}
+	return ""
+}
+
+func (m *MsgGrowLanterns) GetBoard() uint32 {
+	if m != nil {
+		return m.Board
+	}
+	return 0
+}
+
+type MsgGrowLanternsResponse struct {
+	// How the board ended.
+	Round LanternRound `protobuf:"bytes,1,opt,name=round,proto3" json:"round"`
+	// The world, after the last board.
+	Id string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+}
+
+func (m *MsgGrowLanternsResponse) Reset()         { *m = MsgGrowLanternsResponse{} }
+func (m *MsgGrowLanternsResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgGrowLanternsResponse) ProtoMessage()    {}
+func (*MsgGrowLanternsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{9}
+}
+func (m *MsgGrowLanternsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgGrowLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgGrowLanternsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgGrowLanternsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgGrowLanternsResponse.Merge(m, src)
+}
+func (m *MsgGrowLanternsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgGrowLanternsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgGrowLanternsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgGrowLanternsResponse proto.InternalMessageInfo
+
+func (m *MsgGrowLanternsResponse) GetRound() LanternRound {
+	if m != nil {
+		return m.Round
+	}
+	return LanternRound{}
+}
+
+func (m *MsgGrowLanternsResponse) GetId() string {
 	if m != nil {
 		return m.Id
+	}
+	return ""
+}
+
+type MsgLeaveLanterns struct {
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	Player string `protobuf:"bytes,2,opt,name=player,proto3" json:"player,omitempty"`
+}
+
+func (m *MsgLeaveLanterns) Reset()         { *m = MsgLeaveLanterns{} }
+func (m *MsgLeaveLanterns) String() string { return proto.CompactTextString(m) }
+func (*MsgLeaveLanterns) ProtoMessage()    {}
+func (*MsgLeaveLanterns) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{10}
+}
+func (m *MsgLeaveLanterns) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgLeaveLanterns) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgLeaveLanterns.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgLeaveLanterns) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgLeaveLanterns.Merge(m, src)
+}
+func (m *MsgLeaveLanterns) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgLeaveLanterns) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgLeaveLanterns.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgLeaveLanterns proto.InternalMessageInfo
+
+func (m *MsgLeaveLanterns) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgLeaveLanterns) GetPlayer() string {
+	if m != nil {
+		return m.Player
+	}
+	return ""
+}
+
+type MsgLeaveLanternsResponse struct {
+	// What went back, in micro-dukáty.
+	Back string `protobuf:"bytes,1,opt,name=back,proto3" json:"back,omitempty"`
+}
+
+func (m *MsgLeaveLanternsResponse) Reset()         { *m = MsgLeaveLanternsResponse{} }
+func (m *MsgLeaveLanternsResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgLeaveLanternsResponse) ProtoMessage()    {}
+func (*MsgLeaveLanternsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{11}
+}
+func (m *MsgLeaveLanternsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgLeaveLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgLeaveLanternsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgLeaveLanternsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgLeaveLanternsResponse.Merge(m, src)
+}
+func (m *MsgLeaveLanternsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgLeaveLanternsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgLeaveLanternsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgLeaveLanternsResponse proto.InternalMessageInfo
+
+func (m *MsgLeaveLanternsResponse) GetBack() string {
+	if m != nil {
+		return m.Back
 	}
 	return ""
 }
@@ -374,13 +725,17 @@ type LanternDrawing struct {
 	Drawn []byte `protobuf:"bytes,1,opt,name=drawn,proto3" json:"drawn,omitempty"`
 	// The pattern at half-time, or nothing.
 	Added []byte `protobuf:"bytes,2,opt,name=added,proto3" json:"added,omitempty"`
+	// The chance that Pip and Beep had for each of their two answers. It comes out of the player's transaction and the block
+	// after it.
+	Seed     uint32 `protobuf:"varint,3,opt,name=seed,proto3" json:"seed,omitempty"`
+	HalfSeed uint32 `protobuf:"varint,4,opt,name=half_seed,json=halfSeed,proto3" json:"half_seed,omitempty"`
 }
 
 func (m *LanternDrawing) Reset()         { *m = LanternDrawing{} }
 func (m *LanternDrawing) String() string { return proto.CompactTextString(m) }
 func (*LanternDrawing) ProtoMessage()    {}
 func (*LanternDrawing) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{6}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{12}
 }
 func (m *LanternDrawing) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -423,6 +778,20 @@ func (m *LanternDrawing) GetAdded() []byte {
 	return nil
 }
 
+func (m *LanternDrawing) GetSeed() uint32 {
+	if m != nil {
+		return m.Seed
+	}
+	return 0
+}
+
+func (m *LanternDrawing) GetHalfSeed() uint32 {
+	if m != nil {
+		return m.HalfSeed
+	}
+	return 0
+}
+
 type MsgMintWorld struct {
 	Owner string `protobuf:"bytes,1,opt,name=owner,proto3" json:"owner,omitempty"`
 	// One version 1 world record of level 0 as JSON (tools/worldchain/README.md).
@@ -433,7 +802,7 @@ func (m *MsgMintWorld) Reset()         { *m = MsgMintWorld{} }
 func (m *MsgMintWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgMintWorld) ProtoMessage()    {}
 func (*MsgMintWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{7}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{13}
 }
 func (m *MsgMintWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -484,7 +853,7 @@ func (m *MsgMintWorldResponse) Reset()         { *m = MsgMintWorldResponse{} }
 func (m *MsgMintWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgMintWorldResponse) ProtoMessage()    {}
 func (*MsgMintWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{8}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{14}
 }
 func (m *MsgMintWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -530,7 +899,7 @@ func (m *MsgTransferWorld) Reset()         { *m = MsgTransferWorld{} }
 func (m *MsgTransferWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgTransferWorld) ProtoMessage()    {}
 func (*MsgTransferWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{9}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{15}
 }
 func (m *MsgTransferWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -587,7 +956,7 @@ func (m *MsgTransferWorldResponse) Reset()         { *m = MsgTransferWorldRespon
 func (m *MsgTransferWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgTransferWorldResponse) ProtoMessage()    {}
 func (*MsgTransferWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{10}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{16}
 }
 func (m *MsgTransferWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -630,7 +999,7 @@ func (m *MsgOpenWorld) Reset()         { *m = MsgOpenWorld{} }
 func (m *MsgOpenWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgOpenWorld) ProtoMessage()    {}
 func (*MsgOpenWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{11}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{17}
 }
 func (m *MsgOpenWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -695,7 +1064,7 @@ func (m *MsgOpenWorldResponse) Reset()         { *m = MsgOpenWorldResponse{} }
 func (m *MsgOpenWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgOpenWorldResponse) ProtoMessage()    {}
 func (*MsgOpenWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{12}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{18}
 }
 func (m *MsgOpenWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -740,7 +1109,7 @@ func (m *MsgCloseWorld) Reset()         { *m = MsgCloseWorld{} }
 func (m *MsgCloseWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgCloseWorld) ProtoMessage()    {}
 func (*MsgCloseWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{13}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{19}
 }
 func (m *MsgCloseWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -790,7 +1159,7 @@ func (m *MsgCloseWorldResponse) Reset()         { *m = MsgCloseWorldResponse{} }
 func (m *MsgCloseWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgCloseWorldResponse) ProtoMessage()    {}
 func (*MsgCloseWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{14}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{20}
 }
 func (m *MsgCloseWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -830,7 +1199,7 @@ func (m *MsgJoinWorld) Reset()         { *m = MsgJoinWorld{} }
 func (m *MsgJoinWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgJoinWorld) ProtoMessage()    {}
 func (*MsgJoinWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{15}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{21}
 }
 func (m *MsgJoinWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -887,7 +1256,7 @@ func (m *MsgJoinWorldResponse) Reset()         { *m = MsgJoinWorldResponse{} }
 func (m *MsgJoinWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgJoinWorldResponse) ProtoMessage()    {}
 func (*MsgJoinWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{16}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{22}
 }
 func (m *MsgJoinWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -925,7 +1294,7 @@ func (m *MsgLeaveWorld) Reset()         { *m = MsgLeaveWorld{} }
 func (m *MsgLeaveWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgLeaveWorld) ProtoMessage()    {}
 func (*MsgLeaveWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{17}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{23}
 }
 func (m *MsgLeaveWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -977,7 +1346,7 @@ func (m *MsgLeaveWorldResponse) Reset()         { *m = MsgLeaveWorldResponse{} }
 func (m *MsgLeaveWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgLeaveWorldResponse) ProtoMessage()    {}
 func (*MsgLeaveWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{18}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{24}
 }
 func (m *MsgLeaveWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1030,7 +1399,7 @@ func (m *MsgSolveWorld) Reset()         { *m = MsgSolveWorld{} }
 func (m *MsgSolveWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgSolveWorld) ProtoMessage()    {}
 func (*MsgSolveWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{19}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{25}
 }
 func (m *MsgSolveWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1112,7 +1481,7 @@ func (m *MsgSolveWorldResponse) Reset()         { *m = MsgSolveWorldResponse{} }
 func (m *MsgSolveWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgSolveWorldResponse) ProtoMessage()    {}
 func (*MsgSolveWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{20}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{26}
 }
 func (m *MsgSolveWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1164,7 +1533,7 @@ func (m *MsgSetRules) Reset()         { *m = MsgSetRules{} }
 func (m *MsgSetRules) String() string { return proto.CompactTextString(m) }
 func (*MsgSetRules) ProtoMessage()    {}
 func (*MsgSetRules) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{21}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{27}
 }
 func (m *MsgSetRules) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1214,7 +1583,7 @@ func (m *MsgSetRulesResponse) Reset()         { *m = MsgSetRulesResponse{} }
 func (m *MsgSetRulesResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgSetRulesResponse) ProtoMessage()    {}
 func (*MsgSetRulesResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{22}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{28}
 }
 func (m *MsgSetRulesResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1253,7 +1622,7 @@ func (m *MsgBanSolver) Reset()         { *m = MsgBanSolver{} }
 func (m *MsgBanSolver) String() string { return proto.CompactTextString(m) }
 func (*MsgBanSolver) ProtoMessage()    {}
 func (*MsgBanSolver) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{23}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{29}
 }
 func (m *MsgBanSolver) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1310,7 +1679,7 @@ func (m *MsgBanSolverResponse) Reset()         { *m = MsgBanSolverResponse{} }
 func (m *MsgBanSolverResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgBanSolverResponse) ProtoMessage()    {}
 func (*MsgBanSolverResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{24}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{30}
 }
 func (m *MsgBanSolverResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1347,7 +1716,7 @@ func (m *QueryWorldRequest) Reset()         { *m = QueryWorldRequest{} }
 func (m *QueryWorldRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldRequest) ProtoMessage()    {}
 func (*QueryWorldRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{25}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{31}
 }
 func (m *QueryWorldRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1395,7 +1764,7 @@ func (m *QueryWorldResponse) Reset()         { *m = QueryWorldResponse{} }
 func (m *QueryWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldResponse) ProtoMessage()    {}
 func (*QueryWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{26}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{32}
 }
 func (m *QueryWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1456,7 +1825,7 @@ func (m *QueryPieceRequest) Reset()         { *m = QueryPieceRequest{} }
 func (m *QueryPieceRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPieceRequest) ProtoMessage()    {}
 func (*QueryPieceRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{27}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{33}
 }
 func (m *QueryPieceRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1517,7 +1886,7 @@ func (m *QueryPieceResponse) Reset()         { *m = QueryPieceResponse{} }
 func (m *QueryPieceResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPieceResponse) ProtoMessage()    {}
 func (*QueryPieceResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{28}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{34}
 }
 func (m *QueryPieceResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1567,6 +1936,156 @@ func (m *QueryPieceResponse) GetBeep() []byte {
 	return nil
 }
 
+type QueryWaitingLanternsRequest struct {
+}
+
+func (m *QueryWaitingLanternsRequest) Reset()         { *m = QueryWaitingLanternsRequest{} }
+func (m *QueryWaitingLanternsRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryWaitingLanternsRequest) ProtoMessage()    {}
+func (*QueryWaitingLanternsRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{35}
+}
+func (m *QueryWaitingLanternsRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryWaitingLanternsRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryWaitingLanternsRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryWaitingLanternsRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryWaitingLanternsRequest.Merge(m, src)
+}
+func (m *QueryWaitingLanternsRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryWaitingLanternsRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryWaitingLanternsRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryWaitingLanternsRequest proto.InternalMessageInfo
+
+type QueryWaitingLanternsResponse struct {
+	// At most 50, the oldest first.
+	Waiting []WaitingLantern `protobuf:"bytes,1,rep,name=waiting,proto3" json:"waiting"`
+}
+
+func (m *QueryWaitingLanternsResponse) Reset()         { *m = QueryWaitingLanternsResponse{} }
+func (m *QueryWaitingLanternsResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryWaitingLanternsResponse) ProtoMessage()    {}
+func (*QueryWaitingLanternsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{36}
+}
+func (m *QueryWaitingLanternsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryWaitingLanternsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryWaitingLanternsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryWaitingLanternsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryWaitingLanternsResponse.Merge(m, src)
+}
+func (m *QueryWaitingLanternsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryWaitingLanternsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryWaitingLanternsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryWaitingLanternsResponse proto.InternalMessageInfo
+
+func (m *QueryWaitingLanternsResponse) GetWaiting() []WaitingLantern {
+	if m != nil {
+		return m.Waiting
+	}
+	return nil
+}
+
+// WaitingLantern is what MsgDecideLanterns needs.
+type WaitingLantern struct {
+	Player string `protobuf:"bytes,1,opt,name=player,proto3" json:"player,omitempty"`
+	Board  uint32 `protobuf:"varint,2,opt,name=board,proto3" json:"board,omitempty"`
+	Half   uint32 `protobuf:"varint,3,opt,name=half,proto3" json:"half,omitempty"`
+	Who    string `protobuf:"bytes,4,opt,name=who,proto3" json:"who,omitempty"`
+}
+
+func (m *WaitingLantern) Reset()         { *m = WaitingLantern{} }
+func (m *WaitingLantern) String() string { return proto.CompactTextString(m) }
+func (*WaitingLantern) ProtoMessage()    {}
+func (*WaitingLantern) Descriptor() ([]byte, []int) {
+	return fileDescriptor_6dfcbfbfd548bca5, []int{37}
+}
+func (m *WaitingLantern) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *WaitingLantern) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_WaitingLantern.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *WaitingLantern) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_WaitingLantern.Merge(m, src)
+}
+func (m *WaitingLantern) XXX_Size() int {
+	return m.Size()
+}
+func (m *WaitingLantern) XXX_DiscardUnknown() {
+	xxx_messageInfo_WaitingLantern.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_WaitingLantern proto.InternalMessageInfo
+
+func (m *WaitingLantern) GetPlayer() string {
+	if m != nil {
+		return m.Player
+	}
+	return ""
+}
+
+func (m *WaitingLantern) GetBoard() uint32 {
+	if m != nil {
+		return m.Board
+	}
+	return 0
+}
+
+func (m *WaitingLantern) GetHalf() uint32 {
+	if m != nil {
+		return m.Half
+	}
+	return 0
+}
+
+func (m *WaitingLantern) GetWho() string {
+	if m != nil {
+		return m.Who
+	}
+	return ""
+}
+
 type QueryLanternGameRequest struct {
 	Player string `protobuf:"bytes,1,opt,name=player,proto3" json:"player,omitempty"`
 }
@@ -1575,7 +2094,7 @@ func (m *QueryLanternGameRequest) Reset()         { *m = QueryLanternGameRequest
 func (m *QueryLanternGameRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryLanternGameRequest) ProtoMessage()    {}
 func (*QueryLanternGameRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{29}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{38}
 }
 func (m *QueryLanternGameRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1620,7 +2139,7 @@ func (m *QueryLanternGameResponse) Reset()         { *m = QueryLanternGameRespon
 func (m *QueryLanternGameResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryLanternGameResponse) ProtoMessage()    {}
 func (*QueryLanternGameResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{30}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{39}
 }
 func (m *QueryLanternGameResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1658,16 +2177,37 @@ func (m *QueryLanternGameResponse) GetGame() LanternGame {
 
 // LanternGame is a game that a player has begun.
 type LanternGame struct {
-	World  uint32   `protobuf:"varint,1,opt,name=world,proto3" json:"world,omitempty"`
+	World uint32 `protobuf:"varint,1,opt,name=world,proto3" json:"world,omitempty"`
+	// The block it began in.
 	Height int64    `protobuf:"varint,2,opt,name=height,proto3" json:"height,omitempty"`
 	Beep   BeepsWay `protobuf:"bytes,3,opt,name=beep,proto3" json:"beep"`
+	// Who may make its moves beside the player.
+	Key   string `protobuf:"bytes,4,opt,name=key,proto3" json:"key,omitempty"`
+	Color uint32 `protobuf:"varint,5,opt,name=color,proto3" json:"color,omitempty"`
+	// The board now, from 0, and its half.
+	Board uint32 `protobuf:"varint,6,opt,name=board,proto3" json:"board,omitempty"`
+	Half  uint32 `protobuf:"varint,7,opt,name=half,proto3" json:"half,omitempty"`
+	// What comes next: "chance" (the next block rolls), "draw", "pip", "beep" or "grow".
+	Next string `protobuf:"bytes,8,opt,name=next,proto3" json:"next,omitempty"`
+	// What was drawn on each board so far.
+	Drawings []LanternDrawing `protobuf:"bytes,9,rep,name=drawings,proto3" json:"drawings"`
+	Rounds   []LanternRound   `protobuf:"bytes,10,rep,name=rounds,proto3" json:"rounds"`
+	// What is still set aside for boards and for the fees of the key, in micro-dukáty.
+	Aside string `protobuf:"bytes,11,opt,name=aside,proto3" json:"aside,omitempty"`
+	Fees  string `protobuf:"bytes,12,opt,name=fees,proto3" json:"fees,omitempty"`
+	// Since which block an answer of Pip or Beep is due, or 0.
+	Due int64 `protobuf:"varint,13,opt,name=due,proto3" json:"due,omitempty"`
+	// The board as it stands, two bits a square, row by row, the lowest bits of each byte first: 1 the player, 2 Pip, 3 Beep.
+	Squares []byte `protobuf:"bytes,14,opt,name=squares,proto3" json:"squares,omitempty"`
+	// Who lit each of its lanterns in the first half: 0 nobody yet, 1 the player, 2 Pip, 3 Beep.
+	Lit []byte `protobuf:"bytes,15,opt,name=lit,proto3" json:"lit,omitempty"`
 }
 
 func (m *LanternGame) Reset()         { *m = LanternGame{} }
 func (m *LanternGame) String() string { return proto.CompactTextString(m) }
 func (*LanternGame) ProtoMessage()    {}
 func (*LanternGame) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{31}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{40}
 }
 func (m *LanternGame) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1717,6 +2257,90 @@ func (m *LanternGame) GetBeep() BeepsWay {
 	return BeepsWay{}
 }
 
+func (m *LanternGame) GetKey() string {
+	if m != nil {
+		return m.Key
+	}
+	return ""
+}
+
+func (m *LanternGame) GetColor() uint32 {
+	if m != nil {
+		return m.Color
+	}
+	return 0
+}
+
+func (m *LanternGame) GetBoard() uint32 {
+	if m != nil {
+		return m.Board
+	}
+	return 0
+}
+
+func (m *LanternGame) GetHalf() uint32 {
+	if m != nil {
+		return m.Half
+	}
+	return 0
+}
+
+func (m *LanternGame) GetNext() string {
+	if m != nil {
+		return m.Next
+	}
+	return ""
+}
+
+func (m *LanternGame) GetDrawings() []LanternDrawing {
+	if m != nil {
+		return m.Drawings
+	}
+	return nil
+}
+
+func (m *LanternGame) GetRounds() []LanternRound {
+	if m != nil {
+		return m.Rounds
+	}
+	return nil
+}
+
+func (m *LanternGame) GetAside() string {
+	if m != nil {
+		return m.Aside
+	}
+	return ""
+}
+
+func (m *LanternGame) GetFees() string {
+	if m != nil {
+		return m.Fees
+	}
+	return ""
+}
+
+func (m *LanternGame) GetDue() int64 {
+	if m != nil {
+		return m.Due
+	}
+	return 0
+}
+
+func (m *LanternGame) GetSquares() []byte {
+	if m != nil {
+		return m.Squares
+	}
+	return nil
+}
+
+func (m *LanternGame) GetLit() []byte {
+	if m != nil {
+		return m.Lit
+	}
+	return nil
+}
+
 // BeepsWay is how Beep plays a lantern game. It is fixed when the game begins.
 type BeepsWay struct {
 	// 0 near the player's squares, 1 near the lanterns, 2 anywhere, 3 near Pip's squares.
@@ -1729,7 +2353,7 @@ func (m *BeepsWay) Reset()         { *m = BeepsWay{} }
 func (m *BeepsWay) String() string { return proto.CompactTextString(m) }
 func (*BeepsWay) ProtoMessage()    {}
 func (*BeepsWay) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{32}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{41}
 }
 func (m *BeepsWay) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1780,7 +2404,7 @@ func (m *QueryPictureRequest) Reset()         { *m = QueryPictureRequest{} }
 func (m *QueryPictureRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPictureRequest) ProtoMessage()    {}
 func (*QueryPictureRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{33}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{42}
 }
 func (m *QueryPictureRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1835,7 +2459,7 @@ func (m *QueryPictureResponse) Reset()         { *m = QueryPictureResponse{} }
 func (m *QueryPictureResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPictureResponse) ProtoMessage()    {}
 func (*QueryPictureResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{34}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{43}
 }
 func (m *QueryPictureResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1929,7 +2553,7 @@ func (m *QueryWorldsRequest) Reset()         { *m = QueryWorldsRequest{} }
 func (m *QueryWorldsRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldsRequest) ProtoMessage()    {}
 func (*QueryWorldsRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{35}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{44}
 }
 func (m *QueryWorldsRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1973,7 +2597,7 @@ func (m *QueryWorldsResponse) Reset()         { *m = QueryWorldsResponse{} }
 func (m *QueryWorldsResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldsResponse) ProtoMessage()    {}
 func (*QueryWorldsResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{36}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{45}
 }
 func (m *QueryWorldsResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2018,7 +2642,7 @@ func (m *QueryStakeRequest) Reset()         { *m = QueryStakeRequest{} }
 func (m *QueryStakeRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryStakeRequest) ProtoMessage()    {}
 func (*QueryStakeRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{37}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{46}
 }
 func (m *QueryStakeRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2069,7 +2693,7 @@ func (m *QueryStakeResponse) Reset()         { *m = QueryStakeResponse{} }
 func (m *QueryStakeResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryStakeResponse) ProtoMessage()    {}
 func (*QueryStakeResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{38}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{47}
 }
 func (m *QueryStakeResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2113,7 +2737,7 @@ func (m *QuerySolverRequest) Reset()         { *m = QuerySolverRequest{} }
 func (m *QuerySolverRequest) String() string { return proto.CompactTextString(m) }
 func (*QuerySolverRequest) ProtoMessage()    {}
 func (*QuerySolverRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{39}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{48}
 }
 func (m *QuerySolverRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2162,7 +2786,7 @@ func (m *QuerySolverResponse) Reset()         { *m = QuerySolverResponse{} }
 func (m *QuerySolverResponse) String() string { return proto.CompactTextString(m) }
 func (*QuerySolverResponse) ProtoMessage()    {}
 func (*QuerySolverResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{40}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{49}
 }
 func (m *QuerySolverResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2231,7 +2855,7 @@ func (m *Leaving) Reset()         { *m = Leaving{} }
 func (m *Leaving) String() string { return proto.CompactTextString(m) }
 func (*Leaving) ProtoMessage()    {}
 func (*Leaving) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{41}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{50}
 }
 func (m *Leaving) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2295,7 +2919,7 @@ func (m *QueryRulesRequest) Reset()         { *m = QueryRulesRequest{} }
 func (m *QueryRulesRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryRulesRequest) ProtoMessage()    {}
 func (*QueryRulesRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{42}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{51}
 }
 func (m *QueryRulesRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2334,7 +2958,7 @@ func (m *QueryRulesResponse) Reset()         { *m = QueryRulesResponse{} }
 func (m *QueryRulesResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryRulesResponse) ProtoMessage()    {}
 func (*QueryRulesResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{43}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{52}
 }
 func (m *QueryRulesResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2404,7 +3028,7 @@ func (m *World) Reset()         { *m = World{} }
 func (m *World) String() string { return proto.CompactTextString(m) }
 func (*World) ProtoMessage()    {}
 func (*World) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{44}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{53}
 }
 func (m *World) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2527,7 +3151,7 @@ func (m *Lanterns) Reset()         { *m = Lanterns{} }
 func (m *Lanterns) String() string { return proto.CompactTextString(m) }
 func (*Lanterns) ProtoMessage()    {}
 func (*Lanterns) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{45}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{54}
 }
 func (m *Lanterns) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2628,7 +3252,7 @@ func (m *LanternRound) Reset()         { *m = LanternRound{} }
 func (m *LanternRound) String() string { return proto.CompactTextString(m) }
 func (*LanternRound) ProtoMessage()    {}
 func (*LanternRound) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{46}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{55}
 }
 func (m *LanternRound) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2723,7 +3347,7 @@ func (m *Match) Reset()         { *m = Match{} }
 func (m *Match) String() string { return proto.CompactTextString(m) }
 func (*Match) ProtoMessage()    {}
 func (*Match) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{47}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{56}
 }
 func (m *Match) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -2866,7 +3490,7 @@ type Round struct {
 	Kept uint64 `protobuf:"varint,20,opt,name=kept,proto3" json:"kept,omitempty"`
 	// The owner's drawing for this board (MsgOpenWorld).
 	Drawing []byte `protobuf:"bytes,21,opt,name=drawing,proto3" json:"drawing,omitempty"`
-	// What the transaction that opened this round and its block came to. Every new square follows it, Pip's and Beep's too.
+	// What the transaction that opened this round and the block after it came to. Empty until then. Every new square follows it, Pip's and Beep's too.
 	Chance []byte `protobuf:"bytes,22,opt,name=chance,proto3" json:"chance,omitempty"`
 }
 
@@ -2874,7 +3498,7 @@ func (m *Round) Reset()         { *m = Round{} }
 func (m *Round) String() string { return proto.CompactTextString(m) }
 func (*Round) ProtoMessage()    {}
 func (*Round) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{48}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{57}
 }
 func (m *Round) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3025,7 +3649,7 @@ func (m *Revision) Reset()         { *m = Revision{} }
 func (m *Revision) String() string { return proto.CompactTextString(m) }
 func (*Revision) ProtoMessage()    {}
 func (*Revision) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{49}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{58}
 }
 func (m *Revision) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3148,7 +3772,7 @@ func (m *Rules) Reset()         { *m = Rules{} }
 func (m *Rules) String() string { return proto.CompactTextString(m) }
 func (*Rules) ProtoMessage()    {}
 func (*Rules) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{50}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{59}
 }
 func (m *Rules) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3220,7 +3844,7 @@ func (m *GenesisState) Reset()         { *m = GenesisState{} }
 func (m *GenesisState) String() string { return proto.CompactTextString(m) }
 func (*GenesisState) ProtoMessage()    {}
 func (*GenesisState) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{51}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{60}
 }
 func (m *GenesisState) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3265,7 +3889,7 @@ func (m *QueryPlanetRequest) Reset()         { *m = QueryPlanetRequest{} }
 func (m *QueryPlanetRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPlanetRequest) ProtoMessage()    {}
 func (*QueryPlanetRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{52}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{61}
 }
 func (m *QueryPlanetRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3318,7 +3942,7 @@ func (m *QueryPlanetResponse) Reset()         { *m = QueryPlanetResponse{} }
 func (m *QueryPlanetResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPlanetResponse) ProtoMessage()    {}
 func (*QueryPlanetResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{53}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{62}
 }
 func (m *QueryPlanetResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3398,7 +4022,7 @@ func (m *QueryPlanetPictureRequest) Reset()         { *m = QueryPlanetPictureReq
 func (m *QueryPlanetPictureRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPlanetPictureRequest) ProtoMessage()    {}
 func (*QueryPlanetPictureRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{54}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{63}
 }
 func (m *QueryPlanetPictureRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3445,7 +4069,7 @@ func (m *QueryPlanetPictureResponse) Reset()         { *m = QueryPlanetPictureRe
 func (m *QueryPlanetPictureResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPlanetPictureResponse) ProtoMessage()    {}
 func (*QueryPlanetPictureResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{55}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{64}
 }
 func (m *QueryPlanetPictureResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3507,7 +4131,7 @@ func (m *QueryPlanetPieceRequest) Reset()         { *m = QueryPlanetPieceRequest
 func (m *QueryPlanetPieceRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPlanetPieceRequest) ProtoMessage()    {}
 func (*QueryPlanetPieceRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{56}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{65}
 }
 func (m *QueryPlanetPieceRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3567,7 +4191,7 @@ func (m *QueryPlanetPieceResponse) Reset()         { *m = QueryPlanetPieceRespon
 func (m *QueryPlanetPieceResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPlanetPieceResponse) ProtoMessage()    {}
 func (*QueryPlanetPieceResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{57}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{66}
 }
 func (m *QueryPlanetPieceResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3621,7 +4245,7 @@ func (m *QueryPlantedRequest) Reset()         { *m = QueryPlantedRequest{} }
 func (m *QueryPlantedRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPlantedRequest) ProtoMessage()    {}
 func (*QueryPlantedRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{58}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{67}
 }
 func (m *QueryPlantedRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3672,7 +4296,7 @@ func (m *QueryPlantedResponse) Reset()         { *m = QueryPlantedResponse{} }
 func (m *QueryPlantedResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPlantedResponse) ProtoMessage()    {}
 func (*QueryPlantedResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{59}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{68}
 }
 func (m *QueryPlantedResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3730,7 +4354,7 @@ func (m *Planet) Reset()         { *m = Planet{} }
 func (m *Planet) String() string { return proto.CompactTextString(m) }
 func (*Planet) ProtoMessage()    {}
 func (*Planet) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{60}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{69}
 }
 func (m *Planet) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3833,7 +4457,7 @@ func (m *Ground) Reset()         { *m = Ground{} }
 func (m *Ground) String() string { return proto.CompactTextString(m) }
 func (*Ground) ProtoMessage()    {}
 func (*Ground) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{61}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{70}
 }
 func (m *Ground) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3920,7 +4544,7 @@ func (m *Race) Reset()         { *m = Race{} }
 func (m *Race) String() string { return proto.CompactTextString(m) }
 func (*Race) ProtoMessage()    {}
 func (*Race) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{62}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{71}
 }
 func (m *Race) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -3995,7 +4619,7 @@ func (m *Fault) Reset()         { *m = Fault{} }
 func (m *Fault) String() string { return proto.CompactTextString(m) }
 func (*Fault) ProtoMessage()    {}
 func (*Fault) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{63}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{72}
 }
 func (m *Fault) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -4091,7 +4715,7 @@ func (m *Planted) Reset()         { *m = Planted{} }
 func (m *Planted) String() string { return proto.CompactTextString(m) }
 func (*Planted) ProtoMessage()    {}
 func (*Planted) Descriptor() ([]byte, []int) {
-	return fileDescriptor_6dfcbfbfd548bca5, []int{64}
+	return fileDescriptor_6dfcbfbfd548bca5, []int{73}
 }
 func (m *Planted) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -4181,8 +4805,14 @@ func init() {
 	proto.RegisterType((*MsgPlayPipResponse)(nil), "pip.mining.v1.MsgPlayPipResponse")
 	proto.RegisterType((*MsgOpenLanterns)(nil), "pip.mining.v1.MsgOpenLanterns")
 	proto.RegisterType((*MsgOpenLanternsResponse)(nil), "pip.mining.v1.MsgOpenLanternsResponse")
-	proto.RegisterType((*MsgPlayLanterns)(nil), "pip.mining.v1.MsgPlayLanterns")
-	proto.RegisterType((*MsgPlayLanternsResponse)(nil), "pip.mining.v1.MsgPlayLanternsResponse")
+	proto.RegisterType((*MsgDrawLanterns)(nil), "pip.mining.v1.MsgDrawLanterns")
+	proto.RegisterType((*MsgDrawLanternsResponse)(nil), "pip.mining.v1.MsgDrawLanternsResponse")
+	proto.RegisterType((*MsgDecideLanterns)(nil), "pip.mining.v1.MsgDecideLanterns")
+	proto.RegisterType((*MsgDecideLanternsResponse)(nil), "pip.mining.v1.MsgDecideLanternsResponse")
+	proto.RegisterType((*MsgGrowLanterns)(nil), "pip.mining.v1.MsgGrowLanterns")
+	proto.RegisterType((*MsgGrowLanternsResponse)(nil), "pip.mining.v1.MsgGrowLanternsResponse")
+	proto.RegisterType((*MsgLeaveLanterns)(nil), "pip.mining.v1.MsgLeaveLanterns")
+	proto.RegisterType((*MsgLeaveLanternsResponse)(nil), "pip.mining.v1.MsgLeaveLanternsResponse")
 	proto.RegisterType((*LanternDrawing)(nil), "pip.mining.v1.LanternDrawing")
 	proto.RegisterType((*MsgMintWorld)(nil), "pip.mining.v1.MsgMintWorld")
 	proto.RegisterType((*MsgMintWorldResponse)(nil), "pip.mining.v1.MsgMintWorldResponse")
@@ -4206,6 +4836,9 @@ func init() {
 	proto.RegisterType((*QueryWorldResponse)(nil), "pip.mining.v1.QueryWorldResponse")
 	proto.RegisterType((*QueryPieceRequest)(nil), "pip.mining.v1.QueryPieceRequest")
 	proto.RegisterType((*QueryPieceResponse)(nil), "pip.mining.v1.QueryPieceResponse")
+	proto.RegisterType((*QueryWaitingLanternsRequest)(nil), "pip.mining.v1.QueryWaitingLanternsRequest")
+	proto.RegisterType((*QueryWaitingLanternsResponse)(nil), "pip.mining.v1.QueryWaitingLanternsResponse")
+	proto.RegisterType((*WaitingLantern)(nil), "pip.mining.v1.WaitingLantern")
 	proto.RegisterType((*QueryLanternGameRequest)(nil), "pip.mining.v1.QueryLanternGameRequest")
 	proto.RegisterType((*QueryLanternGameResponse)(nil), "pip.mining.v1.QueryLanternGameResponse")
 	proto.RegisterType((*LanternGame)(nil), "pip.mining.v1.LanternGame")
@@ -4247,189 +4880,211 @@ func init() {
 func init() { proto.RegisterFile("pip/mining/v1/mining.proto", fileDescriptor_6dfcbfbfd548bca5) }
 
 var fileDescriptor_6dfcbfbfd548bca5 = []byte{
-	// 2900 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xbc, 0x5a, 0xcf, 0x8f, 0x1c, 0x47,
-	0xf5, 0x77, 0xcf, 0xf4, 0xfc, 0xd8, 0xb7, 0x3b, 0x89, 0xdd, 0x5e, 0x7b, 0x27, 0xe3, 0x78, 0xe3,
-	0xb4, 0xf3, 0x4d, 0x1c, 0xeb, 0x6b, 0x6f, 0xbc, 0x86, 0x08, 0x1c, 0xa4, 0xe0, 0x4d, 0x14, 0x87,
-	0xb0, 0x8b, 0x97, 0x76, 0x42, 0x42, 0x24, 0x58, 0xf5, 0xce, 0xd4, 0xce, 0x34, 0x3b, 0xd3, 0xdd,
-	0xe9, 0xee, 0xd9, 0xf5, 0x5c, 0x50, 0x04, 0xe2, 0xc2, 0x01, 0x10, 0x12, 0x07, 0xc4, 0x1f, 0x00,
-	0x17, 0x24, 0x23, 0x0e, 0x9c, 0x80, 0x6b, 0x8e, 0x11, 0x27, 0x4e, 0x11, 0x4a, 0x0e, 0xe6, 0xc6,
-	0xbf, 0x80, 0xde, 0xab, 0x57, 0xd5, 0xd5, 0x33, 0xdd, 0x6b, 0x1b, 0x21, 0x2e, 0xa3, 0x7e, 0x55,
-	0xaf, 0xaa, 0x3e, 0xef, 0xd5, 0x7b, 0xaf, 0xde, 0xab, 0x1a, 0xe8, 0xc5, 0x41, 0xbc, 0x31, 0x09,
-	0xc2, 0x20, 0x1c, 0x6e, 0x1c, 0xdd, 0xe0, 0xaf, 0xeb, 0x71, 0x12, 0x65, 0x91, 0xd3, 0x89, 0x83,
-	0xf8, 0x3a, 0xb7, 0x1c, 0xdd, 0xe8, 0x9d, 0xf1, 0x27, 0x41, 0x18, 0x6d, 0xd0, 0xaf, 0xe4, 0xe8,
-	0xad, 0xf5, 0xa3, 0x74, 0x12, 0xa5, 0x1b, 0x93, 0x54, 0x8e, 0x4e, 0x79, 0x68, 0x6f, 0x75, 0x18,
-	0x0d, 0x23, 0xfa, 0xdc, 0xc0, 0x2f, 0xd9, 0xea, 0xfe, 0xca, 0x02, 0xd8, 0x49, 0x87, 0xbb, 0x63,
-	0x7f, 0xb6, 0x1b, 0xc4, 0xce, 0x79, 0x68, 0xc6, 0x63, 0x7f, 0x26, 0x92, 0xae, 0x75, 0xc9, 0xba,
-	0xb2, 0xe4, 0x31, 0xe5, 0xac, 0x42, 0x23, 0x9d, 0xf8, 0xe3, 0x71, 0xb7, 0x46, 0xcd, 0x92, 0x70,
-	0x4e, 0x43, 0x7d, 0x3f, 0x18, 0x76, 0xeb, 0xd4, 0x86, 0x9f, 0xc8, 0xd7, 0x8f, 0xc6, 0x51, 0xd2,
-	0xb5, 0x2f, 0x59, 0x57, 0x3a, 0x9e, 0x24, 0xb0, 0x75, 0x38, 0x15, 0x69, 0xda, 0x6d, 0xc8, 0xd1,
-	0x44, 0xdc, 0xba, 0xf0, 0xa3, 0x87, 0x0f, 0xae, 0xf2, 0x02, 0x3f, 0x7d, 0xf8, 0xe0, 0xea, 0x32,
-	0xca, 0xcd, 0x40, 0xdc, 0x17, 0xc0, 0xc9, 0x61, 0x79, 0x22, 0x8d, 0xa3, 0x30, 0x15, 0xce, 0x53,
-	0x50, 0x0b, 0x06, 0x0c, 0xad, 0x16, 0x0c, 0xdc, 0x6f, 0xc2, 0xd3, 0x3b, 0xe9, 0xf0, 0x6e, 0x2c,
-	0xc2, 0x6d, 0x3f, 0xcc, 0x44, 0x12, 0xa6, 0x55, 0x12, 0xdc, 0xba, 0x34, 0xb7, 0xda, 0x69, 0x5c,
-	0xcd, 0x1c, 0xe9, 0xee, 0xc3, 0xda, 0xdc, 0x64, 0x7a, 0xdd, 0x55, 0x68, 0x1c, 0x47, 0xc9, 0x58,
-	0x2e, 0xdd, 0xf1, 0x24, 0xe1, 0xdc, 0x00, 0x7b, 0x5f, 0x88, 0x98, 0x74, 0xb2, 0xbc, 0xb9, 0x76,
-	0xbd, 0xb0, 0x37, 0xd7, 0xb7, 0x84, 0x88, 0xd3, 0xf7, 0xfd, 0xd9, 0x96, 0xfd, 0xc9, 0x67, 0xcf,
-	0x9d, 0xf2, 0x88, 0xd5, 0xfd, 0xb3, 0x45, 0x88, 0x51, 0xae, 0x47, 0x21, 0xce, 0x17, 0xad, 0x99,
-	0x8b, 0x6a, 0x0d, 0xd7, 0x4d, 0x0d, 0xbf, 0x09, 0xed, 0x41, 0xe2, 0x1f, 0x07, 0xe1, 0x30, 0xed,
-	0xda, 0x97, 0xea, 0x57, 0x96, 0x37, 0x2f, 0xce, 0xc1, 0xe1, 0xe5, 0xde, 0x94, 0x5c, 0x5b, 0x4b,
-	0x08, 0xea, 0x77, 0x0f, 0x1f, 0x5c, 0xb5, 0x3c, 0x3d, 0xb2, 0x5c, 0x47, 0x26, 0x56, 0xf7, 0x65,
-	0xd2, 0x91, 0xd9, 0x54, 0xb9, 0x37, 0x5f, 0x83, 0xa7, 0x8a, 0x6b, 0x22, 0x74, 0x5c, 0x2a, 0x24,
-	0xa6, 0x15, 0x4f, 0x12, 0xd8, 0xea, 0x0f, 0x06, 0x42, 0x8a, 0xb9, 0xe2, 0x49, 0xc2, 0xfd, 0x00,
-	0x56, 0x76, 0xd2, 0xe1, 0x4e, 0x10, 0x66, 0xef, 0x2b, 0xb1, 0xa3, 0xe3, 0x50, 0xeb, 0x48, 0x12,
-	0x45, 0x15, 0x2d, 0xb1, 0x8a, 0x6e, 0x3d, 0x8b, 0x62, 0x48, 0x0e, 0x94, 0x02, 0x7d, 0x66, 0x43,
-	0xcf, 0xe4, 0xbe, 0x08, 0xab, 0xe6, 0xcc, 0x95, 0xf8, 0x7f, 0x00, 0xa7, 0x77, 0xd2, 0xe1, 0xbb,
-	0x89, 0x1f, 0xa6, 0x07, 0x22, 0x39, 0x09, 0x85, 0x1c, 0x59, 0x53, 0x23, 0x91, 0xce, 0x22, 0xf6,
-	0x8a, 0x5a, 0x16, 0x49, 0xb5, 0xe6, 0x78, 0xce, 0x20, 0x9e, 0xc2, 0xbc, 0x6e, 0x0f, 0xba, 0xf3,
-	0x6b, 0x29, 0x5c, 0xee, 0x4f, 0x2c, 0x52, 0x05, 0xda, 0xe5, 0x93, 0x80, 0x58, 0x83, 0xd6, 0xc4,
-	0xbf, 0xbf, 0x77, 0x20, 0x04, 0x23, 0x69, 0x4e, 0xfc, 0xfb, 0x6f, 0x09, 0xe1, 0x74, 0xa1, 0xc5,
-	0x1b, 0x4e, 0x4e, 0xba, 0xe2, 0x29, 0xb2, 0x54, 0x6f, 0x7a, 0x59, 0xf7, 0x6d, 0xd2, 0x9b, 0xa6,
-	0xb5, 0xde, 0x5e, 0x81, 0x46, 0x12, 0x4d, 0x43, 0xa9, 0xba, 0xe5, 0xcd, 0xd5, 0x39, 0xbb, 0xf3,
-	0xb0, 0x8f, 0x7d, 0x40, 0x32, 0xba, 0xef, 0x42, 0x67, 0x27, 0x1d, 0xbe, 0x31, 0x8e, 0x52, 0xf1,
-	0x04, 0x12, 0xdd, 0xba, 0x58, 0x84, 0xf7, 0x14, 0xc2, 0xcb, 0x27, 0x71, 0xd7, 0xe0, 0x5c, 0x61,
-	0x56, 0xad, 0xc0, 0x43, 0xd2, 0xdf, 0x3b, 0x51, 0xc0, 0xfa, 0xab, 0xf2, 0xb7, 0x79, 0x0d, 0x62,
-	0xcc, 0xcb, 0xfc, 0x43, 0xa5, 0x3f, 0x49, 0x48, 0x14, 0x86, 0x8f, 0x90, 0x96, 0xf4, 0xe4, 0xee,
-	0x79, 0xd2, 0x92, 0xa6, 0x35, 0x88, 0xf7, 0x49, 0xe6, 0x6d, 0xe1, 0x1f, 0x89, 0x27, 0x42, 0x71,
-	0x6b, 0x7d, 0x6e, 0x3d, 0x12, 0x3b, 0x9f, 0xc7, 0x7d, 0x85, 0xc4, 0xce, 0x1b, 0xf4, 0xbe, 0xac,
-	0x41, 0xeb, 0x20, 0x11, 0x62, 0xcf, 0xcf, 0x68, 0x85, 0xba, 0xd7, 0x44, 0xf2, 0x76, 0xe6, 0xfe,
-	0xc9, 0x22, 0x2c, 0xf7, 0xa2, 0xb1, 0x81, 0x25, 0x45, 0x4a, 0x63, 0x91, 0xd4, 0x82, 0x46, 0x7a,
-	0xd0, 0x4e, 0xc4, 0x51, 0x90, 0x06, 0x51, 0xc8, 0xe1, 0x47, 0xd3, 0x38, 0x47, 0xe6, 0x27, 0x43,
-	0x91, 0x91, 0x55, 0xd9, 0x1e, 0x53, 0xa8, 0xc5, 0x30, 0x0a, 0xfb, 0x82, 0x62, 0xbf, 0xed, 0x49,
-	0x22, 0x0f, 0x05, 0x4d, 0x23, 0x14, 0xb0, 0xac, 0x72, 0x71, 0x2d, 0x6b, 0x8e, 0xd3, 0xbd, 0x43,
-	0xb2, 0xe6, 0x0d, 0x5a, 0xd6, 0x1e, 0xb4, 0xfd, 0x7e, 0x5f, 0xc4, 0x99, 0x90, 0x66, 0xd8, 0xf6,
-	0x34, 0xed, 0x38, 0x60, 0xc7, 0xbe, 0x16, 0x83, 0xbe, 0xdd, 0x1f, 0x5b, 0xb0, 0x8c, 0x33, 0x89,
-	0xcc, 0x9b, 0x8e, 0x45, 0xea, 0x3c, 0x0b, 0x4b, 0xfe, 0x34, 0x1b, 0x45, 0x49, 0x90, 0xcd, 0x58,
-	0x07, 0x79, 0x03, 0x59, 0x38, 0xb2, 0x71, 0xa0, 0x5f, 0xb0, 0x70, 0xec, 0xd3, 0x16, 0x8e, 0xc4,
-	0xad, 0x17, 0x50, 0x90, 0x7c, 0x06, 0xed, 0xf5, 0xf7, 0x04, 0x07, 0x1d, 0xe4, 0x72, 0xcf, 0xc1,
-	0x59, 0x03, 0x84, 0x36, 0x95, 0x1f, 0x92, 0xbd, 0x6e, 0xf9, 0xe1, 0x3d, 0xb9, 0x0b, 0x27, 0x83,
-	0xcb, 0xf7, 0xae, 0x56, 0xd8, 0xbb, 0xf3, 0xd0, 0xdc, 0xf7, 0xc3, 0x50, 0x0c, 0x68, 0xa7, 0xda,
-	0x1e, 0x53, 0x32, 0x18, 0x15, 0xa1, 0x91, 0x09, 0xeb, 0xf5, 0xd8, 0x84, 0x35, 0xad, 0x71, 0x5d,
-	0x86, 0x33, 0xdf, 0x9e, 0x8a, 0x64, 0xc6, 0xaa, 0xff, 0x68, 0x2a, 0xd2, 0x6c, 0x21, 0x6a, 0xfe,
-	0xda, 0x02, 0xc7, 0xe4, 0xca, 0x83, 0x44, 0x7e, 0x80, 0x2e, 0xaa, 0x90, 0x98, 0x95, 0x0a, 0xe5,
-	0x39, 0xf7, 0x1a, 0x2c, 0x29, 0xdb, 0x42, 0xc5, 0xd7, 0x4b, 0x4e, 0x58, 0x8f, 0xfb, 0x79, 0x60,
-	0xce, 0x8f, 0xe6, 0xb5, 0x1f, 0xf9, 0x89, 0x94, 0x7d, 0xc5, 0x93, 0x84, 0xfb, 0x3a, 0x0b, 0xb0,
-	0x1b, 0x88, 0xbe, 0xa8, 0x10, 0xc0, 0x59, 0x01, 0xeb, 0x3e, 0x9f, 0xb8, 0xd6, 0x7d, 0xa4, 0x66,
-	0x6c, 0xea, 0xd6, 0xcc, 0xdd, 0x65, 0xd9, 0x78, 0x82, 0x3c, 0x39, 0x90, 0x8b, 0x59, 0xc6, 0x62,
-	0x98, 0x1b, 0xc5, 0x41, 0xcc, 0x87, 0x1a, 0x7e, 0xa2, 0x21, 0x52, 0xba, 0x20, 0x31, 0xc9, 0x7c,
-	0xe0, 0x06, 0xac, 0xd1, 0x8c, 0x7c, 0x52, 0xde, 0xf1, 0x27, 0x1a, 0x58, 0x45, 0x80, 0x70, 0x77,
-	0xa1, 0xbb, 0x38, 0x84, 0xa1, 0x7c, 0x09, 0xec, 0xa1, 0x3f, 0x11, 0xac, 0xe5, 0x5e, 0x79, 0x0a,
-	0x80, 0x23, 0x54, 0x52, 0x82, 0xdc, 0x6e, 0x08, 0xcb, 0x46, 0x57, 0x45, 0xb2, 0x73, 0x1e, 0x9a,
-	0x23, 0x11, 0x0c, 0x47, 0x19, 0x89, 0x54, 0xf7, 0x98, 0xd2, 0x49, 0x50, 0xfd, 0xf1, 0x93, 0xa0,
-	0xaf, 0x40, 0x5b, 0xb5, 0x93, 0x77, 0x8e, 0xfd, 0x90, 0xd7, 0xa2, 0x6f, 0x3c, 0xa1, 0xd2, 0x8f,
-	0xa6, 0x7e, 0xc2, 0x1e, 0xd7, 0xf1, 0x14, 0xe9, 0xfe, 0x1f, 0x9c, 0xe5, 0x0d, 0xe8, 0x67, 0xd3,
-	0xa4, 0x6a, 0x0f, 0xdd, 0xbf, 0x58, 0xb0, 0x5a, 0xe4, 0x63, 0xfd, 0x38, 0x60, 0xa7, 0xc1, 0x40,
-	0xa8, 0xd5, 0xf0, 0x9b, 0xf4, 0x1c, 0x05, 0x61, 0x96, 0xf2, 0x5e, 0x31, 0x85, 0xbc, 0x83, 0x28,
-	0x94, 0xd1, 0xdf, 0xf6, 0xe8, 0x5b, 0x6d, 0xaa, 0xbd, 0xb8, 0xa9, 0x8d, 0x7c, 0x53, 0x71, 0xc6,
-	0x71, 0x70, 0x84, 0x07, 0x6c, 0x53, 0x86, 0x42, 0x49, 0x91, 0xac, 0x41, 0x9c, 0x76, 0x5b, 0x72,
-	0x46, 0xfc, 0x26, 0xe3, 0x41, 0x5d, 0x74, 0xdb, 0x32, 0x3c, 0x12, 0xe1, 0x5e, 0x35, 0x9d, 0x28,
-	0x55, 0x62, 0x62, 0xa6, 0x74, 0x90, 0xe5, 0xc7, 0x24, 0x11, 0xee, 0x37, 0x58, 0x27, 0x8a, 0x97,
-	0x45, 0xdd, 0x84, 0x26, 0x6d, 0x5c, 0xda, 0xb5, 0xc8, 0x79, 0x4e, 0x72, 0x39, 0xe6, 0x74, 0x5f,
-	0x63, 0x07, 0xb9, 0x87, 0x27, 0x5d, 0x95, 0x83, 0xe4, 0x76, 0x59, 0x2b, 0xd8, 0xa5, 0xc2, 0xcc,
-	0x83, 0x73, 0xe7, 0x90, 0x87, 0xa8, 0x65, 0x1c, 0xa2, 0xee, 0x75, 0xc5, 0xcb, 0x11, 0x46, 0xae,
-	0xd4, 0x85, 0x96, 0x3f, 0x18, 0x24, 0x58, 0x28, 0x48, 0x6e, 0x45, 0xba, 0xbf, 0xb7, 0x58, 0xc8,
-	0x62, 0x48, 0x72, 0x2e, 0x43, 0xe7, 0xc0, 0x1f, 0xa7, 0x62, 0xcf, 0x0f, 0xd3, 0x63, 0x91, 0x48,
-	0x59, 0xeb, 0xde, 0x0a, 0x35, 0xde, 0x96, 0x6d, 0xce, 0xf3, 0xb0, 0x12, 0xfb, 0xd3, 0x54, 0x0c,
-	0xf6, 0xa6, 0x61, 0x16, 0x8c, 0xd9, 0x7e, 0x97, 0x65, 0xdb, 0x7b, 0xd8, 0x54, 0x15, 0x2c, 0x9d,
-	0x57, 0xa1, 0x35, 0x16, 0xfe, 0x91, 0xcc, 0x95, 0x50, 0x8b, 0xe7, 0xe7, 0x5d, 0x4a, 0xf6, 0xb2,
-	0x1e, 0x15, 0xb3, 0x3b, 0x82, 0x16, 0xf7, 0x14, 0xbd, 0x69, 0xc9, 0xf0, 0xa6, 0x32, 0x25, 0x62,
-	0xbb, 0x3f, 0x89, 0xa6, 0x61, 0xa6, 0x92, 0x36, 0x49, 0x99, 0x87, 0xb9, 0x5d, 0x38, 0xcc, 0xcf,
-	0xf2, 0x96, 0xf1, 0x11, 0x42, 0x8a, 0x74, 0x3f, 0x64, 0xf5, 0x16, 0xce, 0x95, 0xfc, 0x18, 0xb3,
-	0x1e, 0xf3, 0x18, 0x43, 0x83, 0x1d, 0xf9, 0xa1, 0x2a, 0x40, 0xe8, 0xdb, 0xfd, 0x5b, 0x0d, 0x1a,
-	0x32, 0x6b, 0x98, 0x37, 0x0c, 0x9d, 0xc5, 0xd5, 0xcc, 0x2c, 0xee, 0xa4, 0x9c, 0xe1, 0x12, 0x2c,
-	0x0f, 0x45, 0x28, 0x12, 0x3f, 0xa3, 0x28, 0x2f, 0x13, 0x07, 0xb3, 0x89, 0x10, 0x08, 0x7f, 0xc0,
-	0x85, 0x23, 0x7d, 0xa3, 0x99, 0x48, 0x6d, 0xa5, 0xe4, 0x5f, 0x1d, 0x4f, 0x91, 0xce, 0x55, 0x95,
-	0x8a, 0xb6, 0xaa, 0x53, 0x51, 0x4e, 0x42, 0x91, 0x77, 0xe2, 0x67, 0xfd, 0x11, 0x39, 0xde, 0x22,
-	0xef, 0x0e, 0xf6, 0x79, 0x92, 0x05, 0x77, 0xe5, 0xd8, 0x1f, 0x1f, 0x8a, 0x41, 0xf7, 0x69, 0xe9,
-	0xd0, 0x92, 0xd2, 0xe1, 0xe4, 0xb4, 0x11, 0x4e, 0x6e, 0x42, 0x7b, 0xcc, 0xa5, 0x51, 0xf7, 0x4c,
-	0x69, 0x4c, 0xd4, 0x95, 0x93, 0x66, 0x74, 0x7f, 0x5b, 0x83, 0xf6, 0x7f, 0xb5, 0x1e, 0x7c, 0xfd,
-	0x49, 0xeb, 0x41, 0xb9, 0xef, 0x7a, 0x90, 0xf3, 0x55, 0x68, 0x92, 0x9e, 0xb0, 0x66, 0xc7, 0xe1,
-	0x17, 0xca, 0x87, 0x9b, 0xd9, 0x3d, 0x0f, 0x40, 0xad, 0x8c, 0xd1, 0x6a, 0xe4, 0xe6, 0xd0, 0x37,
-	0x87, 0x81, 0x44, 0xc6, 0xbe, 0x8e, 0x27, 0x09, 0x7d, 0x76, 0xb4, 0x1f, 0xff, 0xec, 0xf8, 0xb9,
-	0x05, 0x2b, 0xe6, 0xda, 0x38, 0xf3, 0x2c, 0x9a, 0x26, 0xa9, 0x3a, 0xad, 0x88, 0xd0, 0xa1, 0x96,
-	0x2d, 0xb7, 0x18, 0x6a, 0x59, 0x53, 0x44, 0x60, 0x48, 0x3f, 0x8e, 0x42, 0xb2, 0xbd, 0xb6, 0x87,
-	0x9f, 0xd8, 0x32, 0x0e, 0x32, 0x32, 0xb9, 0x8e, 0x87, 0x9f, 0xce, 0x05, 0x58, 0x22, 0xe6, 0x3d,
-	0x6c, 0x97, 0x62, 0xb5, 0xa9, 0x61, 0x3b, 0xc8, 0xdc, 0xbf, 0xd6, 0xa0, 0xb1, 0xa3, 0xcc, 0xe4,
-	0x7f, 0x75, 0x79, 0x42, 0xa6, 0x27, 0x84, 0x56, 0x32, 0x7e, 0x23, 0xcc, 0x38, 0x88, 0xf7, 0xe4,
-	0x5a, 0x2d, 0xe2, 0x6e, 0xc7, 0x41, 0x7c, 0x8f, 0x96, 0x5b, 0x83, 0x16, 0x76, 0xe2, 0x92, 0x6d,
-	0x46, 0x17, 0xc4, 0x5b, 0xc1, 0x50, 0x8d, 0x92, 0x6b, 0x2c, 0xe9, 0x51, 0x77, 0x68, 0x99, 0x55,
-	0x68, 0x8c, 0x83, 0x23, 0x31, 0xe8, 0x02, 0xe9, 0x47, 0x12, 0xc6, 0x91, 0xb9, 0x4c, 0xcb, 0xab,
-	0x23, 0xf3, 0x22, 0x00, 0x4e, 0xc5, 0x7d, 0x2b, 0xd4, 0x87, 0x93, 0xef, 0xca, 0x6e, 0x74, 0xa3,
-	0x20, 0xc4, 0x08, 0xd1, 0x91, 0x08, 0x24, 0x45, 0x1a, 0x94, 0x9b, 0x69, 0x06, 0x0b, 0x6b, 0x2e,
-	0x58, 0x28, 0x67, 0xab, 0x15, 0xcf, 0x6e, 0x2e, 0x3a, 0xea, 0x85, 0xa2, 0xc3, 0x01, 0xfb, 0x38,
-	0x4a, 0x0e, 0x39, 0xa2, 0xd0, 0x37, 0xea, 0x1b, 0x8b, 0x61, 0xa9, 0x45, 0xfc, 0x44, 0xe1, 0x62,
-	0xda, 0xae, 0xa6, 0xd4, 0x6c, 0xac, 0x42, 0xf0, 0x48, 0x8c, 0x63, 0x76, 0xf6, 0x25, 0x8f, 0x29,
-	0xce, 0x54, 0x66, 0xe4, 0xec, 0x36, 0x65, 0x2a, 0x66, 0xf2, 0x7d, 0xa6, 0x90, 0x7c, 0xeb, 0xa2,
-	0xc7, 0x31, 0x8b, 0x1e, 0x95, 0x51, 0x9c, 0x35, 0x32, 0x0a, 0x07, 0xec, 0x43, 0x11, 0x67, 0xdd,
-	0x55, 0xd9, 0x86, 0xdf, 0x66, 0x85, 0x7e, 0xae, 0x50, 0xa1, 0xe3, 0x7a, 0xfd, 0x91, 0x8f, 0x13,
-	0x9f, 0x97, 0xb9, 0x8a, 0xa4, 0xdc, 0xdf, 0xd4, 0xa0, 0xed, 0x19, 0x95, 0x58, 0x38, 0x9d, 0xec,
-	0xb3, 0x19, 0x76, 0x3c, 0xa6, 0x2a, 0x2b, 0x05, 0x0d, 0xb6, 0x6e, 0x82, 0x7d, 0x74, 0x6c, 0xbe,
-	0x08, 0x40, 0xa9, 0xee, 0xde, 0xc8, 0x4f, 0x47, 0xac, 0xd7, 0x25, 0x6a, 0x79, 0xdb, 0x4f, 0x47,
-	0x3a, 0x74, 0x37, 0x8d, 0xd0, 0xfd, 0x24, 0x81, 0x34, 0xdf, 0xdb, 0x33, 0x85, 0xbd, 0x35, 0xb4,
-	0xe3, 0x54, 0x69, 0xe7, 0x6c, 0x41, 0x3b, 0x3f, 0xb3, 0xa0, 0x21, 0xeb, 0xbc, 0x55, 0x68, 0x64,
-	0xc1, 0x44, 0xe8, 0x60, 0x41, 0x04, 0xd9, 0x41, 0x12, 0xf4, 0x85, 0xf2, 0x4f, 0x22, 0x9c, 0x67,
-	0xa0, 0x3d, 0x09, 0xc2, 0xcc, 0xb8, 0x41, 0x69, 0x21, 0xfd, 0x96, 0x10, 0xe8, 0x32, 0x93, 0x20,
-	0xdc, 0x93, 0x89, 0x8d, 0x2d, 0x5d, 0x66, 0x12, 0x84, 0x94, 0xf9, 0x60, 0xba, 0x61, 0xe6, 0x24,
-	0x1c, 0x47, 0x96, 0x8d, 0x94, 0xc4, 0xfd, 0x3a, 0xac, 0xdc, 0x11, 0xa1, 0x48, 0x83, 0xf4, 0x5e,
-	0xe6, 0x67, 0xff, 0xc1, 0xc9, 0xec, 0xfe, 0xbf, 0xaa, 0x44, 0xc6, 0x7e, 0x28, 0x32, 0xa3, 0x64,
-	0x28, 0xdb, 0x79, 0xf7, 0x5f, 0x2a, 0x7d, 0x52, 0xec, 0x9c, 0x11, 0xdc, 0xa4, 0x80, 0x15, 0x8a,
-	0x8c, 0x17, 0x3e, 0x37, 0xb7, 0xb0, 0x64, 0x57, 0xe1, 0x5d, 0xb2, 0x52, 0x78, 0x17, 0x07, 0xb2,
-	0x0c, 0xb0, 0x3d, 0xfa, 0x46, 0x5d, 0x25, 0xc2, 0x1f, 0xcc, 0x30, 0x3f, 0x91, 0x56, 0xd4, 0x22,
-	0xfa, 0x36, 0x65, 0x2e, 0xa1, 0xb8, 0x9f, 0xa9, 0xcc, 0xc5, 0xf6, 0x9a, 0x48, 0xde, 0xce, 0x9c,
-	0x97, 0xc0, 0x4e, 0x7c, 0xbe, 0x17, 0x58, 0xde, 0x3c, 0x3b, 0x2f, 0xb3, 0xdf, 0x17, 0x1e, 0x31,
-	0x60, 0x26, 0x7b, 0xe0, 0x4f, 0xc7, 0x19, 0x1e, 0xf7, 0x65, 0x99, 0xec, 0x5b, 0xd8, 0xa9, 0x40,
-	0x4a, 0x4e, 0xf7, 0x26, 0x3c, 0x63, 0x08, 0x3c, 0x57, 0x2e, 0x54, 0xa9, 0x69, 0x04, 0xbd, 0xb2,
-	0x41, 0xac, 0xac, 0x75, 0x80, 0xdc, 0xfa, 0x69, 0xa4, 0xed, 0x19, 0x2d, 0x55, 0xf1, 0x89, 0x83,
-	0x61, 0xdd, 0xac, 0x2d, 0xdc, 0x1d, 0x2e, 0xfb, 0xd4, 0x4a, 0x46, 0x3d, 0x4a, 0xf5, 0xa7, 0x55,
-	0xa8, 0x3f, 0xb9, 0x1a, 0x9d, 0x19, 0xc0, 0xeb, 0x05, 0xe0, 0xaa, 0x24, 0x2c, 0x4c, 0xf7, 0x98,
-	0xb0, 0x75, 0xf5, 0x5a, 0x33, 0x4b, 0xe5, 0x37, 0x0c, 0x83, 0xc9, 0xc4, 0xe0, 0xc4, 0x0a, 0xc4,
-	0x80, 0x55, 0x2b, 0xc0, 0xfa, 0x96, 0xaa, 0xc2, 0xd4, 0x24, 0x0c, 0xe9, 0x55, 0x4a, 0xe0, 0x42,
-	0x79, 0x59, 0x53, 0x96, 0x55, 0xf3, 0x00, 0x95, 0x55, 0x33, 0xb3, 0xfb, 0x4f, 0x0b, 0x9a, 0x52,
-	0xc4, 0xca, 0x18, 0x47, 0x67, 0xfc, 0xd0, 0x0f, 0x39, 0xc9, 0x97, 0xc4, 0x9c, 0x0e, 0xea, 0x95,
-	0x5b, 0x67, 0x1b, 0x5b, 0xf7, 0xe8, 0xe8, 0xa6, 0xcf, 0xdf, 0x25, 0x3e, 0x7f, 0x55, 0x2c, 0x6f,
-	0x19, 0xb1, 0xfc, 0xcb, 0xd0, 0x1a, 0x72, 0x22, 0xd5, 0x26, 0x59, 0xe7, 0x7d, 0xec, 0x4e, 0x62,
-	0xa4, 0x50, 0x8a, 0xd7, 0xfd, 0xa5, 0x05, 0x4d, 0xd9, 0x53, 0x5a, 0xb3, 0xf6, 0xa0, 0x1d, 0xc5,
-	0x88, 0x3e, 0x52, 0xc1, 0x5c, 0xd3, 0x14, 0xe6, 0x83, 0x61, 0xc8, 0x46, 0x82, 0x61, 0x9e, 0xa8,
-	0x3c, 0xcc, 0xdb, 0x66, 0x98, 0xcf, 0xcb, 0xfa, 0x46, 0xa1, 0xac, 0x57, 0xb7, 0x66, 0x4d, 0xe3,
-	0xd6, 0xec, 0x43, 0xb0, 0xd1, 0x2d, 0xab, 0xaa, 0x68, 0x8e, 0xd6, 0xb5, 0xf9, 0xeb, 0x3f, 0x59,
-	0x75, 0xf1, 0xe1, 0x42, 0xc4, 0x62, 0xd2, 0xe5, 0xfe, 0xc1, 0x82, 0x06, 0x39, 0x72, 0x41, 0x36,
-	0x6b, 0x4e, 0x36, 0xca, 0x90, 0xb0, 0x3a, 0xaa, 0xa9, 0x0c, 0x09, 0x8b, 0x23, 0x85, 0xa7, 0x5e,
-	0xc4, 0xc3, 0x72, 0xd9, 0x05, 0xb9, 0xb0, 0xd2, 0x9b, 0x26, 0x58, 0xe9, 0xc9, 0x2d, 0x65, 0xca,
-	0xe9, 0xc1, 0x52, 0x16, 0xc5, 0x7b, 0xd3, 0x78, 0x6f, 0x7f, 0x46, 0x42, 0xd7, 0xbd, 0x56, 0x16,
-	0xc5, 0xef, 0xc5, 0x5b, 0x33, 0xce, 0xeb, 0x30, 0x4c, 0xb6, 0x38, 0xdd, 0x21, 0xca, 0xfd, 0xa3,
-	0x05, 0x2d, 0x36, 0xd5, 0x8a, 0x32, 0xaf, 0xbc, 0x24, 0x22, 0x17, 0xaf, 0x17, 0x5c, 0xdc, 0x56,
-	0x2e, 0xae, 0x64, 0x69, 0x18, 0xb2, 0x14, 0xcd, 0xb7, 0xb9, 0x60, 0xbe, 0x15, 0xf8, 0xf2, 0xe4,
-	0x8d, 0xef, 0x16, 0x88, 0xd8, 0xfc, 0xac, 0x05, 0xf5, 0x9d, 0x74, 0xe8, 0xdc, 0x21, 0xf0, 0xf4,
-	0xea, 0xf7, 0xcc, 0x7c, 0xf1, 0xa3, 0x5f, 0xde, 0x7a, 0xcf, 0x57, 0x76, 0x69, 0x77, 0xfe, 0x0e,
-	0xac, 0x14, 0x5e, 0xe0, 0xd6, 0x17, 0x87, 0x98, 0xfd, 0xbd, 0x17, 0x4f, 0xee, 0x37, 0xe7, 0x2d,
-	0xbc, 0x93, 0xad, 0x97, 0x43, 0x39, 0x69, 0xde, 0xd2, 0x87, 0xaa, 0x1d, 0x58, 0xca, 0xdf, 0x95,
-	0x2e, 0x2c, 0x0e, 0xd2, 0x9d, 0xbd, 0xcb, 0x27, 0x74, 0xea, 0xe9, 0xbe, 0x0b, 0x9d, 0xe2, 0x23,
-	0xd1, 0x73, 0x8b, 0xa3, 0x0a, 0x0c, 0xbd, 0x97, 0x1e, 0xc1, 0x60, 0x22, 0xcd, 0x9f, 0x7d, 0x2e,
-	0x94, 0xab, 0xad, 0x12, 0xe9, 0xe2, 0x4b, 0xcd, 0x2e, 0x80, 0xf1, 0xe8, 0xf2, 0xec, 0xe2, 0x90,
-	0xbc, 0xb7, 0xf7, 0xc2, 0x49, 0xbd, 0x26, 0xc0, 0xfc, 0x5d, 0xa5, 0x04, 0xa0, 0xee, 0x2c, 0x03,
-	0xb8, 0xf0, 0x48, 0x82, 0x00, 0x8d, 0x17, 0x92, 0x12, 0x80, 0x79, 0x6f, 0x19, 0xc0, 0x92, 0x47,
-	0x90, 0x5d, 0x00, 0xe3, 0x9d, 0xa3, 0x64, 0xc6, 0xbc, 0xb7, 0x6c, 0xc6, 0x92, 0xa7, 0x86, 0x77,
-	0xa0, 0xad, 0x9f, 0x0d, 0x7a, 0x25, 0x23, 0xb8, 0xaf, 0xe7, 0x56, 0xf7, 0x99, 0xea, 0xcb, 0xaf,
-	0xf9, 0x4b, 0xd4, 0xa7, 0x3b, 0xcb, 0xd4, 0xb7, 0x70, 0x41, 0xdf, 0x6b, 0x7c, 0xfc, 0xf0, 0xc1,
-	0x55, 0x6b, 0xf3, 0xe3, 0x36, 0x34, 0xe8, 0xdc, 0x75, 0xb6, 0xd5, 0x55, 0xcd, 0xa5, 0xb9, 0xe1,
-	0x0b, 0xf7, 0xf8, 0x0b, 0x7e, 0x5e, 0x72, 0x87, 0x7f, 0x17, 0x9a, 0xf2, 0x8e, 0xd1, 0xa9, 0x66,
-	0x56, 0x57, 0x50, 0x0b, 0xe2, 0x97, 0x5d, 0x51, 0x6e, 0x43, 0x43, 0xa6, 0xcc, 0xa5, 0xf0, 0xcc,
-	0x4b, 0xc8, 0x72, 0x78, 0xc5, 0x9b, 0xc6, 0x6d, 0x95, 0xe4, 0x97, 0xce, 0x66, 0xde, 0x8f, 0x95,
-	0xcf, 0x56, 0xdc, 0x9a, 0xbb, 0xd0, 0xe4, 0x7d, 0x29, 0x5f, 0xda, 0xbc, 0xb8, 0x2c, 0x17, 0x76,
-	0xee, 0xaa, 0xf2, 0xae, 0xce, 0x5d, 0x4a, 0x27, 0x2c, 0x24, 0xf2, 0xe5, 0x13, 0xce, 0x25, 0xef,
-	0x03, 0xe8, 0x14, 0x12, 0x55, 0xe7, 0x4a, 0xf5, 0xa0, 0x62, 0x02, 0xdc, 0x7b, 0xf9, 0x31, 0x38,
-	0x79, 0x95, 0xef, 0xc3, 0xb2, 0x91, 0x55, 0x3a, 0x2f, 0x9e, 0x34, 0x32, 0xcf, 0x62, 0x17, 0x42,
-	0x5c, 0x65, 0x7a, 0xea, 0xe5, 0x47, 0x68, 0xa5, 0xd0, 0x79, 0x02, 0xba, 0xe0, 0x07, 0xa5, 0xf9,
-	0xe5, 0x36, 0x34, 0x24, 0xda, 0x52, 0x4b, 0x28, 0xe0, 0x7c, 0xfe, 0x04, 0x0e, 0x03, 0x21, 0x6b,
-	0xb8, 0x1c, 0x61, 0x51, 0xb7, 0x97, 0x4f, 0xe4, 0xc9, 0xb5, 0x6a, 0xbe, 0xb8, 0x94, 0x6a, 0x75,
-	0xf1, 0x49, 0xa8, 0x5c, 0xab, 0x25, 0xef, 0x40, 0x5b, 0xdf, 0xfb, 0xe4, 0xf3, 0x75, 0xeb, 0xd3,
-	0xcf, 0xd7, 0xad, 0x7f, 0x7c, 0xbe, 0x6e, 0xfd, 0xe2, 0x8b, 0xf5, 0x53, 0x9f, 0x7e, 0xb1, 0x7e,
-	0xea, 0xef, 0x5f, 0xac, 0x9f, 0xfa, 0xf0, 0x8d, 0x61, 0x90, 0x8d, 0xa6, 0xfb, 0xd7, 0xfb, 0xd1,
-	0x64, 0x23, 0x1b, 0x09, 0xcf, 0x3f, 0x12, 0xe1, 0xb5, 0x7e, 0x34, 0xb8, 0xf9, 0xc1, 0xc6, 0xce,
-	0x70, 0x92, 0x5d, 0xbb, 0x96, 0x8d, 0xc4, 0xb5, 0xc3, 0x60, 0x90, 0x5e, 0xbb, 0xb9, 0x91, 0x45,
-	0xd1, 0x38, 0xdd, 0x18, 0x4c, 0x0f, 0xfd, 0xec, 0x5a, 0x7f, 0xe4, 0x07, 0x21, 0xff, 0x17, 0x69,
-	0xbf, 0x49, 0xff, 0x1d, 0xba, 0xf9, 0xef, 0x00, 0x00, 0x00, 0xff, 0xff, 0xed, 0xc6, 0x96, 0x50,
-	0xaa, 0x24, 0x00, 0x00,
+	// 3261 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xbc, 0x3a, 0x4f, 0x6f, 0x24, 0x47,
+	0xf5, 0xdb, 0x33, 0x3d, 0xff, 0x9e, 0xc7, 0x9b, 0xdd, 0xb6, 0x77, 0x3d, 0xdb, 0xde, 0x75, 0xd6,
+	0xe5, 0xfd, 0xed, 0xee, 0xcf, 0xb0, 0x76, 0x76, 0x17, 0x02, 0x38, 0x42, 0x61, 0x1d, 0x14, 0x27,
+	0xd1, 0x9a, 0x98, 0x76, 0x42, 0x42, 0x44, 0xb0, 0xda, 0xd3, 0xe5, 0x99, 0x8e, 0x67, 0xba, 0x3b,
+	0xdd, 0x3d, 0xf6, 0xce, 0x05, 0x45, 0x20, 0x2e, 0x1c, 0x00, 0x21, 0x71, 0x40, 0x7c, 0x00, 0xb8,
+	0x20, 0x05, 0x21, 0x04, 0x27, 0xb8, 0xe6, 0x18, 0x71, 0xe2, 0x84, 0x50, 0x72, 0x08, 0x07, 0xa4,
+	0x7c, 0x05, 0x54, 0x55, 0xaf, 0xab, 0xab, 0x66, 0xba, 0xc7, 0xbb, 0x41, 0xe4, 0x32, 0xaa, 0x57,
+	0xef, 0xd5, 0xab, 0xf7, 0x5e, 0xbd, 0x7a, 0x7f, 0xaa, 0x07, 0xec, 0xc8, 0x8f, 0x36, 0x87, 0x7e,
+	0xe0, 0x07, 0xbd, 0xcd, 0x93, 0xbb, 0x38, 0xda, 0x88, 0xe2, 0x30, 0x0d, 0xad, 0xf9, 0xc8, 0x8f,
+	0x36, 0x70, 0xe6, 0xe4, 0xae, 0x7d, 0xd1, 0x1d, 0xfa, 0x41, 0xb8, 0xc9, 0x7f, 0x05, 0x85, 0xbd,
+	0xd4, 0x0d, 0x93, 0x61, 0x98, 0x6c, 0x0e, 0x13, 0xb1, 0x3a, 0xc1, 0xa5, 0xf6, 0x62, 0x2f, 0xec,
+	0x85, 0x7c, 0xb8, 0xc9, 0x46, 0x62, 0x96, 0xfc, 0xd2, 0x00, 0xd8, 0x4d, 0x7a, 0x7b, 0x03, 0x77,
+	0xbc, 0xe7, 0x47, 0xd6, 0x65, 0xa8, 0x47, 0x03, 0x77, 0x4c, 0xe3, 0x8e, 0x71, 0xdd, 0xb8, 0xdd,
+	0x72, 0x10, 0xb2, 0x16, 0xa1, 0x96, 0x0c, 0xdd, 0xc1, 0xa0, 0x53, 0xe1, 0xd3, 0x02, 0xb0, 0x2e,
+	0x40, 0xf5, 0xd0, 0xef, 0x75, 0xaa, 0x7c, 0x8e, 0x0d, 0x19, 0x5d, 0x37, 0x1c, 0x84, 0x71, 0xc7,
+	0xbc, 0x6e, 0xdc, 0x9e, 0x77, 0x04, 0xc0, 0x66, 0x7b, 0x23, 0x9a, 0x24, 0x9d, 0x9a, 0x58, 0xcd,
+	0x81, 0xad, 0xe5, 0x1f, 0x7e, 0xf2, 0xfe, 0x3a, 0x6e, 0xf0, 0x93, 0x4f, 0xde, 0x5f, 0x9f, 0x63,
+	0x7a, 0xa3, 0x20, 0xe4, 0x06, 0x58, 0xb9, 0x58, 0x0e, 0x4d, 0xa2, 0x30, 0x48, 0xa8, 0x75, 0x1e,
+	0x2a, 0xbe, 0x87, 0xa2, 0x55, 0x7c, 0x8f, 0x24, 0xf0, 0xd4, 0x6e, 0xd2, 0x7b, 0x35, 0xa2, 0xc1,
+	0x43, 0x37, 0x48, 0x69, 0x1c, 0x24, 0xa5, 0x1a, 0x5c, 0x80, 0xea, 0x31, 0x1d, 0xa3, 0xfc, 0x6c,
+	0x98, 0xcb, 0x5a, 0x55, 0x64, 0xdd, 0xba, 0x3e, 0x21, 0xd5, 0x05, 0x26, 0x95, 0xba, 0x03, 0xd9,
+	0x84, 0xa5, 0x89, 0x4d, 0xa5, 0x7c, 0x8b, 0x50, 0x73, 0x13, 0xdf, 0xa3, 0xb8, 0xb7, 0x00, 0xc8,
+	0x1f, 0x0d, 0x2e, 0xe6, 0x37, 0x63, 0xf7, 0x54, 0x15, 0x33, 0xa1, 0x81, 0x97, 0x8b, 0x29, 0x20,
+	0x45, 0xfc, 0x8a, 0x26, 0xfe, 0x32, 0xd4, 0x0e, 0x43, 0x37, 0xf6, 0x84, 0xb0, 0xdb, 0xb5, 0xdf,
+	0x7e, 0xf2, 0xfe, 0xba, 0xe1, 0x88, 0x39, 0xeb, 0x0a, 0x98, 0x7d, 0x77, 0x70, 0xd4, 0x31, 0x55,
+	0x1c, 0x9f, 0xb2, 0x3a, 0xd0, 0x48, 0xde, 0x1d, 0xb9, 0x31, 0x15, 0xc6, 0x6f, 0x3b, 0x19, 0x88,
+	0x8a, 0x8a, 0x6d, 0xa5, 0xa2, 0xaa, 0x8c, 0xe4, 0x0a, 0x57, 0x54, 0x9d, 0xca, 0x14, 0x25, 0xbf,
+	0x37, 0xe0, 0x22, 0xc3, 0xd1, 0xae, 0xef, 0xd1, 0xcf, 0x5d, 0xa9, 0x0b, 0x50, 0x3d, 0xed, 0x87,
+	0xe8, 0x4d, 0x6c, 0xb8, 0x45, 0x26, 0x94, 0xb1, 0xb8, 0x32, 0x9a, 0x74, 0xe4, 0x65, 0xb8, 0x32,
+	0x25, 0xb2, 0x3c, 0x39, 0x0b, 0xcc, 0x84, 0x52, 0xe1, 0x5b, 0xf3, 0x0e, 0x1f, 0xab, 0xb6, 0xab,
+	0x68, 0xb6, 0x23, 0xef, 0x89, 0x13, 0xdd, 0x89, 0xc3, 0xff, 0xcd, 0x89, 0x16, 0x1f, 0x8e, 0xba,
+	0x1d, 0x39, 0xe4, 0x87, 0xa3, 0x4e, 0x49, 0x5d, 0xbe, 0x02, 0xb5, 0x38, 0x1c, 0x05, 0x42, 0x99,
+	0xb9, 0x7b, 0xcb, 0x1b, 0x5a, 0xd0, 0xd8, 0x40, 0x7a, 0x87, 0x91, 0x6c, 0x9b, 0x1f, 0xfc, 0xe3,
+	0xe9, 0x73, 0x8e, 0xa0, 0xc7, 0xeb, 0x55, 0x91, 0xd7, 0x8b, 0xc2, 0x85, 0xdd, 0xa4, 0xf7, 0x90,
+	0xba, 0x27, 0x9f, 0xf9, 0x8c, 0xb7, 0x56, 0x27, 0x34, 0xb9, 0xc8, 0x34, 0xd1, 0x58, 0x92, 0x0d,
+	0xe8, 0x4c, 0x6e, 0xa3, 0x9e, 0xcb, 0xa1, 0xdb, 0x3d, 0xc6, 0xcd, 0xf8, 0x98, 0x0c, 0xe1, 0x3c,
+	0xd2, 0x31, 0xdf, 0xf4, 0x03, 0x1e, 0x76, 0xbc, 0xd8, 0x3d, 0x0d, 0x38, 0x59, 0xdb, 0x11, 0x00,
+	0x9b, 0x75, 0x3d, 0x8f, 0x7a, 0x78, 0x7a, 0x02, 0x90, 0x27, 0x5d, 0x55, 0x4e, 0x7a, 0x19, 0x5a,
+	0xcc, 0xb1, 0x0e, 0x38, 0x42, 0x84, 0xae, 0x26, 0x9b, 0xd8, 0xa7, 0xd4, 0x23, 0x6f, 0x42, 0x7b,
+	0x37, 0xe9, 0xed, 0xfa, 0x41, 0xfa, 0x46, 0x18, 0x0f, 0x3c, 0xc6, 0x36, 0x3c, 0x0d, 0xa4, 0x01,
+	0x04, 0xc0, 0x66, 0x4f, 0x19, 0x3a, 0x8b, 0x90, 0x1c, 0xd8, 0xba, 0xca, 0xb4, 0x17, 0x14, 0x4c,
+	0x79, 0x16, 0xbe, 0x37, 0x25, 0x27, 0x72, 0x13, 0x16, 0x55, 0xce, 0xa5, 0x61, 0xee, 0x1d, 0x7e,
+	0x0e, 0xaf, 0xc5, 0x6e, 0x90, 0x1c, 0xd1, 0x78, 0x96, 0x14, 0x13, 0x27, 0xc8, 0xe0, 0x34, 0xc4,
+	0x00, 0x5d, 0x49, 0x43, 0xe1, 0x57, 0xb9, 0x3c, 0xfc, 0x30, 0x34, 0xbe, 0xc4, 0xe6, 0x87, 0xa1,
+	0xcd, 0xc9, 0x5b, 0xff, 0x63, 0x03, 0xda, 0x18, 0xfa, 0x9e, 0x44, 0x88, 0x25, 0x68, 0x0c, 0xdd,
+	0x47, 0x07, 0x47, 0x94, 0xa2, 0x24, 0xf5, 0xa1, 0xfb, 0xe8, 0x45, 0x4a, 0xd9, 0x05, 0xf3, 0xc4,
+	0x09, 0x72, 0xa3, 0xb7, 0x9d, 0x0c, 0x2c, 0xb4, 0x9b, 0xdc, 0x96, 0xbc, 0xc4, 0xed, 0x26, 0x61,
+	0x69, 0xb7, 0x67, 0x74, 0xc7, 0x5f, 0x9c, 0x70, 0xfc, 0x69, 0x8f, 0x27, 0xaf, 0xc1, 0xfc, 0x6e,
+	0xd2, 0x7b, 0x61, 0x10, 0x26, 0xf4, 0x09, 0x34, 0xda, 0xba, 0xa6, 0x8b, 0x77, 0x9e, 0x89, 0x97,
+	0x33, 0x21, 0x4b, 0x70, 0x49, 0xe3, 0x2a, 0x0d, 0x78, 0xcc, 0xed, 0xf7, 0x4a, 0xe8, 0xa3, 0xfd,
+	0xca, 0x92, 0xd5, 0xa4, 0x05, 0x59, 0xfa, 0x4d, 0xdd, 0xe3, 0xcc, 0x7e, 0x02, 0x10, 0x52, 0x28,
+	0xa9, 0x8a, 0x5b, 0x49, 0x32, 0x27, 0x97, 0xb9, 0x95, 0x24, 0x2c, 0x85, 0x78, 0x03, 0xe6, 0xb3,
+	0xeb, 0xf6, 0x44, 0x52, 0x6c, 0xad, 0x4c, 0xec, 0x77, 0x5e, 0x5e, 0x65, 0xb1, 0xe1, 0x33, 0x5c,
+	0xed, 0x7c, 0x42, 0x9e, 0xcb, 0x12, 0x34, 0x8e, 0x62, 0x4a, 0x0f, 0xdc, 0x94, 0xef, 0x50, 0x75,
+	0xea, 0x0c, 0x7c, 0x90, 0x92, 0x3f, 0x19, 0x5c, 0x96, 0xfd, 0x70, 0xa0, 0xc8, 0x92, 0x30, 0x28,
+	0x0f, 0x2f, 0x1c, 0x9a, 0xb2, 0x88, 0x0d, 0xcd, 0x98, 0x9e, 0xf8, 0x89, 0x1f, 0x06, 0x78, 0x93,
+	0x25, 0xcc, 0x78, 0xa4, 0x6e, 0xdc, 0xa3, 0x29, 0xf7, 0x2a, 0xd3, 0x41, 0x88, 0x59, 0x31, 0x08,
+	0x83, 0x2e, 0xe5, 0x89, 0xc3, 0x74, 0x04, 0x90, 0xc7, 0x8e, 0xba, 0x12, 0x3b, 0x50, 0x57, 0xb1,
+	0xb9, 0xd4, 0x35, 0x97, 0x93, 0xec, 0x70, 0x5d, 0xf3, 0x09, 0xa9, 0xab, 0x0d, 0x4d, 0xb7, 0xdb,
+	0xa5, 0x51, 0x8a, 0xc9, 0xa4, 0xe9, 0x48, 0x98, 0x85, 0x9e, 0xc8, 0x95, 0x6a, 0xf0, 0x31, 0xf9,
+	0x91, 0x01, 0x73, 0x8c, 0x13, 0x4d, 0x9d, 0xd1, 0x80, 0x26, 0xd6, 0x55, 0x68, 0xb9, 0xa3, 0xb4,
+	0x1f, 0xc6, 0x7e, 0x3a, 0x46, 0x1b, 0xe4, 0x13, 0xdc, 0xc3, 0x19, 0x59, 0xa7, 0x52, 0xec, 0xe1,
+	0x0c, 0x27, 0x3d, 0x9c, 0x01, 0x5b, 0x37, 0x98, 0x22, 0x39, 0x07, 0x79, 0xeb, 0xf7, 0x29, 0x06,
+	0x1d, 0x46, 0x45, 0x2e, 0xc1, 0x82, 0x22, 0x84, 0x74, 0x95, 0x1f, 0x70, 0x7f, 0xdd, 0x76, 0x83,
+	0x7d, 0x71, 0x0a, 0xb3, 0x85, 0xcb, 0xcf, 0xae, 0xa2, 0x9d, 0xdd, 0x65, 0xa8, 0x1f, 0xba, 0x41,
+	0x80, 0x31, 0xb7, 0xe9, 0x20, 0x24, 0x82, 0x91, 0x2e, 0x1a, 0x77, 0x61, 0xb9, 0x1f, 0xba, 0xb0,
+	0x84, 0xa5, 0x5c, 0x6b, 0x70, 0xf1, 0xdb, 0x23, 0x1a, 0x8f, 0xd1, 0xf4, 0xef, 0x8e, 0x68, 0x92,
+	0x4e, 0x45, 0xcd, 0x5f, 0x19, 0x60, 0xa9, 0x54, 0x79, 0x90, 0x10, 0x81, 0xba, 0x38, 0x48, 0x70,
+	0xe2, 0xcc, 0x84, 0x9c, 0xd0, 0x7a, 0x0e, 0x5a, 0x99, 0x6f, 0x31, 0xc3, 0x57, 0x6f, 0xcf, 0xdd,
+	0x5b, 0x9a, 0x34, 0x3c, 0xe2, 0x71, 0x61, 0x4e, 0xcf, 0xdc, 0x2b, 0x4f, 0xf3, 0x6d, 0xcc, 0xef,
+	0xe4, 0x79, 0x54, 0x60, 0xcf, 0xa7, 0x5d, 0x5a, 0xa2, 0x80, 0xd5, 0x06, 0xe3, 0x11, 0x37, 0xe5,
+	0xbc, 0x63, 0x3c, 0x62, 0xd0, 0x18, 0x5d, 0xdd, 0x18, 0x93, 0x3d, 0xb0, 0x54, 0x06, 0x79, 0xfd,
+	0x29, 0x36, 0x33, 0x94, 0xcd, 0x58, 0xb9, 0x14, 0xf9, 0x11, 0x66, 0x41, 0x36, 0xe4, 0x59, 0x95,
+	0xd2, 0x08, 0x65, 0xe2, 0x63, 0x72, 0x0d, 0x96, 0x85, 0xb5, 0x5c, 0x3f, 0xf5, 0x83, 0x5e, 0x9e,
+	0x89, 0xb9, 0x70, 0xe4, 0x6d, 0xb8, 0x5a, 0x8c, 0xc6, 0xad, 0xbf, 0x0e, 0x8d, 0x53, 0x81, 0xea,
+	0x18, 0xdc, 0x44, 0xd7, 0x26, 0x0d, 0xab, 0x2d, 0x44, 0x43, 0x65, 0x6b, 0x88, 0x07, 0xe7, 0x75,
+	0x82, 0x59, 0xad, 0x88, 0xd0, 0x51, 0x58, 0x06, 0x75, 0xb4, 0xb0, 0x5a, 0xc4, 0xac, 0xae, 0x96,
+	0x89, 0xa6, 0x2c, 0x13, 0xc9, 0x5d, 0x58, 0xe2, 0x4a, 0xe0, 0x1e, 0x3b, 0xee, 0x50, 0x1a, 0xbf,
+	0x64, 0x3b, 0xb2, 0x07, 0x9d, 0xe9, 0x25, 0xa8, 0xf3, 0x97, 0xc0, 0xec, 0xb9, 0x43, 0x8a, 0x9e,
+	0x64, 0x17, 0xd7, 0x59, 0x6c, 0x05, 0x6a, 0xcb, 0xa9, 0xc9, 0x9f, 0xab, 0x30, 0xa7, 0xe0, 0xf2,
+	0xca, 0x41, 0xd4, 0x9e, 0x02, 0x60, 0xf2, 0xf4, 0xa9, 0xdf, 0xeb, 0xa7, 0x5c, 0xcf, 0xaa, 0x83,
+	0x90, 0x75, 0x57, 0x39, 0xba, 0x69, 0x3f, 0xdc, 0xa6, 0x34, 0x4a, 0xde, 0x70, 0xc7, 0xd9, 0x86,
+	0x8c, 0x34, 0x6b, 0x7d, 0xcc, 0x82, 0xd6, 0xa7, 0x36, 0xd1, 0xa6, 0x09, 0xcb, 0xd6, 0x8b, 0x2c,
+	0xdb, 0x50, 0x2c, 0x6b, 0x81, 0x19, 0xd0, 0x47, 0x69, 0xa7, 0x29, 0x02, 0x19, 0x1b, 0x5b, 0xcf,
+	0x43, 0x13, 0xb3, 0x77, 0xd2, 0x69, 0x15, 0x7a, 0x80, 0x5e, 0xb4, 0xa1, 0x88, 0x72, 0x91, 0xf5,
+	0x35, 0xa8, 0xf3, 0xa4, 0x9c, 0x74, 0xe0, 0x7a, 0xf5, 0xf1, 0xea, 0x56, 0x5c, 0x90, 0xf7, 0x5d,
+	0x73, 0x4a, 0xdf, 0xc5, 0xa4, 0x3c, 0xa2, 0x34, 0xe9, 0xb4, 0x85, 0x94, 0x6c, 0xcc, 0x6c, 0xe1,
+	0x8d, 0x68, 0x67, 0x9e, 0xdb, 0x94, 0x0d, 0xd5, 0x2a, 0xff, 0xbc, 0x56, 0xe5, 0x33, 0xda, 0x81,
+	0x9f, 0x76, 0x9e, 0x12, 0xf7, 0x66, 0xe0, 0xa7, 0xe4, 0xab, 0xd0, 0xcc, 0x2c, 0xcc, 0x83, 0xf9,
+	0xc0, 0x0d, 0xb2, 0x8e, 0x81, 0x8d, 0x27, 0x3b, 0x86, 0xf9, 0xbc, 0x63, 0xf8, 0x3f, 0x58, 0xc0,
+	0xfb, 0xda, 0x4d, 0x47, 0x71, 0xd9, 0x95, 0x27, 0x7f, 0x31, 0x60, 0x51, 0xa7, 0x53, 0xfa, 0x93,
+	0xac, 0xb1, 0x64, 0x55, 0x2b, 0xd3, 0x8f, 0xb9, 0x6c, 0xe8, 0x07, 0x69, 0xd6, 0x9e, 0x20, 0xc4,
+	0x68, 0xbd, 0x30, 0x10, 0xc5, 0x82, 0xe9, 0xf0, 0x71, 0x16, 0x03, 0xcc, 0xe9, 0x18, 0x50, 0xcb,
+	0x63, 0x00, 0xe3, 0x38, 0xf0, 0x4f, 0xd8, 0x1d, 0xae, 0x8b, 0xcc, 0x29, 0x20, 0xae, 0xab, 0x1f,
+	0x25, 0xdc, 0x07, 0x4c, 0x87, 0x8f, 0xb9, 0xb7, 0x30, 0x5b, 0x70, 0x27, 0x30, 0x1d, 0x01, 0x90,
+	0x75, 0x35, 0xe6, 0x66, 0xc1, 0x83, 0x9f, 0xcf, 0x51, 0x9a, 0x57, 0x55, 0x1c, 0x20, 0x2f, 0xc3,
+	0x82, 0x46, 0x8b, 0xaa, 0xde, 0x83, 0x3a, 0xbf, 0x02, 0x09, 0x06, 0x92, 0x59, 0x11, 0x1a, 0x29,
+	0xc9, 0x73, 0x18, 0x4f, 0xf7, 0x59, 0x61, 0x54, 0x16, 0x4f, 0x4b, 0x5a, 0x14, 0x29, 0x33, 0x2e,
+	0xce, 0x63, 0xa9, 0xa8, 0xb9, 0x0c, 0xa5, 0xe6, 0x22, 0x1b, 0x19, 0x2d, 0x26, 0x24, 0xb1, 0x53,
+	0x07, 0x1a, 0xae, 0xe7, 0xc5, 0xec, 0x89, 0x43, 0x50, 0x67, 0x20, 0xf9, 0x9d, 0x01, 0x0b, 0xda,
+	0x02, 0xe4, 0xbe, 0x06, 0xf3, 0x47, 0xee, 0x20, 0xa1, 0x07, 0x6e, 0x90, 0x9c, 0xd2, 0x58, 0xe8,
+	0x5a, 0x75, 0xda, 0x7c, 0xf2, 0x81, 0x98, 0xb3, 0x56, 0xa1, 0x1d, 0xb9, 0xa3, 0x84, 0x7a, 0x07,
+	0xa3, 0x20, 0xf5, 0x07, 0x18, 0x09, 0xe6, 0xc4, 0xdc, 0xeb, 0x6c, 0xaa, 0x2c, 0xb7, 0x5a, 0xcf,
+	0x42, 0x63, 0x40, 0xdd, 0x13, 0x51, 0x5a, 0x33, 0x2b, 0x5e, 0x9e, 0xbc, 0x4d, 0x02, 0x9b, 0xc5,
+	0x61, 0x24, 0x26, 0x7d, 0x68, 0x20, 0x46, 0x8f, 0x4b, 0x2d, 0x25, 0x2e, 0x15, 0xb6, 0xb3, 0x97,
+	0xa1, 0xee, 0x0e, 0xc3, 0x51, 0x90, 0x66, 0x35, 0xbe, 0x80, 0xd4, 0xda, 0xcf, 0xd4, 0x6a, 0xbf,
+	0x05, 0x3c, 0x32, 0xac, 0x38, 0x44, 0x96, 0x79, 0x0b, 0x2c, 0x75, 0x52, 0xa9, 0xeb, 0xd9, 0x44,
+	0x59, 0x5d, 0x3f, 0x55, 0xf5, 0x88, 0xa0, 0x15, 0x64, 0x39, 0x82, 0x8f, 0xc9, 0xdf, 0x2a, 0x50,
+	0x13, 0x45, 0xe6, 0xa4, 0x63, 0xc8, 0xa2, 0xbf, 0xa2, 0x16, 0xfd, 0xb3, 0x4a, 0xcc, 0xeb, 0x30,
+	0xd7, 0xa3, 0x01, 0x8d, 0xdd, 0x94, 0x17, 0x05, 0xa2, 0xce, 0x54, 0xa7, 0xb8, 0x04, 0xd4, 0xf5,
+	0xf0, 0x91, 0x82, 0x8f, 0x99, 0x9b, 0x08, 0x6b, 0x25, 0x18, 0x62, 0x33, 0xd0, 0x5a, 0xcf, 0x3a,
+	0x97, 0x46, 0x79, 0xe7, 0x92, 0x75, 0xe9, 0xeb, 0x50, 0x1b, 0xba, 0x69, 0xb7, 0xdf, 0x69, 0x16,
+	0xd2, 0xee, 0x32, 0x9c, 0x23, 0x48, 0xd8, 0xa9, 0x9c, 0xba, 0x83, 0x63, 0xea, 0xf1, 0x28, 0x66,
+	0x3a, 0x08, 0xc9, 0x70, 0x72, 0x41, 0x09, 0x27, 0xf7, 0xa1, 0x39, 0xc0, 0xac, 0xde, 0xb9, 0x58,
+	0x98, 0x5d, 0x64, 0xd2, 0x97, 0x84, 0xe4, 0x37, 0x15, 0x68, 0x9e, 0xf9, 0xf6, 0xa6, 0xf5, 0xc6,
+	0x32, 0xc3, 0x15, 0xbe, 0xbf, 0x69, 0x69, 0xc4, 0xfc, 0xef, 0xd2, 0x48, 0xed, 0x49, 0xd3, 0x88,
+	0x05, 0xe6, 0x80, 0x79, 0x8d, 0x38, 0x1c, 0x3e, 0xc6, 0x30, 0x10, 0x27, 0x98, 0xff, 0x04, 0x20,
+	0xb3, 0x70, 0xf3, 0xb1, 0xb3, 0x30, 0xf9, 0x99, 0x01, 0x6d, 0x75, 0x6f, 0xc6, 0x79, 0x1c, 0x8e,
+	0xe2, 0x24, 0xcb, 0xfb, 0x1c, 0x90, 0xa1, 0x16, 0x3d, 0x57, 0x0f, 0xb5, 0x68, 0x29, 0x0e, 0xf0,
+	0xf2, 0x26, 0x0c, 0xb8, 0xef, 0x35, 0x1d, 0x36, 0xcc, 0x12, 0x96, 0x48, 0xea, 0x6c, 0xc8, 0x1e,
+	0x36, 0x38, 0xf1, 0x01, 0x9b, 0x17, 0x6a, 0x35, 0xf9, 0xc4, 0x43, 0x3f, 0x25, 0x7f, 0xad, 0x40,
+	0x6d, 0x37, 0x73, 0x93, 0xcf, 0xeb, 0xd9, 0x57, 0xbe, 0xbf, 0xd4, 0xf5, 0xf7, 0x97, 0xc8, 0x8f,
+	0x0e, 0xc4, 0x5e, 0x0d, 0x4e, 0xdd, 0x8c, 0xfc, 0x68, 0x9f, 0x6f, 0xb7, 0x04, 0x0d, 0x86, 0x64,
+	0x5b, 0x36, 0x51, 0x3a, 0x3f, 0xda, 0xf6, 0x7b, 0xd9, 0x2a, 0xb1, 0x47, 0x4b, 0xae, 0xda, 0xe1,
+	0xdb, 0x2c, 0x42, 0x6d, 0xe0, 0x9f, 0x50, 0xaf, 0x03, 0xdc, 0x3e, 0x02, 0x50, 0x52, 0xe6, 0x1c,
+	0xdf, 0x1e, 0x21, 0xeb, 0x1a, 0x00, 0x63, 0x85, 0xb8, 0x36, 0xc7, 0x31, 0xe6, 0x7b, 0x02, 0xcd,
+	0xae, 0x91, 0x1f, 0xb0, 0x08, 0x31, 0x2f, 0x24, 0x10, 0x10, 0xb7, 0xa0, 0x38, 0x4c, 0x35, 0x58,
+	0x18, 0x13, 0xc1, 0x22, 0xbb, 0x6c, 0x15, 0x3d, 0x77, 0x63, 0x8f, 0x5a, 0xd5, 0x7a, 0x54, 0x0b,
+	0xcc, 0xd3, 0x30, 0x3e, 0xc6, 0x88, 0xc2, 0xc7, 0xcc, 0xde, 0xec, 0xed, 0x04, 0x9f, 0x3b, 0x8f,
+	0x28, 0xcf, 0x4d, 0x11, 0x3f, 0xae, 0xba, 0xb0, 0x6c, 0x94, 0x85, 0xe0, 0x3e, 0x1d, 0x44, 0x78,
+	0xd9, 0x5b, 0x0e, 0x42, 0x58, 0xa9, 0x8c, 0x3b, 0x17, 0x30, 0x7b, 0x0f, 0x5c, 0xb5, 0x57, 0xbb,
+	0xa8, 0xf5, 0x6a, 0xb2, 0x47, 0xb6, 0xd4, 0x1e, 0x39, 0xab, 0x28, 0x16, 0x94, 0x8a, 0xc2, 0x02,
+	0xf3, 0x98, 0x46, 0x69, 0x67, 0x51, 0xcc, 0xb1, 0xb1, 0xfa, 0xa0, 0x73, 0x49, 0x7b, 0xd0, 0x61,
+	0xfb, 0x75, 0xfb, 0x2e, 0x63, 0x7c, 0x99, 0x23, 0x10, 0x22, 0xbf, 0xae, 0x40, 0xd3, 0x51, 0x1a,
+	0xf7, 0x60, 0x34, 0x3c, 0x44, 0x37, 0x9c, 0x77, 0x10, 0x2a, 0x6d, 0x2c, 0xa5, 0xb0, 0x55, 0x55,
+	0xd8, 0xb3, 0x63, 0xf3, 0x35, 0x00, 0x5e, 0xdb, 0x1e, 0xf4, 0xdd, 0xa4, 0x8f, 0x76, 0x6d, 0xf1,
+	0x99, 0x97, 0xdc, 0xa4, 0x2f, 0x43, 0x77, 0x5d, 0x09, 0xdd, 0x4f, 0x12, 0x48, 0xf3, 0xb3, 0xbd,
+	0xa8, 0x9d, 0xad, 0x62, 0x1d, 0xab, 0xcc, 0x3a, 0x0b, 0x9a, 0x75, 0x7e, 0x6a, 0x40, 0x4d, 0x3c,
+	0x0b, 0x2c, 0x42, 0x2d, 0xf5, 0x87, 0x54, 0x06, 0x0b, 0x0e, 0xb0, 0xd9, 0x28, 0xf6, 0xbb, 0x34,
+	0xbb, 0x9f, 0x1c, 0xb0, 0xae, 0x40, 0x73, 0xe8, 0x07, 0xa9, 0xf2, 0xe0, 0xd6, 0x60, 0x30, 0x7b,
+	0x71, 0x5b, 0x86, 0xd6, 0xd0, 0x0f, 0x0e, 0x44, 0x61, 0x23, 0x1a, 0x02, 0x46, 0xcb, 0x2b, 0x1f,
+	0x56, 0x6e, 0xa8, 0x35, 0x09, 0xc6, 0x91, 0x39, 0xa5, 0x24, 0x21, 0xdf, 0x80, 0xf6, 0x0e, 0x0d,
+	0x68, 0xe2, 0x27, 0xfb, 0xa9, 0x9b, 0x7e, 0x86, 0xcc, 0x4c, 0xbe, 0x98, 0x35, 0xae, 0x03, 0x37,
+	0xa0, 0xa9, 0xd2, 0x7d, 0x15, 0x9d, 0x3c, 0xf9, 0x34, 0x2b, 0x9f, 0x32, 0x72, 0xac, 0x08, 0xee,
+	0xf3, 0x80, 0x15, 0xd0, 0x14, 0x37, 0xbe, 0x34, 0xb1, 0xb1, 0x20, 0xcf, 0xc2, 0xbb, 0x20, 0xe5,
+	0xe1, 0x9d, 0x1e, 0x89, 0x86, 0xca, 0x74, 0xf8, 0x98, 0xd9, 0x2a, 0xa6, 0xae, 0x37, 0x66, 0xf5,
+	0x89, 0xf0, 0xa2, 0x06, 0x87, 0x1f, 0xf0, 0xca, 0x85, 0x35, 0x36, 0x59, 0xe5, 0x62, 0x3a, 0x75,
+	0x06, 0x3e, 0x48, 0xad, 0x5b, 0x60, 0xc6, 0x2e, 0x3e, 0x23, 0xcd, 0xdd, 0x5b, 0x98, 0xd4, 0xd9,
+	0xed, 0x52, 0x87, 0x13, 0xb0, 0x4a, 0xf6, 0xc8, 0x1d, 0x0d, 0x52, 0x96, 0xee, 0x8b, 0x2a, 0xd9,
+	0x17, 0x19, 0x32, 0x13, 0x52, 0x50, 0x92, 0xfb, 0x70, 0x45, 0x51, 0x78, 0xa2, 0x5d, 0x28, 0x33,
+	0x53, 0x1f, 0xec, 0xa2, 0x45, 0x68, 0xac, 0x15, 0x80, 0xdc, 0xfb, 0xf9, 0x4a, 0xd3, 0x51, 0x66,
+	0xca, 0xe2, 0x13, 0x06, 0xc3, 0xaa, 0xda, 0x5b, 0x90, 0x5d, 0x58, 0xd2, 0x76, 0x52, 0x9e, 0x2f,
+	0xf8, 0x73, 0x85, 0xa1, 0x3d, 0x57, 0x08, 0x8e, 0xc6, 0x58, 0x11, 0xbc, 0xaa, 0x09, 0x9e, 0x75,
+	0xd7, 0x1a, 0xbb, 0xc7, 0x14, 0x5b, 0x7b, 0x08, 0x90, 0x2f, 0x2b, 0x2f, 0x28, 0x0e, 0x93, 0x52,
+	0x6f, 0x66, 0x07, 0xa2, 0x88, 0x55, 0xd1, 0xc4, 0xfa, 0x16, 0x2c, 0xea, 0x4c, 0x50, 0xa4, 0x67,
+	0x79, 0x01, 0x17, 0x88, 0xb7, 0xbd, 0xa2, 0xaa, 0x1a, 0x17, 0x64, 0x55, 0x35, 0x12, 0x93, 0x7f,
+	0x19, 0x50, 0x17, 0x2a, 0x96, 0xc6, 0x38, 0x9e, 0xe3, 0x7b, 0x6e, 0x80, 0x45, 0xbe, 0x00, 0x26,
+	0x6c, 0x50, 0x2d, 0x3d, 0x3a, 0x53, 0x39, 0xba, 0xb3, 0xa3, 0x9b, 0xcc, 0xbf, 0x2d, 0xcc, 0xbf,
+	0x59, 0x2c, 0x6f, 0x28, 0xb1, 0xfc, 0xcb, 0xd0, 0xe8, 0x61, 0x21, 0xd5, 0xbc, 0x5e, 0x2d, 0xb8,
+	0x63, 0x3b, 0xb1, 0x52, 0x42, 0x65, 0xb4, 0xe4, 0x17, 0x06, 0xd4, 0x05, 0xa6, 0xb0, 0x67, 0xb5,
+	0xa1, 0x19, 0x46, 0x4c, 0xfa, 0x30, 0x0b, 0xe6, 0x12, 0xe6, 0x61, 0xde, 0xef, 0x05, 0xe8, 0x24,
+	0x2d, 0x07, 0xa1, 0x3c, 0xcc, 0x9b, 0x6a, 0x98, 0xcf, 0x1f, 0x48, 0x6a, 0xda, 0x03, 0x49, 0xf6,
+	0xc8, 0x5a, 0x57, 0x1e, 0x59, 0xdf, 0x02, 0x93, 0x5d, 0xcb, 0xb2, 0x2e, 0x1a, 0xa3, 0x75, 0x65,
+	0xf2, 0xb5, 0x58, 0x74, 0x5d, 0x98, 0x5c, 0x38, 0x30, 0x5d, 0x74, 0xb1, 0x4f, 0xa1, 0x35, 0x7e,
+	0x91, 0x35, 0xdd, 0x8c, 0x09, 0xdd, 0x78, 0x85, 0x34, 0x0a, 0xc4, 0x26, 0xbc, 0x42, 0x62, 0xcd,
+	0x51, 0x26, 0x4f, 0x55, 0x97, 0x07, 0xf5, 0x32, 0x35, 0xbd, 0x58, 0xa7, 0x37, 0x8a, 0x59, 0xa7,
+	0x27, 0x8e, 0x14, 0x21, 0xcb, 0x86, 0x56, 0x1a, 0x46, 0x07, 0xa3, 0xe8, 0xe0, 0x70, 0xcc, 0x95,
+	0xae, 0x3a, 0x8d, 0x34, 0x8c, 0x5e, 0x8f, 0xb6, 0xc7, 0xd6, 0x65, 0x19, 0x26, 0x1b, 0x58, 0xee,
+	0x70, 0x88, 0xfc, 0xc1, 0x80, 0x06, 0xba, 0x6a, 0x49, 0x9b, 0x57, 0xdc, 0x12, 0xf1, 0x2b, 0x5e,
+	0xd5, 0xae, 0xb8, 0x99, 0x5d, 0xf1, 0x4c, 0x97, 0x9a, 0xa2, 0x8b, 0xee, 0xbe, 0xf5, 0x29, 0xf7,
+	0x2d, 0x91, 0x2f, 0x2f, 0xde, 0xf0, 0x6d, 0x81, 0x03, 0xf7, 0x3e, 0x6d, 0x41, 0x75, 0x37, 0xe9,
+	0x59, 0x3b, 0xd0, 0xc0, 0x3f, 0x06, 0x58, 0x57, 0x26, 0x9b, 0x1f, 0xf9, 0x9f, 0x01, 0x7b, 0xb5,
+	0x14, 0x25, 0xaf, 0xf3, 0x77, 0xa0, 0xad, 0xfd, 0x77, 0x60, 0x65, 0x7a, 0x89, 0x8a, 0xb7, 0x6f,
+	0xce, 0xc6, 0xab, 0x7c, 0xb5, 0x8f, 0xfd, 0x05, 0x7c, 0x55, 0xbc, 0x7d, 0x73, 0x36, 0x5e, 0xf2,
+	0xfd, 0x1e, 0x9c, 0x9f, 0xf8, 0xe2, 0x7e, 0xbd, 0x60, 0xa5, 0x46, 0x61, 0xdf, 0x3e, 0x8b, 0x42,
+	0x95, 0x5a, 0xfb, 0xa0, 0x5d, 0x20, 0xb5, 0x8a, 0xb7, 0x6f, 0xce, 0xc6, 0x4b, 0xbe, 0xdf, 0x85,
+	0x79, 0xfd, 0x13, 0xf2, 0xd3, 0xd3, 0x0b, 0x35, 0x02, 0xfb, 0xd6, 0x19, 0x04, 0x92, 0xf5, 0x2e,
+	0xb4, 0xf2, 0xef, 0xb2, 0xcb, 0xd3, 0xab, 0x24, 0xd2, 0x5e, 0x9b, 0x81, 0x54, 0x25, 0xd5, 0x3f,
+	0xb2, 0x16, 0x48, 0xaa, 0x11, 0xd8, 0xb7, 0xce, 0x20, 0x50, 0x25, 0xcd, 0x3f, 0x9b, 0x2e, 0x17,
+	0xfb, 0x51, 0xa9, 0xa4, 0xd3, 0x5f, 0x3a, 0xf7, 0x00, 0x94, 0x8f, 0x96, 0x57, 0xa7, 0x97, 0xe4,
+	0x58, 0xfb, 0xc6, 0x2c, 0xac, 0x2a, 0x60, 0xfe, 0x5d, 0xb2, 0x40, 0x40, 0x89, 0xb4, 0xd7, 0x66,
+	0x20, 0x55, 0x01, 0x95, 0x2f, 0x8c, 0x57, 0x4b, 0x0e, 0xb4, 0x54, 0xc0, 0x82, 0x8f, 0x88, 0x7b,
+	0x00, 0xca, 0x77, 0xc2, 0x02, 0x8e, 0x39, 0xd6, 0xbe, 0x31, 0x0b, 0x2b, 0x39, 0xbe, 0x02, 0x4d,
+	0xf9, 0xd9, 0xcd, 0x2e, 0x58, 0x81, 0x38, 0x9b, 0x94, 0xe3, 0x54, 0xf3, 0xe5, 0x9f, 0xc9, 0x0a,
+	0xcc, 0x27, 0x91, 0xf6, 0xda, 0x0c, 0x64, 0xc6, 0xce, 0xae, 0xbd, 0xc7, 0xfe, 0x0d, 0x72, 0xef,
+	0xdf, 0x4d, 0xa8, 0xf1, 0x42, 0xc4, 0x7a, 0x98, 0xbd, 0x5d, 0x4d, 0xde, 0xf8, 0xa9, 0xef, 0x60,
+	0xf6, 0xea, 0x0c, 0x0a, 0x94, 0xf6, 0x55, 0xa8, 0xf3, 0x89, 0xc4, 0x2a, 0x27, 0xce, 0xde, 0xe4,
+	0x6c, 0x32, 0x8b, 0x04, 0x19, 0x3e, 0x84, 0x9a, 0xe8, 0x21, 0x0a, 0xc5, 0x53, 0x5f, 0x65, 0xed,
+	0xd5, 0x19, 0x14, 0x39, 0x37, 0x71, 0x2a, 0x85, 0xdc, 0xd4, 0x07, 0x43, 0x7b, 0x75, 0x06, 0x45,
+	0xae, 0x2c, 0x9e, 0x4b, 0xf1, 0xd6, 0xea, 0x4b, 0xae, 0x4d, 0x66, 0x91, 0xe4, 0x0c, 0xb1, 0x98,
+	0x2b, 0x64, 0xa8, 0x75, 0x36, 0x36, 0x99, 0x45, 0x82, 0x0c, 0x3d, 0x98, 0xd7, 0x2a, 0x77, 0xeb,
+	0x76, 0xf9, 0x22, 0xbd, 0x23, 0xb0, 0xff, 0xff, 0x31, 0x28, 0x71, 0x97, 0xef, 0xc3, 0x9c, 0x52,
+	0x66, 0x5b, 0x37, 0x67, 0xad, 0xcc, 0xcb, 0x7a, 0xfb, 0xd6, 0x99, 0x74, 0xc8, 0xdf, 0xc9, 0x6b,
+	0x8a, 0x52, 0xa5, 0xf3, 0x8a, 0xdc, 0x5e, 0x9b, 0x49, 0x93, 0x7b, 0x82, 0x90, 0xb6, 0xd0, 0x13,
+	0x34, 0x39, 0x57, 0x67, 0x50, 0x28, 0x12, 0xa2, 0x85, 0x8b, 0x25, 0xd4, 0x6d, 0xbb, 0x36, 0x93,
+	0x26, 0xb7, 0xaa, 0xfa, 0x31, 0xaf, 0xd0, 0xaa, 0xd3, 0x9f, 0x1b, 0xed, 0x5b, 0x67, 0xd2, 0x21,
+	0xff, 0x77, 0xe0, 0xa9, 0x89, 0x4f, 0xae, 0xd6, 0x7a, 0xe1, 0x85, 0x2c, 0xfc, 0x6c, 0x6b, 0x7f,
+	0xe1, 0xb1, 0x68, 0xc5, 0x5e, 0xdb, 0x6f, 0x7f, 0xf0, 0xd1, 0x8a, 0xf1, 0xe1, 0x47, 0x2b, 0xc6,
+	0x3f, 0x3f, 0x5a, 0x31, 0x7e, 0xfe, 0xf1, 0xca, 0xb9, 0x0f, 0x3f, 0x5e, 0x39, 0xf7, 0xf7, 0x8f,
+	0x57, 0xce, 0xbd, 0xf5, 0x42, 0xcf, 0x4f, 0xfb, 0xa3, 0xc3, 0x8d, 0x6e, 0x38, 0xdc, 0x4c, 0xfb,
+	0xd4, 0x71, 0x4f, 0x68, 0x70, 0xa7, 0x1b, 0x7a, 0xf7, 0xdf, 0xdc, 0xdc, 0xed, 0x0d, 0xd3, 0x3b,
+	0x77, 0xd2, 0x3e, 0xbd, 0x73, 0xec, 0x7b, 0xc9, 0x9d, 0xfb, 0x9b, 0x69, 0x18, 0x0e, 0x92, 0x4d,
+	0x6f, 0x74, 0xec, 0xa6, 0x77, 0xba, 0x7d, 0xd7, 0x0f, 0xf0, 0x2f, 0xac, 0x87, 0x75, 0xfe, 0x97,
+	0xd3, 0xfb, 0xff, 0x19, 0x00, 0x5e, 0x3e, 0xb2, 0x8a, 0xe1, 0x2a, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -4446,11 +5101,17 @@ const _ = grpc.SupportPackageIsVersion4
 type MsgClient interface {
 	// PlayPip plays one game against Pip. The next block gives him his squares and settles it, and the world is an NFT.
 	PlayPip(ctx context.Context, in *MsgPlayPip, opts ...grpc.CallOption) (*MsgPlayPipResponse, error)
-	// OpenLanterns begins a lantern game. The transaction and its block decide which world it is: the lanterns, the animal, and
-	// what Pip and Beep make of each drawing. Nobody can know that before.
+	// The lantern game is played on the chain, move by move, on six boards from 8 by 8 to 256 by 256. OpenLanterns begins it
+	// and sets its price aside. The next block chooses the world.
 	OpenLanterns(ctx context.Context, in *MsgOpenLanterns, opts ...grpc.CallOption) (*MsgOpenLanternsResponse, error)
-	// PlayLanterns hands in a whole lantern game, six boards long. The chain plays it again, and the world is an NFT of 256 by 256.
-	PlayLanterns(ctx context.Context, in *MsgPlayLanterns, opts ...grpc.CallOption) (*MsgPlayLanternsResponse, error)
+	// DrawLanterns is the player's drawing, twice on each board. The next block gives Pip and Beep the chance for their answer.
+	DrawLanterns(ctx context.Context, in *MsgDrawLanterns, opts ...grpc.CallOption) (*MsgDrawLanternsResponse, error)
+	// DecideLanterns is the answer of Pip, and then that of Beep. Anyone may send it, because it leaves nothing to choose.
+	DecideLanterns(ctx context.Context, in *MsgDecideLanterns, opts ...grpc.CallOption) (*MsgDecideLanternsResponse, error)
+	// GrowLanterns plays a board to its end and opens the next one for its price. After the sixth the world is an NFT.
+	GrowLanterns(ctx context.Context, in *MsgGrowLanterns, opts ...grpc.CallOption) (*MsgGrowLanternsResponse, error)
+	// LeaveLanterns ends a game early. What its boards have not cost goes back to the player.
+	LeaveLanterns(ctx context.Context, in *MsgLeaveLanterns, opts ...grpc.CallOption) (*MsgLeaveLanternsResponse, error)
 	// MintWorld replays a finished 32 by 32 game, records it and makes the sender its owner.
 	MintWorld(ctx context.Context, in *MsgMintWorld, opts ...grpc.CallOption) (*MsgMintWorldResponse, error)
 	TransferWorld(ctx context.Context, in *MsgTransferWorld, opts ...grpc.CallOption) (*MsgTransferWorldResponse, error)
@@ -4494,9 +5155,36 @@ func (c *msgClient) OpenLanterns(ctx context.Context, in *MsgOpenLanterns, opts 
 	return out, nil
 }
 
-func (c *msgClient) PlayLanterns(ctx context.Context, in *MsgPlayLanterns, opts ...grpc.CallOption) (*MsgPlayLanternsResponse, error) {
-	out := new(MsgPlayLanternsResponse)
-	err := c.cc.Invoke(ctx, "/pip.mining.v1.Msg/PlayLanterns", in, out, opts...)
+func (c *msgClient) DrawLanterns(ctx context.Context, in *MsgDrawLanterns, opts ...grpc.CallOption) (*MsgDrawLanternsResponse, error) {
+	out := new(MsgDrawLanternsResponse)
+	err := c.cc.Invoke(ctx, "/pip.mining.v1.Msg/DrawLanterns", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) DecideLanterns(ctx context.Context, in *MsgDecideLanterns, opts ...grpc.CallOption) (*MsgDecideLanternsResponse, error) {
+	out := new(MsgDecideLanternsResponse)
+	err := c.cc.Invoke(ctx, "/pip.mining.v1.Msg/DecideLanterns", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) GrowLanterns(ctx context.Context, in *MsgGrowLanterns, opts ...grpc.CallOption) (*MsgGrowLanternsResponse, error) {
+	out := new(MsgGrowLanternsResponse)
+	err := c.cc.Invoke(ctx, "/pip.mining.v1.Msg/GrowLanterns", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) LeaveLanterns(ctx context.Context, in *MsgLeaveLanterns, opts ...grpc.CallOption) (*MsgLeaveLanternsResponse, error) {
+	out := new(MsgLeaveLanternsResponse)
+	err := c.cc.Invoke(ctx, "/pip.mining.v1.Msg/LeaveLanterns", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -4588,11 +5276,17 @@ func (c *msgClient) BanSolver(ctx context.Context, in *MsgBanSolver, opts ...grp
 type MsgServer interface {
 	// PlayPip plays one game against Pip. The next block gives him his squares and settles it, and the world is an NFT.
 	PlayPip(context.Context, *MsgPlayPip) (*MsgPlayPipResponse, error)
-	// OpenLanterns begins a lantern game. The transaction and its block decide which world it is: the lanterns, the animal, and
-	// what Pip and Beep make of each drawing. Nobody can know that before.
+	// The lantern game is played on the chain, move by move, on six boards from 8 by 8 to 256 by 256. OpenLanterns begins it
+	// and sets its price aside. The next block chooses the world.
 	OpenLanterns(context.Context, *MsgOpenLanterns) (*MsgOpenLanternsResponse, error)
-	// PlayLanterns hands in a whole lantern game, six boards long. The chain plays it again, and the world is an NFT of 256 by 256.
-	PlayLanterns(context.Context, *MsgPlayLanterns) (*MsgPlayLanternsResponse, error)
+	// DrawLanterns is the player's drawing, twice on each board. The next block gives Pip and Beep the chance for their answer.
+	DrawLanterns(context.Context, *MsgDrawLanterns) (*MsgDrawLanternsResponse, error)
+	// DecideLanterns is the answer of Pip, and then that of Beep. Anyone may send it, because it leaves nothing to choose.
+	DecideLanterns(context.Context, *MsgDecideLanterns) (*MsgDecideLanternsResponse, error)
+	// GrowLanterns plays a board to its end and opens the next one for its price. After the sixth the world is an NFT.
+	GrowLanterns(context.Context, *MsgGrowLanterns) (*MsgGrowLanternsResponse, error)
+	// LeaveLanterns ends a game early. What its boards have not cost goes back to the player.
+	LeaveLanterns(context.Context, *MsgLeaveLanterns) (*MsgLeaveLanternsResponse, error)
 	// MintWorld replays a finished 32 by 32 game, records it and makes the sender its owner.
 	MintWorld(context.Context, *MsgMintWorld) (*MsgMintWorldResponse, error)
 	TransferWorld(context.Context, *MsgTransferWorld) (*MsgTransferWorldResponse, error)
@@ -4620,8 +5314,17 @@ func (*UnimplementedMsgServer) PlayPip(ctx context.Context, req *MsgPlayPip) (*M
 func (*UnimplementedMsgServer) OpenLanterns(ctx context.Context, req *MsgOpenLanterns) (*MsgOpenLanternsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method OpenLanterns not implemented")
 }
-func (*UnimplementedMsgServer) PlayLanterns(ctx context.Context, req *MsgPlayLanterns) (*MsgPlayLanternsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method PlayLanterns not implemented")
+func (*UnimplementedMsgServer) DrawLanterns(ctx context.Context, req *MsgDrawLanterns) (*MsgDrawLanternsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DrawLanterns not implemented")
+}
+func (*UnimplementedMsgServer) DecideLanterns(ctx context.Context, req *MsgDecideLanterns) (*MsgDecideLanternsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DecideLanterns not implemented")
+}
+func (*UnimplementedMsgServer) GrowLanterns(ctx context.Context, req *MsgGrowLanterns) (*MsgGrowLanternsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GrowLanterns not implemented")
+}
+func (*UnimplementedMsgServer) LeaveLanterns(ctx context.Context, req *MsgLeaveLanterns) (*MsgLeaveLanternsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LeaveLanterns not implemented")
 }
 func (*UnimplementedMsgServer) MintWorld(ctx context.Context, req *MsgMintWorld) (*MsgMintWorldResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method MintWorld not implemented")
@@ -4691,20 +5394,74 @@ func _Msg_OpenLanterns_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Msg_PlayLanterns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MsgPlayLanterns)
+func _Msg_DrawLanterns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgDrawLanterns)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(MsgServer).PlayLanterns(ctx, in)
+		return srv.(MsgServer).DrawLanterns(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/pip.mining.v1.Msg/PlayLanterns",
+		FullMethod: "/pip.mining.v1.Msg/DrawLanterns",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MsgServer).PlayLanterns(ctx, req.(*MsgPlayLanterns))
+		return srv.(MsgServer).DrawLanterns(ctx, req.(*MsgDrawLanterns))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_DecideLanterns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgDecideLanterns)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).DecideLanterns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.mining.v1.Msg/DecideLanterns",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).DecideLanterns(ctx, req.(*MsgDecideLanterns))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_GrowLanterns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgGrowLanterns)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).GrowLanterns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.mining.v1.Msg/GrowLanterns",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).GrowLanterns(ctx, req.(*MsgGrowLanterns))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_LeaveLanterns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgLeaveLanterns)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).LeaveLanterns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.mining.v1.Msg/LeaveLanterns",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).LeaveLanterns(ctx, req.(*MsgLeaveLanterns))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -4885,8 +5642,20 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 			Handler:    _Msg_OpenLanterns_Handler,
 		},
 		{
-			MethodName: "PlayLanterns",
-			Handler:    _Msg_PlayLanterns_Handler,
+			MethodName: "DrawLanterns",
+			Handler:    _Msg_DrawLanterns_Handler,
+		},
+		{
+			MethodName: "DecideLanterns",
+			Handler:    _Msg_DecideLanterns_Handler,
+		},
+		{
+			MethodName: "GrowLanterns",
+			Handler:    _Msg_GrowLanterns_Handler,
+		},
+		{
+			MethodName: "LeaveLanterns",
+			Handler:    _Msg_LeaveLanterns_Handler,
 		},
 		{
 			MethodName: "MintWorld",
@@ -4951,8 +5720,10 @@ type QueryClient interface {
 	// Piece is one square of 256 by 256 out of a board wider than 512. Picture shows such a board as a whole.
 	Piece(ctx context.Context, in *QueryPieceRequest, opts ...grpc.CallOption) (*QueryPieceResponse, error)
 	Picture(ctx context.Context, in *QueryPictureRequest, opts ...grpc.CallOption) (*QueryPictureResponse, error)
-	// LanternGame is the lantern game a player has begun and not handed in yet.
+	// LanternGame is the lantern game a player has begun and not finished yet.
 	LanternGame(ctx context.Context, in *QueryLanternGameRequest, opts ...grpc.CallOption) (*QueryLanternGameResponse, error)
+	// WaitingLanterns lists the answers of Pip and Beep that are due and that nobody has sent yet.
+	WaitingLanterns(ctx context.Context, in *QueryWaitingLanternsRequest, opts ...grpc.CallOption) (*QueryWaitingLanternsResponse, error)
 }
 
 type queryClient struct {
@@ -5071,6 +5842,15 @@ func (c *queryClient) LanternGame(ctx context.Context, in *QueryLanternGameReque
 	return out, nil
 }
 
+func (c *queryClient) WaitingLanterns(ctx context.Context, in *QueryWaitingLanternsRequest, opts ...grpc.CallOption) (*QueryWaitingLanternsResponse, error) {
+	out := new(QueryWaitingLanternsResponse)
+	err := c.cc.Invoke(ctx, "/pip.mining.v1.Query/WaitingLanterns", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // QueryServer is the server API for Query service.
 type QueryServer interface {
 	World(context.Context, *QueryWorldRequest) (*QueryWorldResponse, error)
@@ -5091,8 +5871,10 @@ type QueryServer interface {
 	// Piece is one square of 256 by 256 out of a board wider than 512. Picture shows such a board as a whole.
 	Piece(context.Context, *QueryPieceRequest) (*QueryPieceResponse, error)
 	Picture(context.Context, *QueryPictureRequest) (*QueryPictureResponse, error)
-	// LanternGame is the lantern game a player has begun and not handed in yet.
+	// LanternGame is the lantern game a player has begun and not finished yet.
 	LanternGame(context.Context, *QueryLanternGameRequest) (*QueryLanternGameResponse, error)
+	// WaitingLanterns lists the answers of Pip and Beep that are due and that nobody has sent yet.
+	WaitingLanterns(context.Context, *QueryWaitingLanternsRequest) (*QueryWaitingLanternsResponse, error)
 }
 
 // UnimplementedQueryServer can be embedded to have forward compatible implementations.
@@ -5134,6 +5916,9 @@ func (*UnimplementedQueryServer) Picture(ctx context.Context, req *QueryPictureR
 }
 func (*UnimplementedQueryServer) LanternGame(ctx context.Context, req *QueryLanternGameRequest) (*QueryLanternGameResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method LanternGame not implemented")
+}
+func (*UnimplementedQueryServer) WaitingLanterns(ctx context.Context, req *QueryWaitingLanternsRequest) (*QueryWaitingLanternsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method WaitingLanterns not implemented")
 }
 
 func RegisterQueryServer(s grpc1.Server, srv QueryServer) {
@@ -5356,6 +6141,24 @@ func _Query_LanternGame_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_WaitingLanterns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryWaitingLanternsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).WaitingLanterns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.mining.v1.Query/WaitingLanterns",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).WaitingLanterns(ctx, req.(*QueryWaitingLanternsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Query_serviceDesc = _Query_serviceDesc
 var _Query_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "pip.mining.v1.Query",
@@ -5408,6 +6211,10 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LanternGame",
 			Handler:    _Query_LanternGame_Handler,
+		},
+		{
+			MethodName: "WaitingLanterns",
+			Handler:    _Query_WaitingLanterns_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -5520,6 +6327,18 @@ func (m *MsgOpenLanterns) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.Color != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Color))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Key) > 0 {
+		i -= len(m.Key)
+		copy(dAtA[i:], m.Key)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Key)))
+		i--
+		dAtA[i] = 0x12
+	}
 	if len(m.Player) > 0 {
 		i -= len(m.Player)
 		copy(dAtA[i:], m.Player)
@@ -5550,79 +6369,17 @@ func (m *MsgOpenLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error)
 	_ = i
 	var l int
 	_ = l
-	{
-		size, err := m.Beep.MarshalToSizedBuffer(dAtA[:i])
-		if err != nil {
-			return 0, err
-		}
-		i -= size
-		i = encodeVarintMining(dAtA, i, uint64(size))
-	}
-	i--
-	dAtA[i] = 0x12
-	if m.World != 0 {
-		i = encodeVarintMining(dAtA, i, uint64(m.World))
-		i--
-		dAtA[i] = 0x8
-	}
-	return len(dAtA) - i, nil
-}
-
-func (m *MsgPlayLanterns) Marshal() (dAtA []byte, err error) {
-	size := m.Size()
-	dAtA = make([]byte, size)
-	n, err := m.MarshalToSizedBuffer(dAtA[:size])
-	if err != nil {
-		return nil, err
-	}
-	return dAtA[:n], nil
-}
-
-func (m *MsgPlayLanterns) MarshalTo(dAtA []byte) (int, error) {
-	size := m.Size()
-	return m.MarshalToSizedBuffer(dAtA[:size])
-}
-
-func (m *MsgPlayLanterns) MarshalToSizedBuffer(dAtA []byte) (int, error) {
-	i := len(dAtA)
-	_ = i
-	var l int
-	_ = l
-	if len(m.Drawings) > 0 {
-		for iNdEx := len(m.Drawings) - 1; iNdEx >= 0; iNdEx-- {
-			{
-				size, err := m.Drawings[iNdEx].MarshalToSizedBuffer(dAtA[:i])
-				if err != nil {
-					return 0, err
-				}
-				i -= size
-				i = encodeVarintMining(dAtA, i, uint64(size))
-			}
-			i--
-			dAtA[i] = 0x22
-		}
-	}
-	if m.Color != 0 {
-		i = encodeVarintMining(dAtA, i, uint64(m.Color))
-		i--
-		dAtA[i] = 0x18
-	}
-	if m.World != 0 {
-		i = encodeVarintMining(dAtA, i, uint64(m.World))
-		i--
-		dAtA[i] = 0x10
-	}
-	if len(m.Player) > 0 {
-		i -= len(m.Player)
-		copy(dAtA[i:], m.Player)
-		i = encodeVarintMining(dAtA, i, uint64(len(m.Player)))
+	if len(m.Aside) > 0 {
+		i -= len(m.Aside)
+		copy(dAtA[i:], m.Aside)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Aside)))
 		i--
 		dAtA[i] = 0xa
 	}
 	return len(dAtA) - i, nil
 }
 
-func (m *MsgPlayLanternsResponse) Marshal() (dAtA []byte, err error) {
+func (m *MsgDrawLanterns) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
 	n, err := m.MarshalToSizedBuffer(dAtA[:size])
@@ -5632,12 +6389,220 @@ func (m *MsgPlayLanternsResponse) Marshal() (dAtA []byte, err error) {
 	return dAtA[:n], nil
 }
 
-func (m *MsgPlayLanternsResponse) MarshalTo(dAtA []byte) (int, error) {
+func (m *MsgDrawLanterns) MarshalTo(dAtA []byte) (int, error) {
 	size := m.Size()
 	return m.MarshalToSizedBuffer(dAtA[:size])
 }
 
-func (m *MsgPlayLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+func (m *MsgDrawLanterns) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Squares) > 0 {
+		i -= len(m.Squares)
+		copy(dAtA[i:], m.Squares)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Squares)))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if m.Half != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Half))
+		i--
+		dAtA[i] = 0x20
+	}
+	if m.Board != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Board))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Player) > 0 {
+		i -= len(m.Player)
+		copy(dAtA[i:], m.Player)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Player)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgDrawLanternsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgDrawLanternsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgDrawLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgDecideLanterns) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgDecideLanterns) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgDecideLanterns) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Who) > 0 {
+		i -= len(m.Who)
+		copy(dAtA[i:], m.Who)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Who)))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if m.Half != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Half))
+		i--
+		dAtA[i] = 0x20
+	}
+	if m.Board != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Board))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Player) > 0 {
+		i -= len(m.Player)
+		copy(dAtA[i:], m.Player)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Player)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgDecideLanternsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgDecideLanternsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgDecideLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Squares) > 0 {
+		i -= len(m.Squares)
+		copy(dAtA[i:], m.Squares)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Squares)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if m.Seed != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Seed))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgGrowLanterns) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgGrowLanterns) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgGrowLanterns) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Board != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Board))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Player) > 0 {
+		i -= len(m.Player)
+		copy(dAtA[i:], m.Player)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Player)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgGrowLanternsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgGrowLanternsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgGrowLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	_ = i
 	var l int
@@ -5646,6 +6611,83 @@ func (m *MsgPlayLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error)
 		i -= len(m.Id)
 		copy(dAtA[i:], m.Id)
 		i = encodeVarintMining(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0x12
+	}
+	{
+		size, err := m.Round.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintMining(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgLeaveLanterns) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgLeaveLanterns) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgLeaveLanterns) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Player) > 0 {
+		i -= len(m.Player)
+		copy(dAtA[i:], m.Player)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Player)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgLeaveLanternsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgLeaveLanternsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgLeaveLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Back) > 0 {
+		i -= len(m.Back)
+		copy(dAtA[i:], m.Back)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Back)))
 		i--
 		dAtA[i] = 0xa
 	}
@@ -5672,6 +6714,16 @@ func (m *LanternDrawing) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.HalfSeed != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.HalfSeed))
+		i--
+		dAtA[i] = 0x20
+	}
+	if m.Seed != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Seed))
+		i--
+		dAtA[i] = 0x18
+	}
 	if len(m.Added) > 0 {
 		i -= len(m.Added)
 		copy(dAtA[i:], m.Added)
@@ -6499,6 +7551,113 @@ func (m *QueryPieceResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryWaitingLanternsRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryWaitingLanternsRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryWaitingLanternsRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryWaitingLanternsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryWaitingLanternsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryWaitingLanternsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Waiting) > 0 {
+		for iNdEx := len(m.Waiting) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Waiting[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintMining(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *WaitingLantern) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *WaitingLantern) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *WaitingLantern) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Who) > 0 {
+		i -= len(m.Who)
+		copy(dAtA[i:], m.Who)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Who)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if m.Half != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Half))
+		i--
+		dAtA[i] = 0x18
+	}
+	if m.Board != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Board))
+		i--
+		dAtA[i] = 0x10
+	}
+	if len(m.Player) > 0 {
+		i -= len(m.Player)
+		copy(dAtA[i:], m.Player)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Player)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *QueryLanternGameRequest) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -6582,6 +7741,96 @@ func (m *LanternGame) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if len(m.Lit) > 0 {
+		i -= len(m.Lit)
+		copy(dAtA[i:], m.Lit)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Lit)))
+		i--
+		dAtA[i] = 0x7a
+	}
+	if len(m.Squares) > 0 {
+		i -= len(m.Squares)
+		copy(dAtA[i:], m.Squares)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Squares)))
+		i--
+		dAtA[i] = 0x72
+	}
+	if m.Due != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Due))
+		i--
+		dAtA[i] = 0x68
+	}
+	if len(m.Fees) > 0 {
+		i -= len(m.Fees)
+		copy(dAtA[i:], m.Fees)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Fees)))
+		i--
+		dAtA[i] = 0x62
+	}
+	if len(m.Aside) > 0 {
+		i -= len(m.Aside)
+		copy(dAtA[i:], m.Aside)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Aside)))
+		i--
+		dAtA[i] = 0x5a
+	}
+	if len(m.Rounds) > 0 {
+		for iNdEx := len(m.Rounds) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Rounds[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintMining(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x52
+		}
+	}
+	if len(m.Drawings) > 0 {
+		for iNdEx := len(m.Drawings) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Drawings[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintMining(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0x4a
+		}
+	}
+	if len(m.Next) > 0 {
+		i -= len(m.Next)
+		copy(dAtA[i:], m.Next)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Next)))
+		i--
+		dAtA[i] = 0x42
+	}
+	if m.Half != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Half))
+		i--
+		dAtA[i] = 0x38
+	}
+	if m.Board != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Board))
+		i--
+		dAtA[i] = 0x30
+	}
+	if m.Color != 0 {
+		i = encodeVarintMining(dAtA, i, uint64(m.Color))
+		i--
+		dAtA[i] = 0x28
+	}
+	if len(m.Key) > 0 {
+		i -= len(m.Key)
+		copy(dAtA[i:], m.Key)
+		i = encodeVarintMining(dAtA, i, uint64(len(m.Key)))
+		i--
+		dAtA[i] = 0x22
+	}
 	{
 		size, err := m.Beep.MarshalToSizedBuffer(dAtA[:i])
 		if err != nil {
@@ -8437,6 +9686,13 @@ func (m *MsgOpenLanterns) Size() (n int) {
 	if l > 0 {
 		n += 1 + l + sovMining(uint64(l))
 	}
+	l = len(m.Key)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Color != 0 {
+		n += 1 + sovMining(uint64(m.Color))
+	}
 	return n
 }
 
@@ -8446,46 +9702,151 @@ func (m *MsgOpenLanternsResponse) Size() (n int) {
 	}
 	var l int
 	_ = l
-	if m.World != 0 {
-		n += 1 + sovMining(uint64(m.World))
+	l = len(m.Aside)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
 	}
-	l = m.Beep.Size()
-	n += 1 + l + sovMining(uint64(l))
 	return n
 }
 
-func (m *MsgPlayLanterns) Size() (n int) {
+func (m *MsgDrawLanterns) Size() (n int) {
 	if m == nil {
 		return 0
 	}
 	var l int
 	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
 	l = len(m.Player)
 	if l > 0 {
 		n += 1 + l + sovMining(uint64(l))
 	}
-	if m.World != 0 {
-		n += 1 + sovMining(uint64(m.World))
+	if m.Board != 0 {
+		n += 1 + sovMining(uint64(m.Board))
 	}
-	if m.Color != 0 {
-		n += 1 + sovMining(uint64(m.Color))
+	if m.Half != 0 {
+		n += 1 + sovMining(uint64(m.Half))
 	}
-	if len(m.Drawings) > 0 {
-		for _, e := range m.Drawings {
-			l = e.Size()
-			n += 1 + l + sovMining(uint64(l))
-		}
+	l = len(m.Squares)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
 	}
 	return n
 }
 
-func (m *MsgPlayLanternsResponse) Size() (n int) {
+func (m *MsgDrawLanternsResponse) Size() (n int) {
 	if m == nil {
 		return 0
 	}
 	var l int
 	_ = l
+	return n
+}
+
+func (m *MsgDecideLanterns) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	l = len(m.Player)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Board != 0 {
+		n += 1 + sovMining(uint64(m.Board))
+	}
+	if m.Half != 0 {
+		n += 1 + sovMining(uint64(m.Half))
+	}
+	l = len(m.Who)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgDecideLanternsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Seed != 0 {
+		n += 1 + sovMining(uint64(m.Seed))
+	}
+	l = len(m.Squares)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgGrowLanterns) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	l = len(m.Player)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Board != 0 {
+		n += 1 + sovMining(uint64(m.Board))
+	}
+	return n
+}
+
+func (m *MsgGrowLanternsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Round.Size()
+	n += 1 + l + sovMining(uint64(l))
 	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgLeaveLanterns) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	l = len(m.Player)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgLeaveLanternsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Back)
 	if l > 0 {
 		n += 1 + l + sovMining(uint64(l))
 	}
@@ -8505,6 +9866,12 @@ func (m *LanternDrawing) Size() (n int) {
 	l = len(m.Added)
 	if l > 0 {
 		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Seed != 0 {
+		n += 1 + sovMining(uint64(m.Seed))
+	}
+	if m.HalfSeed != 0 {
+		n += 1 + sovMining(uint64(m.HalfSeed))
 	}
 	return n
 }
@@ -8863,6 +10230,53 @@ func (m *QueryPieceResponse) Size() (n int) {
 	return n
 }
 
+func (m *QueryWaitingLanternsRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *QueryWaitingLanternsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Waiting) > 0 {
+		for _, e := range m.Waiting {
+			l = e.Size()
+			n += 1 + l + sovMining(uint64(l))
+		}
+	}
+	return n
+}
+
+func (m *WaitingLantern) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Player)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Board != 0 {
+		n += 1 + sovMining(uint64(m.Board))
+	}
+	if m.Half != 0 {
+		n += 1 + sovMining(uint64(m.Half))
+	}
+	l = len(m.Who)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	return n
+}
+
 func (m *QueryLanternGameRequest) Size() (n int) {
 	if m == nil {
 		return 0
@@ -8901,6 +10315,54 @@ func (m *LanternGame) Size() (n int) {
 	}
 	l = m.Beep.Size()
 	n += 1 + l + sovMining(uint64(l))
+	l = len(m.Key)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Color != 0 {
+		n += 1 + sovMining(uint64(m.Color))
+	}
+	if m.Board != 0 {
+		n += 1 + sovMining(uint64(m.Board))
+	}
+	if m.Half != 0 {
+		n += 1 + sovMining(uint64(m.Half))
+	}
+	l = len(m.Next)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if len(m.Drawings) > 0 {
+		for _, e := range m.Drawings {
+			l = e.Size()
+			n += 1 + l + sovMining(uint64(l))
+		}
+	}
+	if len(m.Rounds) > 0 {
+		for _, e := range m.Rounds {
+			l = e.Size()
+			n += 1 + l + sovMining(uint64(l))
+		}
+	}
+	l = len(m.Aside)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	l = len(m.Fees)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	if m.Due != 0 {
+		n += 1 + sovMining(uint64(m.Due))
+	}
+	l = len(m.Squares)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
+	l = len(m.Lit)
+	if l > 0 {
+		n += 1 + l + sovMining(uint64(l))
+	}
 	return n
 }
 
@@ -10066,6 +11528,57 @@ func (m *MsgOpenLanterns) Unmarshal(dAtA []byte) error {
 			}
 			m.Player = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Key", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Key = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Color", wireType)
+			}
+			m.Color = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Color |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipMining(dAtA[iNdEx:])
@@ -10117,29 +11630,10 @@ func (m *MsgOpenLanternsResponse) Unmarshal(dAtA []byte) error {
 		}
 		switch fieldNum {
 		case 1:
-			if wireType != 0 {
-				return fmt.Errorf("proto: wrong wireType = %d for field World", wireType)
-			}
-			m.World = 0
-			for shift := uint(0); ; shift += 7 {
-				if shift >= 64 {
-					return ErrIntOverflowMining
-				}
-				if iNdEx >= l {
-					return io.ErrUnexpectedEOF
-				}
-				b := dAtA[iNdEx]
-				iNdEx++
-				m.World |= uint32(b&0x7F) << shift
-				if b < 0x80 {
-					break
-				}
-			}
-		case 2:
 			if wireType != 2 {
-				return fmt.Errorf("proto: wrong wireType = %d for field Beep", wireType)
+				return fmt.Errorf("proto: wrong wireType = %d for field Aside", wireType)
 			}
-			var msglen int
+			var stringLen uint64
 			for shift := uint(0); ; shift += 7 {
 				if shift >= 64 {
 					return ErrIntOverflowMining
@@ -10149,24 +11643,23 @@ func (m *MsgOpenLanternsResponse) Unmarshal(dAtA []byte) error {
 				}
 				b := dAtA[iNdEx]
 				iNdEx++
-				msglen |= int(b&0x7F) << shift
+				stringLen |= uint64(b&0x7F) << shift
 				if b < 0x80 {
 					break
 				}
 			}
-			if msglen < 0 {
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
 				return ErrInvalidLengthMining
 			}
-			postIndex := iNdEx + msglen
+			postIndex := iNdEx + intStringLen
 			if postIndex < 0 {
 				return ErrInvalidLengthMining
 			}
 			if postIndex > l {
 				return io.ErrUnexpectedEOF
 			}
-			if err := m.Beep.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
-				return err
-			}
+			m.Aside = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
@@ -10189,7 +11682,7 @@ func (m *MsgOpenLanternsResponse) Unmarshal(dAtA []byte) error {
 	}
 	return nil
 }
-func (m *MsgPlayLanterns) Unmarshal(dAtA []byte) error {
+func (m *MsgDrawLanterns) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
 	iNdEx := 0
 	for iNdEx < l {
@@ -10212,13 +11705,45 @@ func (m *MsgPlayLanterns) Unmarshal(dAtA []byte) error {
 		fieldNum := int32(wire >> 3)
 		wireType := int(wire & 0x7)
 		if wireType == 4 {
-			return fmt.Errorf("proto: MsgPlayLanterns: wiretype end group for non-group")
+			return fmt.Errorf("proto: MsgDrawLanterns: wiretype end group for non-group")
 		}
 		if fieldNum <= 0 {
-			return fmt.Errorf("proto: MsgPlayLanterns: illegal tag %d (wire type %d)", fieldNum, wire)
+			return fmt.Errorf("proto: MsgDrawLanterns: illegal tag %d (wire type %d)", fieldNum, wire)
 		}
 		switch fieldNum {
 		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
 			if wireType != 2 {
 				return fmt.Errorf("proto: wrong wireType = %d for field Player", wireType)
 			}
@@ -10250,30 +11775,11 @@ func (m *MsgPlayLanterns) Unmarshal(dAtA []byte) error {
 			}
 			m.Player = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
-		case 2:
-			if wireType != 0 {
-				return fmt.Errorf("proto: wrong wireType = %d for field World", wireType)
-			}
-			m.World = 0
-			for shift := uint(0); ; shift += 7 {
-				if shift >= 64 {
-					return ErrIntOverflowMining
-				}
-				if iNdEx >= l {
-					return io.ErrUnexpectedEOF
-				}
-				b := dAtA[iNdEx]
-				iNdEx++
-				m.World |= uint32(b&0x7F) << shift
-				if b < 0x80 {
-					break
-				}
-			}
 		case 3:
 			if wireType != 0 {
-				return fmt.Errorf("proto: wrong wireType = %d for field Color", wireType)
+				return fmt.Errorf("proto: wrong wireType = %d for field Board", wireType)
 			}
-			m.Color = 0
+			m.Board = 0
 			for shift := uint(0); ; shift += 7 {
 				if shift >= 64 {
 					return ErrIntOverflowMining
@@ -10283,14 +11789,587 @@ func (m *MsgPlayLanterns) Unmarshal(dAtA []byte) error {
 				}
 				b := dAtA[iNdEx]
 				iNdEx++
-				m.Color |= uint32(b&0x7F) << shift
+				m.Board |= uint32(b&0x7F) << shift
 				if b < 0x80 {
 					break
 				}
 			}
 		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Half", wireType)
+			}
+			m.Half = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Half |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 5:
 			if wireType != 2 {
-				return fmt.Errorf("proto: wrong wireType = %d for field Drawings", wireType)
+				return fmt.Errorf("proto: wrong wireType = %d for field Squares", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Squares = append(m.Squares[:0], dAtA[iNdEx:postIndex]...)
+			if m.Squares == nil {
+				m.Squares = []byte{}
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgDrawLanternsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgDrawLanternsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgDrawLanternsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgDecideLanterns) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgDecideLanterns: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgDecideLanterns: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Player", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Player = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Board", wireType)
+			}
+			m.Board = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Board |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Half", wireType)
+			}
+			m.Half = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Half |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Who", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Who = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgDecideLanternsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgDecideLanternsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgDecideLanternsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Seed", wireType)
+			}
+			m.Seed = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Seed |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Squares", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Squares = append(m.Squares[:0], dAtA[iNdEx:postIndex]...)
+			if m.Squares == nil {
+				m.Squares = []byte{}
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgGrowLanterns) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgGrowLanterns: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgGrowLanterns: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Player", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Player = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Board", wireType)
+			}
+			m.Board = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Board |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgGrowLanternsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgGrowLanternsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgGrowLanternsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Round", wireType)
 			}
 			var msglen int
 			for shift := uint(0); ; shift += 7 {
@@ -10317,62 +12396,11 @@ func (m *MsgPlayLanterns) Unmarshal(dAtA []byte) error {
 			if postIndex > l {
 				return io.ErrUnexpectedEOF
 			}
-			m.Drawings = append(m.Drawings, LanternDrawing{})
-			if err := m.Drawings[len(m.Drawings)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+			if err := m.Round.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
 				return err
 			}
 			iNdEx = postIndex
-		default:
-			iNdEx = preIndex
-			skippy, err := skipMining(dAtA[iNdEx:])
-			if err != nil {
-				return err
-			}
-			if (skippy < 0) || (iNdEx+skippy) < 0 {
-				return ErrInvalidLengthMining
-			}
-			if (iNdEx + skippy) > l {
-				return io.ErrUnexpectedEOF
-			}
-			iNdEx += skippy
-		}
-	}
-
-	if iNdEx > l {
-		return io.ErrUnexpectedEOF
-	}
-	return nil
-}
-func (m *MsgPlayLanternsResponse) Unmarshal(dAtA []byte) error {
-	l := len(dAtA)
-	iNdEx := 0
-	for iNdEx < l {
-		preIndex := iNdEx
-		var wire uint64
-		for shift := uint(0); ; shift += 7 {
-			if shift >= 64 {
-				return ErrIntOverflowMining
-			}
-			if iNdEx >= l {
-				return io.ErrUnexpectedEOF
-			}
-			b := dAtA[iNdEx]
-			iNdEx++
-			wire |= uint64(b&0x7F) << shift
-			if b < 0x80 {
-				break
-			}
-		}
-		fieldNum := int32(wire >> 3)
-		wireType := int(wire & 0x7)
-		if wireType == 4 {
-			return fmt.Errorf("proto: MsgPlayLanternsResponse: wiretype end group for non-group")
-		}
-		if fieldNum <= 0 {
-			return fmt.Errorf("proto: MsgPlayLanternsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
-		}
-		switch fieldNum {
-		case 1:
+		case 2:
 			if wireType != 2 {
 				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
 			}
@@ -10403,6 +12431,202 @@ func (m *MsgPlayLanternsResponse) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgLeaveLanterns) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgLeaveLanterns: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgLeaveLanterns: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Player", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Player = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgLeaveLanternsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgLeaveLanternsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgLeaveLanternsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Back", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Back = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
@@ -10522,6 +12746,44 @@ func (m *LanternDrawing) Unmarshal(dAtA []byte) error {
 				m.Added = []byte{}
 			}
 			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Seed", wireType)
+			}
+			m.Seed = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Seed |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field HalfSeed", wireType)
+			}
+			m.HalfSeed = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.HalfSeed |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipMining(dAtA[iNdEx:])
@@ -12902,6 +15164,292 @@ func (m *QueryPieceResponse) Unmarshal(dAtA []byte) error {
 	}
 	return nil
 }
+func (m *QueryWaitingLanternsRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryWaitingLanternsRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryWaitingLanternsRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryWaitingLanternsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryWaitingLanternsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryWaitingLanternsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Waiting", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Waiting = append(m.Waiting, WaitingLantern{})
+			if err := m.Waiting[len(m.Waiting)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *WaitingLantern) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowMining
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: WaitingLantern: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: WaitingLantern: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Player", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Player = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Board", wireType)
+			}
+			m.Board = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Board |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Half", wireType)
+			}
+			m.Half = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Half |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Who", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Who = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipMining(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthMining
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
 func (m *QueryLanternGameRequest) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
 	iNdEx := 0
@@ -13165,6 +15713,346 @@ func (m *LanternGame) Unmarshal(dAtA []byte) error {
 			}
 			if err := m.Beep.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
 				return err
+			}
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Key", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Key = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Color", wireType)
+			}
+			m.Color = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Color |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Board", wireType)
+			}
+			m.Board = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Board |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 7:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Half", wireType)
+			}
+			m.Half = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Half |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 8:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Next", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Next = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 9:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Drawings", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Drawings = append(m.Drawings, LanternDrawing{})
+			if err := m.Drawings[len(m.Drawings)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 10:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Rounds", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Rounds = append(m.Rounds, LanternRound{})
+			if err := m.Rounds[len(m.Rounds)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 11:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Aside", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Aside = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 12:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Fees", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Fees = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 13:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Due", wireType)
+			}
+			m.Due = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Due |= int64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 14:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Squares", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Squares = append(m.Squares[:0], dAtA[iNdEx:postIndex]...)
+			if m.Squares == nil {
+				m.Squares = []byte{}
+			}
+			iNdEx = postIndex
+		case 15:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Lit", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowMining
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthMining
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthMining
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Lit = append(m.Lit[:0], dAtA[iNdEx:postIndex]...)
+			if m.Lit == nil {
+				m.Lit = []byte{}
 			}
 			iNdEx = postIndex
 		default:

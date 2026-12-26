@@ -2,7 +2,6 @@ package mining
 
 import (
 	"cmp"
-	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -10,16 +9,14 @@ import (
 	"math"
 	"slices"
 
-	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
 
 // The lantern game, played as on the website (public/world-rules.js and public/world-seed.js), square for square. A test
-// compares the two. Chance chooses the world of a game on the chain (chance.go). From then on Pip and Beep choose by a seed that
-// comes from the world and the drawing, so the same drawings always give the same game: whoever wants to can work out what
-// they will do. That is fine, because it wins points and never coins.
+// compares the two. Chance chooses the world of a game, and each time the player has drawn, it gives Pip and Beep a new seed
+// (chance.go). moves.go plays the game move by move. This file knows the rules, and plays a finished game again.
 //
 // JavaScript has only floating point numbers, so this file uses them too. Each product is rounded by an explicit
 // conversion, because Go may otherwise join it with a sum on some processors, and two validators would disagree.
@@ -38,8 +35,8 @@ const (
 	pipSpots    = 12
 	mostAhead   = 24
 
-	// LanternGas pays for the replay: six boards, what Pip and Beep try on each, the ground, and the continent that comes of it.
-	LanternGas = 6_600_000
+	// lanternGas pays for the replay: six boards, what Pip and Beep try on each, the ground, and the continent that comes of it.
+	lanternGas = 6_600_000
 )
 
 // lanternStep is one board of the game.
@@ -558,17 +555,120 @@ func (g *Lanterns) validate() error {
 	if g.Color < 1 || g.Color > 3 {
 		return sdkerrors.ErrInvalidRequest.Wrap("the colour is 1, 2 or 3")
 	}
-	for i, d := range g.Drawings {
-		for _, packed := range [][]byte{d.Drawn, d.Added} {
-			if _, err := squaresOf(packed, lanternSteps[i].side); err != nil {
-				return err
-			}
-			if len(packed)/2 > lanternSteps[i].ink {
-				return sdkerrors.ErrInvalidRequest.Wrapf("on board %d there are at most %d squares to draw", i+1, lanternSteps[i].ink)
-			}
+	return nil
+}
+
+// lanternBoard is one board of a game while it is played.
+type lanternBoard struct {
+	lanternStep
+	step   int
+	lamps  []int
+	closed []bool
+	color  byte
+	way    BeepsWay
+	board  []byte
+	lit    []byte // whose life reached each lantern first
+	used   int    // how many squares the player drew at the beginning
+}
+
+func boardOf(world uint32, step int, color byte, way BeepsWay, board []byte) *lanternBoard {
+	s, lamps := lanternSteps[step], lanternsOn(world, step)
+	return &lanternBoard{s, step, lamps, closedBy(lamps, s), color, way, board, make([]byte, len(lamps)), 0}
+}
+
+// lay puts the player's drawing on the board.
+func (b *lanternBoard) lay(packed []byte, half int) error {
+	all, err := squaresOf(packed, b.side)
+	if err != nil {
+		return err
+	}
+	if len(all) > b.ink {
+		return sdkerrors.ErrInvalidRequest.Wrapf("on board %d there are at most %d squares to draw", b.step+1, b.ink)
+	}
+	for _, i := range all {
+		if b.closed[i] {
+			return sdkerrors.ErrInvalidRequest.Wrapf("board %d: nobody draws near a lantern", b.step+1)
+		}
+		if b.board[i] != 0 {
+			return sdkerrors.ErrInvalidRequest.Wrapf("board %d: something lives there already", b.step+1)
+		}
+		b.board[i] = b.color
+	}
+	if half == 0 {
+		b.used = len(all)
+		if len(cellsOf(b.board, 0)) == len(b.board) {
+			return sdkerrors.ErrInvalidRequest.Wrapf("board %d: nothing lives there", b.step+1)
 		}
 	}
 	return nil
+}
+
+// decide lays the answer of Pip or of Beep. Pip draws half as many squares as the player, and Beep about as many as the two
+// together. At half-time each has one pattern.
+func (b *lanternBoard) decide(cell byte, half int, seed uint32) {
+	pip, beep := rivalsOn(b.lanternStep)
+	who, most, aim := pip, (b.used+1)/2, []int(nil)
+	if cell == beepCell {
+		who, most, aim = beep, b.way.most(b.used), b.way.aim(b.board, b.color, b.lamps)
+	}
+	if half == 0 {
+		b.board = who.draws(b.board, b.closed, b.lanternStep, b.color, most, seed, aim)
+	} else {
+		b.board = who.adds(b.board, b.closed, b.lanternStep, b.color, seed, aim)
+	}
+}
+
+// run plays one half of the round, and lights the lanterns that life reaches in time. If marks are given, it leaves the
+// traces of life on them.
+func (b *lanternBoard) run(half int, marks []int) {
+	f := newLanternField(b.board, b.side, b.color, b.lamps)
+	f.run(b.generations / 2)
+	b.board = f.board()
+	for k, m := range f.met {
+		if m.cell == 0 || b.lit[k] != 0 || half*b.generations/2+m.gen > b.wait {
+			continue
+		}
+		if b.lit[k] = m.cell; m.cell != beepCell && marks != nil {
+			liftIsland(marks, onGround(b.lamps[k], b.side), b.near+1)
+		}
+	}
+	if marks == nil {
+		return
+	}
+	for i := range b.board {
+		if f.seen(i) {
+			marks[onGround(i, b.side)]++
+		}
+	}
+}
+
+// ended counts the round after its second half.
+func (b *lanternBoard) ended() (round LanternRound, stars uint32) {
+	round = LanternRound{Yours: uint32(held(b.board, b.color)), Pips: uint32(held(b.board, pipCell)), Beeps: uint32(held(b.board, beepCell))}
+	round.Won = round.Yours+round.Pips > round.Beeps
+	for _, by := range b.lit {
+		if by == beepCell {
+			round.BeepsLit++
+		} else if by != 0 {
+			round.Lit++
+		}
+	}
+	for _, star := range []bool{round.Won, int(round.Lit) == b.many, round.Won && b.used <= b.thrift()} {
+		if star {
+			stars++
+		}
+	}
+	return round, stars
+}
+
+// grown puts the board into the middle of one twice as wide.
+func (b *lanternBoard) grown() []byte {
+	n := b.side
+	wide := make([]byte, 4*n*n)
+	for i, v := range b.board {
+		wide[(i/n+n/2)*2*n+i%n+n/2] = v
+	}
+	return wide
 }
 
 // Play plays the whole game from its drawings and writes down what it came to. It returns the last board and, for whoever
@@ -592,91 +692,31 @@ func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, err err
 	if err := g.validate(); err != nil {
 		return nil, nil, nil, err
 	}
-	color := byte(g.Color)
 	marks = make([]int, groundSide*groundSide)
 	g.Rounds, g.Stars = make([]LanternRound, 0, lanternBoards), 0
-	land := make([]byte, firstLantern*firstLantern)
-	for step, s := range lanternSteps {
-		n := s.side
-		lamps := lanternsOn(g.World, step)
-		closed := closedBy(lamps, s)
-		seed := shake(g.World+1) + uint32(step)
-		lay := func(board, packed []byte) (int, error) {
-			all, err := squaresOf(packed, n)
-			for _, i := range all {
-				if closed[i] {
-					return 0, sdkerrors.ErrInvalidRequest.Wrapf("board %d: nobody draws near a lantern", step+1)
-				}
-				if board[i] != 0 {
-					return 0, sdkerrors.ErrInvalidRequest.Wrapf("board %d: something lives there already", step+1)
-				}
-				board[i] = color
+	board := make([]byte, firstLantern*firstLantern)
+	for step, d := range g.Drawings {
+		b := boardOf(g.World, step, byte(g.Color), g.Beep, board)
+		for half, packed := range [][]byte{d.Drawn, d.Added} {
+			if err := b.lay(packed, half); err != nil {
+				return nil, nil, nil, err
 			}
-			return len(all), err
-		}
-		used, err := lay(land, g.Drawings[step].Drawn)
-		if err != nil {
-			return nil, nil, nil, err
-		}
-		if len(cellsOf(land, 0)) == len(land) {
-			return nil, nil, nil, sdkerrors.ErrInvalidRequest.Wrapf("board %d: nothing lives there", step+1)
-		}
-		// Pip draws half as many squares as the player, and Beep about as many as the two together.
-		pip, beep := rivalsOn(s)
-		board := pip.draws(land, closed, s, color, (used+1)/2, seed, nil)
-		board = beep.draws(board, closed, s, color, g.Beep.most(used), seed, g.Beep.aim(board, color, lamps))
-		lit := make([]byte, len(lamps))
-		for half := range 2 {
-			if half == 1 {
-				if _, err := lay(board, g.Drawings[step].Added); err != nil {
-					return nil, nil, nil, err
-				}
-				board = pip.adds(board, closed, s, color, seed, nil)
-				board = beep.adds(board, closed, s, color, seed, g.Beep.aim(board, color, lamps))
+			for _, cell := range []byte{pipCell, beepCell} {
+				b.decide(cell, half, []uint32{d.Seed, d.HalfSeed}[half])
 			}
-			parts = append(parts, LanternPart{n, s.generations / 2, board, lit})
-			f := newLanternField(board, n, color, lamps)
-			f.run(s.generations / 2)
-			board = f.board()
-			for k, m := range f.met {
-				if m.cell == 0 || lit[k] != 0 || half*s.generations/2+m.gen > s.wait {
-					continue
-				}
-				if lit[k] = m.cell; m.cell != beepCell {
-					liftIsland(marks, onGround(lamps[k], n), s.near+1)
-				}
-			}
-			for i := range board {
-				if f.seen(i) {
-					marks[onGround(i, n)]++
-				}
-			}
+			parts = append(parts, LanternPart{b.side, b.generations / 2, b.board, b.lit})
+			b.run(half, marks)
 		}
-		round := LanternRound{Yours: uint32(held(board, color)), Pips: uint32(held(board, pipCell)), Beeps: uint32(held(board, beepCell))}
-		round.Won = round.Yours+round.Pips > round.Beeps
-		for _, by := range lit {
-			if by == beepCell {
-				round.BeepsLit++
-			} else if by != 0 {
-				round.Lit++
-			}
-		}
-		for _, star := range []bool{round.Won, int(round.Lit) == s.many, round.Won && used <= s.thrift()} {
-			if star {
-				g.Stars++
-			}
-		}
-		g.Rounds = append(g.Rounds, round)
+		round, stars := b.ended()
+		g.Rounds, g.Stars = append(g.Rounds, round), g.Stars+stars
 		if step == lanternBoards-1 {
-			g.Land = landShare(g.World, marks)
-			return board, parts, marks, nil
-		}
-		land = make([]byte, 4*n*n)
-		for i, v := range board {
-			land[(i/n+n/2)*2*n+i%n+n/2] = v
+			end = b.board
+		} else {
+			board = b.grown()
 		}
 	}
-	return nil, nil, nil, sdkerrors.ErrLogic
+	g.Land = landShare(g.World, marks)
+	return end, parts, marks, nil
 }
 
 // liftIsland raises the ground around a lantern that is lit.
@@ -694,9 +734,9 @@ func liftIsland(marks []int, at, wide int) {
 // id names a game by what was drawn, whoever hands it in. So nobody can hand in the drawings of somebody else once more.
 func (g *Lanterns) id(chain string) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "pip-lanterns/1\n%s\n%d\n%d", chain, g.World, g.Color)
+	fmt.Fprintf(h, "pip-lanterns/2\n%s\n%d\n%d", chain, g.World, g.Color)
 	for _, d := range g.Drawings {
-		fmt.Fprintf(h, "\n%x\n%x", d.Drawn, d.Added)
+		fmt.Fprintf(h, "\n%x\n%x\n%d\n%d", d.Drawn, d.Added, d.Seed, d.HalfSeed)
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }
@@ -706,78 +746,6 @@ func lanternHead(id string, packed []byte) string {
 	end := sha256.Sum256(packed)
 	head := sha256.Sum256(fmt.Appendf(nil, "pip-lanterns-end/1\n%s\n%x", id, end))
 	return hex.EncodeToString(head[:])
-}
-
-// PlayLanterns plays a whole game again and makes its last board a world. Points and stars stay on the NFT, and no coin
-// rides on them.
-func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPlayLanternsResponse, error) {
-	player, err := address("player", msg.Player)
-	if err != nil {
-		return nil, err
-	}
-	g := Lanterns{Player: player.String(), World: msg.World, Color: msg.Color, Drawings: msg.Drawings}
-	if err := g.validate(); err != nil {
-		return nil, err
-	}
-	if err := s.games.MayPlay(ctx); err != nil {
-		return nil, err
-	}
-	if g.Beep, err = s.begun(ctx, player, g.World); err != nil {
-		return nil, err
-	}
-	now, kv := sdk.UnwrapSDKContext(ctx), s.store.OpenKVStore(ctx)
-	id := g.id(now.ChainID())
-	if there, err := kv.Has(key(worldPrefix, id)); err != nil {
-		return nil, err
-	} else if there {
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("this game is on the chain already")
-	}
-	if err := s.payMintFee(ctx, player); err != nil {
-		return nil, err
-	}
-	// Charged before the replay, so nobody can make the validators work for nothing.
-	now.GasMeter().ConsumeGas(LanternGas, "replay a lantern game")
-	end, _, marks, err := g.play()
-	if err != nil {
-		return nil, err
-	}
-	packed := pack(end)
-	whose := func(cell byte) []byte {
-		only := make([]byte, len(end))
-		for _, i := range cellsOf(end, cell) {
-			only[i] = 1
-		}
-		return pack(only)
-	}
-	if err := s.keepColours(ctx, id, [3][]byte{packed, whose(pipCell), whose(beepCell)}); err != nil {
-		return nil, err
-	}
-	w := World{Id: id, Owner: g.Player, Revision: lanternRevision, Generations: uint64(lanternSteps[lanternBoards-1].generations), Head: lanternHead(id, packed), Lanterns: &g}
-	if err := s.save(ctx, key(worldPrefix, id), &w); err != nil {
-		return nil, err
-	}
-	// Its land becomes a continent beside the world that came before it.
-	if err := kv.Set(key(shapePrefix, id), []byte(shapeOf(g.World, marks))); err != nil {
-		return nil, err
-	}
-	if err := s.arrive(ctx, id); err != nil {
-		return nil, err
-	}
-	if err := s.games.Began(ctx, id, g.Player); err != nil {
-		return nil, err
-	}
-	won := 0
-	for _, round := range g.Rounds {
-		if round.Won {
-			won++
-		}
-	}
-	if err := s.adapts(ctx, player, g.Beep, won); err != nil {
-		return nil, err
-	}
-	now.EventManager().EmitEvent(sdk.NewEvent("lanterns_played", sdk.NewAttribute("world", id), sdk.NewAttribute("player", g.Player),
-		sdk.NewAttribute("won", fmt.Sprint(won)), sdk.NewAttribute("stars", fmt.Sprint(g.Stars))))
-	return &MsgPlayLanternsResponse{Id: id}, s.carrier.Checked(ctx, w, w.Generations)
 }
 
 // LanternFilm shows a game in about "most" pictures of each board, as Growths shows the boards after it. Beep's squares

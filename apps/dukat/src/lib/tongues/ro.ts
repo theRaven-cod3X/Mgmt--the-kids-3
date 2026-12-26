@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Redă toată viața acestei lumi, de la prima tablă până acum. Nu costă nimic.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Aici îți găsești lumile. Le poți mări și vezi ce câștigă.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Atinge tabla sau, mai întâi, un model. Tu și Pip câștigați o rundă cu mai multe pătrate vii decât Beep, iar viața aprinde felinarele în drumul ei.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'După a șasea tablă semnezi o dată. Lanțul joacă din nou tot jocul tău și păstrează lumea.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Jocul e gratuit. Punerea lumii terminate pe lanț costă {0} DUKT, care se ard, și taxa rețelei. Câștigi puncte, niciodată monede.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Joacă jocul cu felinare și pune-ți lumea pe lanț. Apoi e a ta.',
 	'Better than Beep': 'Mai bine decât Beep',
 	'Win four of the six rounds in one world on the chain.': 'Câștigă patru din cele șase runde într-o lume de pe lanț.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Table găsite pe acest lanț: {0}. Taxe primite: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Nu cere niciodată singură o tablă mai mare. Pentru lumile tale se întorc doar două treimi din propria ta taxă, așa că nu te aștepta la câștig. Monedele de test nu valorează nimic.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Minarea automată caută tabla și încheie singură creșterea.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Semnează ca să începi. Acea tranzacție și blocul ei aleg animalul, felinarele și cum desenează Pip și Beep.',
 	'Begin on the chain': 'Începe pe lanț',
 	'Practise first': 'Întâi exersează',
 	'The chain chose this world.': 'Lanțul a ales această lume.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'Un dar nu poate fi anulat.',
 	'Give': 'Dă',
 	'The treasury holds {0} DUKT now.': 'Trezoreria are acum {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Semnează o dată ca să începi. Apoi fiecare desen, fiecare răspuns al lui Pip și Beep și fiecare tablă nouă este o tranzacție separată, iar blocul următor hotărăște întâmplarea.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Cele șase table costă în total {0} DUKT, cele late mai mult decât cele mici. {1} DUKT se pun deoparte pentru ele și pentru taxe, iar ce rămâne se întoarce la tine.',
+	'The next block chooses your world.': 'Blocul următor îți alege lumea.',
+	'The next block decides the chance.': 'Blocul următor hotărăște întâmplarea.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Acest joc a început pe alt calculator, iar cheia lui este acolo. Joacă mai departe acolo sau încheie-l și începe unul nou aici.',
+	'End this game': 'Încheie acest joc',
+	'Try again': 'Încearcă din nou',
+	'Your game has ended': 'Jocul tău s-a încheiat',
+	'You win points, never coins.': 'Câștigi puncte, niciodată monede.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Fișierul e prea mare pentru o invitație.',
 	'A part of the app is missing. Install it again.': 'Lipsește o parte din aplicație. Instaleaz-o din nou.',
 	'World {0}': 'Lumea {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Să pun jocul meu cu felinare pe lanț, cu toate cele șase desene, ca să-l vadă toți',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Începerea unui joc cu felinare. Această tranzacție și blocul ei aleg lumea, felinarele ei și cum joacă Pip și Beep'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Acest joc a început pe alt calculator, iar cheia lui este acolo. Joacă mai departe acolo sau încheie-l și începe unul nou aici.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Începe un joc cu felinare. Cele șase table ale lui costă {0}, iar {1} se pun deoparte pentru ele și pentru taxe. Ce nu se folosește se întoarce',
+	'End my open lantern game, and take back what it has not used': 'Încheie jocul meu deschis cu felinare și ia înapoi ce nu a folosit',
+	'This wallet has no open game on the chain.': 'Acest portofel nu are niciun joc deschis pe lanț.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nu a venit la timp niciun bloc nou. Jocul tău așteaptă pe lanț. Încearcă din nou peste o clipă.'
 };

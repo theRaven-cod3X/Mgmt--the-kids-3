@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Spelar upp hela den här världens liv, från det första brädet till nu. Det kostar ingenting.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Här hittar du dina världar. Du kan göra dem större, och du ser vad de tjänar.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Tryck på brädet, eller först på ett mönster. Du och Pip vinner en runda med fler levande rutor än Beep, och livet tänder lyktorna på sin väg.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Efter det sjätte brädet skriver du under en gång. Kedjan spelar om hela ditt spel och behåller världen.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Det är gratis att spela. Att lägga den färdiga världen på kedjan kostar {0} DUKT, som bränns, och nätverkets avgift. Du vinner poäng, aldrig mynt.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Spela lyktspelet och lägg din värld på kedjan. Sedan är den din.',
 	'Better than Beep': 'Bättre än Beep',
 	'Win four of the six rounds in one world on the chain.': 'Vinn fyra av de sex rundorna i en värld på kedjan.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Bräden funna på den här kedjan: {0}. Mottagna avgifter: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Det ber aldrig själv om ett större bräde. För dina egna världar kommer bara två tredjedelar av din egen avgift tillbaka, så vänta dig ingen vinst. Testmynt är inte värda något.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatisk mining letar efter brädet och gör klart växandet av sig själv.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Signera för att börja. Den transaktionen och dess block väljer djuret, lyktorna och hur Pip och Beep ritar.',
 	'Begin on the chain': 'Börja på kedjan',
 	'Practise first': 'Öva först',
 	'The chain chose this world.': 'Kedjan valde den här världen.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'En gåva kan inte kallas tillbaka.',
 	'Give': 'Ge',
 	'The treasury holds {0} DUKT now.': 'Skattkammaren har nu {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Skriv under en gång för att börja. Sedan är varje teckning, varje svar från Pip och Beep och varje nytt bräde en egen transaktion, och nästa block avgör slumpen.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'De sex brädena kostar {0} DUKT tillsammans, de breda mer än de små. {1} DUKT läggs undan för dem och för avgifterna, och det som blir över kommer tillbaka till dig.',
+	'The next block chooses your world.': 'Nästa block väljer din värld.',
+	'The next block decides the chance.': 'Nästa block avgör slumpen.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Det här spelet började på en annan dator, och dess nyckel finns där. Spela vidare där, eller avsluta det och börja ett nytt här.',
+	'End this game': 'Avsluta det här spelet',
+	'Try again': 'Försök igen',
+	'Your game has ended': 'Ditt spel är slut',
+	'You win points, never coins.': 'Du vinner poäng, aldrig mynt.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Filen är för stor för att vara en inbjudan.',
 	'A part of the app is missing. Install it again.': 'En del av appen saknas. Installera den igen.',
 	'World {0}': 'Värld {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Lägga mitt lyktspel på kedjan, med alla sex teckningar, så att alla kan se det',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Börja ett lyktspel. Den här transaktionen och dess block väljer världen, dess lyktor och hur Pip och Beep spelar'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Det här spelet började på en annan dator, och dess nyckel finns där. Spela vidare där, eller avsluta det och börja ett nytt här.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Börja ett lyktspel. Dess sex bräden kostar {0}, och {1} läggs undan för dem och för avgifterna. Det som inte används kommer tillbaka',
+	'End my open lantern game, and take back what it has not used': 'Avsluta mitt öppna lyktspel och ta tillbaka det som inte har använts',
+	'This wallet has no open game on the chain.': 'Den här plånboken har inget öppet spel på kedjan.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Inget nytt block kom i tid. Ditt spel väntar på kedjan. Försök igen om en stund.'
 };

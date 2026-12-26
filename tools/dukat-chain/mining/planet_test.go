@@ -51,7 +51,7 @@ func planetKeeper(t *testing.T, times timetable) (Keeper, sdk.Context, *watch) {
 	at := storetypes.NewKVStoreKey(StoreKey)
 	ctx := testutil.DefaultContext(at, storetypes.NewTransientStoreKey("t")).WithChainID("dukat-workshop-test").WithEventManager(sdk.NewEventManager())
 	w := &watch{}
-	k := NewKeeper(runtime.NewKVStoreService(at), nil, nil, w, "")
+	k := NewKeeper(runtime.NewKVStoreService(at), nil, nil, w, nil, "")
 	k.ground.times = times
 	return k, ctx, w
 }

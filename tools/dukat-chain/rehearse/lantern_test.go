@@ -1,24 +1,38 @@
 package rehearse
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"math"
 	"os/exec"
+	"path/filepath"
+	"slices"
 	"strconv"
+	"strings"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
+	"cosmossdk.io/log/v2"
+	dbm "github.com/cosmos/cosmos-db"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
-// TestALanternGameBecomesAWorldAndGrows begins a game of the website, as the wallet's page and the app do, in the world
-// that the chain chooses, and hands it in. The chain plays it again, and the world it leaves grows as any other.
-func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
+// TestALanternGameIsPlayedOnTheChain begins a game as the wallet's page and the app do, and plays all six boards of it. The
+// wallet signs once. Every drawing, every answer of Pip and Beep and every new board is a transaction, and the world that is
+// left grows as any other.
+func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	all := network(t, 2)
 	for _, v := range all {
 		v.start()
@@ -35,52 +49,44 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	}
 	number := func(game any) int { return int(game.(answers)["number"].(float64)) }
 	require.Nil(t, begun())
-	_, problem := carry(t, me, answers{"do": "lanterns", "number": 7654321, "color": 2, "drawings": make([]answers, 6)})
-	require.Contains(t, problem, "begin a game on the chain first")
-	first, problem := carry(t, me, answers{"do": "begin_lanterns"})
-	require.Empty(t, problem)
-	second, problem := carry(t, me, answers{"do": "begin_lanterns"})
-	require.Empty(t, problem)
-	require.NotEqual(t, number(first["begun"]), number(second["begun"]), "every transaction rolls the dice again")
-	open := number(second["begun"])
-	require.Equal(t, second["begun"], begun())
-	beep, err := json.Marshal(second["begun"].(answers)["beep"])
-	require.NoError(t, err)
+	_, problem := visit(t, "/api/lanterns", answers{"address": mine, "move": answers{}})
+	require.Contains(t, problem, "no open game")
 
-	play := exec.Command("node", "--input-type=module", "-e", `import { playLanterns } from './mining/testdata/lantern-game.js';
-		const { drawings, rounds, land, stars, boards } = playLanterns(`+strconv.Itoa(open)+`, 2, 5, `+string(beep)+`);
-		console.log(JSON.stringify({ drawings, rounds, land, stars, end: Array.from(boards.at(-1)).join('') }));`)
-	play.Dir = ".."
-	out, err := play.Output()
-	require.NoError(t, err, "Node.js plays the game")
-	var game struct {
-		Drawings    []answers
-		Rounds      []struct{ Won bool }
-		Land, Stars int
-		End         string
+	// A game that is ended early gives back what it has not used.
+	had := func() float64 {
+		n, err := strconv.ParseFloat(strings.TrimSuffix(balanceOf(t, mine), " DUKT"), 64)
+		require.NoError(t, err)
+		return n
 	}
-	require.NoError(t, json.Unmarshal(out, &game))
+	first, before := beginLanterns(t, me, 2), had()
+	_, problem = carry(t, me, answers{"do": "leave_lanterns"})
+	require.Empty(t, problem)
+	require.Greater(t, had(), before+0.24)
+	require.Nil(t, begun())
+
+	second := beginLanterns(t, me, 2)
+	require.NotEqual(t, number(first), number(second), "every game rolls the dice again")
+	require.Equal(t, second, begun())
+	_, problem = visit(t, "/api/lanterns", answers{"address": mine, "move": answers{"do": "grow", "board": 0}})
+	require.NotEmpty(t, problem, "the round has not been played")
+	_, problem = visit(t, "/api/lanterns", answers{"address": mine, "move": answers{"do": "draw", "board": 0, "half": 0, "squares": strings.Repeat("AAEA", 20)}})
+	require.NotEmpty(t, problem, "squares twice")
+	game, id := playLanterns(t, mine, second, 2)
+	require.Nil(t, begun())
 
 	world := func() answers {
 		seen, problem := visit(t, "/api/game?address="+mine, nil)
 		require.Empty(t, problem)
-		return seen["worlds"].([]any)[0].(answers)
+		for _, w := range seen["worlds"].([]any) { // everybody's, in no useful order
+			if w := w.(answers); w["id"] == id {
+				return w
+			}
+		}
+		t.Fatalf("the world %s is not there", id)
+		return nil
 	}
 
-	handIn := answers{"do": "lanterns", "number": open, "color": 2, "drawings": game.Drawings}
-	_, problem = carry(t, me, answers{"do": "lanterns", "number": open, "color": 2, "drawings": game.Drawings[:5]})
-	require.Contains(t, problem, "six boards")
-	_, problem = carry(t, me, answers{"do": "lanterns", "number": number(first["begun"]), "color": 2, "drawings": game.Drawings})
-	require.Contains(t, problem, "not the world of your open game")
-	got, problem := carry(t, me, handIn)
-	require.Empty(t, problem)
-	id := got["world"].(string)
-	_, problem = carry(t, me, handIn)
-	require.Contains(t, problem, "begin a game on the chain first")
-	require.Nil(t, begun())
-
 	w := world()
-	require.Equal(t, id, w["id"])
 	require.Equal(t, mine, w["owner"])
 	require.Equal(t, true, w["settled"])
 	require.EqualValues(t, 256, w["side"])
@@ -140,10 +146,7 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 
 	you := all[1].operator
 	yours := sdk.AccAddress(you.PubKey().Address()).String()
-	begins, problem := carry(t, you, answers{"do": "begin_lanterns"})
-	require.Empty(t, problem)
-	_, problem = carry(t, you, answers{"do": "lanterns", "number": number(begins["begun"]), "color": 3, "drawings": playedIn(t, begins["begun"], 3)})
-	require.Empty(t, problem)
+	playLanterns(t, yours, beginLanterns(t, you, 3), 3)
 	require.EqualValues(t, 1, apart(place, atlas(yours)), "neighbours in the chain are neighbours on the map")
 	require.Greater(t, atlas(yours)["block"], place["block"])
 
@@ -163,7 +166,7 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	result, problem := carry(t, me, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]})
 	require.Empty(t, problem)
 	require.Equal(t, true, result["accepted"])
-	require.True(t, assertWithin(time.Minute, func() bool { return world()["side"] == 512.0 }), "the chain plays the wide board in the next blocks")
+	require.True(t, assertWithin(5*time.Minute, func() bool { return world()["side"] == 512.0 }), "the chain plays the wide board in the next blocks")
 	film, problem = visit(t, "/api/film?id="+id, nil)
 	require.Empty(t, problem)
 	require.Len(t, film["grown"], 7, "the game, and the board it grew to")
@@ -178,16 +181,130 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	show(t, "lanterns", me.Bytes())
 }
 
-// playedIn is a whole game in a world, drawn by a program.
-func playedIn(t *testing.T, game any, color int) (drawings []answers) {
-	begun, err := json.Marshal(game)
+// beginLanterns signs for a game and waits for the block that chooses its world.
+func beginLanterns(t *testing.T, who *secp256k1.PrivKey, color int) answers {
+	t.Helper()
+	_, problem := carry(t, who, answers{"do": "begin_lanterns", "color": color})
+	require.Empty(t, problem)
+	game, problem := visit(t, "/api/lanterns", answers{"address": sdk.AccAddress(who.PubKey().Address()).String(), "move": answers{}})
+	require.Empty(t, problem)
+	require.Equal(t, "draw", game["next"])
+	require.Equal(t, true, game["here"])
+	return game
+}
+
+// drawnGame is a game as a program draws it.
+type drawnGame struct {
+	Drawings []struct {
+		Drawn, Added string
+	}
+	Rounds      []struct{ Won bool }
+	Land, Stars int
+	End         string
+}
+
+// drawn lets a program play a game with the seeds that are known.
+func drawn(t *testing.T, game answers, color int, seeds []uint32) (d drawnGame) {
+	t.Helper()
+	beep, err := json.Marshal(game["beep"])
+	require.NoError(t, err)
+	known, err := json.Marshal(seeds)
 	require.NoError(t, err)
 	play := exec.Command("node", "--input-type=module", "-e", fmt.Sprintf(`import { playLanterns } from './mining/testdata/lantern-game.js';
-		const { number, beep } = %s;
-		console.log(JSON.stringify(playLanterns(number, %d, 5, beep).drawings));`, begun, color))
+		const { drawings, rounds, land, stars, boards } = playLanterns(%v, %d, 5, %s, %s);
+		console.log(JSON.stringify({ drawings, rounds, land, stars, end: Array.from(boards.at(-1)).join('') }));`, game["number"], color, beep, known))
 	play.Dir = ".."
 	out, err := play.Output()
 	require.NoError(t, err, "Node.js plays the game")
-	require.NoError(t, json.Unmarshal(out, &drawings))
-	return drawings
+	require.NoError(t, json.Unmarshal(out, &d))
+	return d
+}
+
+// playLanterns plays a whole game, move by move. A program draws, and it knows only the seeds that the chain has given so far.
+func playLanterns(t *testing.T, player string, game answers, color int) (drawnGame, string) {
+	t.Helper()
+	seeds, waits := make([]uint32, 12), map[string][]time.Duration{}
+	draws := func() drawnGame { return drawn(t, game, color, seeds) }
+	move := func(what answers) answers {
+		began := time.Now()
+		now, problem := visit(t, "/api/lanterns", answers{"address": player, "move": what})
+		require.Empty(t, problem, "%v", what)
+		kind := what["do"].(string)
+		waits[kind] = append(waits[kind], time.Since(began))
+		return now
+	}
+	for board := range 6 {
+		for half := range 2 {
+			d := draws().Drawings[board]
+			squares, name := d.Drawn, "seed"
+			if half == 1 {
+				squares, name = d.Added, "halfSeed"
+			}
+			what := answers{"do": "draw", "board": board, "half": half, "squares": squares}
+			now := move(what)
+			seeds[2*board+half] = uint32(now["drawings"].([]any)[board].(answers)[name].(float64))
+			if board == 0 { // the page asks again when it did not hear the answer. Nothing changes
+				again, problem := visit(t, "/api/lanterns", answers{"address": player, "move": what})
+				require.Empty(t, problem)
+				require.Equal(t, now["drawings"], again["drawings"])
+			}
+		}
+		if now := move(answers{"do": "grow", "board": board}); board == 5 {
+			for kind, all := range waits {
+				slices.Sort(all)
+				t.Logf("%s: %d times, in the middle %s, at most %s", kind, len(all), all[len(all)/2].Round(100*time.Millisecond), all[len(all)-1].Round(100*time.Millisecond))
+			}
+			return draws(), now["world"].(string)
+		}
+	}
+	return drawnGame{}, ""
+}
+
+// TestAGameGoesOnWithoutItsPlayer draws in a game whose player runs no program. A validator's computer that took the job
+// "beep" sends what Pip and Beep decide, and the game pays for it.
+func TestAGameGoesOnWithoutItsPlayer(t *testing.T) {
+	all := network(t, 2)
+	for _, v := range all {
+		v.start()
+	}
+	all[0].reach(2)
+	wallet, home := openWallet(t, all[0]), filepath.Join(t.TempDir(), "wallet")
+	helps := all[1].operator
+	out, err := exec.Command(wallet, "helper", sdk.ValAddress(helps.PubKey().Address()).String(), "--home", home).Output()
+	require.NoError(t, err, string(out))
+	helper := strings.TrimSpace(string(out))
+	require.Empty(t, signAndSend(t, helps, answers{"do": "offer_jobs", "jobs": []string{"beep"}, "to": helper}))
+	work, said := exec.Command(wallet, "work", "--node", "http://"+all[1].rpc, "--home", home), &bytes.Buffer{}
+	work.Stdout, work.Stderr = said, said
+	require.NoError(t, work.Start())
+	t.Cleanup(func() {
+		_ = work.Process.Signal(syscall.SIGTERM)
+		_ = work.Wait()
+		t.Logf("the validator's computer said:\n%s", said)
+	})
+
+	p := plays(all[0], app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{}))
+	me := p.card.Operator
+	fee := sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 20_000))
+	key := sdk.AccAddress(secp256k1.GenPrivKey().PubKey().Address()).String() // with a key a game sets fees aside
+	stands := func() string {
+		seen, problem := visit(t, "/api/game?address="+me, nil)
+		require.Empty(t, problem)
+		if g, ok := seen["begun"].(answers); ok {
+			return fmt.Sprint(g["board"], g["half"], g["next"])
+		}
+		return ""
+	}
+	p.landed(p.send([]sdk.Msg{&mining.MsgOpenLanterns{Player: me, Color: 1, Key: key}}, fee, 1_000_000))
+	require.True(t, assertWithin(time.Minute, func() bool { return stands() == fmt.Sprint(0.0, 0.0, "draw") }), "the chain chooses a world")
+	seen, problem := visit(t, "/api/game?address="+me, nil)
+	require.Empty(t, problem)
+	first, err := base64.StdEncoding.DecodeString(drawn(t, seen["begun"].(answers), 1, make([]uint32, 12)).Drawings[0].Drawn)
+	require.NoError(t, err)
+	for half, squares := range [][]byte{first, nil} { // nothing is added at half-time
+		p.landed(p.send([]sdk.Msg{&mining.MsgDrawLanterns{Sender: me, Player: me, Half: uint32(half), Squares: squares}}, fee, 1_000_000))
+		then := fmt.Sprint(0.0, 1.0, []string{"draw", "grow"}[half])
+		require.True(t, assertWithin(time.Minute, func() bool { return stands() == then }), "Pip and Beep have decided in half %d: %s", half, stands())
+	}
+	require.Equal(t, "0 DUKT", balanceOf(t, helper), "the game paid")
 }

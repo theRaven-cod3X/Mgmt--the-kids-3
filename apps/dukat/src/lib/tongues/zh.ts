@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': '播放这个世界的整个一生，从第一张棋盘到现在。不花任何费用。',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': '在这里能找到你的世界。你可以让它们变大，也能看到它们赚了多少。',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': '点一下棋盘，或先点一个图形。活方格比 Beep 多时，你和 Pip 就赢下这一回合，生命会一路点亮灯笼。',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': '第六张棋盘之后，你签一次名。链会重新走一遍你的整局游戏，并保存这个世界。',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': '玩游戏免费。把完成的世界放到链上要花 {0} DUKT，会被销毁，另加网络手续费。你赢的是分数，永远不是硬币。',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': '玩灯笼游戏，把你的世界放到链上。之后它就是你的。',
 	'Better than Beep': '比 Beep 更强',
 	'Win four of the six rounds in one world on the chain.': '在链上的一个世界里赢下六回合中的四回合。',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': '在这条链上找到的棋盘：{0}。收到的费用：{1} DUKT。',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': '它从不自己要求更大的棋盘。对于你自己的世界，回来的只是你自己付的费用的三分之二，所以不要指望赚钱。测试币没有任何价值。',
 	'Automatic mining looks for the board and finishes the growth by itself.': '自动挖矿会寻找棋盘，并自动完成生长。',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': '签名即可开始。这笔交易和它所在的区块会选定动物、灯笼，以及 Pip 和 Beep 的画法。',
 	'Begin on the chain': '在链上开始',
 	'Practise first': '先练习',
 	'The chain chose this world.': '这个世界由链选定。',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': '赠礼无法撤回。',
 	'Give': '赠送',
 	'The treasury holds {0} DUKT now.': '国库现在有 {0} DUKT。',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': '签名一次即可开始。之后，每次绘画、Pip 和 Beep 的每次回应以及每块新棋盘都是一笔单独的交易，运气由下一个区块决定。',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': '六块棋盘一共花费 {0} DUKT，宽的比小的贵。会为棋盘和手续费预留 {1} DUKT，剩下的会退还给你。',
+	'The next block chooses your world.': '下一个区块会选择你的世界。',
+	'The next block decides the chance.': '运气由下一个区块决定。',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': '这局游戏是在另一台电脑上开始的，它的密钥在那里。请在那里继续，或者结束它，在这里开始新的一局。',
+	'End this game': '结束这局游戏',
+	'Try again': '再试一次',
+	'Your game has ended': '你的游戏已结束',
+	'You win points, never coins.': '你赢得的是分数，绝不是钱币。'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': '这个文件太大了，不可能是邀请。',
 	'A part of the app is missing. Install it again.': '应用缺了一部分。请重新安装。',
 	'World {0}': '世界 {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': '把我的灯笼游戏连同全部六幅画放到链上，让所有人都能看到',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': '开始一局灯笼游戏。这笔交易和它所在的区块会选定世界、灯笼，以及 Pip 和 Beep 的玩法'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': '这局游戏是在另一台电脑上开始的，它的密钥在那里。请在那里继续，或者结束它，在这里开始新的一局。',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': '开始一局灯笼游戏。它的六块棋盘花费 {0}，并为棋盘和手续费预留 {1}。没用完的会退还',
+	'End my open lantern game, and take back what it has not used': '结束我进行中的灯笼游戏，并取回没用完的部分',
+	'This wallet has no open game on the chain.': '这个钱包在链上没有进行中的游戏。',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新区块没有及时到来。你的游戏在链上等着。请稍后再试。'
 };

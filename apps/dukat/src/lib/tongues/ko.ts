@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': '이 세계의 일생을 첫 판부터 지금까지 보여 줘요. 비용은 없어요.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': '내 세계는 여기에 있어요. 더 크게 키울 수 있고, 얼마를 버는지도 보여요.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': '판을 누르거나 먼저 무늬를 골라요. Beep보다 살아 있는 칸이 많으면 나와 Pip이 라운드를 이기고, 생명은 지나가는 길의 등불을 켜요.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': '여섯 번째 판이 끝나면 한 번 서명해요. 체인이 게임 전체를 다시 진행하고 세계를 간직해요.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': '게임은 무료예요. 완성한 세계를 체인에 올리는 데는 태워 없애는 {0} DUKT와 네트워크 수수료가 들어요. 이기면 점수를 얻고, 코인은 절대 얻지 않아요.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': '등불 게임을 하고 내 세계를 체인에 올려요. 그다음에는 내 것이에요.',
 	'Better than Beep': 'Beep보다 나은',
 	'Win four of the six rounds in one world on the chain.': '체인에 있는 한 세계에서 여섯 라운드 중 네 라운드를 이겨요.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': '이 체인에서 찾은 판: {0}. 받은 수수료: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': '스스로 더 큰 판을 요청하는 일은 없어요. 내 세계에서는 내가 낸 수수료의 3분의 2만 돌아오니 이익은 기대하지 마세요. 테스트 코인은 아무 가치가 없어요.',
 	'Automatic mining looks for the board and finishes the growth by itself.': '자동 채굴이 판을 찾고 성장까지 스스로 마쳐요.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': '서명하면 시작합니다. 그 거래와 블록이 동물과 등불, Pip과 Beep이 그리는 방식을 정합니다.',
 	'Begin on the chain': '체인에서 시작',
 	'Practise first': '먼저 연습하기',
 	'The chain chose this world.': '체인이 이 세계를 골랐습니다.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': '선물은 되돌릴 수 없어요.',
 	'Give': '주기',
 	'The treasury holds {0} DUKT now.': '지금 금고에 {0} DUKT가 있어요.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': '시작하려면 한 번만 서명하세요. 그다음에는 모든 그림, Pip과 Beep의 모든 대답, 모든 새 판이 각각 하나의 거래이고, 운은 다음 블록이 정합니다.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': '여섯 판은 모두 {0} DUKT이며, 넓은 판이 작은 판보다 비쌉니다. 판과 수수료를 위해 {1} DUKT를 따로 두고, 남은 것은 돌려받습니다.',
+	'The next block chooses your world.': '다음 블록이 당신의 세계를 고릅니다.',
+	'The next block decides the chance.': '운은 다음 블록이 정합니다.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': '이 게임은 다른 컴퓨터에서 시작했고 열쇠도 거기에 있습니다. 거기서 계속하거나, 끝내고 여기서 새로 시작하세요.',
+	'End this game': '이 게임 끝내기',
+	'Try again': '다시 시도',
+	'Your game has ended': '게임이 끝났습니다',
+	'You win points, never coins.': '점수를 얻을 뿐, 코인은 절대 얻지 않습니다.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': '이 파일은 초대장이라기엔 너무 커요.',
 	'A part of the app is missing. Install it again.': '앱의 일부가 빠졌어요. 다시 설치하세요.',
 	'World {0}': '세계 {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': '내 등불 게임을 그림 여섯 장과 함께 모두가 볼 수 있게 체인에 올리기',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': '등불 게임 시작. 이 거래와 블록이 세계와 등불, Pip과 Beep이 노는 방식을 정합니다'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': '이 게임은 다른 컴퓨터에서 시작했고 열쇠도 거기에 있습니다. 거기서 계속하거나, 끝내고 여기서 새로 시작하세요.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': '등불 게임 시작하기. 여섯 판은 {0}이고, 판과 수수료를 위해 {1}를 따로 둡니다. 쓰지 않은 것은 돌아옵니다',
+	'End my open lantern game, and take back what it has not used': '열려 있는 내 등불 게임을 끝내고 쓰지 않은 것을 돌려받기',
+	'This wallet has no open game on the chain.': '이 지갑은 체인에 열린 게임이 없습니다.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': '새 블록이 제때 오지 않았습니다. 게임은 체인에서 기다립니다. 잠시 후 다시 시도하세요.'
 };

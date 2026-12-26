@@ -6,7 +6,7 @@ The rule is written twice, in [`public/planet-atlas.js`](../public/planet-atlas.
 
 ## Who lies where
 
-- **A world from the lantern game joins at once.** When its six boards are recorded, it becomes a continent on the map, beside the world that was recorded before it. Which of the free sides, the hash of the transaction and of its block decide. If there is no free side, it is the nearest free place. So the worlds of blocks that follow each other lie near each other. The map shows the block of each.
+- **A world from the lantern game joins at once.** When its six boards are recorded, it becomes a continent on the map, beside the world that was recorded before it. Which of the free sides, the hash of the transaction and of the block after it decide. If there is no free side, it is the nearest free place. So the worlds of blocks that follow each other lie near each other. The map shows the block of each.
 - **Its land is the land of the game**, 64 times as wide each way. The lanterns and the traces of life are its mountains, islands and coasts, and small Games of Life draw the rest ([`mining/shape.go`](../tools/dukat-chain/mining/shape.go), [`realm/shape.go`](../tools/dukat-chain/realm/shape.go), and the same in [`public/planet-map.js`](../public/planet-map.js)).
 - **Deep ocean lies along every edge**, at least 768 squares wide on each planet, so at least 1,536 between two. Nobody can walk or swim there, in any age. Lanterns stand so far from the edge of a board that no island is cut off.
 - **An older world joins when its board is finished**, 16,384 squares each way. It keeps its place for good.

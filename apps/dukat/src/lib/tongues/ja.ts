@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'この世界の一生を、最初のボードから今まで再生します。費用はかかりません。',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'あなたの世界はここにあります。大きくすることも、稼ぎを見ることもできます。',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'ボードをタップします。先に図形を選んでもかまいません。生きているマスが Beep より多ければあなたと Pip の勝ちで、命は通り道のランタンをつけていきます。',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': '六つ目のボードのあと、一度だけ署名します。チェーンがゲーム全体をもう一度再現し、世界を保存します。',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': '遊ぶのは無料です。完成した世界をチェーンに載せるには、焼却される {0} DUKT とネットワーク手数料がかかります。もらえるのは点数で、コインではありません。',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'ランタンのゲームを遊んで、世界をチェーンに載せましょう。そのあとはあなたのものです。',
 	'Better than Beep': 'Beep より強い',
 	'Win four of the six rounds in one world on the chain.': 'チェーン上の一つの世界で、六ラウンドのうち四つに勝つ。',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'このチェーンで見つけた盤：{0}。受け取った手数料：{1} DUKT。',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': '自分から大きな盤を求めることはありません。自分の世界では自分が払った手数料の三分の二が戻るだけなので、利益は期待しないでください。テストコインに価値はありません。',
 	'Automatic mining looks for the board and finishes the growth by itself.': '自動マイニングが盤を探し、成長まで自動で終わらせます。',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': '署名して始めます。その取引とブロックが、動物とランタン、PipとBeepの描き方を決めます。',
 	'Begin on the chain': 'チェーンで始める',
 	'Practise first': 'まず練習する',
 	'The chain chose this world.': 'チェーンがこの世界を選びました。',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': '贈り物は取り消せません。',
 	'Give': '贈る',
 	'The treasury holds {0} DUKT now.': '国庫にはいま {0} DUKT あります。',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': '始めるには一度だけ署名します。その後は、絵の一つ一つ、Pip と Beep の答え、新しい盤のそれぞれが別の取引になり、運は次のブロックが決めます。',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': '六つの盤は全部で {0} DUKT で、広い盤ほど高くなります。盤と手数料のために {1} DUKT を取り分け、残りはあなたに戻ります。',
+	'The next block chooses your world.': '次のブロックがあなたの世界を選びます。',
+	'The next block decides the chance.': '運は次のブロックが決めます。',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'このゲームは別のコンピューターで始まり、鍵もそこにあります。そこで続けるか、終わらせてここで新しく始めてください。',
+	'End this game': 'このゲームを終える',
+	'Try again': 'もう一度試す',
+	'Your game has ended': 'ゲームが終わりました',
+	'You win points, never coins.': 'もらえるのは点数で、コインではありません。'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'このファイルは招待状にしては大きすぎます。',
 	'A part of the app is missing. Install it again.': 'アプリの一部がありません。もう一度インストールしてください。',
 	'World {0}': '世界 {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': '自分のランタンのゲームを、六つの絵すべてとともに、だれでも見られるようチェーンに載せる',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'ランタンのゲームを始める。この取引とブロックが、世界とランタン、PipとBeepの遊び方を決めます'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'このゲームは別のコンピューターで始まり、鍵もそこにあります。そこで続けるか、終わらせてここで新しく始めてください。',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'ランタンゲームを始める。六つの盤は {0} で、盤と手数料のために {1} を取り分けます。使わなかった分は戻ります',
+	'End my open lantern game, and take back what it has not used': '開いているランタンゲームを終えて、使わなかった分を受け取る',
+	'This wallet has no open game on the chain.': 'このウォレットには、チェーン上で開いているゲームがありません。',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新しいブロックが間に合いませんでした。ゲームはチェーンで待っています。少し後でもう一度試してください。'
 };

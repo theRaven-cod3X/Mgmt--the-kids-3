@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Riproduce tutta la vita di questo mondo, dalla prima tavola fino a ora. Non costa nulla.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Qui trovi i tuoi mondi. Puoi ingrandirli e vedi quanto guadagnano.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Tocca la tavola, o prima un motivo. Tu e Pip vincete un turno con più caselle vive di Beep, e la vita accende le lanterne lungo la strada.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Dopo la sesta tavola firmi una volta. La catena rigioca tutta la tua partita e conserva il mondo.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Giocare è gratis. Mettere il mondo finito sulla catena costa {0} DUKT, che vengono bruciati, e la commissione di rete. Vinci punti, mai monete.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Gioca al gioco delle lanterne e metti il tuo mondo sulla catena. Poi è tuo.',
 	'Better than Beep': 'Meglio di Beep',
 	'Win four of the six rounds in one world on the chain.': 'Vinci quattro dei sei turni in un mondo sulla catena.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Tavole trovate su questa catena: {0}. Commissioni ricevute: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Non chiede mai da solo una tavola più grande. Per i tuoi mondi tornano solo due terzi della tua stessa commissione, quindi non aspettarti un guadagno. Le monete di prova non valgono nulla.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Il mining automatico cerca la tavola e completa la crescita da solo.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Firma per iniziare. Quella transazione e il suo blocco scelgono l’animale, le lanterne e come disegnano Pip e Beep.',
 	'Begin on the chain': 'Inizia sulla catena',
 	'Practise first': 'Prima mi alleno',
 	'The chain chose this world.': 'La catena ha scelto questo mondo.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'Un dono non si può annullare.',
 	'Give': 'Dai',
 	'The treasury holds {0} DUKT now.': 'La tesoreria ha ora {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Firma una volta per iniziare. Poi ogni disegno, ogni risposta di Pip e di Beep e ogni nuova tavola è una transazione a sé, e il blocco successivo decide il caso.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Le sei tavole costano in tutto {0} DUKT, quelle larghe più di quelle piccole. {1} DUKT vengono messi da parte per loro e per le commissioni, e ciò che resta torna a te.',
+	'The next block chooses your world.': 'Il prossimo blocco sceglie il tuo mondo.',
+	'The next block decides the chance.': 'Il prossimo blocco decide il caso.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Questa partita è iniziata su un altro computer, e la sua chiave è lì. Continua lì, oppure terminala e iniziane una nuova qui.',
+	'End this game': 'Termina questa partita',
+	'Try again': 'Riprova',
+	'Your game has ended': 'La tua partita è finita',
+	'You win points, never coins.': 'Vinci punti, mai monete.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Questo file è troppo grande per un invito.',
 	'A part of the app is missing. Install it again.': 'Manca una parte dell’app. Installala di nuovo.',
 	'World {0}': 'Mondo {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mettere il mio gioco delle lanterne sulla catena, con tutti e sei i disegni, visibile a tutti',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Iniziare una partita con le lanterne. Questa transazione e il suo blocco scelgono il mondo, le sue lanterne e come giocano Pip e Beep'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Questa partita è iniziata su un altro computer, e la sua chiave è lì. Continua lì, oppure terminala e iniziane una nuova qui.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Iniziare una partita con le lanterne. Le sue sei tavole costano {0}, e {1} vengono messi da parte per loro e per le commissioni. Ciò che non si usa torna indietro',
+	'End my open lantern game, and take back what it has not used': 'Terminare la mia partita con le lanterne aperta e riprendere ciò che non ha usato',
+	'This wallet has no open game on the chain.': 'Questo portafoglio non ha partite aperte sulla catena.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nessun nuovo blocco è arrivato in tempo. La tua partita aspetta sulla catena. Riprova tra un momento.'
 };

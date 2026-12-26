@@ -12,11 +12,17 @@ service Msg {
   option (cosmos.msg.v1.service) = true;
   // PlayPip plays one game against Pip. The next block gives him his squares and settles it, and the world is an NFT.
   rpc PlayPip(MsgPlayPip) returns (MsgPlayPipResponse);
-  // OpenLanterns begins a lantern game. The transaction and its block decide which world it is: the lanterns, the animal, and
-  // what Pip and Beep make of each drawing. Nobody can know that before.
+  // The lantern game is played on the chain, move by move, on six boards from 8 by 8 to 256 by 256. OpenLanterns begins it
+  // and sets its price aside. The next block chooses the world.
   rpc OpenLanterns(MsgOpenLanterns) returns (MsgOpenLanternsResponse);
-  // PlayLanterns hands in a whole lantern game, six boards long. The chain plays it again, and the world is an NFT of 256 by 256.
-  rpc PlayLanterns(MsgPlayLanterns) returns (MsgPlayLanternsResponse);
+  // DrawLanterns is the player's drawing, twice on each board. The next block gives Pip and Beep the chance for their answer.
+  rpc DrawLanterns(MsgDrawLanterns) returns (MsgDrawLanternsResponse);
+  // DecideLanterns is the answer of Pip, and then that of Beep. Anyone may send it, because it leaves nothing to choose.
+  rpc DecideLanterns(MsgDecideLanterns) returns (MsgDecideLanternsResponse);
+  // GrowLanterns plays a board to its end and opens the next one for its price. After the sixth the world is an NFT.
+  rpc GrowLanterns(MsgGrowLanterns) returns (MsgGrowLanternsResponse);
+  // LeaveLanterns ends a game early. What its boards have not cost goes back to the player.
+  rpc LeaveLanterns(MsgLeaveLanterns) returns (MsgLeaveLanternsResponse);
   // MintWorld replays a finished 32 by 32 game, records it and makes the sender its owner.
   rpc MintWorld(MsgMintWorld) returns (MsgMintWorldResponse);
   rpc TransferWorld(MsgTransferWorld) returns (MsgTransferWorldResponse);
@@ -52,34 +58,80 @@ message MsgPlayPipResponse {
   string id = 1;
 }
 
-// MsgOpenLanterns begins a game. Each player has one open game, and a new one takes its place.
+// MsgOpenLanterns begins a game. Each player has one open game, and a new one ends it.
 message MsgOpenLanterns {
   option (cosmos.msg.v1.signer) = "player";
   option (amino.name) = "pip/OpenLanterns";
   string player = 1;
+  // An address that nobody has used yet. Its key may make the moves of this game and can do nothing else with it, and the
+  // game pays its fees. Empty if the player signs each move.
+  string key = 2;
+  // 1 red, 2 green, 3 blue.
+  uint32 color = 3;
 }
 
 message MsgOpenLanternsResponse {
-  // The number of the world, which its short code stands for.
-  uint32 world = 1;
-  BeepsWay beep = 2 [(gogoproto.nullable) = false];
+  // What was set aside, in micro-dukáty.
+  string aside = 1;
 }
 
-// The game of the website (public/shared-world.js): the player and Pip against Beep, on six boards from 8 by 8 to 256 by 256.
-// Only the player's squares are sent. Pip's, Beep's, the lanterns, the land and who won follow from them.
-message MsgPlayLanterns {
-  option (cosmos.msg.v1.signer) = "player";
-  option (amino.name) = "pip/PlayLanterns";
-  string player = 1;
-  // The world of the game that MsgOpenLanterns began.
-  uint32 world = 2;
-  // 1 red, 2 green, 3 blue.
-  uint32 color = 3;
-  repeated LanternDrawing drawings = 4 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+// The moves name the board, from 0, and its half, 0 or 1. So a move that comes twice or too late does nothing.
+message MsgDrawLanterns {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/DrawLanterns";
+  // The player or the key of the game.
+  string sender = 1;
+  string player = 2;
+  uint32 board = 3 [(amino.dont_omitempty) = true];
+  uint32 half = 4 [(amino.dont_omitempty) = true];
+  // As in LanternDrawing. At half-time it may be empty.
+  bytes squares = 5;
 }
 
-message MsgPlayLanternsResponse {
-  string id = 1;
+message MsgDrawLanternsResponse {}
+
+message MsgDecideLanterns {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/DecideLanterns";
+  string sender = 1;
+  string player = 2;
+  uint32 board = 3 [(amino.dont_omitempty) = true];
+  uint32 half = 4 [(amino.dont_omitempty) = true];
+  // "pip" or "beep".
+  string who = 5;
+}
+
+message MsgDecideLanternsResponse {
+  // The chance he had, and the squares he chose.
+  uint32 seed = 1;
+  bytes squares = 2;
+}
+
+message MsgGrowLanterns {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/GrowLanterns";
+  string sender = 1;
+  string player = 2;
+  uint32 board = 3 [(amino.dont_omitempty) = true];
+}
+
+message MsgGrowLanternsResponse {
+  // How the board ended.
+  LanternRound round = 1 [(gogoproto.nullable) = false];
+  // The world, after the last board.
+  string id = 2;
+}
+
+message MsgLeaveLanterns {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/LeaveLanterns";
+  string sender = 1;
+  string player = 2;
+}
+
+message MsgLeaveLanternsResponse {
+  // What went back, in micro-dukáty.
+  string back = 1;
 }
 
 // LanternDrawing is what the player draws on one board. A square is two bytes, the higher first: its row times the width
@@ -88,6 +140,10 @@ message LanternDrawing {
   bytes drawn = 1;
   // The pattern at half-time, or nothing.
   bytes added = 2;
+  // The chance that Pip and Beep had for each of their two answers. It comes out of the player's transaction and the block
+  // after it.
+  uint32 seed = 3;
+  uint32 half_seed = 4;
 }
 
 message MsgMintWorld {
@@ -220,8 +276,10 @@ service Query {
   // Piece is one square of 256 by 256 out of a board wider than 512. Picture shows such a board as a whole.
   rpc Piece(QueryPieceRequest) returns (QueryPieceResponse);
   rpc Picture(QueryPictureRequest) returns (QueryPictureResponse);
-  // LanternGame is the lantern game a player has begun and not handed in yet.
+  // LanternGame is the lantern game a player has begun and not finished yet.
   rpc LanternGame(QueryLanternGameRequest) returns (QueryLanternGameResponse);
+  // WaitingLanterns lists the answers of Pip and Beep that are due and that nobody has sent yet.
+  rpc WaitingLanterns(QueryWaitingLanternsRequest) returns (QueryWaitingLanternsResponse);
 }
 
 message QueryWorldRequest {
@@ -250,6 +308,21 @@ message QueryPieceResponse {
   bytes beep = 3;
 }
 
+message QueryWaitingLanternsRequest {}
+
+message QueryWaitingLanternsResponse {
+  // At most 50, the oldest first.
+  repeated WaitingLantern waiting = 1 [(gogoproto.nullable) = false];
+}
+
+// WaitingLantern is what MsgDecideLanterns needs.
+message WaitingLantern {
+  string player = 1;
+  uint32 board = 2;
+  uint32 half = 3;
+  string who = 4;
+}
+
 message QueryLanternGameRequest {
   string player = 1;
 }
@@ -262,8 +335,29 @@ message QueryLanternGameResponse {
 // LanternGame is a game that a player has begun.
 message LanternGame {
   uint32 world = 1;
+  // The block it began in.
   int64 height = 2;
   BeepsWay beep = 3 [(gogoproto.nullable) = false];
+  // Who may make its moves beside the player.
+  string key = 4;
+  uint32 color = 5;
+  // The board now, from 0, and its half.
+  uint32 board = 6;
+  uint32 half = 7;
+  // What comes next: "chance" (the next block rolls), "draw", "pip", "beep" or "grow".
+  string next = 8;
+  // What was drawn on each board so far.
+  repeated LanternDrawing drawings = 9 [(gogoproto.nullable) = false];
+  repeated LanternRound rounds = 10 [(gogoproto.nullable) = false];
+  // What is still set aside for boards and for the fees of the key, in micro-dukáty.
+  string aside = 11;
+  string fees = 12;
+  // Since which block an answer of Pip or Beep is due, or 0.
+  int64 due = 13;
+  // The board as it stands, two bits a square, row by row, the lowest bits of each byte first: 1 the player, 2 Pip, 3 Beep.
+  bytes squares = 14;
+  // Who lit each of its lanterns in the first half: 0 nobody yet, 1 the player, 2 Pip, 3 Beep.
+  bytes lit = 15;
 }
 
 // BeepsWay is how Beep plays a lantern game. It is fixed when the game begins.
@@ -431,7 +525,7 @@ message Round {
   uint64 kept = 20;
   // The owner's drawing for this board (MsgOpenWorld).
   bytes drawing = 21;
-  // What the transaction that opened this round and its block came to. Every new square follows it, Pip's and Beep's too.
+  // What the transaction that opened this round and the block after it came to. Empty until then. Every new square follows it, Pip's and Beep's too.
   bytes chance = 22;
 }
 

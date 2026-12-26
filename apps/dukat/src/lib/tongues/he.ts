@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'מציג את כל חייו של העולם הזה, מהלוח הראשון ועד עכשיו. זה לא עולה כלום.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'כאן נמצאים העולמות שלך. אפשר להגדיל אותם ולראות כמה הם מרוויחים.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'נוגעים בלוח, או קודם בתבנית. את הסיבוב מנצחים יחד עם Pip כשיש לכם יותר משבצות חיות מאשר ל-Beep, והחיים מדליקים את הפנסים בדרכם.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'אחרי הלוח השישי חותמים פעם אחת. השרשרת משחקת שוב את כל המשחק שלך ושומרת את העולם.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'המשחק חינם. להעלות את העולם הגמור לשרשרת עולה {0} DUKT, שנשרפים, ואת עמלת הרשת. זוכים בנקודות, אף פעם לא במטבעות.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'לשחק במשחק הפנסים ולהעלות את העולם לשרשרת. אחר כך הוא שלך.',
 	'Better than Beep': 'טוב יותר מ-Beep',
 	'Win four of the six rounds in one world on the chain.': 'לנצח בארבעה מתוך שישה סיבובים בעולם אחד בשרשרת.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'לוחות שנמצאו בשרשרת הזאת: {0}. עמלות שהתקבלו: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'הכרייה אף פעם לא מבקשת בעצמה לוח גדול יותר. בעולמות שלך חוזרים רק שני שלישים מהעמלה שלך, אז אין לצפות לרווח. למטבעות ניסיון אין שום ערך.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'הכרייה האוטומטית מחפשת את הלוח ומסיימת את הגדילה בעצמה.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'חתמו כדי להתחיל. העסקה הזו והבלוק שלה בוחרים את החיה, את הפנסים ואיך Pip ו־Beep מציירים.',
 	'Begin on the chain': 'להתחיל על השרשרת',
 	'Practise first': 'קודם להתאמן',
 	'The chain chose this world.': 'השרשרת בחרה את העולם הזה.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'אי אפשר לבטל מתנה.',
 	'Give': 'לתת',
 	'The treasury holds {0} DUKT now.': 'באוצר יש עכשיו {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'חותמים פעם אחת כדי להתחיל. אחר כך כל ציור, כל תשובה של Pip ושל Beep וכל לוח חדש הם עסקה בפני עצמה, והבלוק הבא קובע את המקריות.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'ששת הלוחות עולים יחד {0} DUKT, הרחבים יותר מהקטנים. {1} DUKT מונחים בצד עבורם ועבור העמלות, ומה שנשאר חוזר אליך.',
+	'The next block chooses your world.': 'הבלוק הבא בוחר את העולם שלך.',
+	'The next block decides the chance.': 'הבלוק הבא קובע את המקריות.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'המשחק הזה התחיל במחשב אחר, והמפתח שלו שם. אפשר להמשיך לשחק שם, או לסיים אותו ולהתחיל כאן חדש.',
+	'End this game': 'סיום המשחק הזה',
+	'Try again': 'לנסות שוב',
+	'Your game has ended': 'המשחק שלך הסתיים',
+	'You win points, never coins.': 'מרוויחים נקודות, אף פעם לא מטבעות.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'הקובץ הזה גדול מדי להזמנה.',
 	'A part of the app is missing. Install it again.': 'חסר חלק מהאפליקציה. צריך להתקין אותה שוב.',
 	'World {0}': 'עולם {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'להעלות את משחק הפנסים שלי לשרשרת, עם כל ששת הציורים, שכולם יראו',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'התחלת משחק פנסים. העסקה הזו והבלוק שלה בוחרים את העולם, את הפנסים שלו ואיך Pip ו־Beep משחקים'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'המשחק הזה התחיל במחשב אחר, והמפתח שלו שם. אפשר להמשיך לשחק שם, או לסיים אותו ולהתחיל כאן חדש.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'להתחיל משחק פנסים. ששת הלוחות שלו עולים {0}, ו־{1} מונחים בצד עבורם ועבור העמלות. מה שלא נוצל חוזר',
+	'End my open lantern game, and take back what it has not used': 'לסיים את משחק הפנסים הפתוח שלי ולקבל בחזרה את מה שלא נוצל',
+	'This wallet has no open game on the chain.': 'לארנק הזה אין משחק פתוח בשרשרת.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'לא הגיע בלוק חדש בזמן. המשחק שלך מחכה בשרשרת. אפשר לנסות שוב בעוד רגע.'
 };

@@ -490,8 +490,8 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	c, me, other := offline(), someone(), someone()
 	id := strings.Repeat("ab", 32)
 	for in, want := range map[*intent]string{
-		{Do: "begin_lanterns"}:                                              "Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play",
-		{Do: "lanterns", Color: 1}:                                          "Put my lantern game on the chain, with all six drawings, for everyone to see",
+		{Do: "begin_lanterns", Color: 1}:                                    "Begin a lantern game. Its six boards cost 0.21 DUKT, and 0.27 DUKT are set aside for them and for the fees. What is not used comes back",
+		{Do: "leave_lanterns"}:                                              "End my open lantern game, and take back what it has not used",
 		{Do: "play", Guess: "lives"}:                                        "Play Pip. My prophecy: life goes on",
 		{Do: "play", Guess: "few"}:                                          "Play Pip. My prophecy: far fewer squares",
 		{Do: "open_world", World: id, MaxFee: "613"}:                        "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",

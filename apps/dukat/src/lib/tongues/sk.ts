@@ -2077,8 +2077,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Prehrá celý život tohto sveta, od prvej dosky až dodnes. Nič to nestojí.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Tu nájdeš svoje svety. Môžeš ich zväčšiť a vidíš, čo zarábajú.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Ťukni na dosku, alebo najprv na vzor. S Pipom vyhráte kolo, keď máte viac živých štvorčekov ako Beep, a život cestou rozsvecuje lampáše.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Po šiestej doske raz podpíšeš. Reťazec celú tvoju hru prehrá znova a svet uchová.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Hranie je zadarmo. Dať hotový svet na reťazec stojí {0} DUKT, ktoré sa spália, a sieťový poplatok. Vyhrávaš body, nikdy mince.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Zahraj si hru s lampášmi a daj svoj svet na reťazec. Potom je tvoj.',
 	'Better than Beep': 'Lepší výsledok než Beep',
 	'Win four of the six rounds in one world on the chain.': 'Vyhraj štyri zo šiestich kôl v jednom svete na reťazci.',
@@ -2138,7 +2136,6 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Dosky nájdené na tomto reťazci: {0}. Prijaté poplatky: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Sama o väčšiu dosku nikdy nežiada. Pri tvojich vlastných svetoch sa vracajú iba dve tretiny tvojho vlastného poplatku, takže nečakaj zisk. Testovacie mince nemajú žiadnu hodnotu.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatická ťažba nájde dosku a rast dokončí sama.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Podpíš a začni. Táto transakcia a jej blok vyberú zviera, lampáše a to, ako budú Pip a Beep kresliť.',
 	'Begin on the chain': 'Začať na reťazci',
 	'Practise first': 'Najprv trénovať',
 	'The chain chose this world.': 'Tento svet vybral reťazec.',
@@ -2188,6 +2185,15 @@ export const words: Book = {
 	'A gift cannot be called back.': 'Dar sa nedá vziať späť.',
 	'Give': 'Dať',
 	'The treasury holds {0} DUKT now.': 'V pokladnici je teraz {0} DUKT.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Podpíš raz a začni. Potom je každá kresba, každá odpoveď Pipa a Beepa a každá nová doska samostatnou transakciou a o náhode rozhodne ďalší blok.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Šesť dosiek stojí spolu {0} DUKT, široké viac ako malé. Na ne a na poplatky sa odloží {1} DUKT a čo zvýši, vráti sa ti.',
+	'The next block chooses your world.': 'Tvoj svet vyberie ďalší blok.',
+	'The next block decides the chance.': 'O náhode rozhodne ďalší blok.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Táto hra sa začala na inom počítači a jej kľúč je tam. Hraj ďalej tam, alebo ju ukonči a začni novú tu.',
+	'End this game': 'Ukončiť túto hru',
+	'Try again': 'Skúsiť znova',
+	'Your game has ended': 'Tvoja hra sa skončila',
+	'You win points, never coins.': 'Vyhrávaš body, nikdy nie mince.'
 };
 
 export const chain: Book = {
@@ -2396,6 +2402,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tento súbor je na pozvánku priveľký.',
 	'A part of the app is missing. Install it again.': 'Časť aplikácie chýba. Nainštaluj ju znova.',
 	'World {0}': 'Svet {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Dať moju hru s lampášmi na reťazec, so všetkými šiestimi kresbami, aby ju každý videl',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Začať hru s lampášmi. Táto transakcia a jej blok vyberú svet, jeho lampáše a to, ako budú Pip a Beep hrať'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Táto hra sa začala na inom počítači a jej kľúč je tam. Hraj ďalej tam, alebo ju ukonči a začni novú tu.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Začať hru s lampášmi. Jej šesť dosiek stojí {0} a na ne a na poplatky sa odloží {1}. Čo sa nepoužije, vráti sa',
+	'End my open lantern game, and take back what it has not used': 'Ukončiť moju otvorenú hru s lampášmi a vziať si späť, čo nepoužila',
+	'This wallet has no open game on the chain.': 'Táto peňaženka nemá na reťazci otvorenú hru.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok neprišiel včas. Tvoja hra čaká na reťazci. O chvíľu to skús znova.'
 };
