@@ -619,6 +619,7 @@ type oneWorld struct {
 	Boards []string `json:"boards,omitempty"` // 0 empty, 1 to 3 the player's colour, 4 Pip's
 	Now    string   `json:"now,omitempty"`    // the board in the same colours, with 5 for other solvers' squares
 	Points []byte   `json:"points,omitempty"` // a wider board as 512 by 512 points: how much lives there, 0 to 255
+	Land   []byte   `json:"land,omitempty"`   // where life has been in its lantern game, a number for each square of the first 256 by 256: the website's marks
 	Done   uint64   `json:"done,omitempty"`   // the generation of a board that is played now
 }
 
@@ -649,6 +650,16 @@ func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 	if err != nil || !w.Settled {
 		return w, err
 	}
+	var end []byte // the last board of its lantern game
+	if w.Lanterns != nil {
+		got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
+		if err != nil {
+			return nil, plain(err)
+		}
+		if _, end, w.Land, err = lanternBoards(&got.World); err != nil {
+			return nil, err
+		}
+	}
 	if w.Side > shownInColour || w.Playing != nil {
 		got, err := mining.NewQueryClient(c).Picture(ctx, &mining.QueryPictureRequest{Id: id})
 		if err == nil {
@@ -659,14 +670,6 @@ func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 		} // a node that has just started has nothing of the new board yet, so the old one is shown
 	}
 	if w.Lanterns != nil && w.Revision == firstOfLanterns {
-		got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
-		if err != nil {
-			return nil, plain(err)
-		}
-		_, end, err := lanternBoards(&got.World)
-		if err != nil {
-			return nil, err
-		}
 		w.Now = inDigits([][]byte{mining.WalkFirst(end, w.Walked)})[0]
 		return w, nil
 	}
@@ -805,28 +808,30 @@ var lanternGames sync.Map
 type lanternGame struct {
 	parts []mining.LanternPart
 	end   []byte
+	land  []byte
 }
 
-func lanternBoards(w *mining.World) ([]mining.LanternPart, []byte, error) {
+func lanternBoards(w *mining.World) (parts []mining.LanternPart, end, land []byte, err error) {
 	if had, ok := lanternGames.Load(w.Id); ok {
 		g := had.(lanternGame)
-		return g.parts, slices.Clone(g.end), nil
+		return g.parts, slices.Clone(g.end), g.land, nil
 	}
-	end, parts, err := w.Lanterns.Play()
+	end, parts, land, err = w.Lanterns.Watch()
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	lanternGames.Store(w.Id, lanternGame{parts, end})
-	return parts, slices.Clone(end), nil
+	lanternGames.Store(w.Id, lanternGame{parts, end, land})
+	return parts, slices.Clone(end), land, nil
 }
 
 // lanternLife is the life of a world that began with a lantern game: the six boards of the game, when the first part is
 // asked for, and then every board it grew to.
 func (c *chain) lanternLife(ctx context.Context, w *oneWorld, got *mining.QueryWorldResponse, most uint64, from, to int) (*film, error) {
-	parts, end, err := lanternBoards(&got.World)
+	parts, end, land, err := lanternBoards(&got.World)
 	if err != nil {
 		return nil, err
 	}
+	w.Land = land
 	grown, err := got.World.Growths(ctx, c.ChainID, end, got.Revisions, most, from, to, &played)
 	if err != nil {
 		return nil, err

@@ -572,10 +572,26 @@ func (g *Lanterns) validate() error {
 // Play plays the whole game from its drawings and writes down what it came to. It returns the last board and, for whoever
 // wants to watch it, how each half of each round began.
 func (g *Lanterns) Play() (end []byte, parts []LanternPart, err error) {
-	if err := g.validate(); err != nil {
-		return nil, nil, err
+	end, parts, _, err = g.play()
+	return end, parts, err
+}
+
+// Watch is Play for a program that shows the world. It also returns the marks of life on the ground, a byte a square, as
+// the website keeps them. They say where the sea became land.
+func (g *Lanterns) Watch() (end []byte, parts []LanternPart, marks []byte, err error) {
+	end, parts, all, err := g.play()
+	for _, v := range all {
+		marks = append(marks, byte(min(v, 255)))
 	}
-	color, marks := byte(g.Color), make([]int, groundSide*groundSide)
+	return end, parts, marks, err
+}
+
+func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, err error) {
+	if err := g.validate(); err != nil {
+		return nil, nil, nil, err
+	}
+	color := byte(g.Color)
+	marks = make([]int, groundSide*groundSide)
 	g.Rounds, g.Stars = make([]LanternRound, 0, lanternBoards), 0
 	land := make([]byte, firstLantern*firstLantern)
 	for step, s := range lanternSteps {
@@ -598,10 +614,10 @@ func (g *Lanterns) Play() (end []byte, parts []LanternPart, err error) {
 		}
 		used, err := lay(land, g.Drawings[step].Drawn)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		if len(cellsOf(land, 0)) == len(land) {
-			return nil, nil, sdkerrors.ErrInvalidRequest.Wrapf("board %d: nothing lives there", step+1)
+			return nil, nil, nil, sdkerrors.ErrInvalidRequest.Wrapf("board %d: nothing lives there", step+1)
 		}
 		// Pip draws half as many squares as the player, and Beep at most as many as the two together.
 		board := land
@@ -612,7 +628,7 @@ func (g *Lanterns) Play() (end []byte, parts []LanternPart, err error) {
 		for half := range 2 {
 			if half == 1 {
 				if _, err := lay(board, g.Drawings[step].Added); err != nil {
-					return nil, nil, err
+					return nil, nil, nil, err
 				}
 				for _, r := range rivalsOn(s) {
 					board = r.adds(board, closed, s, color, seed)
@@ -653,14 +669,14 @@ func (g *Lanterns) Play() (end []byte, parts []LanternPart, err error) {
 		g.Rounds = append(g.Rounds, round)
 		if step == lanternBoards-1 {
 			g.Land = landShare(g.World, marks)
-			return board, parts, nil
+			return board, parts, marks, nil
 		}
 		land = make([]byte, 4*n*n)
 		for i, v := range board {
 			land[(i/n+n/2)*2*n+i%n+n/2] = v
 		}
 	}
-	return nil, nil, sdkerrors.ErrLogic
+	return nil, nil, nil, sdkerrors.ErrLogic
 }
 
 // liftIsland raises the ground around a lantern that is lit.

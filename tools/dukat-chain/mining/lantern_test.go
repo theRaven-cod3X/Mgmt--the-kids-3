@@ -40,6 +40,7 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 		Land     uint32
 		Stars    uint32
 		Boards   [][]byte // how each half of each round began, and the last board
+		Marks    []byte   // where life has been on the ground
 		Lamps    [][]int
 	}
 	var in []question
@@ -51,7 +52,7 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 	js(t, `import { playLanterns } from '../tools/dukat-chain/mining/testdata/lantern-game.js';
 		const text = (all) => Buffer.from(all).toString('base64');
 		console.log(JSON.stringify(input.map((q) => { const g = playLanterns(q.World, q.Color, q.Seed);
-			return { ...g, boards: g.boards.map(text) }; })));`, in, &want)
+			return { ...g, boards: g.boards.map(text), marks: text(g.marks) }; })));`, in, &want)
 	won := 0
 	for i, q := range in {
 		w := want[i]
@@ -59,8 +60,9 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 			require.Equal(t, w.Lamps[step], lanternsOn(q.World, step), "world %d, board %d", q.World, step)
 		}
 		g := Lanterns{World: q.World, Color: q.Color, Drawings: w.Drawings}
-		end, parts, err := g.Play()
+		end, parts, marks, err := g.Watch()
 		require.NoError(t, err)
+		require.Equal(t, w.Marks, marks, "world %d, where life has been", q.World)
 		for k, part := range parts {
 			require.Equal(t, w.Boards[k], part.Board, "world %d, half %d", q.World, k)
 		}

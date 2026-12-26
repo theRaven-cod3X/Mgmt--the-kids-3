@@ -11,6 +11,7 @@ import { colours, held as inHand, ink, serve, show as showMenu, tellHand, zoomBa
 import { first, nextStep, PLANET, PLAYED, WIDTHS } from './steps.js';
 import { codeOf } from './rules/world-seed.js';
 import { lanternPage } from './lantern-page.js';
+import { landUnder } from './lantern-land.js';
 import { trimmed } from './testing.js';
 
 let seen = null; // the last answer to "game"
@@ -73,8 +74,8 @@ function stronger(ctx, size) {
 /** The colour of a player's own worlds is the one they chose on this computer. */
 const mineOf = (w) => (w.owner === page.me?.address ? ink() : '');
 
-/** Draws a board on a canvas. "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's. */
-function paint(canvas, n, at, part = 1, strong = null, mine = '', middle = false) {
+/** Draws a board on a canvas. "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's. A "world" from a lantern game gets its land under it, "side" squares wide. */
+function paint(canvas, n, at, part = 1, strong = null, mine = '', middle = false, world = null, side = n) {
   const style = getComputedStyle(document.documentElement);
   // Beep's violet in a world that began with him, and grey for other solvers' squares.
   const colours = [1, 2, 3, 4, canvas.dataset.beep ? 6 : 5].map((c) => parseInt((c < 4 && mine ? mine : style.getPropertyValue('--c' + c).trim()).slice(1), 16));
@@ -93,6 +94,7 @@ function paint(canvas, n, at, part = 1, strong = null, mine = '', middle = false
   const edge = middle ? (canvas.width - size) / 2 : 0;
   ctx.drawImage(sheet, edge, edge, size, size);
   if (n > canvas.width && !edge) stronger(ctx, size);
+  if (world) landUnder(ctx, world, side, edge, size);
 }
 
 // ---------- watching a world ----------
@@ -189,7 +191,7 @@ const asHeat = () => $('match').querySelector('[name=view]:checked').value === '
 /** Draws the place the replay is at, and says what it is and who has how many squares. */
 function draw(part = 1) {
   const { stage, generation } = place, { side } = stages[stage], heat = asHeat() && heatAt(place), cells = heat ? heat.who : boardAt(place);
-  paint($('film'), side, (i) => cells[i], part, heat && ((i) => heat.strong[i]), mineOf(open.world), stages[stage + 1]?.game);
+  paint($('film'), side, (i) => cells[i], part, heat && ((i) => heat.strong[i]), mineOf(open.world), stages[stage + 1]?.game, heat ? null : open.world);
   const words = part < 1 ? 'The board grows to ' + square(side * 2) + '.'
     : stages[stage].game && !generation ? 'Round ' + (stage + 1) + ' on the ' + square(side) + ' board. You, Pip and Beep have drawn.'
     : side > 32 && !generation ? (stages[stage].round > 1 ? 'Round ' + count(stages[stage].round) + ' begins on the ' + square(side) + ' board' : 'The board grows to ' + square(side)) + '. Pip drew ' + (stages[stage].round > 1 ? 'the left half of the new squares, ' : 'the small drawing, ') + (stages[stage].own ? 'the player the rest.' : 'the solver the rest, in grey.')
@@ -242,7 +244,7 @@ function screens() {
     cells = step(cells, side);
     const canvas = el('canvas', { width: Math.max(128, side), height: Math.max(128, side) }), now = cells;
     canvas.dataset.beep = $('film').dataset.beep;
-    paint(canvas, side, (i) => now[i], 1, null, mineOf(open.world));
+    paint(canvas, side, (i) => now[i], 1, null, mineOf(open.world), false, open.world);
     all.push(el('button', { type: 'button', onclick: () => { go(stage, t); $('film').scrollIntoView({ block: 'nearest' }); $('next').focus({ preventScroll: true }); } },
       canvas, el('span', { textContent: 'Generation ' + count(t) })));
   }
@@ -505,8 +507,8 @@ function picture(w, canvas = null) {
     if (got?.points) {
       // A point stands for up to 1,024 squares, and few of them live at once.
       const points = fromBase64(got.points), colour = colourOf(w);
-      paint(canvas, 512, (i) => (points[i] ? colour : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(points[i] / 100)), mineOf(w));
-    } else if (got?.now) paint(canvas, got.side, (i) => Number(got.now[i]), 1, null, mineOf(w));
+      paint(canvas, 512, (i) => (points[i] ? colour : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(points[i] / 100)), mineOf(w), false, got, w.side);
+    } else if (got?.now) paint(canvas, got.side, (i) => Number(got.now[i]), 1, null, mineOf(w), false, got);
   };
   const key = [w.side, w.generations, w.walked, w.playing?.done].join(), had = boards.get(w.id);
   if (had?.key === key) had.got.then(show);

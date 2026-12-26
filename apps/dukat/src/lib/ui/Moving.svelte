@@ -38,7 +38,7 @@
 			const m = moments[at];
 			const { side, generations: known, picture } = stages[m.stage];
 			const cells = picture(known.indexOf(m.generation));
-			paint(canvas, side, (i) => cells[i], m.part);
+			paint(canvas, side, (i) => cells[i], m.part, undefined, '', { beep: Boolean(film?.lanterns), middle: stages[m.stage + 1]?.game, world: film ?? undefined });
 		};
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			return show(last);
