@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': '먼저 연습하기',
 	'The chain chose this world.': '체인이 이 세계를 골랐습니다.',
 	'A practice game. It stays on this device.': '연습 게임입니다. 이 기기에만 남습니다.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '색은 게임의 규칙을 따라요. 새 칸은 부모 중 더 많은 쪽의 색을 받아요.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '색은 게임의 규칙을 따라요. 새 칸은 부모 중 더 많은 쪽의 색을 받아요.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT는 100 groš입니다. 이름이 두 개인 같은 동전이고, 작은 금액은 groš로 표시됩니다.',
 };
 
 export const chain: Book = {

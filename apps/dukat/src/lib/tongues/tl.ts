@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Magsanay muna',
 	'The chain chose this world.': 'Pinili ng chain ang mundong ito.',
 	'A practice game. It stays on this device.': 'Larong pagsasanay. Nananatili ito sa device na ito.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Sumusunod ang mga kulay sa tuntunin ng laro: kinukuha ng bagong parisukat ang kulay ng karamihan sa mga magulang nito.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Sumusunod ang mga kulay sa tuntunin ng laro: kinukuha ng bagong parisukat ang kulay ng karamihan sa mga magulang nito.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': 'Ang 1 DUKT ay 100 groš. Iisang barya ito na may dalawang pangalan, at ipinapakita sa groš ang maliliit na halaga.',
 };
 
 export const chain: Book = {

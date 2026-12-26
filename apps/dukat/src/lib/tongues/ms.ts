@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Berlatih dahulu',
 	'The chain chose this world.': 'Rantaian memilih dunia ini.',
 	'A practice game. It stays on this device.': 'Permainan latihan. Ia kekal pada peranti ini.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Warnanya mengikut peraturan permainan: petak baharu mengambil warna kebanyakan induknya.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Warnanya mengikut peraturan permainan: petak baharu mengambil warna kebanyakan induknya.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT ialah 100 groš. Ini satu syiling dengan dua nama, dan jumlah kecil dipaparkan dalam groš.',
 };
 
 export const chain: Book = {

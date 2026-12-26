@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': '先练习',
 	'The chain chose this world.': '这个世界由链选定。',
 	'A practice game. It stays on this device.': '练习游戏，只留在这台设备上。',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '颜色按游戏规则来：新格子取多数父母的颜色。'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '颜色按游戏规则来：新格子取多数父母的颜色。',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT 等于 100 groš。这是同一种硬币的两个名字，小额金额用 groš 显示。',
 };
 
 export const chain: Book = {

@@ -146,9 +146,22 @@ const fill = (text: string, given: readonly (string | number)[]) =>
 	});
 
 /** Keeps a number before its unit where a line begins on the right: 24 GB would turn into GB 24. */
-export const units = (text: string) => (dir === 'rtl' ? text.replace(/\+?\d[\d.,\s]*(?:DUKT|GB|MB|XP)/g, '\u2066$&\u2069') : text);
+export const units = (text: string) => (dir === 'rtl' ? text.replace(/\+?\d[\d.,\s]*(?:DUKT|gro[sš]\p{L}*|GB|MB|XP)/gu, '\u2066$&\u2069') : text);
 
-export const t = (text: string, ...given: (string | number)[]) => units(fill(book.get(text) ?? text, given));
+/** A groš is a hundredth of a dukát: the same coin, for small amounts. Czech and Slovak bend the word, for other languages it is a name. */
+const GROS: Partial<Record<Tongue, Partial<Record<Intl.LDMLPluralRule, string>>>> = {
+	cs: { few: 'groše', many: 'groše', other: 'grošů' },
+	sk: { few: 'groše', many: 'groša', other: 'grošov' }
+};
+/** "0.0125 DUKT", in the numbers of this language, as 1.25 groš. One dukát and more stay as they are. */
+const small = (text: string) =>
+	text.replace(/(?<![\d.,])0[.,](\d+)([ \u00a0])DUKT(?!\p{L})/gu, (whole, parts: string, space: string) => {
+		const [, before, after] = /^(\d\d)(\d*?)0*$/.exec(parts.padEnd(2, '0'))!;
+		const n = Number(before + '.' + (after || '0'));
+		return n ? count(Number(before)) + (after && decimal + after) + space + (GROS[tongue]?.[rules.select(n)] ?? 'groš') : whole;
+	});
+
+export const t = (text: string, ...given: (string | number)[]) => units(small(fill(book.get(text) ?? text, given)));
 
 /** What the wallet program or the node said, in the language of the window. What is not known stays as it is. */
 export function heard(text: string): string {
@@ -185,12 +198,26 @@ export function nice(text = '0 DUKT') {
 	const [whole, rest] = text.replace(' DUKT', '').split('.');
 	return count(Number(whole)) + (rest ? point() + rest : '');
 }
-export const coins = (text?: string) => units(nice(text) + ' DUKT');
+export const coins = (text?: string) => units(small(nice(text) + ' DUKT'));
+/** The amount as the chain counts it, for what is signed. */
+export const exact = (text?: string) => units(nice(text) + ' DUKT');
+/** The same amount as a number and its coin, where the two are written in different sizes. */
+export const purse = (text?: string) => small(nice(text) + ' DUKT').split(/ (?=\D+$)/) as [string, string];
 /**
  * An amount as somebody types it, the way the wallet program reads it: 1 234,5 is 1234.5. Where a point stands between
- * thousands, 1.234 is a thousand and more. Where the point marks the parts, the text goes on as it is.
+ * thousands, 1.234 is a thousand and more. Where the point marks the parts, the text goes on as it is. The fields ask for
+ * DUKT, and 50 groš counts as 0.5.
  */
 export function typed<T extends string | undefined>(text: T): T {
+	const named = /^([\d.,\s]*\d)\s*gro[sš]\p{L}*$/iu.exec(text?.trim() ?? '');
+	if (named) {
+		const plain = typed(named[1]).replace(/\s/g, '');
+		const number = /^(\d+)(?:\.(\d*))?$/.exec(/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(plain) ? plain.replaceAll(',', '') : plain);
+		if (!number) return text;
+		const [, whole, parts = ''] = number;
+		const all = whole.padStart(3, '0');
+		return `${Number(all.slice(0, -2))}.${all.slice(-2)}${parts}` as T;
+	}
 	if (decimal !== ',' || !text) return text;
 	const plain = text.replace(/\s/g, '');
 	return (group === '.' && /^\d{1,3}(\.\d{3})+(,\d*)?$/.test(plain) ? plain.replaceAll('.', '') : plain).replace(',', '.') as T;

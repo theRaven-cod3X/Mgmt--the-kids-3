@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Øv først',
 	'The chain chose this world.': 'Kjeden valgte denne verdenen.',
 	'A practice game. It stays on this device.': 'Et øvingsspill. Det blir på denne enheten.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Fargene følger spillets egen regel: en ny rute tar fargen til de fleste av foreldrene sine.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Fargene følger spillets egen regel: en ny rute tar fargen til de fleste av foreldrene sine.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT er 100 groš. Det er én mynt med to navn, og små beløp vises i groš.',
 };
 
 export const chain: Book = {

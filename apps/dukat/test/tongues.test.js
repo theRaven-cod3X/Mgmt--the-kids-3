@@ -14,7 +14,7 @@ import { sharedWords } from '../../../public/shared-words.js';
 import { appWords, gameTexts } from '../../../scripts/app-words.mjs';
 import { gameWords } from '../src/lib/game-words.js';
 import { STORY } from '../src/lib/story.ts';
-import { coins, count, dir, heard, nice, speak, t, TONGUES, typed } from '../src/lib/tongue.ts';
+import { coins, count, dir, exact, heard, nice, purse, speak, t, TONGUES, typed } from '../src/lib/tongue.ts';
 
 const OTHERS = TONGUES.map(([to]) => to).filter((to) => to !== 'en');
 const BOOKS = await Promise.all(OTHERS.map(async (to) => [to, await import(`../src/lib/tongues/${to}.ts`)]));
@@ -141,6 +141,22 @@ test('numbers and their words follow the language', async () => {
 	await speak('cs');
 	assert.equal(t('{0|day|days}', 3), '3 dny');
 	assert.equal(t('Not in any book {0}', 'x'), 'Not in any book x');
+});
+
+test('less than one DUKT is shown in groš, and every other amount stays as it is', async () => {
+	assert.deepEqual(['0.01', '0.5', '0.012622', '0.000001', '0.99', '1', '10.05', '0', '1234.5'].map((n) => coins(n + ' DUKT')), ['1 groš', '50 groš', '1.2622 groš', '0.0001 groš', '99 groš', '1 DUKT', '10.05 DUKT', '0 DUKT', '1,234.5 DUKT']);
+	assert.equal(exact('0.01 DUKT'), '0.01 DUKT', 'what is signed also stands in the chain’s own coin');
+	assert.deepEqual([purse('0.2 DUKT'), purse('1200 DUKT')], [['20', 'groš'], ['1,200', 'DUKT']]);
+	assert.equal(t('**{0} DUKT** in rewards wait at {1}.', nice('0.25 DUKT'), 'Ada'), '**25 groš** in rewards wait at Ada.');
+	assert.deepEqual(['50 groš', '1 gros', '250 Groš', '1.5 groš', '0.0001 groš'].map(typed), ['0.50', '0.01', '2.50', '0.015', '0.000001'], 'a field that asks for DUKT also takes groš');
+	assert.deepEqual(['1 234 groš', '1,500 groš', '1,234.5 groš', '1,5 groš', '1.2.3 groš'].map(typed), ['12.34', '15.00', '12.345', '1,5 groš', '1.2.3 groš'], 'what could be read in two ways stays as it was typed, and the wallet program refuses it');
+	await speak('cs');
+	assert.deepEqual(['0.01', '0.03', '0.05', '0.015'].map((n) => coins(n)), ['1 groš', '3 groše', '5 grošů', '1,5 groše']);
+	assert.deepEqual(['1,5 groše', '1 234,5 grošů'].map(typed), ['0.015', '12.345']);
+	await speak('sk');
+	assert.deepEqual(['0.03', '0.05', '0.015', '0.22'].map((n) => coins(n)), ['3 groše', '5 grošov', '1,5 groša', '22 grošov']);
+	await speak('ar');
+	assert.equal(coins('0.05'), '\u20665 groš\u2069');
 });
 
 test('what the wallet program says is translated whole, or stays as it is', async () => {

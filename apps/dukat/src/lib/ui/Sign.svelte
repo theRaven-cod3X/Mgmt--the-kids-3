@@ -4,7 +4,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import coin from '$art/coin.png';
 	import Dialog from './Dialog.svelte';
-	import { coins, heard, t } from '#lib/tongue.ts';
+	import { coins, exact, heard, t } from '#lib/tongue.ts';
 
 	const s = $derived(app.signing);
 	let passphrase = $state('');
@@ -46,7 +46,7 @@
 			{#if s.draft.warning}<p class="wrong" role="alert">{heard(s.draft.warning + '.')}</p>{/if}
 			<dl class="facts">
 				<div><dt>{t('From')}</dt><dd>{app.me?.name}<br /><span class="quiet small">{s.draft.from}</span></dd></div>
-				<div><dt>{t('Fee, at most')}</dt><dd>{coins(s.draft.fee)}{#if s.draft.free}<br /><span class="quiet small">{t('The treasury pays it for you, because democracy is free here.')}</span>{/if}</dd></div>
+				<div><dt>{t('Fee, at most')}</dt><dd>{coins(s.draft.fee)}{#if coins(s.draft.fee) !== exact(s.draft.fee)}<br /><span class="quiet small">{exact(s.draft.fee)}</span>{/if}{#if s.draft.free}<br /><span class="quiet small">{t('The treasury pays it for you, because democracy is free here.')}</span>{/if}</dd></div>
 				<div><dt>{t('Chain')}</dt><dd>{t('{0}, test coins', s.draft.chainId)}</dd></div>
 			</dl>
 			<div class="acts two"><button type="button" class="cancel" onclick={() => app.endSigning()}>{t('Do not sign')}</button><button class="go" onclick={() => app.send()}>{t('Sign and send')}</button></div>

@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Спершу потренуватися',
 	'The chain chose this world.': 'Цей світ обрав ланцюг.',
 	'A practice game. It stays on this device.': 'Тренувальна гра. Вона залишається на цьому пристрої.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Кольори йдуть за правилом гри: нова клітинка бере колір більшості своїх батьків.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Кольори йдуть за правилом гри: нова клітинка бере колір більшості своїх батьків.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT це 100 groš. Це одна монета з двома назвами, а малі суми показано в groš.',
 };
 
 export const chain: Book = {

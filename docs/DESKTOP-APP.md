@@ -46,6 +46,10 @@ The room shows the pages of `dukat-wallet page` in a frame ([Game.svelte](../app
 
 The app keeps the city of this window, because the store of a frame is forgotten when the app closes. One begun in the browser stays in the browser.
 
+## Groše
+
+A groš is a hundredth of a dukát, and the same coin. The window shows every amount below 1 DUKT in groše (0.01 DUKT is 1 groš), and 1 DUKT and more as before. The chain, the wallets and the terminal go on counting in DUKT, so the form that you sign shows the fee both ways. The fields ask for DUKT and also take `50 groš`. Czech and Slovak bend the word, for the other languages it is a name. The code is `small` in `src/lib/tongue.ts`.
+
 ## Quests, XP and levels
 
 45 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
