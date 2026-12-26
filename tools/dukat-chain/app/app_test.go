@@ -448,3 +448,33 @@ func TestNoWayToMakeMoneyOrVoteWithCoins(t *testing.T) {
 	res := c.send(key, &stakingtypes.MsgUpdateParams{Authority: account(key).String(), Params: params})
 	require.Contains(t, res.Log, "invalid authority")
 }
+
+// Where the chain asks for it, a validator signs from the start and earns once it has a world and has mined a board.
+func TestAValidatorNeedsAWorldToEarn(t *testing.T) {
+	c := newChain(t, 4, func(parts map[string]json.RawMessage, _ *App) {
+		var g map[string]any
+		require.NoError(t, json.Unmarshal(parts[dukat.ModuleName], &g))
+		g["world_first"] = true
+		data, err := json.Marshal(g)
+		require.NoError(t, err)
+		parts[dukat.ModuleName] = data
+	})
+	reserve := func() math.Int {
+		return c.Bank.GetBalance(c.ctx(), authtypes.NewModuleAddress(dukat.ReserveName), dukat.Denom).Amount
+	}
+	c.block(time.Second, nil)
+	before := reserve()
+	c.block(24*time.Hour, nil)
+	require.Equal(t, before, reserve(), "all sign, and nobody earns")
+	who := account(c.operators[0])
+	require.NoError(t, c.Dukat.Recorded(c.ctx(), who))
+	c.block(24*time.Hour, nil)
+	require.Equal(t, before, reserve(), "one of the two is not enough")
+	require.NoError(t, c.Dukat.Mined(c.ctx(), who))
+	c.block(24*time.Hour, nil)
+	day := before.Sub(reserve()).Int64()
+	require.InDelta(t, 1000*udukat*5/100/365, day, 1, "only the first is paid, and only from then on")
+	var got dukat.QueryTookResponse
+	c.query("Took", &dukat.QueryTookRequest{Address: who.String()}, &got)
+	require.True(t, got.Asked && got.Took.World && got.Took.Board)
+}

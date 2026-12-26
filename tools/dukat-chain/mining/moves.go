@@ -436,6 +436,9 @@ func (s server) finish(ctx context.Context, player sdk.AccAddress, open LanternG
 	if err := s.arrive(ctx, id); err != nil {
 		return nil, err
 	}
+	if err := s.games.Recorded(ctx, player); err != nil {
+		return nil, err
+	}
 	if err := s.games.Began(ctx, id, g.Player); err != nil {
 		return nil, err
 	}

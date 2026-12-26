@@ -104,6 +104,16 @@ func (am AppModule) InitGenesis(ctx sdk.Context, cdc codec.JSONCodec, data json.
 			panic(err)
 		}
 	}
+	for _, t := range g.Took {
+		if err := am.keeper.setTook(ctx, t); err != nil {
+			panic(err)
+		}
+	}
+	if g.WorldFirst {
+		if err := am.keeper.store.OpenKVStore(ctx).Set(worldFirstKey, []byte{1}); err != nil {
+			panic(err)
+		}
+	}
 	if err := am.keeper.recordAll(ctx, g.Worlds); err != nil {
 		panic(err)
 	}
@@ -129,6 +139,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "Licences", Use: "licences", Short: "Show who may run a validator"},
 			{RpcMethod: "Reserve", Use: "reserve", Short: "Show what is left to pay the validators"},
 			{RpcMethod: "TreasuryStake", Use: "treasury-stake", Short: "Show what the treasury delegates to the validators"},
+			{RpcMethod: "Took", Use: "took [address]", Short: "Show whether a validator has made a world and mined a board, which it needs to earn", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "address"}}},
 			{RpcMethod: "Fee", Use: "fee", Short: "Show what a million gas costs now"},
 			{RpcMethod: "Training", Use: "training", Short: "Show what is left to pay for training work"},
 			{RpcMethod: "Jobs", Use: "jobs", Short: "Show which validator does which job today, and what they agreed on last"},

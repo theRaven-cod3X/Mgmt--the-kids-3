@@ -106,7 +106,7 @@ func TestFourMachines(t *testing.T) {
 	}
 	when := time.Now().UTC().Format("2006-01-02T15:04:00Z")
 	genesis := func(m *machine, cards ...string) string {
-		return m.run(append([]string{"workshop", "genesis", "--chain-id", chainID, "--time", when}, cards...)...)
+		return m.run(append([]string{"workshop", "genesis", "--chain-id", chainID, "--time", when, "--ready-world"}, cards...)...)
 	}
 	sum := genesis(four[0], cards...)
 	for _, m := range four[1:] {

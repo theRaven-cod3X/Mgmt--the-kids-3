@@ -122,8 +122,10 @@ export function lay(map, planet, named) {
 /** Tidies up a planet's name, or returns null if it cannot be one: the chain's own rule (realm/planet.go). @param {string} text */
 export function planetName(text) {
   const name = text.trim().split(/\s+/u).join(' '), long = [...name].length;
-  return long >= 2 && long <= 24 && /^[\p{L}\p{Nd} \-'’]+$/u.test(name) ? name : null;
+  return long >= 2 && long <= 24 && NAME.test(name) ? name : null;
 }
+// A letter may carry up to three marks, such as the vowel signs of Hindi and Thai, and a joiner parts letters in Persian.
+const NAME = /^(?:\p{L}(?:(?![\p{VS}\u034F])[\p{Mn}\p{Mc}]){0,3}(?:\u200C(?=\p{L}))?|[\p{Nd} \-'’])+$/u;
 
 const FRONT = ['Bor', 'Jas', 'Lip', 'Vel', 'Mor', 'Kal', 'Zor', 'Dub', 'Hav', 'Sit', 'Ruž', 'Bre', 'Čer', 'Lub', 'Mod', 'Tis'], BACK = ['ovo', 'inka', 'ava', 'any', 'enec', 'isko', 'ina', 'avec', 'ovica', 'ín'];
 /** A made-up name that is ready to take. @param {string} chance */

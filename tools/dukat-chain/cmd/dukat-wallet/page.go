@@ -192,6 +192,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		frame = at.frame
 	}
 	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, dir: dir}
+	adult := adultSwitch(dir)
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -378,6 +379,8 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	})
 	answer("POST /api/ships/sail", out.sail)
 	here("POST /api/ships/steer", out.steer)
+	here("GET /api/names", adult)
+	here("POST /api/names", adult)
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
 	answer("POST /api/realm/begin", out.begin)

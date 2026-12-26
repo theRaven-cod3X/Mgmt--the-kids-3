@@ -142,6 +142,8 @@ type jobsNow struct {
 	Pool string   `json:"pool"`           // what the contributor pool can pay from: without what training has been promised
 	Mine *jobMine `json:"mine,omitempty"` // of this wallet's own validator, once it has offered something
 	Pip  string   `json:"pip,omitempty"`  // why there is nothing to report from this computer now
+	// Before is what this wallet's validator still lacks until it earns: "world", "board" or both.
+	Before []string `json:"before,omitempty"`
 }
 type jobMine struct {
 	Jobs     []string `json:"jobs"`
@@ -162,6 +164,9 @@ func (c *chain) jobsOf(ctx context.Context, who sdk.AccAddress, pip string) (*jo
 		return nil, plain(err)
 	}
 	now := &jobsNow{Pool: inDukaty(micro(pool.Balance).Sub(micro(pool.Promised)))}
+	if who != nil {
+		now.Before = c.before(ctx, who)
+	}
 	me := sdk.ValAddress(who).String()
 	if i := slices.IndexFunc(all.Workers, func(w dukat.Worker) bool { return who != nil && w.Operator == me }); i >= 0 {
 		w := all.Workers[i]
@@ -173,6 +178,31 @@ func (c *chain) jobsOf(ctx context.Context, who sdk.AccAddress, pip string) (*jo
 		}
 	}
 	return now, nil
+}
+
+// before is what a validator of this account still lacks until it earns (../../dukat/took.go). A chain from before that rule
+// asks for nothing.
+func (c *chain) before(ctx context.Context, who sdk.AccAddress) (lacks []string) {
+	got, err := dukat.NewQueryClient(c).Took(ctx, &dukat.QueryTookRequest{Address: who.String()})
+	if err != nil || !got.Asked {
+		return nil
+	}
+	if !got.Took.World {
+		lacks = append(lacks, "world")
+	}
+	if !got.Took.Board {
+		lacks = append(lacks, "board")
+	}
+	return lacks
+}
+
+func lackInWords(lacks []string) string {
+	does := map[string]string{"world": "record a world of its own (six boards of the lantern game)", "board": "mine one board"}
+	var words []string
+	for _, l := range lacks {
+		words = append(words, does[l])
+	}
+	return strings.Join(words, " and ")
 }
 
 // micro reads millionths of a dukát. The chain leaves the text empty before the first one.
@@ -259,6 +289,7 @@ func (p *program) jobs(ctx context.Context) error {
 	}
 	fmt.Println()
 	day := time.Now().Unix() / dukat.Day
+	var waits []string
 	if err := table(func(row func(...string)) {
 		row("VALIDATOR", "TODAY", "TAKES", "REPORTED TODAY", "EARNED")
 		for _, w := range got.Workers {
@@ -272,10 +303,21 @@ func (p *program) jobs(ctx context.Context) error {
 			if w.Reported == day {
 				reported = "yes"
 			}
+			if at, err := sdk.ValAddressFromBech32(w.Operator); err == nil {
+				if lacks := c.before(ctx, sdk.AccAddress(at)); len(lacks) > 0 {
+					waits = append(waits, fmt.Sprintf("%s earns nothing until its wallet does this once: %s.", names.of(w.Operator), lackInWords(lacks)))
+				}
+			}
 			row(names.of(w.Operator), duty, strings.Join(w.Jobs, ", "), reported, inDukaty(micro(w.Earned)))
 		}
-	}); err != nil || len(got.Agreed) == 0 {
+	}); err != nil {
 		return err
+	}
+	for _, line := range waits {
+		fmt.Println(line)
+	}
+	if len(got.Agreed) == 0 {
+		return nil
 	}
 	fmt.Println("\nThe chain asks a question every day. The last answers:")
 	return table(func(row func(...string)) {

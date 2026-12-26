@@ -21,6 +21,9 @@ func (k Keeper) Carry(ctx context.Context) (g GenesisState, err error) {
 	if g.Licences, err = k.licences(ctx); err != nil {
 		return g, err
 	}
+	if g.Took, err = k.allTook(ctx); err != nil {
+		return g, err
+	}
 	worlds, err := k.worlds.All(ctx)
 	if err != nil {
 		return g, err

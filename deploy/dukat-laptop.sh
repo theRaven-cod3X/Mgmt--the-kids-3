@@ -34,6 +34,7 @@
 #   dukat-laptop accept INVITATION         on the new computer: take the chain on the invitation, start nothing
 #
 # With CARRY=FILE in front, "install" begins the new chain with what "carry" wrote.
+# With FIRST=FILE instead, only the first planet of that chain moves, and who has a world and a mined board.
 # With MEMBERS="ADDRESS ADDRESS" in front, "install" and "renew" let more wallets vote from the first block, if this
 # version of the program can.
 # deploy/dukat-fresh.sh puts this chain and its machines aside and begins a new one with the same wallets, in one step.
@@ -281,7 +282,7 @@ install_chain() {
   if [ -n "${CARDS:-}" ]; then mapfile -t cards <<< "$CARDS"; fi
   [ -n "$chain" ] || chain="$(unused_from dukat-workshop-laptop- 1)"
   if used "$chain"; then die "There was already a chain named $chain on this computer. Choose a new name."; fi
-  if [ -n "${CARRY:-}" ]; then from=(--carry "$(realpath "$CARRY")"); fi
+  if [ -n "${CARRY:-}" ]; then from=(--carry "$(realpath "$CARRY")"); elif [ -n "${FIRST:-}" ]; then from=(--first-from "$(realpath "$FIRST")"); fi
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
   if [ -e "$NODE_HOME/config/priv_validator_key.json" ]; then die "There is already a signing key in $NODE_HOME. It stays as it is."; fi
   check

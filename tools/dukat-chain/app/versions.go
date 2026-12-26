@@ -43,4 +43,8 @@ var versions = []step{
 	// Chance sets a player down at a place that only they know, and each camp costs twice as much as the one before
 	// (../realm/setout.go).
 	{name: "sealed-starts"},
+	// The founder's first lantern game makes Slovjacko, the first planet, and the next chain takes it over (../realm/first.go).
+	// A planet can have a name for adults beside one for everybody. A validator earns once it has made a world and mined a
+	// board (../dukat/took.go).
+	{name: "own-first-world"},
 }

@@ -75,6 +75,11 @@ type Start struct {
 	Members []string
 	// Carried is what an earlier chain hands over.
 	Carried *Carried
+	// FounderFirst is how every real workshop begins: its founder makes the first planet, and a validator earns after it
+	// has a world and has mined a board. A chain that carries begins so too.
+	FounderFirst bool
+	// FirstFrom is an earlier chain of which nothing moves but the first planet and who has done those two.
+	FirstFrom *Carried
 }
 
 // Carried is what "workshop carry" writes. Two nodes of one chain write the same bytes at the same height.
@@ -87,6 +92,10 @@ type Carried struct {
 	Worlds   []string        `json:"worlds"`
 	// Assembly is nil if the chain had none.
 	Assembly *CarriedAssembly `json:"assembly,omitempty"`
+	// First is the first planet, if the chain's founder made it there. Otherwise they make it on the new chain.
+	First *realm.Made `json:"first_planet,omitempty"`
+	// Took is who has made a world and mined a board, which a validator needs before it earns.
+	Took []dukat.Took `json:"took,omitempty"`
 }
 
 // OlderStores opens a chain that began before the program had all the parts it has now. Only "workshop carry" reads
@@ -130,7 +139,11 @@ func (a *App) Carry(chainID string) (*Carried, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the Assembly's contracts: %w", err)
 	}
-	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds, Assembly: assembly}, nil
+	first, err := a.Realm.Carry(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &Carried{First: first, Took: g.Took, ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds, Assembly: assembly}, nil
 }
 
 // Operator reads an account address with the cosmos or the dukat prefix. Both name the same key.
@@ -181,6 +194,15 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 			carried[l.Operator] = l
 		}
 	}
+	before := with.Carried
+	if before == nil {
+		before = with.FirstFrom
+	}
+	founded := with.FounderFirst || before != nil
+	if before == nil {
+		before = &Carried{}
+	}
+	rules.WorldFirst, rules.Took = founded, before.Took
 	for _, v := range validators {
 		operator, err := Operator(v.Operator)
 		if err != nil {
@@ -264,6 +286,19 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	state[slashingtypes.ModuleName] = a.codec.MustMarshalJSON(slashingtypes.NewGenesisState(slashingParams, signers, nil))
 	state[distrtypes.ModuleName] = a.codec.MustMarshalJSON(distrState)
 	state[dukat.ModuleName] = a.codec.MustMarshalJSON(&rules)
+	if founded {
+		// The Founder of the Assembly runs the first validator.
+		who, land := validators[0].Operator, realm.DefaultGenesis()
+		if with.Assembly != nil {
+			who = with.Assembly.Founder
+		}
+		first, err := Operator(who)
+		if err != nil {
+			return nil, err
+		}
+		land.Begin(first, before.First)
+		state[realm.ModuleName] = a.codec.MustMarshalJSON(&land)
+	}
 	if with.Assembly != nil {
 		if err := a.addAssembly(state, with.Assembly); err != nil {
 			return nil, err

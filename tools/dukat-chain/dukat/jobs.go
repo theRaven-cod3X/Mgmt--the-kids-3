@@ -252,6 +252,11 @@ func (k Keeper) shareJobs(ctx context.Context) error {
 func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]Worker, day int64, proved func(operator string) bool) error {
 	var worked []*Worker
 	for _, w := range ready {
+		if earns, err := k.earns(ctx, w.Operator); err != nil {
+			return err
+		} else if !earns {
+			continue
+		}
 		if _, had := dailyNamed(before[w.Operator].Duty); had && w.Reported == day && proved(w.Operator) {
 			worked = append(worked, w)
 		}

@@ -114,6 +114,9 @@ func (all *walks) harbour(ctx context.Context, c *chain, who sdk.AccAddress) (an
 	if err != nil {
 		return nil, plain(err)
 	}
+	if now.Realm.Seed == "" {
+		return nil, noLand(now.Realm.Founder)
+	}
 	planets, ships := []planetView{}, []shipView{}
 	s, err := c.sight(ctx, who)
 	if err != nil && now.Planet.Joined { // a chain from before the map has no travellers
@@ -329,7 +332,7 @@ func shipMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 // toPlanet names a planet by its number.
 func toPlanet(number uint32) string {
 	if number == 0 {
-		return "Slovjacko"
+		return realm.FirstPlanet
 	}
 	return strings.TrimPrefix(onPlanet(number), " on ")
 }

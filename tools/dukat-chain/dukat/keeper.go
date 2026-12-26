@@ -75,6 +75,8 @@ var (
 	agreedPrefix  = []byte{0x11}
 	seedKey       = []byte{0x12}
 	budgetKey     = []byte{0x13}
+	tookPrefix    = []byte{0x14}
+	worldFirstKey = []byte{0x15}
 	shortPrefix   = []byte{0x20}
 )
 
@@ -137,7 +139,8 @@ type signer struct {
 	tokens    math.Int
 }
 
-// signers reads the last block's signatures. A validator that was away is not among them.
+// signers reads who signed the last block and is paid for it. A validator that was away is not among them, nor one that
+// has no world yet (took.go).
 func (k Keeper) signers(ctx context.Context) ([]signer, math.Int, error) {
 	var all []signer
 	total := math.ZeroInt()
@@ -149,7 +152,9 @@ func (k Keeper) signers(ctx context.Context) ([]signer, math.Int, error) {
 		if err != nil {
 			return nil, total, err
 		}
-		if !v.Tokens.IsPositive() {
+		if earns, err := k.earns(ctx, v.OperatorAddress); err != nil {
+			return nil, total, err
+		} else if !earns || !v.Tokens.IsPositive() {
 			continue
 		}
 		all = append(all, signer{v, v.Tokens})

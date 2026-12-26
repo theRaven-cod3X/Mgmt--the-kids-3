@@ -78,6 +78,12 @@ func freeAddress(t *testing.T) string {
 // network prepares n homes the way the guide does: a card from each, one genesis for all.
 // Nodes named in signed keep their signing key on a device of its own.
 func network(t *testing.T, n int, signed ...int) []*node {
+	t.Helper()
+	return begins(t, []string{"--ready-world"}, n, signed...)
+}
+
+// begins is a network whose first block is made with more options.
+func begins(t *testing.T, options []string, n int, signed ...int) []*node {
 	dir := t.TempDir()
 	var nodes []*node
 	var cards, peers []string
@@ -105,7 +111,7 @@ func network(t *testing.T, n int, signed ...int) []*node {
 	var sum string
 	for _, v := range nodes {
 		v.peers = strings.Join(peers, ",")
-		out := v.run(append([]string{"workshop", "genesis", "--chain-id", chainID, "--time", time.Now().UTC().Format("2006-01-02T15:00:00Z")}, cards...)...)
+		out := v.run(append([]string{"workshop", "genesis", "--chain-id", chainID, "--time", time.Now().UTC().Format("2006-01-02T15:00:00Z")}, append(options, cards...)...)...)
 		require.Contains(t, out, "sha256 ")
 		if sum == "" {
 			sum = out

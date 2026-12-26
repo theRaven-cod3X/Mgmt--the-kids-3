@@ -277,6 +277,14 @@ A chain that began before this existed, with `dukatd` 5c6d91ab or older, cannot 
 
 `dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, its licences, with their dates and what each operator did, and its Assembly: the members with the moment each joined, the Founder, the rules they voted, the kinds of facts and every verdict of a jury. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out, or who is not a member, cannot be one of its validators.
 
+`workshop genesis --first-from FILE` takes only two things from the same file: the land of the first planet, and which accounts already have a world and a mined board. `deploy/dukat-fresh.sh` begins that way.
+
+## What a validator needs before it earns
+
+A validator signs blocks from the moment it joins. It earns from blocks and from [jobs](../../docs/PIP-NODE.md) only after its operator's own wallet has done two things once: recorded a world of its own, and mined one board (`dukat/took.go`). What it would have earned before stays in the reserve or the pool. Fees that others pay for transactions are shared by the SDK's own module and are not held back. A board that the app's separate wallet for automatic mining finds does not count, because that is another account. `dukatd query dukat took ADDRESS` shows what is done, and so does `dukat-wallet jobs`. Later chains know it too.
+
+This holds on chains that begin with this program. `--ready-world` leaves it out, for rehearsals.
+
 Coins, stake, open votes, open cases, approved code and open training tasks stay behind. The new chain needs a new ID.
 
 ## Known limits

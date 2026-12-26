@@ -182,7 +182,7 @@ begin() {
     machines again "$old/machines" >> "$LOG" 2>&1
     cards="$(printf '%s\n' "$MACHINES"/machine-*/card.json)"
   fi
-  CHAIN_ID="$next" MEMBERS="$who" CARDS="$cards" laptop install "$name" "$operator" >> "$LOG" 2>&1
+  FIRST="$old/carried.json" CHAIN_ID="$next" MEMBERS="$who" CARDS="$cards" laptop install "$name" "$operator" >> "$LOG" 2>&1
   if [ "$count" -gt 0 ]; then machines first-block >> "$LOG" 2>&1; fi
 
   say "Starting it."
@@ -211,6 +211,12 @@ begin() {
   if [ "$count" -gt 0 ]; then machines status; fi
   say
   say "The chain is called $next. In Keplr, connect to the page again so that it learns the new name."
+  if grep -q '"first_planet"' "$old/carried.json"; then
+    say "Slovjacko has the land you made before."
+  else
+    say "Slovjacko waits for you: the land of the first six boards you play with $operator becomes this chain's first planet. Until then nobody can walk there."
+  fi
+  say "A validator signs at once. It earns after its own wallet has recorded a world (six boards) and mined one board, once for all later chains."
   say "All chains that were put aside take $(du -sm "$LAPTOP/old" | cut -f 1) MB: $LAPTOP/old"
   [ -z "$left" ] || die "The new chain runs, but not every machine is well yet. The lines above say which. Look again in a few minutes: bash $HERE/dukat-machines.sh status"
   say "The new practice chain runs. It took $(($(date +%s) - began)) seconds."
