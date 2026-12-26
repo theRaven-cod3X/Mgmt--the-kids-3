@@ -20,7 +20,8 @@ import (
 //go:embed ignition.srs
 var ceremony []byte // ../ceremony writes it
 
-type keys struct {
+// Keys are what it takes to make proofs of one rule.
+type Keys struct {
 	rules constraint.ConstraintSystem
 	pk    plonk.ProvingKey
 	vk    plonk.VerifyingKey
@@ -28,15 +29,18 @@ type keys struct {
 }
 
 // made are the keys of each rule, worked out once, when its first proof is needed.
-var made = map[string]func() keys{hidden.WalkRule: keysOf(hidden.WalkRule), hidden.FindRule: keysOf(hidden.FindRule), hidden.TakeRule: keysOf(hidden.TakeRule)}
+var made = map[string]func() Keys{hidden.WalkRule: keysOf(hidden.WalkRule), hidden.FindRule: keysOf(hidden.FindRule), hidden.TakeRule: keysOf(hidden.TakeRule)}
 
-func keysOf(rule string) func() keys {
-	return sync.OnceValue(func() keys { return setUp(rule) })
+func keysOf(rule string) func() Keys {
+	return sync.OnceValue(func() Keys {
+		return KeysOf(func() (constraint.ConstraintSystem, error) { return hidden.Rules(rule) })
+	})
 }
 
-func setUp(rule string) (k keys) {
+// KeysOf works out the keys of a rule, which can be that of another package (../../../puzzle).
+func KeysOf(rules func() (constraint.ConstraintSystem, error)) (k Keys) {
 	logger.Disable() // it would tell how long each proof took, in between the program's own words
-	if k.rules, k.err = hidden.Rules(rule); k.err != nil {
+	if k.rules, k.err = rules(); k.err != nil {
 		return k
 	}
 	var srs, other kzg.SRS
@@ -55,9 +59,11 @@ func setUp(rule string) (k keys) {
 
 // Key is what everybody needs to check proofs of a rule.
 func Key(rule string) (plonk.VerifyingKey, error) {
-	k := made[rule]()
-	return k.vk, k.err
+	return made[rule]().Key()
 }
+
+// Key is what everybody needs to check proofs of this rule.
+func (k Keys) Key() (plonk.VerifyingKey, error) { return k.vk, k.err }
 
 // Prove makes the proof of one walk.
 func Prove(m *hidden.Map, l *hidden.StartList, w hidden.Walk, bound hidden.Number) ([]byte, hidden.Public, error) {
@@ -96,8 +102,10 @@ func Take(store, out hidden.Goods, salt, afterSalt []byte, bound hidden.Number) 
 	return proof, public, left, hidden.VerifyTake(public, proof)
 }
 
-func proves(rule string, all witness.Witness) ([]byte, error) {
-	k := made[rule]()
+func proves(rule string, all witness.Witness) ([]byte, error) { return made[rule]().Prove(all) }
+
+// Prove makes a proof. all are the values that everybody sees and those that nobody does.
+func (k Keys) Prove(all witness.Witness) ([]byte, error) {
 	if k.err != nil {
 		return nil, k.err
 	}

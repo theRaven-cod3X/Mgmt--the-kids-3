@@ -389,7 +389,10 @@ func (d *digger) step(ctx context.Context) (state string, err error) {
 	}
 	if pick == nil {
 		d.looking.end()
-		return "nothing", nil
+		if !s.Others {
+			return "nothing", nil
+		}
+		return d.puzzleOfTheDay(ctx, c, signs, who)
 	}
 	if !pick.staked {
 		has, err := c.balance(ctx, who.String())

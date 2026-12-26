@@ -86,6 +86,7 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
@@ -179,7 +180,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	keys := storetypes.NewKVStoreKeys(append(contractStores(),
 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
 		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
-		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey, realm.StoreKey, daily.StoreKey, upgradetypes.StoreKey,
+		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey, puzzle.StoreKey, realm.StoreKey, daily.StoreKey, upgradetypes.StoreKey,
 	)...)
 	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
 	must(b.RegisterStreamingServices(options, keys))
@@ -237,6 +238,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		realm.NewAppModule(a.Realm),
 		envelope.NewAppModule(a.Envelope),
 		daily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),
+		puzzle.NewAppModule(puzzle.NewKeeper(service(keys[puzzle.StoreKey]), a.Bank)),
 	)
 	a.modules = module.NewManager(modules...)
 	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
@@ -248,10 +250,10 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.modules.SetOrderPreBlockers(upgradetypes.ModuleName, authtypes.ModuleName)
 	// The validators' pay reaches the fee collector first, then x/distribution shares it out.
 	a.modules.SetOrderBeginBlockers(dukat.ModuleName, distrtypes.ModuleName, slashingtypes.ModuleName,
-		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName, envelope.ModuleName, daily.ModuleName, realm.ModuleName)
+		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName, envelope.ModuleName, puzzle.ModuleName, daily.ModuleName, realm.ModuleName)
 	a.modules.SetOrderEndBlockers(dukat.ModuleName, banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
 	// Licences come before staking: a validator in the genesis needs one too.
-	order := []string{upgradetypes.ModuleName, authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, realm.ModuleName, daily.ModuleName, distrtypes.ModuleName,
+	order := []string{upgradetypes.ModuleName, authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, puzzle.ModuleName, realm.ModuleName, daily.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
 		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
 	order = append(order, contractStores()...)

@@ -19,6 +19,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
@@ -67,7 +68,7 @@ type intent struct {
 	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
 	// open_world: what the owner draws on the next board (mining/hand.go), or nothing
 	Drawing []byte `json:"drawing,omitempty"`
-	Nonce   uint64 `json:"nonce,omitempty"` // solve_world, find_planet: the answer
+	Nonce   uint64 `json:"nonce,omitempty"` // solve_world, find_planet, find_puzzle: the answer
 	File    string `json:"file,omitempty"`  // bring_world: what the website's game saved
 
 	// In the big world (realm.go).
@@ -84,6 +85,8 @@ type intent struct {
 	trip      *realm.MsgTrip   // trip: written by this program, never by the page
 	setOut    *realm.MsgSetOut // set_out: written by this program, which keeps the secret
 
+	solved *puzzle.MsgSolvePuzzle // solve_puzzle: the proof that this program made
+
 	unseen sdk.Msg      // walk_hidden, take_find, open_store and show_orders: with the proof or the secret that this program made, or asking a helper for one
 	Unseen bool         `json:"unseen"`           // set_out: for a hidden way
 	Orders uint32       `json:"orders,omitempty"` // drill: a formation to seal, from 1
@@ -97,7 +100,7 @@ type intent struct {
 	East    int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
 	South   int32          `json:"south,omitempty"`
 	Log     []byte         `json:"log,omitempty"`     // save_city: the moves since the last save
-	Number  uint32         `json:"number,omitempty"`  // save_city: how many saves came before
+	Number  uint32         `json:"number,omitempty"`  // save_city: how many saves came before. find_puzzle: the day
 	Appoint bool           `json:"appoint,omitempty"` // save_city: let a key on this computer do the next ones
 	Spirit  *realm.Spirit  `json:"spirit,omitempty"`  // spirit: the animal, its element, and if it is the one of the own year. Never a date
 	Age     uint32         `json:"age,omitempty"`     // help_bridge, leave_bridge: whose bridge it is
@@ -400,6 +403,9 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		return msg, err
 	}
 	if msg, ok, err := realmMessage(from, in); ok {
+		return msg, err
+	}
+	if msg, ok, err := puzzleMessage(from, in); ok {
 		return msg, err
 	}
 	return c.gameMessage(ctx, from, in)

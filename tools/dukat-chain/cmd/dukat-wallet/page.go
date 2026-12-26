@@ -209,6 +209,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		mux.Handle("GET /shell/", http.StripPrefix("/shell", static(shell, " 'wasm-unsafe-eval'")))
 	}
 	games, mayors := newTables(dir), newMayors(dir)
+	solving := &solvers{}
 	// here answers without the chain. A trip asks several times a second.
 	here := func(path string, do func(*http.Request) (any, error)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
@@ -262,6 +263,14 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		}
 		return c.look(r.Context(), who)
 	})
+	answer("GET /api/puzzle", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return c.puzzles(r.Context(), who)
+	})
+	answer("POST /api/puzzle/prove", solving.prove)
 	answer("GET /api/game", func(r *http.Request, c *chain) (any, error) {
 		who, err := whose(r)
 		if err != nil {
@@ -436,6 +445,8 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 			in.unseen, err = out.takeFind(r.Context(), c, who, in.Planet, in.Fresh)
 		case "open_store":
 			in.unseen, err = out.openStore(r.Context(), c, who, in.Planet, in.Goods)
+		case "solve_puzzle":
+			in.solved, err = solving.solved(who.String())
 		case "patron":
 			err = out.idle(who.String(), c.ChainID, in.Planet)
 		case "sail":

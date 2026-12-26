@@ -1,0 +1,77 @@
+syntax = "proto3";
+package pip.puzzle.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle";
+
+// The puzzle of the day (docs/PUZZLE-OF-THE-DAY.md): miners search for a fair one, and players show that they solved it
+// without telling the answer.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // FindPuzzle hands in a number that gives a puzzle with exactly one answer. The first one of a day counts.
+  rpc FindPuzzle(MsgFindPuzzle) returns (MsgFindPuzzleResponse);
+  // SolvePuzzle brings the proof that the sender knows the answer.
+  rpc SolvePuzzle(MsgSolvePuzzle) returns (MsgSolvePuzzleResponse);
+}
+
+service Query {
+  // Today gives the newest puzzle, what is searched for today, and what a player has solved.
+  rpc Today(QueryTodayRequest) returns (QueryTodayResponse);
+}
+
+message MsgFindPuzzle {
+  option (cosmos.msg.v1.signer) = "finder";
+  option (amino.name) = "pip/FindPuzzle";
+  string finder = 1;
+  // Days since 1 January 1970, in UTC.
+  uint32 day = 2;
+  uint64 nonce = 3;
+}
+
+message MsgFindPuzzleResponse {}
+
+message MsgSolvePuzzle {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/SolvePuzzle";
+  string player = 1;
+  uint32 day = 2;
+  bytes proof = 3;
+}
+
+message MsgSolvePuzzleResponse {
+  // How many puzzles this player has solved.
+  uint32 solved = 1;
+}
+
+// Puzzle is one day's puzzle. Until somebody finds it, only the first four fields are there.
+message Puzzle {
+  uint32 day = 1;
+  bytes seed = 2;
+  // The shape it has to settle into, a place in Shapes.
+  uint32 shape = 3;
+  // The block the day began with.
+  int64 height = 4;
+  string finder = 5;
+  uint64 nonce = 6;
+  // 12 by 12 squares: square i is bit i%8 of byte i/8.
+  bytes given = 7;
+  bytes end = 8;
+  // How many players have solved it.
+  uint32 solved = 9;
+}
+
+message QueryTodayRequest {
+  // None asks for no player.
+  string player = 1;
+}
+
+message QueryTodayResponse {
+  // The one to solve: today's, or the last one before somebody finds today's. None on a new chain.
+  Puzzle open = 1;
+  // What miners search for now. None when today's is found.
+  Puzzle wanted = 2;
+  bool done = 3;
+  uint32 solved = 4;
+}

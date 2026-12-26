@@ -12,6 +12,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254"
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 	"github.com/consensys/gnark/backend/plonk"
+	"github.com/consensys/gnark/backend/witness"
 	"github.com/consensys/gnark/frontend"
 )
 
@@ -61,13 +62,19 @@ type form struct {
 }
 
 func formOf(key *[]byte, claimed, extra int) form {
-	return form{sync.OnceValue(func() plonk.VerifyingKey {
+	return form{ReadKey(key), claimed, extra}
+}
+
+// ReadKey reads a part of the program that go generate wrote, when it is needed first. The rules of other packages with one
+// look-up table (../../puzzle) use it, and CheckProof too.
+func ReadKey(data *[]byte) func() plonk.VerifyingKey {
+	return sync.OnceValue(func() plonk.VerifyingKey {
 		vk := plonk.NewVerifyingKey(ecc.BN254)
-		if _, err := vk.ReadFrom(bytes.NewReader(*key)); err != nil {
+		if _, err := vk.ReadFrom(bytes.NewReader(*data)); err != nil {
 			panic(err) // it is a part of the program
 		}
 		return vk
-	}), claimed, extra}
+	})
 }
 
 var walks, finds, takes = formOf(&walkKey, 7, 1), formOf(&findKey, 6, 0), formOf(&takeKey, 6, 0)
@@ -91,35 +98,44 @@ func VerifyTake(p PublicTake, proof []byte) error {
 	return takes.check(p.circuit(), proof, p.Before, p.After, p.Bound)
 }
 
-func (f form) check(c frontend.Circuit, proof []byte, numbers ...Number) (err error) {
-	// The two lengths inside are looked at first, because the library makes room for as much as they say.
-	first := 8 * point
-	second := first + 4 + f.claimed*fr.Bytes + point + fr.Bytes
-	if len(proof) != second+4+f.extra*point || int(binary.BigEndian.Uint32(proof[first:])) != f.claimed || int(binary.BigEndian.Uint32(proof[second:])) != f.extra {
-		return ErrProof
-	}
-	defer func() {
-		if recover() != nil { // the bytes come from anybody
-			err = ErrProof
-		}
-	}()
+func (f form) check(c frontend.Circuit, proof []byte, numbers ...Number) error {
 	for _, n := range numbers { // each has one way to be written
 		if _, err := read(n[:]); err != nil {
 			return err
 		}
 	}
-	got := plonk.NewProof(ecc.BN254)
-	if _, err := got.ReadFrom(bytes.NewReader(proof)); err != nil {
-		return ErrProof
-	}
 	public, err := frontend.NewWitness(c, ecc.BN254.ScalarField(), frontend.PublicOnly())
 	if err != nil {
 		return err
 	}
-	if plonk.Verify(got, f.key(), public) != nil {
+	if !f.good(public, proof) {
 		return ErrProof
 	}
 	return nil
+}
+
+// CheckProof checks a proof of any rule that has one look-up table. Its length is ProofSize.
+func CheckProof(key func() plonk.VerifyingKey, public witness.Witness, proof []byte) bool {
+	return form{key, walks.claimed, walks.extra}.good(public, proof)
+}
+
+func (f form) good(public witness.Witness, proof []byte) (good bool) {
+	// The two lengths inside are looked at first, because the library makes room for as much as they say.
+	first := 8 * point
+	second := first + 4 + f.claimed*fr.Bytes + point + fr.Bytes
+	if len(proof) != second+4+f.extra*point || int(binary.BigEndian.Uint32(proof[first:])) != f.claimed || int(binary.BigEndian.Uint32(proof[second:])) != f.extra {
+		return false
+	}
+	defer func() {
+		if recover() != nil { // the bytes come from anybody
+			good = false
+		}
+	}()
+	got := plonk.NewProof(ecc.BN254)
+	if _, err := got.ReadFrom(bytes.NewReader(proof)); err != nil {
+		return false
+	}
+	return plonk.Verify(got, f.key(), public) == nil
 }
 
 func truth(b bool) int {

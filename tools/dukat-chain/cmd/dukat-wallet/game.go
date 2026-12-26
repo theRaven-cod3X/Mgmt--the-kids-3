@@ -276,6 +276,9 @@ func gameWords(msgs []sdk.Msg) string {
 		case *realm.MsgHelpBridge, *realm.MsgLeaveBridge:
 			return bridgeWords(msg)
 		}
+		if words := puzzleWords(msg); words != "" {
+			return words
+		}
 	}
 	return ""
 }

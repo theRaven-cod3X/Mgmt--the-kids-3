@@ -27,6 +27,7 @@ import (
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle"
 )
 
 func TestMain(m *testing.M) {
@@ -517,6 +518,8 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	}
 	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgSolveWorld{Id: id}}))
 	require.NotEmpty(t, gameWords([]sdk.Msg{&dukat.MsgRecordWorld{}}))
+	require.Contains(t, gameWords([]sdk.Msg{&puzzle.MsgSolvePuzzle{}}), "for 0.01 DUKT")
+	require.NotEmpty(t, gameWords([]sdk.Msg{&puzzle.MsgFindPuzzle{}}))
 	// An ID can come from a stranger, and a short one is no reason to fall over.
 	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgLeaveWorld{Id: "a"}}))
 }

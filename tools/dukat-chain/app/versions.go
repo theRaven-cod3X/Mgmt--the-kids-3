@@ -1,6 +1,7 @@
 package app
 
 import "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily"
+import "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle"
 
 // versions lists every upgrade a running chain can take to reach this program, the oldest first. A change to the
 // chain's rules adds one here, and nothing is ever taken out: a program that does not know the last upgrade of a chain
@@ -68,4 +69,6 @@ var versions = []step{
 	// The number that a block draws for a city counts some days of the city later, so that a page can play on while the block
 	// is on its way (../realm/city/city.go).
 	{name: "cities-play-on"},
+	// Miners search for a fair puzzle each day, and players prove that they solved it (../puzzle/keeper.go).
+	{name: "puzzle-of-the-day", stores: []string{puzzle.StoreKey}},
 }

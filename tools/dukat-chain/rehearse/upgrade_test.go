@@ -103,7 +103,7 @@ func took(t *testing.T, more int) string {
 	return fmt.Sprintf(`"name": ?"versions",\s*"version": ?"%d"`, strings.Count(string(text), "\n\t{name: ")+more)
 }
 
-// withoutDaily takes the module daily out of the program again.
+// withoutDaily takes the module daily out of the program again, and puzzle, which came later and has a store of its own too.
 var withoutDaily = [][3]string{
 	{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
 	{"app.go", "realm.StoreKey, daily.StoreKey,", "realm.StoreKey,"},
@@ -121,6 +121,15 @@ var withoutDaily = [][3]string{
 	{"versions.go", "\t{name: \"three-builders\"}, // a bridge in each age that three members build together (../realm/bridge.go)\n", ""},
 	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
 	{"genesis.go", ", daily.StoreKey}", "}"},
+	{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle\"\n", "\n"},
+	{"app.go", " puzzle.StoreKey,", ""},
+	{"app.go", "\t\tpuzzle.NewAppModule(puzzle.NewKeeper(service(keys[puzzle.StoreKey]), a.Bank)),\n", ""},
+	{"app.go", "mining.ModuleName, envelope.ModuleName, puzzle.ModuleName, realm.ModuleName, distrtypes", "mining.ModuleName, envelope.ModuleName, realm.ModuleName, distrtypes"},
+	{"app.go", " puzzle.ModuleName,", ""},
+	{"versions.go", "import \"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle\"\n", ""},
+	{"versions.go", "\t{name: \"puzzle-of-the-day\", stores: []string{puzzle.StoreKey}},\n", ""},
+	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/puzzle\"\n", "\n"},
+	{"genesis.go", ", puzzle.StoreKey}", "}"},
 }
 
 // TestAChainTakesTheVersionsBetween votes straight for the version after the world of the day. The chain begins as the
@@ -159,7 +168,8 @@ func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
 	const at = 16
 	next := program
 	t.Cleanup(func() { program = next })
-	program = changed(t, append([][3]string{decided("world-of-the-day", sha256.Sum256(data), at)}, withoutDaily...)...)
+	// The members vote for the newest version with a store, so that every new store is opened.
+	program = changed(t, append([][3]string{decided("puzzle-of-the-day", sha256.Sum256(data), at)}, withoutDaily...)...)
 
 	v := network(t, 1)[0]
 	v.start()
@@ -190,6 +200,7 @@ func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
 	require.NoError(t, err, said)
 	require.Contains(t, said, "The world of "+time.Now().UTC().Format(time.DateOnly))
 	require.Contains(t, said, "of 1440. Alive:")
+	require.Contains(t, v.run("query", "puzzle", "today", "--output", "json"), `"wanted"`, "and the puzzle came along")
 
 	// The same world is still there after a restart.
 	v.stop(syscall.SIGKILL)
