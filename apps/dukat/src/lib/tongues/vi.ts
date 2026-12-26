@@ -2371,6 +2371,7 @@ export const words: Book = {
 	'Map the first planet for hidden walks': 'Lập bản đồ hành tinh đầu tiên cho những chuyến đi ẩn',
 	'Prove hidden walks for players who choose this computer': 'Chứng minh những chuyến đi ẩn cho người chơi chọn máy tính này',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Chuyến đi ẩn: người chơi trả 1 groš cho mỗi bằng chứng, không phải quỹ chung. Máy tính của bạn biết người chơi đó đi ở đâu, vì vậy hãy giữ kín.',
+	'Make the weather over the first planet': 'Tạo thời tiết trên hành tinh đầu tiên',
 };
 
 export const chain: Book = {
