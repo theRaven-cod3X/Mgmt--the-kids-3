@@ -841,7 +841,7 @@ func Gates(seed string) []Gate {
 	var found [len(near)]bool
 	var work sync.WaitGroup
 	for i := range near { // each search stands by itself, so the order they end in changes nothing
-		work.Go(func() { near[i], found[i] = gateNear(seed, i%gateRows*apart+apart/2, i/gateRows*apart+apart/2) })
+		work.Go(func() { near[i], found[i] = gateNear(seed, i%gateRows*apart+apart/2, i/gateRows*apart+apart/2, pips) })
 	}
 	work.Wait()
 	for i, g := range near {
@@ -853,15 +853,25 @@ func Gates(seed string) []Gate {
 	return all
 }
 
-// gateNear looks around a land, further and further out, for high ground, so that the gate stays dry as long as it can.
-func gateNear(seed string, cx, cy int) (Gate, bool) {
+// gateNear looks around a land, further and further out, for high ground, so that the gate stays dry as long as it can. Where the
+// ground has holders, it first looks on the lands of one: temples stand in Pip's forests, and a new owner's camp on their own.
+func gateNear(seed string, cx, cy int, whose byte) (Gate, bool) {
+	if _, _, holders := shapeIn(seed); holders != nil {
+		if g, ok := gateOn(seed, cx, cy, func(n int) bool { return holders[n] == whose }); ok {
+			return g, true
+		}
+	}
+	return gateOn(seed, cx, cy, func(int) bool { return true })
+}
+
+func gateOn(seed string, cx, cy int, may func(land int) bool) (Gate, bool) {
 	heights := map[int][]byte{} // of the lands seen before: the ground never changes, only the sea does
 	for age := len(AgeNames) - 2; age >= 0; age-- {
 		w := World{Seed: seed, Tide: age * TidesEach}
 		for ring := range Lands / gateRows / 2 {
 			for y := cy - ring; y <= cy+ring; y++ {
 				for x := cx - ring; x <= cx+ring; x++ {
-					if max(abs(x-cx), abs(y-cy)) != ring {
+					if max(abs(x-cx), abs(y-cy)) != ring || !may(y*Lands+x) {
 						continue
 					}
 					known, before := heights[y*Lands+x]

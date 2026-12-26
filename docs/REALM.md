@@ -107,7 +107,7 @@ Each land has its own small Game of Life, which lives for 600 generations. What 
 | Blinks | A guard: Škriatkovia near the temples, then Polkans, Turoňs and Lichos |
 | Travels | A Poludnica, the whirl of dust at noon |
 
-Nobody sets how many there are. Everybody can count them.
+Nobody sets how many there are. Everybody can count them. On a planet from a lantern game, whoever [held the ground](JOINED-MAP.md#who-holds-the-ground) changes it: two of three guards and whirls stay away from the player's lands, and two of three animals from Beep's.
 
 | Animal | Its gift on a trip | Its tale |
 | --- | --- | --- |

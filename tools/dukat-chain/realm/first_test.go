@@ -55,7 +55,7 @@ func TestTheFounderMakesTheFirstPlanet(t *testing.T) {
 	first, err = s.on(ctx, 0)
 	require.NoError(t, err)
 	require.Equal(t, []any{FirstPlanet, founder.String(), all[1].World, all[1].Height}, []any{first.Name, first.Founder, first.World, first.Height})
-	_, land := shapeIn(first.Seed)
+	_, land, _ := shapeIn(first.Seed)
 	require.Len(t, land, shapeSide*shapeSide)
 	require.True(t, Good(first.Seed))
 	camp, found, err := first.land(ctx, first.First)

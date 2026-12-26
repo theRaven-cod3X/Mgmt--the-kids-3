@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { LAND, PLANET, VIEW, ZOOMS, continents, firstLand, look, planetOf, shapeIn, shapedSeed, OCEAN } from '../public/planet-map.js';
+import { LAND, PLANET, VIEW, ZOOMS, continents, firstLand, holdersIn, look, planetOf, shapeIn, shapedSeed, OCEAN } from '../public/planet-map.js';
 import { readFileSync } from 'node:fs';
 import { LAMPS, SAND, DEEP, groundIn, kindsOf, lampsIn, liftIsland, planetHeights } from '../public/world-seed.js';
 import { STEPS } from '../public/world-rules.js';
@@ -33,9 +33,25 @@ test('the land of a game is the same here and on the chain', () => {
   for (const bad of ['Pip', 'Pip~', 'Pip~z', 'Pip~0', 'Pip~hh', 'Pip~!']) assert.equal(shapeIn(bad), null, bad);
 });
 
+test('whoever holds the ground decides its nature, here as on the chain', () => {
+  // The same places as in tools/dukat-chain/realm/nature_test.go.
+  const seed = `Pip~${readFileSync(new URL('../tools/dukat-chain/realm/testdata/nature.txt', import.meta.url), 'utf8').trim()}`;
+  assert.equal(print(whole(seed, 0, 0, 64, 256)), 'cbc787c21baf5b7e');
+  assert.equal(print(whole(seed, 5000, 7000, 40, 1)), 'ef058d7ee00663ef');
+  assert.equal(print(whole(seed, 4096, 8192, 64, 16)), '67903a47b8647542');
+  assert.equal(holdersIn(seed)?.length, LAND * LAND / 16);
+  const older = seed.slice(0, seed.lastIndexOf('~'));
+  assert.equal(holdersIn(older), null);
+  assert.notDeepEqual(whole(older, 4096, 8192, 64, 16).tiles, whole(seed, 4096, 8192, 64, 16).tiles);
+  for (const bad of [`${older}~`, `${older}~1`, `${seed}~1`]) assert.equal(shapeIn(bad), null, bad.slice(-9));
+});
+
 test('a planet with the land of a game can be saved', () => {
   const seed = shapedSeed(new Uint8Array(LAND * LAND).map((_, i) => i % 251), new Uint8Array(LAND * LAND));
   assert.equal(readPlanet({ seed, name: 'Kalava' })?.seed, seed);
+  const held = shapedSeed(new Uint8Array(LAND * LAND).map((_, i) => i % 251), new Uint8Array(LAND * LAND), new Uint8Array(4096).map((_, i) => i % 4));
+  assert.equal(readPlanet({ seed: held, name: 'Kalava' })?.seed, held);
+  assert.equal(readPlanet({ seed: `${seed}~1`, name: 'Kalava' }), null, 'the lands are not all there');
   assert.equal(readPlanet({ seed: seed.slice(0, -1) + '!', name: 'Kalava' }), null);
 });
 

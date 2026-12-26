@@ -484,7 +484,7 @@ func (s server) finish(ctx context.Context, player sdk.AccAddress, open LanternG
 	now, kv := sdk.UnwrapSDKContext(ctx), s.store.OpenKVStore(ctx)
 	now.GasMeter().ConsumeGas(lanternGas, "replay a lantern game")
 	g := Lanterns{Player: player.String(), World: open.World, Color: open.Color, Drawings: open.Drawings, Beep: open.Beep}
-	end, parts, marks, err := g.play()
+	end, parts, marks, held, err := g.play()
 	if err != nil {
 		return nil, err
 	}
@@ -513,7 +513,7 @@ func (s server) finish(ctx context.Context, player sdk.AccAddress, open LanternG
 		return nil, err
 	}
 	// Its land becomes a continent beside the world that came before it.
-	if err := kv.Set(key(shapePrefix, id), []byte(shapeOf(g.World, marks))); err != nil {
+	if err := kv.Set(key(shapePrefix, id), []byte(shapeOf(g.World, marks)+"~"+packRuns(held.holders()))); err != nil {
 		return nil, err
 	}
 	if err := s.arrive(ctx, id); err != nil {

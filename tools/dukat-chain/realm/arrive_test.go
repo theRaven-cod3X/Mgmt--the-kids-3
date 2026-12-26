@@ -56,7 +56,7 @@ func TestNeighboursInTheChainAreNeighboursOnTheMap(t *testing.T) {
 		require.NoError(t, err)
 		require.True(t, p.Continent() && !p.Whole() && !p.Opened())
 		require.Equal(t, []any{a.World, owner, a.Height, ReadyName(a.World)}, []any{p.World, p.Founder, p.Height, p.Name})
-		_, land := shapeIn(p.Seed)
+		_, land, _ := shapeIn(p.Seed)
 		require.Len(t, land, shapeSide*shapeSide)
 		one, found, err := p.land(ctx, p.First)
 		require.NoError(t, err)
@@ -84,7 +84,7 @@ func TestAContinentHasTheLandOfItsGame(t *testing.T) {
 	data, err := os.ReadFile("testdata/shape.txt")
 	require.NoError(t, err)
 	seed := Shaped(strings.Repeat("0", 64), string(data))
-	_, shape := shapeIn(seed)
+	_, shape, _ := shapeIn(seed)
 	require.Len(t, shape, shapeSide*shapeSide)
 	g := World{Seed: seed}.Look(shapeFar/2, shapeFar/2, shapeSide, shapeFar)
 	for i, h := range shape {
@@ -106,7 +106,7 @@ func TestAContinentHasTheLandOfItsGame(t *testing.T) {
 	require.True(t, Good(seed))
 	require.Equal(t, "plain", Shaped("plain", ""))
 	for _, bad := range []string{"plain", "plain~", "plain~z", "plain~0", "plain~" + strings.Repeat("0z", 300), "plain~hh", "plain~!"} {
-		proper, shape := shapeIn(bad)
+		proper, shape, _ := shapeIn(bad)
 		require.Equal(t, bad, proper)
 		require.Nil(t, shape)
 	}

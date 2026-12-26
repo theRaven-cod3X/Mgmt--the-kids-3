@@ -53,4 +53,7 @@ var versions = []step{
 	// The same game goes on up to a planet: every board from 512 by 512 on has its lanterns, its drawing and its answers, and
 	// the next one can be asked for when they are played (../mining/rounds.go).
 	{name: "wide-rounds"},
+	// Who holds the ground of a lantern game decides the nature of its planet: meadows, forests or rock and swamp, and who
+	// lives there (../realm/nature.go). An older planet keeps its land.
+	{name: "land-and-life"},
 }

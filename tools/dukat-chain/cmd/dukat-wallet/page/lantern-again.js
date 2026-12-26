@@ -3,7 +3,7 @@
 import { freshWorld } from './rules/shared-world.js';
 import { PIP_CELL } from './rules/duel.js';
 import { BEEP_CELL, STEPS, stepAt, cellOf, field, grownBoard, othersDraw, rivalAdds, sidesOf } from './rules/world-rules.js';
-import { LAMPS, closedIn, lampsIn, leaveMarks, liftIsland, squaresFrom, starsOf } from './rules/world-seed.js';
+import { LAMPS, closedIn, holdLamps, holdLand, lampsIn, leaveMarks, liftIsland, squaresFrom, starsOf } from './rules/world-seed.js';
 
 /**
  * @typedef {{ drawn: string | null, added: string | null, seed: number, halfSeed: number }} Drawing the player's squares as text, and what Pip and Beep chose by
@@ -34,6 +34,7 @@ export function playedAgain(game, units = []) {
         if (cell !== BEEP_CELL) liftIsland(w.marks, lamps[k], step);
       });
       leaveMarks(w.marks, life.seen());
+      if (w.held) holdLand(w.held, life.board());
       return life.board().slice();
     };
     const land = w.land, before = land.map((v, i) => v || w.mine[i]), drawing = othersDraw(before, 1, mine.length, 2 * half, seed, closed, w.beep, lamps);
@@ -50,6 +51,7 @@ export function playedAgain(game, units = []) {
     for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, board, 1, half, halfSeed, closed, true, w.beep, lamps)) board[i] = cellOf(who);
     w.half = board;
     w.board = run(board, half);
+    if (w.held) holdLamps(w.held, lamps, w.lit, n);
     const [two, beep] = sidesOf(w.board);
     w.won = two > beep;
     w.past.push({ start: w.first, half: board, drawn: mine, added: w.added });

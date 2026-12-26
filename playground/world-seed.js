@@ -7,7 +7,8 @@
 // ground and lanterns only watch, they never change who lives or dies.
 //
 // Pure: no page, no storage, no requests. Copied as it is into playground/ (scripts/shared-world.mjs).
-import { LAST_STEP, STEPS, WEEK_ANIMALS, dice, field, stampRows, stepAt, weekOf } from './world-rules.js';
+import { PIP_CELL } from './duel.js';
+import { BEEP_CELL, LAST_STEP, STEPS, WEEK_ANIMALS, dice, field, stampRows, stepAt, weekOf } from './world-rules.js';
 
 // ---------- the code ----------
 const SIGNS = '23456789CDFGHJKMNPQRTVWX'; // nothing that looks alike, and no vowels, so that no code spells a word
@@ -213,6 +214,36 @@ export function planetHeights({ high }, marks, lamps) {
   for (const lamp of lamps) for (let k = 0; k < out.length; k++) {
     const x = k % GROUND - lamp % GROUND, y = Math.floor(k / GROUND) - Math.floor(lamp / GROUND), far = x * x + y * y;
     if (far < 14 * 14) out[k] = Math.max(out[k], 128 - Math.floor(Math.sqrt(16 * far)));
+  }
+  return out;
+}
+/** How many lands a planet has each way. Each comes from FINE by FINE squares of the ground. */
+const LANDS = 64, FINE = GROUND / LANDS;
+/** An empty count of whose life has been on each land: the player's, Pip's and Beep's. @returns {number[]} */
+export const nobodysLand = () => Array(3 * LANDS * LANDS).fill(0);
+const landOn = (/** @type {number} */ k) => Math.floor(k / GROUND / FINE) * LANDS + Math.floor((k % GROUND) / FINE);
+const sideOf = (/** @type {number} */ cell) => (cell === PIP_CELL ? 1 : cell === BEEP_CELL ? 2 : 0);
+/** Counts what lives on a board at the end of a half. @param {number[]} held changed in place @param {Uint8Array} board */
+export function holdLand(held, board) {
+  const n = Math.sqrt(board.length);
+  for (let i = 0; i < board.length; i++) if (board[i]) held[sideOf(board[i]) * LANDS * LANDS + landOn(onGround(i, n))]++;
+}
+/** Counts the lanterns at the end of a round. @param {number[]} held changed in place @param {readonly number[]} lamps @param {readonly number[]} lit who lit each @param {number} n the board's width */
+export function holdLamps(held, lamps, lit, n) {
+  lamps.forEach((lamp, k) => { if (lit[k]) held[sideOf(lit[k]) * LANDS * LANDS + landOn(onGround(lamp, n))] += 12; });
+}
+/** Who holds each land: 0 nobody, 1 the player, 2 Pip and 3 Beep. It decides what grows there on the planet. Life nearby counts, and the nearest most.
+ * The chain works out the same (tools/dukat-chain/mining/holders.go). @param {readonly number[]} held @returns {Uint8Array} */
+export function holdersOf(held) {
+  const out = new Uint8Array(LANDS * LANDS), reach = 8;
+  for (let i = 0; i < out.length; i++) {
+    const x = i % LANDS, y = Math.floor(i / LANDS), felt = [0, 0, 0];
+    for (let v = Math.max(0, y - reach + 1); v <= Math.min(LANDS - 1, y + reach - 1); v++) for (let u = Math.max(0, x - reach + 1); u <= Math.min(LANDS - 1, x + reach - 1); u++) {
+      const near = (reach - Math.max(Math.abs(x - u), Math.abs(y - v))) ** 3;
+      for (let side = 0; side < 3; side++) felt[side] += held[(side * LANDS + v) * LANDS + u] * near;
+    }
+    const most = Math.max(...felt);
+    if (most) out[i] = felt.indexOf(most) + 1;
   }
   return out;
 }

@@ -68,8 +68,22 @@ func planetHeights(world uint32, marks []int) []int {
 // shapeOf writes the land down: a hexadecimal digit for each 4 by 4 squares, row by row. A letter from h on repeats the
 // digit before it, h twice and z twenty times.
 func shapeOf(world uint32, marks []int) string {
-	const fine, digits = groundSide / shapeSide, "0123456789abcdef"
-	high, out := planetHeights(world, marks), []byte{}
+	const fine = groundSide / shapeSide
+	high, out := planetHeights(world, marks), make([]byte, shapeSide*shapeSide)
+	for i := range out {
+		all := 0
+		for k := range fine * fine {
+			all += high[(i/shapeSide*fine+k/fine)*groundSide+i%shapeSide*fine+k%fine]
+		}
+		out[i] = byte(all / (fine * fine * 16))
+	}
+	return packRuns(out)
+}
+
+// packRuns writes one hexadecimal digit for each value, and counts those that follow one another.
+func packRuns(all []byte) string {
+	const digits = "0123456789abcdef"
+	out := []byte{}
 	var last byte
 	run := 0
 	end := func() {
@@ -80,12 +94,8 @@ func shapeOf(world uint32, marks []int) string {
 			}
 		}
 	}
-	for i := range shapeSide * shapeSide {
-		all := 0
-		for k := range fine * fine {
-			all += high[(i/shapeSide*fine+k/fine)*groundSide+i%shapeSide*fine+k%fine]
-		}
-		if one := digits[all/(fine*fine*16)]; one != last {
+	for _, v := range all {
+		if one := digits[v]; one != last {
 			end()
 			last = one
 		}
@@ -95,7 +105,7 @@ func shapeOf(world uint32, marks []int) string {
 	return string(out)
 }
 
-// Shape is the land that a world's lantern game made, or nothing for a world that began in another way.
+// Shape is the land that a world's lantern game made, "~", and who holds it, or nothing for a world that began in another way.
 func (k Keeper) Shape(ctx context.Context, id string) (string, error) {
 	data, err := k.store.OpenKVStore(ctx).Get(key(shapePrefix, id))
 	return string(data), err

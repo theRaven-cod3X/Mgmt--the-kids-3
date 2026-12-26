@@ -15,7 +15,7 @@ export const MOST_PLANETS = 24;
 export function readPlanet(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 2) return null;
   const { seed, name } = /** @type {Record<string, unknown>} */ (value);
-  if (typeof seed !== 'string' || !/^[0-9a-f]{16}-(?:\d|[1-5]\d|6[0-3])$/.test(seed) && !(/^[0-9a-f]{16}~[0-9a-z]{1,4096}$/.test(seed) && shapeIn(seed))) return null; // as shapedSeed in planet-map.js gives it, or planetOf before it
+  if (typeof seed !== 'string' || !/^[0-9a-f]{16}-(?:\d|[1-5]\d|6[0-3])$/.test(seed) && !(/^[0-9a-f]{16}~[0-9a-z]{1,4096}(~[0-9a-z]{1,4096})?$/.test(seed) && shapeIn(seed))) return null; // as shapedSeed in planet-map.js gives it, or planetOf before it
   return typeof name === 'string' && name.length < 100 && planetName(name) === name && !rudeText(name) ? { seed, name } : null;
 }
 /** A whole list, without what cannot be read. @param {unknown} value @returns {SavedPlanet[]} */

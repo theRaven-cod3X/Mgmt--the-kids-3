@@ -2,7 +2,7 @@
 // patterns laid without a plan. The tests of the chain (lantern_test.go) replay it.
 import { BEEP_CELL, STEPS, cellOf, dice, field, grownBoard, othersDraw, patternsOf, rivalAdds, sidesOf, stepAt } from '../../../../public/world-rules.js';
 import { PIP_CELL } from '../../../../public/duel.js';
-import { LAMPS, GROUND, closedIn, groundIn, kindsOf, lampRule, lampsIn, landShare, leaveMarks, liftIsland, rivalIn, squaresAsText, squaresFrom, startIn, starsOf } from '../../../../public/world-seed.js';
+import { LAMPS, GROUND, closedIn, groundIn, holdLamps, holdLand, nobodysLand, kindsOf, lampRule, lampsIn, landShare, leaveMarks, liftIsland, rivalIn, squaresAsText, squaresFrom, startIn, starsOf } from '../../../../public/world-seed.js';
 import { roundOn } from '../../cmd/dukat-wallet/page/lantern-again.js';
 
 /** @param {Uint8Array} board @param {number} side */
@@ -10,7 +10,7 @@ const held = (board, side) => board.reduce((sum, v) => sum + (v === side ? 1 : 0
 
 /** @param {number} world @param {number} color @param {number} seed what the drawings follow @param {import('../../../../public/world-rules.js').BeepsWay} [way] how Beep plays @param {number[]} [seeds] two for each board, what Pip and Beep choose by. Without them it is as on the website */
 export function playLanterns(world, color, seed, way, seeds) {
-  const roll = dice(seed), marks = new Uint8Array(GROUND * GROUND), out = { drawings: [], rounds: [], boards: [], marks, lamps: [], land: 0, stars: 0 };
+  const roll = dice(seed), marks = new Uint8Array(GROUND * GROUND), ground = nobodysLand(), out = { drawings: [], rounds: [], boards: [], marks, held: ground, lamps: [], land: 0, stars: 0 };
   let land = new Uint8Array(64);
   STEPS.forEach(({ size: n, gens, ink }, step) => {
     const lamps = lampsIn(world, step), closed = closedIn(world, step), [first, second] = seeds ? seeds.slice(2 * step) : [rivalIn(world) + step, rivalIn(world) + step];
@@ -48,7 +48,9 @@ export function playLanterns(world, color, seed, way, seeds) {
         if (cell !== BEEP_CELL) liftIsland(marks, lamps[k], step);
       });
       leaveMarks(marks, life.seen());
+      holdLand(ground, board);
     }
+    holdLamps(ground, lamps, lit, n);
     const [two, beep] = sidesOf(board), litNow = lit.filter((by) => by && by !== BEEP_CELL).length;
     out.lamps.push(lamps);
     out.drawings.push({ drawn: squaresAsText(drawn), added: squaresAsText(added), seed: first >>> 0, half_seed: second >>> 0 });
