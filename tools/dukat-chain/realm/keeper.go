@@ -61,6 +61,9 @@ type Games interface {
 	// land of it.
 	SharedBoard(ctx context.Context, number uint32) (hash string, ready bool, err error)
 	SharedPiece(ctx context.Context, number uint32, x, y int) ([]byte, error)
+	// WholeBoard is a world's owner and the hash of its board, once that is as wide as a planet. WholePiece is one land of it.
+	WholeBoard(ctx context.Context, id string) (owner, hash string, err error)
+	WholePiece(ctx context.Context, id string, x, y int) ([]byte, error)
 }
 
 type Keeper struct {
@@ -157,10 +160,11 @@ func (k Keeper) on(ctx context.Context, planet uint32) (*site, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &site{k, Planet{Seed: g.Seed, Born: g.Born}, g}
+	p := &site{k, Planet{Seed: g.Seed, Born: g.Born, Joined: true}, g}
 	if planet == 0 {
 		return p, nil
 	}
+	p.Planet = Planet{} // reading adds to what is there
 	found, err := k.load(ctx, numbered(planetPrefix, planet), &p.Planet)
 	if err != nil {
 		return nil, err
@@ -204,9 +208,9 @@ func (p *site) savePlayer(ctx context.Context, who sdk.AccAddress, one *Player) 
 // world is the planet as it is now, without the finished board on its first land.
 func (p *site) world(ctx context.Context) World { return World{Seed: p.Seed, Tide: p.rules.tide(ctx)} }
 
-// grown is that board, or nothing on the first planet and on the parts that ships found.
+// grown is that board, or nothing where no game of 256 by 256 squares opened the planet.
 func (p *site) grown(ctx context.Context) (*Grown, error) {
-	if p.Id == 0 || p.IsPart() || p.Shared > 0 {
+	if !p.Opened() {
 		return nil, nil
 	}
 	board, err := p.store.OpenKVStore(ctx).Get(numbered(boardPrefix, p.Id))
@@ -268,8 +272,8 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen since this trip began")
 	}
 	s := Start{World: World{Seed: k.Seed, Tide: int(msg.Tide), Grown: grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
-	if k.Shared > 0 {
-		s.Herds = herds{ctx, k.games, k.Shared}
+	if k.Shared > 0 || k.Whole() {
+		s.Herds = herds{ctx, k.games, k.Planet}
 	}
 	if s.Bridges, err = k.bridgesBefore(ctx, msg.Bridges); err != nil {
 		return nil, err

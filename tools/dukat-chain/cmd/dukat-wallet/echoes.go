@@ -105,7 +105,7 @@ func (all *walks) echoes(ctx context.Context, c *chain, planet uint32, start str
 	if err != nil {
 		bridges = nil // an older chain has none
 	}
-	w := worldOf(now)
+	w := c.worldOf(now)
 	where := func(land uint32) (x, y int) {
 		for _, g := range realm.Gates(w.Seed) {
 			if g.Land() == int(land) {

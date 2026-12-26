@@ -631,8 +631,8 @@ function status() {
     ready('camp', attacking() ? !trip.seize : !trip.camp);
     ready('home', trip.safe);
     $('pause').firstChild.textContent = paused ? 'Go on' : 'Pause';
-  } else $('under').textContent = view.zoom > SIDE ? 'This planet has ' + plural(parts().length, 'part', 'parts') + ' so far.' + (endless ? ' A ship that sails past an edge finds the next one.' : '')
-    : view.zoom === SIDE ? (endless ? 'This part of the planet has ' : 'This is the whole planet: ') + count(SIDE) + ' × ' + count(SIDE) + ' squares.' + (endless ? ' It goes on past every edge.' : '') : 'You see ' + count(view.zoom) + ' of ' + count(SIDE) + ' squares from side to side.';
+  } else $('under').textContent = view.zoom > SIDE ? (parts()[0]?.joined ? 'You know ' + plural(parts().length, 'planet', 'planets') + ' on this map. A ship that sails past an edge comes to the next one.' : 'This planet has ' + plural(parts().length, 'part', 'parts') + ' so far.' + (endless ? ' A ship that sails past an edge finds the next one.' : ''))
+    : view.zoom === SIDE ? (endless && !parts()[0]?.joined ? 'This part of the planet has ' : 'This is the whole planet: ') + count(SIDE) + ' × ' + count(SIDE) + ' squares.' + (!endless ? '' : parts()[0]?.joined ? ' Past every edge lies the next planet.' : ' It goes on past every edge.') : 'You see ' + count(view.zoom) + ' of ' + count(SIDE) + ' squares from side to side.';
   $('closer').disabled = view.zoom === ZOOMS[0];
   $('further').disabled = view.zoom === ZOOMS.at(-1);
 }

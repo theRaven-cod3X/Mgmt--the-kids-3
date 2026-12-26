@@ -129,6 +129,7 @@ test('a world always has one next step', () => {
     ['looking', { ...w, asked: {}, stake: '1 DUKT' }, looks], ['finish', { ...w, asked: {}, stake: '1 DUKT' }, found],
     ['playing', { ...wide, next: undefined, playing: {} }], ['beep', wide], ['grow', wide, null, met], ['grow', { ...wide, side: B.BEEP_JOINS / 2 }],
     ['beep', { ...wide, side: PLANET, next: undefined }, null, met], ['vote', { ...w, side: 512, next: undefined }], ['empty', { ...w, generations: 0, next: undefined }],
+    ['join', { ...w, side: PLANET, next: undefined, opens: true, joins: true }, null, { [PLANET]: {} }],
     ['planet', { ...w, side: PLANET, next: undefined, opens: true }, null, { [PLANET]: {} }], ['done', { ...w, side: PLANET, next: undefined }, null, { [PLANET]: {} }],
     ['visit', { ...w, side: PLANET, next: undefined, planet: {} }, null, { [PLANET]: {} }],
     ['planet-look', { ...w, sought: { mine: true } }], ['planet-looking', { ...w, sought: { mine: true } }, { ...looks, planet: true }], ['planet-found', { ...w, sought: { mine: true } }, { ...found, planet: true }],

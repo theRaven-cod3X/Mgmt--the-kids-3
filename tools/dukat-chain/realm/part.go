@@ -13,13 +13,15 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
-// A planet has no end. It begins with one part of 16,384 by 16,384 squares, and open sea lies around it. A ship that
+// A planet that a game of 256 by 256 squares opened has no end. It begins with one part of 16,384 by 16,384 squares, and open sea lies around it. A ship that
 // sails past the edge finds the next part, as wide as the first and with as much sea around it. So a planet grows where
 // people go.
 //
 // A part is stored like a planet, under a number of its own: with its own lands, animals, stores and trips, and a sea
 // that begins to rise when it is found. Everything on the older parts stays as it is. What a part looks like follows
 // from the planet's seed and its place, so all captains who sail that way find the same one.
+//
+// On the map of all planets it is otherwise: past the edge of one planet lies the next (joined.go).
 
 const (
 	// PartContinents is how many pieces of dry land a part has at least, and PartLands how many lands each of them
@@ -36,6 +38,9 @@ var Beyond = [5][2]int32{1: {0, -1}, 2: {1, 0}, 3: {0, 1}, 4: {-1, 0}}
 
 // IsPart says whether this is a part that a ship found, and not where a planet began.
 func (p Planet) IsPart() bool { return p.East != 0 || p.South != 0 }
+
+// Opened says whether a game of 256 by 256 squares opened this planet, so that its board is the first land.
+func (p Planet) Opened() bool { return p.Id > 0 && !p.IsPart() && p.Shared == 0 && !p.Joined }
 
 // Root is the number of the planet that this is a part of.
 func (p Planet) Root() uint32 {

@@ -5,7 +5,7 @@ import { BEEP_JOINS } from './beep.js';
 export const FIRST = 32, PLANET = 16384;
 /**
  * What this asks about a world, and about the search.
- * @typedef {{ id: string, settled: boolean, side: number, generations: number, stake?: string, asked?: unknown, playing?: unknown, next?: unknown, sought?: { mine: boolean }, opens?: boolean, planet?: unknown }} World
+ * @typedef {{ id: string, settled: boolean, side: number, generations: number, stake?: string, asked?: unknown, playing?: unknown, next?: unknown, sought?: { mine: boolean }, opens?: boolean, joins?: boolean, planet?: unknown }} World
  * @typedef {{ world: string, found: boolean, planet?: boolean }} Search
  */
 
@@ -31,6 +31,7 @@ export function nextStep(w, search, met) {
   if (w.next) return 'grow';
   if (!w.generations) return 'empty';
   if (w.side < PLANET) return 'vote';
+  if (w.joins) return 'join';
   return w.opens ? 'planet' : w.planet ? 'visit' : 'done';
 }
 

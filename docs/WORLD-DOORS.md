@@ -35,7 +35,8 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 
 | Question | Answer |
 | --- | --- |
-| `GET /api/planets?address=` | All `planets`: `id`, `name`, `tide`, `mine` when this wallet opened it, and `world`, the game it came from. A planet grows by parts, which are in the same list: `of` is the planet's number, `east` and `south` say how many parts it lies from the first one, and `found` is true when this wallet's ship found it. `endless` is false on a chain whose planets do not grow |
+| `GET /api/planets?address=` | All `planets`: `id`, `name`, `tide`, `mine` when this wallet opened it, and `world`, the game it came from. A planet grows by parts, which are in the same list: `of` is the planet's number, `east` and `south` say how many parts it lies from the first one, and `found` is true when this wallet's ship found it. `endless` is false on a chain whose planets do not grow. Planets with `joined` lie on the [map of all planets](JOINED-MAP.md): `of` is 0, `east` and `south` are their place, and those the wallet cannot see are left out |
+| `GET /api/map?address=` | The map of all planets. `spots` are the planets this wallet can see: `planet`, its place `e` and `s`, `kind` (`player` or `common`), `seed`, `name`, `mine` and `found`. `base` is where the player stands, `around` the eight places with `conquered`, `seen` the earlier bases, `own` the own planets. `ready` are finished boards without a place, `joining` those that wait, with their three `offers`. Without an address it tells only what everybody sees |
 | `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
@@ -132,6 +133,9 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 | `launch` | `planet`, `name` | Builds a ship from the goods there |
 | `sail` | | Hands in the voyage that has arrived. `result.first` when the player can walk there from now on |
 | `give_ship` | `ship`, `to` | Gives the ship's NFT away |
+| `join_map` | `world`, `name` | Names a finished board's planet and asks for three places. Warn the player first: the name is public and stays |
+| `take_place` | `world`, `offer` from 1, `east`, `south` | Takes one of the three. The place is given too, so that nobody signs for another one |
+| `move_on` | `east`, `south` | Makes that planet the base |
 
 `dukat-wallet` writes the transaction and a sentence for it, and Keplr shows both before anybody signs. A client never writes one itself.
 

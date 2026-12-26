@@ -217,7 +217,18 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 				w.WriteHeader(http.StatusForbidden)
 				return
 			}
-			out, err := do(r)
+			out, err := func() (out any, err error) {
+				defer func() {
+					if e := recover(); e != nil {
+						missing, ok := e.(noPiece) // atlas.go
+						if !ok {
+							panic(e)
+						}
+						err = missing.error
+					}
+				}()
+				return do(r)
+			}()
 			if err != nil {
 				w.WriteHeader(http.StatusBadRequest)
 				out = object{"error": err.Error()}
@@ -320,6 +331,13 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 			return nil, err
 		}
 		return out.list(r.Context(), c, who)
+	})
+	answer("GET /api/map", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return out.atlas(r.Context(), c, who)
 	})
 	answer("GET /api/ships", func(r *http.Request, c *chain) (any, error) {
 		who, err := whose(r)

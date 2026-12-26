@@ -1,6 +1,8 @@
 # One map for all planets
 
-Every planet lies on one map of squares, side by side, with Slovjacko in the middle. **Today this is a practice map**: the page `map.html` of `dukat-wallet page`, with players who are made up. Nothing of it goes to the chain yet. The rule is in [`public/planet-atlas.js`](../public/planet-atlas.js), the cube in [`public/planet-cube.js`](../public/planet-cube.js).
+Every planet lies on one map of squares, side by side, with Slovjacko in the middle. The chain keeps it. The page `map.html` of `dukat-wallet page` shows it to a connected wallet. Without one, it is a practice map with players who are made up, and nothing of that goes to the chain.
+
+The rule is written twice, in [`public/planet-atlas.js`](../public/planet-atlas.js) for the page and in [`realm/atlas.go`](../tools/dukat-chain/realm/atlas.go) for the chain, and a test lets both draw the same 150 planets. The chain's part is in [`realm/joined.go`](../tools/dukat-chain/realm/joined.go), the cube in [`public/planet-cube.js`](../public/planet-cube.js).
 
 ## Who lies where
 
@@ -10,15 +12,29 @@ Every planet lies on one map of squares, side by side, with Slovjacko in the mid
 - **Another planet of the same owner** is offered up to three free sides of those they have.
 - **Only a ship crosses** from one planet to the next. If nobody has been where it goes, it finds a common planet there.
 
-For these rules a place has four sides, and corners don't count. The offer follows from the map and one line of text, in whole numbers. On the chain that will be the hash of the block after the request.
+For these rules a place has four sides, and corners don't count. The offer follows from the map and one line of text, in whole numbers. On the chain that line comes from the state of the block before, which nobody knows when they ask.
+
+## How a board joins
+
+1. The owner of a [finished board](LIFE-MINING.md#on-to-the-size-of-a-planet) opens the map and gives the planet a **name**. Everyone can see it, and it stays for good. The page says so before anything is signed, refuses rude words and has names ready. Joining costs 0.01 dukát for the NFT of the first land.
+2. The chain looks for the planet's land, at 40 seeds a block, until one has six continents with room for 150 lands each. The seed follows from the board, and what is alive on the board says who lives where, as on a [shared planet](PLANET.md#the-finished-board-makes-the-land).
+3. It draws three places. They stay the same for a week, so asking again changes nothing. If somebody else takes one of them, the owner may ask for new ones at once.
+4. The owner picks one. The planet lies there from that block on, and the owner has a camp on its first land. Common planets that this brings to life appear in the same block.
+
+A planet that was opened from a board of 256 × 256 stays as it is, outside the map. So does a chain's older planet. What captains had found around Slovjacko before the upgrade `joined-map` becomes common planets on the map.
+
+When a [shared planet](PLANET.md) is finished, it waits. The next common planet that comes to life or is found is that one.
 
 ## Eight around you
 
 A player stands on a base, at first their own planet, and sees only the eight places around it, corners too. Everything else is dark.
 
-- **Conquering a place** means to sail there, beat the guards of one land and build a camp. Then the player's flag stands there. The planet stays with its owner, and nothing is taken from anybody. On the practice map one press does it.
+- **Conquering a place** means to sail there, beat the guards of one land and build a camp. Then the player's flag stands there. The planet stays with its owner, and nothing is taken from anybody. On the practice map one press does it. On the real one it is a trip that brings a land home. A player's own planets count as conquered.
 - **Open sea** has to be sailed first, and then there is a common planet to conquer. A corner is two crossings away.
-- **With all eight conquered** the player may move on to one of them. It becomes the base, and the places around it come out of the dark. Three of them are new if it lies to the side, and five at a corner. What was seen before stays on the map.
+- **With all eight conquered** the player may move on to one of them. It becomes the base, and the places around it come out of the dark. Three of them are new if it lies to the side, and five at a corner. What was seen before stays on the map. The way back to an own planet or an earlier base is always open.
+- **A player without a planet** begins on Slovjacko.
+
+The chain keeps to this. It refuses a voyage to a place that is out of reach and a move before all eight are conquered. What `dukat-wallet` tells a player leaves out the planets they cannot see. The chain itself is public, so whoever asks a node directly can read them all.
 
 ## The cube
 
@@ -30,4 +46,4 @@ A program let made-up players join who pick evenly among their three places. Wit
 
 ## Not there yet
 
-The chain's part, the voyage itself on this map, and names that are kept anywhere but in the browser. Nobody but its makers has tried the map.
+Names for planets on the website. A way to hide a hurtful name that somebody signed without our page: the map then shows "Planet 27", but other pages still show the name. Nobody but its makers has tried the map, and no board has grown to the full size on a real chain, which takes about 25 hours of searching.

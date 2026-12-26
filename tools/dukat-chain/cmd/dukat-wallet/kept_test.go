@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -121,5 +123,26 @@ func TestAnEchoTakesTheSameWay(t *testing.T) {
 	m.Log = m.Log[:len(m.Log)-1]
 	if echoOf(m, 9, realm.World{Seed: "Pip"}, nil, nil, nil, 0) != nil {
 		t.Fatal("a trip without an end has an echo")
+	}
+}
+
+// On a planet that grew from a board, the trip still knows whose board it is.
+func TestATripKeepsItsBoard(t *testing.T) {
+	b, dir := &board{Node: "n", Chain: "c", World: "w"}, t.TempDir()
+	who := keeping(dir).guest()
+	for i := range realm.Lands * realm.Lands { // so that nothing asks a node
+		pieces.known[fmt.Sprintf("c 0 w %d %d", i%realm.Lands, i/realm.Lands)] = bytes.Repeat([]byte{0x33}, 256*256/8)
+	}
+	defer clear(pieces.known)
+	g := realm.Gates("Pip")[0]
+	s := realm.Start{World: realm.World{Seed: "Pip", Herds: b}, Player: who, Number: 1, X: g.X, Y: g.Y, Friend: -1, Room: 4}
+	trip, err := again(s, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keeping(dir).save(&walk{Trip: trip, planet: 3, chain: "c"})
+	back := keeping(dir).trip(who)
+	if back == nil || !reflect.DeepEqual(back.World.Herds, b) {
+		t.Fatal("the board is forgotten")
 	}
 }

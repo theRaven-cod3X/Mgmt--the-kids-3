@@ -13,6 +13,7 @@
 </head>
 <body>
 <header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span>
 <nav class="rooms" aria-label="Pages"><a href="game.html">Create the block world</a><a href="realm.html" aria-current="true">Block Worlds</a><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="life.html">Testing grounds</a></nav>
 </header>
 <main class="atlas">
@@ -23,14 +24,15 @@
     <p class="where" id="where"></p>
   </div>
   <div class="desk">
-    <p class="kick">Practice map</p>
+    <p class="kick" id="kick">Practice map</p>
     <h1 id="title" tabindex="-1">A planet of your own</h1>
     <p id="says"></p>
     <form id="naming" class="step">
       <label for="name">Its name</label>
       <div class="row"><input id="name" maxlength="24" autocomplete="off" spellcheck="false"><button type="button" id="other-name">Another name</button></div>
       <p class="wrong" id="wrong" role="alert" hidden></p>
-      <div class="row"><button class="go">Find its place</button><button type="button" id="other-planet">Another planet</button></div>
+      <p data-real hidden><b>Everyone can see this name, and it stays for good. Don’t use a real name.</b> It costs a hundredth of a test dukát for the first land, and the network’s fee.</p>
+      <div class="row"><button class="go">Find its place</button><button type="button" id="other-planet" data-practice>Another planet</button><button type="button" id="later" data-real hidden>Later</button></div>
     </form>
     <div id="offers" class="step" hidden></div>
     <div id="home" class="step" hidden>
@@ -38,11 +40,20 @@
       <div id="eight" role="group" aria-label="The eight places around your base"></div>
       <button class="go" id="fight" hidden>Free a land here</button>
       <div class="row"><button id="view">See the map</button><button id="back" hidden>Back to your base</button></div>
-      <details><summary>Try more</summary><div class="row"><button id="one">A player joins</button><button id="ten">Ten players join</button><button id="second">Grow another planet</button><button id="skip">Conquer all eight at once</button></div></details>
+      <div class="row" id="bases" data-real hidden></div>
+      <details data-practice><summary>Try more</summary><div class="row"><button id="one">A player joins</button><button id="ten">Ten players join</button><button id="second">Grow another planet</button><button id="skip">Conquer all eight at once</button></div></details>
     </div>
     <p id="news" role="status"></p>
-    <p class="quiet small">Every other player here is made up. Your map is kept in this browser only, and nothing goes to the chain. <button id="anew" class="plain">Begin again</button></p>
+    <p class="wrong" id="trouble" role="alert" hidden></p>
+    <p class="quiet small" data-practice>Every other player here is made up. Your map is kept in this browser only, and nothing goes to the chain. <button id="anew" class="plain">Begin again</button></p>
+    <div id="closed" class="step"><p class="quiet small">Connect your wallet to see your place on the real map.</p><button id="connect">Connect Keplr</button>
+      <p class="quiet small" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p></div>
+    <div class="row"><button id="switch" hidden>Practice map</button><a class="button" href="sail.html" data-real hidden>Harbour</a></div>
   </div>
 </main>
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
 </body>
 </html>

@@ -67,7 +67,7 @@ After 256 × 256 comes 512 × 512, where life has to go on developing for 18,000
 
 Which 512 × 512 squares of a wide board are searched follows from the world's history. Several boards wait for one another: the chain plays one at a time.
 
-**At 16,384 × 16,384 the board is finished.** It stays as it is, it stays its owner's, and nobody can ask for more of it. The owner can begin another world with a new match.
+**At 16,384 × 16,384 the board is finished.** It stays as it is, it stays its owner's, and nobody can ask for more of it. The owner gives it a name and a place on the [map of all planets](JOINED-MAP.md), and can begin another world with a new match.
 
 **It is not the shared planet.** All validators grow [one planet together](PLANET.md), and no player's own board becomes a second one. A world is planted there with its first 512 × 512 squares at most, so that everybody finds room.
 

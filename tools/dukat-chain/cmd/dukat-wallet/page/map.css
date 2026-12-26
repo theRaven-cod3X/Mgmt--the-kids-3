@@ -27,6 +27,7 @@ input:focus-visible{outline:3px solid var(--hue)}
 #eight .base{background:var(--here);color:var(--ink);font-weight:800}#eight .base small{color:var(--ink)}
 #eight [aria-current]{box-shadow:inset 0 0 0 4px var(--word)}
 #count{font-weight:800}
+#bases:empty,[hidden]{display:none!important}
 summary{min-height:44px;display:list-item;padding-block:10px;font-weight:800;cursor:pointer;color:var(--hue)}
 #news{min-height:3em;font-weight:750;color:var(--hue)}
 .plain{display:inline;min-height:0;padding:0;background:none;clip-path:none;color:var(--hue);font:inherit;font-weight:800;text-decoration:underline}.plain:hover{background:none}

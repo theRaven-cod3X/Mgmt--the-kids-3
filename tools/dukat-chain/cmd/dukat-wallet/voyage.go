@@ -115,15 +115,26 @@ func (all *walks) harbour(ctx context.Context, c *chain, who sdk.AccAddress) (an
 		return nil, plain(err)
 	}
 	planets, ships := []planetView{}, []shipView{}
-	for _, p := range found {
-		planets = append(planets, viewOfPlanet(p, who))
+	s, err := c.sight(ctx, who)
+	if err != nil && now.Planet.Joined { // a chain from before the map has no travellers
+		return nil, err
 	}
-	out := object{"doors": realmDoors, "chainId": c.ChainID, "height": status.SyncInfo.LatestBlockHeight, "planets": planets, "endless": now.Endless, "cost": realm.ShipCost, "voyage": nil}
+	mine := []realm.ShipNFT{}
 	if who != nil {
-		mine, err := c.ships(ctx, who.String())
-		if err != nil {
+		if mine, err = c.ships(ctx, who.String()); err != nil {
 			return nil, err
 		}
+	}
+	for _, p := range found {
+		if s.sees(p) || slices.ContainsFunc(mine, func(s realm.ShipNFT) bool { return s.Planet == p.Id }) {
+			planets = append(planets, viewOfPlanet(p, who))
+		}
+	}
+	out := object{"doors": realmDoors, "chainId": c.ChainID, "height": status.SyncInfo.LatestBlockHeight, "planets": planets, "endless": now.Endless, "cost": realm.ShipCost, "voyage": nil}
+	if who != nil && now.Planet.Joined {
+		out["base"] = viewOfPlace(s.Traveller.Base)
+	}
+	if who != nil {
 		for _, s := range mine {
 			ships = append(ships, shipView{s.Id, s.Name, s.Planet, s.Voyages, s.Hits, s.Longest})
 		}
@@ -180,7 +191,15 @@ func (all *walks) sail(r *http.Request, c *chain) (any, error) {
 		return nil, errors.New("there is no such planet")
 	}
 	var to *realm.Planet
-	if ask.Beyond > 0 {
+	if from.Joined && ask.Beyond > 0 {
+		if int(ask.Beyond) >= len(realm.Beyond) {
+			return nil, errors.New("there is no such edge")
+		}
+		place := from.Spot().Beside(ask.Beyond)
+		if to = at(func(p realm.Planet) bool { return p.Joined && p.Spot() == place }); to == nil {
+			to = &realm.Planet{Name: "open sea", Joined: true, MapEast: place.East, MapSouth: place.South}
+		}
+	} else if ask.Beyond > 0 {
 		east, south, err := from.Next(ask.Beyond)
 		if err != nil {
 			return nil, err
@@ -195,12 +214,32 @@ func (all *walks) sail(r *http.Request, c *chain) (any, error) {
 	} else if ask.To == s.Planet {
 		return nil, errors.New("the ship lies there already")
 	}
+	if to.Joined { // the chain asks for the same, and it would be a pity to find out after the voyage
+		sees, err := c.sight(r.Context(), who)
+		if err != nil {
+			return nil, err
+		}
+		if !to.Spot().Touches(sees.Traveller.Base) {
+			been := false
+			if to.Id > 0 || to.Spot() == (realm.Place{}) {
+				p, err := realm.NewQueryClient(c).Player(r.Context(), &realm.QueryPlayerRequest{Planet: to.Id, Address: who.String()})
+				if err != nil {
+					return nil, plain(err)
+				}
+				been = p.Player.Reached(to.Id)
+			}
+			if !been {
+				return nil, errors.New("this place is out of reach. Conquer the eight around your base first")
+			}
+		}
+	}
+	coast, other, length := realm.Crossing(*from, *to)
 	p, err := realm.NewQueryClient(c).Player(r.Context(), &realm.QueryPlayerRequest{Planet: s.Planet, Address: who.String()})
 	if err != nil {
 		return nil, plain(err)
 	}
-	v := &crossing{chain: c.ChainID, from: s.Planet, to: to.Id, beyond: ask.Beyond, goal: planetName(*to), name: s.Name, Voyage: realm.Sail(realm.Passage{From: from.Seed, To: to.Seed,
-		Length: realm.Way(*from, *to), Player: who.String(), Ship: s.Id, Number: s.Voyages + 1, Planks: p.Player.Planks()}, nil)}
+	v := &crossing{chain: c.ChainID, from: s.Planet, to: to.Id, beyond: ask.Beyond, goal: planetName(*to), name: s.Name, Voyage: realm.Sail(realm.Passage{From: coast, To: other,
+		Length: length, Player: who.String(), Ship: s.Id, Number: s.Voyages + 1, Planks: p.Player.Planks()}, nil)}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	all.sails[who.String()] = v

@@ -20,6 +20,8 @@ export const SHARED_FILES = {
   'planet-map.js': ['playground', 'apps/dukat/src/lib', WALLET],
   'planet-atlas.js': [WALLET],
   'planet-cube.js': [WALLET],
+  'nickname.js': [WALLET],
+  'handle.js': [WALLET],
   'shared-world.js': ['playground'],
   'shared-world.css': ['playground'],
 };

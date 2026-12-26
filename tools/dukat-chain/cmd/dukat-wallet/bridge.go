@@ -115,7 +115,7 @@ func (v *realmView) bridgesOf(ctx context.Context, c *chain, now *realm.QueryRea
 	if err != nil {
 		return err
 	}
-	w := worldOf(now)
+	w := c.worldOf(now)
 	for n, r := range realm.Builders {
 		one := roleView{Role: r, Cost: r.Cost, Swap: player.Goods.Swap(r.Cost, player.Goods)}
 		switch n {
