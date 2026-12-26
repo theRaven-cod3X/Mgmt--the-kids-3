@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'De första sex brädena som kedjans första plånbok spelar blir dess land. Tills dess kan ingen gå där.',
 	'That is your wallet.': 'Det är din plånbok.',
 	'Map the first planet for hidden walks': 'Kartlägga den första planeten för dolda vandringar',
+	'Prove hidden walks for players who choose this computer': 'Bevisa dolda vandringar för spelare som väljer den här datorn',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Dolda vandringar: Spelaren betalar 1 groš för varje bevis, inte potten. Din dator får veta var spelaren går, så behåll det för dig själv.',
 };
 
 export const chain: Book = {

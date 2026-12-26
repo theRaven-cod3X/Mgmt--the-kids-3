@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'Ang unang anim na board na lalaruin ng unang wallet ng chain na ito ang magiging lupain nito. Hanggang noon, walang makakalakad doon.',
 	'That is your wallet.': 'Wallet mo iyon.',
 	'Map the first planet for hidden walks': 'Imapa ang unang planeta para sa mga nakatagong lakad',
+	'Prove hidden walks for players who choose this computer': 'Patunayan ang mga nakatagong lakad para sa mga manlalarong pumili sa computer na ito',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Mga nakatagong lakad: ang manlalaro ang nagbabayad ng 1 groš sa bawat patunay, hindi ang pondo. Malalaman ng computer mo kung saan naglalakad ang manlalaro, kaya huwag mo itong ipagsabi.',
 };
 
 export const chain: Book = {

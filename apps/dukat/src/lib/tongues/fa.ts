@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'شش صفحهٔ نخستی که اولین کیف پول این زنجیره بازی کند سرزمینش می‌شود. تا آن زمان کسی نمی‌تواند آنجا راه برود.',
 	'That is your wallet.': 'این کیف پول توست.',
 	'Map the first planet for hidden walks': 'نقشه‌برداری از سیارهٔ نخست برای پیاده‌روی‌های پنهان',
+	'Prove hidden walks for players who choose this computer': 'اثبات پیاده‌روی‌های پنهان برای بازیکنانی که این رایانه را انتخاب می‌کنند',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'پیاده‌روی‌های پنهان: برای هر اثبات بازیکن 1 groš می‌پردازد، نه صندوق. رایانهٔ تو می‌فهمد آن بازیکن کجا راه می‌رود، پس آن را پیش خودت نگه دار.',
 };
 
 export const chain: Book = {

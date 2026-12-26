@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'Οι πρώτοι έξι πίνακες που παίζει το πρώτο πορτοφόλι αυτής της αλυσίδας γίνονται η γη του. Ως τότε κανείς δεν μπορεί να περπατήσει εκεί.',
 	'That is your wallet.': 'Είναι το δικό σου πορτοφόλι.',
 	'Map the first planet for hidden walks': 'Χαρτογράφηση του πρώτου πλανήτη για κρυφούς περιπάτους',
+	'Prove hidden walks for players who choose this computer': 'Απόδειξη κρυφών περιπάτων για παίκτες που επιλέγουν αυτόν τον υπολογιστή',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Κρυφοί περίπατοι: για κάθε απόδειξη πληρώνει 1 groš ο παίκτης, όχι το ταμείο. Ο υπολογιστής σου μαθαίνει πού περπατά αυτός ο παίκτης, γι’ αυτό κράτησέ το για σένα.',
 };
 
 export const chain: Book = {

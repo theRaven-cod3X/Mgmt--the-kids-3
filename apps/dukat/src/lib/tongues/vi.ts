@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'Sáu bàn đầu tiên mà chiếc ví đầu tiên của chuỗi này chơi sẽ thành đất của nó. Đến lúc đó chưa ai đi lại ở đó được.',
 	'That is your wallet.': 'Đó là ví của bạn.',
 	'Map the first planet for hidden walks': 'Lập bản đồ hành tinh đầu tiên cho những chuyến đi ẩn',
+	'Prove hidden walks for players who choose this computer': 'Chứng minh những chuyến đi ẩn cho người chơi chọn máy tính này',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Chuyến đi ẩn: người chơi trả 1 groš cho mỗi bằng chứng, không phải quỹ chung. Máy tính của bạn biết người chơi đó đi ở đâu, vì vậy hãy giữ kín.',
 };
 
 export const chain: Book = {

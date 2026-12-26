@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'Az első hat tábla, amelyet ennek a láncnak az első tárcája játszik, lesz a földje. Addig senki sem sétálhat ott.',
 	'That is your wallet.': 'Ez a te tárcád.',
 	'Map the first planet for hidden walks': 'Az első bolygó feltérképezése a rejtett sétákhoz',
+	'Prove hidden walks for players who choose this computer': 'Rejtett séták bizonyítása azoknak a játékosoknak, akik ezt a gépet választják',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Rejtett séták: minden bizonyításért a játékos fizet 1 grošt, nem a közös alap. A géped megtudja, merre jár az a játékos, ezért tartsd meg magadnak.',
 };
 
 export const chain: Book = {

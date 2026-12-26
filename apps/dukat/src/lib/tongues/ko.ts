@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': '이 체인의 첫 지갑이 두는 첫 여섯 판이 그 땅이 돼요. 그때까지는 아무도 그곳을 걸을 수 없어요.',
 	'That is your wallet.': '바로 내 지갑이에요.',
 	'Map the first planet for hidden walks': '숨은 산책을 위해 첫 행성의 지도 만들기',
+	'Prove hidden walks for players who choose this computer': '이 컴퓨터를 고른 플레이어의 숨은 산책 증명하기',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': '숨은 산책: 증명 하나마다 기금이 아니라 플레이어가 1 groš를 냅니다. 내 컴퓨터는 그 플레이어가 어디를 걷는지 알게 되니 혼자만 알고 계세요.',
 };
 
 export const chain: Book = {

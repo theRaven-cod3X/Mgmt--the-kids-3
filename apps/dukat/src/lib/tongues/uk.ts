@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'Перші шість дощок, які зіграє перший гаманець цього ланцюга, стануть його землею. До того часу там ніхто не може ходити.',
 	'That is your wallet.': 'Це твій гаманець.',
 	'Map the first planet for hidden walks': 'Складати карту першої планети для прихованих прогулянок',
+	'Prove hidden walks for players who choose this computer': 'Доводити приховані прогулянки для гравців, які вибрали цей комп’ютер',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Приховані прогулянки: за кожен доказ 1 groš платить гравець, а не фонд. Твій комп’ютер дізнається, де йде цей гравець, тому нікому про це не розповідай.',
 };
 
 export const chain: Book = {

@@ -2369,6 +2369,8 @@ export const words: Book = {
 	'The first six boards that this chain’s first wallet plays become its land. Until then nobody can walk there.': 'Mbao sita za kwanza ambazo pochi ya kwanza ya mnyororo huu hucheza huwa ardhi yake. Hadi hapo hakuna anayeweza kutembea huko.',
 	'That is your wallet.': 'Hiyo ni pochi yako.',
 	'Map the first planet for hidden walks': 'Kuchora ramani ya sayari ya kwanza kwa matembezi yaliyofichwa',
+	'Prove hidden walks for players who choose this computer': 'Kuthibitisha matembezi yaliyofichwa kwa wachezaji wanaochagua kompyuta hii',
+	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Matembezi yaliyofichwa: mchezaji hulipa 1 groš kwa kila uthibitisho, si mfuko. Kompyuta yako hujua mchezaji huyo anatembea wapi, kwa hiyo usimwambie mtu.',
 };
 
 export const chain: Book = {
