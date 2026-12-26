@@ -9,7 +9,7 @@ import (
 	txtypes "github.com/cosmos/cosmos-sdk/types/tx"
 )
 
-// The Block Worlds also run inside the desktop app's window (page/in-app.js). The page then has no Keplr. It writes what
+// Lanterntide also runs inside the desktop app's window (page/in-app.js). The page then has no Keplr. It writes what
 // the player wants to do, and this process, which holds the keys, reads it again and says in its own words what it is
 // before anybody signs. So the page decides nothing: not the fee, not the words, and nothing outside the game.
 

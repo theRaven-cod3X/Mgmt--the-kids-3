@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
@@ -33,7 +34,7 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 
 	// The day's job, by two of three computers. The third one lies.
 	for _, k := range c.operators {
-		require.Zero(t, c.send(k, offer(k, "", "maps")).Code)
+		require.Zero(t, c.send(k, offer(k, "", "maps", "proofs")).Code)
 	}
 	c.hour(1)
 	var rules realm.QueryRealmResponse
@@ -73,7 +74,7 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 
 	// Two walks of up to 200 squares to somewhere else.
 	salts := []hidden.Number{hidden.Fresh(), hidden.Fresh()}
-	step := func(i int) *realm.MsgWalkHidden {
+	next := func(i int) hidden.Walk {
 		var way []hidden.Place
 		for far := 150; len(way) == 0; far -= 10 {
 			for _, to := range []hidden.Place{{X: at.X + far, Y: at.Y}, {X: at.X, Y: at.Y + far}, {X: at.X - far, Y: at.Y}, {X: at.X, Y: at.Y - far}} {
@@ -89,11 +90,16 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 		} else {
 			walk.Salt = salts[i-1][:]
 		}
-		began := time.Now()
-		proof, public, err := prove.Prove(ground, starts, walk, hidden.Bind("dukat-workshop-test", me, 0, uint32(i+1)))
-		require.NoError(t, err)
 		at = way[len(way)-1]
-		t.Log("walk", i+1, "of", len(way)-1, "steps, proved in", time.Since(began))
+		return walk
+	}
+	bound := func(i int) hidden.Number { return hidden.Bind("dukat-workshop-test", me, 0, uint32(i+1)) }
+	step := func(i int) *realm.MsgWalkHidden {
+		walk := next(i)
+		began := time.Now()
+		proof, public, err := prove.Prove(ground, starts, walk, bound(i))
+		require.NoError(t, err)
+		t.Log("walk", i+1, "of", len(walk.Path)-1, "steps, proved in", time.Since(began))
 		return &realm.MsgWalkHidden{Player: me, To: public.To[:], Tide: uint32(world.Tide), Proof: proof}
 	}
 	now := func() uint32 {
@@ -126,7 +132,60 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 	w.must(player, one)
 	require.Equal(t, int64(realm.WalkFee+sendFee), had-w.balance(account(player)))
 	require.NotZero(t, w.send(player, one).Code, "a proof is good once")
-	w.must(player, step(1))
+
+	// A validator's computer makes the second one.
+	helper, other := c.operators[0], c.operators[1]
+	operator := func(k *secp256k1.PrivKey) string { return sdk.ValAddress(account(k)).String() }
+	key, err := prove.NewLetterKey()
+	require.NoError(t, err)
+	hiddenWalk := next(1)
+	letter, err := prove.Write(hiddenWalk, bound(1), key.Public())
+	require.NoError(t, err)
+	end, err := hidden.Note(at, salts[1][:])
+	require.NoError(t, err)
+	asks := &realm.MsgAskProof{Player: me, Operator: operator(helper), To: end[:], Tide: uint32(world.Tide), Letter: letter}
+	require.Contains(t, w.send(player, asks).Log, "not ready")
+	require.NotZero(t, w.send(rival, &realm.MsgOfferProofs{Sender: account(rival).String(), Operator: operator(helper), Key: key.Public()}).Code)
+	w.must(helper, &realm.MsgOfferProofs{Sender: account(helper).String(), Operator: operator(helper), Key: key.Public()})
+	short := *asks
+	short.Letter = letter[1:]
+	require.NotZero(t, w.send(player, &short).Code)
+	had = w.balance(account(player))
+	w.must(player, asks)
+	require.Equal(t, int64(realm.WalkFee+realm.HelpFee+sendFee), had-w.balance(account(player)))
+	drop := &realm.MsgDropProof{Player: me}
+	require.Contains(t, w.send(player, asks).Log, "is making the proof")
+	require.Contains(t, w.send(player, open(salts[0])).Log, "is making the proof")
+	require.Contains(t, w.send(player, drop).Log, "10 more minutes")
+	c.block(realm.HelpWait*time.Second, nil)
+	had = w.balance(account(player))
+	w.must(player, drop) // nobody came, so everything comes back
+	require.Equal(t, int64(realm.WalkFee+realm.HelpFee-sendFee), w.balance(account(player))-had)
+	require.NotZero(t, w.send(player, drop).Code)
+	w.must(player, asks)
+	var asked realm.QueryProofsResponse
+	w.ask("Proofs", &realm.QueryProofsRequest{Operator: operator(other)}, &asked)
+	require.Equal(t, []realm.ProofHelper{{Operator: operator(helper), Key: key.Public()}}, asked.Helpers)
+	require.Empty(t, asked.Wishes)
+	w.ask("Proofs", &realm.QueryProofsRequest{Operator: operator(helper)}, &asked)
+	require.Len(t, asked.Wishes, 1)
+	read, err := key.Read(asked.Wishes[0].Letter, bound(1))
+	require.NoError(t, err)
+	proof, _, err := prove.Prove(ground, starts, read, bound(1))
+	require.NoError(t, err)
+	hand := func(k *secp256k1.PrivKey) *realm.MsgHandProof {
+		return &realm.MsgHandProof{Sender: account(k).String(), Operator: operator(k), Player: me, Proof: proof}
+	}
+	require.NotZero(t, w.send(player, &realm.MsgWalkHidden{Player: me, To: end[:], Tide: uint32(world.Tide), Proof: proof}).Code, "the helper keeps its pay")
+	require.Contains(t, w.send(other, hand(other)).Log, "nobody waits")
+	wrong := hand(helper)
+	wrong.Proof = one.Proof
+	require.NotZero(t, w.send(helper, wrong).Code)
+	had = w.balance(account(helper))
+	w.must(helper, hand(helper))
+	require.Equal(t, int64(realm.HelpFee-sendFee), w.balance(account(helper))-had)
+	require.NotZero(t, w.send(helper, hand(helper)).Code)
+	require.Equal(t, end[:], w.settingOut(player).Note)
 	require.EqualValues(t, 2, w.settingOut(player).Walks)
 
 	// The trip begins where the way ended, and nowhere else.

@@ -1,6 +1,6 @@
 # The world's doors
 
-How a game client talks to [Slovjacko](REALM.md). The page **Block Worlds** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
+How a game client talks to [Slovjacko](REALM.md). The page **Lanterntide** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
 
 This is agreement **1**, the number `doors` in `GET /api/realm`. New fields may come at any time, so a client ignores what it does not know. If a question or an answer changes its meaning, the number goes up. A client that finds a higher number than it knows says so and opens `realm.html` instead.
 
@@ -40,7 +40,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
-| `POST /api/realm/unseen` `{address, planet, x, y}` | Makes the proof of a hidden walk towards a place, at most 224 steps. Answers `{making: true, steps}` until it is ready, so ask the same again every second or two. Then the wish `{do: 'walk_hidden', planet}` signs it. `setOut.unseen` in the answer about the world says how many walks were made and are left |
+| `POST /api/realm/unseen` `{address, planet, x, y, helper}` | Makes the proof of a hidden walk towards a place, at most 224 steps. Answers `{making: true, steps}` until it is ready, so ask the same again every second or two. Then the wish `{do: 'walk_hidden', planet}` signs it. `setOut.unseen` in the answer about the world says how many walks were made and are left. With `helper`, the operator's address of one in `setOut.unseen.helpers`, the walk is sealed for that validator's computer instead, which learns it, and the wish asks for the proof. `setOut.unseen.wish` is there while it works, and `{do: 'drop_proof', planet}` takes the wish back once its `again` is 0. `told` names the helper that knows the place |
 | `POST /api/realm/begin` `{address, start, friend, attack, guest}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land whose owner the player has challenged **plus one**, or 0 for a peaceful trip. `guest` is true when the address came from `/api/realm/guest`: then nothing is written down |
 | `GET /api/realm/guest` | An `address` without a key, for a walk without a wallet. It works in all the questions about trips, and nobody can hand such a trip in |
 | `GET /api/realm/echoes?start=` | `echoes`: up to six trips of others that began within 600 squares of the land `start`. Each has `ticks`, its length, and `path`, a list of `[tick, x, y]` for each square it moved to. Show them see-through, at the same tick as the player's own trip. They touch nothing |

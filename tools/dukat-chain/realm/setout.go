@@ -74,6 +74,9 @@ func (srv server) SetOut(ctx context.Context, msg *MsgSetOut) (*MsgSetOutRespons
 	if err != nil {
 		return nil, err
 	}
+	if err := p.noWish(ctx, who); err != nil {
+		return nil, err
+	}
 	now := sdk.UnwrapSDKContext(ctx).BlockTime().Unix()
 	if wait := out.Asked + SetOutAgain - now; found && wait > 0 {
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("chance sets you down once a day. Ask again in %d minutes", (wait+59)/60)
@@ -151,6 +154,9 @@ func (p *site) unseal(ctx context.Context, who sdk.AccAddress, msg *MsgTrip, w W
 	case err != nil:
 		return out, nil, err
 	case found && out.Hidden && !out.Used:
+		if err := p.noWish(ctx, who); err != nil {
+			return out, nil, err
+		}
 		if err := out.unveil(msg.Place, msg.Secret); err != nil {
 			return out, nil, sdkerrors.ErrUnauthorized.Wrap(err.Error())
 		}

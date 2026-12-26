@@ -57,6 +57,11 @@ service Msg {
   rpc SetOut(MsgSetOut) returns (MsgSetOutResponse);
   // WalkHidden goes on from such a place with a proof, so that nobody learns the way or its end (realm/unseen.go).
   rpc WalkHidden(MsgWalkHidden) returns (MsgWalkHiddenResponse);
+  // The computer of a validator that a player picks can make such a proof (realm/helper.go).
+  rpc OfferProofs(MsgOfferProofs) returns (MsgOfferProofsResponse);
+  rpc AskProof(MsgAskProof) returns (MsgAskProofResponse);
+  rpc HandProof(MsgHandProof) returns (MsgHandProofResponse);
+  rpc DropProof(MsgDropProof) returns (MsgDropProofResponse);
 }
 
 message MsgSetOut {
@@ -103,6 +108,78 @@ message MsgWalkHidden {
 }
 
 message MsgWalkHiddenResponse {}
+
+// MsgOfferProofs tells the players the key for letters to a validator's computer, which has the job "proofs".
+message MsgOfferProofs {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/OfferProofs";
+  // The operator's account or its helper.
+  string sender = 1;
+  string operator = 2;
+  // A public key of ML-KEM-768 and X25519 (realm/hidden/prove/letter.go).
+  bytes key = 3;
+}
+
+message MsgOfferProofsResponse {}
+
+// ProofHelper is a validator whose computer makes proofs for players.
+message ProofHelper {
+  string operator = 1;
+  bytes key = 2;
+}
+
+// MsgAskProof asks one of them for the proof of the player's next hidden walk. The price waits in the module until the
+// chain has accepted that proof.
+message MsgAskProof {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/AskProof";
+  string player = 1;
+  uint32 planet = 2;
+  string operator = 3;
+  // As in MsgWalkHidden.
+  bytes to = 4;
+  uint32 tide = 5;
+  // The walk, sealed so that only this computer can read it (realm/hidden/prove/letter.go).
+  bytes letter = 6;
+}
+
+message MsgAskProofResponse {}
+
+// ProofWish is a proof that somebody waits for.
+message ProofWish {
+  string player = 1;
+  uint32 planet = 2;
+  string operator = 3;
+  // Which walk of the hidden way it is for, from 1.
+  uint32 walk = 4;
+  bytes to = 5;
+  uint32 tide = 6;
+  bytes letter = 7;
+  // In seconds since 1970.
+  int64 asked = 8;
+}
+
+message MsgHandProof {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/HandProof";
+  string sender = 1;
+  string operator = 2;
+  string player = 3;
+  uint32 planet = 4;
+  bytes proof = 5;
+}
+
+message MsgHandProofResponse {}
+
+// MsgDropProof gives the player the price back when no proof has come for ten minutes.
+message MsgDropProof {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/DropProof";
+  string player = 1;
+  uint32 planet = 2;
+}
+
+message MsgDropProofResponse {}
 
 // GroundMap is what the chain knows of a planet's map: the roots of two trees (realm/hidden).
 message GroundMap {
@@ -683,6 +760,19 @@ service Query {
   rpc City(QueryCityRequest) returns (QueryCityResponse);
   // Spirit is the animal of a wallet, or nothing if it recorded none.
   rpc Spirit(QuerySpiritRequest) returns (QuerySpiritResponse);
+  // Proofs lists the validators whose computers make proofs of hidden walks, and what players wait for.
+  rpc Proofs(QueryProofsRequest) returns (QueryProofsResponse);
+}
+
+message QueryProofsRequest {
+  // Show the wishes for this validator.
+  string operator = 1;
+}
+
+message QueryProofsResponse {
+  repeated ProofHelper helpers = 1 [(gogoproto.nullable) = false];
+  // The first hundred.
+  repeated ProofWish wishes = 2 [(gogoproto.nullable) = false];
 }
 
 message QueryCityRequest {
@@ -784,6 +874,8 @@ message QueryPlayerResponse {
   SettingOut setting_out = 2;
   // The maps for hidden ways on this planet.
   repeated GroundMap maps = 3 [(gogoproto.nullable) = false];
+  // The proof that this player waits for, if there is one.
+  ProofWish wish = 4;
 }
 
 // LandNFT is 256 by 256 squares of the world that somebody freed.

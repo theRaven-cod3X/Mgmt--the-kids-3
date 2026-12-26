@@ -909,7 +909,7 @@ $('mosaic-find').addEventListener('click', () => findWorlds());
 $('mosaic-try').addEventListener('click', () => { looking++; $('mosaic-find').disabled = false; words($('mosaic-word'), 'This one is made up. It belongs to nobody.'); $('mosaic-list').replaceChildren(stone({ id: SAMPLE, side: 32 }, sample())); });
 $('mosaic-off').addEventListener('click', () => { delete city.mosaic; keep(); show(); $('mosaic-title').focus({ preventScroll: true }); });
 { const from = /^#mosaic=([0-9a-zA-Z-]{1,80})$/.exec(location.hash); if (from) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!guest) { box('mosaic-box'); findWorlds(from[1]); } }, 0); } }
-{ const to = /^#land=(\d{1,9})-(\d{1,9})$/.exec(location.hash); if (to) { history.replaceState(null, '', location.pathname); setTimeout(() => { box('city-box'); chain.list({ planet: Number(to[1]), land: Number(to[2]) }); }, 0); } } // from the Block Worlds to the city of a land
+{ const to = /^#land=(\d{1,9})-(\d{1,9})$/.exec(location.hash); if (to) { history.replaceState(null, '', location.pathname); setTimeout(() => { box('city-box'); chain.list({ planet: Number(to[1]), land: Number(to[2]) }); }, 0); } } // from Lanterntide to the city of a land
 if (location.hash === '#walk') { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!me.on && !guest) walk(); }, 0); } // somebody comes in from the wide world, on foot
 $('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
 for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());

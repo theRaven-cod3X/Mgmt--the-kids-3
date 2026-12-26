@@ -76,6 +76,8 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return nil, true, errors.New("a hidden walk is chosen on the page")
 		}
 		return in.unseen, true, nil
+	case "drop_proof":
+		return &realm.MsgDropProof{Player: from.String(), Planet: in.Planet}, true, nil
 	case "harvest":
 		return &realm.MsgCollect{Planet: in.Planet, Owner: from.String(), Numbers: in.Lands}, true, nil
 	case "build":
@@ -519,6 +521,12 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	if err := v.bridgesOf(ctx, c, now, lands, player, who, status.SyncInfo.LatestBlockTime.Unix()); err != nil {
 		return nil, err
 	}
+	var helpers []helperView
+	if out != nil && out.SettingOut != nil && out.SettingOut.Hidden && !out.SettingOut.Used {
+		if helpers, err = c.helpers(ctx); err != nil {
+			return nil, err
+		}
+	}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	won := map[uint32]bool{}
@@ -531,6 +539,9 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	}
 	v.Room, v.Trips, v.Goods, v.Patron = player.Room(), player.Trips, player.Goods, player.Patron
 	v.SetOut = all.settingOut(w, c.ChainID, me, number, out, status.SyncInfo.LatestBlockTime)
+	if u := v.SetOut.Unseen; u != nil {
+		u.Helpers = helpers
+	}
 	v.Swears = player.Trips > 0 && (player.Patron == 0 || player.PatronAge != g.AgesSince(g.Born, status.SyncInfo.LatestBlockTime.Unix()))
 	for i := range v.Did {
 		v.Did[i] = player.Did(i)

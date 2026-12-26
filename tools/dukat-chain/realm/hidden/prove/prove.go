@@ -11,6 +11,7 @@ import (
 	"github.com/consensys/gnark/backend"
 	"github.com/consensys/gnark/backend/plonk"
 	"github.com/consensys/gnark/constraint"
+	"github.com/consensys/gnark/logger"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm/hidden"
 )
@@ -27,6 +28,7 @@ type keys struct {
 
 // made is worked out once, when the first proof is needed.
 var made = sync.OnceValue(func() (k keys) {
+	logger.Disable() // it would tell how long each proof took, in between the program's own words
 	if k.rules, k.err = hidden.Rules(); k.err != nil {
 		return k
 	}

@@ -29,7 +29,8 @@ import (
 // "dukat-wallet work" does a validator's daily part without its owner: it finds out which job the chain gave this
 // computer, answers the question of the day, hands the answer in sealed, opens it after noon and reports
 // (../../dukat/proof.go). It signs with a helper's key that lies open in a folder of its own. On the chain that key can
-// report for one validator, and it holds no coins. It also sends decisions of Pip and Beep, as anyone may (decider.go). The operator's key stays locked.
+// report for one validator, and it holds no coins. It also sends decisions of Pip and Beep, as anyone may (decider.go), and proofs
+// for players who pick this computer (prover.go). The operator's key stays locked.
 
 const (
 	helperName = "helper"
@@ -160,6 +161,14 @@ func (p *program) work(ctx context.Context, say func(trouble bool, words string)
 		return p.movesAsHelper(ctx, ring, w.who, msgs)
 	}}
 	go d.run(ctx)
+	help := &prover{who: w.who, say: w.say, look: p.proofs, jobs: w.jobs, send: w.send, prove: p.proveFor}
+	if help.operator, err = operatorOf(dir); err != nil {
+		return err
+	}
+	if help.key, err = letterKey(dir); err != nil {
+		return err
+	}
+	go help.run(ctx)
 	w.say("This computer looks for its job of the day. Stop it with Ctrl+C.")
 	last := ""
 	for {

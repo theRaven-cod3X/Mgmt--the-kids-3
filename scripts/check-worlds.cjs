@@ -1,4 +1,4 @@
-// Plays The Block Worlds in a real browser, with a small stand-in for the chain: one press into the world, the walk to the
+// Plays Lanterntide in a real browser, with a small stand-in for the chain: one press into the world, the walk to the
 // gate, the city and back, the menu, the roles, a quarrel, turned views, larger text and quick presses.
 // Usage: CHROMIUM_PATH=... node scripts/check-worlds.cjs pictures [390x844]
 const assert = require('node:assert/strict'), fs = require('node:fs'), http = require('node:http'), path = require('node:path'), { pathToFileURL } = require('node:url');
@@ -96,7 +96,7 @@ async function check(browser, folder, size) {
   };
   await page.goto(origin + '/realm.html'); await page.evaluate(() => { localStorage.setItem('dukat-world-life', '{"role":"judge"}'); localStorage.setItem('dukat-soul', '{"animal":"ox","plays":true}'); }); await page.reload();
   await page.waitForSelector('#set-out:not([hidden])'); await wait(1500);
-  assert.equal(await text('h1'), 'The Block Worlds'); await shot('page');
+  assert.equal(await text('h1'), 'Lanterntide'); await shot('page');
   await page.dblclick('#set-out'); await page.waitForSelector('#story-box[open]'); await shot('story'); await page.click('#story-box [data-close]');
   assert.equal(stand.begun(), 1, 'two quick presses begin one trip'); await wait(600); await shot('town');
   const button = page.locator('#town-act');
@@ -142,6 +142,11 @@ async function check(browser, folder, size) {
   const small = await page.locator('#unseen-map').boundingBox(); assert.ok(small.width <= width && Math.abs(small.width - small.height) < 2); await page.locator('#unseen-map').click({ position: { x: small.width / 2 + 20, y: small.height / 2 } }); assert.match(await text('#unseen-words'), /to the east|water|snow/); await page.focus('#unseen-map'); for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowLeft'); assert.match(await text('#unseen-words'), /224 steps|water|snow/);
   for (let i = 0; i < 28; i++) await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowUp'); if (await page.isEnabled('#unseen-go')) { await page.dblclick('#unseen-go'); assert.match(await text('#unseen-words'), /works out your proof/); await shot('proving'); await page.waitForSelector('#unseen-wrong:not([hidden])'); assert.ok(await page.isEnabled('#unseen-go')); await shot('not-signed'); } else console.log('that place is under water, so no proof was tried');
   Object.assign(stand.chance, { unseen: { walks: 1, left: 15, steps: 224, fee: '0.01 DUKT' } }); await page.waitForSelector('#chance-go:not([hidden])'); assert.equal(await text('#chance-go'), 'Begin my trip here'); await chances('unseen-again');
+  const lucia = { operator: 'dukatvaloper1lucia', name: 'Lucia <b>' }; stand.chance.unseen.helpFee = '0.01 DUKT'; stand.chance.unseen.helpers = [lucia]; await page.waitForSelector('#unseen-by:not([hidden])'); assert.ok(await page.locator('#unseen-learns').isHidden()); assert.match(await text('#unseen-go'), /^Go there unseen for 1 groš/);
+  await page.selectOption('#unseen-who', lucia.operator); assert.match(await text('#unseen-learns'), /^The computer of Lucia <b> learns where you walk/); assert.match(await text('#unseen-go'), /^Ask for the proof, 2 groše/); await page.focus('#unseen-who'); await page.locator('#unseen-who').evaluate((e) => e.scrollIntoView({ block: 'center' })); await shot('helper'); await wait(5500); assert.equal(await page.locator('#unseen-who').inputValue(), lucia.operator, 'a refresh keeps the choice');
+  if (await page.isEnabled('#unseen-go')) { const sent = page.waitForRequest((r) => r.url().endsWith('/api/realm/unseen')); await page.click('#unseen-go'); assert.equal((await sent).postDataJSON().helper, lucia.operator); await page.waitForSelector('#unseen-wrong:not([hidden])'); }
+  stand.chance.unseen.wish = { operator: lucia.operator, again: 480 }; stand.chance.unseen.told = lucia.operator; await page.waitForSelector('#wish:not([hidden])'); assert.ok(await page.locator('#unseen').isHidden()); assert.ok(await page.locator('#chance-go').isHidden()); assert.ok(await page.locator('#wish-drop').isHidden()); assert.match(await text('#wish-words'), /in 8 minutes/); assert.match(await text('#chance-words'), /only the computer of Lucia <b> knows it/); await chances('wish');
+  stand.chance.unseen.wish.again = 0; await page.waitForSelector('#wish-drop:not([hidden])'); await page.dblclick('#wish-drop'); await page.waitForSelector('#told[open]'); await page.click('#told-close'); await chances('wish-late'); delete stand.chance.unseen.wish; delete stand.chance.unseen.told; await page.waitForSelector('#unseen:not([hidden])');
   delete stand.chance.unseen; delete stand.chance.place; Object.assign(stand.chance, before); await page.waitForSelector('#unseen', { state: 'hidden' });
   stand.chance.state = 'waits'; await page.waitForFunction(() => /next block draws/.test(document.getElementById('chance-words').textContent)); assert.ok(await page.locator('#chance-ask').isHidden());
   Object.assign(stand.chance, { state: 'ready', again: 86000, place: { x: 8523, y: 4987, raft: true } }); await page.waitForSelector('#chance-go:not([hidden])'); assert.match(await text('#chance-words'), /on a raft/); await chances('drawn');

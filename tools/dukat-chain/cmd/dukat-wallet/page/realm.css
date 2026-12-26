@@ -1,4 +1,4 @@
-/* The page of The Block Worlds, on top of page.css and figure.css. */
+/* The page of Lanterntide, on top of page.css and figure.css. */
 h1{font-size:clamp(2.2rem,8vw,3.6rem)}
 .lead{margin-top:8px}
 #stage{margin-top:16px}
@@ -44,7 +44,7 @@ main:has(#stage.on) #planets{display:none}
 @media(hover:none){#keys{display:none}}
 #begin{display:grid;gap:16px;margin-top:22px}#begin select{background:var(--well)}
 #chance{display:grid;gap:12px;margin-top:22px}#chance[hidden]{display:none}#chance h2,#chance h3,#chance p{margin:0}
-#hide,#unseen{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}#hide[hidden],#unseen[hidden],#unseen-wrong[hidden]{display:none}
+#hide,#unseen,#wish{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}#hide[hidden],#unseen[hidden],#wish[hidden],#unseen-wrong[hidden],#unseen-by[hidden],#unseen-learns[hidden]{display:none}#unseen-by{display:grid;gap:6px}#unseen-by select{width:100%;min-height:48px;background:var(--well)}
 #unseen-map{display:block;width:min(100%,449px);height:auto;aspect-ratio:1;border-radius:8px;cursor:crosshair;touch-action:manipulation}
 .how p+p{margin-top:10px}.how p{max-width:65ch}
 .guide{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}

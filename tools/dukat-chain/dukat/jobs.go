@@ -143,6 +143,17 @@ func (k Keeper) MayReport(ctx context.Context, who sdk.AccAddress, operator stri
 	return nil
 }
 
+// Provers are the validators whose computers make proofs for players (../realm/helper.go).
+func (k Keeper) Provers(ctx context.Context) (operators []string, err error) {
+	all, err := k.workers(ctx)
+	for _, w := range all {
+		if w.takes(jobProofs) {
+			operators = append(operators, w.Operator)
+		}
+	}
+	return operators, err
+}
+
 func (k Keeper) reportWaiting(ctx context.Context, msg *MsgReportWaiting) error {
 	who, err := sdk.AccAddressFromBech32(msg.Sender)
 	if err != nil {

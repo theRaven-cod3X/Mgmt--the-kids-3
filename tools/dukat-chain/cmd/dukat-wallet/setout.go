@@ -24,6 +24,7 @@ type sealed struct {
 	Chain   string
 	Secrets map[string][][]byte
 	Stops   map[string][]stop // on hidden ways (unseen.go)
+	Told    []told            // places that a helper knows too (prover.go)
 }
 
 func (all *walks) sealed(address, chain string) sealed {
@@ -138,7 +139,8 @@ func (all *walks) settingOut(w realm.World, chain, address string, planet uint32
 	if out != nil {
 		v.Again = max(0, out.Asked+realm.SetOutAgain-now.Unix())
 		if out.Hidden && !out.Used {
-			v.Unseen = &unseenView{Walks: out.Walks, Left: realm.WalksEach - out.Walks, Steps: hidden.Steps, Fee: inWhole(strconv.Itoa(realm.WalkFee))}
+			v.Unseen = &unseenView{Walks: out.Walks, Left: realm.WalksEach - out.Walks, Steps: hidden.Steps, Fee: inWhole(strconv.Itoa(realm.WalkFee)),
+				HelpFee: inWhole(strconv.Itoa(realm.HelpFee)), Wish: wishOf(p.Wish, now), Told: all.sealed(address, chain).told(out.Note)}
 		}
 	}
 	return v
