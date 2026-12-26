@@ -242,10 +242,15 @@ figcaption .count { margin: 0 0 0 auto; padding: 0; min-height: 0; font-weight: 
 .where button { min-height: 44px; padding: 6px 12px 8px; font-size: .95rem; }
 .where button[hidden] { display: none; }
 
-/* The lantern game is the website's (rules/shared-world.css). Here it takes this page's buttons and colours. */
-#play { margin-top: 0; }
-#play .shared-world { --sw-room: min(100dvh, 900px); --sw-peek: 0px; --pl-here: var(--here); --pl-raise: var(--raise); --pl-word: var(--word); }
-#play .shared-world :is(h2, h3) { text-align: start; }
-#play :is(.sw-shapes, .sw-hint, .bt-row) button { box-shadow: none; }
-#play .shared-world :is(ol, ul) li { background: none; }
-#play .sw-look[aria-disabled="true"] { opacity: 1; color: var(--quiet); }
+/* Once a wallet is open, the whole page has the night of the lantern game (lantern-page.css), by day too. */
+body.ready { --c3: #5A6BF0; --c5: #B9B3C4; --c6: #D18CFF; --ground: #0D1730; --raise: #1C2B52; --well: #071527; --rule: #40548C; --quiet: #C6D0EE; --hue: #FFCC73; --word: #F4F6FF; --go: #7CEBBF; --go-edge: #7CEBBF; --here: #FFCC73; --ink: #0D1730; --hero-ink: #F4F6FF; --hero-field: #0D1730;
+  color-scheme: dark; font-family: system-ui, sans-serif; }
+.ready :is(h1, h2, h3, button, input, select, textarea) { font-family: inherit; } .ready :is(h1, h2, h3) { font-weight: 700; letter-spacing: normal; }
+.ready main h2 { font-size: 1.4rem; } .ready .practice-hero h1 { font-size: 1.7rem; }
+.ready :is(.go, .go:hover) { color: var(--ink); } .ready .go:hover { background: #96F3CE; }
+.ready main > .stamp:not(.wrong) { background: none; border: 0; }
+#beep { color-scheme: dark; } #beep .two canvas { background: #071527; } .beep-count .you { color: var(--ink); }
+.ready .mast { font-family: Nunito, sans-serif; }
+.ready .practice-hero { background: none; } .ready .practice-hero .intro { padding-block: 22px 4px; }
+.ready #play { padding: 0; } .ready #play .colours { margin-block-start: 0; }
+@media (max-width: 670px) { .ready .mast .rooms { flex-wrap: nowrap; justify-content: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .ready .mast .rooms a { flex: none; } }

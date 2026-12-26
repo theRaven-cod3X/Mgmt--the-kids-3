@@ -1,10 +1,10 @@
 // The menu below the boards: what to draw with. There is one of it, and it moves to where somebody draws.
 import { el } from './parts.js';
 import { drawing, easel, lines } from './easel.js';
-import { chanceSeed, COLOURS, costs, inside, isColour, KINDS, PEN, taken } from './palette.js';
+import { chanceSeed, COLOURS, costs, inside, isColour, KINDS, MINT, PEN, taken } from './palette.js';
 import { MOST, presetsIn, trimmed, turned } from './testing.js';
 
-const KEEP = 'dukat-presets', INK = 'dukat-colour'; // the shapes are the same that the testing grounds keep
+const KEEP = 'dukat-presets', INK = 'dukat-ink'; // the shapes are the same that the testing grounds keep
 const read = (/** @type {string} */ key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (/** @type {string} */ key, /** @type {string} */ text) => { try { localStorage.setItem(key, text); } catch { /* this browser keeps nothing */ } };
 
@@ -12,7 +12,7 @@ let own = presetsIn(read(KEEP));
 let kind = 'zodiac', hand = PEN, chance = chanceSeed();
 let host = null; // what the board in use can do: { most, zooms, undo, canUndo, clear, forMe, keep }
 let changed = () => {};
-let colour = isColour(read(INK)) ? read(INK) : COLOURS[0].is;
+let colour = isColour(read(INK)) ? read(INK) : MINT;
 
 /** The shape in the player's hand. */
 export const held = () => hand;

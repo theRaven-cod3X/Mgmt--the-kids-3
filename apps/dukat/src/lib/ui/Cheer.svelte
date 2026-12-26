@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Tells about quests that were done. It never takes the keyboard away, and it waits while something is being signed or the film for a return runs.
+	// Tells about quests that were done. It never takes the keyboard away, and it waits while something is being signed, the lantern game is played or the film for a return runs.
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { LEVELS } from '#lib/quests.ts';
@@ -10,7 +10,7 @@
 	import Shape from './Shape.svelte';
 	import { t, units } from '#lib/tongue.ts';
 
-	const now = $derived(app.signing || play.away ? null : (play.cheers[0] ?? null));
+	const now = $derived(app.signing || app.drawing || play.away ? null : (play.cheers[0] ?? null));
 	const id = $derived(now?.id);
 	const fossil = $derived(SPECIES.find((s) => s.id === now?.fossil));
 	const at = $derived(now?.chapters ? '/node?view=cockpit' : fossil ? '/museum' : '/quests');

@@ -698,7 +698,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function show() {
     cancelAnimationFrame(reviewing); reviewing = 0; preview = null;
     // The pressed button goes away with its step, so the keyboard goes to the new heading.
-    const kept = side.contains(document.activeElement) || pressed;
+    const { activeElement } = /** @type {Document | ShadowRoot} */ (root.isConnected ? root.getRootNode() : document); // the game may stand in a shadow root
+    const kept = side.contains(activeElement) || pressed;
     pressed = false;
     ladder.setAttribute('aria-label', t('One shared world'));
     ladder.replaceChildren(...STEPS.map((s, i) => {

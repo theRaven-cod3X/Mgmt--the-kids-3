@@ -34,7 +34,7 @@
 			ink: () => hand.ink,
 			open: () => open && !small(),
 			paint: (g, cell) => {
-				const style = getComputedStyle(document.documentElement);
+				const style = getComputedStyle(canvas);
 				paint(g, cell, (name) => style.getPropertyValue(name).trim());
 			},
 			free: (squares) => free(squares),
@@ -55,7 +55,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role, a11y_no_noninteractive_tabindex -->
-<canvas width="768" height="768" tabindex={open ? 0 : -1} bind:this={canvas} role={open ? 'application' : 'img'} aria-label={label} class={[open && 'open']} onpointerdowncapture={first}></canvas>
+<canvas width="768" height="768" tabindex={open ? 0 : -1} bind:this={canvas} role={open ? 'application' : 'img'} aria-label={label} class={['board-night', open && 'open']} onpointerdowncapture={first}></canvas>
 
 <style>
 	canvas { display: block; width: 100%; aspect-ratio: 1; border: 2px solid var(--rule); background: var(--well); user-select: none; -webkit-user-select: none; }

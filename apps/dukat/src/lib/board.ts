@@ -10,7 +10,7 @@ const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
 
 /** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's, "beep" says that the fifth side is Beep, and "middle" puts the part into the middle. */
 export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '', { beep = false, middle = false } = {}) {
-	const style = getComputedStyle(document.documentElement);
+	const style = getComputedStyle(canvas);
 	const colours = ['--c1', '--c2', '--c3', '--c4', beep ? '--beep' : '--c5'].map((c, i) => parseInt((i < 3 && mine ? mine : style.getPropertyValue(c).trim()).slice(1), 16));
 	const ctx = canvas.getContext('2d');
 	const small = new OffscreenCanvas(n, n); // one dot a cell, before it is drawn large

@@ -1,6 +1,6 @@
 // What the player draws with on the boards of their worlds: a shape and a colour. The shapes, the colours and the board to
 // draw on are those of the wallet's page.
-import { chanceSeed, COLOURS, isColour, PEN, taken } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/palette.js';
+import { chanceSeed, COLOURS, isColour, MINT, PEN, taken } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/palette.js';
 export { COLOURS, costs, inside, KINDS, onChain, PEN } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/palette.js';
 export { easel, lines } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/easel.js';
 export { CORNER, HAND, handCells, handText, onNew } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/hand.js';
@@ -12,7 +12,7 @@ export type Table = { most?: number; zooms?: boolean; undo: () => void; canUndo:
 /** How close somebody looks at a board, from 1 to "most". "zoom" goes closer, or further away with a number below 1, and 0 shows all. */
 export type Look = { level: number; most: number; zoom: (by: number) => void };
 
-const KEEP = 'dukat-colour';
+const KEEP = 'dukat-ink';
 const kept = localStorage.getItem(KEEP);
 
 class Hand {
@@ -20,7 +20,7 @@ class Hand {
 	chance = $state.raw<Shape>(chanceSeed());
 	kind = $state<'zodiac' | 'conway' | 'seeds' | 'own'>('zodiac');
 	/** The player's colour on this computer. The chain gets the nearest of its three. */
-	ink = $state(isColour(kept) ? kept! : COLOURS[0].is);
+	ink = $state(isColour(kept) ? kept! : MINT);
 	another = () => (this.shape = this.chance = chanceSeed());
 	/** Takes a colour, unless it is somebody else's or too hard to see. */
 	colour(hex: string) {

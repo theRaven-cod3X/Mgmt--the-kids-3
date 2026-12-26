@@ -189,5 +189,5 @@
 {#if !intro}
 	{#if play.away && !app.signing}<Away />{/if}
 	<Cheer />
-	{#if !app.playing}<Guide toVote={waits.votes} toAnswer={waits.answers} toOpen={waits.opens} />{/if}
+	{#if !app.playing && !app.drawing}<Guide toVote={waits.votes} toAnswer={waits.answers} toOpen={waits.opens} />{/if}
 {/if}

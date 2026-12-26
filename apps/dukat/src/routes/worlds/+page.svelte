@@ -85,6 +85,8 @@
 		localStorage.setItem(CHOSEN, id);
 	}
 	const world = $derived(chosen === 'new' ? undefined : (own.find((w) => w.id === chosen) ?? first(own, game?.search)));
+	/** The game is on the page while no world is: as soon as the chain has told of the worlds, or when it does not answer. */
+	const drawing = $derived(view === 'play' && !world && Boolean(game || app.trouble));
 	const quest = $derived(game?.search?.address === me ? game?.search : undefined);
 	let beeps = $state(0); // counts the matches against Beep, which this computer keeps
 	let beep = $state.raw<World | null>(null);
@@ -438,6 +440,9 @@
 	</li>
 {/snippet}
 
+<div class="lantern-room" bind:this={room}>
+{#if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}><Lanterns finish={me ? finish : undefined} /></div>{/if}
+<div class="below">
 <div class="head">
 	<h1>{t('Create the block world')}</h1>
 		{#if me && game && view === 'play' && !world}<div class="acts"><button class={own.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
@@ -445,7 +450,7 @@
 </div>
 {#if !app.look || !game}{#if app.look && !unread}<p class="quiet">{t('Reading…')}</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
-	<div bind:this={room}><div style="margin-bottom:20px" {@attach view === 'play' && stopAt(t('Your worlds'), t('Here you find your worlds. You can make them bigger, and you see what they earn.'), true)}><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
+	<div><div style="margin-bottom:20px" {@attach view === 'play' && stopAt(t('Your worlds'), t('Here you find your worlds. You can make them bigger, and you see what they earn.'), true)}><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
 	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'play' && me}
 	{const wide = $derived(world?.side ?? 0)}
 	<ol class="way" aria-label={t('A planet at {0}', square(PLANET))}>{#each WIDTHS as n (n)}<li class={[n < wide && 'done', n === wide && 'now', n === BEEP_JOINS && 'beep', n === PLANET && 'planet']} title={square(n)} aria-label={square(n)} aria-current={n === wide ? 'step' : undefined}>{#if n === BEEP_JOINS}<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5M2.5 15v6M29.5 15v6" /><rect x="5" y="8" width="22" height="19" rx="5" /><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z" /></svg>{:else if n === PLANET}<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" /><path d="M8.5 21C3 24.5 1 26 2 27.5c2 2.5 27-15 27.5-19C30 6 26 7.5 23 9.3" /></svg>{/if}</li>{/each}</ol>
@@ -469,14 +474,9 @@
 			</div>
 		</section>
 	{:else}
-		<div class="block lantern-game">
-			<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>
-				<InkPicker />
-				<Lanterns {finish} />
-			</div>
-			<p class="quiet small" {@attach stopAt(t('Put this world on the chain'), t('After the sixth board you sign once. The chain plays your whole game again and keeps the world.'))}>{t('Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</p>
-			<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
-		</div>
+		<InkPicker />
+		<p class="quiet small" {@attach stopAt(t('Put this world on the chain'), t('After the sixth board you sign once. The chain plays your whole game again and keeps the world.'))}>{t('Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</p>
+		<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
 	{/if}
 	{#if own.length}
 		<h2>{t('Your worlds')}</h2>
@@ -493,6 +493,7 @@
 	{/if}</div>
 {/if}
 
+</div>
 {#if beep}<Beep world={beep} onclose={() => { beep = null; beeps++; }} />{/if}
 {#if film}<Watch world={film} {me} onclose={() => { film = null; }} />{/if}
 {#if form?.is === 'grow' && form.world?.next && game}
@@ -554,6 +555,8 @@
 	</Form>
 {/if}
 
+</div>
+
 <style>
 	/* The way to a planet: a road of steps, with Beep and the planet standing on it. */
 	.way { list-style: none; padding: 5px 5px 0; display: flex; align-items: center; gap: 5px; }
@@ -571,7 +574,6 @@
 	.way .now :global(.eyes) { fill: var(--ink); }
 	.way-says { margin: 8px 0 18px; }
 	.stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; margin-bottom: 28px; align-items: start; }
-	.lantern-game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 28px; }
 	.stage > div:last-child { display: grid; gap: 14px; }
 	/* Now and next, always both. */
 	.states { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }

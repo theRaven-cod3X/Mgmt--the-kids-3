@@ -1,0 +1,11 @@
+/* The page around the lantern game, as on the game's own page: a dark blue night, with round keys. It stands in a shadow
+   root (lantern-page.js), so nothing of the page or window around it changes how the game looks. --over is what stands
+   above the game and stays there. */
+.lantern-page { --pl-word: #F4F6FF; --pl-ground: #0D1730; --pl-raise: #1C2B52; --pl-here: #FFCC73; --vn-top: 0px; color-scheme: dark; box-sizing: border-box;
+  padding: 12px 16px; background: #0D1730; color: #F4F6FF; font: 400 16px/1.45 system-ui, sans-serif; letter-spacing: normal; text-align: start; overflow-x: clip; }
+.lantern-page * { box-sizing: border-box; }
+.lantern-page .shared-world { --sw-room: calc(100dvh - 24px - var(--over, 0px)); }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 16px; border: 0; border-radius: 10px; background: #1C2B52; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.btn:hover:not(:disabled) { background: #28396A; } .btn:disabled { cursor: default; }
+.btn.primary { background: #7CEBBF; color: #0D1730; } .btn.primary:hover:not(:disabled) { background: #96F3CE; }
+.btn:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

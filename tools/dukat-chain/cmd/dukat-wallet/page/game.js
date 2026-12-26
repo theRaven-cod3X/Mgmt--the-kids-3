@@ -9,8 +9,8 @@ import { CORNER, HAND, handCells, handText, onNew } from './hand.js';
 import { inside, KINDS, onChain } from './palette.js';
 import { colours, held as inHand, ink, serve, show as showMenu, tellHand, zoomBar } from './shape-menu.js';
 import { first, nextStep, PLANET, PLAYED, WIDTHS } from './steps.js';
-import { codeOf, gameAsText, WORLDS } from './rules/world-seed.js';
-import { freshWorld, placeAsText, placeFrom, sharedWorld } from './rules/shared-world.js';
+import { codeOf } from './rules/world-seed.js';
+import { lanternPage } from './lantern-page.js';
 import { trimmed } from './testing.js';
 
 let seen = null; // the last answer to "game"
@@ -36,34 +36,27 @@ function squaresOn(g, c, cells, colour) {
 }
 
 // ---------- the lantern game ----------
-// The website's own game (rules/shared-world.js). It runs on this page alone. Only a finished one goes to the chain, as
-// what the player drew, and the chain plays it again.
+// The game with its own page around it (lantern-page.js). It runs on this page alone. Only a finished one goes to the
+// chain, as what the player drew, and the chain plays it again.
 let lantern = null;
-const PLACE = 'dukat.lanterns'; // the game that is being played, kept by this browser
-let playing = null;
-function keepPlace() {
-  if (!playing || playing.mode === 'think' || playing.mode === 'watch') return;
-  try { localStorage.setItem(PLACE, placeAsText(playing)); } catch { /* no room: it lasts until the page is closed */ }
-}
-addEventListener('pagehide', keepPlace); // with the squares drawn so far
+const dress = (root) => root.append(...['rules/board-tools.css', 'rules/shared-world.css', 'lantern-page.css'].map((href) => el('link', { rel: 'stylesheet', href })));
 function newGame() {
-  lantern?.stop();
-  lantern = sharedWorld({ view: 'adults', state: placeFrom(localStorage.getItem(PLACE)) || freshWorld(Math.floor(Math.random() * WORLDS)),
-    onState: (state) => { playing = state; keepPlace(); },
-    you: ink(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
-    finish: (state) => {
-      const game = gameAsText(state);
-      return game && { label: 'Put this world on the chain', press: (event) => press({ do: 'lanterns', ...game, color: onChain(ink()) }, async ({ world, ...block }, fee) => {
-        localStorage.removeItem(PLACE);
-        playing = null;
-        newGame();
+  lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(),
+    finish: { label: 'Put this world on the chain', press: async (game, event) => {
+      let kept = false;
+      await press({ do: 'lanterns', ...game, color: onChain(ink()) }, async ({ world, ...block }, fee) => {
+        kept = true;
         choose(world);
         await page.look();
         tell('Your world is on the chain', landed(block, fee));
-      })(event) };
-    } });
+      })(event);
+      return kept;
+    } } });
   $('lantern-game').replaceChildren(lantern.el);
 }
+/** The game fills what the page's head leaves of the window. */
+const fit = () => $('lantern-game').style.setProperty('--over', (innerHeight < 480 ? 0 : document.querySelector('.mast').offsetHeight) + 'px'); // on a very low window the head scrolls away
+addEventListener('resize', fit);
 colours($('colours'), () => { lantern?.recolour(ink()); shelf(seen.worlds.filter((w) => w.owner === page.me.address)); }); colours($('now-colours'));
 
 const sheet = document.createElement('canvas'); // one dot a cell, before it is drawn large
@@ -566,6 +559,7 @@ let shown = localStorage.getItem(CHOSEN) || ''; // the world on the page, or "ne
 function choose(id) {
   shown = id;
   localStorage.setItem(CHOSEN, id);
+  if (id === 'new') requestAnimationFrame(() => scrollTo(0, 0)); // the game is at the top of the page
 }
 const look_at = (w) => async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } };
 const quietly = (act) => async () => { try { await act(); } catch (e) { tell('Not done', whyNot(e)); } };
@@ -756,7 +750,7 @@ function stand(w) {
 function shelf(own) {
   $('all-worlds').hidden = !own.length;
   const item = (id, picture, words) => {
-    const b = el('button', { type: 'button', onclick: () => { choose(id); show(); $('ladder').scrollIntoView({ block: 'nearest' }); } }, picture, el('span', { textContent: words }));
+    const b = el('button', { type: 'button', onclick: () => { choose(id); show(); if (id !== 'new') $('ladder').scrollIntoView({ block: 'nearest' }); } }, picture, el('span', { textContent: words }));
     b.setAttribute('aria-pressed', String(shown === id));
     return el('li', {}, b);
   };
@@ -770,6 +764,7 @@ function show() {
   block(seen.height);
   $('closed').hidden = Boolean(me);
   $('table').hidden = !me;
+  if (!me) $('lantern-game').hidden = true;
   document.body.classList.toggle('ready', Boolean(me));
   $('bringing').hidden = !me;
   $('cost').textContent = number(seen.balance || '0') === '0' && me ? 'You have no test coins yet. Someone has to send you some first.' : 'Playing is free. Putting the finished world on the chain costs ' + nice(seen.mintFee) + ' DUKT and the network’s fee. You have ' + nice(seen.balance || '0') + ' test DUKT.';
@@ -783,12 +778,11 @@ function show() {
     if (shown !== 'new' && !own.some((w) => w.id === shown)) shown = first(own, seen.search)?.id || 'new';
     const w = own.find((o) => o.id === shown);
     $('now').hidden = !w;
-    $('play').hidden = Boolean(w);
+    $('play').hidden = $('lantern-game').hidden = Boolean(w);
+    fit();
     ladder(w ? w.side : 0);
     if (w) stand(w);
-    else {
-      if (!lantern) newGame();
-    }
+    else if (!lantern) newGame();
     shelf(own);
   }
   $('help-title').textContent = 'Help others grow' + (others.length ? ' (' + others.length + ')' : '');

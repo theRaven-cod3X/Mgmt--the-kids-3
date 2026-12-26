@@ -367,10 +367,20 @@ a.xp{min-width:58px;padding:7px 10px 9px;background:var(--well);clip-path:var(--
 .film-lines{list-style:none;padding:0;display:grid;gap:8px}.film-lines li{padding:9px 14px 11px;background:var(--well);clip-path:var(--steps);--step:3px}.film-lines .care{background:var(--here);color:var(--ink);font-weight:750}
 a.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 18px 10px;background:var(--raise);color:var(--word);clip-path:var(--steps);font-weight:800;text-decoration:none}
 
-/* While a game is played its main button is at the bottom, so messages and Pip's words stand at the top. */
-body:has(.lanterns) :is(.cheer,.says){position:fixed;inset-block:22px auto;inset-inline:auto 22px}
-@media(max-width:700px){body:has(.lanterns) :is(.cheer,.says){inset-inline:12px;max-width:none}}
-@media(max-height:420px){body:has(.lanterns) :is(.cheer,.says){inset-inline:12px auto;top:12px;width:calc(50vw - 20px);padding:12px 14px}body:has(.lanterns) .cheer .face{display:none}}
+/* A world is shown on the night of the lantern game, on every page. */
+.board-night.board-night{--c3:#5A6BF0;--c5:#E86FB4;--beep:#D58BFF;background:#071527}
+/* The room of the lantern game has the game's own night, letters and round keys (lantern-page.css), by day too. */
+.app:has(.lantern-room){--sky:#0D1730;--ground:#0D1730;--raise:#1C2B52;--well:#071527;--rule:#40548C;--quiet:#C6D0EE;--hue:#FFCC73;--word:#F4F6FF;--grid:#0000001C;--go:#7CEBBF;--go-edge:#7CEBBF;--here:#FFCC73;--ink:#0D1730;--bad:#FF9C9C;--c3:#5A6BF0;--c5:#E86FB4;--beep:#D58BFF;--steps:none;
+  color-scheme:dark;background:var(--ground);color:var(--word)}
+.app:has(.lantern-room) .side{border-inline-end:1px solid #1C2B52}
+.app:has(.lantern-room) .season{display:none}
+.room:has(.lantern-room){padding:0 0 60px;font-family:system-ui,sans-serif}
+.lantern-room.lantern-room{max-width:none}
+.lantern-room :is(button,input,select,textarea,.button){font-family:inherit}
+.lantern-room :is(h1,h2,h3){font-family:inherit;font-weight:700}.lantern-room h1{font-size:1.7rem}.lantern-room h2{font-size:1.4rem}.lantern-room h3{font-size:1.15rem}
+.lantern-room :is(button,.button,.block,.views,.views span,input,select,dialog,.search){border-radius:10px}.lantern-room canvas{border-radius:0}
+.lantern-room .below{padding:26px 16px 0;max-width:1500px;margin-inline:auto}
+.lantern-room .block :is(.search,button:not(.go,[aria-pressed=true],[aria-checked=true])){background:#28396A}
 
 /* The season falls behind the room. */
 .season{position:fixed;inset:0 0 0 228px;width:calc(100% - 228px);height:100%;pointer-events:none;z-index:0}.room{position:relative;z-index:1}

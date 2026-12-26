@@ -149,7 +149,7 @@
 	{/if}
 	<div style="text-align:center"><Views label={t('View')} all={VIEWS} now={view} pick={(v) => (view = v)} /></div>
 	<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-	<canvas class="film" width="512" height="512" bind:this={canvas} role="img" aria-label={t('World {0}', world.id.slice(0, 6))}></canvas>
+	<canvas class="film board-night" width="512" height="512" bind:this={canvas} role="img" aria-label={t('World {0}', world.id.slice(0, 6))}></canvas>
 	<p class="sides">{#each sides as s (s.c)}<span><i style="background:{inkOf(s.c)}"></i>{s.who} <b>{count(has[s.c])}</b></span>{/each}</p>
 	<p class="quiet generation">{asking ? t('Working out this round.') : words}</p>
 	{#if trouble}<p class="wrong" role="alert">{trouble}</p>{/if}
