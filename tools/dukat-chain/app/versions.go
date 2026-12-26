@@ -40,4 +40,7 @@ var versions = []step{
 	// The lantern game is played on the chain, a transaction for every decision, and each board has a price (../mining/moves.go).
 	// Chance is rolled in the block after the one that asks for it (../mining/chance.go).
 	{name: "lantern-moves"},
+	// Chance sets a player down at a place that only they know, and each camp costs twice as much as the one before
+	// (../realm/setout.go).
+	{name: "sealed-starts"},
 }

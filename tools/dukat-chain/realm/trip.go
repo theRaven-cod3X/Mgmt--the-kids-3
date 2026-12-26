@@ -93,7 +93,7 @@ type Find struct {
 }
 
 // CampAt is a land that was freed, and the square its camp stands on, counted in the whole world. On an own land it is
-// where the camp moves to, for example from under water to higher ground.
+// where the camp is built again after the sea took it. A camp on dry ground never moves.
 type CampAt struct {
 	Land int  `json:"land"`
 	X    int  `json:"x"`
@@ -113,6 +113,10 @@ type Start struct {
 	Room int
 	// Owns says whether a land is the player's own. No enemies live there. Nil is none.
 	Owns func(land int) bool
+	// Lost says whether the camp of an own land stands under water. Nil is never.
+	Lost func(land int) bool
+	// Raft is a start at sea: everything wet can be crossed until the player steps ashore (setout.go).
+	Raft bool
 	// What the buildings of an own camp give (build.go): wood and stone, how much later enemies notice, more hearts.
 	Bag   [2]int
 	Quiet int
@@ -139,6 +143,8 @@ type Trip struct {
 	Fell        bool
 	Conquered   bool
 	Beaten      int
+	// Afloat says that the player is still on the raft.
+	Afloat bool
 	// Slain are the monsters beaten, one bit each, in the order of Beasts.
 	Slain uint32
 	// Farthest is how many lands the player was away from the start.
@@ -180,7 +186,7 @@ func Begin(s Start, spend func(uint64), remake func(x, y int) *Land) (*Trip, err
 			return nil, errors.New("this land is your own")
 		}
 	}
-	t := &Trip{Start: s, X: s.X, Y: s.Y, Wood: s.Bag[0], Stone: s.Bag[1], lands: map[int]*awake{}, spend: spend, make: remake,
+	t := &Trip{Start: s, X: s.X, Y: s.Y, Afloat: s.Raft, Wood: s.Bag[0], Stone: s.Bag[1], lands: map[int]*awake{}, spend: spend, make: remake,
 		dice: chance(chanceOf(s.Seed, "trip "+s.Player).at(int(s.Number), 0))}
 	t.Hearts = t.Most()
 	t.wake()
@@ -281,11 +287,11 @@ func (t *Trip) Stand(x, y int) bool { return t.ground(x, y, true) }
 
 // ground says whether somebody can stand there.
 func (t *Trip) ground(x, y int, player bool) bool {
-	switch tile, _ := t.tile(x, y); tile {
+	switch tile, l := t.tile(x, y); tile {
 	case Deep:
-		return false
+		return player && t.Afloat && l != nil
 	case Sea:
-		return player && t.has(seal)
+		return player && (t.Afloat || t.has(seal))
 	case Snow:
 		return player && t.has(goat)
 	}
@@ -317,10 +323,10 @@ func (t *Trip) Nearest() (*Land, int, bool) {
 	return where, which, which >= 0
 }
 
-// Safe says whether the player can go home from here: at the start, at a gate or at a camp of this trip.
+// Safe says whether the player can go home from here: at the start, unless that was at sea, at a gate or at a camp of this trip.
 func (t *Trip) Safe() bool {
 	close := func(x, y int) bool { return max(abs(x-t.X), abs(y-t.Y)) <= 3 }
-	return close(t.Start.X, t.Start.Y) ||
+	return !t.Raft && close(t.Start.X, t.Start.Y) ||
 		slices.ContainsFunc(Gates(t.Seed), func(g Gate) bool { return close(g.X, g.Y) }) ||
 		slices.ContainsFunc(t.Camps, func(c CampAt) bool { return close(c.X, c.Y) })
 }
@@ -341,6 +347,8 @@ func (t *Trip) Claim() error {
 		return errors.New("a monster has its lair on this land. Nobody can own it")
 	case l.freed:
 		return errors.New("you built a camp here already")
+	case t.owns(landAt(t.X, t.Y)) && (t.Lost == nil || !t.Lost(landAt(t.X, t.Y))):
+		return errors.New("your camp on this land can't be moved. Only one that the sea took is built again")
 	case !t.owns(landAt(t.X, t.Y)) && t.newLands() >= t.Room:
 		return fmt.Errorf("one wallet frees at most %d lands in a world", LandsEach)
 	case l.guards() > 0:
@@ -481,7 +489,11 @@ func (t *Trip) walk(way [2]int) {
 		}
 		t.X, t.Y = x, y
 		tile, _ := t.tile(x, y)
-		if tile == Sea || tile == Snow || tile == Swamp && !t.has(frog) || tile == Rock && !t.has(goat) || t.Wood+t.Stone > t.load() {
+		if t.Afloat && Dry(tile) {
+			t.Afloat = false
+			t.say("ashore")
+		}
+		if tile == Sea && !t.Afloat || tile == Snow || tile == Swamp && !t.has(frog) || tile == Rock && !t.has(goat) || t.Wood+t.Stone > t.load() {
 			t.busy = 2 // this tick and the next
 		}
 		t.Farthest = max(t.Farthest, abs(x/LandSide-t.Start.X/LandSide), abs(y/LandSide-t.Start.Y/LandSide))

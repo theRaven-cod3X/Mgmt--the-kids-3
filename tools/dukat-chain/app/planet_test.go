@@ -187,7 +187,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	before, saved = w.balance(account(owner)), purse()
 	w.must(player, msg)
 	require.Equal(t, before, w.balance(account(owner)))
-	require.Equal(t, int64(10_000), purse()-saved)
+	require.Equal(t, int64(105_000), purse()-saved)
 	lands.Lands = nil
 	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
 	require.Len(t, lands.Lands, 2)

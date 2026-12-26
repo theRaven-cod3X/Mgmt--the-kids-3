@@ -9,6 +9,7 @@ import * as C from './slavic-crafts.js';
 import { WILD } from './wild.js';
 import { mayor } from './mayor.js';
 import { stray } from './strays.js';
+import { ZODIAC } from './zodiac.js';
 import { houseAt, inTown, levelled, people, seaAt, stepOf } from './towns.js';
 
 const CHUNK = 8; // squares along the side of a piece of ground that is drawn once and kept
@@ -113,7 +114,7 @@ export class Country extends Picture {
 
   // ---------- the picture ----------
   /** Everything at once. `world` is { key, side, land, piece(x, y), tide, towns, deck(x, y) }, and `s` what is there now: { at: [x, y] in
-   * squares, zoom, step in points, time, motion, light, seconds since the last picture, me, dog, foes, homes, camps, lairs, gates, strays, folk, marks, echoes, hind, struck, aim, red, sleeps, quarrel }. */
+   * squares, zoom, step in points, time, motion, light, seconds since the last picture, me, dog, foes, homes, camps, lairs, gates, strays, folk, marks, souls, echoes, hind, struck, aim, red, sleeps, quarrel }. */
   show(world, s) {
     this.world = world; this.near = new Map(); this.sea = seaAt(world.tide); this.light = s.light; this.stage = 2;
     const p = this.pen, { width, height } = this.canvas, time = s.motion ? s.time : 0, season = this.light.season.name;
@@ -196,12 +197,16 @@ export class Country extends Picture {
       small(c.mine ? 'flag' : 'banner', c.mine ? WILD.flag : WILD.banner, c.x + 2.4, c.y + 0.9, z, 3, 12);
       (c.buildings || []).forEach((size, i) => { if (size) { const [a, b] = c.around[i], one = BUILT[i](), name = `built ${i}`; small(name, () => one, c.x + a + 0.5, c.y + b + 0.5, this.z(c.x + a, c.y + b), one.deep, one.wide); } });
     }
-    for (const a of s.strays || []) { const pose = a.moves ? (Math.floor(time * (a.runs ? 9 : 5)) % 2 ? 'step' : 'stand') : a.doing === 'sleep' ? 'sleep' : 'sit'; small(`stray ${a.kind} ${a.coat} ${pose}${a.fish ? ' fish' : ''}${a.own ? ' own' : ''}`, () => stray(a.kind, a.coat, pose, a.fish, a.own), a.x, a.y, this.z(a.x, a.y), 5, 12, side(a)); }
+    for (const a of s.strays || []) { const pose = a.moves ? (Math.floor(time * (a.runs ? 9 : 5)) % 2 ? 'step' : 'stand') : a.doing === 'sleep' ? 'sleep' : 'sit'; small(`stray ${a.kind} ${a.coat} ${pose}${a.fish ? ' fish' : ''}${a.own ? ' own' : ''}`, () => stray(a.kind, a.coat, pose, a.fish, a.own), a.x, a.y, this.z(a.x, a.y) + (a.high || 0) * this.cube, 5, 12, side(a)); }
+    for (const a of s.souls || []) { // the spirit animal of the player, or the cat that goes in the rabbit's place
+      const make = a.animal === 'cat' ? () => stray('cat', 2, 'stand', false, true) : ZODIAC[a.animal], { wide, deep } = this.like(`soul ${a.animal}`, make);
+      small(`soul ${a.animal}`, make, a.x, a.y, this.z(a.x, a.y) + (a.high || 0) * this.cube + (a.moves && s.motion ? Math.abs(Math.sin((a.x + a.y) * 4)) * this.cube : 0), deep, wide, side(a));
+    }
     for (const e of s.echoes || []) small('echo', () => mayor(e.look), e.x + 0.5, e.y + 0.5, this.z(e.x, e.y), 7, 6, this.view.turn, 0.4);
     const foes = (s.foes || []).map((e) => ({ ...e, z: this.z(e.x, e.y) + hop({ ...e, moves: e.awake }, 0.8) }));
     for (const e of foes) { const m = WILD[e.art]; if (m) small(`wild ${e.art}`, m, e.x, e.y, e.z, e.big ? 22 : 9, e.big ? 26 : 10, side(e)); }
     const { me } = s, ring = (a, z, c) => { const [x, y] = this.at(...this.spin(a.x, a.y), z + 2); p.beginPath(); p.ellipse(x, y, this.step * 0.55, this.step * 0.55 * this.q, 0, 0, 7); p.fillStyle = c; p.globalAlpha = 0.45; p.fill(); p.globalAlpha = 1; p.lineWidth = 2 * this.dpr; p.strokeStyle = '#24130A'; p.stroke(); };
-    if (me) { const z = this.z(me.x, me.y), jump = me.walks && s.motion ? Math.abs(Math.sin((me.x + me.y) * 5)) * this.cube : 0; ring(me, z, '#FFD25C'); small(`mayor ${Object.values(me.look)} ${me.role || ''}`, () => mayor(me.look, me.role), me.x, me.y, z + jump, 7, 6, side(me)); }
+    if (me) { const z = this.z(me.x, me.y) + (me.high || 0) * this.cube, jump = me.walks && s.motion ? Math.abs(Math.sin((me.x + me.y) * 5)) * this.cube : 0; ring(me, z, '#FFD25C'); small(`mayor ${Object.values(me.look)} ${me.role || ''}`, () => mayor(me.look, me.role), me.x, me.y, z + jump, 7, 6, side(me)); }
     this.inOrder(things);
 
     // What matters most shines through whatever stands before it.
@@ -210,7 +215,7 @@ export class Country extends Picture {
     for (const e of foes) if (e.raised) { const [u, v] = this.spin(e.x, e.y); this.sign(u, v, e.z + this.cube * (e.big ? 38 : 28), '!', '#B3262B', '#FFFFFF'); }
     for (const m of s.marks || []) { const [u, v] = this.spin(m.x, m.y); this.sign(u, v, this.z(m.x, m.y) + this.cube * (m.high || 26), m.text, m.back || '#FFD25C', m.ink || '#24130A'); }
     if (me) {
-      const z = this.z(me.x, me.y), t = side(me), [a, b] = t % 2 ? [7, 6] : [6, 7], [u, v] = mine; p.globalAlpha = 0.45; this.put(`mayor ${Object.values(me.look)} ${me.role || ''}`, () => mayor(me.look, me.role), u - a / 18, v - b / 18, z, { turn: t }); p.globalAlpha = 1;
+      const z = this.z(me.x, me.y) + (me.high || 0) * this.cube, t = side(me), [a, b] = t % 2 ? [7, 6] : [6, 7], [u, v] = mine; p.globalAlpha = 0.45; this.put(`mayor ${Object.values(me.look)} ${me.role || ''}`, () => mayor(me.look, me.role), u - a / 18, v - b / 18, z, { turn: t }); p.globalAlpha = 1;
       const [x, y] = this.at(u, v, z + this.cube * 25), r = Math.max(6 * this.dpr, 5 * this.s); p.lineJoin = 'round'; this.poly([[x - r, y - r * 1.3], [x + r, y - r * 1.3], [x, y]], '#FFD25C', '#24130A', 2);
       if (s.aim) { // an arrow around the player shows the way
         const [u2, v2] = this.spin(s.aim.x + 0.5, s.aim.y + 0.5), dx = (u2 - v2) - (u - v), dy = ((u2 + v2) - (u + v)) * this.q, long = Math.hypot(dx, dy);

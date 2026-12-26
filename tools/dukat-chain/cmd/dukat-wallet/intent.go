@@ -66,29 +66,30 @@ type intent struct {
 	File    string `json:"file,omitempty"`  // bring_world: what the website's game saved
 
 	// In the big world (realm.go).
-	Planet    uint32         `json:"planet,omitempty"`    // none is the first one
-	Land      uint32         `json:"land,omitempty"`      // give_land, build, drill, banner, challenge: its number
-	Base      uint32         `json:"base,omitempty"`      // challenge: the own land under a banner
-	Swap      bool           `json:"swap,omitempty"`      // build: pay what the store lacks with what the land gives most of
-	Lands     []uint32       `json:"lands,omitempty"`     // harvest
-	Building  uint32         `json:"building,omitempty"`  // build: which one, from 0
-	Hoplites  uint32         `json:"hoplites,omitempty"`  // drill: how many more
-	Formation uint32         `json:"formation,omitempty"` // drill: how they stand, from 0
-	Animal    uint32         `json:"animal,omitempty"`    // give_animal: its ID
-	God       uint32         `json:"god,omitempty"`       // patron: which one, from 1
-	trip      *realm.MsgTrip // trip: written by this program, never by the page
-	Ship      uint32         `json:"ship,omitempty"` // give_ship: its number
-	sail      *realm.MsgSail // sail: written by this program too
-	Offer     uint32         `json:"offer,omitempty"` // take_place: which of the three, from 1
-	East      int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
-	South     int32          `json:"south,omitempty"`
-	Log       []byte         `json:"log,omitempty"`    // save_city: the moves since the last save
-	Number    uint32         `json:"number,omitempty"` // save_city: how many saves came before
-	Spirit    *realm.Spirit  `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
-	Age       uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
-	Role      uint32         `json:"role,omitempty"`   // help_bridge: from 1
-	Answer    []byte         `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y
-	Body      []byte         `json:"body,omitempty"`   // played: what the game's page in the app's window wrote (played.go)
+	Planet    uint32           `json:"planet,omitempty"`    // none is the first one
+	Land      uint32           `json:"land,omitempty"`      // give_land, build, drill, banner, challenge: its number
+	Base      uint32           `json:"base,omitempty"`      // challenge: the own land under a banner
+	Swap      bool             `json:"swap,omitempty"`      // build: pay what the store lacks with what the land gives most of
+	Lands     []uint32         `json:"lands,omitempty"`     // harvest
+	Building  uint32           `json:"building,omitempty"`  // build: which one, from 0
+	Hoplites  uint32           `json:"hoplites,omitempty"`  // drill: how many more
+	Formation uint32           `json:"formation,omitempty"` // drill: how they stand, from 0
+	Animal    uint32           `json:"animal,omitempty"`    // give_animal: its ID
+	God       uint32           `json:"god,omitempty"`       // patron: which one, from 1
+	trip      *realm.MsgTrip   // trip: written by this program, never by the page
+	setOut    *realm.MsgSetOut // set_out: written by this program, which keeps the secret
+	Ship      uint32           `json:"ship,omitempty"` // give_ship: its number
+	sail      *realm.MsgSail   // sail: written by this program too
+	Offer     uint32           `json:"offer,omitempty"` // take_place: which of the three, from 1
+	East      int32            `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
+	South     int32            `json:"south,omitempty"`
+	Log       []byte           `json:"log,omitempty"`    // save_city: the moves since the last save
+	Number    uint32           `json:"number,omitempty"` // save_city: how many saves came before
+	Spirit    *realm.Spirit    `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
+	Age       uint32           `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
+	Role      uint32           `json:"role,omitempty"`   // help_bridge: from 1
+	Answer    []byte           `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y
+	Body      []byte           `json:"body,omitempty"`   // played: what the game's page in the app's window wrote (played.go)
 }
 
 type proposal struct {
