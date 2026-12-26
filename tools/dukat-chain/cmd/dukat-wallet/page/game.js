@@ -673,6 +673,14 @@ function nextBoard(w, step) {
   });
 }
 
+/** The match against Beep on a real piece of this world, which the wallet reads from the chain. */
+const againstBeep = (w) => playBeep(w, show, async (place) => {
+  try {
+    const got = await ask('ground?id=' + w.id + '&place=' + place);
+    return { ...got, board: fromBase64(got.board) };
+  } catch (e) { throw new Error(whyNot(e)); }
+});
+
 /** The one thing to do now: a title, a sentence, and at most one button. */
 const STEPS = {
   pip: () => ['Pip is drawing', 'He answers in the next block.'],
@@ -682,7 +690,7 @@ const STEPS = {
   looking: (w, s) => ['Your computer is looking', searching(s) + ' You can close this page meanwhile.'],
   finish: (w, s) => ['The board is found', 'Sign once more, and your world grows to ' + square(w.asked.side) + '.', 'Finish growing', press({ do: 'solve_world', world: w.id, nonce: s.nonce }, solved)],
   playing: (w) => ['Your world is growing', 'The chain plays the new board of ' + square(w.playing.side) + ': generation ' + count(w.playing.done) + ' of ' + count(w.playing.of) + '. You have nothing to do.'],
-  beep: (w) => ['Beep wants to play', 'Your world is ' + square(w.side) + ' now. Pip says: “' + LINES.pip + '”', 'Play Beep', () => playBeep(w, show)],
+  beep: (w) => ['Beep wants to play', 'Your world is ' + square(w.side) + ' now. Pip says: “' + LINES.pip + '”', 'Play Beep', () => againstBeep(w)],
   vote: (w) => ['As wide as it gets here', 'This chain allows boards up to ' + square(w.side) + ' today. Boards up to ' + square(PLANET) + ' come with an upgrade that the members vote on.', 'To the votes', () => { location.href = '/'; }],
   empty: () => ['Nothing lived here', 'This world cannot grow. Draw another one.', 'Begin another world', () => { choose('new'); show(); }],
   planet: (w) => ['As wide as a planet', 'Your world is finished. Now it can become the first land of a planet in the big world.', 'Open its planet', () => openPlanet(w)],
@@ -744,7 +752,7 @@ function stand(w) {
   const add = (when, ...of) => { if (when) acts.push(button(...of)); };
   add(w.settled, 'Watch its life', look_at(w), '', 'Plays the whole life of this world. It costs nothing.');
   add(step === 'looking' || step === 'planet-looking', 'Stop looking', quietly(() => search('')));
-  add(w.settled && w.side >= BEEP_JOINS && !w.playing && step !== 'beep', 'Play Beep', () => playBeep(w, show));
+  add(w.settled && w.side >= BEEP_JOINS && !w.playing && step !== 'beep', 'Play Beep', () => againstBeep(w));
   add(step === 'beep' && w.next, 'Grow it', () => askToGrow(w), '', 'You need not play Beep first.');
   add(w.opens && step !== 'planet', 'Open its planet', () => openPlanet(w), '', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
   add(w.planet && step !== 'visit', 'Go to its planet', () => { location.href = 'realm.html#planet=' + w.planet?.id; });

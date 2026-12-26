@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': '{0} হলে Beep যোগ দেয়',
 	'Beep on {0}: won {1} of {2}': '{0} বোর্ডে Beep: {2}টির মধ্যে {1}টি জয়',
 	'Beep wants to play': 'Beep খেলতে চায়',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'তৈরি বোর্ডে একটি অনুশীলন ম্যাচ। ওয়ালেট লাগে না, আর কিছুই রাখা বা পাঠানো হয় না।',
 	'Begin another world': 'আরেকটি জগৎ শুরু করুন',
 	'Choose a shape, then press the board.': 'একটি আকৃতি বেছে নিন, তারপর বোর্ডে চাপুন।',
 	'Let it live': 'বাঁচতে দিন',

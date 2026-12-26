@@ -2,22 +2,16 @@
 
 import { inApp } from './in-app.js';
 import { reword } from './names.js';
+import { $, el } from './parts.js';
 import { account, ask, sentence, sign } from './sign.js';
 
+export { $, el } from './parts.js';
 export { ask, fromBase64 } from './sign.js';
 
-export const $ = (id) => document.getElementById(id);
 const KEEP = 'dukat-practice-connected';
 
 /** @type {{ me: null | { chainId: string, address: string, publicKey: string, name: string }, busy: boolean, look: () => Promise<void> }} */
 export const page = { me: null, busy: false, look: async () => {} }; // "look" reads the page's own data again
-
-/** Makes an element. Text always goes in as text: names and proposals are written by other people. */
-export function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter((c) => c !== null && c !== undefined));
-  return node;
-}
 
 // On a phone the page has an https address in the owner's private network (docs/DEVICES.md), and Keplr is an app with a
 // browser of its own.

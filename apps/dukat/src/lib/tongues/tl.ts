@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Sasali si Beep sa {0}',
 	'Beep on {0}: won {1} of {2}': 'Beep sa {0}: {1} panalo sa {2}',
 	'Beep wants to play': 'Gustong maglaro ni Beep',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'Isang laban sa pagsasanay sa nakahandang board. Hindi mo kailangan ng wallet, at walang itinatago o ipinapadala.',
 	'Begin another world': 'Magsimula ng ibang mundo',
 	'Choose a shape, then press the board.': 'Pumili ng hugis, saka pindutin ang board.',
 	'Let it live': 'Hayaang mabuhay',

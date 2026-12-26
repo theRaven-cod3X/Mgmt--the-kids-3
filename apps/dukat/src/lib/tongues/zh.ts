@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep 在 {0} 时加入',
 	'Beep on {0}: won {1} of {2}': 'Beep，{0}：{2} 局中赢了 {1} 局',
 	'Beep wants to play': 'Beep 想玩',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': '在准备好的棋盘上进行的练习赛。不需要钱包，也不会保存或发送任何内容。',
 	'Begin another world': '开始另一个世界',
 	'Choose a shape, then press the board.': '选一个图形，然后点棋盘。',
 	'Let it live': '让它活起来',

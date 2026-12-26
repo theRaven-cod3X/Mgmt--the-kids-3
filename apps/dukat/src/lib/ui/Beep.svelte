@@ -1,8 +1,8 @@
 <script lang="ts">
-	// The match against Beep on a copy of a small piece of a wide world. It signs nothing and sends nothing.
+	// The match against Beep on a copy of a small piece of a wide world, or for practice on a ready piece without a world. It signs nothing and sends nothing.
 	import { onMount } from 'svelte';
 	import { wallet, whyNot } from '#lib/api.ts';
-	import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, keep, met, NEXT, onward, PIP, RUN, WILD, winner, YOU } from '#lib/beep.ts';
+	import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, keep, met, NEXT, onward, PIP, readyGround, RUN, WILD, winner, YOU } from '#lib/beep.ts';
 	import { bytes } from '#lib/board.ts';
 	import { hand, lines, type Look, type Table } from '#lib/hand.svelte.ts';
 	import { trimmed } from '#lib/patterns.ts';
@@ -14,7 +14,7 @@
 	import ShapeMenu from './ShapeMenu.svelte';
 	import Zoom from './Zoom.svelte';
 
-	let { world, onclose }: { world: World; onclose: () => void } = $props();
+	let { world, onclose }: { world?: World; onclose: () => void } = $props();
 	type Side = 'now' | 'next';
 	const none: Uint8Array = new Uint8Array(GROUND * GROUND);
 	let start = $state.raw<Uint8Array | null>(null);
@@ -60,7 +60,7 @@
 		turn++;
 		if (!start) return;
 		draw = 0;
-		joined = Boolean(met(world.id)[world.side]);
+		joined = !world || Boolean(met(world.id)[world.side]);
 		again(start);
 	}
 	/** Puts the player's squares on one of the boards. */
@@ -80,6 +80,10 @@
 	}
 	async function load() {
 		const mine = place;
+		if (!world) {
+			start = readyGround(mine);
+			return begin();
+		}
 		news = t('Reading…');
 		try {
 			const got = await wallet<{ x: number; y: number; board: string }>('ground', { world: world.id, round: mine });
@@ -146,8 +150,8 @@
 		if (mine !== turn) return;
 		if (draw < DRAWS) return again(boards.now);
 		mode = 'end';
-		news = t('Your world stays as it was.');
-		keep(world.id, world.side, winner(boards.now) === 'you');
+		news = world ? t('Your world stays as it was.') : '';
+		if (world) keep(world.id, world.side, winner(boards.now) === 'you');
 	}
 	onMount(() => {
 		void load();
@@ -176,7 +180,8 @@
 			<div class="tools"><ShapeMenu {table} bind:says={told} />{#if draw === 1 && !drew}<button type="button" class="raised" onclick={() => { place++; void load(); }}>{t('Another place')}</button>{/if}</div>
 		{/if}
 	</div>
-	{#if start}<p class="quiet small">{t('A real piece of your world: {0}, from column {1} and row {2}.', square(GROUND), from.x + 1, from.y + 1)}</p>{/if}
+	{#if !world}<p class="quiet small">{t('A practice match on a ready board. You need no wallet, and nothing is kept or sent.')}</p>
+	{:else if start}<p class="quiet small">{t('A real piece of your world: {0}, from column {1} and row {2}.', square(GROUND), from.x + 1, from.y + 1)}</p>{/if}
 	<div class="acts two last">
 		{#if mode === 'end'}<button type="button" class="raised" onclick={begin}>{t('Play again')}</button><button type="button" class="go" onclick={onclose}>{t('Done')}</button>
 		{:else}<button type="button" class="raised" onclick={onclose}>{t('Leave')}</button><button type="button" class="go" disabled={mode !== 'draw' || !drew} onclick={run}>{t('Let it live')}</button>{/if}

@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep sa pridá pri {0}',
 	'Beep on {0}: won {1} of {2}': 'Beep na doske {0}: {1} z {2} vyhraté',
 	'Beep wants to play': 'Beep chce hrať',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'Cvičný zápas na pripravenej doske. Peňaženku nepotrebuješ a nič sa neuchová ani neodošle.',
 	'Begin another world': 'Začať ďalší svet',
 	'Choose a shape, then press the board.': 'Vyber tvar a potom stlač dosku.',
 	'Let it live': 'Nechať žiť',

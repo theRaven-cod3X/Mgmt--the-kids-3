@@ -1,6 +1,7 @@
 /* The testing grounds: a free board, and shapes to put on it. */
 :root{--life:#79E8BE}
 @media(prefers-color-scheme:light){:root{--life:#1F7A5C}}
+.meet-beep{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:22px;padding:14px 18px;background:var(--well)}.meet-beep p{flex:1 1 16rem}.meet-beep button{min-height:50px}
 .grounds{display:grid;gap:22px;margin-top:26px}.grounds>*{min-width:0}
 #board{display:block;width:min(100%,72vh);min-width:min(100%,260px);aspect-ratio:1;margin-inline:auto;background:var(--well);image-rendering:pixelated;touch-action:none;cursor:crosshair}
 #board:focus-visible{outline:3px solid var(--word);outline-offset:3px}

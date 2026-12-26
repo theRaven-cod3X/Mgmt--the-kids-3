@@ -1,6 +1,7 @@
-// The window of the match against Beep. The rules are in beep.js. It signs nothing and sends nothing.
-import { $, ask, el, fromBase64, whyNot } from './keplr.js';
-import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, LINES, NEXT, onward, PIP, RUN, WILD, winner, YOU } from './beep.js';
+// The window of the match against Beep. The rules are in beep.js. It signs nothing, sends nothing
+// and knows no wallet: the page that opens it hands it the piece, or it plays on a ready one.
+import { $ } from './parts.js';
+import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, LINES, NEXT, onward, PIP, readyGround, RUN, WILD, winner, YOU } from './beep.js';
 import { easel, lines } from './easel.js';
 import { trimmed } from './testing.js';
 import { held as inHand, ink, serve, show as showMenu, tellHand, zoomBar } from './shape-menu.js';
@@ -19,7 +20,7 @@ function keep(id, side, won) {
 }
 
 const count = (n) => n.toLocaleString('en');
-let world = null, start = null, mode = 'wait', turn = 0, place = 0, draw = 0, ended = () => {};
+let world = null, piece = null, start = null, mode = 'wait', turn = 0, place = 0, draw = 0, ended = () => {};
 // The two boards. "after" is where the player drew on the next one, which otherwise follows from the first.
 let now = new Uint8Array(GROUND * GROUND), next = now, after = now, left = { now: INK, next: INK };
 const undo = [];
@@ -104,15 +105,20 @@ function again(board) {
 function begin() {
   turn++; draw = 0;
   $('beep-title').textContent = 'Beep wants to play'; $('beep-does').hidden = false;
-  says(met(world.id)[world.side] ? 'before' : 'joins');
+  says(!piece || met(world.id)[world.side] ? 'before' : 'joins');
   again(start);
 }
 async function load() {
   const mine = world, number = place;
+  if (!piece) {
+    start = readyGround(number);
+    $('beep-where').textContent = 'A ready board for practice. Nothing is kept or sent.';
+    return begin();
+  }
   $('beep-news').textContent = 'Reading a piece of your world.';
-  const got = await ask('ground?id=' + mine.id + '&place=' + number);
+  const got = await piece(number);
   if (mine !== world || number !== place) return; // closed or moved on meanwhile
-  start = ground(fromBase64(got.board));
+  start = ground(got.board);
   $('beep-where').textContent = 'A real piece of your world: ' + GROUND + ' × ' + GROUND + ' squares, from column ' + count(got.x + 1) + ' and row ' + count(got.y + 1) + '.';
   begin();
 }
@@ -137,9 +143,9 @@ async function run() {
   if (draw < DRAWS) { again(now); $('beep-title').focus(); return; }
   mode = 'end';
   const won = winner(now);
-  keep(world.id, world.side, won === 'you');
+  if (piece) keep(world.id, world.side, won === 'you');
   $('beep-title').textContent = { you: 'You win', pip: 'Pip wins', beep: 'Beep wins', draw: 'A draw' }[won];
-  $('beep-news').textContent = 'You have ' + count(held(now, YOU)) + ' living squares, Pip ' + count(held(now, PIP)) + ' and Beep ' + count(held(now, BEEP)) + '. Your world stays as it was.';
+  $('beep-news').textContent = 'You have ' + count(held(now, YOU)) + ' living squares, Pip ' + count(held(now, PIP)) + ' and Beep ' + count(held(now, BEEP)) + '.' + (!piece ? '' : ' Your world stays as it was.');
   says(won);
   show(); $('beep-title').focus();
 }
@@ -148,12 +154,17 @@ $('beep-place').onclick = () => { place++; load().catch(lost); };
 $('beep-go').onclick = run;
 $('beep-again').onclick = begin;
 $('beep').addEventListener('close', () => { turn++; world = null; ended(); });
-const lost = (e) => { $('beep-news').textContent = whyNot(e); };
+const lost = (e) => { $('beep-news').textContent = e.message; };
 
-/** Opens the match on a piece of this world. "whenDone" is called when the window closes. */
-export function playBeep(w, whenDone) {
-  world = w; ended = whenDone; place = 0; turn++;
+/**
+ * Opens the match on a piece of this world. "whenDone" is called when the window closes, and "read" gives the piece at
+ * a place, with its first column x and row y. Without "read" it is played on a ready piece.
+ */
+export function playBeep(w, whenDone, read = null) {
+  world = w; piece = read; ended = whenDone; place = 0; turn++;
   start = now = next = after = new Uint8Array(GROUND * GROUND); undo.length = 0; mode = 'wait';
   show(); $('beep-title').textContent = 'Beep wants to play'; $('beep').showModal(); $('beep-title').focus();
   load().catch(lost);
 }
+/** Opens a practice match on a ready piece. It needs no world and no wallet, and its result is kept nowhere. */
+export const practiseWithBeep = () => playBeep({}, () => {});

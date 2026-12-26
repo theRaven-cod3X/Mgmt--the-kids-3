@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Ο Μπιπ μπαίνει στα {0}',
 	'Beep on {0}: won {1} of {2}': 'Μπιπ στα {0}: {1} νίκες σε {2}',
 	'Beep wants to play': 'Ο Μπιπ θέλει να παίξει',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'Ένας αγώνας εξάσκησης σε έτοιμο πίνακα. Δεν χρειάζεσαι πορτοφόλι, και τίποτα δεν κρατιέται ούτε στέλνεται.',
 	'Begin another world': 'Άρχισε άλλον κόσμο',
 	'Choose a shape, then press the board.': 'Διάλεξε ένα σχήμα και μετά πάτησε το ταμπλό.',
 	'Let it live': 'Άσ’ το να ζήσει',

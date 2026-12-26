@@ -96,6 +96,8 @@ The fee is 0.0001 dukát for every million squares the validators play, for the 
 
 Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wants to play too, on the page and in the desktop app. The width is one number, `BEEP_JOINS` in [beep.js](../tools/dukat-chain/cmd/dukat-wallet/page/beep.js).
 
+Before that anybody can practise with him: the testing grounds, on the page and in the app, open the same match on a ready piece (`readyGround`). It needs no world, no wallet and no chain, and its result is kept nowhere.
+
 - **The board** is a copy of a real piece of your world, 64 × 64 squares, with what lives there. The wallet looks for pieces with a little life on them, and you can ask for another one.
 - **Two boards.** *Now* is the piece as it is. *Next* is what it becomes 24 generations later, and it changes while you draw on the first. You draw up to 36 squares on each. A square of yours whose place is taken when its time comes is lost.
 - **Two answers.** Pip and Beep draw on *next* only, each with as many squares as you used on both boards, or up to 5% fewer. Pip plays after you and near your squares. Beep comes last and wants chaos: he looks for the drawing that leaves you and Pip the least, most of all whoever leads.

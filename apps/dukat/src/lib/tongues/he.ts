@@ -2091,6 +2091,7 @@ export const words: Book = {
 	'Beep joins at {0}': 'Beep מצטרף ב־{0}',
 	'Beep on {0}: won {1} of {2}': 'Beep על {0}: {1} ניצחונות מתוך {2}',
 	'Beep wants to play': 'Beep רוצה לשחק',
+	'A practice match on a ready board. You need no wallet, and nothing is kept or sent.': 'משחק אימון על לוח מוכן. לא צריך ארנק, ושום דבר לא נשמר ולא נשלח.',
 	'Begin another world': 'להתחיל עולם אחר',
 	'Choose a shape, then press the board.': 'אפשר לבחור צורה ואז ללחוץ על הלוח.',
 	'Let it live': 'שיחיה',
