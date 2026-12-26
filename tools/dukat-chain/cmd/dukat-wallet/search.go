@@ -36,9 +36,13 @@ type miner struct {
 	id    uint64 // this program, among those that share the file
 	mutex sync.Mutex
 	now   *search
+	most  func() int    // how many processors it may take
+	hit   chan struct{} // something was found
 }
 
-func newMiner(dir string) *miner { return &miner{dir: dir, id: rand.Uint64()} }
+func newMiner(dir string) *miner {
+	return &miner{dir: dir, id: rand.Uint64(), most: processors, hit: make(chan struct{}, 1)}
+}
 
 // noted is a search as its file holds it. There is no secret in it.
 type noted struct {
@@ -86,9 +90,9 @@ type question interface {
 	Search(ctx context.Context, processors int, tries *atomic.Uint64) (uint64, error)
 }
 
-// seekCalmly tries one number after the other on half of the processors, behind everything else on this computer: a
+// seekCalmly tries one number after the other on so many processors, behind everything else on this computer: a
 // validator, or several, that must sign in time run here too.
-func seekCalmly(ctx context.Context, q question, tries *atomic.Uint64) (uint64, error) {
+func seekCalmly(ctx context.Context, q question, processors int, tries *atomic.Uint64) (uint64, error) {
 	var try func(uint64) bool
 	switch q := q.(type) {
 	case mining.Puzzle:
@@ -96,7 +100,7 @@ func seekCalmly(ctx context.Context, q question, tries *atomic.Uint64) (uint64, 
 	case realm.PlanetQuestion:
 		try = func(n uint64) bool { return realm.Good(q.Seed(n)) }
 	default:
-		return q.Search(ctx, processors(), tries)
+		return q.Search(ctx, processors, tries)
 	}
 	// A search that is over before it begins still says what is wrong with the question.
 	over, stop := context.WithCancel(ctx)
@@ -106,9 +110,9 @@ func seekCalmly(ctx context.Context, q question, tries *atomic.Uint64) (uint64, 
 	}
 	ctx, stop = context.WithCancel(ctx)
 	defer stop()
-	found := make(chan uint64, processors())
+	found := make(chan uint64, processors)
 	var all sync.WaitGroup
-	for range processors() {
+	for range processors {
 		all.Go(func() {
 			runtime.LockOSThread() // never unlocked: the thread ends here, and nobody else gets its low rank
 			calm()
@@ -187,14 +191,19 @@ func (m *miner) begin(q question, n noted) {
 		close(s.done)
 		return
 	}
+	most := m.most()
 	go func() {
-		nonce, err := seekCalmly(ctx, q, &s.tries)
+		nonce, err := seekCalmly(ctx, q, most, &s.tries)
 		m.mutex.Lock()
 		defer m.mutex.Unlock()
 		defer stop()
 		defer close(s.done)
 		if err == nil {
 			s.Tries, s.Seconds, s.Found, s.Nonce = s.tries.Load(), s.Seconds+int64(time.Since(s.began).Seconds()), true, nonce
+			select {
+			case m.hit <- struct{}{}:
+			default:
+			}
 		}
 		if m.now == s {
 			n := s.note()
@@ -357,6 +366,46 @@ func (m *miner) goOn(ctx context.Context, node string) {
 	} else if err == nil {
 		m.begin(q, asked)
 	}
+}
+
+// found gives a sign when a search of this program has come to its end.
+func (m *miner) found() <-chan struct{} { return m.hit }
+
+// answer is what this program's search has found.
+func (m *miner) answer() (uint64, bool) {
+	m.mutex.Lock()
+	defer m.mutex.Unlock()
+	if m.now == nil || !m.now.Found {
+		return 0, false
+	}
+	return m.now.Nonce, true
+}
+
+// stands says how far this program's search is.
+func (m *miner) stands() (world string, tries uint64, seconds int64) {
+	m.mutex.Lock()
+	defer m.mutex.Unlock()
+	if m.now == nil {
+		return "", 0, 0
+	}
+	n := m.now.note()
+	return n.World, n.Tries, n.Seconds
+}
+
+func (m *miner) world() string {
+	world, _, _ := m.stands()
+	return world
+}
+
+// runs says that somebody still looks here: this program, or another one with the same file.
+func (m *miner) runs() bool {
+	m.mutex.Lock()
+	defer m.mutex.Unlock()
+	if m.now != nil {
+		return !m.now.Found
+	}
+	n, ok := m.read()
+	return ok && !n.Stopped && !n.Found && time.Since(n.At) < goneAfter
 }
 
 // look shows the search, whichever program does it. One whose question is no longer asked ends here.

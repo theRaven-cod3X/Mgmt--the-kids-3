@@ -12,7 +12,7 @@
 	import { trimmed } from '#lib/patterns.ts';
 	import { play as player } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
-	import type { Carries, Film, Game, OneWorld, World } from '#lib/types.ts';
+	import type { Carries, Film, Game, Mining, OneWorld, World } from '#lib/types.ts';
 	import { count, nice, nothing, number, square, until } from '#lib/words.ts';
 	import Beep from '#lib/ui/Beep.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
@@ -44,6 +44,9 @@
 	let wrong = $state(''); // of the last thing somebody pressed
 	let unread = $state(''); // the chain does not answer
 	const me = $derived(app.me?.address);
+	/** The mining by itself, while it can work: it finds the boards of one's own worlds and hands them in without a press. */
+	let miner = $state<Mining | null>(null);
+	const mines = $derived(Boolean(miner?.on && ['nothing', 'looking', 'handing', 'yours'].includes(miner.state)));
 
 	async function look() {
 		const who = me;
@@ -60,6 +63,7 @@
 	$effect(() => {
 		void [block, me];
 		void look();
+		if (app.net?.node !== false) wallet<Mining>('mining').then((is) => (miner = is), () => (miner = null));
 	});
 	const searching = $derived(Boolean(game?.search && !game.search.found));
 	$effect(() => {
@@ -97,11 +101,12 @@
 		const s = quest;
 		const again = { press: t('Begin another world'), act: () => choose('new') };
 		const tried = s ? t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds)) : '';
+		const alone = { title: t('A computer searches'), says: t('Automatic mining looks for the board and finishes the growth by itself.') + (miner?.world === w.id ? ' ' + t('Tries: {0}. Time: {1}.', miner.tries ?? 0, time(miner.seconds ?? 0)) : '') };
 		const all: Record<typeof step, () => Now> = {
 			pip: () => ({ title: t('Pip is drawing…'), says: t('Pip answers in the next block.') }),
 			grow: () => ({ title: t('Ready to grow'), says: draws ? t('Draw on the next board, then let it grow.') : w.next && w.next.side > w.side ? t('The next board is {0}.', square(w.next.side)) : t('Round {0}', w.next?.round ?? 0), press: t('Grow it'), act: () => open('grow', w) }),
-			stake: () => ({ title: t('Your world wants to grow'), says: t('Nothing happens until a computer finds the board. Yours can look for it.'), press: t('Start the search'), act: () => open('join', w) }),
-			look: () => ({ title: t('Your world wants to grow'), says: t('You are in. Your computer can look for the board now.'), press: t('Start the search'), act: () => search(w.id) }),
+			stake: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('Nothing happens until a computer finds the board. Yours can look for it.'), press: t('Start the search'), act: () => open('join', w) }),
+			look: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('You are in. Your computer can look for the board now.'), press: t('Start the search'), act: () => search(w.id) }),
 			looking: () => ({ title: t('A computer searches'), says: tried + (s?.usual && s.tries > 9 && s.seconds ? ' ' + t('On average it takes about {0} tries: {1} on this computer. Luck decides, so it can end at once or take several times longer.', s.usual, time((s.usual * s.seconds) / s.tries)) : '') + ' ' + t('It goes on while this app is open, and from here when you open the app again.') }),
 			finish: () => ({ title: t('Found. It waits here until you sign it.'), says: t('Your computer has found it. Sign once more, and it happens. Whoever found the bigger board gets the fee.'), press: t('Finish growing'), act: solve(w, s?.nonce ?? 0) }),
 			playing: () => ({ title: t('It is growing now.'), says: w.playing ? t('The chain plays the new board of {0}: generation {1} of {2}.', square(w.playing.side), count(w.playing.done), count(w.playing.of)) : '' }),
@@ -239,7 +244,7 @@
 	function open(is: Form, world?: World) {
 		amount = is === 'join' ? number(game?.minStake) : is === 'auto' ? wanting(world) : '';
 		to = name = '';
-		looks = true;
+		looks = !mines;
 		saved = null;
 		form = { is, world };
 	}
@@ -495,6 +500,7 @@
 	<Form title={t('Grow it')} go={t('Go on')} act={grow(w)} onclose={() => (form = null)}>
 		<p><b>{t('You set {0} DUKT aside', nice(form.world.next.fee))}</b></p>
 		<p class="quiet">{t('The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.')}</p>
+		{#if mines && !looks}<p>{t('Automatic mining looks for the board and finishes the growth by itself.')}</p>{/if}
 		<details><summary>{t('More')}</summary>
 		{@render widest(w)}
 		<p>{form.world.next.play ? t('The new board is {0}. Some computer has to find squares that go on developing for {1|generation|generations}. Each step is about four times as hard as the one before.', square(form.world.next.side), form.world.next.target) : form.world.next.round > 1 ? t('The board stays {0}. New squares join a quarter of it, and life has to develop for {1|generation|generations} more. The more rounds, the longer the search and the higher the fee.', square(form.world.next.side), form.world.next.target) : form.world.next.round ? t('The new board is {0}. Life on it has to develop for {1|generation|generations}.', square(form.world.next.side), form.world.next.target) : t('The new board is {0}. Life on it has to develop for {1|generation|generations}, {2} times as many as now.', square(form.world.next.side), form.world.next.target, game.times)}</p>

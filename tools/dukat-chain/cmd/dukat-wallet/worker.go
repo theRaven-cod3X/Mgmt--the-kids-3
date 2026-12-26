@@ -171,23 +171,8 @@ func (p *program) sendAsHelper(ctx context.Context, ring keyring.Keyring, who st
 	if err != nil {
 		return err
 	}
-	d, err := c.prepare(ctx, s.public, msg)
-	if err != nil {
-		return err
-	}
-	signature, err := s.sign(d)
-	if err != nil {
-		return err
-	}
-	hash, err := c.send(d.Body, d.AuthInfo, signature)
-	if err != nil {
-		return err
-	}
-	res, err := c.wait(ctx, hash)
-	if err != nil {
-		return err
-	}
-	return c.answered(res, object{})
+	_, err = c.signAndSend(ctx, s, msg)
+	return err
 }
 
 // questions are the jobs a computer is asked about today, as the chain sees it (asked in ../../dukat/proof.go).
