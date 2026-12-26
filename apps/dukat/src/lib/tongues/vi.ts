@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Luyện tập trước',
 	'The chain chose this world.': 'Chuỗi đã chọn thế giới này.',
 	'A practice game. It stays on this device.': 'Một ván luyện tập. Nó ở lại trên thiết bị này.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Màu sắc theo luật của trò chơi: ô mới lấy màu của phần lớn cha mẹ nó.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Màu sắc theo luật của trò chơi: ô mới lấy màu của phần lớn cha mẹ nó.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT là 100 groš. Đây là một đồng xu có hai tên, và số tiền nhỏ được hiển thị bằng groš.',
 };
 
 export const chain: Book = {

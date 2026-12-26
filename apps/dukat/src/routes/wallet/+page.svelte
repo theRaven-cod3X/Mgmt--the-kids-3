@@ -9,7 +9,8 @@
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import StakeForm from '#lib/ui/StakeForm.svelte';
 	import Welcome from '#lib/ui/Welcome.svelte';
-	import { t, typed } from '#lib/tongue.ts';
+	import gros from '#lib/gros.png';
+	import { purse, t, typed } from '#lib/tongue.ts';
 
 	let open = $state<'' | 'send' | 'receive' | 'stake'>('');
 	const close = () => (open = '');
@@ -43,9 +44,10 @@
 		<div class="purse">
 			<div class="block">
 				<p class="quiet">{t('You have')}</p>
-				<p class="sum">{nice(look.balance)} <small>DUKT</small></p>
+				<p class="sum">{purse(look.balance)[0]} <small>{purse(look.balance)[1]}</small></p>
 				<div class="keep"><span>{t('Staked')} <b>{nice(look.staked)}</b></span><span>{right}</span></div>
 				<div class="address"><code>{app.me.address}</code><Copy text={app.me.address} label={t('Copy address')} /></div>
+				<p class="quiet small gros"><img src={gros} alt="" width="32" height="32" />{t('1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.')}</p>
 			</div>
 			<div class="doors">
 				<button class="raised" onclick={() => (open = 'send')} disabled={nothing(look.balance)}>{t('Send')}</button>
@@ -90,3 +92,15 @@
 		<div class="address" style="margin-top:0"><code>{app.me.cosmos}</code><Copy text={app.me.cosmos} /></div>
 	</Form>
 {/if}
+
+<style>
+	.gros {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: 12px;
+	}
+	.gros img {
+		flex: none;
+	}
+</style>

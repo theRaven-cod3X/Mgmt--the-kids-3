@@ -5,7 +5,7 @@
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import Welcome from '#lib/ui/Welcome.svelte';
-	import { t } from '#lib/tongue.ts';
+	import { purse, t } from '#lib/tongue.ts';
 	import type { Mining } from '#lib/types.ts';
 	import { count, nice, nothing } from '#lib/words.ts';
 
@@ -73,7 +73,7 @@
 				<h2>{t('The mining wallet')}</h2>
 				<p class="quiet">{t('It is separate, so your other wallets stay locked. Its key lies open on this computer, so that it can sign without you. Keep only a little in it.')}</p>
 				{#if is.address}
-					<p class="sum" style="margin-top:12px">{is.balance ? nice(is.balance) : '–'} <small>DUKT</small></p>
+					<p class="sum" style="margin-top:12px">{is.balance ? purse(is.balance)[0] : '–'} <small>{purse(is.balance)[1]}</small></p>
 					<div class="address"><code>{is.address}</code><Copy text={is.address} label={t('Copy address')} /></div>
 					<div class="acts" style="margin-top:12px">
 						<button class="go" disabled={busy || nothing(app.look?.balance)} onclick={() => (filling = true)}>{t('Put coins in')}</button>

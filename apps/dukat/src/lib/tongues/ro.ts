@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Întâi exersează',
 	'The chain chose this world.': 'Lanțul a ales această lume.',
 	'A practice game. It stays on this device.': 'Un joc de exercițiu. Rămâne pe acest dispozitiv.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Culorile urmează regula jocului: un pătrat nou ia culoarea celor mai mulți dintre părinții săi.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Culorile urmează regula jocului: un pătrat nou ia culoarea celor mai mulți dintre părinții săi.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT înseamnă 100 groš. Este o singură monedă cu două nume, iar sumele mici sunt afișate în groš.',
 };
 
 export const chain: Book = {

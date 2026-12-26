@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'আগে অনুশীলন করো',
 	'The chain chose this world.': 'চেইন এই জগৎটি বেছে নিয়েছে।',
 	'A practice game. It stays on this device.': 'একটি অনুশীলনের খেলা। এটি এই যন্ত্রেই থাকে।',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'রং খেলার নিয়ম মেনে চলে: নতুন ঘর তার বেশিরভাগ মা-বাবার রং পায়।'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'রং খেলার নিয়ম মেনে চলে: নতুন ঘর তার বেশিরভাগ মা-বাবার রং পায়।',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT মানে 100 groš। এটি দুই নামের একটিই মুদ্রা, আর ছোট অঙ্ক groš-এ দেখানো হয়।',
 };
 
 export const chain: Book = {
