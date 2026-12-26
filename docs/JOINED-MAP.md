@@ -8,6 +8,7 @@ The rule is written twice, in [`public/planet-atlas.js`](../public/planet-atlas.
 
 - **A world from the lantern game joins at once.** When its six boards are recorded, it becomes a continent on the map, beside the world that was recorded before it. Which of the free sides, the hash of the transaction and of the block after it decide. If there is no free side, it is the nearest free place. So the worlds of blocks that follow each other lie near each other. The map shows the block of each.
 - **Its land is the land of the game**, 64 times as wide each way. The lanterns and the traces of life are its mountains, islands and coasts, and small Games of Life draw the rest ([`mining/shape.go`](../tools/dukat-chain/mining/shape.go), [`realm/shape.go`](../tools/dukat-chain/realm/shape.go), and the same in [`public/planet-map.js`](../public/planet-map.js)).
+- **Whoever held the ground decides its nature.** Your ground becomes meadows with animals, Pip's forests and temples, and Beep's rock and swamp with guards and monsters ([how it is counted](#who-holds-the-ground)).
 - **Deep ocean lies along every edge**, at least 768 squares wide on each planet, so at least 1,536 between two. Nobody can walk or swim there, in any age. Lanterns stand so far from the edge of a board that no island is cut off.
 - **An older world joins when its board is finished**, 16,384 squares each way. It keeps its place for good.
 - **For such a world three places are offered, and its owner picks one.** *Home* lies beside a player's planet in the nearer half of the map, *Frontier* beside one in the farther half, and *Middle* beside a planet that nobody owns. If no such place is free, the middle one is a place that brings a common planet to life right beside it.
@@ -20,6 +21,22 @@ For these rules a place has four sides, and corners don't count. The offer follo
 ## A continent from the lantern game
 
 The chain settles one new continent in each block, in the order in which the games were recorded. It gets a ready name, and its owner has a camp on its first land. On the map its owner may give it a name of their own, once, for the network's fee. The board behind it can go on growing: a continent keeps its place and its land.
+
+## Who holds the ground
+
+A planet has 64 × 64 lands, and each comes from 4 × 4 squares of the 256 × 256 ground of a lantern game. The chain counts whose life has been there: every living square at the end of each half of all six rounds counts once, and a lantern counts twelve for whoever lit it. Life nearby counts too, less the farther away it is, up to seven lands. Whoever has the most holds the land. If life never came near, nobody does, and chance decides its nature.
+
+| Holder | The ground | Who is there |
+| --- | --- | --- |
+| The player | Meadows, with a wood where much rain falls | About a third more animals and half as many guards. The owner's first land lies here if one is fit for it |
+| Pip | Nearly all forest | Most of the temples, where his forests have room for them |
+| Beep | More than half rock and swamp | About a third of the animals, and the monsters' lairs before all other ground |
+
+The holder never moves a coast or a mountain with snow. Those come from the lanterns and the traces of life. A planet that Beep holds wholly still has its temples, and places to begin in every age. That is tested.
+
+The planet's seed says it in a third part, `seed~shape~holders`, a digit for each land. A planet whose seed has only two parts was made before the version `land-and-life` and keeps its land. If a new chain makes Slovjacko from the founder's first game, it gets this nature too. The code is [`mining/holders.go`](../tools/dukat-chain/mining/holders.go) and [`realm/nature.go`](../tools/dukat-chain/realm/nature.go), and for the page [`public/world-seed.js`](../public/world-seed.js) and [`public/planet-map.js`](../public/planet-map.js).
+
+Only the six boards count so far, not the boards from 512 × 512 on.
 
 ## How an older board joins
 

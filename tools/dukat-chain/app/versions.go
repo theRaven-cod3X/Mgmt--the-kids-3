@@ -55,4 +55,7 @@ var versions = []step{
 	{name: "wide-rounds"},
 	// A validator's computer that the player picks makes such a proof, for a groš once the chain accepts it (../realm/helper.go).
 	{name: "proof-helpers"},
+	// Who holds the ground of a lantern game decides the nature of its planet: meadows, forests or rock and swamp, and who
+	// lives there (../realm/nature.go). An older planet keeps its land.
+	{name: "land-and-life"},
 }

@@ -62,7 +62,8 @@ func (w World) MakeLand(x, y int) *Land {
 	}
 	dice := chance(chanceOf(w.Seed, "life").at(x, y))
 	f := newField(LandSide, LandSide)
-	for range spots {
+	who := w.holder(x, y)
+	for range spots + own(who == players || who == beeps) {
 		left, top := 24+dice.next(LandSide-48-spot), 24+dice.next(LandSide-48-spot)
 		for i := range spot * spot {
 			if dice.next(8) < 3 {
@@ -74,6 +75,7 @@ func (w World) MakeLand(x, y int) *Land {
 		f.step()
 	}
 	l.settle(f)
+	l.belongs(w.Seed, who)
 	return l
 }
 

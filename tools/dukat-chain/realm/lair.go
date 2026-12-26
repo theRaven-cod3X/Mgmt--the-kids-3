@@ -113,6 +113,9 @@ func lairLands(seed string) (all []int) {
 		k := dice.next(i + 1)
 		all[i], all[k] = all[k], all[i]
 	}
+	if _, _, holders := shapeIn(seed); holders != nil { // the monsters are Beep's
+		slices.SortStableFunc(all, func(a, b int) int { return own(holders[b] == beeps) - own(holders[a] == beeps) })
+	}
 	return all[:min(len(all), lairTries)]
 }
 

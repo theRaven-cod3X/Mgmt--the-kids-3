@@ -97,8 +97,8 @@ function* blend(seed, about, from, to, x0, y0, n, step) {
 // ---------- the shape that a game gives its planet ----------
 /** So many heights a shape has each way, 0 to 15 each. */
 const SHAPE = 64, FINE = LAND / SHAPE, FAR = PLANET / SHAPE;
-/** The seed of a planet with the shape of a game's ground. @param {ArrayLike<number>} heights of 256 by 256 squares, 0 to 255 as this file counts them @param {Uint8Array} board what lived at the end @returns {string} */
-export function shapedSeed(heights, board) {
+/** The seed of a planet with the shape of a game's ground. @param {ArrayLike<number>} heights of 256 by 256 squares, 0 to 255 as this file counts them @param {Uint8Array} board what lived at the end @param {Uint8Array} [holders] who holds each land (holdersOf in world-seed.js) @returns {string} */
+export function shapedSeed(heights, board, holders) {
   let shape = '';
   for (let i = 0; i < SHAPE * SHAPE; i++) {
     let all = 0;
@@ -106,13 +106,19 @@ export function shapedSeed(heights, board) {
     shape += Math.min(15, Math.floor(all / (FINE * FINE * 16))).toString(16);
   }
   const lived = [...board].map((v) => (v ? 1 : 0)).join('');
-  return `${mix(chanceOf(shape + lived)).toString(16).padStart(16, '0')}~${packShape(shape)}`;
+  return `${mix(chanceOf(shape + lived)).toString(16).padStart(16, '0')}~${packShape(shape)}${holders ? '~' + packShape(holders.join('')) : ''}`;
 }
 /** Two heights a letter pair would be long, so runs of one height are counted: "a5" is five times a. @param {string} shape */
 const packShape = (shape) => shape.replace(/(.)\1*/g, (run, one) => { let text = ''; for (let left = run.length; left > 0; left -= 20) { const n = Math.min(20, left); text += n > 1 ? one + String.fromCharCode(102 + n) : one; } return text; });
 /** The heights in a seed, or null for a planet by chance. @param {string} seed @returns {Uint8Array | null} */
-export function shapeIn(seed) {
-  const text = seed.split('~')[1];
+export const shapeIn = (seed) => (seed.split('~').length < 3 || holdersIn(seed) ? unpackShape(seed.split('~')[1]) : null);
+/** Who holds each land, 0 nobody, 1 the player, 2 Pip and 3 Beep, or null where the seed does not say it. @param {string} seed @returns {Uint8Array | null} */
+export function holdersIn(seed) {
+  const parts = seed.split('~'), all = parts.length === 3 ? unpackShape(parts[2]) : null;
+  return all?.every((v) => v <= 3) ? all : null;
+}
+/** @param {string | undefined} text @returns {Uint8Array | null} */
+function unpackShape(text) {
   if (!text) return null;
   const all = text.replace(/([0-9a-f])([h-z])/g, (_, one, n) => one.repeat(n.charCodeAt(0) - 102));
   return /^[0-9a-f]*$/.test(all) && all.length === SHAPE * SHAPE ? Uint8Array.from(all, (c) => parseInt(c, 16)) : null;
@@ -145,7 +151,7 @@ export function continents(seed) {
  */
 export function* look(seed, x0, y0, n, step) {
   const shape = shapeIn(seed);
-  if (shape) return yield* shaped(seed.split('~')[0], shape, x0, y0, n, step);
+  if (shape) return yield* shaped(seed.split('~')[0], shape, holdersIn(seed), x0, y0, n, step);
   const high = yield* blend(seed, 'height', 11, 2, x0, y0, n, step), rain = yield* blend(seed, 'rain', 9, 3, x0, y0, n, step), coast = yield* blend(seed, 'coast', 11, 7, x0, y0, n, step);
   const middles = continents(seed), tiles = new Uint8Array(n * n), heights = new Uint8Array(n * n);
   for (let i = 0; i < tiles.length; i++) {
@@ -162,16 +168,26 @@ export function* look(seed, x0, y0, n, step) {
   return { tiles, heights };
 }
 const tileOf = (/** @type {number} */ h, /** @type {number} */ rain) => (h < WATER - 34 ? DEEP : h < WATER ? SEA : h >= 214 ? SNOW : h >= 190 ? ROCK : h < WATER + 7 ? SAND : h < WATER + 26 && rain > 10200 ? SWAMP : rain > 8900 ? FOREST : GRASS);
+/** What grows on somebody's ground: meadows for the player, forests for Pip, and rock and swamp for Beep. The border between two holders bends
+ * with the noise of the ground, as on the chain (tools/dukat-chain/realm/nature.go). @param {Uint8Array} holders @param {number} x @param {number} y @param {number} h @param {number} high @param {number} rain */
+function natural(holders, x, y, h, high, rain) {
+  const land = (/** @type {number} */ at, /** @type {number} */ noise) => Math.max(0, Math.min(SHAPE - 1, Math.floor((at + whole((noise - USUAL * 256) / 20)) / FAR)));
+  const who = holders[land(y, rain) * SHAPE + land(x, high)], plain = tileOf(h, rain);
+  if (!who || plain < GRASS || plain >= ROCK) return plain;
+  if (who === 3 && h >= WATER + 52) return ROCK;
+  if (who === 3 && rain > 7600 && rain < 9400) return SWAMP;
+  return rain > (who === 2 ? 7000 : who === 3 ? 9399 : 10000) ? FOREST : GRASS;
+}
 /** The same for a planet with the shape of a game. Small worlds of Life up to 512 squares wide make its coasts and hills.
- * @param {string} seed @param {Uint8Array} shape @param {number} x0 @param {number} y0 @param {number} n @param {number} step @returns {Generator<void, { tiles: Uint8Array, heights: Uint8Array }>} */
-function* shaped(seed, shape, x0, y0, n, step) {
+ * @param {string} seed @param {Uint8Array} shape @param {Uint8Array | null} holders @param {number} x0 @param {number} y0 @param {number} n @param {number} step @returns {Generator<void, { tiles: Uint8Array, heights: Uint8Array }>} */
+function* shaped(seed, shape, holders, x0, y0, n, step) {
   const high = yield* blend(seed, 'height', 9, 2, x0, y0, n, step), rain = yield* blend(seed, 'rain', 9, 3, x0, y0, n, step);
   const tiles = new Uint8Array(n * n), heights = new Uint8Array(n * n);
   for (let i = 0; i < tiles.length; i++) {
     const x = x0 + (i % n) * step, y = y0 + Math.floor(i / n) * step;
     const h = Math.max(0, Math.min(255, shelf(x, y, rain[i]), Math.floor((shapeAt(shape, x, y) * 160 + (high[i] - USUAL * 256) * FAR * FAR) / (160 * FAR * FAR))));
     heights[i] = h;
-    tiles[i] = tileOf(h, rain[i]);
+    tiles[i] = holders ? natural(holders, x, y, h, high[i], rain[i]) : tileOf(h, rain[i]);
   }
   return { tiles, heights };
 }

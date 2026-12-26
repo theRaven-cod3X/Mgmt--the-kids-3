@@ -684,38 +684,44 @@ func (b *lanternBoard) grown() []byte {
 // Play plays the whole game from its drawings and writes down what it came to. It returns the last board and, for whoever
 // wants to watch it, how each half of each round began.
 func (g *Lanterns) Play() (end []byte, parts []LanternPart, err error) {
-	end, parts, _, err = g.play()
+	end, parts, _, _, err = g.play()
 	return end, parts, err
 }
 
 // Watch is Play for a program that shows the world. It also returns the marks of life on the ground, a byte a square, as
 // the website keeps them. They say where the sea became land.
 func (g *Lanterns) Watch() (end []byte, parts []LanternPart, marks []byte, err error) {
-	end, parts, all, err := g.play()
+	end, parts, all, _, err := g.play()
 	for _, v := range all {
 		marks = append(marks, byte(min(v, 255)))
 	}
 	return end, parts, marks, err
 }
 
-func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, err error) {
+func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, held *holding, err error) {
 	if err := g.validate(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
-	marks = make([]int, groundSide*groundSide)
+	marks, held = make([]int, groundSide*groundSide), &holding{}
 	g.Rounds, g.Stars = make([]LanternRound, 0, lanternBoards), 0
 	board := make([]byte, firstLantern*firstLantern)
 	for step, d := range g.Drawings {
 		b := boardOf(g.World, step, byte(g.Color), g.Beep, board)
 		for half, packed := range [][]byte{d.Drawn, d.Added} {
 			if err := b.lay(packed, half); err != nil {
-				return nil, nil, nil, err
+				return nil, nil, nil, nil, err
 			}
 			for _, cell := range []byte{pipCell, beepCell} {
 				b.decide(cell, half, []uint32{d.Seed, d.HalfSeed}[half])
 			}
 			parts = append(parts, LanternPart{b.side, b.generations / 2, b.board, b.lit})
 			b.run(half, marks)
+			for i, cell := range b.board {
+				held.add(cell, onGround(i, b.side), 1)
+			}
+		}
+		for k, cell := range b.lit {
+			held.add(cell, onGround(b.lamps[k], b.side), lampHolds)
 		}
 		round, stars := b.ended()
 		g.Rounds, g.Stars = append(g.Rounds, round), g.Stars+stars
@@ -726,7 +732,7 @@ func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, err err
 		}
 	}
 	g.Land = landShare(g.World, marks)
-	return end, parts, marks, nil
+	return end, parts, marks, held, nil
 }
 
 // liftIsland raises the ground around a lantern that is lit.

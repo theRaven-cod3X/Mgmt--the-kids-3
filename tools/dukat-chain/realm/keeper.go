@@ -100,7 +100,7 @@ func (g GenesisState) Validate() error {
 			return err
 		}
 	}
-	proper, _ := shapeIn(g.Seed)
+	proper, _, _ := shapeIn(g.Seed)
 	if n := utf8.RuneCountInString(proper); (n < 1 && g.Founder == "") || n > 100 || !utf8.ValidString(g.Seed) {
 		return sdkerrors.ErrInvalidRequest.Wrap("a seed has 1 to 100 letters")
 	}

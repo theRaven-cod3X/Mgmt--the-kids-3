@@ -240,8 +240,8 @@ func (w World) Sea() int {
 // Look works out n by n squares that lie step apart. With a step of 1 it is the world itself, and with a bigger one
 // the world from further away.
 func (w World) Look(x0, y0, n, step int) Ground {
-	if seed, shape := shapeIn(w.Seed); shape != nil {
-		return w.lookShaped(seed, shape, x0, y0, n, step)
+	if seed, shape, holders := shapeIn(w.Seed); shape != nil {
+		return w.lookShaped(seed, shape, holders, x0, y0, n, step)
 	}
 	high := blend(w.Seed, "height", coarsest, finest, x0, y0, n, step)
 	rain := blend(w.Seed, "rain", rainCoarsest, rainFinest, x0, y0, n, step)

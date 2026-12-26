@@ -136,7 +136,7 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	place := atlas(mine)
 	require.EqualValues(t, 1, apart(place, answers{"e": 0.0, "s": 0.0}))
 	require.Equal(t, []any{id, realm.ReadyName(id), "player"}, []any{place["world"], place["name"], place["kind"]})
-	require.Contains(t, place["seed"], "~", "its land is the land of the game")
+	require.Equal(t, 2, strings.Count(place["seed"].(string), "~"), "its land is the land of the game, and its nature follows who held the ground")
 	near := world()["map"].(answers)
 	require.Equal(t, answers{"e": place["e"], "s": place["s"]}, near["here"])
 	// Not a name that ReadyName makes: "Borovo" is one, and a world that has it already may be named again.

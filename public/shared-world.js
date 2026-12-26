@@ -11,7 +11,7 @@ import { PIP_CELL, held } from './duel.js';
 import { shapedSeed } from './planet-map.js';
 import { planetRoom } from './planet-room.js';
 import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, WIDE_STEPS, animalOf, cellOf, costOf, field, grownBoard, SETTLES, dice, othersDraw, patternsOf, rivalAdds, sidesOf, stepAt, unitOf, weekOf, widerBoard } from './world-rules.js';
-import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampRule, lampsAmong, lampsIn, landShare, leaveMarks, liftIsland, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
+import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, holdLamps, holdLand, holdersOf, kindsOf, lampRule, lampsAmong, lampsIn, landShare, leaveMarks, liftIsland, nobodysLand, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
 /** @typedef {'kids' | 'teens' | 'adults'} View */
 /** @typedef {import('./world-rules.js').Unit} Unit */
 /**
@@ -38,6 +38,7 @@ import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lamp
  * @property {number} looks how often the player may still look ahead in this round
  * @property {boolean[][]} stars the three stars of every finished round
  * @property {Uint8Array} marks how often life has been on each square of the ground
+ * @property {number[]} [held] whose life has been on each land (nobodysLand). A game that was put away before 26 December 2026 has none
  * @property {Wide} [wide] in a round on a board wider than 256
  */
 /**
@@ -157,7 +158,7 @@ export function lampOn(g, x, y, s, by, dark, soon, beeps) {
 
 /** @param {number} world @param {Unit[]} [units] @param {import('./world-rules.js').BeepsWay} [beep] @returns {SharedState} */
 export const freshWorld = (world, units = [], beep = undefined) => ({ world, ...(beep && { beep }), step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
-  board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
+  board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND), held: nobodysLand() });
 
 /** A game to put away on this device and take up again (placeFrom). Each number is one letter, from "0" on. @param {SharedState} state */
 export const placeAsText = (state) => JSON.stringify(state, (_, value) => (value instanceof Uint8Array ? { cells: Array.from(value, (n) => String.fromCharCode(48 + n)).join('') } : value));
@@ -166,7 +167,7 @@ export function placeFrom(text) {
   try {
     /** @type {SharedState} */
     const w = JSON.parse(text || 'null', (_, value) => (value && typeof value.cells === 'string' ? Uint8Array.from(value.cells, (/** @type {string} */ c) => c.charCodeAt(0) - 48) : value));
-    if (!w || !stepAt(w.step) || w.step > LAST_STEP !== !!w.wide || ![w.land, w.mine, w.his].every((cells) => cells.length === stepAt(w.step).size ** 2) || w.marks.length !== GROUND * GROUND) return null;
+    if (!w || !stepAt(w.step) || w.step > LAST_STEP !== !!w.wide || ![w.land, w.mine, w.his].every((cells) => cells.length === stepAt(w.step).size ** 2) || w.marks.length !== GROUND * GROUND || w.held && w.held.length !== nobodysLand().length) return null;
     if (['draw', 'half', 'result'].includes(w.mode)) return w;
     return w.mode === 'planet' ? { ...w, mode: 'result' } : null;
   } catch { return null; }
@@ -397,6 +398,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     meet(running, from);
     if (w.gen < to) { if (size() < GROUND || !(ticks++ % (size() > GROUND ? 12 : 4))) lay(running.seen()); paint(); return; }
     leaveMarks(w.marks, running.seen()); lay();
+    if (w.held && !w.wide) holdLand(w.held, w.board);
     if (from) ended(); else rest();
   }
   let ticks = 0;
@@ -431,6 +433,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   }
   function ended() {
     pause(); running = null;
+    if (w.held && !w.wide) holdLamps(w.held, lamps, w.lit, size());
     const [two, beep] = sidesOf(/** @type {Uint8Array} */ (w.board));
     w.won = two > beep;
     w.past.push({ start: /** @type {Uint8Array} */ (w.first), half: /** @type {Uint8Array} */ (w.half), drawn: [...w.mine.keys()].filter((i) => w.mine[i]), added: w.added || [] });
@@ -819,7 +822,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     barred = '';
     globe?.stop(); globe = null;
     const islands = w.wide?.islands ?? (w.board && { board: w.board, marks: w.marks });
-    const own = !away && w.mode === 'planet' && islands ? { board: islands.board, seed: shapedSeed(planetHeights(groundIn(w.world), islands.marks, lampsIn(w.world, LAST_STEP)), islands.board),
+    const own = !away && w.mode === 'planet' && islands ? { board: islands.board, seed: shapedSeed(planetHeights(groundIn(w.world), islands.marks, lampsIn(w.world, LAST_STEP)), islands.board, w.held && holdersOf(w.held)),
       ink: (/** @type {number} */ v) => getComputedStyle(root).getPropertyValue(v === PIP_CELL ? '--sw-pip' : v === BEEP_CELL ? '--sw-beep' : '--sw-you').trim() } : null;
     if (away || own) globe = planetRoom({ t, shelf, calm, button, own });
     play.replaceChildren(globe?.el || desk, side);

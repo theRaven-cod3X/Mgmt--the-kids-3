@@ -1,9 +1,12 @@
 package realm
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // A continent that grew from a lantern game has the land of that game, 64 times as wide each way: its lanterns and the traces of
-// life are the mountains, islands and coasts. The seed then has two parts, "seed~shape". The shape is written by
+// life are the mountains, islands and coasts. The seed then has more parts, "seed~shape~holders" (nature.go). The shape is written by
 // ../mining/shape.go, and the part before it makes the small worlds of Life that draw the coasts and hills in detail.
 // public/planet-map.js works out the same ground.
 
@@ -27,12 +30,26 @@ func Shaped(seed, shape string) string {
 }
 
 // shapeIn takes a seed apart. There is no shape in a plain one.
-func shapeIn(seed string) (proper string, shape []byte) {
+func shapeIn(seed string) (proper string, shape, holders []byte) {
 	proper, text, ok := strings.Cut(seed, "~")
 	if !ok {
-		return seed, nil
+		return seed, nil, nil
 	}
-	shape = make([]byte, 0, shapeSide*shapeSide)
+	text, held, more := strings.Cut(text, "~")
+	if shape = unpackRuns(text); shape == nil {
+		return seed, nil, nil
+	}
+	if more {
+		if holders = unpackRuns(held); holders == nil || slices.Max(holders) > beeps {
+			return seed, nil, nil
+		}
+	}
+	return proper, shape, holders
+}
+
+// unpackRuns reads a digit for each of the 64 by 64 places, as packRuns in ../mining/shape.go writes them.
+func unpackRuns(text string) []byte {
+	shape := make([]byte, 0, shapeSide*shapeSide)
 	for i := range len(text) {
 		switch c := text[i]; {
 		case c >= '0' && c <= '9':
@@ -44,13 +61,13 @@ func shapeIn(seed string) (proper string, shape []byte) {
 				shape = append(shape, shape[len(shape)-1])
 			}
 		default:
-			return seed, nil
+			return nil
 		}
 	}
 	if len(shape) != shapeSide*shapeSide {
-		return seed, nil
+		return nil
 	}
-	return proper, shape
+	return shape
 }
 
 // shapeAt is the height of the shape at a place, smooth between its squares, times 65,536.
@@ -65,7 +82,7 @@ func shapeAt(shape []byte, x, y int) int {
 }
 
 // lookShaped is Look for a planet with a shape.
-func (w World) lookShaped(seed string, shape []byte, x0, y0, n, step int) Ground {
+func (w World) lookShaped(seed string, shape, holders []byte, x0, y0, n, step int) Ground {
 	high := blend(seed, "height", shapeCoarsest, finest, x0, y0, n, step)
 	rain := blend(seed, "rain", rainCoarsest, rainFinest, x0, y0, n, step)
 	g := Ground{make([]byte, n*n), make([]byte, n*n)}
@@ -74,6 +91,9 @@ func (w World) lookShaped(seed string, shape []byte, x0, y0, n, step int) Ground
 		h := (shapeAt(shape, x, y)*shapeSoft + (high[i]-usual*256)*shapeFar*shapeFar) / (shapeSoft * shapeFar * shapeFar)
 		h = max(0, min(255, h, shelf(x, y, rain[i])))
 		g.Heights[i], g.Tiles[i] = byte(h), w.tile(h, rain[i])
+		if who := holderNear(holders, x, y, high[i], rain[i]); who != nobodys && g.Tiles[i] >= Grass && g.Tiles[i] < Rock {
+			g.Tiles[i] = w.natural(who, h, rain[i])
+		}
 	}
 	return g
 }
