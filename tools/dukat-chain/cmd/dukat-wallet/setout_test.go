@@ -18,7 +18,7 @@ func TestASecretOpensItsOwnPlaceOnly(t *testing.T) {
 	who := all.guest()
 	delete(all.guests, who)
 	secret := bytes.Repeat([]byte{5}, realm.SecretSize)
-	all.keep("starts", who, sealed{"c", map[string][][]byte{"3": {secret}}})
+	all.keep("starts", who, sealed{Chain: "c", Secrets: map[string][][]byte{"3": {secret}}})
 	if at, err := os.Stat(filepath.Join(dir, "starts", who+".json")); err != nil || at.Mode().Perm() != 0o600 {
 		t.Fatal(at, err)
 	}
@@ -26,7 +26,7 @@ func TestASecretOpensItsOwnPlaceOnly(t *testing.T) {
 	out := &realm.SettingOut{Seal: realm.Seal(secret), Asked: 900}
 	later := keeping(dir) // the program was started again
 	see := func(chain string, planet uint32) *setOutView {
-		return later.settingOut(w, chain, who, planet, out, now)
+		return later.settingOut(w, chain, who, planet, &realm.QueryPlayerResponse{SettingOut: out}, now)
 	}
 	if v := see("c", 3); v.State != "waits" || v.Place != nil || v.Again != realm.SetOutAgain-100 {
 		t.Fatal(v)
@@ -43,7 +43,7 @@ func TestASecretOpensItsOwnPlaceOnly(t *testing.T) {
 	if v := see("c", 3); v.State != "used" || v.Place != nil {
 		t.Fatal(v)
 	}
-	if v := later.settingOut(w, "c", who, 3, nil, now); v.State != "none" || v.Again != 0 {
+	if v := later.settingOut(w, "c", who, 3, &realm.QueryPlayerResponse{}, now); v.State != "none" || v.Again != 0 {
 		t.Fatal(v)
 	}
 }

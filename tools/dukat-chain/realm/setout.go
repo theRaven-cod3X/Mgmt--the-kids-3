@@ -5,7 +5,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
-	"errors"
 	"fmt"
 	"slices"
 
@@ -83,7 +82,11 @@ func (srv server) SetOut(ctx context.Context, msg *MsgSetOut) (*MsgSetOutRespons
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("a new place takes a new secret")
 	}
 	sdk.UnwrapSDKContext(ctx).GasMeter().ConsumeGas(downWork/workPerGas, "see whether places are left")
-	if _, err := p.world(ctx).SetDown(msg.Seal, nil); err != nil { // before it costs anything
+	if msg.Hidden {
+		if err := p.maySeal(ctx, msg.Seal); err != nil {
+			return nil, err
+		}
+	} else if _, err := p.world(ctx).SetDown(msg.Seal, nil); err != nil { // before it costs anything
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
 	fee := math.NewInt(SetOutFee)
@@ -96,7 +99,7 @@ func (srv server) SetOut(ctx context.Context, msg *MsgSetOut) (*MsgSetOutRespons
 	if err := srv.store.OpenKVStore(ctx).Set(append(numbered(waitingPrefix, p.Id), who...), []byte{1}); err != nil {
 		return nil, err
 	}
-	return &MsgSetOutResponse{}, srv.save(ctx, p.settingOut(who), &SettingOut{Seal: msg.Seal, Asked: now})
+	return &MsgSetOutResponse{}, srv.save(ctx, p.settingOut(who), &SettingOut{Seal: msg.Seal, Asked: now, Hidden: msg.Hidden})
 }
 
 // drawStarts gives the sealed places of the last block their chance. It runs before the transactions of this block, and
@@ -120,8 +123,15 @@ func (k Keeper) drawStarts(ctx context.Context) error {
 		if _, err := k.load(ctx, at, &out); err != nil {
 			return err
 		}
-		sum := sha256.Sum256(fmt.Appendf(nil, "pip-set-out/1\n%s\n%x\n%x\n%x", now.ChainID(), whose, out.Seal, now.HeaderHash()))
-		out.Chance = sum[:]
+		text := fmt.Appendf(nil, "pip-set-out/1\n%s\n%x\n%x\n%x", now.ChainID(), whose, out.Seal, now.HeaderHash())
+		if out.Hidden {
+			if err := out.drawHidden(text); err != nil {
+				return err
+			}
+		} else {
+			sum := sha256.Sum256(text)
+			out.Chance = sum[:]
+		}
 		if err := k.save(ctx, at, &out); err != nil {
 			return err
 		}
@@ -132,13 +142,23 @@ func (k Keeper) drawStarts(ctx context.Context) error {
 	return nil
 }
 
+var errOtherLand = sdkerrors.ErrInvalidRequest.Wrap("this trip began on another land")
+
 // unseal checks the secret of a trip and works out where it began.
 func (p *site) unseal(ctx context.Context, who sdk.AccAddress, msg *MsgTrip, w World) (out SettingOut, began *SetDown, err error) {
 	found, err := p.load(ctx, p.settingOut(who), &out)
 	switch {
 	case err != nil:
 		return out, nil, err
-	case !found || !bytes.Equal(out.Seal, Seal(msg.Secret)) || len(msg.Secret) != SecretSize:
+	case found && out.Hidden && !out.Used:
+		if err := out.unveil(msg.Place, msg.Secret); err != nil {
+			return out, nil, sdkerrors.ErrUnauthorized.Wrap(err.Error())
+		}
+		if msg.Place.Land() != int(msg.Start) {
+			return out, nil, errOtherLand
+		}
+		return out, msg.Place, nil
+	case !found || !out.Hidden && !bytes.Equal(out.Seal, Seal(msg.Secret)) || len(msg.Secret) != SecretSize || msg.Place != nil && !out.Hidden:
 		return out, nil, sdkerrors.ErrUnauthorized.Wrap("this secret does not open your sealed place")
 	case len(out.Chance) == 0:
 		return out, nil, sdkerrors.ErrInvalidRequest.Wrap("the next block has to draw this place first")
@@ -151,7 +171,7 @@ func (p *site) unseal(ctx context.Context, who sdk.AccAddress, msg *MsgTrip, w W
 		return out, nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
 	if down.Land() != int(msg.Start) {
-		return out, nil, sdkerrors.ErrInvalidRequest.Wrap("this trip began on another land")
+		return out, nil, errOtherLand
 	}
 	return out, &down, nil
 }
@@ -165,12 +185,10 @@ func (w World) SetDown(secret, drawn []byte) (SetDown, error) {
 	sum := sha256.Sum256(fmt.Appendf(nil, "pip-set-down/1\n%s\n%x\n%x", w.Seed, secret, drawn))
 	dice := chance(binary.BigEndian.Uint64(sum[:]))
 	raft := dice.next(raftOne) == 0
-	chart := w.Look(0, 0, Side/farStep, farStep).Tiles // the whole planet from far away, looked at once
+	chart := w.chart()
 	for range downTries {
 		x, y, own := dice.next(Lands), dice.next(Lands), chance(dice.next(1<<30))
-		number := y*Lands + x
-		if far := templeFar(w.Seed, x, y); far == 0 || far > downFar || w.Grown != nil && w.Grown.Land == number || !good(piece(chart, x, y)) ||
-			slices.ContainsFunc(Lairs(w.Seed), func(l Lair) bool { return l.Land() == number }) {
+		if !w.welcomes(chart, x, y) {
 			continue
 		}
 		at, ok := w.stand(x, y, &own)
@@ -181,7 +199,17 @@ func (w World) SetDown(secret, drawn []byte) (SetDown, error) {
 			return SetDown{X: uint32(at[0]), Y: uint32(at[1]), Raft: raft}, nil
 		}
 	}
-	return SetDown{}, errors.New("only peaks are left above the sea, and chance finds no place on them")
+	return SetDown{}, errNoPlace
+}
+
+// chart is the whole planet from far away, looked at once.
+func (w World) chart() []byte { return w.Look(0, 0, Side/farStep, farStep).Tiles }
+
+// welcomes says whether chance may set somebody down on a land.
+func (w World) welcomes(chart []byte, x, y int) bool {
+	number, far := y*Lands+x, templeFar(w.Seed, x, y)
+	return far > 0 && far <= downFar && (w.Grown == nil || w.Grown.Land != number) && good(piece(chart, x, y)) &&
+		!slices.ContainsFunc(Lairs(w.Seed), func(l Lair) bool { return l.Land() == number })
 }
 
 const (

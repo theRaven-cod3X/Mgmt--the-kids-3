@@ -191,7 +191,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	if at.frame != "" {
 		frame = at.frame
 	}
-	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, dir: dir}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, unseen: map[string]*unseen{}, dir: dir}
 	adult := adultSwitch(dir)
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
@@ -384,6 +384,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
 	answer("POST /api/realm/begin", out.begin)
+	answer("POST /api/realm/unseen", out.goUnseen)
 	here("GET /api/realm/guest", func(*http.Request) (any, error) { return object{"address": out.guest()}, nil })
 	here("POST /api/realm/do", out.do)
 	here("GET /api/realm/puzzle", out.puzzle)
@@ -398,7 +399,9 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		case "trip":
 			in.trip, err = out.message(who.String(), c.ChainID)
 		case "set_out":
-			in.setOut, err = out.seal(r.Context(), c, who, in.Planet)
+			in.setOut, err = out.seal(r.Context(), c, who, in.Planet, in.Unseen)
+		case "walk_hidden":
+			in.unseen, err = out.walked(who.String(), in.Planet)
 		case "patron":
 			err = out.idle(who.String(), c.ChainID, in.Planet)
 		case "sail":

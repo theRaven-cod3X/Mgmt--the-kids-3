@@ -293,7 +293,7 @@ func TestBeepPlaysByTheChosenPlans(t *testing.T) {
 func TestTheRegisterIsOneList(t *testing.T) {
 	c := newChain(t, 1, nil)
 	k := c.operators[0]
-	for _, job := range []string{"train", "answer", "characters", "teach", "beep", "watch", "chronicle", "worlds", "gate", "weather", "story", "post"} {
+	for _, job := range []string{"train", "answer", "characters", "teach", "beep", "watch", "chronicle", "worlds", "gate", "maps", "weather", "story", "post"} {
 		require.Zero(t, c.send(k, offer(k, "", job)).Code, job)
 	}
 	require.Contains(t, c.send(k, offer(k, "", "mint")).Log, "the jobs are train, answer")

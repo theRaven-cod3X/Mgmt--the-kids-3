@@ -202,7 +202,12 @@ func gameWords(msgs []sdk.Msg) string {
 			}
 			return "Record that I play as the " + m.Spirit.Animal + strings.TrimSuffix(", my element is "+m.Spirit.Element, ", my element is ") + ". Everybody can see it"
 		case *realm.MsgSetOut:
+			if m.Hidden {
+				return "Let chance set me down for a hidden way" + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.SetOutFee).String()) + ". Only I will know where, and where I go on to"
+			}
 			return "Let chance set me down somewhere" + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.SetOutFee).String()) + ". Only I will know where, until I hand in my trip"
+		case *realm.MsgWalkHidden:
+			return shownWalk(m.Planet)
 		case *realm.MsgBanner:
 			return "Raise the red banner over " + landName(m.Number) + onPlanet(m.Planet) + " for a week, so that rivals may attack it"
 		case *realm.MsgChallenge:

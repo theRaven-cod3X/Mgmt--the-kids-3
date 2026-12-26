@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"errors"
 	"os"
 	"slices"
@@ -13,6 +12,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm/hidden"
 )
 
 // Sealed places to begin a trip at (../../realm/setout.go). This program makes the secrets and keeps them on this
@@ -23,6 +23,7 @@ import (
 type sealed struct {
 	Chain   string
 	Secrets map[string][][]byte
+	Stops   map[string][]stop // on hidden ways (unseen.go)
 }
 
 func (all *walks) sealed(address, chain string) sealed {
@@ -31,7 +32,7 @@ func (all *walks) sealed(address, chain string) sealed {
 		_ = all.kept("starts", address, &have) // without a file there are none yet
 	}
 	if have.Chain != chain || have.Secrets == nil {
-		have = sealed{chain, map[string][][]byte{}}
+		have = sealed{Chain: chain, Secrets: map[string][][]byte{}}
 	}
 	return have
 }
@@ -39,17 +40,41 @@ func (all *walks) sealed(address, chain string) sealed {
 func planetKey(planet uint32) string { return strconv.FormatUint(uint64(planet), 10) }
 
 // secret is what opens a seal, or nil if it was made on another computer. The caller holds the lock.
-func (all *walks) secret(address, chain string, planet uint32, seal []byte) []byte {
+func (all *walks) secret(address, chain string, planet uint32, out *realm.SettingOut) []byte {
 	for _, s := range all.sealed(address, chain).Secrets[planetKey(planet)] {
-		if bytes.Equal(realm.Seal(s), seal) {
+		if bytes.Equal(sealOf(s, out.Hidden), out.Seal) {
 			return s
 		}
 	}
 	return nil
 }
 
+// sealOf is nil if an older version of this program made the secret and it does not fit a hidden way.
+func sealOf(secret []byte, unseen bool) []byte {
+	if !unseen {
+		return realm.Seal(secret)
+	}
+	n, err := hidden.Seal(secret)
+	if err != nil {
+		return nil
+	}
+	return n[:]
+}
+
+// keepSealed writes a wallet's secrets down. The caller holds the lock.
+func (all *walks) keepSealed(address string, have sealed) error {
+	all.seals[address] = have
+	all.keep("starts", address, have)
+	if at := all.file("starts", address); at != "" {
+		if _, err := os.Stat(at); err != nil { // without the secret the place could never be opened
+			return errors.New("the secret of your place could not be saved on this computer, so nothing was signed")
+		}
+	}
+	return nil
+}
+
 // seal writes the message that asks for a sealed place. Asking again before the chain has taken it gives the same one.
-func (all *walks) seal(ctx context.Context, c *chain, who sdk.AccAddress, planet uint32) (*realm.MsgSetOut, error) {
+func (all *walks) seal(ctx context.Context, c *chain, who sdk.AccAddress, planet uint32, unseen bool) (*realm.MsgSetOut, error) {
 	p, err := realm.NewQueryClient(c).Player(ctx, &realm.QueryPlayerRequest{Planet: planet, Address: who.String()})
 	if err != nil {
 		return nil, plain(err)
@@ -58,20 +83,15 @@ func (all *walks) seal(ctx context.Context, c *chain, who sdk.AccAddress, planet
 	defer all.mutex.Unlock()
 	have, key := all.sealed(who.String(), c.ChainID), planetKey(planet)
 	own := have.Secrets[key]
-	if len(own) == 0 || p.SettingOut != nil && bytes.Equal(realm.Seal(own[len(own)-1]), p.SettingOut.Seal) {
-		fresh := make([]byte, realm.SecretSize)
-		_, _ = rand.Read(fresh) // it never fails
-		own = append(slices.Clone(own[max(0, len(own)-1):]), fresh)
+	if len(own) == 0 || sealOf(own[len(own)-1], unseen) == nil || p.SettingOut != nil && bytes.Equal(sealOf(own[len(own)-1], p.SettingOut.Hidden), p.SettingOut.Seal) {
+		fresh := hidden.Fresh()
+		own = append(slices.Clone(own[max(0, len(own)-1):]), fresh[:])
 		have.Secrets[key] = own
-		all.seals[who.String()] = have
-		all.keep("starts", who.String(), have)
-		if at := all.file("starts", who.String()); at != "" {
-			if _, err := os.Stat(at); err != nil { // without the secret the place could never be opened
-				return nil, errors.New("the secret of your place could not be saved on this computer, so nothing was signed")
-			}
+		if err := all.keepSealed(who.String(), have); err != nil {
+			return nil, err
 		}
 	}
-	return &realm.MsgSetOut{Player: who.String(), Planet: planet, Seal: realm.Seal(own[len(own)-1])}, nil
+	return &realm.MsgSetOut{Player: who.String(), Planet: planet, Seal: sealOf(own[len(own)-1], unseen), Hidden: unseen}, nil
 }
 
 // setOutView is what the page may say about a wallet's sealed place.
@@ -80,10 +100,14 @@ type setOutView struct {
 	Again int64          `json:"again"` // in how many seconds the wallet can ask for another one
 	Fee   string         `json:"fee"`
 	Place *realm.SetDown `json:"place,omitempty"` // only this computer and the player see it
+	// Unseen is a hidden way that is under way, and MayHide whether chance can set the wallet down for one.
+	Unseen  *unseenView `json:"unseen,omitempty"`
+	MayHide bool        `json:"mayHide"`
 }
 
-// place opens a wallet's sealed place. The caller holds the lock.
-func (all *walks) place(w realm.World, chain, address string, planet uint32, out *realm.SettingOut) (state string, secret []byte, at realm.SetDown, err error) {
+// place opens a wallet's sealed place, or the last one of its hidden way. The caller holds the lock.
+func (all *walks) place(w realm.World, chain, address string, planet uint32, p *realm.QueryPlayerResponse) (state string, secret []byte, at realm.SetDown, err error) {
+	out := p.SettingOut
 	switch {
 	case out == nil:
 		return "none", nil, at, errors.New("chance has not set you down yet")
@@ -91,9 +115,12 @@ func (all *walks) place(w realm.World, chain, address string, planet uint32, out
 		return "used", nil, at, errors.New("a trip from your sealed place was handed in already")
 	case len(out.Chance) == 0:
 		return "waits", nil, at, errors.New("the next block draws your place")
+	case out.Hidden:
+		state, at, secret, err = all.hiddenAt(w, chain, address, planet, p)
+		return state, secret, at, err
 	}
-	if secret = all.secret(address, chain, planet, out.Seal); secret == nil {
-		return "lost", nil, at, errors.New("the secret of this place lies on another computer")
+	if secret = all.secret(address, chain, planet, out); secret == nil {
+		return "lost", nil, at, errLost
 	}
 	if at, err = w.SetDown(secret, out.Chance); err != nil {
 		return "used", nil, at, err
@@ -101,14 +128,18 @@ func (all *walks) place(w realm.World, chain, address string, planet uint32, out
 	return "ready", secret, at, nil
 }
 
-func (all *walks) settingOut(w realm.World, chain, address string, planet uint32, out *realm.SettingOut, now time.Time) *setOutView {
-	state, _, at, err := all.place(w, chain, address, planet, out)
-	v := &setOutView{State: state, Fee: inWhole(strconv.Itoa(realm.SetOutFee))}
+func (all *walks) settingOut(w realm.World, chain, address string, planet uint32, p *realm.QueryPlayerResponse, now time.Time) *setOutView {
+	state, _, at, err := all.place(w, chain, address, planet, p)
+	out := p.SettingOut
+	v := &setOutView{State: state, Fee: inWhole(strconv.Itoa(realm.SetOutFee)), MayHide: len(p.Maps) > 0}
 	if err == nil {
 		v.Place = &at
 	}
 	if out != nil {
 		v.Again = max(0, out.Asked+realm.SetOutAgain-now.Unix())
+		if out.Hidden && !out.Used {
+			v.Unseen = &unseenView{Walks: out.Walks, Left: realm.WalksEach - out.Walks, Steps: hidden.Steps, Fee: inWhole(strconv.Itoa(realm.WalkFee))}
+		}
 	}
 	return v
 }

@@ -20,13 +20,14 @@ import (
 //
 // Nobody is punished. Who is alone with an answer is not paid for that day, and that is all, because a broken computer
 // and a lazy one look the same from here. The chain never works out an answer itself, and what the computers agree on
-// changes no coin. Only Beep's plans reach a game (BeepsPlans): they change points and the shape of a world. Two limits: if only one computer had a job, nobody can compare, and if most of
-// them agree on a lie, it counts.
+// changes no coin. Two agreements reach a game: Beep's plans (BeepsPlans) change points and the shape of a world, and the
+// map (Maps) says over which ground a hidden way can go. Two limits: if only one computer had a job, nobody can compare, and
+// if most of them agree on a lie, it counts.
 
 const noon = Day / 2
 
 var (
-	jobAnswerText = regexp.MustCompile(`^[0-9a-z]{1,128}$`)
+	jobAnswerText = regexp.MustCompile(`^[0-9a-z]{1,192}$`)
 	saltText      = regexp.MustCompile(`^[0-9a-z]{32,64}$`)
 )
 
@@ -305,15 +306,23 @@ func (k Keeper) agreements(ctx context.Context) ([]Agreed, error) {
 // BeepsPlans are what the computers agreed on yesterday for Beep: a letter for each animal that a lantern game can begin
 // with (../mining/beep.go). Older plans no longer count, and what is not a plan the game leaves to chance.
 func (k Keeper) BeepsPlans(ctx context.Context) (string, error) {
-	data, err := k.store.OpenKVStore(ctx).Get(append([]byte{agreedPrefix[0]}, jobBeep...))
+	plans, _, err := k.yesterdays(ctx, jobBeep)
+	return plans, err
+}
+
+// Maps is what the computers agreed on yesterday about the first planet's map (../realm/unseen.go), and on which day.
+func (k Keeper) Maps(ctx context.Context) (string, int64, error) { return k.yesterdays(ctx, jobMaps) }
+
+func (k Keeper) yesterdays(ctx context.Context, job string) (string, int64, error) {
+	data, err := k.store.OpenKVStore(ctx).Get(append([]byte{agreedPrefix[0]}, job...))
 	if err != nil || data == nil {
-		return "", err
+		return "", 0, err
 	}
 	var a Agreed
 	if err := a.Unmarshal(data); err != nil || today(ctx)-a.Day > 1 {
-		return "", err
+		return "", 0, err
 	}
-	return a.Answer, nil
+	return a.Answer, a.Day, nil
 }
 
 // DaysWork names the validator for whom a message tells about the day's work: the report, the sealed answers or the

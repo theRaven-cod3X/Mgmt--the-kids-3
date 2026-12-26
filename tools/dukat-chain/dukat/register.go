@@ -25,6 +25,7 @@ const (
 	jobStory      = "story"
 	jobPost       = "post"
 	jobBeep       = "beep"
+	jobMaps       = "maps"
 )
 
 // loose is how many places of a model's answer may differ from another computer's. Two processors now and then disagree
@@ -51,6 +52,7 @@ var daily = []dailyJob{
 	{name: jobChronicle},        // keeps every block since the first
 	{name: jobWorlds},           // the world game for members without a node of their own
 	{name: jobGate, door: true}, // lets new computers in
+	{name: jobMaps},             // where one can walk on the first planet tomorrow, for proofs of hidden ways (Maps)
 	{name: jobWeather},          // the day's weather, by a fixed rule from the planet
 	// The day's news: a checksum of what really happened, and which reviewed sentence the model chose for each of a few
 	// facts. One of those choices may differ, and a checksum never differs in one place only.

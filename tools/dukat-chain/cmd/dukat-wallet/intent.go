@@ -79,18 +79,22 @@ type intent struct {
 	God       uint32           `json:"god,omitempty"`       // patron: which one, from 1
 	trip      *realm.MsgTrip   // trip: written by this program, never by the page
 	setOut    *realm.MsgSetOut // set_out: written by this program, which keeps the secret
-	Ship      uint32           `json:"ship,omitempty"` // give_ship: its number
-	sail      *realm.MsgSail   // sail: written by this program too
-	Offer     uint32           `json:"offer,omitempty"` // take_place: which of the three, from 1
-	East      int32            `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
-	South     int32            `json:"south,omitempty"`
-	Log       []byte           `json:"log,omitempty"`    // save_city: the moves since the last save
-	Number    uint32           `json:"number,omitempty"` // save_city: how many saves came before
-	Spirit    *realm.Spirit    `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
-	Age       uint32           `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
-	Role      uint32           `json:"role,omitempty"`   // help_bridge: from 1
-	Answer    []byte           `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y
-	Body      []byte           `json:"body,omitempty"`   // played: what the game's page in the app's window wrote (played.go)
+
+	unseen *realm.MsgWalkHidden // walk_hidden: the proof that this program made
+	Unseen bool                 `json:"unseen"` // set_out: for a hidden way
+
+	Ship   uint32         `json:"ship,omitempty"` // give_ship: its number
+	sail   *realm.MsgSail // sail: written by this program too
+	Offer  uint32         `json:"offer,omitempty"` // take_place: which of the three, from 1
+	East   int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
+	South  int32          `json:"south,omitempty"`
+	Log    []byte         `json:"log,omitempty"`    // save_city: the moves since the last save
+	Number uint32         `json:"number,omitempty"` // save_city: how many saves came before
+	Spirit *realm.Spirit  `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
+	Age    uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
+	Role   uint32         `json:"role,omitempty"`   // help_bridge: from 1
+	Answer []byte         `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y
+	Body   []byte         `json:"body,omitempty"`   // played: what the game's page in the app's window wrote (played.go)
 }
 
 type proposal struct {

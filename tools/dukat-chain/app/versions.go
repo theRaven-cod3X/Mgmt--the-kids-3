@@ -47,4 +47,7 @@ var versions = []step{
 	// A planet can have a name for adults beside one for everybody. A validator earns once it has made a world and mined a
 	// board (../dukat/took.go).
 	{name: "own-first-world"},
+	// A wallet can go on from its sealed place without telling anybody where it is: it proves each walk, against a map on
+	// which the validators' computers agree each day (../realm/unseen.go).
+	{name: "hidden-ways"},
 }

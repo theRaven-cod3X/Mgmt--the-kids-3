@@ -19,10 +19,11 @@ const saveEvery = 2 * time.Second
 
 type keptWalk struct {
 	realm.Start
-	Owns                       []int  // it stands before Start.Owns, which is a function
-	Lost                       []int  // the same
-	Secret                     []byte // of the sealed place it began at
-	Herds                      *board // and this one before Start.Herds, which can be anything
+	Owns                       []int          // it stands before Start.Owns, which is a function
+	Lost                       []int          // the same
+	Secret                     []byte         // of the sealed place it began at
+	Place                      *realm.SetDown // walk.place
+	Herds                      *board         // and this one before Start.Herds, which can be anything
 	Planet                     uint32
 	Chain                      string
 	Gate, Companion, Knows     uint32
@@ -113,7 +114,7 @@ func (all *walks) save(t *walk) {
 		return
 	}
 	t.saved = time.Now()
-	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Lost: numbers(t.lost), Secret: t.secret, Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
+	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Lost: numbers(t.lost), Secret: t.secret, Place: t.place, Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
 		Animals: numbers(t.animals), Log: t.log, Tick: t.Tick, AtX: t.X, AtY: t.Y, HeartsLeft: t.Hearts})
 }
 
@@ -131,7 +132,7 @@ func (all *walks) trip(address string) *walk {
 	if all.kept("trips", address, &k) != nil || k.Player != address {
 		return nil
 	}
-	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, secret: k.Secret, mine: setOf(k.Owns), lost: setOf(k.Lost), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
+	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, secret: k.Secret, place: k.Place, mine: setOf(k.Owns), lost: setOf(k.Lost), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
 	if k.Herds != nil {
 		k.Start.Herds = k.Herds
 	}
