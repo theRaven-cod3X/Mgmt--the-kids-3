@@ -175,6 +175,9 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 	require.Empty(t, asked.Wishes)
 	w.ask("Proofs", &realm.QueryProofsRequest{Operator: operator(helper)}, &asked)
 	require.Len(t, asked.Wishes, 1)
+	var later realm.QueryProofsResponse
+	w.ask("Proofs", &realm.QueryProofsRequest{Operator: operator(helper), From: 1}, &later)
+	require.Empty(t, later.Wishes, "the next page")
 	read, err := key.Read(asked.Wishes[0].Letter, bound(1))
 	require.NoError(t, err)
 	proof, _, err := prove.Prove(ground, starts, read, bound(1))

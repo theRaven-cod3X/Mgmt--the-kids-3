@@ -828,11 +828,13 @@ service Query {
 message QueryProofsRequest {
   // Show the wishes for this validator.
   string operator = 1;
+  // Leave so many of them out, which the caller has seen already.
+  uint32 from = 2;
 }
 
 message QueryProofsResponse {
   repeated ProofHelper helpers = 1 [(gogoproto.nullable) = false];
-  // The first hundred.
+  // At most a hundred. If there are as many, ask again with a higher from.
   repeated ProofWish wishes = 2 [(gogoproto.nullable) = false];
 }
 
