@@ -920,14 +920,23 @@ async function speaks(s, god, key) {
 /** Moves the map to a place. */
 function goTo(at, zoom) { view = { x: at.x, y: at.y, zoom }; status(); again(); map.focus({ preventScroll: true }); $('stage').scrollIntoView({ block: 'start', behavior: 'instant' }); }
 
+const SKIES = { clear: 'a clear sky', sun: 'sun', cloud: 'clouds', mist: 'mist', rain: 'rain', storm: 'a storm', snow: 'snow', frost: 'frost' };
+/** The weather over a land of the first planet. It changes nothing in the game, so without it the page says nothing. */
+async function skyOver(n) {
+  if (planet !== 0 || walking()) return '';
+  try {
+    const w = await ask('realm/weather?number=' + n);
+    return w.days ? ' In ' + w.season + ' here: ' + SKIES[w.days[0]] + ' today, ' + SKIES[w.days[1]] + ' tomorrow.' : '';
+  } catch { return ''; }
+}
 /** Tells about a land that was touched on the map. */
 async function about(n) {
   try {
-    const l = await ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide());
+    const [l, sky] = await Promise.all([ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide()), skyOver(n)]);
     const guards = l.habitats.filter((h) => h.kind === 1).length, animals = l.habitats.filter((h) => h.kind === 0 && !h.taken).length;
     const has = seen.lands.find((o) => o.number === n), gate = seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
     say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : beastOn(n) ? 'Here is the lair: ' + beastOn(n).name + '. ' + beastOn(n).does + '. ' + beastOn(n).myth + '. Nobody can own this land.' : has ? (n === seen.first ? 'It grew in the Game of Life and is the first land of this planet. ' : '') + (has.mine ? 'It is yours.' : 'It has an owner.') + ' ' + defence(has) + truce(has) : l.ownable ? 'Nobody owns it. ' + plural(guards, ...FOES[KIN[l.level]]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
-      + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : '') + bridge.about(n));
+      + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : '') + bridge.about(n) + sky);
   } catch (e) { say(whyNot(e)); }
 }
 

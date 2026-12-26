@@ -38,6 +38,7 @@ async function chain() {
     if (at === '/realm/begin') { begun++; return trip = Object.assign(fresh(), bridge.stands && { x: span.x - 2, y: span.y, bridges: 1, enemies: [] }); }
     if (at === '/realm/map') { const g = land(Number(q.get('x')), Number(q.get('y')), Number(q.get('step'))), text = (a) => Buffer.from(a).toString('base64'); return { tiles: text(g.tiles), heights: text(g.heights) }; }
     if (at === '/realm/land') return { level: 1, habitats: [] };
+    if (at === '/realm/weather') return { season: 'autumn', days: ['mist', 'storm', 'sun'] };
     if (at === '/realm/echoes') return { echoes: [] };
     if (at === '/planets') return { endless: true, planets: [{ id: 0, east: 0, south: 0, name: 'Slovjacko', of: 0, tide: 0, found: true }] };
     if (at === '/realm/bridge') return body.added ? { solved: body.added.length === 2 && body.added[0][0] === 5 } : { side: 12, cells: [[4, 5], [5, 4], [6, 5]], missing: 2, target: '.o./o.o/o.o/.o.', steps: 30 };
@@ -86,6 +87,8 @@ async function check(browser, folder, size) {
     await page.locator('#puzzle-board button').nth(0).click(); await page.click('#puzzle-try'); await page.waitForFunction(() => /Try other squares/.test(document.getElementById('puzzle-news').textContent)); await wait(1000);
     await page.locator('#puzzle-board button').nth(5).click(); await page.locator('#puzzle-board button').nth(6).click(); await page.click('#puzzle-try'); await page.waitForSelector('#build[open]'); assert.equal(await text('#build-title'), 'Be the puzzle master'); await page.click('#build [data-close]');
     await page.click('#bridge-show'); await wait(1200); await shot('site');
+    const sheet = await page.locator('#map').boundingBox(); await page.mouse.click(sheet.x + sheet.width / 2, sheet.y + sheet.height / 4);
+    await page.waitForFunction(() => /In autumn here: mist today, a storm tomorrow\./.test(document.getElementById('news').textContent)); await shot('weather');
     Object.assign(stand.bridge, { stands: true, builders: ['Ana', 'Bohuš', 'Cyril'].map((name, i) => ({ role: i + 1, name, mine: !i })) }); await page.reload(); await page.waitForSelector('#bridge:not([hidden])'); await page.waitForFunction(() => /Ana, Bohuš and Cyril/.test(document.getElementById('bridge-state').textContent));
     await page.click('#set-out'); await page.waitForSelector('body.walks'); await wait(1500);
     for (const box of ['#story-box', '#soul-box']) if (await page.locator(box).evaluate((d) => d.open).catch(() => false)) await page.locator(box + ' [data-close]').first().click();
