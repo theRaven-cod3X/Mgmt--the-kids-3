@@ -112,11 +112,11 @@ export const CHAPTERS: Chapter[] = [
 	},
 	{
 		name: 'The six boards',
-		says: 'Six boards, each twice as wide, and you choose who you play in every round.',
+		says: 'Six boards, each twice as wide. In every round you and Pip play against Beep.',
 		quests: [
 			{ id: 'withpip', name: 'Side by side', how: 'Win a round together with Pip.', xp: 15, at: '/life?play=grow', far: did('round_pip') },
-			{ id: 'withworld', name: 'You and the world', how: 'Win a round against the world.', xp: 20, at: '/life?play=grow', far: did('round_world') },
-			{ id: 'withbeep', name: 'Beep beaten', how: 'Win a round against Beep.', xp: 20, at: '/life?play=grow', far: did('round_beep') },
+			{ id: 'withworld', name: 'You and the world', how: 'Win a round on the biggest board.', xp: 20, at: '/life?play=grow', far: did('round_last') },
+			{ id: 'withbeep', name: 'Beep beaten', how: 'Win three rounds against Beep.', xp: 20, at: '/life?play=grow', far: did('round_beep', 3) },
 			{ id: 'sixth', name: 'From seed to planet', how: 'Play all six rounds of a game.', xp: 30, at: '/life?play=grow', far: did('planet_round') },
 			{ id: 'allsix', name: 'Six out of six', how: 'Win every round of one game.', xp: 60, at: '/life?play=grow', far: did('clean_game') }
 		]
