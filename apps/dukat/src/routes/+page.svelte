@@ -1,5 +1,7 @@
 <script lang="ts">
 	// The start page: the newest world, what waits for a word, and each place at a glance.
+	import type { SceneName } from '#lib/scenes.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import Scene from '#lib/ui/Scene.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -48,6 +50,7 @@
 	);
 	const coins = $derived(Boolean(look?.validators.some((v) => v.mine && !nothing(v.rewards)) || own.some((w) => w.carries && !nothing(w.carries.earned))));
 	const full = $derived(play.hearts.filter((h) => h.full).length);
+	const LOOKS: Record<string, SceneName> = { '/wallet': 'pay', '/assembly': 'ballot', '/node': 'stands' };
 	const glance = $derived(
 		([
 			look && { at: '/wallet', icon: 'wallet', name: t('Wallet'), big: `${nice(look.balance)} DUKT`, small: `${t('Staked')} ${nice(look.staked)}` },
@@ -72,7 +75,7 @@
 			</div>
 		</div>
 	{:else}<NoChain />{/if}
-	<div class="glance">{#each glance as g (g.at)}<a class="block" href={g.at}><span><Pixels icon={g.icon} size={20} />{g.name}</span><strong>{g.big}</strong><small>{g.small}</small></a>{/each}</div>
+	<div class="glance">{#each glance as g (g.at)}<a class="block" href={g.at}><Banner is={LOOKS[g.at]} /><span><Pixels icon={g.icon} size={20} />{g.name}</span><strong>{g.big}</strong><small>{g.small}</small></a>{/each}</div>
 	{#if look}
 		<section>
 			<h2>{t('Waiting for you')}</h2>

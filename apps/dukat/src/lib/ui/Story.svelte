@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The keeper's log: the chapters that are open, and what opens the next one.
+	import Banner from './Banner.svelte';
 	import { play } from '#lib/play.svelte.ts';
 	import { STORY } from '#lib/story.ts';
 	import { day } from '#lib/words.ts';
@@ -12,7 +13,7 @@
 </script>
 
 <section>
-	<div class="between"><h2>{t('The keeper’s log')}</h2><b class="quiet">{t('{0} of {1} chapters', open.length, STORY.length)}</b></div>
+	<Banner is="book" /><div class="between"><h2>{t('The keeper’s log')}</h2><b class="quiet">{t('{0} of {1} chapters', open.length, STORY.length)}</b></div>
 	<div class="list story">
 		{#each open as c (c.id)}
 			<details class="block" open={c.id === newest} name="story">

@@ -164,7 +164,7 @@
 {#if proposing}<Propose onclose={() => (proposing = false)} />{/if}
 {#if trying}<Trial title={trying.title} of={{ proposal: trying.id }} onclose={() => (trying = null)} />{/if}
 {#if speaking}
-	<Form title={t('Your opinion')} go={t('Go on')} act={speak} onclose={() => (speaking = null)}>
+	<Form is="letter" title={t('Your opinion')} go={t('Go on')} act={speak} onclose={() => (speaking = null)}>
 		<p class="quiet">{t('On “{0}”. It advises the members and decides nothing. You can change it until the vote opens.', speaking.title)}</p>
 		<fieldset class="pick"><legend>{t('Where do you stand?')}</legend>
 			{#each Object.entries(STANCES) as [is, says] (is)}<label><input type="radio" name="stance" value={is} bind:group={stance} /><span>{t(says)}</span></label>{/each}
@@ -173,7 +173,7 @@
 	</Form>
 {/if}
 {#if wording}
-	<Form title={t('Suggest other words')} go={t('Go on')} act={suggest} onclose={() => (wording = null)}>
+	<Form is="paper" title={t('Suggest other words')} go={t('Go on')} act={suggest} onclose={() => (wording = null)}>
 		<p class="quiet">{t('Only the words change, never what the proposal does. Whoever proposed it decides whether to take them.')}</p>
 		<label>{t('Title')}<input bind:value={s.title} required maxlength="140" autocomplete="off" /></label>
 		<label>{t('What and why')}<textarea bind:value={s.summary} maxlength="2000"></textarea></label>
@@ -181,14 +181,14 @@
 	</Form>
 {/if}
 {#if stopping}
-	<Form title={t('Stop proposal {0}?', stopping)} go={t('Go on')} act={stop} onclose={() => (stopping = 0)}>
+	<Form is="brake" title={t('Stop proposal {0}?', stopping)} go={t('Go on')} act={stop} onclose={() => (stopping = 0)}>
 		<p class="quiet">{t('A jury decides whether it would break a promise of the Charter. Everything about the proposal waits for the verdict.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('Which promise, and how?')}<small>{t('Everyone can read this on the chain')}</small><textarea bind:value={reason} required maxlength="500" autofocus></textarea></label>
 	</Form>
 {/if}
 {#if hurrying}
-	<Form title={t('Can this not wait?')} go={t('Go on')} act={hurry} onclose={() => (hurrying = null)}>
+	<Form is="time" title={t('Can this not wait?')} go={t('Go on')} act={hurry} onclose={() => (hurrying = null)}>
 		<p class="quiet">{t('If a jury agrees, one vote of seven days decides on “{0}”, still by two thirds.', hurrying.title)}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('What would happen meanwhile?')}<small>{t('Everyone can read this on the chain. Leave out what would help an attacker')}</small><textarea bind:value={reason} required maxlength="500" autofocus></textarea></label>

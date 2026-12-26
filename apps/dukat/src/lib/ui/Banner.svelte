@@ -3,10 +3,10 @@
 	import type { SceneName } from '#lib/scenes.ts';
 	import Scene from './Scene.svelte';
 
-	let { is, at = 0 }: { is: SceneName | 'stroll'; at?: number } = $props();
+	let { is, at = 0, of }: { is: SceneName | 'stroll'; at?: number; of?: number } = $props();
 </script>
 
-<div class="banner"><Scene name={is} high={30} {at} /></div>
+<div class="banner"><Scene name={is} high={30} {at} {of} /></div>
 
 <style>
 	.banner {

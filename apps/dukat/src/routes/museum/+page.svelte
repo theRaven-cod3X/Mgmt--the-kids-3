@@ -8,6 +8,7 @@
 	import type { Film } from '#lib/types.ts';
 	import { t } from '#lib/tongue.ts';
 	import { count, day, square } from '#lib/words.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Fossil from '#lib/ui/Fossil.svelte';
 	import Moving from '#lib/ui/Moving.svelte';
@@ -54,7 +55,7 @@
 </section>
 
 <section>
-	<div class="between"><h2>{t('Fossils')}</h2><b class="quiet">{t('{0} of {1} kinds found', kinds, SPECIES.length)}</b></div>
+	<Banner is="fossil" /><div class="between"><h2>{t('Fossils')}</h2><b class="quiet">{t('{0} of {1} kinds found', kinds, SPECIES.length)}</b></div>
 	<p class="quiet">{t('Every block that your validator makes has a fingerprint. It grows on a board until it comes to rest, and these shapes are left.')} {play.kept.dug.n ? t('Blocks dug through so far: {0}.', play.kept.dug.n) : t('This begins with the first block you make, while the app is open.')}</p>
 	<ul class="cases">
 		{#each SPECIES as s (s.id)}
@@ -67,7 +68,7 @@
 </section>
 
 <section>
-	<div class="between"><h2>{t('First times and wins')}</h2><a class="more" href="/quests">{t('Quests: {0} of {1}', firsts.length, QUESTS.length)}</a></div>
+	<Banner is="cup" /><div class="between"><h2>{t('First times and wins')}</h2><a class="more" href="/quests">{t('Quests: {0} of {1}', firsts.length, QUESTS.length)}</a></div>
 	<div class="cups">{#each cups as c (c.name)}<a class="block" href={c.at}><b class="big">{c.n}</b><span>{c.name}</span></a>{/each}</div>
 	<ol class="firsts">
 		{#each firsts as q (q.id)}<li class="block"><Pixels icon="star" size={20} /><div><b>{t(q.name)}</b><span class="quiet small">{day(play.kept.done[q.id] / 1000)}</span></div></li>{:else}<li class="quiet">{t('Your first quest hangs here.')}</li>{/each}

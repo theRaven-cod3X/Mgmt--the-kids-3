@@ -94,7 +94,7 @@
 	<div class="acts two"><button type="button" class="cancel" onclick={onclose}>{t('Cancel')}</button><button class="go" disabled={busy}>{go}</button></div>
 {/snippet}
 
-<Dialog title={step === 'done' ? t('Your wallet is ready') : how === 'old' ? t('Bring a wallet back') : step === 'words' ? t('Write down these 24 words') : step === 'test' ? t('Look at your paper') : t('A new wallet')} {onclose} stay={step === 'words' || step === 'test'}>
+<Dialog is={step === 'done' ? 'kept' : how === 'old' ? 'unlock' : step === 'words' ? 'paper' : step === 'test' ? 'check' : 'hello'} title={step === 'done' ? t('Your wallet is ready') : how === 'old' ? t('Bring a wallet back') : step === 'words' ? t('Write down these 24 words') : step === 'test' ? t('Look at your paper') : t('A new wallet')} {onclose} stay={step === 'words' || step === 'test'}>
 	{#if step === 'done'}
 		<div class="told"><img src={coin} alt="" /><p>{app.me?.address}</p><p class="quiet">{t('Keep the paper with the 24 words somewhere safe. It is the only way back if this computer breaks.')}</p></div>
 		<!-- svelte-ignore a11y_autofocus -->

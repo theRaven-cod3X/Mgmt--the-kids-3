@@ -85,7 +85,7 @@ function tower(b: Brush, x: number, g: number, lit: boolean, late = 0) {
 }
 
 // ---------- the pictures ----------
-export type Draw = (b: Brush, /** What the page wants to show: a step, or an age. */ at: number) => void;
+export type Draw = (b: Brush, /** What the page wants to show: a step, or an age. */ at: number, /** How many steps there are. */ of?: number) => void;
 /** The night without hills or houses, for one large step of a page. */
 const STEPS = {
 	/** Which computer? A light goes from one server to the next. */
@@ -384,6 +384,190 @@ const STEPS = {
 		});
 		b.put(PIP_WINK, m - 18, g);
 	},
+	/** The way of a proposal, a grant, a jury or an election: a stone for each stage, and somebody walks to the one of now. */
+	road(b, at, of = 5) {
+		const g = night(b, false), m = b.w / 2, n = Math.max(2, of), gap = Math.min(30, (Math.min(b.w, 200) - 30) / (n - 1));
+		const here = (i: number) => m + (i - (n - 1) / 2) * gap, now = Math.min(at, n - 1);
+		b.box(here(0), g - 2, here(n - 1) - here(0), 1, '#4A568F');
+		b.box(here(0), g - 2, here(now) - here(0), 1, 'g');
+		sum(n).forEach((i) => {
+			const x = here(i), ink = i < now ? 'G' : i === now ? 'y' : 'S';
+			b.box(x - 5, g - 3, 10, 3, ink);
+			b.box(x - 4, g - 4, 8, 1, i < now ? 'g' : i === now ? 'l' : 's');
+			if (i < now) check(b, x, g - 7, true);
+		});
+		b.box(here(n - 1) + 6, g - 20, 1, 20, 'n');
+		b.box(here(n - 1) + 7, g - 20 + b.turn(300, 2), 7, 4, 'r');
+		const go = Math.min(1, b.t / 1400), x = here(Math.max(0, now - 1)) + (now ? go * gap : 0);
+		b.put(WOMAN, x, g - 4 - (go < 1 && now ? b.turn(160, 2) : b.turn(700, 5) === 0 ? 1 : 0));
+	},
+	/** A key turns, and the chest opens. */
+	unlock(b) {
+		const g = night(b, false), m = b.w / 2, go = b.round(3800), open = go > 0.5;
+		b.put(CHEST, m, g);
+		if (open) {
+			b.box(m - 9, g - CHEST.length - 5, 18, 5, 'n');
+			b.box(m - 7, g - CHEST.length - 1, 14, 2, 'l');
+			sum(3).forEach((i) => coin(b, m - 10 + i * 10, g - CHEST.length - 6 - b.turn(260, 3, i * 260), i * 130));
+		} else b.put(KEY, m + 34 - Math.min(1, go * 2.6) * 20, g - 3);
+		pip(b, m - 34, g);
+	},
+	/** It comes back: nothing was done. */
+	nope(b) {
+		const g = night(b, false), m = b.w / 2, go = Math.min(1, b.round(3600) * 1.5);
+		b.put(SCREEN, m - 36, g);
+		b.put(LETTER, go < 0.5 ? m - 26 + go * 90 : m + 19 - (go - 0.5) * 60, g - 2 - Math.abs(Math.sin(go * Math.PI * 2)) * 12);
+		b.box(m + 24, g - 18, 3, 18, 'S');
+		sum(3).forEach((i) => b.box(m + 28, g - 17 + i * 6, 16, 4, i % 2 ? 'w' : 'r'));
+		b.put(b.turn(900, 3) ? PIP : PIP_WINK, m - 58, g);
+	},
+	/** Coins pile up at the foot of a lighthouse, and it shines. */
+	lay(b) {
+		const g = night(b, false), m = b.w / 2, n = b.turn(500, 9);
+		tower(b, m + 14, g, n > 4);
+		sum(Math.min(n, 6)).forEach((i) => b.box(m - 8 - (i % 2), g - 2 - i * 2, 9, 2, i % 2 ? 'Y' : 'y'));
+		if (n < 6) {
+			const go = b.round(500);
+			coin(b, m - 34 + go * 30, g - 4 - n * 2 - Math.sin(go * Math.PI) * 9);
+		}
+		b.put(WOMAN, m - 40, g);
+	},
+	/** From one lighthouse to the next. */
+	moves(b) {
+		const g = night(b, false), m = b.w / 2, go = Math.min(1, b.round(3600) * 1.5);
+		tower(b, m - 34, g, go < 0.5);
+		tower(b, m + 34, g, go >= 0.5, 2);
+		sum(3).forEach((i) => {
+			const one = Math.max(0, Math.min(1, go * 1.6 - i * 0.2));
+			coin(b, m - 24 + one * 48, g - 1 - Math.sin(one * Math.PI) * 14, i * 130);
+		});
+	},
+	/** The world that lives longest wins a wreath. */
+	wreath(b) {
+		const g = night(b, false), m = b.w / 2, n = b.turn(260, 12);
+		b.box(m - 9, g - 21, 18, 18, 'i');
+		sum(36).forEach((i) => some(i, 40 + n) % 3 === 0 && b.box(m - 9 + (i % 6) * 3, g - 21 + Math.floor(i / 6) * 3, 2, 2, ['y', 'g', 'v'][i % 3]));
+		sum(18).forEach((i) => {
+			const a = (i / 18) * Math.PI * 2 - 1.57;
+			if (Math.abs(i - 0) > 0.5) b.box(m + Math.cos(a) * 15 - 1, g - 12 + Math.sin(a) * 12 - 1, 3, 2, i % 3 ? 't' : 'T');
+		});
+		b.box(m - 3, g - 1, 6, 2, 'r');
+		b.put(MAN, m - 34, g - (b.turn(300, 4) === 0 ? 2 : 0));
+		b.put(WOMAN, m + 34, g - (b.turn(300, 4, 600) === 0 ? 2 : 0));
+	},
+	/** Square after square, a heart comes together. */
+	mosaic(b) {
+		const g = night(b, false), m = b.w / 2, rows = HEART, all = rows.length * 7, n = Math.min(all, Math.floor(b.round(6000) * 1.3 * all));
+		b.box(m - 12, g - 22, 25, 22, 'n');
+		b.box(m - 11, g - 21, 23, 20, 'c');
+		sum(n).forEach((i) => {
+			const [x, y] = [i % 7, Math.floor(i / 7)], ink = rows[y][x];
+			b.box(m - 10 + x * 3, g - 20 + y * 3, 3, 3, ink === '.' ? (x + y) % 2 ? 'b' : 'B' : ink);
+		});
+		b.put(WOMAN, m - 28, g);
+		if (n < all) b.box(m - 24, g - 7, 5, 1, 'f');
+		else b.put(STAR, m + 28, g - 6 - b.turn(400, 2));
+	},
+	/** A medal for whoever did something for everybody. */
+	medal(b) {
+		const g = night(b, false), m = b.w / 2, swing = Math.round(Math.sin(b.t / 500) * 2);
+		b.box(m - 5, g - 24, 4, 9, 'r');
+		b.box(m + 1, g - 24, 4, 9, 'B');
+		b.box(m - 1, g - 24, 2, 8, 'w');
+		b.put(['..yyyyy..', '.yllyyyY.', 'yllyyyyyY', 'ylyyryyyY', 'yyyrrryyY', 'yyyyryyyY', 'yyyyyyyYY', '.yyyyyYY.', '..YYYYY..'], m + swing, g - 6);
+		sum(4).forEach((i) => b.turn(280, 6, i * 700) === 0 && b.put(['.y.', 'yly', '.y.'], m - 21 + i * 14, g - 12 + (i % 2) * 7));
+		[-46, -34, 34, 46].forEach((at, i) => b.put(i % 2 ? WOMAN : MAN, m + at, g - (b.turn(260, 6, i * 260) === 0 ? 2 : 0)));
+	},
+	/** Closed ballots, one from each, go into the box. */
+	ballot(b) {
+		const g = night(b, false), m = b.w / 2, who = b.turn(1300, 4), go = b.round(1300);
+		const from = [-44, 44, -30, 30];
+		from.forEach((at, i) => b.put(i % 2 ? WOMAN : MAN, m + at, g));
+		b.box(m - 10, g - 13, 20, 13, 'B');
+		b.box(m - 11, g - 14, 22, 2, 'b');
+		b.box(m - 5, g - 14, 10, 1, 'k');
+		b.put(HEART, m, g - 3);
+		if (go < 0.8) {
+			const one = go / 0.8;
+			b.put(LETTER, m + from[who] * (1 - one), g - 8 - one * 7 - Math.sin(one * Math.PI) * 6);
+		}
+	},
+	/** The brake: what lives stands still, and votes and payments go on. */
+	brake(b) {
+		const g = night(b, false), m = b.w / 2, go = b.round(5200), off = go > 0.4, n = off ? 8 : b.turn(260, 8);
+		b.box(m - 38, g - 20, 22, 20, 'n');
+		b.box(m - 36, g - 18, 18, 15, 'i');
+		sum(30).forEach((i) => some(i, 60 + n) % 3 === 0 && b.box(m - 36 + (i % 6) * 3, g - 18 + Math.floor(i / 6) * 3, 2, 2, off ? 'S' : ['g', 'y', 'v'][i % 3]));
+		b.box(m - 4, g - 3, 14, 3, 'S');
+		if (off) { sum(8).forEach((i) => b.box(m + 3 + i, g - 4 - i, 2, 2, 's')); b.box(m + 11, g - 14, 4, 4, 'r'); }
+		else { sum(8).forEach((i) => b.box(m + 1 - i, g - 4 - i, 2, 2, 's')); b.box(m - 9, g - 14, 4, 4, 'r'); }
+		b.put(WOMAN, m + 22, g);
+		coin(b, m + 34 + b.round(1300) * 20, g - 5);
+		b.put(MAN, m + 60, g);
+	},
+	/** Who finds new ground first? */
+	race(b) {
+		const g = night(b, false), m = b.w / 2, hit = b.turn(300, 2), found = b.round(4200) > 0.7;
+		[-40, 0, 40].forEach((at, i) => {
+			const won = found && i === 1;
+			b.box(m + at + 4, g - 4, 13, 4, won ? 't' : 'S');
+			b.box(m + at + 6, g - 6, 9, 2, won ? 'g' : 's');
+			b.put([MAN, WOMAN, MAN][i], m + at - 7, g - (won ? b.turn(150, 2) * 2 : 0));
+			if (!found) b.put(PICK[(hit + i) % 2], m + at + 1, g - 6);
+			if (won) b.put(STAR, m + at + 10, g - 8 - b.turn(300, 2));
+			else if (!found && (hit + i) % 2) b.box(m + at + 7 + (some(i, b.turn(300, 9)) % 7), g - 9, 1, 1, 'y');
+		});
+	},
+	/** A false answer turns red under the glass. */
+	falsely(b) {
+		const g = night(b, false), m = b.w / 2, n = b.turn(900, 4);
+		sum(4).forEach((i) => {
+			const x = m - 36 + i * 24, bad = i === 2 && n >= 2;
+			b.put(bad ? inked(CUBE, 'bB', 'rR') : i === 2 || n < i ? CUBE : GREEN_CUBE, x, g - (bad ? b.turn(120, 2) : 0));
+			if (n === i) {
+				b.box(x - 5, g - 14, 11, 1, 'y');
+				b.box(x - 5, g - 3, 11, 1, 'y');
+				b.box(x - 6, g - 13, 1, 10, 'y');
+				b.box(x + 6, g - 13, 1, 10, 'y');
+			}
+		});
+		b.put(MAN, m - 58, g);
+	},
+	/** A small world is planted and grows into a tree. */
+	planted(b) {
+		const g = night(b, false), m = b.w / 2, go = Math.min(1, b.round(5000) * 1.4), high = Math.round(go * TREE.length);
+		sum(3).forEach((i) => b.put(TREE, m + 34 + i * 13, g));
+		b.box(m - 7, g - 1, 15, 2, 'N');
+		if (high > 2) b.put(TREE.slice(0, high - 2).concat(TREE.slice(-2)), m, g);
+		else b.box(m - 1, g - 3, 3, 3, 'g');
+		b.put(WOMAN, m - 20, g);
+		if (go < 1) sum(4).forEach((i) => b.box(m - 13 + i * 3, g - 9 + ((b.turn(110, 8) + i * 2) % 8), 1, 1, 'b'));
+		b.box(m - 16, g - 9, 4, 3, 's');
+	},
+	/** Something old looks out of the ground. */
+	fossil(b) {
+		const g = night(b, false), m = b.w / 2, go = b.round(5200), up = Math.round(Math.min(1, go * 1.5) * 9);
+		const BONES: Sprite = ['....cc.....', '...cckc....', '...cccccc..', '....cc.....', 'cc.cccccc..', '.cccwcwcwc.', '..c.c.c.cc.', '...c...c..c', '..cc..cc...'];
+		b.box(m + 1, g - 3, 26, 3, 'N');
+		b.box(m + 4, g - 5, 20, 2, 'n');
+		if (up) b.put(BONES.slice(0, up), m + 14, g - 4);
+		b.put(MAN, m - 14, g);
+		b.put(PICK[b.turn(260, 2)], m - 4, g - 5);
+		if (b.turn(260, 2)) sum(3).forEach((i) => b.box(m + 1 + i * 3, g - 8 - (some(i, b.turn(260, 9)) % 5), 1, 1, 'n'));
+	},
+	/** A cup for each first time. */
+	cup(b) {
+		const g = night(b, false), m = b.w / 2;
+		const CUP: Sprite = ['yyyyyyyyy', 'y.ylyyY.y', 'y.ylyyY.y', '.yylyyYy.', '...yyY...', '....Y....', '..yyyyY..'];
+		sum(3).forEach((i) => {
+			const x = m + (i - 1) * 24, high = [5, 9, 3][i];
+			b.box(x - 9, g - high, 18, high, 'S');
+			b.box(x - 9, g - high, 18, 1, 's');
+			b.put(CUP, x, g - high);
+			if (b.turn(320, 7, i * 640) === 0) b.put(['.w.', 'wlw', '.w.'], x + 3, g - high - 5);
+		});
+		pip(b, m + 48, g);
+	},
 	/** Three rooms, each with its own kind of transactions. */
 	rooms(b) {
 		const g = night(b, false), m = b.w / 2;
@@ -679,6 +863,56 @@ export const SCENES = {
 		});
 		b.put(b.turn(200, 2) ? PIP : PIP_STEP, b.w * (0.1 + 0.8 * b.round(16000)), g);
 	},
+	/** A planet of whole squares turns, and a ship sails around it. */
+	planet(b) {
+		const g = night(b, false), m = b.w / 2, r = 15, cy = g - 16;
+		const round = b.t / 260;
+		const ship = (b.t / 9000) * Math.PI * 2, sx = m + Math.cos(ship) * 27, sy = cy + Math.sin(ship) * 5;
+		if (Math.sin(ship) < 0) b.put(SHIP.slice(0, 6), sx, sy + 3, Math.sin(ship) > 0);
+		for (let y = -r; y <= r; y++) {
+			const half = Math.sqrt(r * r - y * y);
+			for (let x = Math.ceil(-half); x <= half; x++) {
+				// where on the turning ball this square lies
+				const u = Math.asin(x / (half || 1)) * 10 + Math.floor(round), v = y;
+				const high = Math.sin(u / 5) + Math.sin(u / 3 + v / 4) * 0.7 + Math.cos(v / 3.2) * 0.9;
+				const far = x > half * 0.55;
+				b.box(m + x, cy + y, 1, 1, Math.abs(y) > 12 ? (far ? 's' : 'w') : high > 0.75 ? (far ? 'T' : 't') : far ? '#1E4580' : 'B');
+			}
+		}
+		if (Math.sin(ship) >= 0) b.put(SHIP.slice(0, 6), sx, sy + 3, true);
+	},
+	/** Gliders cross the field, and what stands there blinks. */
+	cells(b) {
+		const g = night(b, false), n = Math.floor(b.t / 270);
+		const GLIDER = [[[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]], [[0, 1], [2, 1], [1, 2], [2, 2], [1, 3]], [[2, 1], [0, 2], [2, 2], [1, 3], [2, 3]], [[1, 1], [2, 2], [3, 2], [1, 3], [2, 3]]];
+		b.box(0, 2, b.w, g - 3, '#0C1436');
+		const cols = Math.ceil(b.w / 3);
+		const cell = (x: number, y: number, ink: string) => b.box((((x % cols) + cols) % cols) * 3, 3 + (((y % 10) + 10) % 10) * 3, 2, 2, ink);
+		sum(Math.ceil(b.w / 44)).forEach((i) => {
+			const step = n + i * 11, away = Math.floor(step / 4);
+			for (const [x, y] of GLIDER[step % 4]) cell(i * 14 + x + away, y + away + i * 3, ['y', 'g', 'v', 'r'][i % 4]);
+			// a blinker that stands or lies
+			sum(3).forEach((k) => (n % 2 ? cell(i * 14 + 8 + k, 5, 'b') : cell(i * 14 + 9, 4 + k, 'b')));
+		});
+		pip(b, b.w / 2, g);
+	},
+	/** The Game of Life makes a land: hills come up out of the water. */
+	maker(b) {
+		const g = night(b), m = b.w / 2, go = Math.min(1, b.round(7000) * 1.6), half = Math.min(52, b.w / 2 - 6);
+		for (let x = -half; x < half; x += 2) {
+			const shape = (Math.cos((x / half) * 1.6) * 9 + Math.sin(x / 5) * 3 + Math.sin(x / 11 + 1) * 5) * go;
+			const y = Math.round(shape / 2) * 2;
+			if (y > 0) {
+				b.box(m + x, g - y - 4, 2, y + 4, '#5D4A6E');
+				b.box(m + x, g - y - 4, 2, 2, y > 13 ? 'w' : 't');
+			}
+			if (go < 1 && some(x + 99, b.turn(200, 20)) % 9 === 0) b.box(m + x, g - y - 8 - (some(x + 99, 3) % 6), 2, 2, 'g');
+		}
+		for (let x = 0; x < b.w; x++) b.box(x, g - 4 + ((x + b.turn(400, 8)) % 8 < 4 ? 0 : 1), 1, 4, 'B');
+		for (let x = b.turn(500, 14) - 14; x < b.w; x += 14) b.box(x, g - 2, 4, 1, 'b');
+		if (go === 1) b.put(COTTAGE.slice(1), m, g - 13);
+		b.put(SHIP, m - half - 14, g - 2 + b.turn(700, 2));
+	},
 	/** Over the land that stands behind the title of the start page. Only what moves. */
 	sky(b) {
 		sum(Math.floor(b.w / 9)).forEach((i) => b.turn(480, 6, i * 830) === 0 && b.box(some(i, 1) % b.w, some(i, 2) % 20, 1, 1, 'w'));
@@ -778,5 +1012,6 @@ export const ABOVE: Record<string, SceneName> = {
 	'/network': 'chain', '/network/validators': 'towers', '/invite': 'invite',
 	'/settings': 'settings', '/settings/nodes': 'nodes', '/settings/home': 'nodes', '/settings/vps': 'nodes',
 	'/wallet/donate': 'donate', '/wallet/history': 'history', '/wallet/prices': 'prices', '/wallet/keys': 'keys',
+	'/planet': 'planet', '/life': 'cells', '/land': 'maker',
 	'/quests': 'quests', '/museum': 'museum'
 };

@@ -62,7 +62,7 @@
 	}
 </script>
 
-<Form title={t('A proposal')} go={t('Go on')} {act} {onclose}>
+<Form is="propose" title={t('A proposal')} go={t('Go on')} {act} {onclose}>
 	{#if app.look?.senate?.steers && app.look.civic?.games.some((g) => g.on)}<p class="note">{t('The Games of Life are on. Until they end, whoever speaks for the Senate opens no new proposal.')}</p>{/if}
 	<p class="quiet">{app.look?.founder ? t('As the Founder you put it straight before the Assembly.') : t('Other members first have to support it. Then the talk and the vote begin.')}</p>
 	<!-- svelte-ignore a11y_autofocus -->

@@ -140,16 +140,16 @@
 {/if}
 
 {#if open === 'join'}
-	<Form title={t('Open your invitation')} go={t('Open the door')} wait={t('Building the way. Up to two minutes')} disabled={!given.trim()} onclose={shut} act={async () => { app.net = await netJoin(given); given = ''; app.look = null; await app.refresh(); }}>
+	<Form is="door" title={t('Open your invitation')} go={t('Open the door')} wait={t('Building the way. Up to two minutes')} disabled={!given.trim()} onclose={shut} act={async () => { app.net = await netJoin(given); given = ''; app.look = null; await app.refresh(); }}>
 		<label>{t('Paste it here')}<small>{t('It begins with dukat-invite. You got it from the person who runs the chain.')}</small><textarea bind:value={given} autocomplete="off" spellcheck="false"></textarea></label>
 		{#if app.node?.chain}<p class="note">{t('From then on this app shows their chain and not yours. Your own node goes on. Leave them, and yours is back.')}</p>{/if}
 	</Form>
 {:else if open === 'leave'}
-	<Form title={t('Leave “{0}”?', net?.to ?? '')} go={t('Leave')} danger onclose={shut} act={async () => { app.net = await netLeave(); app.look = null; await app.refresh(); }}>
+	<Form is="moves" title={t('Leave “{0}”?', net?.to ?? '')} go={t('Leave')} danger onclose={shut} act={async () => { app.net = await netLeave(); app.look = null; await app.refresh(); }}>
 		<p>{t('This app no longer reaches their chain. Your wallet and its 24 words stay as they are, and so do its coins there. To come back you need a new invitation.')}</p>
 	</Form>
 {:else if open === 'host'}
-	<Form title={t('Prepare your network for guests')} go={t('Open it to guests')} wait={t('Checking your network. Up to two minutes')} disabled={!name.trim() || !client.trim() || !secret.trim()} onclose={shut} act={async () => { app.net = await netOpen(name, client.trim(), secret.trim()); client = secret = ''; }}>
+	<Form is="door" title={t('Prepare your network for guests')} go={t('Open it to guests')} wait={t('Checking your network. Up to two minutes')} disabled={!name.trim() || !client.trim() || !secret.trim()} onclose={shut} act={async () => { app.net = await netOpen(name, client.trim(), secret.trim()); client = secret = ''; }}>
 		<p>{t('The way for guests is made by Tailscale, with an account of yours. It is free for personal use. Your guests need no account.')}</p>
 		<ol class="steps">
 			<li class="now"><div><Banner is="door" /><h3>{t('Say what a guest may reach')}</h3><p class="quiet">{t('On login.tailscale.com, open “Access controls” and its text editor. If you never changed these rules, put this in place of all of it and save. If you did, add its tags and its last line, and make sure that no other rule begins with “*”.')}</p><Copy text={RULES} label={t('Copy the rules')} /></div></li>
@@ -161,17 +161,17 @@
 		</ol>
 	</Form>
 {:else if open === 'close'}
-	<Form title={t('Close it to all guests?')} go={t('Close it')} danger onclose={shut} act={async () => { app.net = await netClose(); invitation = ''; }}>
+	<Form is="nope" title={t('Close it to all guests?')} go={t('Close it')} danger onclose={shut} act={async () => { app.net = await netClose(); invitation = ''; }}>
 		<p>{t('No guest reaches your chain any more, and each of them would need a new invitation. Their wallets and coins stay as they are.')} {t('This computer forgets the key that writes invitations. At Tailscale, under “Trust credentials”, you can delete it too.')}</p>
 	</Form>
 {/if}
 {#if paying}
-	<Form title={t('First coins for {0}', called(paying))} go={t('Show me what I sign')} onclose={() => (paying = null)} act={pay}>
+	<Form is="pay" title={t('First coins for {0}', called(paying))} go={t('Show me what I sign')} onclose={() => (paying = null)} act={pay}>
 		<label>{t('How many DUKT?')}<small>{t('Test coins. They are worth nothing.')}</small><input bind:value={amount} inputmode="decimal" required autocomplete="off" /></label>
 		<p class="quiet small"><code>{paying.address}</code></p>
 	</Form>
 {:else if refusing}
-	<Form title={t('Close the door to {0}?', called(refusing))} go={t('Close the door')} danger onclose={() => (refusing = null)} act={async () => { app.net = await netRefuse(refusing!.device, true); }}>
+	<Form is="nope" title={t('Close the door to {0}?', called(refusing))} go={t('Close the door')} danger onclose={() => (refusing = null)} act={async () => { app.net = await netRefuse(refusing!.device, true); }}>
 		<p>{t('This device no longer reaches your chain. You can let it in again whenever you like.')}</p>
 	</Form>
 {/if}

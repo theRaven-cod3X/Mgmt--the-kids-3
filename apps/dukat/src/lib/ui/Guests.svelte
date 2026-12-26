@@ -56,7 +56,7 @@
 
 {#if proposing}<Propose action="let_in" who={proposing.guest.operator} title={proposing.title} onclose={() => (proposing = null)} />{/if}
 {#if beginning}
-	<Form title={t('Begin its validator')} go={t('Begin its validator')} act={become} onclose={() => (beginning = null)}>
+	<Form is="follow" title={t('Begin its validator')} go={t('Begin its validator')} act={become} onclose={() => (beginning = null)}>
 		<p>{t('The wallet “{0}” stakes {1} DUKT of its own, and “{2}” signs blocks from then on.', ownerOf(beginning)?.name ?? '', nice(bond), beginning.name)}</p>
 		<p class="note">{t('A validator that does not have every block yet misses them, and that costs stake. On the server, “dukat-laptop status” shows its newest block.')}</p>
 		<label class="tick"><input type="checkbox" required bind:checked={whole} /><span>{t('It shows the same block as here, {0}', app.look?.height ?? 0)}</span></label>

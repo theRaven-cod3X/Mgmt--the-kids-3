@@ -73,7 +73,9 @@ button:disabled{opacity:.55;cursor:default}
 .land{position:relative;height:150px;margin:0 auto 20px;padding:22px 26px;overflow:hidden;background:#0B1030;color:#fff;clip-path:var(--steps);display:flex;flex-direction:column;justify-content:flex-start}
 .land::before{content:"";position:absolute;inset:auto 0 0;height:calc(64*var(--sq));z-index:0;image-rendering:pixelated;
   background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 50% 100%/var(--sq) var(--sq),linear-gradient(var(--grid) 1px,transparent 1px) 50% 100%/var(--sq) var(--sq),var(--land) 50% 100%/calc(288*var(--sq)) calc(64*var(--sq)) repeat-x}
-.land>*{position:relative}.above{margin-bottom:20px}
+.land>*{position:relative}.land h1{text-shadow:0 0 3px #0B1030,0 0 6px #0B1030,0 0 10px #0B1030}
+@media (max-width:860px){.land::before{background-position:calc(50% + 34*var(--sq)) 100%}}
+.above{margin-bottom:20px}
 .purse{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(180px,1fr);gap:14px}
 .sum{font:400 3.6rem/1 "Berkshire Swash",serif;overflow-wrap:anywhere}.sum small{font-size:.42em;color:var(--hue)}
 .keep{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px;color:var(--quiet)}.keep b{color:var(--word);font-variant-numeric:tabular-nums}

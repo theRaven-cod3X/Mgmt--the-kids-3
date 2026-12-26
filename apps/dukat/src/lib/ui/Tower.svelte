@@ -244,7 +244,7 @@
 {/if}
 
 {#if open === 'begin'}
-	<Form title={t('Begin a chain')} go={t('Begin')} act={begin} onclose={close}>
+	<Form is="first" title={t('Begin a chain')} go={t('Begin')} act={begin} onclose={close}>
 		<label>{t('Your validator’s name')}<small>{t('Everybody on the chain sees it')}</small><input bind:value={name} required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*" autocomplete="off" /></label>
 		<p class="quiet">{t('It belongs to the wallet “{0}”, which becomes the Founder and gets the first test coins.', me?.name ?? '')}</p>
 		<p class="quiet">{t('On this practice chain your term as Founder ends 2 hours and 10 minutes after the start. Then the elected Senate sits down. The date in the Charter stays 25 April 2030.')}</p>
@@ -256,23 +256,23 @@
 		<label class="tick"><input type="checkbox" bind:checked={ten} /><span>{t('Ten practice members')}<small>{t('Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people')}</small></span></label>
 	</Form>
 {:else if open === 'join'}
-	<Form title={t('Join a chain')} go={t('Make the card')} act={join} onclose={close}>
+	<Form is="card" title={t('Join a chain')} go={t('Make the card')} act={join} onclose={close}>
 		<label>{t('Your validator’s name')}<small>{t('Everybody on the chain sees it')}</small><input bind:value={name} required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*" autocomplete="off" /></label>
 		<label>{t('This computer’s address')}<small>{t('In the network that you share with the other computer')}</small><select bind:value={address}>{#each ips as ip (ip)}<option>{ip}</option>{/each}</select></label>
 		<p class="quiet">{t('Both computers have to be in one private network, such as the same home or a Tailscale network. The chain is never opened to the internet.')}</p>
 	</Form>
 {:else if open === 'validator'}
-	<Form title={t('Begin my validator')} go={t('Go on')} act={become} onclose={close} disabled={!sure}>
+	<Form is="follow" title={t('Begin my validator')} go={t('Go on')} act={become} onclose={close} disabled={!sure}>
 		<label>{t('How many DUKT of your own')}<small>{t('At least {0}. You have {1}, and the fee needs a little', nice(bond), nice(app.look?.balance))}</small><input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
 		<label>{t('What it keeps of the pay')}<small>{t('In percent, from 0 to 10. The rest goes to everybody who stakes with you')}</small><input bind:value={keeps} required inputmode="decimal" autocomplete="off" /></label>
 		<label class="tick"><input type="checkbox" bind:checked={sure} /><span>{t('This key runs on this computer only. Signing two different blocks costs 5% and the licence, for good.')}</span></label>
 	</Form>
 {:else if open === 'stop'}
-	<Form title={t('Stop the node?')} go={t('Stop it')} danger act={async () => { close(); await run(t('Stopping.'), t('It stands still. Your coins are safe.'), { do: 'stop' }); }} onclose={close}>
+	<Form is="sleeps" title={t('Stop the node?')} go={t('Stop it')} danger act={async () => { close(); await run(t('Stopping.'), t('It stands still. Your coins are safe.'), { do: 'stop' }); }} onclose={close}>
 		<p>{others > 0 ? t('The other validators notice that yours is away. After a while the chain takes it out, with a small part of the stake.') : t('You are the only validator, so the whole chain stands still until you start it again.')}</p>
 	</Form>
 {:else if open === 'aside'}
-	<Form title={node?.chain ? t('Put this chain away?') : t('Not join?')} go={t('Put it away')} danger disabled={Boolean(node?.chain) && !sure} act={async () => { close(); await run(t('Putting it away.'), t('It is put away.'), { do: 'aside' }); }} onclose={close}>
+	<Form is="dark" title={node?.chain ? t('Put this chain away?') : t('Not join?')} go={t('Put it away')} danger disabled={Boolean(node?.chain) && !sure} act={async () => { close(); await run(t('Putting it away.'), t('It is put away.'), { do: 'aside' }); }} onclose={close}>
 		{#if node?.chain}
 			<p>{t('The coins, votes and worlds of {0} can no longer be used here. The folder stays, and nothing in it is deleted.', node.chainId ?? '')}</p>
 			{#if !nothing(app.look?.staked)}<p class="note">{t('You have {0} DUKT staked on it.', nice(app.look?.staked))}</p>{/if}
@@ -280,11 +280,11 @@
 		{:else}<p>{t('The card and its key are put away. You can make a new card at any time.')}</p>{/if}
 	</Form>
 {:else if open === 'remove'}
-	<Form title={t('Take the node off?')} go={t('Take it off')} danger act={async () => { close(); await run(t('Taking it off.'), t('The service and the program are gone. The chain and its key are still in their folder.'), { do: 'remove' }); }} onclose={close}>
+	<Form is="dark" title={t('Take the node off?')} go={t('Take it off')} danger act={async () => { close(); await run(t('Taking it off.'), t('The service and the program are gone. The chain and its key are still in their folder.'), { do: 'remove' }); }} onclose={close}>
 		<p>{t('The node stops and no longer starts by itself. “Put the program back” brings it back later.')}</p>
 	</Form>
 {:else if open === 'renew'}
-	<Form title={t('End this chain?')} go={t('End it and begin anew')} danger disabled={typed.trim() !== node?.chainId} act={async () => { const chain = node!.chainId!; close(); await run(t('Beginning again. The old chain is read and put away.'), t('The new chain runs.'), { do: 'renew', chain }, { do: 'start' }); }} onclose={close}>
+	<Form is="dark" title={t('End this chain?')} go={t('End it and begin anew')} danger disabled={typed.trim() !== node?.chainId} act={async () => { const chain = node!.chainId!; close(); await run(t('Beginning again. The old chain is read and put away.'), t('The new chain runs.'), { do: 'renew', chain }, { do: 'start' }); }} onclose={close}>
 		<p class="wrong">{t('You cannot take this back. Your chain does not need it.')}</p>
 		<p><b>{t('What is lost')}</b></p>
 		<ul class="plain">
@@ -299,26 +299,26 @@
 		<label>{t('Type the name of your chain to go on')}<small>{node?.chainId}</small><input bind:value={typed} autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
 	</Form>
 {:else if open === 'propose' && node?.offer}
-	<Form title={t('Propose version {0}?', node.offer.name)} go={t('Go on')} act={propose} onclose={close}>
+	<Form is="propose" title={t('Propose version {0}?', node.offer.name)} go={t('Go on')} act={propose} onclose={close}>
 		<p>{t('The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.')}</p>
 		{#if app.look}<p>{t('It needs two votes, with two thirds each time. At the earliest it begins: {0}.', moment(versionFrom(app.look, app.now)))}</p>{/if}
 		<label>{t('What and why')}<textarea bind:value={why} required maxlength="2000"></textarea></label>
 		<p class="quiet small" style="overflow-wrap:anywhere">{t('Fingerprint (SHA-256)')}: {node.offer.program}</p>
 	</Form>
 {:else if open === 'keep'}
-	<Form title={t('Refuse the new version?')} go={t('Refuse it')} danger disabled={!sure} act={async () => { close(); await run(t('Going on without the new version.'), t('The chain goes on with the program it had.'), { do: 'keep_version' }); }} onclose={close}>
+	<Form is="nope" title={t('Refuse the new version?')} go={t('Refuse it')} danger disabled={!sure} act={async () => { close(); await run(t('Going on without the new version.'), t('The chain goes on with the program it had.'), { do: 'keep_version' }); }} onclose={close}>
 		<p>{t('The members decided for version {0}, and this sets their decision aside. Do it only if the new version does not work.', next?.name ?? '')}</p>
 		{#if node?.shared}<p class="note">{t('Every computer of this chain has to do the same, or the chain does not go on.')}</p>{/if}
 		<label class="tick"><input type="checkbox" bind:checked={sure} /><span>{t('I have tried the new version, and it does not work.')}</span></label>
 	</Form>
 {:else if open === 'key'}
-	<Form title={t('Change the signing key?')} go={t('Go on')} act={newKey} onclose={close}>
+	<Form is="make" title={t('Change the signing key?')} go={t('Go on')} act={newKey} onclose={close}>
 		<p>{t('This computer makes a new key, and your wallet tells the chain about it. This costs 1 DUKT, which is burned, and the key cannot change again for 21 days.')}</p>
 		<p class="quiet">{t('Two blocks later you press one more button here, and the node signs with it.')}</p>
 	</Form>
 {/if}
 {#if restoring}
-	<Form title={t('Put this backup back?')} go={t('Put it back')} danger act={async () => { const file = restoring; restoring = ''; await run(t('Putting the backup back.'), t('The backup is in place. You can start it.'), { do: 'restore', file }); }} onclose={() => (restoring = '')}>
+	<Form is="copies" title={t('Put this backup back?')} go={t('Put it back')} danger act={async () => { const file = restoring; restoring = ''; await run(t('Putting the backup back.'), t('The backup is in place. You can start it.'), { do: 'restore', file }); }} onclose={() => (restoring = '')}>
 		<p>{t('Everything that happened after it is gone from this chain. The chain as it is now is put away, not deleted, and its key never signs again.')}</p>
 		<p class="quiet small">{restoring}</p>
 	</Form>

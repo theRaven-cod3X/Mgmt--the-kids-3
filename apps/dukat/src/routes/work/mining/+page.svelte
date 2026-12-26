@@ -116,7 +116,7 @@
 	{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 {/if}
 {#if filling}
-	<Form title={t('Put coins in')} go={t('Go on')} act={fill} onclose={() => (filling = false)}>
+	<Form is="lay" title={t('Put coins in')} go={t('Go on')} act={fill} onclose={() => (filling = false)}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('How many DUKT')}<small>{t('You have {0}', nice(app.look?.balance))}</small><input bind:value={amount} required autofocus inputmode="decimal" autocomplete="off" /></label>
 	</Form>

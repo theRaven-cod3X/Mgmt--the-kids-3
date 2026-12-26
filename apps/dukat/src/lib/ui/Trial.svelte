@@ -20,7 +20,7 @@
 	const names = $derived(new Map([...(app.network?.seats ?? []).filter((s) => s.name).map((s) => [s.account, s.name] as const), ...app.purses.wallets.map((w) => [w.address, w.name] as const)]));
 </script>
 
-<Dialog title={t('Tried on a copy')} {onclose}>
+<Dialog is="copies" title={t('Tried on a copy')} {onclose}>
 	<p class="quiet">“{title}”</p>
 	{#await trying}
 		<p role="status">{t('Your node carries it out on a copy of the chain…')}</p>

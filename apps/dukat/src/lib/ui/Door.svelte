@@ -23,13 +23,13 @@
 	{#if !ips.length}<p class="quiet small">{t('This computer has no address in a private network now.')}</p>{/if}{/if}
 
 {#if ask === 'open'}
-	<Form title={t('Open it to your network?')} go={t('Open it')} act={async () => { ask = ''; await run(t('Opening. The node starts again for a moment.'), t('Computers you let in can reach it now.'), { do: 'open', address: at }); }} onclose={() => (ask = '')}>
+	<Form is="door" title={t('Open it to your network?')} go={t('Open it')} act={async () => { ask = ''; await run(t('Opening. The node starts again for a moment.'), t('Computers you let in can reach it now.'), { do: 'open', address: at }); }} onclose={() => (ask = '')}>
 		<label>{t('This computer’s address')}<select bind:value={at}>{#each ips as ip (ip)}<option value={ip}>{ip}{isTail(ip) ? ' · Tailscale' : ''}</option>{/each}</select></label>
 		<p>{t('Do this only in a network you trust, such as your home. A stranger is turned away.')}</p>
 		<p class="note">{t('From then on a backup of this chain cannot be put back, because other computers know the later blocks.')}</p>
 	</Form>
 {:else if ask === 'close'}
-	<Form title={t('Close it again?')} go={t('Close it')} danger act={async () => { ask = ''; await run(t('Closing. The node starts again for a moment.'), t('No other computer reaches it now.'), { do: 'close' }); }} onclose={() => (ask = '')}>
+	<Form is="nope" title={t('Close it again?')} go={t('Close it')} danger act={async () => { ask = ''; await run(t('Closing. The node starts again for a moment.'), t('No other computer reaches it now.'), { do: 'close' }); }} onclose={() => (ask = '')}>
 		<p>{t('The other computers lose this one, and you would have to let each of them in again.')} {(app.network?.seats.filter((s) => s.power > 0).length ?? 0) > 1 ? t('The chain then stands still or takes a validator out.') : ''}</p>
 	</Form>
 {/if}
