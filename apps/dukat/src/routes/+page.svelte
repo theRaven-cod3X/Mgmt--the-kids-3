@@ -51,7 +51,7 @@
 		([
 			look && { at: '/wallet', icon: 'wallet', name: t('Wallet'), big: `${nice(look.balance)} DUKT`, small: `${t('Staked')} ${nice(look.staked)}` },
 			look && { at: '/assembly', icon: 'assembly', name: t('Assembly'), big: t('{0|member|members}', look.members), small: look.founder ? t('Founder, with one vote') : look.votes ? t('Member, with one vote') : look.member ? t('New member. The vote does not count yet') : t('Not a member, so no vote') },
-			app.net?.node !== false && { at: '/node', icon: 'node', name: t('My validator'), big: app.node?.chain ? t('{0} of 5 hearts', full) : '–', small: look ? t('Block {0}', count(look.height)) : app.node?.chain ? t('Your node stands still') : t('No chain here yet') }
+			app.net?.node !== false && { at: '/node', icon: 'node', name: t('My validator'), big: app.node?.chain ? t('{0} of 5 hearts', full) : '–', small: look ? t('Block {0}', count(look.height)) : !app.node?.chain ? t('No chain here yet') : !app.node.running ? t('Your node stands still') : app.node.answers ? t('It runs, and follows the chain') : t('It is starting') }
 		] as ({ at: string; icon: Icon; name: string; big: string; small: string } | false | null)[]).filter((x) => !!x)
 	);
 </script>
