@@ -86,7 +86,7 @@ type spotView struct {
 }
 
 func viewOfSpot(p realm.Planet, who sdk.AccAddress) spotView {
-	one := spotView{Planet: p.Id, East: p.MapEast, South: p.MapSouth, Kind: "common", Seed: p.Seed, Name: planetName(p), Adult: p.AdultName != "",
+	one := spotView{Planet: p.Id, East: p.MapEast, South: p.MapSouth, Kind: "common", Seed: p.Drawn(), Name: planetName(p), Adult: p.AdultName != "",
 		Mine: who != nil && p.Founder == who.String(), Found: who != nil && p.Finder == who.String()}
 	if p.Founder != "" {
 		one.Kind = "player"

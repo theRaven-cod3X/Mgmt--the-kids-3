@@ -205,3 +205,7 @@ func TestPartsOfSlovjackoBecomePlanets(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, there)
 }
+
+func (finished) Held(context.Context) (string, mining.Held, error) {
+	return "", mining.Held{}, nil
+}

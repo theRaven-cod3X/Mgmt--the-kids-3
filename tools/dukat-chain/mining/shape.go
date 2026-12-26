@@ -77,11 +77,11 @@ func shapeOf(world uint32, marks []int) string {
 		}
 		out[i] = byte(all / (fine * fine * 16))
 	}
-	return packRuns(out)
+	return PackRuns(out)
 }
 
-// packRuns writes one hexadecimal digit for each value, and counts those that follow one another.
-func packRuns(all []byte) string {
+// PackRuns writes one hexadecimal digit for each value, and counts those that follow one another.
+func PackRuns(all []byte) string {
 	const digits = "0123456789abcdef"
 	out := []byte{}
 	var last byte

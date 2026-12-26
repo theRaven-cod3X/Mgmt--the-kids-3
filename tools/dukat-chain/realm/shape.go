@@ -47,7 +47,7 @@ func shapeIn(seed string) (proper string, shape, holders []byte) {
 	return proper, shape, holders
 }
 
-// unpackRuns reads a digit for each of the 64 by 64 places, as packRuns in ../mining/shape.go writes them.
+// unpackRuns reads a digit for each of the 64 by 64 places, as PackRuns in ../mining/shape.go writes them.
 func unpackRuns(text string) []byte {
 	shape := make([]byte, 0, shapeSide*shapeSide)
 	for i := range len(text) {

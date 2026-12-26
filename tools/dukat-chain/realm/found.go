@@ -215,6 +215,9 @@ func (s server) Planets(ctx context.Context, req *QueryPlanetsRequest) (*QueryPl
 	return res, s.list(ctx, planetPrefix, max(1, req.From), func(data []byte) error {
 		var p Planet
 		err := p.Unmarshal(data)
+		if err == nil {
+			p.Nature, err = s.nature(ctx, p.Id)
+		}
 		res.Planets = append(res.Planets, p)
 		return err
 	})

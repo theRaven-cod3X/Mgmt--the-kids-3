@@ -20,7 +20,7 @@ For these rules a place has four sides, and corners don't count. The offer follo
 
 ## A continent from the lantern game
 
-The chain settles one new continent in each block, in the order in which the games were recorded. It gets a ready name, and its owner has a camp on its first land. On the map its owner may give it a name of their own, once, for the network's fee. The board behind it can go on growing: a continent keeps its place and its land.
+The chain settles one new continent in each block, in the order in which the games were recorded. It gets a ready name, and its owner has a camp on its first land. On the map its owner may give it a name of their own, once, for the network's fee. The board behind it can go on growing: a continent keeps its place and its coasts, and only its wild ground can [change hands](#who-holds-the-ground).
 
 ## Who holds the ground
 
@@ -36,7 +36,12 @@ The holder never moves a coast or a mountain with snow. Those come from the lant
 
 The planet's seed says it in a third part, `seed~shape~holders`, a digit for each land. A planet whose seed has only two parts was made before the version `land-and-life` and keeps its land. If a new chain makes Slovjacko from the founder's first game, it gets this nature too. The code is [`mining/holders.go`](../tools/dukat-chain/mining/holders.go) and [`realm/nature.go`](../tools/dukat-chain/realm/nature.go), and for the page [`public/world-seed.js`](../public/world-seed.js) and [`public/planet-map.js`](../public/planet-map.js).
 
-Only the six boards count so far, not the boards from 512 × 512 on.
+**The boards from 512 × 512 on count too.** Each covers the whole planet, and a [round on it](LIFE-MINING.md) is played for a part of that: all 64 × 64 lands at 512 squares, 32 × 32 at 1,024, and so on down to 2 × 2 at 16,384. When the round ends, those lands go to whoever holds them then, by the same count. Where nothing lives nearby, the holder stays. The change is there with the next block.
+
+- **Nothing changes near a camp.** A land with a camp, or one where an animal was won, stays as it is, and so do the lands up to three away. So does every city.
+- **Temples, lairs and coasts never move**, and neither do the places where chance sets somebody down.
+- **A trip that is under way can still be handed in**, unless the lands changed twice since it began.
+- **On the website's game** the planet keeps the land of its six boards.
 
 ## How an older board joins
 

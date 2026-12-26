@@ -205,7 +205,9 @@ type Ground struct {
 // World is what everything follows from: the words the world was made from, and how far the sea has risen.
 type World struct {
 	Seed string
-	Tide int
+	// Holders says who holds each land now, as the third part of a seed does. Empty is as the seed has it (nature.go).
+	Holders string
+	Tide    int
 	// Grown is the finished board that lies on one land, if the world is a planet that somebody opened (planet.go).
 	Grown *Grown
 	// Herds is the board that the whole planet grew from, if there is one (shared.go).
@@ -241,6 +243,9 @@ func (w World) Sea() int {
 // the world from further away.
 func (w World) Look(x0, y0, n, step int) Ground {
 	if seed, shape, holders := shapeIn(w.Seed); shape != nil {
+		if w.Holders != "" {
+			holders = unpackRuns(w.Holders)
+		}
 		return w.lookShaped(seed, shape, holders, x0, y0, n, step)
 	}
 	high := blend(w.Seed, "height", coarsest, finest, x0, y0, n, step)

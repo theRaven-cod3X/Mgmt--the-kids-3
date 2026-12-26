@@ -64,6 +64,7 @@ func (w World) Open(x, y int) *hidden.Land {
 // Starts are the places where a hidden way can begin. They follow from the planet and the sea, as good as those of SetDown.
 func (w World) Starts() (*hidden.StartList, error) {
 	sum := sha256.Sum256(fmt.Appendf(nil, "pip-hidden-starts/1\n%s", w.Seed))
+	w = w.asItCame()
 	dice, chart := chance(binary.BigEndian.Uint64(sum[:])), w.chart()
 	var places []hidden.Place
 	for range startWork {

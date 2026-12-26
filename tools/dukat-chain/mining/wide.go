@@ -34,10 +34,9 @@ const (
 	stepPlays = 2_000
 	keepPlays = 400
 	// blockWork is how many cells the chain plays in one block: 4 generations of the widest board. The shared planet plays
-	// one in the same block, so a node has to compute about half a second of one processor for both.
+	// one in the same block. With a board whose colours the chain keeps, a node computes for up to about 1.2 seconds of
+	// one processor for both, or half a second on four. A block comes every five seconds.
 	blockWork = 1 << 30
-	// tintWork is the same for a board whose colours the chain keeps, which takes about seven times as long.
-	tintWork = blockWork / 4
 )
 
 var (
@@ -318,11 +317,7 @@ func (k Keeper) playOn(ctx context.Context) error {
 	}
 	k.player.mu.Lock()
 	defer k.player.mu.Unlock()
-	work := uint64(blockWork)
-	if w.tinted() {
-		work = tintWork
-	}
-	r.Done = min(r.Play, r.Done+max(1, work/(uint64(r.Side)*uint64(r.Side))))
+	r.Done = min(r.Play, r.Done+max(1, blockWork/(uint64(r.Side)*uint64(r.Side))))
 	b, err := k.play(ctx, w, r.Done)
 	if err != nil {
 		return err
