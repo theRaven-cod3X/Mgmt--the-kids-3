@@ -60,6 +60,7 @@ export const DATA_MAP = {
         mfa: ['person', 'which sign-in method the account uses'], created_at: ['person', 'when the account was made'], last_at: ['person', 'the last sign-in'],
         team: ['person', 'the team the player chose'], wallet: ['link', 'the wallet the player proved with a signature', { erase: WITH_ACCOUNT + ' Unlinking the wallet clears it.' }],
         gaming_profile: ['person', 'totals of the player\'s own games', { erase: WITH_ACCOUNT + ' Erasing all results clears it.' }],
+        planets: ['person', 'the planets the player named: a seed and a name each', { erase: WITH_ACCOUNT + ' The player can remove each one, and erasing all results clears them.' }],
         device_summary: ['person', 'a coarse summary of the device, kept only when the player agreed', { erase: WITH_ACCOUNT + ' Erasing all results clears it.' }],
       },
     },

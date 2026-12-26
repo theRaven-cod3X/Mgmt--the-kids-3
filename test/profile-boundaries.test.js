@@ -10,6 +10,7 @@ import { createSqliteStore } from '../server/storage/sqlite.js';
 import { createFirestoreStore } from '../server/storage/firestore.js';
 import { createNicknameGate } from '../server/nickname.js';
 import { readDeviceSummary } from '../server/device-summary.js';
+import { MOST_PLANETS, readPlanets, withPlanet } from '../public/saved-planets.js';
 import { memoryFirestore } from './support/fake-firestore.js';
 import { pipOptions, pipSignIn, pipWallet } from './support/pip-session.js';
 import { SHAPES } from '../public/api.js';
@@ -61,6 +62,14 @@ test('self-reported scores have a closed schema with bounded counters and known 
   assert.deepEqual(readDeviceSummary(summary), summary);
 });
 
+test('a list of planets has room for so many, keeps the newest name and drops what it cannot read', () => {
+  const full = Array.from({ length: MOST_PLANETS }, (_, n) => ({ seed: n.toString(16).padStart(16, '0') + '-0', name: 'Planet ' + n }));
+  assert.equal(withPlanet(full, { seed: 'f'.repeat(16) + '-1', name: 'Tarn' }), null);
+  assert.deepEqual(withPlanet(full, { ...full[3], name: 'Tarn' })?.slice(0, 2), [{ ...full[3], name: 'Tarn' }, full[0]]);
+  assert.deepEqual(readPlanets([full[0], full[0], { ...full[1], more: 1 }, null, 'x', full[2]]), [full[0], full[2]]);
+  assert.deepEqual(readPlanets({ 0: full[0] }), []);
+});
+
 for (const kind of ['sqlite', 'firestore']) {
   test(kind + ' blocks untrusted origins, mismatched ages and extra profile fields', async t => {
     const { call, read, session } = await fixture(t, kind);
@@ -102,6 +111,32 @@ for (const kind of ['sqlite', 'firestore']) {
     await read('account', session, 'DELETE');
     assert.equal((await call(path, session)).status, 401);
     assert.deepEqual(await read(path, (await login()).session), { summary: null });
+  });
+
+  test(kind + ' keeps named planets for their player alone, and forgets them with the results or the account', async t => {
+    const { call, read, session, other, login } = await fixture(t, kind);
+    const path = 'account/planets', tarn = { seed: '0123456789abcdef-7', name: 'Tarn' }, lipa = { seed: 'fedcba9876543210-63', name: 'Lipová Ves' };
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      assert.equal((await call(path, null, method)).status, 401);
+      assert.equal((await call(path, session, method, undefined, 'https://malign.me')).status, 403);
+    }
+    assert.equal((await call(path, session, 'PUT', { ...tarn, ageGroup: '13-15' })).status, 403);
+    for (const wrong of [{ ...tarn, email: 'no' }, { seed: tarn.seed }, { ...tarn, seed: 'Pip' }, { ...tarn, seed: tarn.seed + '0' }, { ...tarn, name: 'a@b.cz' }, { ...tarn, name: ' Tarn' }, { ...tarn, name: 'x'.repeat(25) }, { ...tarn, name: 'fuck' }]) {
+      assert.equal((await call(path, session, 'PUT', wrong)).status, 400, JSON.stringify(wrong));
+    }
+    assert.deepEqual(await read(path, session), { planets: [] });
+    assert.deepEqual(await read(path, session, 'PUT', tarn), { planets: [tarn] });
+    assert.deepEqual(await read(path, session, 'PUT', lipa), { planets: [lipa, tarn] });
+    assert.deepEqual(await read(path, (await login()).session, 'PUT', { ...tarn, name: 'Bor' }), { planets: [{ ...tarn, name: 'Bor' }, lipa] }, 'a new name for the same planet');
+    assert.equal(SHAPES.planets(await read(path, session)), true);
+    assert.deepEqual(await read(path, other), { planets: [] });
+    assert.equal((await read('account/export', session)).planets.length, 2);
+    assert.deepEqual(await read(path + '?seed=' + lipa.seed, session, 'DELETE'), { planets: [{ ...tarn, name: 'Bor' }] });
+    await read('players', session, 'DELETE');
+    assert.deepEqual(await read(path, session), { planets: [] });
+    await read(path, session, 'PUT', tarn);
+    await read('account', session, 'DELETE');
+    assert.deepEqual(await read(path, (await login()).session), { planets: [] });
   });
 
   test(kind + ' separates signed DAO membership, approved alias, world draft and historic withdrawal', async t => {

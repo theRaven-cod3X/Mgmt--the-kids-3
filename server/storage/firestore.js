@@ -19,6 +19,7 @@
 // Counters change with atomic increments inside the same commit as the game, so totals never need a full scan.
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { readDeviceSummary } from '../device-summary.js';
+import { readPlanets } from '../../public/saved-planets.js';
 import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
@@ -299,10 +300,10 @@ export function createFirestoreStore({ client }) {
             // Clear orphaned totals and player numbers even after a partial restore.
             // Bound these writes too, in case the tag has duplicate bindings.
             const owners = (await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx }))
-              .filter(d => d.data.gaming_profile != null || d.data.device_summary != null);
+              .filter(d => d.data.gaming_profile != null || d.data.device_summary != null || d.data.planets != null);
             const numbers = keepNumber ? [] : await client.query({ collection: 'player_ids', where: [['tag', '==', tag]], limit: batch + 1, tx });
             for (const owner of owners.slice(0, batch)) {
-              out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null, device_summary: null }, merge: true, exists: true });
+              out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null, device_summary: null, planets: null }, merge: true, exists: true });
             }
             for (const number of numbers.slice(0, batch)) out.push({ path: `player_ids/${number.id}`, delete: true });
             if (!keepArcade && await client.get(`arcade_scores/${tag}`, { tx })) out.push({ path: `arcade_scores/${tag}`, delete: true });
@@ -366,6 +367,15 @@ export function createFirestoreStore({ client }) {
         const owner = await client.get(`accounts/${accountId}`, { tx });
         if (!owner || owner.data.tag !== tag) throw new Error('The sharing account is unavailable.');
         out.push({ path: `accounts/${accountId}`, set: { device_summary: clean }, merge: true, exists: true });
+      });
+    },
+    async savePlanets(accountId, tag, planets) {
+      const clean = readPlanets(planets);
+      if (clean.length !== planets.length) throw new Error('Invalid planets.');
+      await transaction(async (tx, out) => {
+        const owner = await client.get(`accounts/${accountId}`, { tx });
+        if (!owner || owner.data.tag !== tag) throw new Error('The game account is unavailable.');
+        out.push({ path: `accounts/${accountId}`, set: { planets: clean.length ? clean : null }, merge: true, exists: true });
       });
     },
 
@@ -630,8 +640,8 @@ export function createFirestoreStore({ client }) {
       if (d.id !== id || d.data.id !== id) throw new Error('Inconsistent account reference.');
       const owner = await uniqueOwner(id, d.data.tag);
       const totals = readTotals(owner.gaming_profile);
-      const deviceSummary = readDeviceSummary(owner.device_summary);
-      return { ...(totals ? { gamingTotals: totals } : {}), ...(deviceSummary ? { deviceSummary } : {}),
+      const deviceSummary = readDeviceSummary(owner.device_summary), planets = readPlanets(owner.planets);
+      return { ...(totals ? { gamingTotals: totals } : {}), ...(deviceSummary ? { deviceSummary } : {}), ...(planets.length ? { planets } : {}),
         id: owner.id, subHash: owner.sub_hash, tag: owner.tag, userId: owner.user_id ?? null, human: owner.human,
         humanAt: owner.human_at ?? null, mfa: owner.mfa, createdAt: owner.created_at, lastAt: owner.last_at,
         team: owner.team ?? null, wallet: owner.wallet ?? null };

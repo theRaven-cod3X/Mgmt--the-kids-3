@@ -17,6 +17,7 @@ import { openBallotJournal } from './ballot-journal.js';
 import { pilotOverview } from './pilot-overview.js';
 import { accountWorlds, accountNftProfile, downloadAccount } from './account-export.js';
 import { readDeviceSummary } from './device-summary.js';
+import { readPlanet, readPlanets, withPlanet } from '../public/saved-planets.js';
 import { galleryPage } from './game-pages.js';
 import { galleryCursor } from './gallery-cursor.js';
 import { worldFacts } from '../public/traits.js';
@@ -1016,6 +1017,37 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       } finally { changing.delete(a.subHash); }
     }
 
+    // The planets that a player has named. Private: only this account reads them, and nothing counts them.
+    if (parts[1] === 'account' && parts[2] === 'planets' && parts.length === 3 &&
+        (req.method === 'GET' || req.method === 'PUT' || req.method === 'DELETE')) {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const signedIn = await accounts.fromRequest(req);
+      if (!signedIn) return send(res, 401, { error: 'Not signed in.' });
+      const a = signedIn.account;
+      if (req.method === 'GET') return send(res, 200, { planets: readPlanets(a.planets) });
+      let planet = null;
+      if (req.method === 'PUT') {
+        const input = await adultBody(req, res);
+        if (!input) return;
+        planet = readPlanet(input);
+        if (!planet) return send(res, 400, { error: 'Expected a planet and its name only.' });
+      }
+      if (changing.has(a.subHash)) return send(res, 423, { error: 'Please wait and try again.' });
+      changing.add(a.subHash);
+      try {
+        // Read again under the lock: another device may have saved one, or the player signed out meanwhile.
+        const again = (await accounts.fromRequest(req))?.account;
+        if (again?.id !== a.id) return send(res, 401, { error: 'Not signed in.' });
+        const kept = readPlanets(again.planets), gone = url.searchParams.get('seed');
+        const planets = planet ? withPlanet(kept, planet) : kept.filter((p) => p.seed !== gone);
+        if (!planets) return send(res, 409, { error: 'There is no room for another planet.' });
+        await store.savePlanets(a.id, a.tag, planets);
+        return send(res, 200, { planets });
+      } catch {
+        return send(res, 503, { error: 'The change to your planets could not be confirmed.' });
+      } finally { changing.delete(a.subHash); }
+    }
+
     // Strip historic optional details without deleting worlds or changing DAO
     // membership. No client-supplied tag, wallet or account can select an owner.
     if (parts[1] === 'account' && parts[2] === 'game-details' && parts.length === 3 && req.method === 'DELETE') {
@@ -1057,7 +1089,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       const scores = await store.arcadeScoresOf(a.id);
       const arcadeScores = Object.fromEntries(Object.entries(scores).filter(([game, score]) => validScore(game, score)));
-      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), ...await exportInvite(store, a, now()),
+      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), planets: readPlanets(a.planets), ...await exportInvite(store, a, now()),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile && profile.address === a.wallet ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: safePublicKey(profile.publicKey, profile.address), joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });

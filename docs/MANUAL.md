@@ -420,6 +420,7 @@ Sessions last 30 days and only their hash is stored. Changing the password, or u
 
 - Open *Your player → Private gaming profile → This device* for totals from solo results in the last 50 saved games, including offline play. The game skips two-player results. Older boards may have no measured badges. Practice leaves no history.
 - *Private backup* lets a signed-in adult review and save a single snapshot of games, wins, generations and counts of world badges. It contains no drawings, identifiers or play dates. Saving replaces any earlier snapshot on this account, including one from another device. Anyone with access to this game account can read it. You can erase it separately.
+- **Named planets.** A player can name the planet of a finished shared world and save it. For an adult who is signed in, the game account keeps the name and the number that draws the planet, for at most 24 planets. Only they can see them, the account's download has them, and they go with the account or with *erase all results*. Without a sign-in, and always for children and teenagers, they stay on the device and nothing is sent
 - *Crypto profile · NFT* shows an off-chain draft for eligible shared boards. It contains world IDs, proof history, revision counts, rank and measured game facts, with no account fields, addresses or timestamps. IDs and proofs still point to public worlds. Keep this preview private. Nothing here mints, pays or signs a transaction.
 
 **What happens when you confirm Share**

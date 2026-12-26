@@ -6,7 +6,7 @@ test('Firestore keeps private account summaries out of indexes', () => {
   const config = new URL('../firebase/firebase.json', import.meta.url);
   const { firestore } = JSON.parse(readFileSync(config, 'utf8'));
   const { fieldOverrides = [] } = JSON.parse(readFileSync(new URL(firestore.indexes, config), 'utf8'));
-  for (const path of ['device_summary', 'gaming_profile']) {
+  for (const path of ['device_summary', 'gaming_profile', 'planets']) {
     assert.deepEqual(fieldOverrides.find(f => f.collectionGroup === 'accounts' && f.fieldPath === path)?.indexes, []);
   }
   for (const path of ['game', 'seed']) {

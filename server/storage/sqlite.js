@@ -10,6 +10,7 @@ import { changeTotals, readTotals } from '../gaming-profile.js';
 import { addressFromPublicKey, dayProof, gameProof } from '../dao.js';
 import { isScoreGame, validScore } from '../../public/game-scores.js';
 import { readDeviceSummary } from '../device-summary.js';
+import { readPlanets } from '../../public/saved-planets.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').Profile} Profile */
@@ -26,7 +27,7 @@ import { readDeviceSummary } from '../device-summary.js';
 /** @typedef {{ address: string, handle: string, name: string | null, public_key: string, joined_at: string }} ProfileRow */
 /**
  * @typedef {{ id: string, sub_hash: string, tag: string, user_id: string | null, human: string, human_at: string | null, mfa: string,
- *   created_at: string, last_at: string, team?: string | null, wallet?: string | null, gaming_profile?: string | null, device_summary?: string | null }} AccountRow
+ *   created_at: string, last_at: string, team?: string | null, wallet?: string | null, gaming_profile?: string | null, device_summary?: string | null, planets?: string | null }} AccountRow
  */
 /** @typedef {{ day: string, root: string, games: number, chain_id: string, tx_hash: string, height: number | null, at: string }} AnchorRow */
 /** @typedef {{ n: number }} CountRow */
@@ -108,8 +109,11 @@ const toAccount = (r) => {
     try { deviceSummary = readDeviceSummary(JSON.parse(r.device_summary)); }
     catch { /* A damaged optional snapshot must not block account recovery or erasure. */ }
   }
+  /** @type {import('../../public/saved-planets.js').SavedPlanet[]} */
+  let planets = [];
+  if (r.planets) try { planets = readPlanets(JSON.parse(r.planets)); } catch { /* as above */ }
   return { id: r.id, subHash: r.sub_hash, tag: r.tag, userId: r.user_id, human: r.human, humanAt: r.human_at, mfa: r.mfa, createdAt: r.created_at, lastAt: r.last_at, team: r.team ?? null, wallet: r.wallet ?? null,
-    ...(totals ? { gamingTotals: totals } : {}), ...(deviceSummary ? { deviceSummary } : {}) };
+    ...(totals ? { gamingTotals: totals } : {}), ...(deviceSummary ? { deviceSummary } : {}), ...(planets.length ? { planets } : {}) };
 };
 /** @type {(r: AnchorRow | undefined) => Anchor | null} */
 const toAnchor = (r) => (r ? { day: r.day, root: r.root, games: r.games, chainId: r.chain_id, txHash: r.tx_hash, height: r.height, at: r.at } : null);
@@ -194,7 +198,7 @@ export function createSqliteStore({ dbPath }) {
       PRIMARY KEY (kind, target));`);
   // An account's team and proven wallet came later too.
   const accountColumns = db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
-  for (const name of ['team', 'wallet', 'gaming_profile', 'device_summary']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
+  for (const name of ['team', 'wallet', 'gaming_profile', 'device_summary', 'planets']) if (!accountColumns.includes(name)) db.exec(`ALTER TABLE accounts ADD COLUMN ${name} TEXT`);
   db.exec('CREATE INDEX IF NOT EXISTS accounts_wallet ON accounts (wallet) WHERE wallet IS NOT NULL');
   // Games saved before fingerprints existed get theirs now, once.
   for (const r of /** @type {GameRow[]} */ (db.prepare('SELECT * FROM mosaics WHERE proof IS NULL').all())) {
@@ -292,7 +296,7 @@ export function createSqliteStore({ dbPath }) {
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
         if (!keepArcade) db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
         if (!keepNumber) db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
-        db.prepare('UPDATE accounts SET gaming_profile = NULL, device_summary = NULL WHERE tag = ?').run(tag);
+        db.prepare('UPDATE accounts SET gaming_profile = NULL, device_summary = NULL, planets = NULL WHERE tag = ?').run(tag);
         return erased;
       });
     },
@@ -331,6 +335,12 @@ export function createSqliteStore({ dbPath }) {
       const result = db.prepare('UPDATE accounts SET device_summary = ? WHERE id = ? AND tag = ?')
         .run(clean ? JSON.stringify(clean) : null, accountId, tag);
       if (!result.changes) throw new Error('The sharing account is unavailable.');
+    },
+    async savePlanets(accountId, tag, planets) {
+      const clean = readPlanets(planets);
+      if (clean.length !== planets.length) throw new Error('Invalid planets.');
+      const result = db.prepare('UPDATE accounts SET planets = ? WHERE id = ? AND tag = ?').run(clean.length ? JSON.stringify(clean) : null, accountId, tag);
+      if (!result.changes) throw new Error('The game account is unavailable.');
     },
     async withdrawGameDetails(accountId, tag) {
       return tx(() => {
