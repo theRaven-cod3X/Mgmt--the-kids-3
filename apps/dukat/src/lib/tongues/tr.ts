@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': '{0} dünyası buraya {1}. nesilde dikildi. O zamandan beri komşularıyla birlikte yaşıyor ve değişiyor.',
 	'None of your worlds lies on this planet.': 'Bu gezegende senin dünyalarından hiçbiri yok.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Burada henüz senin dünyalarından hiçbiri yok. Gezegen büyüyünce yenileri dikilir.',
+	'The world of the day': 'Günün dünyası',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Zincir her gün yeni bir tane çizer, herkes için aynıdır. UTC’ye göre gece yarısına kadar dakikada bir nesil yaşar. Hiçbir şeye mal olmaz ve kimseye ait değildir.',
+	'Since generation {0} it only repeats itself.': '{0}. nesilden beri yalnızca kendini tekrarlıyor.',
+	'Watch it from midnight': 'Gece yarısından itibaren izle',
+	'Day before': 'Önceki gün',
+	'Day after': 'Sonraki gün',
+	'Which colour will have the most squares at midnight?': 'Gece yarısı en çok karesi olan renk hangisi olacak?',
+	'This computer keeps nothing, so your pick is lost.': 'Bu bilgisayar hiçbir şey saklamıyor, bu yüzden seçimin kayboluyor.',
+	'Most squares at midnight: {0}.': 'Gece yarısı en çok kare: {0}.',
+	'You did not pick that day.': 'O gün seçim yapmadın.',
+	'Picking has ended for today. You can pick again in the next world.': 'Bugünlük seçim bitti. Bir sonraki dünyada yeniden seçebilirsin.',
+	'Your pick: {0}.': 'Seçimin: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'UTC’ye göre öğlene kadar seçebilirsin, senin saatinle {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Gün UTC’ye göre gece yarısı biter, senin saatinle {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Seçimin bu bilgisayarda kalır. Hiçbir şeye mal olmaz, hiçbir şey kazandırmaz ve kimseye gönderilmez.',
+	'You were right.': 'Bildin.',
+	'Not this time.': 'Bu sefer olmadı.'
 };
 
 export const chain: Book = {

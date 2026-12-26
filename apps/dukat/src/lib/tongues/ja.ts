@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': '世界 {0} は {1} 世代目にここへ植えられました。それからは、となりの世界といっしょに生きて変わっています。',
 	'None of your worlds lies on this planet.': 'この惑星に、あなたの世界はありません。',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'ここにはまだ、あなたの世界はありません。惑星が広がるときに、新しい世界が植えられます。',
+	'The world of the day': '今日の世界',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'チェーンは毎日、みんなに同じ新しい世界を描きます。UTC の真夜中まで、1 分に 1 世代ずつ生きます。お金はかからず、だれのものでもありません。',
+	'Since generation {0} it only repeats itself.': '第 {0} 世代からは同じことを繰り返しているだけです。',
+	'Watch it from midnight': '真夜中から見る',
+	'Day before': '前の日',
+	'Day after': '次の日',
+	'Which colour will have the most squares at midnight?': '真夜中にマスがいちばん多いのは何色？',
+	'This computer keeps nothing, so your pick is lost.': 'このコンピューターには何も保存されないため、選んだ色は失われます。',
+	'Most squares at midnight: {0}.': '真夜中にいちばん多かった色：{0}。',
+	'You did not pick that day.': 'その日は選んでいません。',
+	'Picking has ended for today. You can pick again in the next world.': '今日はもう選べません。次の世界でまた選べます。',
+	'Your pick: {0}.': 'あなたの選択：{0}。',
+	'You can choose until noon UTC, {0} on your clock.': 'UTC の正午まで選べます。あなたの時計では {0} です。',
+	'The day ends at midnight UTC, {0} on your clock.': '1 日は UTC の真夜中に終わります。あなたの時計では {0} です。',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': '選んだ色はこのコンピューターにだけ残ります。お金はかからず、何ももらえず、だれにも送られません。',
+	'You were right.': '当たりです。',
+	'Not this time.': '今回は外れです。'
 };
 
 export const chain: Book = {

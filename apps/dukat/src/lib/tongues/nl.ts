@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Wereld {0} is hier geplant bij generatie {1}. Sindsdien leeft en verandert hij samen met zijn buren.',
 	'None of your worlds lies on this planet.': 'Geen van je werelden ligt op deze planeet.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Nog geen van je werelden ligt hier. Nieuwe worden geplant als de planeet groeit.',
+	'The world of the day': 'De wereld van de dag',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'De keten tekent elke dag een nieuwe, voor iedereen dezelfde. Ze leeft één generatie per minuut, tot middernacht UTC. Ze kost niets en is van niemand.',
+	'Since generation {0} it only repeats itself.': 'Sinds generatie {0} herhaalt ze zich alleen nog.',
+	'Watch it from midnight': 'Bekijk vanaf middernacht',
+	'Day before': 'Dag ervoor',
+	'Day after': 'Dag erna',
+	'Which colour will have the most squares at midnight?': 'Welke kleur heeft om middernacht de meeste vakjes?',
+	'This computer keeps nothing, so your pick is lost.': 'Deze computer bewaart niets, dus je keuze gaat verloren.',
+	'Most squares at midnight: {0}.': 'De meeste vakjes om middernacht: {0}.',
+	'You did not pick that day.': 'Die dag heb je niets gekozen.',
+	'Picking has ended for today. You can pick again in the next world.': 'Kiezen kan vandaag niet meer. In de volgende wereld kun je weer kiezen.',
+	'Your pick: {0}.': 'Je keuze: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Je kunt kiezen tot twaalf uur ’s middags UTC, op jouw klok {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'De dag eindigt om middernacht UTC, op jouw klok {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Je keuze blijft op deze computer. Ze kost niets, levert niets op en gaat naar niemand.',
+	'You were right.': 'Je had gelijk.',
+	'Not this time.': 'Deze keer niet.'
 };
 
 export const chain: Book = {

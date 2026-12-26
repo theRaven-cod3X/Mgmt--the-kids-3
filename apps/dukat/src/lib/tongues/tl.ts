@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Itinanim dito ang mundo {0} sa henerasyon {1}. Mula noon, nabubuhay at nagbabago ito kasama ng mga kapitbahay nito.',
 	'None of your worlds lies on this planet.': 'Wala sa planetang ito ang alinman sa mga mundo mo.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Wala pa rito ang alinman sa mga mundo mo. Nagtatanim ng mga bago kapag lumalaki ang planeta.',
+	'The world of the day': 'Ang mundo ng araw',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Gumuguhit ang chain ng bago araw-araw, pareho para sa lahat. Nabubuhay ito nang isang henerasyon bawat minuto hanggang hatinggabi UTC. Wala itong bayad at walang may-ari.',
+	'Since generation {0} it only repeats itself.': 'Mula sa henerasyon {0}, inuulit na lang nito ang sarili.',
+	'Watch it from midnight': 'Panoorin mula hatinggabi',
+	'Day before': 'Nakaraang araw',
+	'Day after': 'Susunod na araw',
+	'Which colour will have the most squares at midnight?': 'Aling kulay ang may pinakamaraming parisukat sa hatinggabi?',
+	'This computer keeps nothing, so your pick is lost.': 'Walang itinatago ang computer na ito, kaya nawala ang pinili mo.',
+	'Most squares at midnight: {0}.': 'Pinakamaraming parisukat sa hatinggabi: {0}.',
+	'You did not pick that day.': 'Hindi ka pumili noong araw na iyon.',
+	'Picking has ended for today. You can pick again in the next world.': 'Tapos na ang pagpili ngayong araw. Makakapili ka ulit sa susunod na mundo.',
+	'Your pick: {0}.': 'Ang pinili mo: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Makakapili ka hanggang tanghali UTC, {0} sa orasan mo.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Nagtatapos ang araw sa hatinggabi UTC, {0} sa orasan mo.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Nananatili sa computer na ito ang pinili mo. Wala itong bayad, walang napapanalunan, at hindi ipinapadala kaninuman.',
+	'You were right.': 'Tama ang hula mo.',
+	'Not this time.': 'Hindi sa pagkakataong ito.'
 };
 
 export const chain: Book = {

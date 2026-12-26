@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Мир {0} посадили здесь в поколении {1}. С тех пор он живёт и меняется вместе с соседями.',
 	'None of your worlds lies on this planet.': 'На этой планете нет ни одного твоего мира.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Здесь пока нет ни одного твоего мира. Новые сажают, когда планета растёт.',
+	'The world of the day': 'Мир дня',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Цепь каждый день рисует новый, одинаковый для всех. Он живёт одно поколение в минуту до полуночи UTC. Он ничего не стоит и никому не принадлежит.',
+	'Since generation {0} it only repeats itself.': 'С поколения {0} он только повторяется.',
+	'Watch it from midnight': 'Смотреть с полуночи',
+	'Day before': 'Предыдущий день',
+	'Day after': 'Следующий день',
+	'Which colour will have the most squares at midnight?': 'У какого цвета в полночь будет больше всего клеток?',
+	'This computer keeps nothing, so your pick is lost.': 'Этот компьютер ничего не сохраняет, поэтому твой выбор пропадёт.',
+	'Most squares at midnight: {0}.': 'Больше всего клеток в полночь: {0}.',
+	'You did not pick that day.': 'В тот день выбора не было.',
+	'Picking has ended for today. You can pick again in the next world.': 'На сегодня выбор закончен. В следующем мире можно выбрать снова.',
+	'Your pick: {0}.': 'Твой выбор: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Выбирать можно до полудня UTC, на твоих часах {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'День заканчивается в полночь UTC, на твоих часах {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Твой выбор остаётся на этом компьютере. Он ничего не стоит, ничего не даёт и никому не отправляется.',
+	'You were right.': 'Угадано!',
+	'Not this time.': 'В этот раз нет.'
 };
 
 export const chain: Book = {

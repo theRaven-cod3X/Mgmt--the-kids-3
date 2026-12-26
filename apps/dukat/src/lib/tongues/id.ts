@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Dunia {0} ditanam di sini pada generasi {1}. Sejak itu ia hidup dan berubah bersama tetangganya.',
 	'None of your worlds lies on this planet.': 'Tidak ada duniamu di planet ini.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Belum ada duniamu di sini. Yang baru ditanam saat planet tumbuh.',
+	'The world of the day': 'Dunia hari ini',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Rantai menggambar dunia baru setiap hari, sama untuk semua orang. Dunia itu hidup satu generasi per menit sampai tengah malam UTC. Tidak ada biayanya dan bukan milik siapa pun.',
+	'Since generation {0} it only repeats itself.': 'Sejak generasi {0} ia hanya mengulang dirinya.',
+	'Watch it from midnight': 'Tonton dari tengah malam',
+	'Day before': 'Hari sebelumnya',
+	'Day after': 'Hari berikutnya',
+	'Which colour will have the most squares at midnight?': 'Warna mana yang punya kotak terbanyak pada tengah malam?',
+	'This computer keeps nothing, so your pick is lost.': 'Komputer ini tidak menyimpan apa pun, jadi pilihanmu hilang.',
+	'Most squares at midnight: {0}.': 'Kotak terbanyak pada tengah malam: {0}.',
+	'You did not pick that day.': 'Hari itu kamu tidak memilih.',
+	'Picking has ended for today. You can pick again in the next world.': 'Waktu memilih untuk hari ini sudah habis. Kamu bisa memilih lagi di dunia berikutnya.',
+	'Your pick: {0}.': 'Pilihanmu: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Kamu bisa memilih sampai tengah hari UTC, pukul {0} di jammu.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Hari berakhir pada tengah malam UTC, pukul {0} di jammu.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Pilihanmu tetap di komputer ini. Tidak ada biayanya, tidak ada hadiahnya, dan tidak dikirim ke siapa pun.',
+	'You were right.': 'Tebakanmu benar.',
+	'Not this time.': 'Kali ini belum.'
 };
 
 export const chain: Book = {

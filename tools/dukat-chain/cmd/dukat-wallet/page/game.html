@@ -125,13 +125,23 @@
     <p class="quiet" id="rule"></p>
     <ul class="list worlds" id="asked"></ul>
   </details>
-  <details id="daily" hidden><summary>The world of the day</summary>
+  <details id="daily" hidden><summary id="daily-title">The world of the day</summary>
     <p class="quiet">The chain draws a new one each day, the same for everybody, and it lives one generation a minute until midnight in UTC. It costs nothing and belongs to nobody.</p>
     <div class="block daily">
       <canvas id="daily-board" width="512" height="512" role="img"></canvas>
       <div><h3 id="daily-date"></h3><p id="daily-words" role="status"></p>
         <div class="acts one"><button type="button" id="daily-film">Watch it from midnight</button></div>
         <div class="acts"><button type="button" id="daily-back">Day before</button><button type="button" id="daily-next">Day after</button></div></div>
+    </div>
+    <div class="block daily-pick">
+      <p id="daily-last" hidden></p>
+      <fieldset class="pick" id="daily-picks"><legend>Which colour will have the most squares at midnight?</legend>
+        <label><input type="radio" name="daily-pick" value="1"><span>Red</span></label>
+        <label><input type="radio" name="daily-pick" value="2"><span>Green</span></label>
+        <label><input type="radio" name="daily-pick" value="3"><span>Blue</span></label>
+      </fieldset>
+      <p id="daily-says" role="status"></p>
+      <p class="quiet small">Your pick stays on this device. It costs nothing, wins nothing and is sent to nobody.</p>
     </div>
   </details>
   <details id="bringing" hidden><summary>Bring a world from the website</summary>

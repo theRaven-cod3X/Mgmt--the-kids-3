@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Dunia {0} ditanam di sini pada generasi {1}. Sejak itu ia hidup dan berubah bersama jirannya.',
 	'None of your worlds lies on this planet.': 'Tiada dunia anda di planet ini.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Belum ada dunia anda di sini. Yang baharu ditanam apabila planet membesar.',
+	'The world of the day': 'Dunia hari ini',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Rantaian melukis dunia baharu setiap hari, sama untuk semua orang. Ia hidup satu generasi seminit hingga tengah malam UTC. Ia percuma dan bukan milik sesiapa.',
+	'Since generation {0} it only repeats itself.': 'Sejak generasi {0} ia hanya mengulangi dirinya.',
+	'Watch it from midnight': 'Tonton dari tengah malam',
+	'Day before': 'Hari sebelumnya',
+	'Day after': 'Hari berikutnya',
+	'Which colour will have the most squares at midnight?': 'Warna mana akan mempunyai petak terbanyak pada tengah malam?',
+	'This computer keeps nothing, so your pick is lost.': 'Komputer ini tidak menyimpan apa-apa, jadi pilihan anda hilang.',
+	'Most squares at midnight: {0}.': 'Petak terbanyak pada tengah malam: {0}.',
+	'You did not pick that day.': 'Anda tidak memilih pada hari itu.',
+	'Picking has ended for today. You can pick again in the next world.': 'Masa memilih untuk hari ini sudah tamat. Anda boleh memilih lagi dalam dunia seterusnya.',
+	'Your pick: {0}.': 'Pilihan anda: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Anda boleh memilih hingga tengah hari UTC, {0} pada jam anda.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Hari berakhir pada tengah malam UTC, {0} pada jam anda.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Pilihan anda kekal pada komputer ini. Ia percuma, tidak memenangi apa-apa dan tidak dihantar kepada sesiapa.',
+	'You were right.': 'Tekaan anda betul.',
+	'Not this time.': 'Bukan kali ini.'
 };
 
 export const chain: Book = {

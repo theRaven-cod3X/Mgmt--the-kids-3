@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Svet {0} tu bol zasadený v generácii {1}. Odvtedy žije a mení sa so svojimi susedmi.',
 	'None of your worlds lies on this planet.': 'Na tejto planéte nie je žiadny z tvojich svetov.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Zatiaľ tu nie je žiadny z tvojich svetov. Nové sa zasadia, keď planéta narastie.',
+	'The world of the day': 'Svet dňa',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Reťazec každý deň nakreslí nový, pre všetkých rovnaký. Žije jednu generáciu za minútu až do polnoci UTC. Nič nestojí a nikomu nepatrí.',
+	'Since generation {0} it only repeats itself.': 'Od generácie {0} sa už len opakuje.',
+	'Watch it from midnight': 'Prehrať od polnoci',
+	'Day before': 'Predchádzajúci deň',
+	'Day after': 'Nasledujúci deň',
+	'Which colour will have the most squares at midnight?': 'Ktorá farba bude mať o polnoci najviac políčok?',
+	'This computer keeps nothing, so your pick is lost.': 'Tento počítač si nič neukladá, takže sa tvoj tip stratí.',
+	'Most squares at midnight: {0}.': 'Najviac políčok o polnoci: {0}.',
+	'You did not pick that day.': 'Pre tento deň tu nie je žiadny tvoj tip.',
+	'Picking has ended for today. You can pick again in the next world.': 'Dnes sa už tipovať nedá. V ďalšom svete môžeš znova.',
+	'Your pick: {0}.': 'Tvoj tip: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Tipovať môžeš do poludnia UTC, na tvojich hodinách {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Deň sa končí o polnoci UTC, na tvojich hodinách {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Tvoj tip ostáva v tomto počítači. Nič nestojí, nič neprináša a nikomu sa neposiela.',
+	'You were right.': 'Trafené!',
+	'Not this time.': 'Tentoraz nie.'
 };
 
 export const chain: Book = {

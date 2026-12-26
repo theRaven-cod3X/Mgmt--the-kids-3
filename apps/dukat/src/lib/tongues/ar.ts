@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'زُرع العالم {0} هنا عند الجيل {1}. ومنذ ذلك الحين يعيش ويتغير مع جيرانه.',
 	'None of your worlds lies on this planet.': 'لا يوجد أي من عوالمك على هذا الكوكب.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'لا يوجد أي من عوالمك هنا بعد. تُزرع عوالم جديدة عندما يكبر الكوكب.',
+	'The world of the day': 'عالم اليوم',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'ترسم السلسلة عالمًا جديدًا كل يوم، وهو نفسه للجميع. يعيش جيلًا واحدًا في الدقيقة حتى منتصف الليل بتوقيت UTC. لا يكلّف شيئًا ولا يملكه أحد.',
+	'Since generation {0} it only repeats itself.': 'منذ الجيل {0} لا يفعل سوى تكرار نفسه.',
+	'Watch it from midnight': 'شاهده منذ منتصف الليل',
+	'Day before': 'اليوم السابق',
+	'Day after': 'اليوم التالي',
+	'Which colour will have the most squares at midnight?': 'أي لون سيملك أكثر المربعات عند منتصف الليل؟',
+	'This computer keeps nothing, so your pick is lost.': 'هذا الحاسوب لا يحفظ شيئًا، لذلك يضيع اختيارك.',
+	'Most squares at midnight: {0}.': 'أكثر المربعات عند منتصف الليل: {0}.',
+	'You did not pick that day.': 'لا يوجد اختيار لك في ذلك اليوم.',
+	'Picking has ended for today. You can pick again in the next world.': 'انتهى الاختيار لهذا اليوم. يمكنك الاختيار من جديد في العالم التالي.',
+	'Your pick: {0}.': 'اختيارك: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'يمكنك الاختيار حتى الظهر بتوقيت UTC، أي {0} على ساعتك.',
+	'The day ends at midnight UTC, {0} on your clock.': 'ينتهي اليوم عند منتصف الليل بتوقيت UTC، أي {0} على ساعتك.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'يبقى اختيارك على هذا الحاسوب. لا يكلّف شيئًا ولا يربح شيئًا ولا يُرسل إلى أحد.',
+	'You were right.': 'إجابة صحيحة.',
+	'Not this time.': 'ليس هذه المرة.'
 };
 
 export const chain: Book = {

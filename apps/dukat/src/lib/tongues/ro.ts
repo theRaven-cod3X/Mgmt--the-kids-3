@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Lumea {0} a fost plantată aici la generația {1}. De atunci trăiește și se schimbă împreună cu vecinii ei.',
 	'None of your worlds lies on this planet.': 'Niciuna dintre lumile tale nu se află pe această planetă.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Încă nu se află aici niciuna dintre lumile tale. Cele noi se plantează când planeta crește.',
+	'The world of the day': 'Lumea zilei',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Lanțul desenează una nouă în fiecare zi, aceeași pentru toți. Trăiește o generație pe minut până la miezul nopții UTC. Nu costă nimic și nu aparține nimănui.',
+	'Since generation {0} it only repeats itself.': 'De la generația {0} doar se repetă.',
+	'Watch it from midnight': 'Privește de la miezul nopții',
+	'Day before': 'Ziua dinainte',
+	'Day after': 'Ziua următoare',
+	'Which colour will have the most squares at midnight?': 'Ce culoare va avea cele mai multe pătrate la miezul nopții?',
+	'This computer keeps nothing, so your pick is lost.': 'Acest calculator nu păstrează nimic, așa că alegerea ta se pierde.',
+	'Most squares at midnight: {0}.': 'Cele mai multe pătrate la miezul nopții: {0}.',
+	'You did not pick that day.': 'În ziua aceea nu ai ales.',
+	'Picking has ended for today. You can pick again in the next world.': 'Pentru azi nu se mai poate alege. Poți alege din nou în lumea următoare.',
+	'Your pick: {0}.': 'Alegerea ta: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Poți alege până la prânz, ora 12 UTC, {0} pe ceasul tău.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Ziua se termină la miezul nopții UTC, {0} pe ceasul tău.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Alegerea ta rămâne pe acest calculator. Nu costă nimic, nu aduce nimic și nu este trimisă nimănui.',
+	'You were right.': 'Ai ghicit.',
+	'Not this time.': 'Nu de data asta.'
 };
 
 export const chain: Book = {

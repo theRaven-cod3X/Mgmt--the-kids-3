@@ -442,3 +442,6 @@ export type Planet = {
 	faults: { name: string; mine: boolean; count: number; planet: number; burned?: string; topUpBy?: number }[];
 };
 export type Alarm = 'asleep' | 'waits' | 'jailed' | 'late';
+
+/** The world of the day (tools/dukat-chain/cmd/dukat-wallet/today.go). "alive" counts the red, green and blue squares. */
+export type Day = { number: number; first: number; newest: number; side: number; generation: number; generations: number; settled: number; alive: number[]; board: string; film?: string[] };

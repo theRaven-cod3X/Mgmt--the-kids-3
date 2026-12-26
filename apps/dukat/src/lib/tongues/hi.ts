@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'दुनिया {0} यहाँ पीढ़ी {1} पर लगाई गई थी। तब से वह अपने पड़ोसियों के साथ जीती और बदलती है।',
 	'None of your worlds lies on this planet.': 'इस ग्रह पर आपकी कोई दुनिया नहीं है।',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'यहाँ अभी आपकी कोई दुनिया नहीं है। ग्रह के बढ़ने पर नई दुनियाएँ लगाई जाती हैं।',
+	'The world of the day': 'आज की दुनिया',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'चेन हर दिन एक नई दुनिया बनाती है, जो सबके लिए एक जैसी है। यह UTC की आधी रात तक हर मिनट एक पीढ़ी जीती है। इसका कोई दाम नहीं और यह किसी की नहीं है।',
+	'Since generation {0} it only repeats itself.': 'पीढ़ी {0} से यह सिर्फ़ खुद को दोहरा रही है।',
+	'Watch it from midnight': 'आधी रात से देखें',
+	'Day before': 'पिछला दिन',
+	'Day after': 'अगला दिन',
+	'Which colour will have the most squares at midnight?': 'आधी रात को किस रंग के खाने सबसे ज़्यादा होंगे?',
+	'This computer keeps nothing, so your pick is lost.': 'यह कंप्यूटर कुछ नहीं सहेजता, इसलिए आपकी पसंद खो जाती है।',
+	'Most squares at midnight: {0}.': 'आधी रात को सबसे ज़्यादा खाने: {0}।',
+	'You did not pick that day.': 'उस दिन आपने कुछ नहीं चुना।',
+	'Picking has ended for today. You can pick again in the next world.': 'आज के लिए चुनने का समय खत्म हो गया। अगली दुनिया में आप फिर चुन सकते हैं।',
+	'Your pick: {0}.': 'आपकी पसंद: {0}।',
+	'You can choose until noon UTC, {0} on your clock.': 'आप UTC के दोपहर 12 बजे तक चुन सकते हैं, आपकी घड़ी में {0}।',
+	'The day ends at midnight UTC, {0} on your clock.': 'दिन UTC की आधी रात को खत्म होता है, आपकी घड़ी में {0}।',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'आपकी पसंद इसी कंप्यूटर पर रहती है। इसका कोई दाम नहीं, इससे कुछ मिलता नहीं और यह किसी को नहीं भेजी जाती।',
+	'You were right.': 'आपका अंदाज़ा सही था।',
+	'Not this time.': 'इस बार नहीं।'
 };
 
 export const chain: Book = {

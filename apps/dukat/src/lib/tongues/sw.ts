@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Ulimwengu {0} ulipandwa hapa katika kizazi {1}. Tangu hapo unaishi na kubadilika pamoja na majirani zake.',
 	'None of your worlds lies on this planet.': 'Hakuna ulimwengu wako kwenye sayari hii.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Bado hakuna ulimwengu wako hapa. Mpya hupandwa sayari inapokua.',
+	'The world of the day': 'Dunia ya siku',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Mnyororo huchora mpya kila siku, ileile kwa wote. Huishi kizazi kimoja kwa dakika hadi saa sita usiku UTC. Haigharimu chochote na si ya mtu yeyote.',
+	'Since generation {0} it only repeats itself.': 'Tangu kizazi cha {0} inajirudia tu.',
+	'Watch it from midnight': 'Itazame tangu saa sita usiku',
+	'Day before': 'Siku iliyotangulia',
+	'Day after': 'Siku inayofuata',
+	'Which colour will have the most squares at midnight?': 'Rangi gani itakuwa na miraba mingi zaidi saa sita usiku?',
+	'This computer keeps nothing, so your pick is lost.': 'Kompyuta hii haihifadhi chochote, kwa hiyo chaguo lako limepotea.',
+	'Most squares at midnight: {0}.': 'Miraba mingi zaidi saa sita usiku: {0}.',
+	'You did not pick that day.': 'Siku hiyo hukuchagua.',
+	'Picking has ended for today. You can pick again in the next world.': 'Muda wa kuchagua leo umekwisha. Unaweza kuchagua tena katika dunia ijayo.',
+	'Your pick: {0}.': 'Chaguo lako: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Unaweza kuchagua hadi saa sita mchana UTC, {0} kwa saa yako.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Siku inaisha saa sita usiku UTC, {0} kwa saa yako.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Chaguo lako linabaki kwenye kompyuta hii. Haligharimu chochote, halishindi chochote na halitumwi kwa mtu yeyote.',
+	'You were right.': 'Umepatia.',
+	'Not this time.': 'Si mara hii.'
 };
 
 export const chain: Book = {

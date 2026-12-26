@@ -2127,6 +2127,23 @@ export const words: Book = {
 	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Svět {0} tu byl zasazen v generaci {1}. Od té doby žije a mění se se svými sousedy.',
 	'None of your worlds lies on this planet.': 'Na téhle planetě není žádný z tvých světů.',
 	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Zatím tu není žádný z tvých světů. Nové se zasadí, když planeta vyroste.',
+	'The world of the day': 'Svět dne',
+	'The chain draws a new one each day, the same for everybody. It lives one generation a minute until midnight UTC. It costs nothing and belongs to nobody.': 'Řetězec každý den nakreslí nový, pro všechny stejný. Žije jednu generaci za minutu až do půlnoci UTC. Nic nestojí a nikomu nepatří.',
+	'Since generation {0} it only repeats itself.': 'Od generace {0} se už jen opakuje.',
+	'Watch it from midnight': 'Přehrát od půlnoci',
+	'Day before': 'Předchozí den',
+	'Day after': 'Následující den',
+	'Which colour will have the most squares at midnight?': 'Která barva bude mít o půlnoci nejvíc políček?',
+	'This computer keeps nothing, so your pick is lost.': 'Tento počítač si nic neukládá, takže se tvůj tip ztratí.',
+	'Most squares at midnight: {0}.': 'Nejvíc políček o půlnoci: {0}.',
+	'You did not pick that day.': 'Pro tento den tu není žádný tvůj tip.',
+	'Picking has ended for today. You can pick again in the next world.': 'Dnes už tipovat nejde. V dalším světě můžeš znovu.',
+	'Your pick: {0}.': 'Tvůj tip: {0}.',
+	'You can choose until noon UTC, {0} on your clock.': 'Tipovat můžeš do poledne UTC, na tvých hodinách {0}.',
+	'The day ends at midnight UTC, {0} on your clock.': 'Den končí o půlnoci UTC, na tvých hodinách {0}.',
+	'Your pick stays on this computer. It costs nothing, wins nothing and is sent to nobody.': 'Tvůj tip zůstává v tomto počítači. Nic nestojí, nic nevynáší a nikomu se neposílá.',
+	'You were right.': 'Trefa!',
+	'Not this time.': 'Tentokrát ne.'
 };
 
 export const chain: Book = {
