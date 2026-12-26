@@ -92,7 +92,7 @@ func (k Keeper) OpenFor(ctx context.Context, id string, payer sdk.AccAddress, he
 	if !can {
 		return sdkerrors.ErrInvalidRequest.Wrap("this world cannot grow")
 	}
-	round.Payer, round.Helped = payer.String(), helped.String()
+	round.Payer, round.Helped, round.Chance = payer.String(), helped.String(), rolled(ctx, id)
 	w.Round = &round
 	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(sdk.NewEvent("world_opened", sdk.NewAttribute("world", id), sdk.NewAttribute("fee", round.Fee)))
 	return k.save(ctx, key(worldPrefix, id), &w)
@@ -137,7 +137,15 @@ func (k Keeper) Walk(ctx context.Context, id string, generations uint64) (alive 
 	if !r.developing() {
 		return false, nil
 	}
-	if err := kv.Set(key(boardPrefix, id), end); err != nil {
+	if w.tinted() {
+		sides, err := k.colours(ctx, id, packed)
+		if err == nil {
+			err = k.keepColours(ctx, id, walkColored(n, sides, generations))
+		}
+		if err != nil {
+			return false, err
+		}
+	} else if err := kv.Set(key(boardPrefix, id), end); err != nil {
 		return false, err
 	}
 	w.Walked += generations

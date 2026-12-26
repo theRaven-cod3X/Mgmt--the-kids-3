@@ -167,7 +167,7 @@
 		<p class="quiet small"><b>{m.lived ? t('Life goes on') : t('It dies out')}</b> · {t('A right prophecy is worth 10 points, and the squares left share 10 more.')} {m.guess === 'lives' || m.guess === 'dies' ? t('Up to 5 go to whoever drew against Pip, for how much of their own life survived.') : t('Each side gets up to 5 for how much of its own life survived.')} {t('Points are not coins.')}</p>
 	{/if}
 	{#if played}<p class="quiet small">{cameTo(played)}</p>{/if}
-	{#if (world.grown?.length ?? 0) > (played?.rounds.length ?? 0)}<p class="quiet small">{t('On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.')}</p>{/if}
+	{#if (world.grown?.length ?? 0) > (played?.rounds.length ?? 0)}<p class="quiet small">{played ? t('Their colours follow the game’s own rule: a new square takes the colour of most of its parents.') : t('On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.')}</p>{/if}
 	{#if world.side > 512}<p class="quiet small">{t('This shows its life up to {0}. The chain plays the wider boards itself, and the picture beside the world shows how they look now.', square(512))}</p>{/if}
 	{#if tune}<p class="quiet small">{t('From left to right, every column is a moment. A square high up is a high note, and every side has its own voice.')}</p>{/if}
 	{#if mute}<p class="wrong" role="alert">{mute}</p>{/if}

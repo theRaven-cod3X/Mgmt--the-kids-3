@@ -9,6 +9,19 @@
 .btn:hover:not(:disabled) { background: #28396A; } .btn:disabled { cursor: default; }
 .btn.primary { background: #7CEBBF; color: #0D1730; } .btn.primary:hover:not(:disabled) { background: #96F3CE; }
 .btn:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* Where the world comes from, over the board (lantern-page.js), and the page before a game. */
+.lantern-from { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; min-block-size: 32px; margin-block: -6px 6px; font-size: 14px; color: #C6D0F0; }
+.lantern-from[hidden] { display: none; }
+.lantern-from b { color: #FFCC73; direction: ltr; unicode-bidi: isolate; letter-spacing: .04em; }
+.lantern-from i { inline-size: 9px; block-size: 9px; border-radius: 50%; background: #6A7BB0; } .lantern-from i.is-ours { background: #FFCC73; box-shadow: 0 0 8px #FFCC73; }
+.lantern-from .btn { min-block-size: 32px; padding: 4px 12px; font-size: 14px; }
+.lantern-from:not([hidden]) + div .shared-world { --sw-room: calc(100dvh - 56px - var(--over, 0px)); }
+.lantern-wait { display: grid; }
+.lantern-wait > * { grid-area: 1 / 1; min-inline-size: 0; }
+.lantern-wait > .shared-world { opacity: .28; filter: saturate(.7); }
+.lantern-first { z-index: 1; align-self: start; justify-self: center; inline-size: min(100%, 460px); margin-block-start: clamp(8px, 12dvh, 120px); padding: 22px 24px; border-radius: 16px; background: #1C2B52; box-shadow: 0 18px 50px #050A18; }
+.lantern-first h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; } .lantern-first p { margin: 0 0 12px; }
+.lantern-keys { display: flex; flex-wrap: wrap; gap: 10px; } .lantern-keys .btn:not(.primary) { background: #28396A; }
 /* A world on the chain (kept-world.js): how far the chain is with its next board. */
 .sw-side progress { appearance: none; display: block; inline-size: 100%; block-size: 14px; border: 0; background: #071527; }
 .sw-side progress::-webkit-progress-bar { background: #071527; } .sw-side progress::-webkit-progress-value { background: #7CEBBF; } .sw-side progress::-moz-progress-bar { background: #7CEBBF; }

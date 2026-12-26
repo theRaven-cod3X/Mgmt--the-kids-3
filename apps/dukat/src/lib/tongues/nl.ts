@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Gevonden borden op deze keten: {0}. Ontvangen vergoedingen: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Het vraagt nooit zelf om een groter bord. Bij je eigen werelden komt alleen je eigen vergoeding terug, dus verwacht geen winst. Testmunten zijn niets waard.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatisch minen zoekt het bord en maakt de groei vanzelf af.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Onderteken om te beginnen. Die transactie en haar blok kiezen het dier, de lantaarns en hoe Pip en Beep tekenen.',
+	'Begin on the chain': 'Beginnen op de keten',
+	'Practise first': 'Eerst oefenen',
+	'The chain chose this world.': 'De keten heeft deze wereld gekozen.',
+	'A practice game. It stays on this device.': 'Een oefenspel. Het blijft op dit apparaat.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Hun kleuren volgen de regel van het spel: een nieuw vakje neemt de kleur van de meeste van zijn ouders.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Dit bestand is te groot voor een uitnodiging.',
 	'A part of the app is missing. Install it again.': 'Er ontbreekt een deel van de app. Installeer haar opnieuw.',
 	'World {0}': 'Wereld {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mijn lantaarnspel op de keten zetten, met alle zes tekeningen, voor iedereen te zien'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mijn lantaarnspel op de keten zetten, met alle zes tekeningen, voor iedereen te zien',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Een lantaarnspel beginnen. Deze transactie en haar blok kiezen de wereld, haar lantaarns en hoe Pip en Beep spelen'
 };

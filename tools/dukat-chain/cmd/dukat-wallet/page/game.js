@@ -9,7 +9,7 @@ import { colours, ink } from './shape-menu.js';
 import { first, nextStep, PLANET } from './steps.js';
 import { codeOf } from './rules/world-seed.js';
 import { keptPage, lanternPage } from './lantern-page.js';
-import { landUnder } from './lantern-land.js';
+import { landUnder, sidesOf } from './lantern-land.js';
 
 let seen = null; // the last answer to "game"
 let chosen = null; // the world an open form is about
@@ -24,12 +24,19 @@ const square = (n) => count(n) + ' × ' + count(n);
 // ---------- drawing ----------
 
 // ---------- the lantern game ----------
-// The game with its own page around it (lantern-page.js). It runs on this page alone. Only a finished one goes to the
-// chain, as what the player drew, and the chain plays it again.
+// The game with its own page around it (lantern-page.js). A transaction begins it: its block chooses the world. The boards
+// run on this page alone. A finished game goes to the chain as what the player drew, and the chain plays it again.
 let lantern = null;
+const roomWords = { sign: 'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.', begin: 'Begin on the chain',
+  practise: 'Practise first', chosen: 'The chain chose this world.', practice: 'A practice game. It stays on this device.' };
 const dress = (root) => root.append(...['rules/board-tools.css', 'rules/shared-world.css', 'lantern-page.css'].map((href) => el('link', { rel: 'stylesheet', href })));
 function newGame() {
-  lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(),
+  lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(), chain: { begun: seen.begun, words: roomWords,
+      begin: async (event) => {
+        let number;
+        await press({ do: 'begin_lanterns' }, ({ number: chosen }) => { number = chosen; $('told').close(); })(event);
+        return number;
+      } },
     finish: { label: 'Put this world on the chain', press: async (game, event) => {
       let kept = false;
       await press({ do: 'lanterns', ...game, color: onChain(ink()) }, async ({ world, ...block }, fee) => {
@@ -321,7 +328,7 @@ async function watch(id) {
       + (m.guess === 'lives' || m.guess === 'dies' ? 'Up to 5 go to ' + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. ' : 'Each side gets up to 5 for how much of its own life survived. ')
       + (m.winner === 'pip' ? 'Pip takes nothing else: no coins move, and the world is still ' + theirs + (world.next || world.asked ? ' and can still grow.' : '.') : 'Points are not coins, and the world is ' + theirs + ' whoever wins.');
   }
-  if (played) $('match-words').textContent = lanternWords(played) + ' The chain played the whole game again from the drawings.' + (world.grown.length > played.rounds.length ? ' On the bigger boards it keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.' : '');
+  if (played) $('match-words').textContent = lanternWords(played) + ' The chain played the whole game again from the drawings.' + (world.grown.length > played.rounds.length ? ' On the bigger boards their colours follow the game’s own rule: a new square takes the colour of most of its parents.' : '');
   else if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
   if (world.side > 512) $('match-words').textContent += ' This shows its life up to ' + square(512) + '. The chain plays the wider boards itself, and the picture beside the world shows how they look now.';
   $('sides').replaceChildren(...[[colourOf(world), m || played ? you : 'The player', true], [PIP, 'Pip', m || world.grown.length], [SOLVERS, played ? 'Beep' : 'Solvers', played || others]].filter((side) => side[2]).map(([c, who]) => {
@@ -504,8 +511,8 @@ function picture(w) {
   const show = (got) => {
     if (got?.points) {
       // A point stands for up to 1,024 squares, and few of them live at once.
-      const points = fromBase64(got.points), colour = colourOf(w);
-      paint(canvas, 512, (i) => (points[i] ? colour : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(points[i] / 100)), mineOf(w), false, got, w.side);
+      const { lives, whose } = sidesOf(got), colour = colourOf(w);
+      paint(canvas, 512, (i) => (whose[i] === 1 ? colour : whose[i]), 1, (i) => Math.min(1, 0.15 + Math.sqrt(lives[i] / 100)), mineOf(w), false, got, w.side);
     } else if (got?.now) paint(canvas, got.side, (i) => Number(got.now[i]), 1, null, mineOf(w), false, got);
   };
   withBoard(w, show);
@@ -671,7 +678,7 @@ function show() {
     $('cost').hidden = Boolean(w);
     $('lantern-game').hidden = false;
     fit();
-    if (!w && !lantern) newGame();
+    if (!w && !lantern) newGame(); else lantern?.tell(seen.begun);
     const stage = w ? kept.el : lantern.el;
     if (!stage.isConnected) $('lantern-game').replaceChildren(stage);
     if (w) stand(w);

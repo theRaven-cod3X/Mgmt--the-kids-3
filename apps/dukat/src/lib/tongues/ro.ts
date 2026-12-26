@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Table găsite pe acest lanț: {0}. Taxe primite: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Nu cere niciodată singură o tablă mai mare. Pentru lumile tale se întoarce doar propria ta taxă, așa că nu te aștepta la câștig. Monedele de test nu valorează nimic.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Minarea automată caută tabla și încheie singură creșterea.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Semnează ca să începi. Acea tranzacție și blocul ei aleg animalul, felinarele și cum desenează Pip și Beep.',
+	'Begin on the chain': 'Începe pe lanț',
+	'Practise first': 'Întâi exersează',
+	'The chain chose this world.': 'Lanțul a ales această lume.',
+	'A practice game. It stays on this device.': 'Un joc de exercițiu. Rămâne pe acest dispozitiv.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Culorile urmează regula jocului: un pătrat nou ia culoarea celor mai mulți dintre părinții săi.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Fișierul e prea mare pentru o invitație.',
 	'A part of the app is missing. Install it again.': 'Lipsește o parte din aplicație. Instaleaz-o din nou.',
 	'World {0}': 'Lumea {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Să pun jocul meu cu felinare pe lanț, cu toate cele șase desene, ca să-l vadă toți'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Să pun jocul meu cu felinare pe lanț, cu toate cele șase desene, ca să-l vadă toți',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Începerea unui joc cu felinare. Această tranzacție și blocul ei aleg lumea, felinarele ei și cum joacă Pip și Beep'
 };

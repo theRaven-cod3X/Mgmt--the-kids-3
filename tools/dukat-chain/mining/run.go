@@ -25,28 +25,29 @@ func everyTile(b *board) []bool {
 func newRun(b *board) *run { return &run{b, newBoard(b.n), everyTile(b), everyTile(b)} }
 
 func (r *run) step() {
-	if r.now.n >= 2048 {
-		var all sync.WaitGroup
-		for part := range split(r.now.n) {
-			all.Go(func() {
-				r.now.tilesOf(part, r.moved, r.moves, func(x, left, right, top int) bool { return r.now.stepTile(r.next, x, left, right, top) })
-			})
-		}
-		all.Wait()
-		r.now, r.next = r.next, r.now
-		r.moved, r.moves = r.moves, r.moved
-		return
-	}
-	r.now.tiles(r.moved, r.moves, func(x, left, right, top int) bool { return r.now.stepTile(r.next, x, left, right, top) })
+	r.now.eachPart(func(part rows) {
+		r.now.tilesOf(part, r.moved, r.moves, func(x, left, right, top int) bool { return r.now.stepTile(r.next, x, left, right, top) })
+	})
 	r.now, r.next = r.next, r.now
 	r.moved, r.moves = r.moves, r.moved
 }
 
-// tiles steps every tile that has moved or lies beside one that has.
-func (b *board) tiles(moved, moves []bool, step func(x, left, right, top int) bool) {
-	b.tilesOf(rows{0, b.n}, moved, moves, step)
+func (r *run) board() colored { return colored{all: r.now} }
+
+// eachPart shares the rows of a big board among this computer's processors, and does a small one in one go.
+func (b *board) eachPart(do func(rows)) {
+	if b.n < 2048 {
+		do(rows{0, b.n})
+		return
+	}
+	var all sync.WaitGroup
+	for part := range split(b.n) {
+		all.Go(func() { do(part) })
+	}
+	all.Wait()
 }
 
+// tilesOf steps every tile of these rows that has moved or lies beside one that has.
 func (b *board) tilesOf(part rows, moved, moves []bool, step func(x, left, right, top int) bool) {
 	w, down := b.w, b.n/tileRows
 	for y := part.from / tileRows; y < part.to/tileRows; y++ {

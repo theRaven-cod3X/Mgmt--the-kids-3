@@ -50,7 +50,7 @@ func (k *Known) add(head string, b [3][]byte) {
 // Growths replays the growths "from" to "to" of a world, in colours. "first" is the last board of the game it began
 // with. It takes about "most" steps of the same length on each board, and half as many on the widest, for a big one
 // lives far too long to show every generation. Which cells live is the history the chain has checked: the hashes of all of it
-// have to lead to the world's own. Whose they are the chain does not keep. That follows from the game's rule of
+// have to lead to the world's own. Whose they are is no part of it. That follows from the game's rule of
 // colours, with everyone else who solved a board as a third side. Pip draws a part of every new board (pipDraws). A world that was brought does not say who played it,
 // so there the owner counts as the player.
 func (w World) Growths(ctx context.Context, chain string, first []byte, revisions []Revision, most uint64, from, to int, known *Known) ([]Growth, error) {
@@ -103,7 +103,7 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 		if r.Number < uint32(from) {
 			walked = 0 // nobody watches this one
 		}
-		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0], Drawing: r.Drawing, Beep: w.Lanterns != nil}
+		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0], Drawing: r.Drawing, Chance: r.Chance, Beep: w.Lanterns != nil}
 		if err := p.check(); err != nil {
 			return nil, err
 		}
@@ -161,7 +161,7 @@ func walkColored(n int, before [3][]byte, generations uint64) [3][]byte {
 	for range generations {
 		r.step()
 	}
-	return [3][]byte{r.now.all.packed(n), r.now.pip.packed(n), r.now.solver.packed(n)}
+	return r.now.packed(n)
 }
 
 // WalkFirst moves a world's first board on, in the numbers of Match.Boards. Nobody has solved it, so the third side is Beep's.
@@ -228,9 +228,16 @@ func (p Puzzle) beepDraws(b *board, word int) bool {
 	return x >= b.w/2 && y >= half+half*3/8
 }
 
-// colored is start with the colours of the world so far. Pip has his part of the new cells, and the solver the rest.
-// They have the player's colour when the player solved it. Where Beep plays, the third side is his alone.
+// colored is start with the colours of the world so far, ready to play.
 func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
+	b := p.tinted(nonce, before, own)
+	b.drawnBy(p, nonce, Side(p.Revision-1)) // each answer is of who gave it
+	return newColoredRun(b)
+}
+
+// tinted gives the squares that chance has drawn their colours. Pip has his part of the new cells, and the solver the rest.
+// They have the player's colour when the player solved it. Where Beep plays, the third side is his alone.
+func (p Puzzle) tinted(nonce uint64, before [3][]byte, own bool) colored {
 	b := colored{all: p.start(nonce)}
 	old := Side(p.Revision - 1)
 	lay := func(packed []byte) *board {
@@ -251,26 +258,21 @@ func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 			b.solver.cells[i] |= added
 		}
 	}
-	if len(p.Drawing) > 0 { // drawn by hand: the owner's squares are the player's, and each answer is of who gave it
-		pip, beep := p.answers(nonce)
-		on := func(field []byte) *board { b := newBoard(b.all.n); b.draw(field, old); return b }
-		hers, his, beeps, before := on(p.Drawing), on(pip), on(beep), lay(before[0])
-		for i, was := range before.cells {
-			b.pip.cells[i] = b.pip.cells[i]&^((hers.cells[i]|beeps.cells[i])&^was) | his.cells[i]&^was
-			b.solver.cells[i] = b.solver.cells[i]&^((hers.cells[i]|his.cells[i])&^was) | beeps.cells[i]&^was
-		}
-	}
-	return newColoredRun(b)
+	return b
 }
 
 func (r *coloredRun) step() {
-	r.now.all.tiles(r.moved, r.moves, func(x, left, right, top int) bool {
-		differs := r.now.all.stepTile(r.next.all, x, left, right, top)
-		return r.now.stepTile(r.next, x, left, right, top) || differs
+	r.now.all.eachPart(func(part rows) {
+		r.now.all.tilesOf(part, r.moved, r.moves, func(x, left, right, top int) bool {
+			differs := r.now.all.stepTile(r.next.all, x, left, right, top)
+			return r.now.stepTile(r.next, x, left, right, top) || differs
+		})
 	})
 	r.now, r.next = r.next, r.now
 	r.moved, r.moves = r.moves, r.moved
 }
+
+func (r *coloredRun) board() colored { return r.now }
 
 // stepTile colours the next generation of one tile, 64 cells at a time, and says whether that differs from what stood
 // there. A survivor keeps its colour. A new cell takes the colour of most of its three parents, or of the first in reading

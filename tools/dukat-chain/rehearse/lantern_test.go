@@ -3,6 +3,7 @@ package rehearse
 import (
 	"encoding/json"
 	"os/exec"
+	"strconv"
 	"testing"
 	"time"
 
@@ -11,11 +12,36 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
-// TestALanternGameBecomesAWorldAndGrows hands in a whole game of the website, as the wallet's page and the app do. The
-// chain plays it again, and the world it leaves grows as any other.
+// TestALanternGameBecomesAWorldAndGrows begins a game of the website, as the wallet's page and the app do, in the world
+// that the chain chooses, and hands it in. The chain plays it again, and the world it leaves grows as any other.
 func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
+	all := network(t, 2)
+	for _, v := range all {
+		v.start()
+	}
+	v := all[0]
+	v.reach(2)
+	openWallet(t, v)
+	me := v.operator
+	mine := sdk.AccAddress(me.PubKey().Address()).String()
+	begun := func() any {
+		seen, problem := visit(t, "/api/game?address="+mine, nil)
+		require.Empty(t, problem)
+		return seen["begun"]
+	}
+	require.Nil(t, begun())
+	_, problem := carry(t, me, answers{"do": "lanterns", "number": 7654321, "color": 2, "drawings": make([]answers, 6)})
+	require.Contains(t, problem, "begin a game on the chain first")
+	first, problem := carry(t, me, answers{"do": "begin_lanterns"})
+	require.Empty(t, problem)
+	second, problem := carry(t, me, answers{"do": "begin_lanterns"})
+	require.Empty(t, problem)
+	require.NotEqual(t, first["number"], second["number"], "every transaction rolls the dice again")
+	number := int(second["number"].(float64))
+	require.EqualValues(t, number, begun())
+
 	play := exec.Command("node", "--input-type=module", "-e", `import { playLanterns } from './mining/testdata/lantern-game.js';
-		const { drawings, rounds, land, stars, boards } = playLanterns(7654321, 2, 5);
+		const { drawings, rounds, land, stars, boards } = playLanterns(`+strconv.Itoa(number)+`, 2, 5);
 		console.log(JSON.stringify({ drawings, rounds, land, stars, end: Array.from(boards.at(-1)).join('') }));`)
 	play.Dir = ".."
 	out, err := play.Output()
@@ -28,32 +54,23 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(out, &game))
 
-	all := network(t, 2)
-	for _, v := range all {
-		v.start()
-	}
-	v := all[0]
-	v.reach(2)
-	openWallet(t, v)
-	me := v.operator
-	mine := sdk.AccAddress(me.PubKey().Address()).String()
 	world := func() answers {
 		seen, problem := visit(t, "/api/game?address="+mine, nil)
 		require.Empty(t, problem)
 		return seen["worlds"].([]any)[0].(answers)
 	}
 
-	handIn := answers{"do": "lanterns", "number": 7654321, "color": 2, "drawings": game.Drawings}
-	_, problem := carry(t, me, answers{"do": "lanterns", "number": 7654321, "color": 2, "drawings": game.Drawings[:5]})
+	handIn := answers{"do": "lanterns", "number": number, "color": 2, "drawings": game.Drawings}
+	_, problem = carry(t, me, answers{"do": "lanterns", "number": number, "color": 2, "drawings": game.Drawings[:5]})
 	require.Contains(t, problem, "six boards")
-	other := answers{"do": "lanterns", "number": 7654322, "color": 2, "drawings": game.Drawings}
-	_, problem = carry(t, me, other)
-	require.NotEmpty(t, problem, "these drawings do not fit another world")
+	_, problem = carry(t, me, answers{"do": "lanterns", "number": first["number"], "color": 2, "drawings": game.Drawings})
+	require.Contains(t, problem, "not the world of your open game")
 	got, problem := carry(t, me, handIn)
 	require.Empty(t, problem)
 	id := got["world"].(string)
 	_, problem = carry(t, me, handIn)
-	require.Contains(t, problem, "on the chain already")
+	require.Contains(t, problem, "begin a game on the chain first")
+	require.Nil(t, begun())
 
 	w := world()
 	require.Equal(t, id, w["id"])

@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Πίνακες που βρέθηκαν σε αυτή την αλυσίδα: {0}. Τέλη που εισπράχθηκαν: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Δεν ζητά ποτέ από μόνη της μεγαλύτερο πίνακα. Για τους δικούς σου κόσμους επιστρέφει μόνο το δικό σου τέλος, οπότε μην περιμένεις κέρδος. Τα δοκιμαστικά νομίσματα δεν αξίζουν τίποτα.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Η αυτόματη εξόρυξη ψάχνει τον πίνακα και ολοκληρώνει μόνη της την ανάπτυξη.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Υπόγραψε για να αρχίσεις. Αυτή η συναλλαγή και το μπλοκ της διαλέγουν το ζώο, τα φανάρια και πώς σχεδιάζουν ο Πιπ και ο Μπιπ.',
+	'Begin on the chain': 'Ξεκίνα στην αλυσίδα',
+	'Practise first': 'Πρώτα εξάσκηση',
+	'The chain chose this world.': 'Η αλυσίδα διάλεξε αυτόν τον κόσμο.',
+	'A practice game. It stays on this device.': 'Παιχνίδι εξάσκησης. Μένει σε αυτή τη συσκευή.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Τα χρώματα ακολουθούν τον κανόνα του παιχνιδιού: ένα νέο τετράγωνο παίρνει το χρώμα των περισσότερων γονιών του.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Αυτό το αρχείο είναι πολύ μεγάλο για πρόσκληση.',
 	'A part of the app is missing. Install it again.': 'Λείπει ένα μέρος της εφαρμογής. Εγκατάστησέ την ξανά.',
 	'World {0}': 'Κόσμος {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Να μπει το παιχνίδι μου με τα φανάρια στην αλυσίδα, με όλα τα έξι σχέδια, για να το βλέπουν όλοι'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Να μπει το παιχνίδι μου με τα φανάρια στην αλυσίδα, με όλα τα έξι σχέδια, για να το βλέπουν όλοι',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Ξεκίνημα παιχνιδιού με φανάρια. Αυτή η συναλλαγή και το μπλοκ της διαλέγουν τον κόσμο, τα φανάρια του και πώς παίζουν ο Πιπ και ο Μπιπ'
 };

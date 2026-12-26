@@ -155,6 +155,9 @@ func noteOf(p mining.Puzzle) noted {
 	if p.Beep {
 		parts = append(parts, "beep")
 	}
+	if len(p.Chance) > 0 {
+		parts = append(parts, p.Chance)
+	}
 	return noted{Question: asHash(parts...), Chain: p.Chain, World: p.World, Solver: p.Solver, Target: p.Target}
 }
 

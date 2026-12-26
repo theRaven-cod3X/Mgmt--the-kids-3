@@ -12,6 +12,9 @@ service Msg {
   option (cosmos.msg.v1.service) = true;
   // PlayPip plays one game against Pip. The next block gives him his squares and settles it, and the world is an NFT.
   rpc PlayPip(MsgPlayPip) returns (MsgPlayPipResponse);
+  // OpenLanterns begins a lantern game. The transaction and its block decide which world it is: the lanterns, the animal, and
+  // what Pip and Beep make of each drawing. Nobody can know that before.
+  rpc OpenLanterns(MsgOpenLanterns) returns (MsgOpenLanternsResponse);
   // PlayLanterns hands in a whole lantern game, six boards long. The chain plays it again, and the world is an NFT of 256 by 256.
   rpc PlayLanterns(MsgPlayLanterns) returns (MsgPlayLanternsResponse);
   // MintWorld replays a finished 32 by 32 game, records it and makes the sender its owner.
@@ -47,13 +50,25 @@ message MsgPlayPipResponse {
   string id = 1;
 }
 
+// MsgOpenLanterns begins a game. Each player has one open game, and a new one takes its place.
+message MsgOpenLanterns {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/OpenLanterns";
+  string player = 1;
+}
+
+message MsgOpenLanternsResponse {
+  // The number of the world, which its short code stands for.
+  uint32 world = 1;
+}
+
 // The game of the website (public/shared-world.js): the player and Pip against Beep, on six boards from 8 by 8 to 256 by 256.
 // Only the player's squares are sent. Pip's, Beep's, the lanterns, the land and who won follow from them.
 message MsgPlayLanterns {
   option (cosmos.msg.v1.signer) = "player";
   option (amino.name) = "pip/PlayLanterns";
   string player = 1;
-  // The number of the world, which its short code stands for.
+  // The world of the game that MsgOpenLanterns began.
   uint32 world = 2;
   // 1 red, 2 green, 3 blue.
   uint32 color = 3;
@@ -187,6 +202,8 @@ service Query {
   // Piece is one square of 256 by 256 out of a board wider than 512. Picture shows such a board as a whole.
   rpc Piece(QueryPieceRequest) returns (QueryPieceResponse);
   rpc Picture(QueryPictureRequest) returns (QueryPictureResponse);
+  // LanternGame is the lantern game a player has begun and not handed in yet.
+  rpc LanternGame(QueryLanternGameRequest) returns (QueryLanternGameResponse);
 }
 
 message QueryWorldRequest {
@@ -210,6 +227,24 @@ message QueryPieceRequest {
 
 message QueryPieceResponse {
   bytes board = 1;
+  // Which of its living squares are Pip's and Beep's, in a world from a lantern game. The rest are the player's.
+  bytes pip = 2;
+  bytes beep = 3;
+}
+
+message QueryLanternGameRequest {
+  string player = 1;
+}
+
+message QueryLanternGameResponse {
+  // Without a height, no game is open.
+  LanternGame game = 1 [(gogoproto.nullable) = false];
+}
+
+// LanternGame is a game that a player has begun.
+message LanternGame {
+  uint32 world = 1;
+  int64 height = 2;
 }
 
 message QueryPictureRequest {
@@ -222,6 +257,13 @@ message QueryPictureResponse {
   bytes points = 2;
   // How many generations of an open round the board shows. 0 if it is not being played now.
   uint64 done = 3;
+  // The same for Pip's squares and for Beep's, in a world from a lantern game.
+  bytes pip = 4;
+  bytes beep = 5;
+  // How many squares live, and how many of them are Pip's and Beep's.
+  uint64 living = 6;
+  uint64 pips = 7;
+  uint64 beeps = 8;
 }
 
 message QueryWorldsRequest {
@@ -340,6 +382,8 @@ message Round {
   uint64 kept = 20;
   // The owner's drawing for this board (MsgOpenWorld).
   bytes drawing = 21;
+  // What the transaction that opened this round and its block came to. Every new square follows it, Pip's and Beep's too.
+  bytes chance = 22;
 }
 
 // Revision is one time a world grew. With the game it began with, anyone can replay it.
@@ -358,6 +402,8 @@ message Revision {
   uint64 target = 17;
   // The owner's drawing, which is on this board.
   bytes drawing = 18;
+  // Round.chance
+  bytes chance = 19;
 }
 
 message Rules {

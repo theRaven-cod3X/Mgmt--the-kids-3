@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'กระดานที่พบบนเชนนี้: {0} ค่าธรรมเนียมที่ได้รับ: {1} DUKT',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'มันไม่เคยขอกระดานที่ใหญ่กว่าเอง สำหรับโลกของคุณเอง มีเพียงค่าธรรมเนียมของคุณเองที่กลับมา จึงอย่าคาดหวังกำไร เหรียญทดสอบไม่มีมูลค่า',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'การขุดอัตโนมัติจะหากระดานและทำให้โลกโตจนเสร็จเอง',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'เซ็นเพื่อเริ่ม ธุรกรรมนั้นและบล็อกของมันจะเลือกสัตว์ โคมไฟ และวิธีที่ Pip กับ Beep วาด',
+	'Begin on the chain': 'เริ่มบนเชน',
+	'Practise first': 'ฝึกก่อน',
+	'The chain chose this world.': 'เชนเลือกโลกนี้',
+	'A practice game. It stays on this device.': 'เกมฝึก อยู่ในอุปกรณ์นี้เท่านั้น',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'สีเป็นไปตามกฎของเกม: ช่องใหม่ได้สีของพ่อแม่ส่วนใหญ่'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นคำเชิญ',
 	'A part of the app is missing. Install it again.': 'ส่วนหนึ่งของแอปหายไป ติดตั้งใหม่อีกครั้ง',
 	'World {0}': 'โลก {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'นำเกมโคมไฟของฉันขึ้นเชน พร้อมภาพวาดทั้งหก ให้ทุกคนเห็น'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'นำเกมโคมไฟของฉันขึ้นเชน พร้อมภาพวาดทั้งหก ให้ทุกคนเห็น',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'เริ่มเกมโคมไฟ ธุรกรรมนี้และบล็อกของมันจะเลือกโลก โคมไฟ และวิธีที่ Pip กับ Beep เล่น'
 };

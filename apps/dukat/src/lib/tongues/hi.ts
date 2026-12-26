@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'इस चेन पर मिले बोर्ड: {0}। मिली फ़ीस: {1} DUKT।',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'यह ख़ुद कभी बड़ा बोर्ड नहीं माँगता। आपकी अपनी दुनियाओं में सिर्फ़ आपकी अपनी फ़ीस वापस आती है, इसलिए मुनाफ़े की उम्मीद न रखें। टेस्ट सिक्कों की कोई क़ीमत नहीं है।',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'अपने आप माइनिंग बोर्ड ढूँढती है और बढ़ना ख़ुद पूरा करती है।',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'शुरू करने के लिए हस्ताक्षर करो। वह लेन-देन और उसका ब्लॉक जानवर, लालटेनें और Pip और Beep के चित्र बनाने का तरीका चुनते हैं।',
+	'Begin on the chain': 'चेन पर शुरू करो',
+	'Practise first': 'पहले अभ्यास करो',
+	'The chain chose this world.': 'चेन ने यह दुनिया चुनी।',
+	'A practice game. It stays on this device.': 'अभ्यास का खेल। यह इसी डिवाइस पर रहता है।',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'रंग खेल के नियम पर चलते हैं: नया ख़ाना अपने ज़्यादातर माता-पिता का रंग लेता है।'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'यह फ़ाइल न्योते के लिए बहुत बड़ी है।',
 	'A part of the app is missing. Install it again.': 'ऐप का एक हिस्सा ग़ायब है। उसे फिर से इंस्टॉल करें।',
 	'World {0}': 'दुनिया {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'मेरा लालटेन वाला खेल सभी छह चित्रों के साथ चेन पर रखना, ताकि सब देख सकें'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'मेरा लालटेन वाला खेल सभी छह चित्रों के साथ चेन पर रखना, ताकि सब देख सकें',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'लालटेन का खेल शुरू करना। यह लेन-देन और उसका ब्लॉक दुनिया, उसकी लालटेनें और Pip और Beep के खेलने का तरीका चुनते हैं'
 };

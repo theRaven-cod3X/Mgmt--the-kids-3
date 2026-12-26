@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'לוחות שנמצאו בשרשרת הזאת: {0}. עמלות שהתקבלו: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'הכרייה אף פעם לא מבקשת בעצמה לוח גדול יותר. בעולמות שלך חוזרת רק העמלה שלך, אז אין לצפות לרווח. למטבעות ניסיון אין שום ערך.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'הכרייה האוטומטית מחפשת את הלוח ומסיימת את הגדילה בעצמה.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'חתמו כדי להתחיל. העסקה הזו והבלוק שלה בוחרים את החיה, את הפנסים ואיך Pip ו־Beep מציירים.',
+	'Begin on the chain': 'להתחיל על השרשרת',
+	'Practise first': 'קודם להתאמן',
+	'The chain chose this world.': 'השרשרת בחרה את העולם הזה.',
+	'A practice game. It stays on this device.': 'משחק אימון. הוא נשאר במכשיר הזה.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'הצבעים הולכים לפי כלל המשחק: משבצת חדשה מקבלת את הצבע של רוב הוריה.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'הקובץ הזה גדול מדי להזמנה.',
 	'A part of the app is missing. Install it again.': 'חסר חלק מהאפליקציה. צריך להתקין אותה שוב.',
 	'World {0}': 'עולם {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'להעלות את משחק הפנסים שלי לשרשרת, עם כל ששת הציורים, שכולם יראו'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'להעלות את משחק הפנסים שלי לשרשרת, עם כל ששת הציורים, שכולם יראו',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'התחלת משחק פנסים. העסקה הזו והבלוק שלה בוחרים את העולם, את הפנסים שלו ואיך Pip ו־Beep משחקים'
 };

@@ -17,8 +17,9 @@ import (
 )
 
 // The lantern game, played as on the website (public/world-rules.js and public/world-seed.js), square for square. A test
-// compares the two. Pip and Beep choose by a seed that comes from the world and the drawing, so the same drawings always
-// give the same game: whoever wants to can work it out in advance. That is fine, because it wins points and never coins.
+// compares the two. Chance chooses the world of a game on the chain (chance.go). From then on Pip and Beep choose by a seed that
+// comes from the world and the drawing, so the same drawings always give the same game: whoever wants to can work out what
+// they will do. That is fine, because it wins points and never coins.
 //
 // JavaScript has only floating point numbers, so this file uses them too. Each product is rounded by an explicit
 // conversion, because Go may otherwise join it with a sum on some processors, and two validators would disagree.
@@ -723,6 +724,9 @@ func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPla
 	if err := s.games.MayPlay(ctx); err != nil {
 		return nil, err
 	}
+	if err := s.begun(ctx, player, g.World); err != nil {
+		return nil, err
+	}
 	now, kv := sdk.UnwrapSDKContext(ctx), s.store.OpenKVStore(ctx)
 	id := g.id(now.ChainID())
 	if there, err := kv.Has(key(worldPrefix, id)); err != nil {
@@ -740,7 +744,14 @@ func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPla
 		return nil, err
 	}
 	packed := pack(end)
-	if err := kv.Set(key(boardPrefix, id), packed); err != nil {
+	whose := func(cell byte) []byte {
+		only := make([]byte, len(end))
+		for _, i := range cellsOf(end, cell) {
+			only[i] = 1
+		}
+		return pack(only)
+	}
+	if err := s.keepColours(ctx, id, [3][]byte{packed, whose(pipCell), whose(beepCell)}); err != nil {
 		return nil, err
 	}
 	w := World{Id: id, Owner: g.Player, Revision: lanternRevision, Generations: uint64(lanternSteps[lanternBoards-1].generations), Head: lanternHead(id, packed), Lanterns: &g}

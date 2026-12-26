@@ -38,6 +38,8 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 	switch in.Do {
 	case "play":
 		return &mining.MsgPlayPip{Player: me, Small: in.Small, Big: in.Big, Color: in.Color, Guess: in.Guess}, nil
+	case "begin_lanterns":
+		return &mining.MsgOpenLanterns{Player: me}, nil
 	case "lanterns":
 		return &mining.MsgPlayLanterns{Player: me, World: in.Number, Color: in.Color, Drawings: in.Drawings}, nil
 	case "open_world":
@@ -153,6 +155,8 @@ func gameWords(msgs []sdk.Msg) string {
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:
 			return "Play Pip. My prophecy: " + prophecies[m.Guess]
+		case *mining.MsgOpenLanterns:
+			return "Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play"
 		case *mining.MsgPlayLanterns:
 			return "Put my lantern game on the chain, with all six drawings, for everyone to see"
 		case *mining.MsgMintWorld, *dukat.MsgRecordWorld:
@@ -247,8 +251,7 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 	if w.Round.Playing() {
 		return p, errors.New("the chain is playing this board now. Nobody has to look for anything")
 	}
-	return mining.Puzzle{Chain: c.ChainID, World: w.Id, Head: w.Head, Solver: who.String(),
-		Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing, Beep: w.Lanterns != nil}, nil
+	return w.Puzzle(c.ChainID, who.String(), got.Board), nil
 }
 
 // ---------- what the page shows ----------
@@ -447,6 +450,8 @@ type gameView struct {
 	Mail     *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
 	Realm    *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
 	Search   *searchView `json:"search,omitempty"`
+	// The world that the chain chose for this wallet's next lantern game, until that game is handed in.
+	Begun *uint32 `json:"begun,omitempty"`
 
 	// What opening a planet costs: the fee for whoever finds it, and that for the NFT of its first land.
 	PlanetFee string `json:"planetFee,omitempty"`
@@ -518,6 +523,9 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 			return nil, plain(err)
 		}
 		v.Balance = inDukaty(has.Amount)
+		if open, err := ask.LanternGame(ctx, &mining.QueryLanternGameRequest{Player: who.String()}); err == nil && open.Game.Height > 0 {
+			v.Begun = &open.Game.World
+		}
 	}
 	v.Realm = c.realmNow(ctx)
 	if v.Mail, err = c.mail(ctx); err != nil {
@@ -619,6 +627,10 @@ type oneWorld struct {
 	Boards []string `json:"boards,omitempty"` // 0 empty, 1 to 3 the player's colour, 4 Pip's
 	Now    string   `json:"now,omitempty"`    // the board in the same colours, with 5 for other solvers' squares
 	Points []byte   `json:"points,omitempty"` // a wider board as 512 by 512 points: how much lives there, 0 to 255
+	Pips   []byte   `json:"pips,omitempty"`   // the same for Pip's squares and for Beep's, in a world from a lantern game
+	Beeps  []byte   `json:"beeps,omitempty"`
+	Held   []uint64 `json:"held,omitempty"`   // how many squares of a wider board the player, Pip and Beep hold
+	Corner string   `json:"corner,omitempty"` // the last 32 by 32 squares of a wider board, where the next drawing begins, as Now
 	Land   []byte   `json:"land,omitempty"`   // where life has been in its lantern game, a number for each square of the first 256 by 256: the website's marks
 	Lamps  []byte   `json:"lamps,omitempty"`  // whose life lit each lantern of the game's last board: 0 for nobody, or a colour as in Now
 	Done   uint64   `json:"done,omitempty"`   // the generation of a board that is played now
@@ -644,8 +656,34 @@ func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
 // shownInColour is the widest board of which this program works out whose squares they are.
 const shownInColour = 512
 
-// picture is a world as it looks now, in colours. The chain keeps only which cells of a grown board live, so the
-// last board's life is played again to see whose they are.
+// corner is where the owner draws on the next board (mining/hand.go).
+func (c *chain) corner(ctx context.Context, w *oneWorld) (string, error) {
+	const side, land = 32, 256
+	last := uint32(w.Side/land - 1)
+	got, err := mining.NewQueryClient(c).Piece(ctx, &mining.QueryPieceRequest{Id: w.ID, X: last, Y: last})
+	if err != nil {
+		return "", err
+	}
+	out := make([]byte, side*side)
+	for i := range out {
+		at := (land-side+i/side)*land + land - side + i%side
+		on := func(cells []byte) bool { return cells[at/8]>>(at%8)&1 == 1 }
+		switch {
+		case !on(got.Board):
+			out[i] = '0'
+		case on(got.Pip):
+			out[i] = '4'
+		case on(got.Beep):
+			out[i] = '5'
+		default:
+			out[i] = '0' + byte(w.Lanterns.Color)
+		}
+	}
+	return string(out), nil
+}
+
+// picture is a world as it looks now, in colours. Of a wide board the chain says whose they are. Up to 512 by 512 the
+// last board's life is played again, which works for every world.
 func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 	w, err := c.oneWorld(ctx, id)
 	if err != nil || !w.Settled {
@@ -667,6 +705,14 @@ func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 		got, err := mining.NewQueryClient(c).Picture(ctx, &mining.QueryPictureRequest{Id: id})
 		if err == nil {
 			w.Side, w.Points, w.Done = int(got.Side), got.Points, got.Done
+			if w.Lanterns != nil {
+				w.Pips, w.Beeps, w.Held = got.Pip, got.Beep, []uint64{got.Living - got.Pips - got.Beeps, got.Pips, got.Beeps}
+				if w.Playing == nil {
+					if w.Corner, err = c.corner(ctx, w); err != nil {
+						return nil, plain(err)
+					}
+				}
+			}
 			return w, nil
 		} else if w.Side > shownInColour {
 			return nil, plain(err)
@@ -875,6 +921,12 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["world"] = x.Id
+		case sdk.MsgTypeURL(&mining.MsgOpenLanternsResponse{}):
+			var x mining.MsgOpenLanternsResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["number"] = x.World
 		case sdk.MsgTypeURL(&mining.MsgPlayLanternsResponse{}):
 			var x mining.MsgPlayLanternsResponse
 			if err := x.Unmarshal(any.Value); err != nil {

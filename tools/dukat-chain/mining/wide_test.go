@@ -53,7 +53,7 @@ func plainly(t *testing.T, k Keeper, ctx sdk.Context, w World) *board {
 	require.NoError(t, err)
 	b, err := k.open(ctx, w, int(w.Round.Side))
 	require.NoError(t, err)
-	b = w.puzzle("dukat-workshop-test", w.Round.Solver, cells).plant(b, w.Width(), w.Round.Nonce)
+	b = w.Puzzle("dukat-workshop-test", w.Round.Solver, cells).plant(b, w.Width(), w.Round.Nonce)
 	next := newBoard(b.n)
 	for range w.Round.Play {
 		b.step(next)

@@ -26,7 +26,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.NoError(t, json.Unmarshal(data, &games))
 	var game struct{ ID string }
 	require.NoError(t, json.Unmarshal(games[0], &game))
-	owner := secp256k1.GenPrivKeyFromSecret([]byte("an owner of worlds")) // so the answers of TestAWorldLivesOnWithoutEnd fit
+	owner := secp256k1.GenPrivKeyFromSecret([]byte("an owner of worlds"))
 	solver, player := secp256k1.GenPrivKeyFromSecret([]byte("a solver")), secp256k1.GenPrivKeyFromSecret([]byte("a player"))
 	w := walkers{miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) {
 		for _, p := range []*secp256k1.PrivKey{owner, solver, player} {
@@ -44,10 +44,13 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 
 	w.must(owner, &mining.MsgMintWorld{Owner: me, World: string(games[0])})
 	w.must(owner, &mining.MsgJoinWorld{Player: me, Id: game.ID, Stake: "1000000"})
-	for i, nonce := range []uint64{3, 1, 1158} {
+	for i, nonce := range []uint64{0, 3, 111} {
 		require.Contains(t, w.send(owner, ask).Log, "256 by 256", i)
 		w.must(owner, &mining.MsgOpenWorld{Owner: me, Id: game.ID, MaxFee: "20000000"})
 		round := w.world(game.ID).World.Round
+		if nonce == unknown {
+			nonce = w.search(game.ID, me)
+		}
 		w.must(owner, &mining.MsgSolveWorld{Solver: me, Id: game.ID, Revision: round.Revision, Target: round.Target, Nonce: nonce})
 	}
 

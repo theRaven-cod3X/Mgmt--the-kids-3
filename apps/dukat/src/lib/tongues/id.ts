@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Papan yang ditemukan di rantai ini: {0}. Biaya yang diterima: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Ia tidak pernah meminta papan lebih besar sendiri. Untuk duniamu sendiri hanya biayamu sendiri yang kembali, jadi jangan berharap untung. Koin uji tidak bernilai apa pun.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Penambangan otomatis mencari papannya dan menyelesaikan pertumbuhan sendiri.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Tanda tangani untuk mulai. Transaksi itu dan bloknya memilih hewan, lentera, dan cara Pip dan Beep menggambar.',
+	'Begin on the chain': 'Mulai di rantai',
+	'Practise first': 'Berlatih dulu',
+	'The chain chose this world.': 'Rantai memilih dunia ini.',
+	'A practice game. It stays on this device.': 'Permainan latihan. Ini tetap di perangkat ini.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Warnanya mengikuti aturan permainan: petak baru mengambil warna sebagian besar induknya.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Berkas ini terlalu besar untuk sebuah undangan.',
 	'A part of the app is missing. Install it again.': 'Ada bagian aplikasi yang hilang. Pasang lagi.',
 	'World {0}': 'Dunia {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Menaruh permainan lenteraku di rantai, dengan keenam gambarnya, agar semua orang bisa melihat'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Menaruh permainan lenteraku di rantai, dengan keenam gambarnya, agar semua orang bisa melihat',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Memulai permainan lentera. Transaksi ini dan bloknya memilih dunia, lenteranya, dan cara Pip dan Beep bermain'
 };

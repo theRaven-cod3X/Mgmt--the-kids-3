@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Gefundene Bretter auf dieser Kette: {0}. Erhaltene Gebühren: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Es bittet nie selbst um ein größeres Brett. Bei deinen eigenen Welten kommt nur deine eigene Gebühr zurück, also erwarte keinen Gewinn. Testmünzen sind nichts wert.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Das automatische Mining sucht das Brett und schließt das Wachsen von selbst ab.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Unterschreibe, um zu beginnen. Diese Transaktion und ihr Block bestimmen das Tier, die Laternen und wie Pip und Beep zeichnen.',
+	'Begin on the chain': 'Auf der Kette beginnen',
+	'Practise first': 'Zuerst üben',
+	'The chain chose this world.': 'Die Kette hat diese Welt gewählt.',
+	'A practice game. It stays on this device.': 'Ein Übungsspiel. Es bleibt auf diesem Gerät.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Ihre Farben folgen der Regel des Spiels: Ein neues Feld nimmt die Farbe der meisten seiner Eltern.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Diese Datei ist zu groß für eine Einladung.',
 	'A part of the app is missing. Install it again.': 'Ein Teil der App fehlt. Installiere sie noch einmal.',
 	'World {0}': 'Welt {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mein Laternenspiel auf die Kette bringen, mit allen sechs Zeichnungen, für alle sichtbar'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mein Laternenspiel auf die Kette bringen, mit allen sechs Zeichnungen, für alle sichtbar',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Ein Laternenspiel beginnen. Diese Transaktion und ihr Block bestimmen die Welt, ihre Laternen und wie Pip und Beep spielen'
 };

@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Знайдено дошок на цьому ланцюзі: {0}. Отримано комісій: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Сам він ніколи не просить більшої дошки. Для твоїх власних світів повертається лише твоя ж комісія, тож не чекай прибутку. Тестові монети нічого не варті.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Автоматичний майнінг шукає дошку й сам завершує ріст.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Підпиши, щоб почати. Ця транзакція та її блок обирають тварину, ліхтарі й те, як малюють Піп і Біп.',
+	'Begin on the chain': 'Почати в ланцюзі',
+	'Practise first': 'Спершу потренуватися',
+	'The chain chose this world.': 'Цей світ обрав ланцюг.',
+	'A practice game. It stays on this device.': 'Тренувальна гра. Вона залишається на цьому пристрої.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Кольори йдуть за правилом гри: нова клітинка бере колір більшості своїх батьків.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Цей файл завеликий для запрошення.',
 	'A part of the app is missing. Install it again.': 'Бракує частини застосунку. Встанови його знову.',
 	'World {0}': 'Світ {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Помістити мою гру з ліхтарями в ланцюг, з усіма шістьма малюнками, щоб її бачили всі'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Помістити мою гру з ліхтарями в ланцюг, з усіма шістьма малюнками, щоб її бачили всі',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Почати гру з ліхтарями. Ця транзакція та її блок обирають світ, його ліхтарі й те, як грають Піп і Біп'
 };

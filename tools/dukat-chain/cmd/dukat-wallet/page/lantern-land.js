@@ -3,6 +3,17 @@
 // world's number (rules/world-seed.js). The app draws its worlds with this file too.
 import { GROUND, groundIn, kindsOf, onGround } from './rules/world-seed.js';
 import { SOIL } from './rules/shared-world.js';
+import { PIP_CELL } from './rules/duel.js';
+import { BEEP_CELL } from './rules/world-rules.js';
+
+/**
+ * Who has the most squares behind each point of a wide board: 1 for the player, 4 for Pip, 5 for Beep, or 0 where nothing lives.
+ * @param {{ points?: string, pips?: string, beeps?: string }} got @returns {{ lives: Uint8Array, whose: Uint8Array }}
+ */
+export function sidesOf({ points = '', pips = '', beeps = '' }) {
+  const [lives, his, theirs] = [points, pips, beeps].map((text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)));
+  return { lives, whose: lives.map((v, i) => { const pip = his[i] || 0, beep = theirs[i] || 0, you = v - pip - beep; return !v ? 0 : beep > pip && beep > you ? BEEP_CELL : pip > you ? PIP_CELL : 1; }) };
+}
 
 /** @typedef {{ id: string, lanterns?: { number: number }, land?: string }} Kept a world as the wallet's program tells it */
 /** @type {Map<string, { before: HTMLCanvasElement, after: HTMLCanvasElement }>} */

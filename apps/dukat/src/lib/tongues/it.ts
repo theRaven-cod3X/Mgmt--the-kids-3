@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Tavole trovate su questa catena: {0}. Commissioni ricevute: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Non chiede mai da solo una tavola più grande. Per i tuoi mondi torna solo la tua stessa commissione, quindi non aspettarti un guadagno. Le monete di prova non valgono nulla.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Il mining automatico cerca la tavola e completa la crescita da solo.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Firma per iniziare. Quella transazione e il suo blocco scelgono l’animale, le lanterne e come disegnano Pip e Beep.',
+	'Begin on the chain': 'Inizia sulla catena',
+	'Practise first': 'Prima mi alleno',
+	'The chain chose this world.': 'La catena ha scelto questo mondo.',
+	'A practice game. It stays on this device.': 'Una partita di prova. Resta su questo dispositivo.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'I colori seguono la regola del gioco: una casella nuova prende il colore della maggior parte dei suoi genitori.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Questo file è troppo grande per un invito.',
 	'A part of the app is missing. Install it again.': 'Manca una parte dell’app. Installala di nuovo.',
 	'World {0}': 'Mondo {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mettere il mio gioco delle lanterne sulla catena, con tutti e sei i disegni, visibile a tutti'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Mettere il mio gioco delle lanterne sulla catena, con tutti e sei i disegni, visibile a tutti',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Iniziare una partita con le lanterne. Questa transazione e il suo blocco scelgono il mondo, le sue lanterne e come giocano Pip e Beep'
 };

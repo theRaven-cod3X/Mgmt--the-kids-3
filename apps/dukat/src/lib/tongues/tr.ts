@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Bu zincirde bulunan tahtalar: {0}. Alınan ücretler: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Kendisi hiçbir zaman daha büyük bir tahta istemez. Kendi dünyalarında yalnızca kendi ücretin geri gelir, bu yüzden kazanç bekleme. Test paralarının hiçbir değeri yoktur.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Otomatik madencilik tahtayı arar ve büyümeyi kendiliğinden tamamlar.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Başlamak için imzala. O işlem ve bloğu hayvanı, fenerleri ve Pip ile Beep’in nasıl çizeceğini seçer.',
+	'Begin on the chain': 'Zincirde başla',
+	'Practise first': 'Önce alıştırma yap',
+	'The chain chose this world.': 'Bu dünyayı zincir seçti.',
+	'A practice game. It stays on this device.': 'Bir alıştırma oyunu. Bu cihazda kalır.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Renkler oyunun kuralını izler: yeni kare, ebeveynlerinin çoğunun rengini alır.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Bu dosya bir davet için fazla büyük.',
 	'A part of the app is missing. Install it again.': 'Uygulamanın bir parçası eksik. Yeniden kur.',
 	'World {0}': 'Dünya {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Fener oyunumu altı çizimin hepsiyle, herkes görsün diye zincire koy'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Fener oyunumu altı çizimin hepsiyle, herkes görsün diye zincire koy',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Bir fener oyunu başlat. Bu işlem ve bloğu dünyayı, fenerlerini ve Pip ile Beep’in nasıl oynayacağını seçer'
 };

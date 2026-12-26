@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'এই চেইনে পাওয়া বোর্ড: {0}। পাওয়া ফি: {1} DUKT।',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'এটি নিজে কখনও বড় বোর্ড চায় না। আপনার নিজের জগতে শুধু আপনার নিজের ফি ফিরে আসে, তাই লাভের আশা করবেন না। পরীক্ষার মুদ্রার কোনো মূল্য নেই।',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'স্বয়ংক্রিয় মাইনিং বোর্ড খোঁজে আর বেড়ে ওঠা নিজেই শেষ করে।',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'শুরু করতে স্বাক্ষর করো। সেই লেনদেন আর তার ব্লক প্রাণী, লণ্ঠন এবং Pip ও Beep কীভাবে আঁকবে তা বেছে নেয়।',
+	'Begin on the chain': 'চেইনে শুরু করো',
+	'Practise first': 'আগে অনুশীলন করো',
+	'The chain chose this world.': 'চেইন এই জগৎটি বেছে নিয়েছে।',
+	'A practice game. It stays on this device.': 'একটি অনুশীলনের খেলা। এটি এই যন্ত্রেই থাকে।',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'রং খেলার নিয়ম মেনে চলে: নতুন ঘর তার বেশিরভাগ মা-বাবার রং পায়।'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'আমন্ত্রণের জন্য এই ফাইল বেশি বড়।',
 	'A part of the app is missing. Install it again.': 'অ্যাপের একটি অংশ নেই। আবার ইনস্টল করুন।',
 	'World {0}': 'জগৎ {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'আমার লণ্ঠনের খেলা ছয়টি আঁকাসহ চেইনে রাখা, যাতে সবাই দেখতে পায়'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'আমার লণ্ঠনের খেলা ছয়টি আঁকাসহ চেইনে রাখা, যাতে সবাই দেখতে পায়',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'একটি লণ্ঠনের খেলা শুরু করা। এই লেনদেন আর তার ব্লক জগৎ, তার লণ্ঠন এবং Pip ও Beep কীভাবে খেলবে তা বেছে নেয়'
 };

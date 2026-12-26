@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Tabuleiros encontrados nesta cadeia: {0}. Taxas recebidas: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Nunca pede sozinha um tabuleiro maior. Nos teus próprios mundos só volta a tua própria taxa, por isso não esperes lucro. As moedas de teste não valem nada.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'A mineração automática procura o tabuleiro e termina o crescimento sozinha.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Assina para começar. Essa transação e o seu bloco escolhem o animal, as lanternas e como o Pip e o Beep desenham.',
+	'Begin on the chain': 'Começar na cadeia',
+	'Practise first': 'Praticar primeiro',
+	'The chain chose this world.': 'A cadeia escolheu este mundo.',
+	'A practice game. It stays on this device.': 'Um jogo de treino. Fica neste dispositivo.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'As cores seguem a regra do jogo: uma casa nova fica com a cor da maioria dos seus pais.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Este ficheiro é grande demais para ser um convite.',
 	'A part of the app is missing. Install it again.': 'Falta uma parte da aplicação. Instala-a de novo.',
 	'World {0}': 'Mundo {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Pôr o meu jogo das lanternas na cadeia, com os seis desenhos, para todos verem'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Pôr o meu jogo das lanternas na cadeia, com os seis desenhos, para todos verem',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Começar um jogo de lanternas. Esta transação e o seu bloco escolhem o mundo, as suas lanternas e como o Pip e o Beep jogam'
 };

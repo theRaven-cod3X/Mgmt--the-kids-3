@@ -36,6 +36,8 @@ const (
 	// blockWork is how many cells the chain plays in one block: 4 generations of the widest board. The shared planet plays
 	// one in the same block, so a node has to compute about half a second of one processor for both.
 	blockWork = 1 << 30
+	// tintWork is the same for a board whose colours the chain keeps, which takes about seven times as long.
+	tintWork = blockWork / 4
 )
 
 var (
@@ -219,40 +221,64 @@ type player struct {
 	id   string
 	head string
 	done uint64
-	run  *run
+	run  interface {
+		step()
+		board() colored // without colours where the chain keeps none
+	}
 
-	picture   []byte // of the finished board of the world with this head
+	picture   *QueryPictureResponse // of the finished board of the world with this head
 	pictureOf string
 }
 
 // play brings the world's round to so many generations, and gives the board there.
-func (k Keeper) play(ctx context.Context, w World, to uint64) (*board, error) {
+func (k Keeper) play(ctx context.Context, w World, to uint64) (colored, error) {
 	p, r := k.player, w.Round
 	if p.run == nil || p.id != w.Id || p.head != w.Head || p.done > to {
-		var b *board
+		var b colored
 		var err error
 		if r.Kept > 0 && r.Kept <= to {
-			b, err = openPieces(k.store.OpenKVStore(ctx), widePieces(w.Id, r.Side), int(r.Side))
-		} else if b, err = k.open(ctx, w, int(r.Side)); err == nil {
-			var cells []byte
-			if cells, err = k.test(ctx, w); err == nil {
-				b = w.puzzle(sdk.UnwrapSDKContext(ctx).ChainID(), r.Solver, cells).plant(b, w.Width(), r.Nonce)
-			}
+			half := w
+			half.Side = r.Side
+			b, err = k.openColours(ctx, half, int(r.Side))
+		} else if b, err = k.openColours(ctx, w, int(r.Side)); err == nil {
+			err = k.plantWide(ctx, w, b)
 		}
 		if err != nil {
-			return nil, err
+			return colored{}, err
 		}
-		p.id, p.head, p.done, p.run = w.Id, w.Head, r.Kept, newRun(b)
+		p.id, p.head, p.done = w.Id, w.Head, r.Kept
+		if w.tinted() {
+			p.run = newColoredRun(b)
+		} else {
+			p.run = newRun(b.all)
+		}
 	}
 	for ; p.done < to; p.done++ {
 		p.run.step()
 	}
-	return p.run.now, nil
+	return p.run.board(), nil
 }
 
-// puzzle is what a solver of the open round works on.
-func (w World) puzzle(chain, solver string, cells []byte) Puzzle {
-	return Puzzle{Chain: chain, World: w.Id, Head: w.Head, Solver: solver, Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: cells, Drawing: w.Round.Drawing, Beep: w.Lanterns != nil}
+// plantWide plants the answer of a world's round on its board, which is laid out in the corner of the wider one.
+func (k Keeper) plantWide(ctx context.Context, w World, b colored) error {
+	chain, r := sdk.UnwrapSDKContext(ctx).ChainID(), w.Round
+	if w.tinted() {
+		window, err := k.testColours(ctx, w)
+		if err == nil {
+			w.Puzzle(chain, r.Solver, window[0]).plantColours(b, w.Width(), r.Nonce, window)
+		}
+		return err
+	}
+	cells, err := k.test(ctx, w)
+	if err == nil {
+		w.Puzzle(chain, r.Solver, cells).plant(b.all, w.Width(), r.Nonce)
+	}
+	return err
+}
+
+// Puzzle is what a solver of the open round works on.
+func (w World) Puzzle(chain, solver string, cells []byte) Puzzle {
+	return Puzzle{Chain: chain, World: w.Id, Head: w.Head, Solver: solver, Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: cells, Drawing: w.Round.Drawing, Chance: w.Round.Chance, Beep: w.Lanterns != nil}
 }
 
 func playKey(height int64, id string) []byte {
@@ -292,13 +318,17 @@ func (k Keeper) playOn(ctx context.Context) error {
 	}
 	k.player.mu.Lock()
 	defer k.player.mu.Unlock()
-	r.Done = min(r.Play, r.Done+max(1, blockWork/(uint64(r.Side)*uint64(r.Side))))
+	work := uint64(blockWork)
+	if w.tinted() {
+		work = tintWork
+	}
+	r.Done = min(r.Play, r.Done+max(1, work/(uint64(r.Side)*uint64(r.Side))))
 	b, err := k.play(ctx, w, r.Done)
 	if err != nil {
 		return err
 	}
 	if r.Done == r.Play || r.Done >= r.Kept+keepPlays {
-		if err := b.keep(kv, widePieces(w.Id, r.Side)); err != nil {
+		if err := b.keepWide(kv, w.Id, r.Side); err != nil {
 			return err
 		}
 		r.Kept = r.Done
@@ -309,7 +339,7 @@ func (k Keeper) playOn(ctx context.Context) error {
 	if err := errors.Join(kv.Delete(at), forget(kv, w)); err != nil {
 		return err
 	}
-	done := Revision{Number: r.Revision, Solver: r.Solver, Nonce: r.Nonce, Generations: r.Play, BoardHash: b.hash(), Walked: w.Walked, Side: r.Side, Target: r.Target, Drawing: r.Drawing}
+	done := Revision{Number: r.Revision, Solver: r.Solver, Nonce: r.Nonce, Generations: r.Play, BoardHash: b.all.hash(), Walked: w.Walked, Side: r.Side, Target: r.Target, Drawing: r.Drawing, Chance: r.Chance}
 	done.Head = grownHead(w.Head, done)
 	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, done.Number)...), &done); err != nil {
 		return err
@@ -331,11 +361,11 @@ func (k Keeper) playOn(ctx context.Context) error {
 // forget removes the board that a wider one has replaced.
 func forget(kv store.KVStore, w World) error {
 	if w.Side == 0 {
-		return kv.Delete(key(boardPrefix, w.Id))
+		return errors.Join(kv.Delete(key(boardPrefix, w.Id)), kv.Delete(key(tintPrefix, w.Id)))
 	}
 	for y := range w.Width() / pieceSide {
 		for x := range w.Width() / pieceSide {
-			if err := kv.Delete(pieceKey(widePieces(w.Id, w.Side), x, y)); err != nil {
+			if err := errors.Join(kv.Delete(pieceKey(widePieces(w.Id, w.Side), x, y)), kv.Delete(pieceKey(tintPieces(w.Id, w.Side), x, y))); err != nil {
 				return err
 			}
 		}
@@ -347,7 +377,15 @@ func forget(kv store.KVStore, w World) error {
 
 func (s server) Piece(ctx context.Context, req *QueryPieceRequest) (*QueryPieceResponse, error) {
 	data, err := s.Keeper.Piece(ctx, req.Id, req.X, req.Y)
-	return &QueryPieceResponse{Board: data}, err
+	if err != nil {
+		return nil, err
+	}
+	w, err := s.world(ctx, req.Id)
+	if err != nil || !w.tinted() {
+		return &QueryPieceResponse{Board: data}, err
+	}
+	sides, err := colourPiece(s.store.OpenKVStore(ctx), w.Id, w.Side, int(req.X), int(req.Y))
+	return &QueryPieceResponse{Board: data, Pip: sides[1], Beep: sides[2]}, err
 }
 
 // Picture shows a board while it is played too, if this node has it in memory.
@@ -360,17 +398,35 @@ func (s server) Picture(ctx context.Context, req *QueryPictureRequest) (*QueryPi
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if w.Round != nil && w.Round.Playing() && p.run != nil && p.id == w.Id {
-		return &QueryPictureResponse{Side: w.Round.Side, Points: p.run.now.picture(), Done: p.done}, nil
+		seen := p.run.board().seen()
+		seen.Side, seen.Done = w.Round.Side, p.done
+		return seen, nil
 	}
 	if w.Side == 0 {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this board is not wider than 512 by 512")
 	}
 	if p.pictureOf != w.Head { // the widest one is read from 32 MB
-		b, err := s.open(ctx, w, w.Width())
+		b, err := s.openColours(ctx, w, w.Width())
 		if err != nil {
 			return nil, err
 		}
-		p.picture, p.pictureOf = b.picture(), w.Head
+		p.picture, p.pictureOf = b.seen(), w.Head
 	}
-	return &QueryPictureResponse{Side: w.Side, Points: p.picture}, nil
+	p.picture.Side = w.Side
+	return p.picture, nil
+}
+
+func (b colored) seen() *QueryPictureResponse {
+	res := &QueryPictureResponse{Points: b.all.picture(), Living: b.all.living()}
+	if b.pip != nil {
+		res.Pip, res.Beep, res.Pips, res.Beeps = b.pip.picture(), b.solver.picture(), b.pip.living(), b.solver.living()
+	}
+	return res
+}
+
+func (b *board) living() (n uint64) {
+	for _, word := range b.cells {
+		n += uint64(bits.OnesCount64(word))
+	}
+	return n
 }
