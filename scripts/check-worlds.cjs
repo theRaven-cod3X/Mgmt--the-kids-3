@@ -19,19 +19,24 @@ async function chain() {
   let trip = null, begun = 0;
   const base = { chainId: 'check', height: 9, seed: 'Pip', name: 'Slovjacko', tide: 0, age: 0, ages: ['Highlands', 'Mainland', 'Wetlands', 'Islands', 'Atolls', 'Last peaks'], nextAge: 7e6, mintFee: '0.01 DUKT', landsEach: 4, reached: true, gates: [temple, { x: 5120, y: 9000 }], temples: ['Zeus', 'Hera'],
     species: named('Tortoise', 'Bee', 'Hare', 'Seal', 'Goat', 'Frog', 'Ant', 'Owl', 'Raven'), beasts: named('Lion', 'Hydra', 'Boar', 'Bird', 'Bull', 'Cerberus'), lairs: [], lands: [], animals: [], patrons: [], patron: 0, labours: [], did: [], formations: named('Line'), shipCost: {}, swears: false, trips: 0 };
-  return { begun: () => begun, answer(url, body) {
+  // The bridge of this age, where the chain puts it on this planet (realm/bridge.go), and one that a wallet can help to build.
+  const span = { x: 13899, y: 9960, long: 100, east: true }, bridge = { age: 0, span, land: 2486, builders: [{ role: 2, name: 'Bohuš', mine: false }], stands: false }, cost = { wood: 200, ore: 100 };
+  const role = (name, more) => ({ name, does: '', cost: {}, swap: {}, ...more });
+  const helps = { votes: true, goods: { wood: 360, ore: 40, fish: 30 }, roles: [role('Mayor', { cost, swap: { wood: 320, ore: 40 } }), role('Ferryman', { cost: { fish: 120 }, swap: { wood: 180, fish: 30 } }), role('Puzzle master')] };
+  return { begun: () => begun, wet: ([x, y]) => tile(x, y) < 2, bridge, helps, answer(url, body) {
     const q = url.searchParams, at = url.pathname.slice(4);
-    if (at === '/realm') return { ...base, trip };
+    if (at === '/realm') return { ...base, trip, bridge: 0, bridges: [bridge], ...helps };
     if (at === '/realm/guest') return { address: 'dukat1guest' };
-    if (at === '/realm/begin') { begun++; return trip = fresh(); }
+    if (at === '/realm/begin') { begun++; return trip = Object.assign(fresh(), bridge.stands && { x: span.x - 2, y: span.y, bridges: 1, enemies: [] }); }
     if (at === '/realm/map') { const g = land(Number(q.get('x')), Number(q.get('y')), Number(q.get('step'))), text = (a) => Buffer.from(a).toString('base64'); return { tiles: text(g.tiles), heights: text(g.heights) }; }
     if (at === '/realm/land') return { level: 1, habitats: [] };
     if (at === '/realm/echoes') return { echoes: [] };
     if (at === '/planets') return { endless: true, planets: [{ id: 0, east: 0, south: 0, name: 'Slovjacko', of: 0, tide: 0, found: true }] };
+    if (at === '/realm/bridge') return body.added ? { solved: body.added.length === 2 && body.added[0][0] === 5 } : { side: 12, cells: [[4, 5], [5, 4], [6, 5]], missing: 2, target: '.o./o.o/o.o/.o.', steps: 30 };
     if (at === '/chain') return { chainId: 'check' };
     if (at !== '/realm/do' || !trip) return {};
     const w = WAYS[body.act]; trip.tick += body.times || 1; trip.over = body.act === 13; if (trip.over) Object.assign(trip, { wood: 2, stone: 1 });
-    for (let i = 0; w && i < (body.times || 1); i++) if (tile(trip.x + w[0], trip.y + w[1]) > 1) { trip.x += w[0]; trip.y += w[1]; }
+    for (let i = 0; w && i < (body.times || 1); i++) if (tile(trip.x + w[0], trip.y + w[1]) > 1 || (trip.bridges && Math.abs(trip.y + w[1] - span.y) < 2 && trip.x + w[0] >= span.x && trip.x + w[0] < span.x + span.long)) { trip.x += w[0]; trip.y += w[1]; }
     const now = structuredClone(trip); if (trip.over) trip = null; return now;
   } };
 }
@@ -54,12 +59,31 @@ async function check(browser, folder, size) {
       const wrong = [], open = document.querySelector('dialog[open]');
       if (document.querySelector('script:not([src])')) wrong.push('inline script');
       if (document.documentElement.scrollWidth > innerWidth + 1 || (open && open.scrollWidth > open.clientWidth + 1)) wrong.push('sideways');
-      for (const e of (open || document).querySelectorAll('button,a.button')) { const r = e.getBoundingClientRect(); if (!e.getClientRects().length) continue; if (Math.min(r.width, r.height) < 40) wrong.push(`small ${e.id || e.textContent} ${r.width} x ${r.height}`); if (r.left < -1 || r.right > innerWidth + 1) wrong.push('outside ' + (e.id || e.textContent)); if (!open && document.body.classList.contains('walks') && (r.top < -1 || r.bottom > innerHeight + 1)) wrong.push('below ' + (e.id || e.textContent)); }
+      for (const e of (open || document).querySelectorAll('button,a.button')) { const r = e.getBoundingClientRect(); if (!e.getClientRects().length || e.closest('.grid')) continue; if (Math.min(r.width, r.height) < 40) wrong.push(`small ${e.id || e.textContent} ${r.width} x ${r.height}`); if (r.left < -1 || r.right > innerWidth + 1) wrong.push('outside ' + (e.id || e.textContent)); if (!open && document.body.classList.contains('walks') && (r.top < -1 || r.bottom > innerHeight + 1)) wrong.push('below ' + (e.id || e.textContent)); }
       const boxes = document.body.classList.contains('walks') && !open ? ['.pad', '#acts', '#menu', '#under', '.zoom', '#talk', '#goal'].map((s) => [s, document.querySelector(s)]).filter(([, e]) => e && e.getClientRects().length).map(([s, e]) => [s, e.getBoundingClientRect()]) : [];
       for (const [i, [a, p]] of boxes.entries()) for (const [b, q] of boxes.slice(i + 1)) if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) wrong.push(`${a} lies over ${b}`);
       return wrong;
     });
     assert.deepEqual(problems, [], `${size} ${name}`);
+  };
+  // The three roles, the puzzle, the form, and then a walk over the bridge.
+  const threes = async () => {
+    await page.addInitScript(() => { localStorage.setItem('dukat-practice-connected', '1'); window.keplr = { enable: async () => {}, experimentalSuggestChain: async () => {}, getKey: async () => ({ bech32Address: 'dukat1guest', pubKey: new Uint8Array(33), name: 'Ana', algo: 'secp256k1' }) }; });
+    await page.goto(origin + '/realm.html'); await page.waitForSelector('#bridge:not([hidden])'); await wait(400);
+    assert.match(await text('#bridge-state'), /two more members/); assert.match(await text('#bridge-roles'), /Bohuš has this role/);
+    await page.locator('#bridge').scrollIntoViewIfNeeded(); await page.locator('#bridge-title').evaluate((n) => n.scrollIntoView()); await shot('bridge');
+    await page.click('#bridge-roles button >> nth=0'); await page.waitForSelector('#build[open]'); assert.match(await text('#build-cost'), /320 wood, 40 ore/); await shot('role'); await page.click('#build [data-close]');
+    await page.click('text=Solve the puzzle'); await page.waitForSelector('#puzzle[open]'); await shot('puzzle');
+    await page.locator('#puzzle-board button').nth(0).click(); await page.click('#puzzle-try'); await page.waitForFunction(() => /Try other squares/.test(document.getElementById('puzzle-news').textContent)); await wait(1000);
+    await page.locator('#puzzle-board button').nth(5).click(); await page.locator('#puzzle-board button').nth(6).click(); await page.click('#puzzle-try'); await page.waitForSelector('#build[open]'); assert.equal(await text('#build-title'), 'Be the puzzle master'); await page.click('#build [data-close]');
+    await page.click('#bridge-show'); await wait(1200); await shot('site');
+    Object.assign(stand.bridge, { stands: true, builders: ['Ana', 'Bohuš', 'Cyril'].map((name, i) => ({ role: i + 1, name, mine: !i })) }); await page.reload(); await page.waitForSelector('#bridge:not([hidden])'); await page.waitForFunction(() => /Ana, Bohuš and Cyril/.test(document.getElementById('bridge-state').textContent));
+    await page.click('#set-out'); await page.waitForSelector('body.walks'); await wait(1500);
+    for (const box of ['#story-box', '#soul-box']) if (await page.locator(box).evaluate((d) => d.open).catch(() => false)) await page.locator(box + ' [data-close]').first().click();
+    await wait(800); assert.match(await button.textContent(), /Read the stone/); await button.click(); assert.match(await text('#news'), /Ana, Bohuš and Cyril built this bridge/); await shot('stone');
+    await page.keyboard.down('ArrowDown'); await page.keyboard.down('ArrowRight'); for (let i = 0, at; i < 160 && !stand.wet([(at = await here())[0] - 4, at[1]]); i++) await wait(100); await page.keyboard.up('ArrowDown'); await page.keyboard.up('ArrowRight');
+    const at = await here(); assert.ok(stand.wet(at) && at[1] === 9960, `over water, not at ${at}`); await shot('on-the-bridge');
+    for (let i = 0; i < 3; i++) await page.click('#further'); await wait(1200); await shot('bridge-from-above');
   };
   await page.goto(origin + '/realm.html'); await page.evaluate(() => { localStorage.setItem('dukat-world-life', '{"role":"judge"}'); localStorage.setItem('dukat-soul', '{"animal":"ox","plays":true}'); }); await page.reload();
   await page.waitForSelector('#set-out:not([hidden])'); await wait(1500);
@@ -92,6 +116,7 @@ async function check(browser, folder, size) {
   const had = await page.evaluate(() => { const { goods } = JSON.parse(localStorage.getItem('dukat-city-to-try')); return [Math.floor(goods.timber), Math.floor(goods.stone)]; });
   await page.goto(page.url().replace(/realm\.html.*/, 'city.html')); await page.waitForSelector('#dock'); await wait(500); assert.match(await text('#told'), /brings 20 timber and 10 stone/); await shot('cart');
   const got = await store(); assert.ok(got[0] - had[0] >= 19 && got[1] - had[1] >= 9 && got[2] === 1, `${had} ${got}`); await page.reload(); await page.waitForSelector('#dock'); await wait(500); assert.equal((await store())[2], 1, 'the cart is unloaded once');
+  await threes();
   assert.deepEqual(errors, [], size); await context.close(); server.close(); console.log(`${size} is fine`);
 }
 

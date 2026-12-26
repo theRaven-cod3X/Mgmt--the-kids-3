@@ -22,7 +22,7 @@ type keptWalk struct {
 	Owns                       []int // it stands before Start.Owns, which is a function
 	Planet                     uint32
 	Chain                      string
-	Gate, Companion            uint32
+	Gate, Companion, Knows     uint32
 	Owned                      []int
 	Animals                    []uint32
 	Log                        realm.Log
@@ -110,7 +110,7 @@ func (all *walks) save(t *walk) {
 		return
 	}
 	t.saved = time.Now()
-	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Owned: numbers(t.owned),
+	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
 		Animals: numbers(t.animals), Log: t.log, Tick: t.Tick, AtX: t.X, AtY: t.Y, HeartsLeft: t.Hearts})
 }
 
@@ -123,7 +123,7 @@ func (all *walks) trip(address string) *walk {
 	if all.kept("trips", address, &k) != nil || k.Player != address {
 		return nil
 	}
-	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, mine: setOf(k.Owns), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
+	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, mine: setOf(k.Owns), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
 	k.Start.Owns = func(land int) bool { return t.mine[land] }
 	var err error
 	if t.Trip, err = again(k.Start, k.Log, nil); err != nil || t.Tick != k.Tick || t.X != k.AtX || t.Y != k.AtY || t.Hearts != k.HeartsLeft {

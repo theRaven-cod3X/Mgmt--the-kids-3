@@ -99,27 +99,7 @@ func Lairs(seed string) []Lair {
 
 // lairLands are the lands that are far enough from every temple and not too long a walk from one, in a drawn order.
 func lairLands(seed string) (all []int) {
-	chart := World{Seed: seed}.Look(0, 0, chartSide, chartStep)
-	const never = 1 << 20
-	way := make([]int, len(chart.Tiles))
-	for i := range way {
-		way[i] = never
-	}
-	var next []int
-	for _, g := range Gates(seed) {
-		at := g.Y/chartStep*chartSide + g.X/chartStep
-		way[at] = 0
-		next = append(next, at)
-	}
-	for ; len(next) > 0; next = next[1:] {
-		at := next[0]
-		for _, to := range [4]int{at - chartSide, at - 1, at + 1, at + chartSide} { // the edge of the world is sea
-			if to >= 0 && to < len(way) && way[to] == never && Dry(chart.Tiles[to]) {
-				way[to] = way[at] + 1
-				next = append(next, to)
-			}
-		}
-	}
+	way := World{Seed: seed}.walks()
 	first, _ := FirstLand(seed)
 	for n := range Lands * Lands {
 		x, y := n%Lands, n/Lands
@@ -135,6 +115,33 @@ func lairLands(seed string) (all []int) {
 	}
 	return all[:min(len(all), lairTries)]
 }
+
+// walks says for each square of the chart how many of them the way from the nearest temple on foot has, or never.
+func (w World) walks() []int {
+	chart := w.Look(0, 0, chartSide, chartStep)
+	way := make([]int, len(chart.Tiles))
+	for i := range way {
+		way[i] = never
+	}
+	var next []int
+	for _, g := range Gates(w.Seed) {
+		at := g.Y/chartStep*chartSide + g.X/chartStep
+		way[at] = 0
+		next = append(next, at)
+	}
+	for ; len(next) > 0; next = next[1:] {
+		at := next[0]
+		for _, to := range [4]int{at - chartSide, at - 1, at + 1, at + chartSide} { // the edge of the world is sea
+			if to >= 0 && to < len(way) && way[to] == never && Dry(chart.Tiles[to]) {
+				way[to] = way[at] + 1
+				next = append(next, to)
+			}
+		}
+	}
+	return way
+}
+
+const never = 1 << 20
 
 // monster puts the monster of a land into its lair, unless the sea is there.
 func (t *Trip) monster(l *awake) {

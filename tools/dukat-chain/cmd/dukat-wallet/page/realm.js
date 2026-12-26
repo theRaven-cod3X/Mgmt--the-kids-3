@@ -13,6 +13,7 @@ import { past, seaAt, town } from './towns.js';
 import { send as sendCart } from './haul.js';
 import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
 import { chart, FIELD, forget, known, recall, SEED, uncover, uncovered, written } from './world.js';
+import { beside, bridging, covers, middleOf, present, standing, stoneOf } from './bridge.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
@@ -142,6 +143,7 @@ function atlas() {
 function clearing() {
   if (!seen) return; const c = atlas(), before = c.uncovered(), at = (x, y, r) => c.uncover(Math.floor(x / FIELD), Math.floor(y / FIELD), r);
   for (const g of seen.gates) at(g.x, g.y, 4); for (const l of seen.lands) if (l.mine) at(l.number % LANDS * LAND + LAND / 2, Math.floor(l.number / LANDS) * LAND + LAND / 2, 3.5);
+  for (const b of seen.bridges || []) { const m = middleOf(b.span); at(m.x, m.y, 4); } // everybody is told where they are
   if (trip) { at(trip.x, trip.y, 1.5); for (const camp of trip.camps || []) at(camp.x, camp.y, 2); }
   if (c.uncovered() !== before) try { c.recall(localStorage.getItem(c.key) || ''); localStorage.setItem(c.key, c.written()); } catch { /* until the page is closed */ }
 }
@@ -152,6 +154,8 @@ function fog() {
   p.putImageData(dots, 0, 0); return (fogged = { key, picture });
 }
 const country = new Country(map);
+/** The bridge over a square of water, or nothing. */
+const deck = (x, y) => standing(seen, walking() ? trip : null).find((b) => covers(b.span, x, y))?.span;
 const towns = new Map(); // by planet, sea and temple
 let close = []; // the towns near the view
 function townsNear(x, y) {
@@ -199,6 +203,8 @@ function scene(now) {
   const nearby = (a) => Math.max(Math.abs(a.x - view.x), Math.abs(a.y - view.y)) < 70 + all * 40;
   const camps = [...seen.lands.filter(nearby).map((l) => ({ x: l.x, y: l.y, asleep: l.asleep, mine: l.mine, buildings: l.asleep ? [] : l.buildings, around: AROUND, some: l.number % 12 })), ...(trip?.camps || []).filter(nearby).map((c) => ({ x: c.x, y: c.y, mine: true, some: 3 }))];
   for (const c of camps) for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) s.full.push([c.x + x, c.y + y]);
+  s.models = beside(seen, on ? trip : null, nearby, (x, y) => country.world && country.look(x, y)?.[0] === 8);
+  for (const b of standing(seen, on ? trip : null)) { const { x, y } = stoneOf(b.span); for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) s.full.push([x + u, y + v]); }
   const lairs = later ? [] : seen.lairs.filter((l) => !l.asleep && nearby(l)); for (const l of lairs) for (let y = -6; y <= 3; y++) for (let x = -3; x <= 3; x++) s.full.push([l.x + x, l.y + y]);
   if (on) for (const e of trip.enemies) {
     foes.push({ ...slides(e, part), art: foe(e), big: e.kind === 4 });
@@ -207,7 +213,7 @@ function scene(now) {
   if (on) haunt((_, x, y) => s.echoes.push({ x, y, look: Object.fromEntries(Object.keys(looks).map((k) => [k, 0])) }));
   if (on && struck > now) s.struck = trip.friend === 7 ? 2 : 1;
   if (on && !trip.raid) s.aim = aimed();
-  const chartNow = atlas(); country.show({ key: [planet, tide(), close.map((t) => t.n)].join(), side: SIDE, land: LAND, piece: (x, y) => piece(x, y, 1), tide: tide(), towns: close, fog: (x, y) => (chartNow.known(Math.floor(x / FIELD), Math.floor(y / FIELD)) ? 2 : 0) }, Object.assign(s, { glow, animals, foes, borders, camps, lairs }));
+  const chartNow = atlas(); country.show({ key: [planet, tide(), close.map((t) => t.n), standing(seen, on ? trip : null).map((b) => b.age)].join(), deck, side: SIDE, land: LAND, piece: (x, y) => piece(x, y, 1), tide: tide(), towns: close, fog: (x, y) => (chartNow.known(Math.floor(x / FIELD), Math.floor(y / FIELD)) ? 2 : 0) }, Object.assign(s, { glow, animals, foes, borders, camps, lairs }));
   if (!calm || country.unfinished || (on && struck > now)) again();
 }
 
@@ -293,6 +299,11 @@ function draw(now) {
     box(l.number, l.held ? '#FF5A5A' : l.mine ? '#FFC857' : '#FFFFFF', l.mine || l.prize ? 3 : 2);
   }
   if (view.zoom > SIDE) return;
+  for (const b of new Set([...standing(seen, walking() ? trip : null), ...(present(seen) ? [present(seen)] : [])])) { // a brown line, or a dashed one where it still belongs
+    const { x, y, long, east } = b.span, wide = Math.max(3 * size, 6 * ratio), most = Math.max(long * size, 16 * ratio), at = middleOf(b.span), a = X(at.x + 0.5), c = Y(at.y + 0.5);
+    pen.lineWidth = wide; pen.strokeStyle = deck(x, y) ? '#C08A52' : '#FFC857'; pen.setLineDash(deck(x, y) ? [] : [5 * ratio, 4 * ratio]);
+    pen.beginPath(); pen.moveTo(a - (east ? most / 2 : 0), c - (east ? 0 : most / 2)); pen.lineTo(a + (east ? most / 2 : 0), c + (east ? 0 : most / 2)); pen.stroke(); pen.setLineDash([]);
+  }
   for (const g of seen.gates) stamp('gate', g.x, g.y, 26, 2.4);
   for (const l of seen.lands) if (l.mine || view.zoom <= 2048) stamp(l.asleep ? 'asleep' : 'camp', l.x, l.y, 20);
   if (view.zoom <= 512) for (const l of seen.lands) if (l.mine) l.buildings.forEach((size, i) => { if (size) stamp(BUILT[i], l.x + AROUND[i][0], l.y + AROUND[i][1], 14); });
@@ -541,7 +552,7 @@ function goal() {
 let aim = ''; // where it points: "lair" and a number, "hind", "camp" and a land, "home", or nothing
 function aims() {
   return [['', 'Nowhere'], ...(hind ? [['hind', 'The deer with golden antlers']] : []), ...seen.lairs.flatMap((l, i) => (l.asleep ? [] : [['lair' + i, seen.beasts[i].name]])),
-    ...seen.lands.filter((l) => l.mine && !l.asleep).map((l) => ['camp' + l.number, 'My camp on ' + landName(l.number)]), ['home', 'The nearest safe place']];
+    ...(present(seen) ? [['bridge', 'The bridge of this age']] : []), ...seen.lands.filter((l) => l.mine && !l.asleep).map((l) => ['camp' + l.number, 'My camp on ' + landName(l.number)]), ['home', 'The nearest safe place']];
 }
 const safe = () => [...seen.gates, ...trip.camps, ...seen.lands.filter((l) => l.mine && l.number === did.from)];
 /** The place the compass points to now, and its name. Once the player was there, it points home. */
@@ -549,15 +560,21 @@ function aimed() {
   if (aim.startsWith('lair') && trip.slain.includes(Number(aim.slice(4))) || aim === 'hind' && did.hind) aim = 'home';
   if (aim === 'home') return { words: 'Home', ...closest(safe()) };
   if (aim === 'hind' && hind) return { words: 'The deer with golden antlers', ...hind };
+  if (aim === 'bridge' && present(seen)) return { words: 'The bridge', ...ashore() };
   if (aim.startsWith('lair')) return { words: seen.beasts[aim.slice(4)].name, ...seen.lairs[aim.slice(4)] };
   const camp = seen.lands.find((l) => 'camp' + l.number === aim);
   return camp ? { words: 'Your camp', x: camp.x, y: camp.y } : null;
+}
+/** The end of this age's bridge that is nearer to somebody who walks, or its first one. */
+function ashore(at = trip) {
+  const { x, y, long, east } = present(seen).span, other = east ? { x: x + long - 1, y } : { x, y: y + long - 1 }, far = (p) => Math.max(Math.abs(p.x - at.x), Math.abs(p.y - at.y));
+  return at && far(other) < far({ x, y }) ? other : { x, y };
 }
 const closest = (places) => places.toSorted((a, b) => Math.max(Math.abs(a.x - trip.x), Math.abs(a.y - trip.y)) - Math.max(Math.abs(b.x - trip.x), Math.abs(b.y - trip.y)))[0];
 /** Before a trip: chooses the start that is nearest to the compass's goal, and says how far it is. */
 const TOO_FAR = 2600; // squares. A trip has 6,000 ticks for both ways
 function plan(choose) {
-  const to = $('aim').value, at = to === 'hind' ? hind : to.startsWith('lair') ? seen.lairs[to.slice(4)] : to.startsWith('camp') ? seen.lands.find((l) => 'camp' + l.number === to) : null;
+  const to = $('aim').value, at = to === 'hind' ? hind : to === 'bridge' && present(seen) ? ashore(seen.gates[0]) : to.startsWith('lair') ? seen.lairs[to.slice(4)] : to.startsWith('camp') ? seen.lands.find((l) => 'camp' + l.number === to) : null;
   $('aim-words').hidden = !at;
   if (!at) return;
   const far = (s) => Math.max(Math.abs(s.x - at.x), Math.abs(s.y - at.y)), all = spots();
@@ -887,7 +904,7 @@ async function about(n) {
     const guards = l.habitats.filter((h) => h.kind === 1).length, animals = l.habitats.filter((h) => h.kind === 0 && !h.taken).length;
     const has = seen.lands.find((o) => o.number === n), gate = seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
     say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : beastOn(n) ? 'Here is the lair: ' + beastOn(n).name + '. ' + beastOn(n).does + '. ' + beastOn(n).myth + '. Nobody can own this land.' : has ? (n === seen.first ? 'It grew in the Game of Life and is the first land of this planet. ' : '') + (has.mine ? 'It is yours.' : 'It has an owner.') + ' ' + defence(has) + truce(has) : l.ownable ? 'Nobody owns it. ' + plural(guards, ...FOES[KIN[l.level]]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
-      + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : ''));
+      + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : '') + bridge.about(n));
   } catch (e) { say(whyNot(e)); }
 }
 
@@ -931,17 +948,21 @@ async function meet() {
   try {
     const p = await ask('realm/puzzle?address=' + walker());
     const s = seen.species[p.species];
-    riddle = { cells: new Set(p.cells.map(([x, y]) => y * SIZE + x)), missing: p.missing, added: new Set(), steps: p.steps, runs: false };
-    $('puzzle-title').textContent = 'Help the ' + s.name.toLowerCase();
-    $('puzzle-words').textContent = 'Its home lost ' + plural(p.missing, 'square', 'squares') + '. Put ' + (p.missing === 1 ? 'it' : 'them') + ' back, and the Game of Life has to settle into its shape. You can try as often as you like.';
-    $('puzzle-news').textContent = plural(p.missing, 'square', 'squares') + ' left to put back.';
-    const rows = p.target.split('/'), n = Math.max(rows.length, ...rows.map((r) => r.length)) + 2, ctx = $('target').getContext('2d');
-    ctx.clearRect(0, 0, 96, 96);
-    ctx.fillStyle = CYAN;
-    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'o') ctx.fillRect((x + 1) * 96 / n + 1, (y + 1) * 96 / n + 1, 96 / n - 2, 96 / n - 2); }));
-    show12(riddle.cells, true);
-    $('puzzle').showModal();
+    pose(p, 'Help the ' + s.name.toLowerCase(), 'Its home lost ' + plural(p.missing, 'square', 'squares') + '. Put ' + (p.missing === 1 ? 'it' : 'them') + ' back, and the Game of Life has to settle into its shape. You can try as often as you like.');
   } catch (e) { say(whyNot(e)); }
+}
+/** Shows a shape with missing squares. `give` hands the answer in, if it is not an animal's. */
+function pose(p, title, words, give = (added) => play(ACT.befriend, added)) {
+  riddle = { cells: new Set(p.cells.map(([x, y]) => y * SIZE + x)), missing: p.missing, added: new Set(), steps: p.steps, runs: false, give };
+  $('puzzle-title').textContent = title;
+  $('puzzle-words').textContent = words;
+  $('puzzle-news').textContent = plural(p.missing, 'square', 'squares') + ' left to put back.';
+  const rows = p.target.split('/'), n = Math.max(rows.length, ...rows.map((r) => r.length)) + 2, ctx = $('target').getContext('2d');
+  ctx.clearRect(0, 0, 96, 96);
+  ctx.fillStyle = CYAN;
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'o') ctx.fillRect((x + 1) * 96 / n + 1, (y + 1) * 96 / n + 1, 96 / n - 2, 96 / n - 2); }));
+  show12(riddle.cells, true);
+  $('puzzle').showModal();
 }
 function live(cells) {
   const near = new Map();
@@ -965,7 +986,7 @@ $('puzzle-try').onclick = async () => {
   }
   show12(cells);
   while (busy) await new Promise((r) => setTimeout(r, 20));
-  const now = $('puzzle').open ? await play(ACT.befriend, [...mine.added].map((i) => [i % SIZE, Math.floor(i / SIZE)])) : null;
+  const now = $('puzzle').open ? await mine.give([...mine.added].map((i) => [i % SIZE, Math.floor(i / SIZE)])) : null;
   $('puzzle-try').disabled = false;
   mine.runs = false;
   if (now && !now.why) { $('puzzle').close(); map.focus(); return; }
@@ -1044,7 +1065,9 @@ let looked = false; // the page opens on the first town, not on a map
 const LEFT = 'dukat-world-left';
 /** Whether the player comes straight back from the own city. Then the walk goes on at once. */
 function returns() { try { const was = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return was === tripKey(); } catch { return false; } }
+const bridge = bridging({ seen: () => seen, trip: () => trip, planet: () => planet, walker, member: () => page.me, goods, landName, days: (s) => days(s), say: (words) => say(words), pose, show: (at) => { pointTo('bridge'); goTo(at, 256); } });
 const crowd = company({
+  near: () => bridge.near(),
   seen: () => seen, trip: () => trip, planet: () => planet, towns: () => close, say, changed: () => { crowd.step(); again(); }, focus: () => map.focus({ preventScroll: true }),
   leave: () => { try { sessionStorage.setItem(LEFT, tripKey()); } catch { /* then the trip waits */ } location.href = 'city.html#walk'; },
   facts: () => { const mine = seen?.lands.filter((l) => l.mine) || []; return { lands: mine.length, built: mine.reduce((n, l) => n + l.buildings.filter(Boolean).length, 0), won: seen?.animals.length || 0, riddles: page.me && seen ? riddles(mineHere()) : 0, sailed: seen?.did?.[9] ? 1 : 0 }; },
@@ -1229,6 +1252,7 @@ function show() {
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
   }
   if (me) gods();
+  bridge.show();
   today();
   glance();
   if (!$('guide').children.length) {

@@ -103,7 +103,7 @@ func TestAnEchoTakesTheSameWay(t *testing.T) {
 	}
 	m := &realm.MsgTrip{Player: s.Player, Number: 1, Start: uint32(g.Land()), Log: p.Log}
 	since := realm.LandNFT{Number: uint32(p.Camps[0].Land), Owner: s.Player, FreedBy: s.Player, Height: 9, X: uint32(p.Camps[0].X), Y: uint32(p.Camps[0].Y)}
-	e := echoOf(m, 9, realm.World{Seed: "Pip", Tide: 3}, []realm.LandNFT{since}, nil, 0)
+	e := echoOf(m, 9, realm.World{Seed: "Pip", Tide: 3}, []realm.LandNFT{since}, nil, nil, 0)
 	if e == nil || e.Ticks != p.Tick {
 		t.Fatal("no echo")
 	}
@@ -115,11 +115,11 @@ func TestAnEchoTakesTheSameWay(t *testing.T) {
 			t.Fatal("it jumps", a, b)
 		}
 	}
-	if echoOf(m, 9, realm.World{Seed: "Pip"}, []realm.LandNFT{since}, nil, 5) == nil {
+	if echoOf(m, 9, realm.World{Seed: "Pip"}, []realm.LandNFT{since}, nil, nil, 5) == nil {
 		t.Fatal("a patron chosen later hides the echo")
 	}
 	m.Log = m.Log[:len(m.Log)-1]
-	if echoOf(m, 9, realm.World{Seed: "Pip"}, nil, nil, 0) != nil {
+	if echoOf(m, 9, realm.World{Seed: "Pip"}, nil, nil, nil, 0) != nil {
 		t.Fatal("a trip without an end has an echo")
 	}
 }

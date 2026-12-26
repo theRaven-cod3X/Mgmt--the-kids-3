@@ -37,6 +37,73 @@ service Msg {
   rpc GiveShip(MsgGiveShip) returns (MsgGiveShipResponse);
   // Patron chooses the player's god on a planet, once in each age.
   rpc Patron(MsgPatron) returns (MsgPatronResponse);
+  // HelpBridge takes one of the three roles in this age's bridge on a planet. With the third the bridge stands.
+  rpc HelpBridge(MsgHelpBridge) returns (MsgHelpBridgeResponse);
+  // LeaveBridge gives a role up and takes its goods back, as long as the bridge does not stand.
+  rpc LeaveBridge(MsgLeaveBridge) returns (MsgLeaveBridgeResponse);
+}
+
+message MsgHelpBridge {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/HelpBridge";
+  string player = 1;
+  uint32 planet = 2;
+  // The age of the planet's sea whose bridge it is, from 0. It has to be the present one.
+  uint32 age = 3;
+  // Its place in Builders (realm/bridge.go), from 1.
+  uint32 role = 4;
+  // What the stone is to say. It stays on the chain for good.
+  string name = 5;
+  // The mayor's own land, or the ferryman's own ship.
+  uint32 land = 6;
+  uint32 ship = 7;
+  // The puzzle master's squares, each y * 16 + x.
+  bytes answer = 8;
+  // Whether goods the store lacks are paid with the good it has most of, two for one.
+  bool swap = 9;
+}
+
+message MsgHelpBridgeResponse {
+  // Whether the bridge stands now.
+  bool finished = 1;
+}
+
+message MsgLeaveBridge {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/LeaveBridge";
+  string player = 1;
+  uint32 planet = 2;
+  uint32 age = 3;
+}
+
+message MsgLeaveBridgeResponse {
+  Goods goods = 1 [(gogoproto.nullable) = false];
+}
+
+// Bridge is the work of three members on one planet in one age of its sea (realm/bridge.go).
+message Bridge {
+  uint32 age = 1;
+  Span span = 2 [(gogoproto.nullable) = false];
+  repeated Builder builders = 3 [(gogoproto.nullable) = false];
+  // When the third came, in seconds since 1970, or 0.
+  int64 finished = 4;
+}
+
+// Span is where a bridge lies: its first square over the water, how long it is, and whether it goes east or south.
+message Span {
+  uint32 x = 1;
+  uint32 y = 2;
+  uint32 long = 3;
+  bool east = 4;
+}
+
+// Builder is one of the three names on the stone.
+message Builder {
+  uint32 role = 1;
+  string player = 2;
+  string name = 3;
+  // What they gave.
+  Goods goods = 4 [(gogoproto.nullable) = false];
 }
 
 message MsgBanner {
@@ -243,6 +310,8 @@ message MsgTrip {
   Raid raid = 7;
   // The planet it is about.
   uint32 planet = 8;
+  // Which bridges the trip knew: all that stood from ages before this number. 0 is none.
+  uint32 bridges = 9;
 }
 
 // Raid is an attack on a camp, and who defended it (realm/raid.go).
@@ -360,6 +429,18 @@ service Query {
   // Planets lists the worlds that are open, and the finished games that wait for one.
   rpc Planets(QueryPlanetsRequest) returns (QueryPlanetsResponse);
   rpc Ships(QueryShipsRequest) returns (QueryShipsResponse);
+  // Bridges lists those of a planet that somebody has begun, by their ages.
+  rpc Bridges(QueryBridgesRequest) returns (QueryBridgesResponse);
+}
+
+message QueryBridgesRequest {
+  uint32 planet = 1;
+  // The first age to show.
+  uint32 from = 2;
+}
+
+message QueryBridgesResponse {
+  repeated Bridge bridges = 1 [(gogoproto.nullable) = false];
 }
 
 message QueryShipsRequest {

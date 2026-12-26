@@ -215,6 +215,8 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Stop looking for the planet of world " + short(m.World) + " and take the fee back"
 		case *realm.MsgFindPlanet:
 			return "Hand in a planet for world " + short(m.World)
+		case *realm.MsgHelpBridge, *realm.MsgLeaveBridge:
+			return bridgeWords(msg)
 		}
 	}
 	return ""
@@ -763,6 +765,18 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 			out["accepted"], out["paid"] = x.Accepted, inWhole(x.Paid)
 		case sdk.MsgTypeURL(&realm.MsgCollectResponse{}):
 			var x realm.MsgCollectResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["goods"] = x.Goods
+		case sdk.MsgTypeURL(&realm.MsgHelpBridgeResponse{}):
+			var x realm.MsgHelpBridgeResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["finished"] = x.Finished
+		case sdk.MsgTypeURL(&realm.MsgLeaveBridgeResponse{}):
+			var x realm.MsgLeaveBridgeResponse
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}

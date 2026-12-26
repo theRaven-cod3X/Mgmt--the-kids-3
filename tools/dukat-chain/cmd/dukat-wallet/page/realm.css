@@ -113,7 +113,7 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 @media(max-height:480px) and (min-width:540px){
   .hud{font-size:.88rem;padding-block:4px 5px}
   .afoot .zoom{top:38px;grid-template-columns:repeat(3,44px);gap:4px}.afoot .zoom button{width:44px;min-height:42px}.afoot #menu{top:38px;padding:3px 7px 7px}.afoot #menu canvas{width:32px;height:32px}.afoot #menu span{position:absolute;opacity:0}
-  .afoot .under{top:38px;left:66px;max-width:calc(100% - 226px);min-height:42px;font-size:.82rem;line-height:1.2;padding:4px 10px 6px}.afoot .goal{top:84px;font-size:.86rem;max-width:44%;padding:4px 4px 6px 10px}.afoot .goal button{width:44px}
+  .afoot .under{top:38px;left:66px;max-width:calc(100% - 226px);min-height:42px;font-size:.82rem;line-height:1.2;padding:4px 10px 6px}.afoot .goal{top:88px;font-size:.86rem;max-width:44%;padding:4px 4px 6px 10px}.afoot .goal button{width:44px}
   .pad{grid-template-columns:repeat(3,46px);gap:3px}.pad button{min-height:42px}
   .afoot .play .acts{gap:4px;width:min(330px,56vw);grid-template-columns:repeat(3,minmax(0,1fr))}.play .acts button{min-height:42px;padding:3px 4px 6px;font-size:.86rem;line-height:1.1}.play small{display:none}
   .afoot .news{inset:auto 0 144px;font-size:.88rem;padding:4px 12px 6px}
@@ -150,3 +150,7 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 .set-out{margin:0 0 14px}
 
 .born{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:10px;margin-top:12px}.born label{display:grid;gap:4px;font-weight:700}.born select{width:100%;min-height:48px;font:inherit;padding:8px;color:var(--ink);background:var(--well);border:2px solid currentColor}.soul{display:block;width:160px;height:120px;margin:8px auto 0}.looks fieldset.mine{display:block}.looks .mine .soul{float:left;margin:0 12px 6px 0;width:112px;height:84px}.looks .mine button{display:block;width:100%;clear:both;margin-top:8px;padding:12px}.looks .mine p{font-weight:500;margin-bottom:8px}#soul-no:empty{display:none}
+/* The bridges for three. */
+#bridge{margin-top:40px}#bridge>.block{margin-top:14px}#bridge-now{display:grid;gap:12px;justify-items:start}#bridge-now[hidden],#bridge-old:empty,#bridge-roles[hidden]{display:none}#bridge-state{font-weight:750}
+#bridge ul{list-style:none;display:grid;gap:14px;width:100%}#bridge-roles{padding:0}#bridge li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;line-height:1.35}#bridge li>div{flex:1 1 16ch;min-width:0}#bridge li p,#bridge li b{overflow-wrap:anywhere}
+#bridge-roles li:not(.leave)::before{content:"";flex:none;width:18px;height:18px;background:var(--well);box-shadow:inset 0 0 0 3px var(--rule)}#bridge-roles li.done::before{background:var(--go)}

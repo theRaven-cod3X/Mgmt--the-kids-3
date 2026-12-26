@@ -38,7 +38,7 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{})
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{}, &MsgHelpBridge{}, &MsgLeaveBridge{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 
@@ -95,6 +95,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "Lands", Use: "lands", Short: "List the lands that somebody owns"},
 			{RpcMethod: "Animals", Use: "animals", Short: "List the animals that somebody won over"},
 			{RpcMethod: "Ships", Use: "ships", Short: "List the ships that somebody built"},
+			{RpcMethod: "Bridges", Use: "bridges", Short: "List the bridges that three members build together, and the names on their stones"},
 			{RpcMethod: "Player", Use: "player [address]", Short: "Show how many trips a player has made", PositionalArgs: arg("address")},
 		},
 	}}
