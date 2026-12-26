@@ -65,7 +65,7 @@ import { SUPPORT_WORDS } from './support-words.js';
 import { freeQuestions, questionDoor } from './ask-pip.js';
 import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, loadLanguage, switchLanguage, language, baseLanguage, dateLanguage, isAnimal } from './speak.js';
-import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, newFoe, held, together, pipDraws, placeMatch, pipProphecy, survival, squarePoints, matchResult, decidedBy, recordedStart } from './duel.js';
+import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, COUNTS, MOST, newFoe, held, together, pipAnswers, placeMatch, survival, squarePoints, matchResult, decidedBy, recordedStart } from './duel.js';
 import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT, ADULT_BOOKS_PLACE } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { SCORE_GAMES } from './game-scores.js';
@@ -85,7 +85,7 @@ function voiceDay(day) {
 /**
  * @typedef {import('./store.js').Player} Player
  * @typedef {import('./store.js').GameRecord} GameRecord a finished game as a player keeps it on this device
- * @typedef {'lives' | 'dies'} Guess
+ * @typedef {import('./duel.js').Guess} Guess 'few', 'same' or 'more' against Pip, otherwise 'lives' or 'dies'
  * @typedef {ReturnType<typeof createWorld>} World a world that runs one generation at a time (life.js)
  * @typedef {ReturnType<typeof createPreview>} Preview a drawing running on its own (life.js)
  * @typedef {ReturnType<typeof setTimeout>} Timer
@@ -1166,7 +1166,7 @@ function runTour(route, { brief = false, intro = false } = {}) {
       : game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'))]
       : game.screen === 'predict' ? [step('.forecast-choices', t('Your prophecy'), t('Choose a prediction, then press Play.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
         : game.screen === 'result' && game.run && !game.run.done ? [step('.playpad', t('Pause'), t('Stop the world for a moment, and let it run again.')), guide('.btn.arrow.next', t('Skip to the end'), 'bar.skip'), guide('.quit', t('End game'), 'bar.end')]
-          : game.screen === 'result' ? [step('.scoreline, .stats', t('The score'), game.foe ? t('10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.') : t('Your wins against Beep, and a face for how it is going.')), guide('#hud', t('After the game'), 'bar.after')]
+          : game.screen === 'result' ? [step('.scoreline, .stats', t('The score'), game.foe ? pipRules() : t('Your wins against Beep, and a face for how it is going.')), guide('#hud', t('After the game'), 'bar.after')]
             : round ? drawing : [],
     leaderboard: [step('.tabs', t('Four boards'), t('Teams, humans, the AI and the game itself. Tap a heading in the table to sort it.'))],
     gallery: [step('.filters', t('Filters'), t('Show games from wallet players, public profiles or this device.')), guide('.tile-play', t('Play'), 'tile.play'), guide('.tile-open', t('Mosaics'), 'tile.open')],
@@ -1443,7 +1443,7 @@ function status(route) {
     if (game.screen === 'result') {
       const run = /** @type {World} */ (game.run);
       if (game.foe) {
-        const last = /** @type {LastGame} */ (game.last), s = squarePoints(run.board, colorOf(teamOf(store.current())), squaresDrawn()), lead = s.share + s.bonus - s.hisShare;
+        const last = /** @type {LastGame} */ (game.last), now = squaresHeld(run.board), s = squarePoints(now.mine, now.his, squaresDrawn(), pipDrew()), lead = s.you.share + s.you.bonus - s.pip.share - s.pip.bonus;
         ahead = run.done ? last.foe?.won ?? null : lead ? lead > 0 : null;
         text = run.done ? outcomeLabel(last) : ahead === null ? '' : ahead ? t('You are ahead so far') : t('{ai} is ahead so far', { ai: PIP_NAME });
         if (run.done && ahead) text = t('You won');
@@ -2893,12 +2893,11 @@ const pages = {
     if (s === 'pick') return pickBoard();
     if (s === 'worlds') return pickWorld();
     const { small: sSize, big: bSize, board: worldSize } = sizes(game.level), growing = !!game.parent;
-    const pipJoins = game.foe ? ' ' + t('When you wake it up, Pip adds his own orange squares. He never uses more than you.') : '';
     if (s === 'draw8') return drawScreen({ cells: game.small, size: sSize, step: t('Level 1 of 3'), title: growing ? t('Draw on the {n} by {n} square', { n: sSize }) : t('Draw on the small square'),
-      text: growing ? t('You are growing {name}’s world. Tap or drag to bring squares to life; pinch with two fingers to zoom.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player') }) : t('Click cells to bring them to life. 8 by 8, anything you like.') + pipJoins,
+      text: growing ? t('You are growing {name}’s world. Tap or drag to bring squares to life; pinch with two fingers to zoom.', { name: /** @type {ParentWorld} */ (game.parent).name || t('a player') }) : t('Click cells to bring them to life. 8 by 8, anything you like.') + (game.foe ? ' ' + t('Pip answers only on the next board: with as many squares as you drew on both, or up to 5% fewer.') : ''),
       next: [t('Next square'), 'draw16'], density: 0.35, back: growing ? null : undefined });
     if (s === 'draw16') return drawScreen({ cells: game.big, size: bSize, step: t('Level 2 of 3'), title: growing ? t('Draw on the {n} by {n} square', { n: bSize }) : t('Now the bigger square'),
-      text: growing ? t('Your two drawings join the world where it ended, on a board of {n} by {n}.', { n: worldSize }) : t('16 by 16 this time. Your first drawing will sit right next to it on the final board.') + pipJoins,
+      text: growing ? t('Your two drawings join the world where it ended, on a board of {n} by {n}.', { n: worldSize }) : t('16 by 16 this time. Your first drawing will sit right next to it on the final board.') + (game.foe ? ' ' + t('When you wake it up, Pip adds his own orange squares. He never uses more than you.') : ''),
       next: [t('Done drawing'), 'predict'], density: 0.3, back: 'draw8' });
     if (s === 'predict') {
       const view = worldView(worldSize, t('The {n} by {n} board with both drawings placed', { n: worldSize })), board = view.el;
@@ -2914,7 +2913,8 @@ const pages = {
         roundHead(stepper(3, t('Level 3 of 3'))), el('h1', { text: t('Make your prophecy') }),
         choices,
         sidesView(startBoard()).el,
-        el('p', { text: t('Pip has already made his prophecy. He shows it when the board starts.') + ' ' + t('10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.') }),
+        el('p', { class: 'small', text: t('Beside the start: far fewer is less than two thirds, clearly more is over a quarter more.') }),
+        el('p', { text: t('Pip has already made his prophecy. He shows it when the board starts.') + ' ' + pipRules() }),
         el('small', { class: 'soft', text: t('Games against Pip stay on this device and do not count on the leaderboard.') }),
       ], board);
       return twoColumns([
@@ -2926,7 +2926,7 @@ const pages = {
       ], board);
     }
     // result
-    const run = /** @type {World} */ (game.run), said = (/** @type {boolean} */ lives) => (lives ? t('Continues') : t('Dies out'));
+    const run = /** @type {World} */ (game.run);
     /** @param {string} label @param {string} value */
     const stat = (label, value) => el('div', {}, [el('span', { text: label }), el('span', { text: value })]);
     const view = worldView(run.size, run.done ? t('Your mosaic') : t('The board while it runs')), board = view.el;
@@ -2943,7 +2943,7 @@ const pages = {
       game.live = { view, gen: stat(t('Generation'), String(run.gen)), sides: sides?.counts };
       return twoColumns([
         roundHead(runState), el('h1', { text: t('Watching it play out') }),
-        el('div', { class: 'stats run-stats' }, [stat(t('You said'), said(game.guess === 'lives')), game.versus ? stat(t('They said'), '…') : game.foe ? stat(t('{ai} said', { ai: PIP_NAME }), said(game.foe.guess === 'lives')) : stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), game.live.gen]),
+        el('div', { class: 'stats run-stats' }, [stat(t('You said'), saying(game.guess)), game.versus ? stat(t('They said'), '…') : game.foe ? stat(t('{ai} said', { ai: PIP_NAME }), saying(game.foe.guess)) : stat(t('{ai} said', { ai: AI_NAME }), saying(pipBet())), game.live.gen]),
         sides?.el || null,
         el('div', { class: 'pip-says' }, [
           el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), game.foe ? PIP_COLOR : pipBody(pipBet())) }),
@@ -2959,7 +2959,7 @@ const pages = {
         roundHead(kicker(saveLabel())), el('h1', { text: d.text }), outcome,
         el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { text: t(pipLine(d.won === null ? 'neutral' : d.won ? 'win' : 'lose', run.alive, store.current() && /** @type {Player} */ (store.current()).ageGroup)) })]),
         el('p', { class: 'soft small', text: t('Games against humans stay on this device and do not count on the leaderboard.') }),
-        el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('They said'), said(game.versus.guess === 'lives')), stat(t('Generations'), String(run.gen))]),
+        el('div', { class: 'stats' }, [stat(t('You said'), saying(game.guess)), stat(t('They said'), saying(game.versus.guess)), stat(t('Generations'), String(run.gen))]),
       ], board);
     }
     const last = /** @type {LastGame} */ (game.last);
@@ -2968,6 +2968,7 @@ const pages = {
       const m = matchNow(), played = pipMatches(/** @type {Player} */ (store.current()));
       if (run.alive) { view.show(run.board); board.setAttribute('aria-label', `${t('Your squares')}: ${m.you.squares}. ${t('Pip’s squares')}: ${m.pip.squares}.`); }
       else view.mosaic(last.fullLevels, m.won === true);
+      outcome.textContent = saying(m.truth);
       setHud(resultBar());
       return twoColumns([
         roundHead(kicker(saveLabel())), el('h1', { text: m.won ? t('You won') : outcomeLabel(last) }), outcome,
@@ -2976,8 +2977,8 @@ const pages = {
         el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), PIP_COLOR) }),
           el('p', { role: 'status', text: pipVerdict(m) })]),
         pointsTable(m),
-        el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: PIP_NAME }), said(game.foe.guess === 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
-        el('p', { class: 'soft small', text: t('10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.') + ' ' + t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: played.wins, n: played.games }) }),
+        el('div', { class: 'stats' }, [stat(t('You said'), saying(game.guess)), stat(t('{ai} said', { ai: PIP_NAME }), saying(game.foe.guess)), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
+        el('p', { class: 'soft small', text: pipRules() + ' ' + t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: played.wins, n: played.games }) }),
         el('p', { class: 'soft small', text: t('Games against Pip stay on this device and do not count on the leaderboard.') }),
         last.facts ? factsView(last.facts) : null,
       ], board);
@@ -2995,7 +2996,7 @@ const pages = {
         faceEl(moodOf(tally.wins, tally.games), (name) => t('Mood: {m}', { m: t(name) })), el('span', { text: `${t('You')} ${tally.wins}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${tally.games - tally.wins} ${AI_NAME}` })]),
       el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), pipBody(pipBet())) }), el('p', { role: 'status', text: pipSays })]),
       el('p', { class: 'soft small', text: t('The mosaic shows where cells lived, darkest where they are still alive.') + ' ' + (last.right ? t('Blue means you beat {ai}.', { ai: AI_NAME }) : t('Terracotta means {ai} beat you.', { ai: AI_NAME })) }),
-      el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: AI_NAME }), said(game.guess !== 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
+      el('div', { class: 'stats' }, [stat(t('You said'), saying(game.guess)), stat(t('{ai} said', { ai: AI_NAME }), saying(pipBet())), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
       shareControls(me_, last),
       exportControls(last.record, () => currentRoute() === 'play' && game.last === last && game.screen === 'result' && !game.replaying),
       last.facts ? factsView(last.facts) : null,
@@ -3084,7 +3085,7 @@ const pages = {
         el('div', { class: 'stats' }, [
           el('div', {}, [el('span', { text: t('Game ID') }), el('span', { text: full.id })]),
           full.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: full.name })]) : null,
-          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: full.guess === 'lives' ? t('Continues') : t('Dies out') })]),
+          el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: saying(full.guess) })]),
           full.versus && !full.foe ? el('div', {}, [el('span', { text: t('Game') }), el('span', { text: t('A human') })]) :
             el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(full) })]),
           ended ? el('div', {}, [el('span', { text: t('Your squares') }), el('span', { text: String(mine) })]) : null,
@@ -4193,19 +4194,20 @@ function forecastChoices() {
       game.guess = game.guess === value ? null : value;
       buzz(10); paint();
     }, 'forecast-choice');
-    option.dataset.tip = HUD_TIPS()[label];
+    option.dataset.tip = HUD_TIPS()[label] || label;
     option.dataset.focus = 'forecast-' + value;
     return option;
   };
-  const lives = choice('lives', t('Life continues')), dies = choice('dies', t('Life dies out'));
+  const options = /** @type {[Guess, HTMLElement][]} */ ((game.foe ? COUNTS : /** @type {const} */ (['lives', 'dies']))
+    .map((value) => [value, choice(value, value === 'lives' ? t('Life continues') : value === 'dies' ? t('Life dies out') : saying(value))]));
   function paint() {
-    lives.setAttribute('aria-pressed', String(game.guess === 'lives'));
-    dies.setAttribute('aria-pressed', String(game.guess === 'dies'));
+    for (const [value, option] of options) option.setAttribute('aria-pressed', String(game.guess === value));
     play.toggleAttribute('disabled', !game.guess);
     play.classList.toggle('ready', !!game.guess);
     play.dataset.tip = game.guess ? t('Play') : prompt;
   }
-  group.append(el('p', { class: 'forecast-help', id: 'forecast-help', text: prompt }), lives, dies);
+  group.classList.toggle('three', !!game.foe);
+  group.append(el('p', { class: 'forecast-help', id: 'forecast-help', text: game.foe ? t('Your prophecy: how many squares live after 24 generations?') : prompt }), ...options.map(([, option]) => option));
   paint();
   setHud([back, play]);
   return group;
@@ -4219,17 +4221,18 @@ function forecastChoices() {
  */
 function drawScreen({ cells, size, step: stepLabel, title, text, next, density, back }) {
   const key = game.screen, running = game.preview && !game.preview.done;
-  const hint = game.hint[key];
+  const hint = game.hint[key], answers = !!game.foe && size === 16; // Pip draws on the bigger board only
+  const most = game.foe ? (answers ? MOST.big : MOST.small) : Infinity, room = t('Pip needs room: at most {n} squares on this board.', { n: most });
   const view = running ? previewBoard(size) : null;
-  const drawing = running ? null : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } }, hint ? foeCells(size) : null);
-  const status = running ? el('p', { class: 'preview-count', text: game.foe && !(/** @type {Preview} */ (game.preview).gen) ? t('Pip is drawing…') : previewCount(/** @type {Preview} */ (game.preview)) })
-    : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: game.foe ? pipAnswer(size, hint) : hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
+  const drawing = running ? null : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } }, hint && answers ? /** @type {import('./duel.js').Foe} */ (game.foe).big : null);
+  const status = running ? el('p', { class: 'preview-count', text: answers && !(/** @type {Preview} */ (game.preview).gen) ? t('Pip is drawing…') : previewCount(/** @type {Preview} */ (game.preview)) })
+    : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: answers ? pipAnswer(hint) : hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
     : el('p', { class: 'soft', text: t('Up to {n} generations', { n: generationLimit(size) }) + ' · ' + t('Wake your drawing up and watch it to the end before you go on.') });
   if (running) game.live = { view: /** @type {BoardView} */ (view), status };
   const previous = back || (key === 'draw8' ? (game.parent ? 'worlds' : 'opponent') : null);
   // The bar is the same in every round. One thing is green at a time: the play button until the drawing has been
   // watched to the end, then the arrow to the next level. While the drawing runs, the play button is an orange Stop.
-  const wake = () => { startPreview(cells, size); };
+  const wake = () => { if (population(cells) > most) { status.textContent = room; status.className = 'hint dead'; announce(room); } else startPreview(cells, size); };
   const mustWake = t('Wake your drawing up and watch it to the end before you go on.');
   // Going back from a world that is being grown lets go of that world, so the next choice starts clean.
   const goBack = () => { if (previous === 'worlds') { freshWorld(); game.hint = { draw8: null, draw16: null }; } screen(/** @type {string} */ (previous)); }; // only while the arrow is enabled, so there is a screen before
@@ -4241,10 +4244,10 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   if (key === 'draw8' && !running && !hint) firstTour();
   const tools = running ? null : el('div', { class: 'board-tools' }, [
     drawing?.zoom || null,
-    toolButton('🎲', t('Random'), () => { stepsOf(cells).remember(); game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
+    toolButton('🎲', t('Random'), () => { stepsOf(cells).remember(); game.hint[key] = null; randomize(cells, density, most); }, 'tool-random'),
     toolButton('🧽', t('Clear'), () => { stepsOf(cells).remember(); cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
   ]);
-  const note = running && game.foe ? t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.') : running ? t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.')
+  const note = running && answers ? t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.') : running ? t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.')
     : hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text;
   return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: note })],
     el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, drawing?.tools || null, tools]));
@@ -4264,7 +4267,7 @@ function previewBoard(size) {
   const board = el('div', { class: `board s${size} running` + (size === 16 ? ' lively' : '') + markClass(), role: 'img', 'aria-label': t('The board while it runs'), style: `--on:${TEAM_COLORS[teamOf(store.current()) || 'blue']}` });
   for (let i = 0; i < size * size; i++) board.append(el('div', { class: 'cell' + (/** @type {Preview} */ (game.preview).board[i] ? ' on' : '') }));
   const own = colorOf(teamOf(store.current())); // a drawing running alone wears the player's team colour
-  return { el: board, show: (g) => paintLive(board, game.foe ? g : g.map((v) => (v ? own : 0))) };
+  return { el: board, show: (g) => paintLive(board, game.foe && size === 16 ? g : g.map((v) => (v ? own : 0))) };
 }
 // How fast a drawing runs alone: the small one slowly, the big one lively; bigger worlds a little faster.
 /** @param {number} size */
@@ -4273,18 +4276,21 @@ const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110) * s
 const previewCount = (run) => t('Generation {g}: {n} cells alive.', { g: run.gen, n: run.population });
 /** @param {Uint8Array} cells @param {number} size */
 function startPreview(cells, size) {
-  if (game.foe) return pipAnswers(game.foe, cells, size);
+  if (game.foe) {
+    if (size === 16) return pipsTurn(game.foe);
+    game.hint.draw16 = null; // his answer follows both drawings
+  }
   game.preview = createPreview(cells, size);
   game.paused = false;
   render();
   announce(t('Your drawing is awake.') + ' ' + t('Generation {g}: {n} cells alive.', { g: 0, n: population(cells) }));
   runPreview(size);
 }
-// Against Pip, waking the drawing up is his turn: his squares arrive one by one, then both colours run together.
-/** @param {import('./duel.js').Foe} foe @param {Uint8Array} cells @param {number} size */
-function pipAnswers(foe, cells, size) {
-  const his = pipDraws(cells, size, foe.seed), color = colorOf(teamOf(store.current()));
-  if (size === 8) foe.small = his; else foe.big = his;
+// Against Pip, waking the bigger drawing up is his turn: his squares arrive one by one, then both colours run together.
+/** @param {import('./duel.js').Foe} foe */
+function pipsTurn(foe) {
+  const cells = game.big, size = 16, color = colorOf(teamOf(store.current()));
+  const { big: his } = askPip(foe);
   const board = together(cells, his, color), waiting = [...his.keys()].filter((i) => his[i]);
   game.preview = createPreview(board, size);
   game.paused = false;
@@ -4300,11 +4306,10 @@ function pipAnswers(foe, cells, size) {
     shown[i] = PIP_CELL; buzz(4); view.show(shown);
   }, Math.min(110, 1300 / waiting.length));
 }
-/** Pip's squares on the drawing of this size, when he has answered it. @param {number} size */
-const foeCells = (size) => (!game.foe ? null : size === 8 ? game.foe.small : game.foe.big);
-/** @param {number} size @param {Hint} hint */
-const pipAnswer = (size, hint) => t('Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.',
-  { n: population(foeCells(size) || []), g: hint.gen, a: hint.mine ?? 0, b: hint.his ?? 0 });
+/** Pip's squares and his prophecy for the two drawings as they are. @param {import('./duel.js').Foe} foe */
+const askPip = (foe) => Object.assign(foe, pipAnswers(game.small, game.big, foe.seed));
+/** @param {Hint} hint */
+const pipAnswer = (hint) => t('Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.', { n: pipDrew(), g: hint.gen, a: hint.mine ?? 0, b: hint.his ?? 0 });
 /** @param {number} size */
 function runPreview(size) {
   clearInterval(game.timer);
@@ -4318,11 +4323,11 @@ function runPreview(size) {
 }
 function stopPreview() {
   clearInterval(game.timer);
-  const p = game.preview;
-  if (p && p.done) game.hint[game.screen] = { alive: p.alive, population: p.population, gen: p.gen, ...(game.foe ? squaresHeld(p.board) : {}) }; // stopped early: no hint, wake it again
+  const p = game.preview, answers = !!game.foe && game.screen === 'draw16';
+  if (p && p.done) game.hint[game.screen] = { alive: p.alive, population: p.population, gen: p.gen, ...(answers ? squaresHeld(p.board) : {}) }; // stopped early: no hint, wake it again
   game.preview = null;
   render();
-  if (p) announce(p.done && game.foe ? pipAnswer(Math.sqrt(p.board.length), /** @type {Hint} */ (game.hint[game.screen])) : p.done ? (p.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: p.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: p.gen }))
+  if (p) announce(p.done && answers ? pipAnswer(/** @type {Hint} */ (game.hint[game.screen])) : p.done ? (p.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: p.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: p.gen }))
     : t('Wake your drawing up and watch it to the end before you go on.'));
 }
 /** A square's name for a screen reader: where it is, and whether it is alive. @param {number} row @param {number} column @param {boolean} on */
@@ -4530,15 +4535,15 @@ function bigBoard(label) {
 const paintLive = (board, grid) => /** @type {HTMLElement[]} */ ([...board.children]).forEach((c, i) => { const v = grid[i] || 0, was = Number(c.dataset.v) > 0; c.className = 'cell' + (v ? ` on c${v}` : was ? ' ghost' : ''); c.dataset.v = String(v); });
 /** @param {HTMLElement} board @param {string} levels @param {boolean} right */
 const paintMosaic = (board, levels, right) => { const p = right ? WIN : LOSE; /** @type {HTMLElement[]} */ ([...board.children]).forEach((c, i) => { c.classList.remove('on'); c.style.background = p[+levels[i]]; }); };
-/** @param {Uint8Array} cells @param {number} density */
-const randomize = (cells, density) => { for (let i = 0; i < cells.length; i++) cells[i] = Math.random() < density ? 1 : 0; render(); };
+/** @param {Uint8Array} cells @param {number} density @param {number} [most] */
+const randomize = (cells, density, most = Infinity) => { do for (let i = 0; i < cells.length; i++) cells[i] = Math.random() < density ? 1 : 0; while (population(cells) > most); render(); };
 /** @param {string} bet */
 const pipBody = (bet) => (bet === 'lives' ? '#F2A33A' : '#FFE27A'); // orange when Pip bets life continues, yellow when it bets it dies out
 const pipBet = () => (game.guess === 'lives' ? 'dies' : 'lives');
 /** @param {string} name */
 const screen = (name) => {
   clearInterval(game.timer);
-  if (name === 'predict' && game.foe) game.foe.guess = pipProphecy(startBoard()); // before the player says anything
+  if (name === 'predict' && game.foe) askPip(game.foe); // before the player says anything
   if (name === 'predict') game.guess = null; // a changed drawing or another opponent always needs a fresh choice
   game.preview = null; game.paused = false; game.screen = name; turnPage();
 };
@@ -4560,6 +4565,11 @@ const markClass = () => (game.foe ? ` duel m${game.foe.mark}` : '');
 const squaresHeld = (board) => ({ mine: held(board, colorOf(teamOf(store.current()))), his: held(board, PIP_CELL) });
 /** How many squares the player drew in this match, on both boards. */
 const squaresDrawn = () => population(game.small) + population(game.big);
+/** How many squares Pip drew in this match. */
+const pipDrew = () => population(game.foe?.big ?? []);
+/** A prophecy in words. @param {Guess | null | undefined} guess */
+const saying = (guess) => (guess === 'few' ? t('Far fewer') : guess === 'same' ? t('About as many') : guess === 'more' ? t('Clearly more') : guess === 'lives' ? t('Continues') : t('Dies out'));
+const pipRules = () => t('10 points for a right prophecy. 10 shared out by the squares at the end. Each side gets up to 5 for how much of its own life survived.');
 /** A sample of one side's block style. @param {number} c */
 const sideKey = (c) => el('span', { class: 'side-key board', 'aria-hidden': 'true' }, el('span', { class: `cell on c${c}` }));
 /** Who holds what, and while the board runs how much of the player's life survives. @param {Uint8Array} board @param {boolean} [living] */
@@ -4577,16 +4587,17 @@ function pipVerdict(m) {
   if (why === 'even') return t('Even. Neither of us gives up that easily.');
   if (why === 'prophecy') return m.won ? t('Your prophecy was right and mine was wrong. You win.') : t('My prophecy was right and yours was wrong. I win.');
   if (why === 'survived') return t('I hold more squares, but too much of your life survived. You win.');
+  if (why === 'close') return m.won ? t('You won') : t('{ai} won', { ai: PIP_NAME });
   return m.won ? t('Grr. Your squares were stronger. I want a rematch.') : t('Ha! My squares ate yours. Draw again and show me.');
 }
 /** Where the points came from, side by side. @param {import('./duel.js').Match} m */
 function pointsTable(m) {
-  /** @param {string} label @param {string} detail @param {number} you @param {number | string} pip */
+  /** @param {string} label @param {string} detail @param {number} you @param {number} pip */
   const row = (label, detail, you, pip) => el('tr', {}, [el('th', { scope: 'row' }, [label + ' ', detail ? el('small', { text: detail }) : null]), el('td', { text: String(you) }), el('td', { text: String(pip) })]);
   return el('table', { class: 'match-points' + markClass() }, [
     el('thead', {}, el('tr', {}, [el('td', {}), el('th', { scope: 'col' }, [sideKey(colorOf(teamOf(store.current()))), t('You')]), el('th', { scope: 'col' }, [sideKey(PIP_CELL), PIP_NAME])])),
     el('tbody', {}, [row(t('Prophecy'), '', m.you.prophecy, m.pip.prophecy), row(t('Squares at the end'), `${m.you.squares} : ${m.pip.squares}`, m.you.share, m.pip.share),
-      row(t('Your life that survived'), m.survived + '%', m.bonus, '–')])]);
+      row(t('Own life that survived'), `${m.you.survived}% : ${m.pip.survived}%`, m.you.bonus, m.pip.bonus)])]);
 }
 /** Pip sits down at the board, or leaves it. A changed opponent means both drawings are woken up again. @param {boolean} on */
 function faceOnBoard(on) {
@@ -4598,7 +4609,7 @@ function faceOnBoard(on) {
 /** The points of the finished match on the screen. */
 function matchNow() {
   const foe = /** @type {import('./duel.js').Foe} */ (game.foe);
-  return matchResult(/** @type {World} */ (game.run), /** @type {Guess} */ (game.guess), /** @type {Guess} */ (foe.guess), colorOf(teamOf(store.current())), squaresDrawn());
+  return matchResult(/** @type {World} */ (game.run).board, /** @type {Guess} */ (game.guess), /** @type {Guess} */ (foe.guess), colorOf(teamOf(store.current())), squaresDrawn(), pipDrew());
 }
 /** @param {Player} p */
 const pipMatches = (p) => { const all = p.games.filter((g) => g.foe); return { wins: all.filter((g) => g.foe?.won === true).length, games: all.length }; };
@@ -4655,7 +4666,7 @@ function prophesy(guess) {
   const { board: size, cap } = sizes(game.level);
   game.guess = guess; game.run = createWorld(startBoard(), size, game.versus?.cap ?? cap); game.last = null; game.lead = null; game.paused = false; game.screen = 'result';
   render();
-  announce(`${t('The board is running')}. ${t('You said')}: ${guess === 'lives' ? t('Continues') : t('Dies out')}.`);
+  announce(`${t('The board is running')}. ${t('You said')}: ${saying(guess)}.`);
   runWorld();
 }
 
@@ -4680,6 +4691,7 @@ function keepGame() {
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const match = game.foe ? matchNow() : null;
   if (game.foe && match) { // against Pip: kept on the device too, with his side of the board
+    record.right = game.guess === match.truth;
     record.versus = true;
     record.foe = { small: game.foe.small.join(''), big: game.foe.big.join(''), guess: /** @type {Guess} */ (game.foe.guess), mark: game.foe.mark, won: match.won };
   }

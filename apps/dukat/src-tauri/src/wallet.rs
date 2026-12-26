@@ -34,6 +34,7 @@ pub enum Ask {
     Jobs,
     Planet,
     PlanetPicture,
+    Today,
     Search,
     SearchEnd,
     Try,

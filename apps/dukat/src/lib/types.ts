@@ -436,8 +436,12 @@ export type Planet = {
 	readyAt: number;
 	race?: { side: number; target: number; until: number; won: boolean };
 	grounds: { side: number; name?: string; paid?: string }[];
-	planted: { world: string; owner: string; side: number }[];
+	/** x and y are the squares of its top left corner. */
+	planted: { world: string; owner: string; x: number; y: number; side: number; generation: number }[];
 	/** Validators that handed in false drawings, on all planets. */
 	faults: { name: string; mine: boolean; count: number; planet: number; burned?: string; topUpBy?: number }[];
 };
 export type Alarm = 'asleep' | 'waits' | 'jailed' | 'late';
+
+/** The world of the day (tools/dukat-chain/cmd/dukat-wallet/today.go). "alive" counts the red, green and blue squares. */
+export type Day = { number: number; first: number; newest: number; side: number; generation: number; generations: number; settled: number; alive: number[]; board: string; film?: string[] };

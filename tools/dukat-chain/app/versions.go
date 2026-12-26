@@ -18,4 +18,6 @@ var versions = []step{
 	// A match against Pip asks how many squares will live, counts his survival too, and he draws on the next board only (../mining/match.go).
 	// An owner may draw on the next board when a world grows (../mining/hand.go).
 	{name: "fairer-pip"},
+	// A member drawn by lot writes the case against each proposal (contracts/dao-jury).
+	{name: "the-lantern"},
 }

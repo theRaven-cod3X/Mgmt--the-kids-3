@@ -6,6 +6,7 @@
 <title>Conway’s Game of Life testing grounds</title>
 <link rel="icon" type="image/png" href="coin.png">
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="life.css">
 <script type="module" src="life.js"></script>
 </head>
@@ -15,6 +16,7 @@
 <main>
   <h1>Conway’s Game of Life testing grounds</h1>
   <p class="lead">A square with two or three living neighbours lives on, and an empty one with exactly three comes to life. The board has no edges. Nothing here goes to the chain, and you need no wallet.</p>
+  <div class="meet-beep"><p><b>Play Beep.</b> A practice match of you, Pip and Beep on a ready board. No wallet, and nothing is kept or sent.</p><button type="button" class="go" id="play-beep">Play Beep</button></div>
   <div class="grounds">
     <div>
       <canvas id="board" tabindex="0" role="application" aria-label="The board. The arrow keys move, and the space bar draws." aria-describedby="now"></canvas>
@@ -37,5 +39,19 @@
   <p class="stamp">Only this browser keeps your templates. They are for trying things out, and worth nothing.</p>
 </main>
 <footer><p>Your crypto wallet, your funds, your fun.</p></footer>
+
+<dialog id="beep" aria-labelledby="beep-title"><div class="sheet">
+  <div class="beep-head"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><path d="M16 3v5M11.5 22.5h9M2.5 15v6M29.5 15v6"/><circle cx="16" cy="3.5" r="2"/><rect x="5" y="8" width="22" height="19" rx="5"/><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z"/></svg><div><h2 id="beep-title" tabindex="-1"></h2><p id="beep-says" class="says"></p></div></div>
+  <p id="beep-does">You draw on both boards. Next is 24 generations later, and only there Pip and Beep answer. After three draws the most living squares win.</p>
+  <ul class="beep-count" id="beep-count"><li class="you">You <b id="beep-you"></b></li><li class="pip">Pip <b id="beep-pip"></b></li><li class="his">Beep <b id="beep-his"></b></li></ul>
+  <div class="two">
+    <figure><figcaption><b>Now</b> <span class="count" id="beep-left-now"></span></figcaption><canvas class="easel" id="beep-now" width="768" height="768" tabindex="0" role="application" aria-label="Now: the board. The arrow keys move, and Enter draws the shape."></canvas></figure>
+    <figure><figcaption><b>Next</b> <span class="count" id="beep-left-next"></span></figcaption><canvas class="easel" id="beep-next" width="768" height="768" tabindex="0" role="application" aria-label="Next: the same board 24 generations later. The arrow keys move, and Enter draws the shape."></canvas></figure>
+  </div>
+  <p id="beep-news" role="status"></p>
+  <div class="menu-place" id="beep-tools"></div>
+  <div class="where"><p class="quiet small" id="beep-where"></p><button type="button" id="beep-place">Another place</button></div>
+  <div class="acts"><button type="button" data-close id="beep-leave">Leave</button><button type="button" class="go" id="beep-go">Let it live</button><button type="button" id="beep-again">Play again</button><button type="button" class="go" data-close id="beep-done">Done</button></div>
+</div></dialog>
 </body>
 </html>

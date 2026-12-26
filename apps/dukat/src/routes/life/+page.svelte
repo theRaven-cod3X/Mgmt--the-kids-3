@@ -11,6 +11,7 @@
 	import { costOf, WEEK_ANIMALS } from '#lib/rules.ts';
 	import { t } from '#lib/tongue.ts';
 	import { count, square } from '#lib/words.ts';
+	import Beep from '#lib/ui/Beep.svelte';
 	import BigGame from '#lib/ui/BigGame.svelte';
 	import Board from '#lib/ui/Board.svelte';
 	import Rows from '#lib/ui/Rows.svelte';
@@ -96,6 +97,7 @@
 		board.play();
 	}
 
+	let practice = $state(false);
 	let heat = $state(false);
 	let piece = $state('');
 	let rows = $state<string[] | null>(null);
@@ -189,6 +191,8 @@
 	<p>{t('A square with two or three living neighbours lives on, and an empty one with exactly three comes to life. The board has no edges. Nothing here goes to the chain.')}</p>
 </div>
 <div style="margin-bottom:18px"><Views label={t('Way to play')} all={MODES} now={mode} pick={(m) => goto('/life?play=' + m, { replace: true, reset: false })} /></div>
+<div class="block meet"><p><b>{t('Beep wants to play')}</b> {t('A practice match on a ready board. You need no wallet, and nothing is kept or sent.')}</p><button type="button" class="go" onclick={() => (practice = true)}>{t('Play Beep')}</button></div>
+{#if practice}<Beep onclose={() => (practice = false)} />{/if}
 
 {#if mode === 'grow'}
 	<BigGame />

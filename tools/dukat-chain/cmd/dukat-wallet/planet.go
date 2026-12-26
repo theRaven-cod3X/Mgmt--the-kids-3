@@ -45,7 +45,11 @@ type ground struct {
 type planted struct {
 	World string `json:"world"`
 	Owner string `json:"owner"`
-	Side  uint32 `json:"side"`
+	// Where its top left corner was planted, in squares of the planet, and in which generation.
+	X          uint32 `json:"x"`
+	Y          uint32 `json:"y"`
+	Side       uint32 `json:"side"`
+	Generation uint64 `json:"generation"`
 }
 
 // falseFound is a validator that handed in false drawings.
@@ -82,7 +86,7 @@ func (c *chain) planet(ctx context.Context, who sdk.AccAddress, number uint32) (
 			break
 		}
 		for _, w := range more.Planted {
-			now.Planted = append(now.Planted, planted{World: w.World, Owner: w.Owner, Side: w.Side})
+			now.Planted = append(now.Planted, planted{World: w.World, Owner: w.Owner, X: w.X, Y: w.Y, Side: w.Side, Generation: w.Generation})
 		}
 	}
 	return now, nil

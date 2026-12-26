@@ -1,5 +1,5 @@
 // The menu below the boards: what to draw with. There is one of it, and it moves to where somebody draws.
-import { el } from './keplr.js';
+import { el } from './parts.js';
 import { drawing, easel, lines } from './easel.js';
 import { chanceSeed, COLOURS, costs, inside, isColour, KINDS, PEN, taken } from './palette.js';
 import { MOST, presetsIn, trimmed, turned } from './testing.js';

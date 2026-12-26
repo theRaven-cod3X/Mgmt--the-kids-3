@@ -3,6 +3,7 @@
 import { BEEP_JOINS, LINES } from './beep.js';
 import { met, playBeep } from './beep-room.js';
 import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
+import { isOpen, isOver, lastPicked, midnight, most as mostOf, noon, pick, picks, stands } from './day-pick.js';
 import { drawing, easel, lines } from './easel.js';
 import { CORNER, HAND, handCells, handText, onNew } from './hand.js';
 import { inside, KINDS, onChain } from './palette.js';
@@ -672,6 +673,14 @@ function nextBoard(w, step) {
   });
 }
 
+/** The match against Beep on a real piece of this world, which the wallet reads from the chain. */
+const againstBeep = (w) => playBeep(w, show, async (place) => {
+  try {
+    const got = await ask('ground?id=' + w.id + '&place=' + place);
+    return { ...got, board: fromBase64(got.board) };
+  } catch (e) { throw new Error(whyNot(e)); }
+});
+
 /** The one thing to do now: a title, a sentence, and at most one button. */
 const STEPS = {
   pip: () => ['Pip is drawing', 'He answers in the next block.'],
@@ -681,7 +690,7 @@ const STEPS = {
   looking: (w, s) => ['Your computer is looking', searching(s) + ' You can close this page meanwhile.'],
   finish: (w, s) => ['The board is found', 'Sign once more, and your world grows to ' + square(w.asked.side) + '.', 'Finish growing', press({ do: 'solve_world', world: w.id, nonce: s.nonce }, solved)],
   playing: (w) => ['Your world is growing', 'The chain plays the new board of ' + square(w.playing.side) + ': generation ' + count(w.playing.done) + ' of ' + count(w.playing.of) + '. You have nothing to do.'],
-  beep: (w) => ['Beep wants to play', 'Your world is ' + square(w.side) + ' now. Pip says: “' + LINES.pip + '”', 'Play Beep', () => playBeep(w, show)],
+  beep: (w) => ['Beep wants to play', 'Your world is ' + square(w.side) + ' now. Pip says: “' + LINES.pip + '”', 'Play Beep', () => againstBeep(w)],
   vote: (w) => ['As wide as it gets here', 'This chain allows boards up to ' + square(w.side) + ' today. Boards up to ' + square(PLANET) + ' come with an upgrade that the members vote on.', 'To the votes', () => { location.href = '/'; }],
   empty: () => ['Nothing lived here', 'This world cannot grow. Draw another one.', 'Begin another world', () => { choose('new'); show(); }],
   planet: (w) => ['As wide as a planet', 'Your world is finished. Now it can become the first land of a planet in the big world.', 'Open its planet', () => openPlanet(w)],
@@ -743,7 +752,7 @@ function stand(w) {
   const add = (when, ...of) => { if (when) acts.push(button(...of)); };
   add(w.settled, 'Watch its life', look_at(w), '', 'Plays the whole life of this world. It costs nothing.');
   add(step === 'looking' || step === 'planet-looking', 'Stop looking', quietly(() => search('')));
-  add(w.settled && w.side >= BEEP_JOINS && !w.playing && step !== 'beep', 'Play Beep', () => playBeep(w, show));
+  add(w.settled && w.side >= BEEP_JOINS && !w.playing && step !== 'beep', 'Play Beep', () => againstBeep(w));
   add(step === 'beep' && w.next, 'Grow it', () => askToGrow(w), '', 'You need not play Beep first.');
   add(w.opens && step !== 'planet', 'Open its planet', () => openPlanet(w), '', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
   add(w.planet && step !== 'visit', 'Go to its planet', () => { location.href = 'realm.html#planet=' + w.planet?.id; });
@@ -823,23 +832,62 @@ setInterval(() => { if (seen?.search && !seen.search.found && !page.busy && !doc
 let day = null; // the day on the screen
 let dayRuns = 0; // the film that plays, or 0
 
+const dateOf = (number) => new Date(number * 86_400_000).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' });
+
 function showDay(v) {
   day = v;
   $('daily').hidden = false;
   paint($('daily-board'), v.side, (i) => Number(v.board[i]));
   const alive = ['red', 'green', 'blue'].map((colour, i) => count(v.alive[i]) + ' ' + colour).join(', ');
-  $('daily-date').textContent = new Date(v.number * 86_400_000).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' });
+  $('daily-date').textContent = dateOf(v.number);
   $('daily-words').textContent = 'Generation ' + count(v.generation) + ' of ' + count(v.generations) + '. Alive: ' + alive + '.' + (v.settled ? ' Since generation ' + count(v.settled) + ' it only repeats itself.' : '');
   $('daily-board').setAttribute('aria-label', 'The board at generation ' + count(v.generation));
   $('daily-back').disabled = v.number <= v.first;
   $('daily-next').disabled = v.number >= v.newest;
+  showPick(v);
 }
+
+// ---------- the pick: red, green or blue, before noon ----------
+
+const NAMES = ['', 'red', 'green', 'blue'];
+const named = (colours) => colours.map((c) => NAMES[c]).join(' and ') || 'none, nothing lives';
+const clockAt = (at) => at.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const verdict = (v, mine) => 'You picked ' + NAMES[mine] + '. The most squares at midnight: ' + named(mostOf(v)) + '. ' + (stands(v, mine) === 'right' ? 'You were right.' : 'Not this time.');
+
+function showPick(v) {
+  const mine = picks()[v.number] || 0, now = stands(v, mine);
+  for (const one of $('daily-picks').querySelectorAll('input')) { one.checked = Number(one.value) === mine; one.disabled = !isOpen(v); }
+  $('daily-picks').hidden = isOver(v) && !mine;
+  const end = 'The day ends at midnight UTC, ' + clockAt(midnight(v.number)) + ' on your clock.';
+  $('daily-says').textContent = now === 'right' || now === 'wrong' ? verdict(v, mine)
+    : now === 'none' ? 'The most squares at midnight: ' + named(mostOf(v)) + '. You did not pick that day.'
+    : now === 'late' ? 'Picking has ended for today. ' + end + ' Then a new world begins, and you can pick again.'
+    : (now === 'waits' ? 'You picked ' + NAMES[mine] + '. ' : '') + (isOpen(v) ? (mine ? 'You can change it' : 'Pick') + ' until noon UTC, ' + clockAt(noon(v.number)) + ' on your clock. ' : '') + end;
+  $('daily-title').textContent = 'The world of the day' + (now === 'open' ? ': pick a colour' : '');
+  showLast(v);
+}
+
+const ends = new Map(); // how earlier days ended, asked for once
+/** How the last day with a pick ended. It stands beside the newest day, because that is where somebody comes back to. */
+async function showLast(v) {
+  const all = picks(), n = v.number === v.newest ? lastPicked(all, v.number) : 0;
+  if (n && !ends.has(n)) await ask('today?day=' + n).then((d) => ends.set(n, d), () => {});
+  if (day !== v) return;
+  const then = ends.get(n);
+  $('daily-last').hidden = !then;
+  if (then) $('daily-last').textContent = dateOf(n) + ': ' + verdict(then, all[n]);
+}
+$('daily-picks').addEventListener('change', (e) => {
+  if (!isOpen(day)) return showPick(day);
+  if (!pick(day.number, Number(e.target.value))) { $('daily-says').textContent = 'This browser keeps nothing, so your pick is lost.'; e.target.checked = false; return; }
+  showPick(day);
+});
 
 /** Asks for a day and shows it. A step to a day on which the chain stood still goes on to the one after it. */
 async function askDay(number, step = 0) {
   stopDay();
   for (let n = number; ; n += step) {
-    try { return showDay(await ask('/api/today' + (n ? '?day=' + n : ''))); } catch { if (!step || n <= day.first || n >= day.newest) return; }
+    try { return showDay(await ask('today' + (n ? '?day=' + n : ''))); } catch { if (!step || n <= day.first || n >= day.newest) return; }
   }
 }
 
@@ -853,7 +901,7 @@ $('daily-back').addEventListener('click', () => askDay(day.number - 1, -1));
 $('daily-next').addEventListener('click', () => askDay(day.number + 1, 1));
 $('daily-film').addEventListener('click', async () => {
   if (dayRuns) { stopDay(); showDay(day); return; }
-  const v = await ask('/api/today?film&day=' + day.number).catch(() => null);
+  const v = await ask('today?film&day=' + day.number).catch(() => null);
   if (!v) return;
   stopDay();
   $('daily-film').textContent = 'Stop';

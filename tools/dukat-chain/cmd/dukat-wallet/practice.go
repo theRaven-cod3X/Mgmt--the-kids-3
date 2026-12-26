@@ -193,6 +193,17 @@ func (m *practiceMember) next(v *view, ours map[string]bool) (all []step) {
 			}
 		}
 	}
+	for i := range v.Proposals {
+		p := &v.Proposals[i]
+		switch l := p.Lantern; {
+		case l == nil || !l.Open:
+		case l.Mine:
+			add(fmt.Sprintf("writes the case against proposal %d", p.ID), intent{Do: "write_against", ID: p.ID,
+				Text: "I am a practice member who " + m.Character + ". Ask what it costs, who carries it, and what happens if we do nothing."})
+		case m.tidies && l.Bearer == "" && uint64(v.Time) >= l.RoundAt+v.DaySeconds:
+			add(fmt.Sprintf("lights the lantern of proposal %d", p.ID), intent{Do: "light_lantern", ID: p.ID})
+		}
+	}
 	if v.Juries != nil {
 		for i := range v.Juries.Cases {
 			x := &v.Juries.Cases[i]

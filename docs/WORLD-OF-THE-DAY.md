@@ -9,7 +9,15 @@ dukat-wallet today                    # as it is now
 dukat-wallet today --day 2026-12-31   # how an earlier day ended
 ```
 
-The game page (`dukat-wallet page`) shows it too, and *Watch it from midnight* plays its life up to now.
+The game page (`dukat-wallet page`) shows it too, under *More*, and so does the desktop app, in the room *Planet*. *Watch it from midnight* plays its life up to now.
+
+## Pick a colour
+
+Which colour will have the most squares at midnight? You can pick red, green or blue until noon UTC, and change your mind until then. The page gives both times on your own clock. After midnight it tells you how the day ended. Colours that are level are both right.
+
+It needs no wallet. Your pick stays on your device, in the browser's or the app's own store, for 30 days with a pick. Nothing is signed or sent. There are no coins, no points and no streak.
+
+The earlier you pick, the harder it is. In a trial of 600 seeds the colour that led at the start also led at midnight in 32% of them, after one hour in 53%, after six hours in 80%, and at noon in 91%. Nearly half of the worlds only repeat themselves by noon.
 
 ## How it lives
 

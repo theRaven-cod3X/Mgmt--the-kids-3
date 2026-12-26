@@ -1,4 +1,5 @@
 // Conway's Game of Life testing grounds: draw, put shapes on the board, keep presets of your own. No wallet and no chain.
+import { practiseWithBeep } from './beep-room.js';
 import { ANIMALS, KNOWN } from './shapes.js';
 import { covered, MOST, moved, presetsIn, step, trimmed, turned, WIDEST } from './testing.js';
 
@@ -139,3 +140,6 @@ $('keep').onsubmit = (e) => {
 
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', draw);
 take(null);
+
+$('play-beep').onclick = practiseWithBeep;
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();

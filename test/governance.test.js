@@ -5,7 +5,7 @@ import {
   juryHeard, juryOpeningDays, loosens, mayPause, noticesADay,
   SEATS, RULES, ENTRENCHED, changeRules, termOf, handoverAt, founderRole, electionCalendar, mayStand, initiativeThreshold,
   MAJORITY_OF, proposalStage, tally, charterAdopted, byLot, countSeat, countRunoff, byElectionNeeded, pauseInForce, pauseCovers,
-  reviewOutcome, mayVote, isAwake, electorate, petitionDue, executionAt, drawPanel, STARTING_TRAITS, newBoard, growBoard, drawJury, verdictOf, addTrait, rankOf, boardMetadata,
+  reviewOutcome, mayVote, isAwake, electorate, petitionDue, executionAt, drawPanel, drawLantern, STARTING_TRAITS, newBoard, growBoard, drawJury, verdictOf, addTrait, rankOf, boardMetadata,
 } from '../public/governance.js';
 
 const DAY = 86_400_000;
@@ -378,4 +378,13 @@ test('a petition is answered in public within 30 days; a citizens’ panel of 99
   assert.equal(new Set(panel).size, 99);
   assert.deepEqual(panel, drawPanel([...members].reverse(), 'beacon-7'));
   assert.notDeepEqual(panel.slice(0, 25), drawJury(members, 'beacon-7')); // a different draw from the jury's
+});
+
+test('the lantern goes to one member by lot, never to the proposer or to those who give the opinion', () => {
+  const members = Array.from({ length: 30 }, (_, i) => `m${i}`);
+  const first = /** @type {string} */ (drawLantern(members, 'beacon-7', ['m0']));
+  assert.ok(first !== 'm0' && members.includes(first));
+  assert.equal(drawLantern([...members].reverse(), 'beacon-7', ['m0']), first);
+  assert.notEqual(drawLantern(members, 'beacon-7', ['m0', first]), first);
+  assert.equal(drawLantern(['m0'], 'beacon-7', ['m0']), null); // nobody left, and the vote goes on
 });
