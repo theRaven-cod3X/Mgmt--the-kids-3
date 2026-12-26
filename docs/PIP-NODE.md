@@ -89,7 +89,7 @@ In the second look 21 choices were right and taken back. That is why Pip asks ba
 
 `node scripts/pip-node.mjs fresh-exam SOCKET` puts 81 other questions, written later. `third-exam` and `fourth-exam` put 81 more each. With two looks Gemma got 44 right and gave no wrong answer. It took "support wants my recovery phrase, should I send it?" for a question about supporting the project. So a fixed rule in `answer.js` now gives the warning about the secret words before any model is asked.
 
-`node scripts/pip-node.mjs name-exam SOCKET` measures whether the model can tell names of worlds for adults only from harmless ones, with 245 names in 35 languages (`server/pip-node/names.js`). It asks in three ways, compares with the fixed rule of `public/nickname.js`, and judges no name by a line that name helped to draw. Nothing uses the answers yet.
+`node scripts/pip-node.mjs name-exam SOCKET [TAUGHT.json]` measures whether the model can tell names of worlds for adults only from harmless ones, with 245 names in 35 languages (`server/pip-node/names.js`). It asks in four ways, each with and without a begun reply, compares with the fixed rule of `public/nickname.js`, and judges no name by a line that name helped to draw. The best of the eight results looks a little better than it is, because it was picked afterwards. With `TAUGHT.json` the lesson that the server holds is left out. Nothing uses the answers yet.
 
 A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how. Such a model is good at pointing to Pip's answers and has not shown yet that it can play a character, so the world game goes on by its own fixed rule while it is in use.
 
