@@ -863,6 +863,56 @@ export const SCENES = {
 		});
 		b.put(b.turn(200, 2) ? PIP : PIP_STEP, b.w * (0.1 + 0.8 * b.round(16000)), g);
 	},
+	/** A planet of whole squares turns, and a ship sails around it. */
+	planet(b) {
+		const g = night(b, false), m = b.w / 2, r = 15, cy = g - 16;
+		const round = b.t / 260;
+		const ship = (b.t / 9000) * Math.PI * 2, sx = m + Math.cos(ship) * 27, sy = cy + Math.sin(ship) * 5;
+		if (Math.sin(ship) < 0) b.put(SHIP.slice(0, 6), sx, sy + 3, Math.sin(ship) > 0);
+		for (let y = -r; y <= r; y++) {
+			const half = Math.sqrt(r * r - y * y);
+			for (let x = Math.ceil(-half); x <= half; x++) {
+				// where on the turning ball this square lies
+				const u = Math.asin(x / (half || 1)) * 10 + Math.floor(round), v = y;
+				const high = Math.sin(u / 5) + Math.sin(u / 3 + v / 4) * 0.7 + Math.cos(v / 3.2) * 0.9;
+				const far = x > half * 0.55;
+				b.box(m + x, cy + y, 1, 1, Math.abs(y) > 12 ? (far ? 's' : 'w') : high > 0.75 ? (far ? 'T' : 't') : far ? '#1E4580' : 'B');
+			}
+		}
+		if (Math.sin(ship) >= 0) b.put(SHIP.slice(0, 6), sx, sy + 3, true);
+	},
+	/** Gliders cross the field, and what stands there blinks. */
+	cells(b) {
+		const g = night(b, false), n = Math.floor(b.t / 270);
+		const GLIDER = [[[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]], [[0, 1], [2, 1], [1, 2], [2, 2], [1, 3]], [[2, 1], [0, 2], [2, 2], [1, 3], [2, 3]], [[1, 1], [2, 2], [3, 2], [1, 3], [2, 3]]];
+		b.box(0, 2, b.w, g - 3, '#0C1436');
+		const cols = Math.ceil(b.w / 3);
+		const cell = (x: number, y: number, ink: string) => b.box((((x % cols) + cols) % cols) * 3, 3 + (((y % 10) + 10) % 10) * 3, 2, 2, ink);
+		sum(Math.ceil(b.w / 44)).forEach((i) => {
+			const step = n + i * 11, away = Math.floor(step / 4);
+			for (const [x, y] of GLIDER[step % 4]) cell(i * 14 + x + away, y + away + i * 3, ['y', 'g', 'v', 'r'][i % 4]);
+			// a blinker that stands or lies
+			sum(3).forEach((k) => (n % 2 ? cell(i * 14 + 8 + k, 5, 'b') : cell(i * 14 + 9, 4 + k, 'b')));
+		});
+		pip(b, b.w / 2, g);
+	},
+	/** The Game of Life makes a land: hills come up out of the water. */
+	maker(b) {
+		const g = night(b), m = b.w / 2, go = Math.min(1, b.round(7000) * 1.6), half = Math.min(52, b.w / 2 - 6);
+		for (let x = -half; x < half; x += 2) {
+			const shape = (Math.cos((x / half) * 1.6) * 9 + Math.sin(x / 5) * 3 + Math.sin(x / 11 + 1) * 5) * go;
+			const y = Math.round(shape / 2) * 2;
+			if (y > 0) {
+				b.box(m + x, g - y - 4, 2, y + 4, '#5D4A6E');
+				b.box(m + x, g - y - 4, 2, 2, y > 13 ? 'w' : 't');
+			}
+			if (go < 1 && some(x + 99, b.turn(200, 20)) % 9 === 0) b.box(m + x, g - y - 8 - (some(x + 99, 3) % 6), 2, 2, 'g');
+		}
+		for (let x = 0; x < b.w; x++) b.box(x, g - 4 + ((x + b.turn(400, 8)) % 8 < 4 ? 0 : 1), 1, 4, 'B');
+		for (let x = b.turn(500, 14) - 14; x < b.w; x += 14) b.box(x, g - 2, 4, 1, 'b');
+		if (go === 1) b.put(COTTAGE.slice(1), m, g - 13);
+		b.put(SHIP, m - half - 14, g - 2 + b.turn(700, 2));
+	},
 	/** Over the land that stands behind the title of the start page. Only what moves. */
 	sky(b) {
 		sum(Math.floor(b.w / 9)).forEach((i) => b.turn(480, 6, i * 830) === 0 && b.box(some(i, 1) % b.w, some(i, 2) % 20, 1, 1, 'w'));
@@ -962,5 +1012,6 @@ export const ABOVE: Record<string, SceneName> = {
 	'/network': 'chain', '/network/validators': 'towers', '/invite': 'invite',
 	'/settings': 'settings', '/settings/nodes': 'nodes', '/settings/home': 'nodes', '/settings/vps': 'nodes',
 	'/wallet/donate': 'donate', '/wallet/history': 'history', '/wallet/prices': 'prices', '/wallet/keys': 'keys',
+	'/planet': 'planet', '/life': 'cells', '/land': 'maker',
 	'/quests': 'quests', '/museum': 'museum'
 };

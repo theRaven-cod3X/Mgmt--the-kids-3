@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Banner from '#lib/ui/Banner.svelte';
 	import Scene from '#lib/ui/Scene.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { day, groupOf, nice, nothing, rode } from '#lib/words.ts';
@@ -66,7 +67,7 @@
 			{#each look.leaving ?? [] as l, i (i)}<li class="quiet">{t('{0} DUKT come back to you on {1}.', nice(l.amount), day(l.until))}</li>{/each}
 		</ul>
 		<section>
-			<div class="between"><h2>{t('What happened')}</h2><a class="more" href="/wallet/history">{t('See all')}</a></div>
+			<Banner is="book" /><div class="between"><h2>{t('What happened')}</h2><a class="more" href="/wallet/history">{t('See all')}</a></div>
 			<History n={4} />
 		</section>
 	{:else}
