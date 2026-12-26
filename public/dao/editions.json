@@ -1,6 +1,19 @@
 {
-  "latest": "5a5de06132a5",
+  "latest": "582629a6b0ed",
   "editions": [
+    {
+      "edition": "582629a6b0ed",
+      "date": "2026-12-26",
+      "file": "the-dao-book-582629a6b0ed.pdf",
+      "sha256": "17898feef177e254d87a7d60168eaa252d4bde28e56f725c72af9a3954ce9bce",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The chain chapter now says what the Charter says about staying away: a thousandth of the stake is taken the first time in a year, a hundredth the second time and a twentieth each time after that. The Charter and the tokenomics are unchanged, and past editions stay as they are."
+    },
     {
       "edition": "5a5de06132a5",
       "date": "2026-12-26",
