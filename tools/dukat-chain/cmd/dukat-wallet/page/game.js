@@ -756,6 +756,7 @@ function stand(w) {
   add(step === 'beep' && w.next, 'Grow it', () => askToGrow(w), '', 'You need not play Beep first.');
   add(w.opens && step !== 'planet', 'Open its planet', () => openPlanet(w), '', 'Your world becomes the first land of a new planet in the big world. You see the fee first.');
   add(w.planet && step !== 'visit', 'Go to its planet', () => { location.href = 'realm.html#planet=' + w.planet?.id; });
+  add(w.settled, 'Lay it in your city', () => { location.href = 'city.html#mosaic=' + w.id; }, '', 'Your world becomes a mosaic on the market square of your city. It costs nothing and changes nothing else.');
   add(w.carries && number(w.carries.earned) !== '0', 'Collect ' + nice(w.carries?.earned || '0') + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'), '', 'Brings what this world has earned into your wallet.');
   add(w.asked, 'Take the request back', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');
   add(w.sought?.mine, 'Take the planet request back', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'), '', 'The fee you set aside returns to you, and the world stays as it is.');

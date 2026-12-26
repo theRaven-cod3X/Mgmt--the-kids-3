@@ -408,6 +408,13 @@ async function check(browser, origin, folder, size, { saves, quay }) {
       }
       if (scene === 'march') { await company(); await shot('trip-first-day'); await key('Escape'); await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: /^Training yard/ }).first().locator('button').click(); await shot('leaving'); }
       if (scene === 'back') { await click('#menu'); await click('#menu-box [data-open="trip-box"]'); await page.locator('#trip-tale').scrollIntoViewIfNeeded(); await shot('trip-story'); await key('Escape'); }
+      if (scene === 'wishes') { // a grown world on the market square, and the deed of the law
+        const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try')));
+        await click('#menu'); await click('#menu-box [data-open="mosaic-box"]'); await click('#mosaic-try'); await shot('mosaic'); await page.evaluate(() => { const b = document.querySelector('#mosaic-list button'); b.click(); b.click(); });
+        assert.match((await kept()).mosaic.tiles, /^(?=.*[123])[0-3]{676}$/); await page.waitForTimeout(3500); await shot('mosaic-laid');
+        await click('#hall'); await page.locator('#laws button').first().click(); assert.ok(await page.isVisible('#deed')); const grain = (await kept()).goods.grain;
+        await page.evaluate(() => { const b = document.querySelector('#deed-do'); b.click(); b.click(); }); const now = await kept(); assert.equal(now.polis.deed.law, now.polis.law); assert.ok(Math.abs(grain - 40 - now.goods.grain) < 2, 'a double press gives once'); await page.locator('#deed').scrollIntoViewIfNeeded(); await shot('deed'); await key('Escape');
+      }
       if (scene === 'wishes') {
         await click('#hall'); await page.locator('#council').scrollIntoViewIfNeeded(); await shot('wishes-three'); assert.equal(await page.locator('#wishes button').count(), 3);
         await page.locator('#wishes button').first().click(); await page.waitForFunction(() => document.activeElement.id === 'council-title'); await page.locator('#wish-acts').scrollIntoViewIfNeeded(); await shot('wish-picked');

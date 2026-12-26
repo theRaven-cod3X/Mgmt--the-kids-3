@@ -1,4 +1,5 @@
 // Display choices only. No extra fields in the saved city and no use of the simulation's random stream.
+import { deedOf, undone } from './deeds.js';
 import { POST, mostPosts, outside } from './world.js';
 import { FOLK, PLENTY, REPAIRS, TEMPLE } from './balance.js';
 import { GOALS, GOODS, KINDS, landed, room, swapped, swapsOf, SIZE, STAGES, angry, bored, doing, banquet, idle, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
@@ -153,18 +154,18 @@ function advice(city) {
   if (city.best > 1 && !has('masks')) return work('masks', 'Build a ring of masks.');
   const grown = STAGES[city.best + 1];
   if (grown && folk < grown.from && space < 10 && larder(city) >= 24) return work('home', `A ${low(grown.name)} needs ${grown.from} people. Build one more home.`);
-  if (grown && folk < grown.from) return { text: `A ${low(grown.name)} needs ${grown.from} people${grown.crafts ? ` and ${grown.crafts} crafts` : ''}. ${larder(city) < FOLK.larder ? 'Newcomers want to see more food in the store.' : 'Newcomers are on their way.'}`, dialog: 'hall-box', wait: true };
-  const due = chores(city, work, pays); // two different ones a day, so that nobody has to follow
-  if (due.length) return due[Math.floor(city.minutes / 720) % due.length];
+  const due = chores(city, work, pays), chore = due[Math.floor(city.minutes / 720) % due.length]; // two different ones a day, so that nobody has to follow
+  if (grown && folk < grown.from) return (chore && { ...chore, wait: city.best < 2 }) || { text: `A ${low(grown.name)} needs ${grown.from} people${grown.crafts ? ` and ${grown.crafts} crafts` : ''}. ${larder(city) < FOLK.larder ? 'Newcomers want to see more food in the store.' : 'Newcomers are on their way.'}`, dialog: 'hall-box', wait: true };
+  if (chore) return chore;
   if (hope) return hope;
   const goal = GOALS.find((g) => !city.done.includes(g.id));
   return goal ? { text: goal.text, dialog: 'goal-box' } : { text: 'Meet your citizens.', dialog: 'folk-box' };
 }
-/** What a large city can do again and again while it waits. `chore` is the name under which the page notes the day it was done. */
+/** What a city can do again and again while it waits. A village saves its goods, so it only gets what costs little. `chore` is the name under which the page notes the day it was done. */
 function chores(city, work, pays) {
-  if (city.best < 2) return [];
+  if (!city.best) return [];
   const has = (kind) => city.items.some((i) => i.kind === kind), did = city.polis?.did || {}, now = today(city), all = [], most = room(city);
-  const add = (chore, days, step) => { if (step && !(now - (did[chore] ?? -99) < days)) all.push({ ...step, chore }); };
+  const add = (chore, days, step) => { if (step && (city.best > 1 || ['talk', 'world', 'deed', 'mosaic', 'stroll'].includes(chore)) && !(now - (did[chore] ?? -99) < days)) all.push({ ...step, chore }); };
   for (const [kind, text] of [['quay', 'Build a landing place. Travellers come there to swap.'], ['moot', 'Build a moot under the linden. A quarrel ends sooner there.'], ['shrine', 'Build a shrine. The homes around it like it.']]) if (!has(kind) && !closed(city, kind) && pays(KINDS[kind].cost) && suggestion(city, kind)) add(kind, 2, work(kind, text));
   for (const a of guestsOf(city)) if (spot(city, a)) add(`guest-${a}`, 14, { guest: a, text: `The ${low(ANIMALS[a].name)} lives in your city. Hear what it knows.` });
   if (city.folk?.all && waiting(city).length) add('talk', 1, { text: 'Somebody wants to speak with you.', dialog: 'folk-box' });
@@ -174,8 +175,13 @@ function chores(city, work, pays) {
   const full = GOODS.find((g) => city.goods[g] >= most * 0.9); if (full && landed(city) && swapped(city).length < swapsOf(city)) add('swap', 2, { text: `Your store is full of ${full}. See what travellers give for it.`, dialog: 'swap-box' });
   if (city.polis?.fair?.held && !city.polis.fair.until) add('market', 7, { item: city.items.find((i) => i.kind === 'market'), text: 'See what the neighbours left on the market square.' });
   if (outside(city).posts.length < mostPosts(city) && pays(POST.cost)) add('outpost', 4, { text: 'Your city can look after one more outpost. It pushes your border and finds goods.', dialog: 'world-box' });
-  if (!outside(city).away.length) add('world', 3, { text: 'Fog lies over the world. Send somebody out to look.', dialog: 'world-box' });
-  add('stroll', 4, { walk: true, text: 'Take a walk through your city and greet the people.' });
+  if (!outside(city).away.length) add('world', 1, { text: 'Fog lies over the world. Send somebody out to look.', dialog: 'world-box' });
+  if (!undone(city) && larder(city) > 3) add('deed', 3, { text: `Your law has a deed of its own: ${low(deedOf(city).name)}.`, dialog: 'hall-box', at: 'deed-title' });
+  const next = city.best === 2 && GOALS.filter((g) => !city.done.includes(g.id)); if (next?.length) add('goal', 1, { text: next[now % next.length].text, dialog: 'goal-box' });
+  if (!city.mosaic) add('mosaic', 8, { text: 'One of your grown worlds can lie on the market square as a mosaic.', dialog: 'mosaic-box' });
+  add('stores', 2, { text: 'Look into the store. It shows what comes in and what goes out.', dialog: 'store-box' });
+  add('code', 9, { text: 'Show your city to a friend. A code is enough for a visit.', dialog: 'visit-box' });
+  add('stroll', 1, { walk: true, text: 'Take a walk through your city and greet the people.' });
   const crowded = !city.party && city.items.find((i) => i.kind === 'home' && !i.left && doing(city, i).word === 'crowded'); if (crowded) add('crowded', 7, { item: crowded, text: 'Too many homes touch this one.' });
   return all;
 }

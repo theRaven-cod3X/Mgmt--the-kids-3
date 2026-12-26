@@ -3,7 +3,7 @@
 import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, number, page, press, replace, sends, tell, typing, WAYS, whyNot } from './keplr.js';
 import { BEASTS } from './art.js';
 import { FINE, ground, grows, measure, PATCH, portrait, sharp } from './fine.js';
-import { afterTrip, answers, chapter, feeling, GODS, firstMeeting, movesOf, newTalk, pick, question, reply, speak, WISHES } from './patron.js';
+import { afterTrip, answers, chapter, feeling, GODS, SIDES, firstMeeting, movesOf, newTalk, pick, question, reply, speak, WISHES } from './patron.js';
 import { dress, FOES, KIN } from './names.js';
 import { Country, headed, onScreen } from './country.js';
 import { company } from './company.js';
@@ -817,7 +817,10 @@ function gods() {
   $('choose').hidden = !seen.swears;
   $('choose-words').textContent = god ? 'A new age has begun. ' + god.god + ' stays with you, unless you choose another god for this age.' : 'Choose one god. The gift is small, and the choice holds until the next age of this planet.';
   $('gods-shut').hidden = Boolean(god) || Number(seen.trips) > 0;
-  if (!$('gods').children.length) $('gods').append(...seen.patrons.map((p, i) => el('label', {}, el('input', { type: 'radio', name: 'god', value: i + 1, required: true }), el('span', {}, el('b', { textContent: p.god }), el('small', { textContent: p.gift })))));
+  if (!$('gods').children.length) $('gods').append(...SIDES.map(([side, about, all]) => { // three groups, so that nobody has to compare eight at once
+    const group = el('div', { role: 'group', ariaLabel: side }, el('h3', { textContent: side }), el('p', { className: 'quiet small', textContent: about }));
+    group.append(...all.filter((i) => seen.patrons[i]).map((i) => el('label', {}, el('input', { type: 'radio', name: 'god', value: i + 1, required: true }), el('span', {}, el('b', { textContent: seen.patrons[i].god }), el('small', { textContent: seen.patrons[i].gift }))))); return group;
+  }));
   const done = seen.did.filter(Boolean).length;
   $('labours-count').textContent = done === seen.labours.length ? 'All twelve are done. Even Lomidrevo needed three brothers and a good deal of milk.' : done + ' of ' + seen.labours.length + ' done on this planet.';
   replace2($('labours'), JSON.stringify([planet, seen.did, seen.lairs]), () => seen.labours.map((l, i) => {
