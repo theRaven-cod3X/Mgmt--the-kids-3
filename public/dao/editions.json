@@ -1,6 +1,19 @@
 {
-  "latest": "1d4e18231444",
+  "latest": "4e2f6f31823c",
   "editions": [
+    {
+      "edition": "4e2f6f31823c",
+      "date": "2026-12-26",
+      "file": "the-dao-book-4e2f6f31823c.pdf",
+      "sha256": "63804f061439316bb06eeec3d98d4ae36a76d61894495816e4d7640e7879c339",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Three pay rules in Part X are new. Bonded dukáty earn only for the blocks that their validator signed. The contributor pool pays from a budget for the year: two thirds for the jobs, one third for the planet's new ground. The fee for growing a world is shared in nine parts: six for the solver, two for the validators, one for the pool. The tokenomics say the same. Part I is unchanged, and past editions stay as they are."
+    },
     {
       "edition": "1d4e18231444",
       "date": "2026-12-26",
