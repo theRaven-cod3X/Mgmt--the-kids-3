@@ -57,3 +57,5 @@ export const FAIR = { day: 2, again: 5, full: 0.9, lasts: 1440, keep: 0.4, least
 export const LOADS = { of: 4, every: 1440 };
 /** Days between two wishes of the council. */
 export const WISHES = 7;
+/** Days between two deeds of a law (page/deeds.js), and the grain that a neighbour in need gets. */
+export const DEED = 7, BREAD = 40;
