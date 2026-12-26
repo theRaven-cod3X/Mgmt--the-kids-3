@@ -17,7 +17,7 @@ test('the numbers that the chain reads are those of the page', () => {
 test('a log played again gives the same city, whoever plays in the browser', () => {
   playAs('pig', true);
   for (const l of logs) {
-    rules.settleOn(rules.landFrom(...grounds[l.land])); const c = found({ planet: 0, land: l.land }, l.seed); rules.tread(c); if (l.spirit) c.spirit = l.spirit;
+    rules.settleOn(rules.landFrom(...grounds[l.land])); const c = found({ planet: 0, land: l.land }, l.seed); rules.tread(c); if (l.spirit) c.spirit = l.spirit; if (l.turn) c.turn = l.turn;
     moves.replay(c, Buffer.from(l.log, 'base64')); assert.deepEqual(JSON.parse(JSON.stringify(bare(c))), l.city, l.name);
   }
   playAs(null);

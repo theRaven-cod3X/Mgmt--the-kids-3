@@ -84,11 +84,18 @@ func TestACityIsSavedOnALand(t *testing.T) {
 	c, err := one.Open("Pip")
 	require.NoError(t, err)
 	require.Equal(t, 480+2*city.Day, c.Minutes)
-	require.NotEqual(t, seedOf(t, begin), c.Seed, "the block brings a new number")
+	require.Equal(t, seedOf(t, begin), c.Seed, "the old number counts for some days")
+	turn := c.Turn
+	require.NotNil(t, turn, "the block brings a new one")
+	require.Equal(t, 6*city.Day, turn.At, "from the first midnight on that is three days away")
+	require.NotEqual(t, c.Seed, turn.Seed)
 
 	// It goes on from there, and it goes along with the land.
 	save.Number, save.Log = 1, []byte{0xa0, 0x02, 0}
 	w.must(player, save)
+	c, err = w.city(land.Number).Open("Pip")
+	require.NoError(t, err)
+	require.Equal(t, turn, c.Turn, "nobody can save again until a number suits")
 	w.must(player, &realm.MsgGiveLand{Owner: save.Owner, Number: land.Number, To: account(rival).String()})
 	// A road is laid in one transaction, in the block that has it, though no time went by.
 	had = w.balance(account(rival))
@@ -99,6 +106,12 @@ func TestACityIsSavedOnALand(t *testing.T) {
 	save.Owner = account(rival).String()
 	w.must(rival, save)
 	require.EqualValues(t, 4, w.city(land.Number).Saves)
+	save.Number, save.Log = 4, firstDays(2)
+	w.must(rival, save)
+	c, err = w.city(land.Number).Open("Pip")
+	require.NoError(t, err)
+	require.Equal(t, turn.Seed, c.Seed, "its time has come")
+	require.Greater(t, c.Turn.At, c.Minutes, "and the next one waits")
 	require.Equal(t, one.Founded, w.city(land.Number).Founded)
 }
 
@@ -150,13 +163,17 @@ func TestAWalletRecordsItsAnimal(t *testing.T) {
 	require.Equal(t, -1, animal)
 	require.False(t, own)
 	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Log: firstDays(1)})
+	animal, _ = in()
+	require.Equal(t, -1, animal, "it is on its way")
+	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Number: 1, Log: firstDays(5)})
 	animal, own = in()
 	require.Equal(t, city.Animal("ox"), animal)
 	require.True(t, own)
 	w.must(player, keep(realm.Spirit{Animal: "pig", Element: "wood"}))
 	animal, _ = in()
 	require.Equal(t, city.Animal("ox"), animal, "the city is still as it was saved")
-	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Number: 1, Log: firstDays(1)})
+	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Number: 2, Log: firstDays(8)})
+	w.must(player, &realm.MsgSaveCity{Owner: account(player).String(), Land: land, Number: 3, Log: firstDays(8)})
 	animal, own = in()
 	require.Equal(t, city.Animal("pig"), animal)
 	require.False(t, own)
@@ -166,6 +183,11 @@ func seedOf(t *testing.T, one realm.City) uint32 {
 	c, err := one.Open("Pip")
 	require.NoError(t, err)
 	return c.Seed
+}
+
+type animalOf struct {
+	Animal string
+	Yours  bool
 }
 
 // The most that an ordinary save asks of the validators: the last days of a big city that the page played.
@@ -179,9 +201,11 @@ func TestABigCityFitsIntoABlock(t *testing.T) {
 			Seed uint32
 			Log  string
 
-			Spirit *struct {
-				Animal string
-				Yours  bool
+			Spirit *animalOf
+			Turn   *struct {
+				At     int
+				Seed   uint32
+				Spirit *animalOf
 			}
 		}
 	}
@@ -192,6 +216,12 @@ func TestABigCityFitsIntoABlock(t *testing.T) {
 		c, work := city.Fresh(city.GroundFrom(all.Grounds[l.Land]), l.Seed), uint64(0)
 		if l.Spirit != nil {
 			c.Spirit, c.Own = city.Animal(l.Spirit.Animal), l.Spirit.Yours
+		}
+		if n := l.Turn; n != nil {
+			c.Turn = &city.Turn{At: n.At, Seed: n.Seed, Spirit: -1}
+			if n.Spirit != nil {
+				c.Turn.Spirit, c.Turn.Own = city.Animal(n.Spirit.Animal), n.Spirit.Yours
+			}
 		}
 		require.NoError(t, c.Play(log, 100*city.Day, func(uint64) {}))
 		ten := []byte{}

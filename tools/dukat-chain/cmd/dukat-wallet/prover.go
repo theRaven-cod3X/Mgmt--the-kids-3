@@ -220,11 +220,24 @@ func (p *program) proofs(ctx context.Context, operator string) (*realm.QueryProo
 	if err != nil {
 		return nil, err
 	}
-	res, err := realm.NewQueryClient(c).Proofs(ctx, &realm.QueryProofsRequest{Operator: operator})
-	if err != nil {
-		return nil, plain(err)
+	return everyWish(func(from uint32) (*realm.QueryProofsResponse, error) {
+		res, err := realm.NewQueryClient(c).Proofs(ctx, &realm.QueryProofsRequest{Operator: operator, From: from})
+		if err != nil {
+			return nil, plain(err)
+		}
+		return res, nil
+	})
+}
+
+// everyWish asks for all wishes, page after page. Otherwise a hundred that nobody can fulfil would hide the others.
+func everyWish(ask func(from uint32) (*realm.QueryProofsResponse, error)) (*realm.QueryProofsResponse, error) {
+	all, err := ask(0)
+	for last := all; err == nil && len(last.Wishes) == realm.WishesShown; {
+		if last, err = ask(uint32(len(all.Wishes))); err == nil {
+			all.Wishes = append(all.Wishes, last.Wishes...)
+		}
 	}
-	return res, nil
+	return all, err
 }
 
 // proveFor makes the proof for one wish. It keeps nothing of the walk, neither on the disk nor in what it says.

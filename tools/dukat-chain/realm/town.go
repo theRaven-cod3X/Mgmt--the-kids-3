@@ -118,17 +118,16 @@ func (srv server) SaveCity(ctx context.Context, msg *MsgSaveCity) (*MsgSaveCityR
 	if err := s.share(ctx, math.NewInt(CityFee)); err != nil {
 		return nil, err
 	}
-	// Trouble, visitors and luck come from a new number now, which nobody knew while they played. The moves have no part in
-	// it, so nobody can look for the ones that would bring a better number.
+	// Trouble, visitors and luck come from a new number after some days, which nobody knew while they played, and the owner's
+	// animal comes along with it. The moves have no part in it, so nobody can look for the ones that would bring a better
+	// number. It waits for its turn, so that the page need not wait for the block.
 	line := fmt.Sprintf("pip-city/1\n%s\n%d\n%d\n%d\n%x\n%x", now.ChainID(), one.Planet, one.Land, one.Saves, now.HeaderHash(), now.BlockHeader().AppHash)
 	sum := sha256.Sum256([]byte(line))
-	c.Seed = binary.BigEndian.Uint32(sum[:])
-	// The owner's animal comes along from here on. The moves before were played without it, or with the one before it.
 	mine, err := srv.spirit(ctx, who)
 	if err != nil {
 		return nil, err
 	}
-	c.Spirit, c.Own = city.Animal(mine.Animal), mine.Own
+	c.Draw(binary.BigEndian.Uint32(sum[:]), city.Animal(mine.Animal), mine.Own)
 	if one.Saves == 0 {
 		one.Founded = now.BlockTime().Unix()
 	}

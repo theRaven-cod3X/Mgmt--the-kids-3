@@ -44,7 +44,8 @@ main:has(#stage.on) #planets{display:none}
 @media(hover:none){#keys{display:none}}
 #begin{display:grid;gap:16px;margin-top:22px}#begin select{background:var(--well)}
 #chance{display:grid;gap:12px;margin-top:22px}#chance[hidden]{display:none}#chance h2,#chance h3,#chance p{margin:0}
-#hide,#unseen,#wish{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}#hide[hidden],#unseen[hidden],#wish[hidden],#unseen-wrong[hidden],#unseen-by[hidden],#unseen-learns[hidden]{display:none}#unseen-by{display:grid;gap:6px}#unseen-by select{width:100%;min-height:48px;background:var(--well)}
+#hide,#unseen,#wish,#found,#stash{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}#hide[hidden],#unseen[hidden],#wish[hidden],#found[hidden],#stash[hidden],#stash-out[hidden],#stash-wrong[hidden],#unseen-sign[hidden],#unseen-wrong[hidden],#unseen-by[hidden],#unseen-learns[hidden]{display:none}#unseen-by{display:grid;gap:6px}#unseen-by select{width:100%;min-height:48px;background:var(--well)}
+#stash-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;border:0;padding:0;margin:0;min-width:0}#stash-out legend{margin-bottom:8px}#stash-out input{width:100%;min-height:48px;box-sizing:border-box}
 #unseen-map{display:block;width:min(100%,449px);height:auto;aspect-ratio:1;border-radius:8px;cursor:crosshair;touch-action:manipulation}
 .how p+p{margin-top:10px}.how p{max-width:65ch}
 .guide{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}

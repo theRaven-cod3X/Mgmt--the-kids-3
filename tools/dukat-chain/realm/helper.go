@@ -26,7 +26,7 @@ const (
 	// HelpWait is after how many seconds a player can take a wish back.
 	HelpWait = 600
 
-	wishesShown = 100
+	WishesShown = 100
 )
 
 var (
@@ -246,12 +246,15 @@ func (srv server) Proofs(ctx context.Context, req *QueryProofsRequest) (*QueryPr
 		return nil, err
 	}
 	defer it.Close()
-	for ; it.Valid() && len(res.Wishes) < wishesShown; it.Next() {
+	for seen := uint32(0); it.Valid() && len(res.Wishes) < WishesShown; it.Next() {
 		var w ProofWish
 		if err := w.Unmarshal(it.Value()); err != nil {
 			return nil, err
 		}
-		if w.Operator == req.Operator {
+		if w.Operator != req.Operator {
+			continue
+		}
+		if seen++; seen > req.From {
 			res.Wishes = append(res.Wishes, w)
 		}
 	}

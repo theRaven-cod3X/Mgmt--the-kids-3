@@ -39,7 +39,7 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{}, &MsgHelpBridge{}, &MsgLeaveBridge{}, &MsgJoinMap{}, &MsgTakePlace{}, &MsgMoveOn{}, &MsgSaveCity{}, &MsgKeepSpirit{}, &MsgSetOut{}, &MsgWalkHidden{}, &MsgOfferProofs{}, &MsgAskProof{}, &MsgHandProof{}, &MsgDropProof{})
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{}, &MsgHelpBridge{}, &MsgLeaveBridge{}, &MsgJoinMap{}, &MsgTakePlace{}, &MsgMoveOn{}, &MsgSaveCity{}, &MsgKeepSpirit{}, &MsgSetOut{}, &MsgWalkHidden{}, &MsgOfferProofs{}, &MsgAskProof{}, &MsgHandProof{}, &MsgDropProof{}, &MsgTakeFind{}, &MsgOpenStore{}, &MsgShowOrders{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 

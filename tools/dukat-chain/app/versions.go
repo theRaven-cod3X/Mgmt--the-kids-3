@@ -60,4 +60,12 @@ var versions = []step{
 	{name: "land-and-life"},
 	// A round on a wide board gives the lands it was played for to whoever holds them then, where nobody has a camp (../realm/nature.go).
 	{name: "changing-hands"},
+	// Finds lie along hidden ways. A wallet proves that it stands beside one and puts it into a store that only it can look
+	// into (../realm/find.go).
+	{name: "secret-finds"},
+	// An owner can seal a second formation of a camp's guards and open it once a rival is bound (../realm/orders.go).
+	{name: "sealed-orders"},
+	// The number that a block draws for a city counts some days of the city later, so that a page can play on while the block
+	// is on its way (../realm/city/city.go).
+	{name: "cities-play-on"},
 }

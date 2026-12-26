@@ -256,11 +256,17 @@ export const waiting = (city) => here(city).filter((c) => answers(c).length > 1 
 /** Who lives in a home, if it is somebody with a name. */
 export const livesIn = (city, home) => here(city).find((c) => c.home === home?.id);
 
+/** What a block has drawn for a city of the chain counts from its midnight on: the number for its luck, and its owner's animal. */
+function turn(city) {
+  const n = city.turn; if (!n || city.minutes < n.at) return;
+  city.polis.seed = n.seed; if (n.spirit) city.spirit = n.spirit; else delete city.spirit; delete city.turn;
+}
 /** Lets time go by for the city and its people. With `slow`, a decision is left to whoever asks a model for it: see `due`. */
 export function live(city, minutes, slow) {
   const news = [];
   folkOf(city);
   for (let left = minutes; left > 0;) {
+    turn(city);
     const step = Math.min(left, 60 - city.minutes % 60);
     news.push(...pass(city, step));
     left -= step;

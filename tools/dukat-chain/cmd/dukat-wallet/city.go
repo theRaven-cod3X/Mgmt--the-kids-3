@@ -12,6 +12,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm/city"
 )
 
 // The cities on a player's lands (docs/CITY-ON-CHAIN.md). The page plays them by itself. It gets the ground and the city as
@@ -33,8 +34,10 @@ type cityView struct {
 }
 
 type citiesView struct {
-	Fee   string     `json:"fee"`  // of one save, in dukáty
-	Days  int        `json:"days"` // of the city that one save can hold
+	Fee  string `json:"fee"`  // of one save, in dukáty
+	Days int    `json:"days"` // of the city that one save can hold
+	// What a block draws for a city counts from a midnight on that is at least so many days of the city later.
+	Ahead int        `json:"ahead"`
 	Lands []cityView `json:"lands"`
 }
 
@@ -77,7 +80,7 @@ func (c *chain) cities(ctx context.Context, who sdk.AccAddress, only func(planet
 	if err != nil {
 		return nil, err
 	}
-	out := &citiesView{Fee: inWhole(math.NewInt(realm.CityFee).String()), Days: realm.CityDays, Lands: []cityView{}}
+	out := &citiesView{Fee: inWhole(math.NewInt(realm.CityFee).String()), Days: realm.CityDays, Ahead: city.Ahead / city.Day, Lands: []cityView{}}
 	all := []realm.Planet{{Seed: first.Realm.Seed, Born: first.Realm.Born, Joined: true}}
 	for _, p := range more {
 		if p.Id > 0 {

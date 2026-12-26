@@ -168,7 +168,16 @@ A proof is bound to the chain, the wallet, the planet and the number of the walk
 
 **The helper learns the whole walk**: where it began, every step and where it ended. The page says so before the player signs, and afterwards it names the helper beside each place that it knows. The helper cannot lead the player elsewhere, because the end is settled first, and no other computer can take its groš. It could tell others what it learned, and nothing on the chain can stop that. So the player's own computer is the first choice on the page. The program that validators run keeps nothing of a walk and does not write it in its log. The treasury pays the network's fee for a helper's messages, at most 100 a day for each computer.
 
-**What was measured** on a computer with four processor cores: the map 17 seconds, the first proof 18 to 31 seconds (it makes its keys and reads the map once), each later proof 2 to 5 seconds, checking 1.3 to 1.4 thousandths of a second. A proof has 584 bytes. In a rehearsal the chain had a helper's first proof 22 seconds after the player asked. A sealed walk has 1,317 bytes, however far it goes.
+**Finds.** In each land of 256 by 256 squares lies one find: 5 pieces of wood, ore, fish or grain (`realm/find.go`). It gives no coins, and every kind is worth the same. The page marks the finds within reach of the next walk.
+
+1. After a hidden walk the player's computer proves: "I stand within 16 squares of a find that I have not taken on this way. I put what lies there into my secret store." The chain checks that and learns neither the place nor the find nor what it was.
+2. **Private chance.** The kind follows from the secret that the player sealed first and from the block that came after it. So the player could not choose it, the validators cannot know it, and the proof shows that the player did not make it up. New tries for other luck cannot be bought: the kinds are settled for the whole way, and chance sets a wallet down once a day.
+3. Each find leaves a mark that is the same if somebody tries it twice on one way, and otherwise says nothing. A wallet can take one find for each walk, so at most 16 on a way. It costs only the network's fee.
+4. **The secret store.** The chain keeps one hash for it. To use the goods, the player brings some out with another proof: "There was at least so much in it." Everybody sees what came out, and nobody sees what stays.
+
+What stays open here: where the finds lie follows from the planet's seed, so a program can list them all, and the page's marks are only a convenience. When a wallet takes one, everybody knows that it stands near one of the 4,096 finds, which is a small part of the planet. A helper that made the first walk's proof knows the secret of that way and can work out what was found on it. If the wallet's own folder is lost, so is what was in the secret store, and the player can begin a new one. The stock of a city stays open to all, because hiding it would mean proving the whole game of a city, which today's computers cannot do in a sensible time. Animals and camps become NFTs with a place that everybody can read, so they are no finds either.
+
+**What was measured** on a computer with four processor cores: the map 17 seconds, the first proof 18 to 31 seconds (it makes its keys and reads the map once), each later proof 2 to 5 seconds, checking 1.3 to 1.4 thousandths of a second. A proof has 584 bytes. For a find the proof takes 0.2 seconds, for opening the secret store 0.05, and each has 520 bytes. In a rehearsal the chain had a helper's first proof 22 seconds after the player asked. A sealed walk has 1,317 bytes, however far it goes.
 
 **What it rests on.** No part of the cryptography is our own.
 
@@ -183,13 +192,13 @@ PLONK needs public numbers that somebody once made with a secret. They come from
 
 **What stays open.**
 
-- The rule itself (`realm/hidden/circuit.go`) is ours, 128 lines on top of the library. Its tests try forbidden walks, but **nobody outside has reviewed it**. That has to happen before it guards anything of worth.
+- The rules themselves (`circuit.go` and `find.go` in `realm/hidden`) are ours, a few hundred lines on top of the library. Their tests try forbidden walks, but **nobody outside has reviewed them**. That has to happen before they guard anything of worth.
 - If more than half of the computers with the job `maps` agreed on a false map, somebody could prove a walk over water, until the next day's map. Every wallet works the map out itself and signs nothing if the chain's is another one. With one computer on the job nobody compares.
 - Everybody sees that a wallet walks unseen, when and how often. The end of the way shows roughly how far away the start may have been.
 - The makers of gnark do not promise that a program beside it on the same computer learns nothing from how long it works.
-- The secrets lie in the wallet's own folder (`starts/`). Without them the way is lost, and nothing else.
+- The secrets lie in the wallet's own folder (`starts/`). Without them the way and what is in the secret store are lost, and nothing else.
 
-The proofs, the hidden walks and the wishes for a helper belong to the Groš room, which jobs a validator offers to the main room, the map of the planet to the Dukát room.
+The proofs, the hidden walks, the finds, the secret stores and the wishes for a helper belong to the Groš room, which jobs a validator offers to the main room, the map of the planet to the Dukát room.
 
 **The compass.** Before a trip the player chooses where it points: a monster, the deer with golden antlers, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
 
@@ -362,13 +371,21 @@ So both risk the same. The land's NFT, its buildings and what waited to be colle
 
 A sworn guard takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a shield wall close together, or in an ambush farther out. A change does not count for a challenge that is already open.
 
+**A sealed formation.** Because everybody sees how the guards stand, a rival could pick the camp that suits them best. So the owner can seal a second formation beside the open one (`realm/orders.go`).
+
+1. The chain keeps only the seal, a SHA-256 of the formation and a secret. Everybody sees that there is one, and nobody which.
+2. A rival who challenges the owner has set the goods aside and cannot turn back. Now the owner has ten minutes to open the seal, and the guards stand like that. The rival's trip counts only after that is settled, and there is still a whole hour for it.
+3. An owner who is away loses nothing: after ten minutes the open formation counts, as without a seal.
+
+So each side is bound before it knows the other's move. The owner still has one choice more, to open the seal or not. This needs no zero-knowledge proof, because in the end everything may be seen. The secret lies in the wallet's own folder, and without it only the open formation is left. The seals belong to the Dukát room, like the lands.
+
 **What keeps it fair.**
 
 - A new land has peace for 7 days, a land that was challenged for 7 days, and a conquered one for 14. No banner can go up in that time.
 - A player has one challenge or one conquered harvest at a time. So no program can take a whole world.
 - If the sea takes the camp within the hour, the stake goes back.
 - Whoever gets a land as a gift gets it without a banner, and no land can be given away while a challenge is open.
-- Everyone sees every defence, on the map and before a challenge.
+- Everyone sees every defence, on the map and before a challenge, and whether another formation is sealed.
 - The page shows rivals up to 6 lands away.
 
 ## Nine times finer
@@ -523,6 +540,8 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | --- | --- |
 | `MsgSetOut` | Seals a wish to be set down by chance. The next block draws the place |
 | `MsgWalkHidden` | Goes on from a hidden start with a proof that shows neither the way nor its end |
+| `MsgTakeFind` | Puts what lies beside a wallet on its hidden way into its secret store, with a proof that shows neither the place nor the good |
+| `MsgOpenStore` | Brings goods out of the secret store, with a proof that they were in it |
 | `MsgAskProof` | Asks the computer of a validator for the proof of such a walk, sealed for it |
 | `MsgDropProof` | Takes that wish and its price back when no proof came for ten minutes |
 | `MsgOfferProofs`, `MsgHandProof` | A validator's computer gives its key for sealed walks, and hands in a proof |
@@ -530,6 +549,7 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
 | `MsgDrill` | Adds sworn guards to an own land, or changes how they stand |
+| `MsgShowOrders` | Opens the sealed formation of a camp whose owner was challenged |
 | `MsgBanner` | Raises the red banner over an own land for a week |
 | `MsgChallenge` | Sets a stake aside, fixes the defence and opens the hour for an attack |
 | `MsgPatron` | Chooses the player's god on a planet, once in each age |

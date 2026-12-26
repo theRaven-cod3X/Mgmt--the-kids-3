@@ -79,7 +79,7 @@ try {
   for (const k of Object.keys(wishes)) if (typeof saved[k] === 'boolean') wishes[k] = saved[k];
 } catch { /* then as they are */ }
 let quiet = 0;
-const tell = (text, grand, high) => { const t = $('told'); t.textContent = text; t.classList.toggle('grand', Boolean(grand)); t.classList.toggle('high', Boolean(high)); t.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(() => t.classList.remove('on'), grand ? 4200 : 2600); };
+const tell = (text, grand, high) => { const t = $('told'); t.textContent = text; t.classList.toggle('grand', Boolean(grand)); t.classList.toggle('high', Boolean(high)); t.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(() => t.classList.remove('on'), Math.max(grand ? 4200 : 2600, text.length * 70)); };
 const el = (tag, name, ...inside) => { const e = document.createElement(tag); if (name) e.className = name; e.append(...inside); return e; };
 const icon = (good, size = 52) => { const c = el('canvas'); c.width = c.height = size; c.setAttribute('aria-hidden', 'true'); goodIcon(c, good); return c; };
 const face = (kind, size = 168) => { const c = el('canvas', 'face'); c.width = c.height = size; c.setAttribute('aria-hidden', 'true'); new Picture(c).portrait(kind); return c; };

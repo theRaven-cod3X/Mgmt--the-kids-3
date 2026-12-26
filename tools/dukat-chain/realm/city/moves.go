@@ -86,6 +86,7 @@ func (c *City) do(name string, a []byte) bool {
 
 // live lets five minutes go by for the city and its people.
 func (c *City) live() {
+	c.turn()
 	c.tick()
 	if c.Minutes%60 == 0 {
 		c.stir()

@@ -508,8 +508,11 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	if err != nil {
 		return nil, err
 	}
-	does := []string{}
-	for _, m := range msgs {
+	does, plain := []string{}, msgs
+	if appoints(msgs) {
+		does, plain = append(does, appointWords()), msgs[2:]
+	}
+	for _, m := range plain {
 		does = append(does, names.tell(m, who.String()))
 	}
 	if inside, err := c.inside(ctx, in); err != nil {

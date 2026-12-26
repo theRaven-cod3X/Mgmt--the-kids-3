@@ -365,9 +365,68 @@ func TestARivalUnderARedBanner(t *testing.T) {
 	require.Contains(t, banner(owner, number).Log, "peace")
 	require.Contains(t, w.send(rival, challenge).Log, "no red banner")
 
+	// A sealed formation. The rival cannot win before the owner has had ten minutes to open it.
+	secret := []byte("thirty-two bytes, and nobody else")[:realm.SecretSize]
+	orders := func(formation uint32) []byte {
+		return realm.SealOrders("dukat-workshop-test", me, 0, number, formation, secret)
+	}
+	show := func(formation uint32) *realm.MsgShowOrders {
+		return &realm.MsgShowOrders{Owner: me, Number: number, Formation: formation, Secret: secret}
+	}
+	meet := func() {
+		t.Helper()
+		w.block(8*24*time.Hour, nil)
+		w.must(owner, &realm.MsgCollect{Owner: me, Numbers: []uint32{number}})
+		require.Zero(t, collect(rival, base).Code)
+		require.Zero(t, banner(owner, number).Code)
+		require.Zero(t, banner(rival, base).Code)
+		w.must(rival, challenge)
+	}
+	sealed := drill(0, land(me).Formation)
+	sealed.Orders = secret[:5]
+	require.Contains(t, w.send(owner, sealed).Log, "32 bytes")
+	sealed.Orders = orders(2)
+	w.must(owner, sealed)
+	require.Contains(t, w.send(owner, sealed).Log, "nothing")
+	require.Contains(t, w.send(owner, show(2)).Log, "after a challenge")
+	meet()
+	c := land(me).Challenge
+	require.EqualValues(t, realm.OrdersWait+realm.ChallengeFor, c.Until-w.now.Unix())
+	early := begin(other, trips+1, tide())
+	early.Raid, early.Owns = &c.Raid, func(n int) bool { return n == int(base) }
+	p, err = pilot.New(early)
+	require.NoError(t, err)
+	require.NoError(t, p.Raid())
+	hasty := &realm.MsgTrip{Player: other, Number: trips + 1, Start: landOf(gate.X, gate.Y), Tide: uint32(early.Tide), Log: p.Log, Raid: &c.Raid}
+	require.Contains(t, w.send(rival, hasty).Log, "still open a sealed formation")
+	require.Contains(t, w.send(owner, show(1)).Log, "does not open")
+	stolen := show(2)
+	stolen.Owner = other
+	require.NotZero(t, w.send(rival, stolen).Code)
+	w.must(owner, show(2))
+	require.NotZero(t, w.send(owner, show(2)).Code, "it is open")
+	require.Empty(t, land(me).Orders)
+	c = land(me).Challenge
+	require.EqualValues(t, 2, c.Raid.Formation)
+	require.NotEqual(t, uint32(2), land(me).Formation, "for this challenge only")
+	attack(c.Raid)
+	require.Equal(t, other, land(me).Conqueror)
+
+	// An owner who is away: the formation that everybody sees counts.
+	w.block(8*24*time.Hour, nil)
+	w.must(owner, sealed)
+	meet()
+	w.block(realm.OrdersWait*time.Second, nil)
+	require.Contains(t, w.send(owner, show(2)).Log, "ten minutes")
+	raid = land(me).Challenge.Raid
+	require.Equal(t, land(me).Formation, raid.Formation)
+	w.block(2*time.Hour, nil)
+	require.NotEmpty(t, land(me).Orders, "nobody learned it")
+
 	// Whoever gets a land decides anew.
 	w.must(owner, &realm.MsgGiveLand{Owner: me, Number: number, To: account(neighbour).String()})
 	require.Zero(t, w.lands()[slices.IndexFunc(w.lands(), func(l realm.LandNFT) bool { return l.Number == number })].BannerUntil)
+	require.Empty(t, w.lands()[slices.IndexFunc(w.lands(), func(l realm.LandNFT) bool { return l.Number == number })].Orders)
 }
 
 func TestAGodAndALabour(t *testing.T) {

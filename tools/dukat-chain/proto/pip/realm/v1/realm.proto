@@ -62,6 +62,59 @@ service Msg {
   rpc AskProof(MsgAskProof) returns (MsgAskProofResponse);
   rpc HandProof(MsgHandProof) returns (MsgHandProofResponse);
   rpc DropProof(MsgDropProof) returns (MsgDropProofResponse);
+  // TakeFind puts what lies beside a wallet on its hidden way into its secret store, and OpenStore brings goods out of that
+  // (realm/find.go). Proofs show that all is right, and not where the wallet is, what it found or what it has.
+  rpc TakeFind(MsgTakeFind) returns (MsgTakeFindResponse);
+  rpc OpenStore(MsgOpenStore) returns (MsgOpenStoreResponse);
+  // ShowOrders opens the sealed formation of a camp whose owner was challenged (realm/orders.go).
+  rpc ShowOrders(MsgShowOrders) returns (MsgShowOrdersResponse);
+}
+
+message MsgShowOrders {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/ShowOrders";
+  string owner = 1;
+  uint32 planet = 2;
+  uint32 number = 3;
+  // What was sealed: its place in realm/raid.go, from 0, and the secret of 32 bytes beside it.
+  uint32 formation = 4;
+  bytes secret = 5;
+}
+
+message MsgShowOrdersResponse {}
+
+message MsgTakeFind {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/TakeFind";
+  string player = 1;
+  uint32 planet = 2;
+  // The mark of the find. The same one gives the same mark on the same hidden way, and nobody else can tell which it is.
+  bytes spent = 3;
+  // The secret store afterwards, sealed.
+  bytes after = 4;
+  bytes proof = 5;
+  // Begin with an empty store, because the seal of the old one is lost. What was in that is lost too.
+  bool fresh = 6;
+}
+
+message MsgTakeFindResponse {}
+
+message MsgOpenStore {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/OpenStore";
+  string player = 1;
+  uint32 planet = 2;
+  // What comes out. Everybody sees that, and nobody sees what stays.
+  Goods goods = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  bytes after = 4;
+  bytes proof = 5;
+}
+
+message MsgOpenStoreResponse {}
+
+// SecretStore is a wallet's store on one planet of which the chain knows only the seal.
+message SecretStore {
+  bytes note = 1;
 }
 
 message MsgSetOut {
@@ -92,6 +145,8 @@ message SettingOut {
   bytes note = 6;
   // How many walks were proved.
   uint32 walks = 7;
+  // The marks of what was found on this way.
+  repeated bytes spent = 8;
 }
 
 // MsgWalkHidden says only that somebody walked over open ground, at most 224 squares far.
@@ -349,6 +404,10 @@ message Challenge {
   int64 until = 3;
   // It goes to the land's owner unless the attack succeeds.
   Goods stake = 4 [(gogoproto.nullable) = false];
+  // The seal of the owner's other formation, and until when they can open it, in seconds since 1970. Nothing once it is
+  // open, or if there was none.
+  bytes orders = 5;
+  int64 orders_until = 6;
 }
 
 message MsgPatron {
@@ -741,6 +800,8 @@ message MsgDrill {
   uint32 formation = 4;
   // The planet it is about.
   uint32 planet = 5;
+  // The seal of another formation (realm/orders.go), or nothing. Whatever was sealed before is gone.
+  bytes orders = 6;
 }
 
 message MsgDrillResponse {
@@ -780,11 +841,13 @@ service Query {
 message QueryProofsRequest {
   // Show the wishes for this validator.
   string operator = 1;
+  // Leave so many of them out, which the caller has seen already.
+  uint32 from = 2;
 }
 
 message QueryProofsResponse {
   repeated ProofHelper helpers = 1 [(gogoproto.nullable) = false];
-  // The first hundred.
+  // At most a hundred. If there are as many, ask again with a higher from.
   repeated ProofWish wishes = 2 [(gogoproto.nullable) = false];
 }
 
@@ -889,6 +952,8 @@ message QueryPlayerResponse {
   repeated GroundMap maps = 3 [(gogoproto.nullable) = false];
   // The proof that this player waits for, if there is one.
   ProofWish wish = 4;
+  // The seal of the secret store. Nothing while that is empty from the start.
+  bytes secret_store = 5;
 }
 
 // LandNFT is 256 by 256 squares of the world that somebody freed.
@@ -919,6 +984,8 @@ message LandNFT {
   // Until when the red banner flies.
   int64 banner_until = 18;
   Challenge challenge = 19;
+  // The seal of a formation that only the owner knows (realm/orders.go).
+  bytes orders = 20;
 }
 
 // AnimalNFT is an animal that somebody won over.

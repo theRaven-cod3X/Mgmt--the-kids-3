@@ -22,10 +22,17 @@ type example struct {
 	Seed       uint32
 	Log        []byte
 	City       map[string]any
-	Spirit     *struct {
-		Animal string
-		Yours  bool
+	Spirit     *animal
+	Turn       *struct {
+		At     int
+		Seed   uint32
+		Spirit *animal
 	}
+}
+
+type animal struct {
+	Animal string
+	Yours  bool
 }
 
 // begin is the new camp in which this player played.
@@ -33,6 +40,12 @@ func (e example) begin(grounds []*Ground) *City {
 	c := Fresh(grounds[e.Land], e.Seed)
 	if e.Spirit != nil {
 		c.Spirit, c.Own = Animal(e.Spirit.Animal), e.Spirit.Yours
+	}
+	if n := e.Turn; n != nil {
+		c.Turn = &Turn{At: n.At, Seed: n.Seed, Spirit: -1}
+		if n.Spirit != nil {
+			c.Turn.Spirit, c.Turn.Own = Animal(n.Spirit.Animal), n.Spirit.Yours
+		}
 	}
 	return c
 }

@@ -151,6 +151,12 @@ func gameWords(msgs []sdk.Msg) string {
 			return gameWords(msgs[:1]) + ". " + gameWords(msgs[1:])
 		}
 	}
+	if appoints(msgs) {
+		if len(msgs) == 2 {
+			return appointWords()
+		}
+		return appointWords() + ". " + gameWords(msgs[2:])
+	}
 	for _, msg := range msgs { // of a brought world the first message speaks for all
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:
@@ -214,6 +220,10 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Let chance set me down somewhere" + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.SetOutFee).String()) + ". Only I will know where, until I hand in my trip"
 		case *realm.MsgWalkHidden:
 			return shownWalk(m.Planet)
+		case *realm.MsgTakeFind:
+			return shownFind(m)
+		case *realm.MsgOpenStore:
+			return shownOpen(m)
 		case *realm.MsgAskProof:
 			return shownAsk(m)
 		case *realm.MsgDropProof:
@@ -224,7 +234,15 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Challenge the owner of " + landName(m.Number) + onPlanet(m.Planet) + ", with goods of mine at stake"
 		case *realm.MsgDrill:
 			if int(m.Formation) < len(realm.Formations) {
-				return fmt.Sprintf("Defend %s. More sworn guards: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(formationName(realm.Formations[m.Formation].Name)))
+				words := fmt.Sprintf("Defend %s. More sworn guards: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(formationName(realm.Formations[m.Formation].Name)))
+				if len(m.Orders) > 0 {
+					words += ". Another formation is sealed, and only I know which"
+				}
+				return words
+			}
+		case *realm.MsgShowOrders:
+			if int(m.Formation) < len(realm.Formations) {
+				return "Open my sealed formation on " + landName(m.Number) + onPlanet(m.Planet) + ": " + strings.ToLower(formationName(realm.Formations[m.Formation].Name)) + ". Everybody sees it then"
 			}
 		case *realm.MsgPatron:
 			if m.God > 0 && int(m.God) <= len(patronNames) {

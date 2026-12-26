@@ -1,4 +1,4 @@
-// Package prove makes the proofs of hidden walks, in one to a few seconds. The chain program never uses it, only the wallet
+// Package prove makes the proofs of hidden walks, finds and secret stores, in up to a few seconds. The chain program never uses it, only the wallet
 // and whoever helps a player.
 package prove
 
@@ -10,6 +10,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254/kzg"
 	"github.com/consensys/gnark/backend"
 	"github.com/consensys/gnark/backend/plonk"
+	"github.com/consensys/gnark/backend/witness"
 	"github.com/consensys/gnark/constraint"
 	"github.com/consensys/gnark/logger"
 
@@ -26,10 +27,16 @@ type keys struct {
 	err   error
 }
 
-// made is worked out once, when the first proof is needed.
-var made = sync.OnceValue(func() (k keys) {
+// made are the keys of each rule, worked out once, when its first proof is needed.
+var made = map[string]func() keys{hidden.WalkRule: keysOf(hidden.WalkRule), hidden.FindRule: keysOf(hidden.FindRule), hidden.TakeRule: keysOf(hidden.TakeRule)}
+
+func keysOf(rule string) func() keys {
+	return sync.OnceValue(func() keys { return setUp(rule) })
+}
+
+func setUp(rule string) (k keys) {
 	logger.Disable() // it would tell how long each proof took, in between the program's own words
-	if k.rules, k.err = hidden.Rules(); k.err != nil {
+	if k.rules, k.err = hidden.Rules(rule); k.err != nil {
 		return k
 	}
 	var srs, other kzg.SRS
@@ -44,10 +51,13 @@ var made = sync.OnceValue(func() (k keys) {
 	srs.Pk.G1 = srs.Pk.G1[:size]
 	k.pk, k.vk, k.err = plonk.Setup(k.rules, &srs, &other)
 	return k
-})
+}
 
-// Key is what everybody needs to check proofs.
-func Key() (plonk.VerifyingKey, error) { return made().vk, made().err }
+// Key is what everybody needs to check proofs of a rule.
+func Key(rule string) (plonk.VerifyingKey, error) {
+	k := made[rule]()
+	return k.vk, k.err
+}
 
 // Prove makes the proof of one walk.
 func Prove(m *hidden.Map, l *hidden.StartList, w hidden.Walk, bound hidden.Number) ([]byte, hidden.Public, error) {
@@ -55,18 +65,48 @@ func Prove(m *hidden.Map, l *hidden.StartList, w hidden.Walk, bound hidden.Numbe
 	if err != nil {
 		return nil, public, err
 	}
-	k := made()
-	if k.err != nil {
-		return nil, public, k.err
-	}
-	// The option hides the walk whatever computers can do one day, not only from those of today.
-	proof, err := plonk.Prove(k.rules, k.pk, all, backend.WithStatisticalZeroKnowledge())
+	proof, err := proves(hidden.WalkRule, all)
 	if err != nil {
 		return nil, public, err
 	}
-	var out bytes.Buffer
-	if _, err := proof.WriteTo(&out); err != nil {
-		return nil, public, err
+	return proof, public, hidden.Verify(public, proof)
+}
+
+// Find makes the proof that a player takes a find into the secret store. "after" is that store then.
+func Find(l *hidden.FindList, f hidden.Find, bound hidden.Number) (proof []byte, public hidden.PublicFind, after hidden.Goods, err error) {
+	all, public, after, err := hidden.WitnessFind(l, f, bound)
+	if err != nil {
+		return nil, public, after, err
 	}
-	return out.Bytes(), public, hidden.Verify(public, out.Bytes())
+	if proof, err = proves(hidden.FindRule, all); err != nil {
+		return nil, public, after, err
+	}
+	return proof, public, after, hidden.VerifyFind(public, proof)
+}
+
+// Take makes the proof that a secret store holds what leaves it.
+func Take(store, out hidden.Goods, salt, afterSalt []byte, bound hidden.Number) (proof []byte, public hidden.PublicTake, left hidden.Goods, err error) {
+	all, public, left, err := hidden.WitnessTake(store, out, salt, afterSalt, bound)
+	if err != nil {
+		return nil, public, left, err
+	}
+	if proof, err = proves(hidden.TakeRule, all); err != nil {
+		return nil, public, left, err
+	}
+	return proof, public, left, hidden.VerifyTake(public, proof)
+}
+
+func proves(rule string, all witness.Witness) ([]byte, error) {
+	k := made[rule]()
+	if k.err != nil {
+		return nil, k.err
+	}
+	// The option hides the secrets whatever computers can do one day, not only from those of today.
+	proof, err := plonk.Prove(k.rules, k.pk, all, backend.WithStatisticalZeroKnowledge())
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	_, err = proof.WriteTo(&out)
+	return out.Bytes(), err
 }

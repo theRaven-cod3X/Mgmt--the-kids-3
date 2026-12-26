@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -78,4 +79,22 @@ func TestAskingAHelperFitsAMemo(t *testing.T) {
 	require.Contains(t, words, "learns where I walk")
 	require.LessOrEqual(t, len(words), 256)
 	require.NotEmpty(t, gameWords([]sdk.Msg{&realm.MsgDropProof{}}))
+}
+
+func TestAHelperSeesBeyondTheFirstHundredWishes(t *testing.T) {
+	for _, n := range []int{0, 3, 100, 101, 250} {
+		var stored []realm.ProofWish
+		for k := range n {
+			stored = append(stored, realm.ProofWish{Walk: uint32(k)})
+		}
+		all, err := everyWish(func(from uint32) (*realm.QueryProofsResponse, error) {
+			left := stored[from:]
+			return &realm.QueryProofsResponse{Wishes: slices.Clone(left[:min(len(left), realm.WishesShown)])}, nil
+		})
+		require.NoError(t, err)
+		require.Equal(t, n, len(all.Wishes))
+		for k, w := range all.Wishes {
+			require.EqualValues(t, k, w.Walk)
+		}
+	}
 }

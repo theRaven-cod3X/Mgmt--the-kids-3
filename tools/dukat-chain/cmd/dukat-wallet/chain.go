@@ -31,8 +31,10 @@ import (
 	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	authtx "github.com/cosmos/cosmos-sdk/x/auth/tx"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	"github.com/cosmos/cosmos-sdk/x/authz"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	"github.com/cosmos/cosmos-sdk/x/feegrant"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	txsigning "github.com/cosmos/cosmos-sdk/x/tx/signing"
@@ -80,6 +82,8 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	std.RegisterInterfaces(registry)
 	authtypes.RegisterInterfaces(registry)
 	banktypes.RegisterInterfaces(registry)
+	authz.RegisterInterfaces(registry)
+	feegrant.RegisterInterfaces(registry)
 	stakingtypes.RegisterInterfaces(registry)
 	distrtypes.RegisterInterfaces(registry)
 	slashingtypes.RegisterInterfaces(registry)
@@ -265,6 +269,26 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 }
 
 func (c *chain) write(ctx context.Context, pub *secp256k1.PubKey, free bool, msgs []sdk.Msg) (*draft, error) {
+	if !free {
+		return c.writeFor(ctx, pub, nil, msgs)
+	}
+	at, err := c.contract(ctx, timelockCode)
+	if err != nil {
+		return nil, err
+	}
+	treasury, err := account(at)
+	if err != nil {
+		return nil, err
+	}
+	d, err := c.writeFor(ctx, pub, treasury, msgs)
+	if err == nil {
+		d.Free = true
+	}
+	return d, err
+}
+
+// writeFor writes a transaction whose fee somebody else may pay.
+func (c *chain) writeFor(ctx context.Context, pub *secp256k1.PubKey, pays sdk.AccAddress, msgs []sdk.Msg) (*draft, error) {
 	from := sdk.AccAddress(pub.Address())
 	number, sequence, err := c.AccountRetriever.GetAccountNumberSequence(c.WithCmdContext(ctx), from)
 	if err != nil {
@@ -281,16 +305,8 @@ func (c *chain) write(ctx context.Context, pub *secp256k1.PubKey, free bool, msg
 	if err := b.SetMsgs(msgs...); err != nil {
 		return nil, err
 	}
-	if free {
-		at, err := c.contract(ctx, timelockCode)
-		if err != nil {
-			return nil, err
-		}
-		treasury, err := account(at)
-		if err != nil {
-			return nil, err
-		}
-		b.SetFeeGranter(treasury)
+	if pays != nil {
+		b.SetFeeGranter(pays)
 	}
 	words := gameWords(msgs)
 	if words != "" {
@@ -326,7 +342,7 @@ func (c *chain) write(ctx context.Context, pub *secp256k1.PubKey, free bool, msg
 	if err := raw.Unmarshal(data); err != nil {
 		return nil, err
 	}
-	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee), Free: free, Warning: warning}
+	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee), Warning: warning}
 	if words != "" {
 		text, err := authsigning.GetSignBytesAdapter(ctx, c.TxConfig.SignModeHandler(), mode,
 			authsigning.SignerData{Address: from.String(), ChainID: c.ChainID, AccountNumber: number, Sequence: sequence, PubKey: pub}, b.GetTx())
@@ -358,7 +374,7 @@ func (c *chain) simulate(ctx context.Context, tx []byte) (sdk.GasInfo, *sdk.Resu
 		return sdk.GasInfo{}, nil, errors.New("the chain has just started and has made no block yet. Try again in a moment")
 	}
 	if res.Response.Code != abci.CodeTypeOK {
-		return sdk.GasInfo{}, nil, plain(errors.New(res.Response.Log))
+		return sdk.GasInfo{}, nil, refusal{plain(errors.New(res.Response.Log))}
 	}
 	var out sdk.SimulationResponse
 	if err := c.Codec.UnmarshalJSON(res.Response.Value, &out); err != nil {
@@ -366,6 +382,9 @@ func (c *chain) simulate(ctx context.Context, tx []byte) (sdk.GasInfo, *sdk.Resu
 	}
 	return out.GasInfo, out.Result, nil
 }
+
+// refusal is what the chain itself says against a transaction, not that nobody could be asked.
+type refusal struct{ error }
 
 func noTimeYet(log string) bool {
 	return strings.Contains(log, "Block (unix) time must never be empty")

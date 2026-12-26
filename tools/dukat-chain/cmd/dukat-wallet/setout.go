@@ -23,8 +23,10 @@ import (
 type sealed struct {
 	Chain   string
 	Secrets map[string][][]byte
-	Stops   map[string][]stop // on hidden ways (unseen.go)
-	Told    []told            // places that a helper knows too (prover.go)
+	Stops   map[string][]stop        // on hidden ways (unseen.go)
+	Told    []told                   // places that a helper knows too (prover.go)
+	Stores  map[string][]secretStore // what is in the secret stores (finds.go)
+	Orders  []order                  // sealed formations (orders.go)
 }
 
 func (all *walks) sealed(address, chain string) sealed {
@@ -104,6 +106,7 @@ type setOutView struct {
 	// Unseen is a hidden way that is under way, and MayHide whether chance can set the wallet down for one.
 	Unseen  *unseenView `json:"unseen,omitempty"`
 	MayHide bool        `json:"mayHide"`
+	Store   *storeView  `json:"store,omitempty"`
 }
 
 // place opens a wallet's sealed place, or the last one of its hidden way. The caller holds the lock.
@@ -132,7 +135,7 @@ func (all *walks) place(w realm.World, chain, address string, planet uint32, p *
 func (all *walks) settingOut(w realm.World, chain, address string, planet uint32, p *realm.QueryPlayerResponse, now time.Time) *setOutView {
 	state, _, at, err := all.place(w, chain, address, planet, p)
 	out := p.SettingOut
-	v := &setOutView{State: state, Fee: inWhole(strconv.Itoa(realm.SetOutFee)), MayHide: len(p.Maps) > 0}
+	v := &setOutView{State: state, Fee: inWhole(strconv.Itoa(realm.SetOutFee)), MayHide: len(p.Maps) > 0, Store: all.storeOf(chain, address, planet, p)}
 	if err == nil {
 		v.Place = &at
 	}
@@ -141,6 +144,9 @@ func (all *walks) settingOut(w realm.World, chain, address string, planet uint32
 		if out.Hidden && !out.Used {
 			v.Unseen = &unseenView{Walks: out.Walks, Left: realm.WalksEach - out.Walks, Steps: hidden.Steps, Fee: inWhole(strconv.Itoa(realm.WalkFee)),
 				HelpFee: inWhole(strconv.Itoa(realm.HelpFee)), Wish: wishOf(p.Wish, now), Told: all.sealed(address, chain).told(out.Note)}
+			if err == nil {
+				v.Unseen.Found = all.finds(w, chain, address, planet, out, hidden.Place{X: int(at.X), Y: int(at.Y)})
+			}
 		}
 	}
 	return v

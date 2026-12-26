@@ -21,9 +21,20 @@ type Walk struct {
 	NewSalt []byte
 }
 
-// Rules is the circuit in the form in which proofs are made.
-func Rules() (constraint.ConstraintSystem, error) {
-	return frontend.Compile(ecc.BN254.ScalarField(), scs.NewBuilder, &walk{})
+// The three rules, by the names of their keys.
+const (
+	WalkRule = "walk"
+	FindRule = "find"
+	TakeRule = "take"
+)
+
+// Rules is a rule in the form in which proofs are made.
+func Rules(name string) (constraint.ConstraintSystem, error) {
+	c, ok := map[string]frontend.Circuit{WalkRule: &walk{}, FindRule: &find{}, TakeRule: &take{}}[name]
+	if !ok {
+		return nil, errors.New("there is no such rule")
+	}
+	return frontend.Compile(ecc.BN254.ScalarField(), scs.NewBuilder, c)
 }
 
 // blockAt is a block's number in the tree: first its place in its land, then the land's.
