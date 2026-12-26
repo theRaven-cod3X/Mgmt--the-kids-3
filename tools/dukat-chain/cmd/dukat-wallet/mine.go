@@ -47,6 +47,8 @@ type digging struct {
 	Chain string `json:"chain"` // the numbers below belong to it
 	Found uint64 `json:"found"`
 	Paid  string `json:"paid"` // in millionths
+	// Owed is what still stood behind a world when everything was sent back, in millionths. It follows when its wait is over.
+	Owed string `json:"owed,omitempty"`
 }
 
 // digView is what the window shows.
@@ -60,6 +62,8 @@ type digView struct {
 	Home    string `json:"home,omitempty"`
 	Found   uint64 `json:"found"`
 	Paid    string `json:"paid"`
+	// Leaving are the stakes that left a world and have not arrived yet.
+	Leaving []leavingView `json:"leaving,omitempty"`
 	// State is off, battery, yours (a search that a person began goes first), coins (too few), nothing (nobody asks),
 	// looking, handing (in) or trouble.
 	State   string `json:"state"`
@@ -194,6 +198,9 @@ func (d *digger) set(in digSet) error {
 	}
 	if in.On != nil {
 		s.On = *in.On
+		if s.On {
+			s.Owed = "" // it works again
+		}
 	}
 	if err := d.keep(s); err != nil {
 		return err
@@ -325,6 +332,9 @@ func (d *digger) step(ctx context.Context) (state string, err error) {
 	s := d.read()
 	if !s.On {
 		d.looking.rest()
+		if s.Owed != "" {
+			_ = d.follow(ctx, s) // it is tried again until it works
+		}
 		return "off", nil
 	}
 	if d.busy() {
@@ -376,12 +386,8 @@ func (d *digger) step(ctx context.Context) (state string, err error) {
 			return "", plain(err)
 		}
 		// A stake that left another world waits seven days, but the chain puts it behind the next world at once.
-		if standing, err := mining.NewQueryClient(c).Solver(ctx, &mining.QuerySolverRequest{Address: who.String()}); err == nil {
-			for _, l := range standing.Leaving {
-				if waits, ok := math.NewIntFromString(l.Amount); ok {
-					has.Amount = has.Amount.Add(waits)
-				}
-			}
+		if waits, _, err := c.leavingWorlds(ctx, who.String()); err == nil {
+			has.Amount = has.Amount.Add(waits)
 		}
 		if has.Amount.LT(least.AddRaw(digReserve)) {
 			d.looking.rest()
@@ -474,13 +480,83 @@ func (d *digger) empty(ctx context.Context) error {
 			}
 		}
 	}
+	owed, _, err := c.leavingWorlds(ctx, who.String())
+	if err != nil {
+		return err
+	}
+	if owed.IsPositive() {
+		s := d.read()
+		s.Chain, s.Owed = c.ChainID, owed.String()
+		if err := d.keep(s); err != nil {
+			return err
+		}
+	}
+	sent, err := c.sendHome(ctx, signs, who, home, nil)
+	if err == nil && !sent && !owed.IsPositive() {
+		return errors.New("there is nothing in it that is worth the fee")
+	}
+	return err
+}
+
+// follow sends the owner what was still behind a world when everything went back, once the chain has paid it out.
+// Nothing else: coins that were put in since then stay.
+func (d *digger) follow(ctx context.Context, s digging) error {
+	signs, who, err := d.signer()
+	if err != nil {
+		return err
+	}
+	c, err := dial(ctx, d.node)
+	if err != nil {
+		return err
+	}
+	if c.ChainID == s.Chain {
+		waits, _, err := c.leavingWorlds(ctx, who.String())
+		if err != nil || waits.IsPositive() {
+			return err
+		}
+		if err := d.own(s.Home); err != nil {
+			return err
+		}
+		owed, ok := math.NewIntFromString(s.Owed)
+		if ok {
+			if _, err := c.sendHome(ctx, signs, who, s.Home, &owed); err != nil {
+				return err
+			}
+		}
+	}
+	s.Owed = ""
+	return d.keep(s)
+}
+
+// leavingWorlds adds up the stakes of a player that have left a world and are not paid out yet, and lists them.
+// A chain from before that wait has none.
+func (c *chain) leavingWorlds(ctx context.Context, player string) (math.Int, []leavingView, error) {
+	sum := math.ZeroInt()
+	standing, err := mining.NewQueryClient(c).Solver(ctx, &mining.QuerySolverRequest{Address: player})
+	if olderChain(err) {
+		return sum, nil, nil
+	} else if err != nil {
+		return sum, nil, plain(err)
+	}
+	var list []leavingView
+	for _, l := range standing.Leaving {
+		if n, ok := math.NewIntFromString(l.Amount); ok {
+			sum = sum.Add(n)
+			list = append(list, leavingView{inDukaty(n), l.FreeAt})
+		}
+	}
+	return sum, list, nil
+}
+
+// sendHome sends what is there, or at most so much, and says whether it was worth the fee.
+func (c *chain) sendHome(ctx context.Context, signs *signer, who sdk.AccAddress, home string, most *math.Int) (bool, error) {
 	has, err := c.balance(ctx, who.String())
 	if err != nil {
-		return plain(err)
+		return false, plain(err)
 	}
 	left := has.Amount.SubRaw(leastSend)
 	if !left.IsPositive() {
-		return errors.New("there is nothing in it that is worth the fee")
+		return false, nil
 	}
 	send := func(n math.Int) intent {
 		return intent{Do: "send", To: home, Amount: strings.TrimSuffix(inDukaty(n), " DUKT")}
@@ -488,21 +564,24 @@ func (d *digger) empty(ctx context.Context) error {
 	// The fee depends on the amount, because a world carries the payment. So it is measured first.
 	msgs, err := c.messages(ctx, who, send(left))
 	if err != nil {
-		return err
+		return false, err
 	}
 	trial, err := c.prepare(ctx, signs.public, msgs...)
 	if err != nil {
-		return err
+		return false, err
 	}
 	var info txtypes.AuthInfo
 	if err := info.Unmarshal(trial.AuthInfo); err != nil {
-		return err
+		return false, err
 	}
 	if n := has.Amount.Sub(info.Fee.Amount.AmountOf(dukat.Denom).MulRaw(5).QuoRaw(4)); n.IsPositive() {
 		left = n
 	}
+	if most != nil {
+		left = math.MinInt(left, *most)
+	}
 	_, err = c.does(ctx, signs, who, send(left))
-	return err
+	return err == nil, err
 }
 
 // view shows the miner, also while no chain runs.
@@ -527,6 +606,9 @@ func (d *digger) view(ctx context.Context) (*digView, error) {
 	}
 	if has, err := c.balance(ctx, at); err == nil {
 		v.Balance = inDukaty(has.Amount)
+	}
+	if _, list, err := c.leavingWorlds(ctx, at); err == nil {
+		v.Leaving = list
 	}
 	if c.ChainID != s.Chain {
 		v.Found, v.Paid = 0, inWhole("0")

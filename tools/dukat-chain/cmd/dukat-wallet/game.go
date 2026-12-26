@@ -180,7 +180,7 @@ func gameWords(msgs []sdk.Msg) string {
 		case *mining.MsgJoinWorld:
 			return "Stake " + inWhole(m.Stake) + " behind world " + short(m.Id)
 		case *mining.MsgLeaveWorld:
-			return "Take my whole stake back from world " + short(m.Id)
+			return "Take my whole stake back from world " + short(m.Id) + ". It arrives 7 days later"
 		case *mining.MsgSolveWorld:
 			return "Hand in a board for world " + short(m.Id)
 		case *realm.MsgTrip:
@@ -471,6 +471,8 @@ type gameView struct {
 	Mail         *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
 	Realm        *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
 	Search       *searchView `json:"search,omitempty"`
+	// Leaving are the stakes of this wallet that left a world and have not arrived yet.
+	Leaving []leavingView `json:"leaving,omitempty"`
 	// The world that the chain chose for this wallet's next lantern game, until that game is handed in.
 	Begun *begunGame `json:"begun,omitempty"`
 
@@ -550,6 +552,9 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		v.Balance = inDukaty(has.Amount)
 		if open, err := ask.LanternGame(ctx, &mining.QueryLanternGameRequest{Player: who.String()}); err == nil && open.Game.Height > 0 {
 			v.Begun = c.tables.view(&open.Game)
+		}
+		if _, v.Leaving, err = c.leavingWorlds(ctx, who.String()); err != nil {
+			return nil, err
 		}
 	}
 	v.Realm = c.realmNow(ctx)
@@ -1128,10 +1133,10 @@ func (p *program) addWorlds(root *cobra.Command) {
 			return err
 		}
 		return p.do(ctx, a[0], intent{Do: "join_world", World: w.ID, Amount: a[2]},
-			fmt.Sprintf("Stake %s behind world %s. You can take it back at any time. A false answer burns %s%% of it", inDukaty(n.Amount), w.ID, g.Burned))
+			fmt.Sprintf("Stake %s behind world %s. You can take it back at any time, and it arrives 7 days later. A false answer burns %s%% of it", inDukaty(n.Amount), w.ID, g.Burned))
 	})
 	about("leave WALLET WORLD", "Take your stake back", two, func(ctx context.Context, _ *gameView, w worldView, a []string) error {
-		return p.do(ctx, a[0], intent{Do: "leave_world", World: w.ID}, "Take your stake back from world "+w.ID)
+		return p.do(ctx, a[0], intent{Do: "leave_world", World: w.ID}, "Take your stake back from world "+w.ID+". It arrives 7 days later")
 	})
 	about("mine WALLET WORLD", "Look for the board an owner asks for, and hand it in", two, p.mine)
 }

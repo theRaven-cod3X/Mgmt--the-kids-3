@@ -221,6 +221,8 @@ export type Game = {
 	height: number;
 	mintFee: string;
 	minStake: string;
+	/** Stakes of this wallet that left a world and have not arrived yet. */
+	leaving?: { amount: string; until: number }[];
 	times: number;
 	burned: string;
 	worlds: World[];
@@ -284,6 +286,8 @@ export type Mining = {
 	home?: string;
 	found: number;
 	paid: string;
+	/** Stakes that left a world and have not arrived yet. */
+	leaving?: { amount: string; until: number }[];
 	state: 'off' | 'battery' | 'yours' | 'coins' | 'nothing' | 'looking' | 'handing' | 'trouble';
 	trouble?: string;
 	world?: string;

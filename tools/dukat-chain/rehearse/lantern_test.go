@@ -77,12 +77,12 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	world := func() answers {
 		seen, problem := visit(t, "/api/game?address="+mine, nil)
 		require.Empty(t, problem)
-		for _, w := range seen["worlds"].([]any) { // everybody's, in no useful order
-			if w := w.(answers); w["id"] == id {
+		for _, w := range seen["worlds"].([]any) { // the other player's world is in the list too
+			if w := w.(answers); w["owner"] == mine {
 				return w
 			}
 		}
-		t.Fatalf("the world %s is not there", id)
+		require.Fail(t, "no world of this player")
 		return nil
 	}
 
@@ -138,9 +138,10 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	require.Contains(t, place["seed"], "~", "its land is the land of the game")
 	near := world()["map"].(answers)
 	require.Equal(t, answers{"e": place["e"], "s": place["s"]}, near["here"])
-	_, problem = carry(t, me, answers{"do": "join_map", "world": id, "name": "Borovo"})
+	// Not a name that ReadyName makes: "Borovo" is one, and a world that has it already may be named again.
+	_, problem = carry(t, me, answers{"do": "join_map", "world": id, "name": "Javorie"})
 	require.Empty(t, problem)
-	require.Equal(t, "Borovo", atlas(mine)["name"])
+	require.Equal(t, "Javorie", atlas(mine)["name"])
 	_, problem = carry(t, me, answers{"do": "join_map", "world": id, "name": "Tarn"})
 	require.NotEmpty(t, problem, "a name is given once")
 
@@ -166,7 +167,7 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	result, problem := carry(t, me, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]})
 	require.Empty(t, problem)
 	require.Equal(t, true, result["accepted"])
-	require.True(t, assertWithin(5*time.Minute, func() bool { return world()["side"] == 512.0 }), "the chain plays the wide board in the next blocks")
+	require.EqualValues(t, 512, world()["side"])
 	film, problem = visit(t, "/api/film?id="+id, nil)
 	require.Empty(t, problem)
 	require.Len(t, film["grown"], 7, "the game, and the board it grew to")
