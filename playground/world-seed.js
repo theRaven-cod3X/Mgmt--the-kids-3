@@ -89,6 +89,22 @@ export function lampsIn(world, step) {
   }
   return lamps;
 }
+/** Where the lanterns of a round on a wide board stand: near nothing that lives there, and far from one another. The practice chain
+ * places them in the same way (tools/dukat-chain/mining/rounds.go). @param {Uint8Array} board @param {() => number} roll @returns {number[]} */
+export function lampsAmong(board, roll) {
+  const n = Math.sqrt(board.length), { many, near } = lampRule(LAMPS.length), least = 2 * near + 1, below = (/** @type {number} */ k) => Math.floor(roll() * k);
+  const empty = (/** @type {number} */ i) => {
+    for (let y = -near; y <= near; y++) for (let x = -near; x <= near; x++) if (board[((Math.floor(i / n) + y + n) % n) * n + (i % n + x + n) % n]) return false;
+    return true;
+  };
+  /** @type {number[]} */
+  const lamps = [];
+  for (let room = n / 2; lamps.length < many && room >= least; room--) for (let looks = room === least ? 4000 : 40; looks > 0 && lamps.length < many; looks--) {
+    const i = below(n * n);
+    if (empty(i) && lamps.every((one) => apartOn(i, one, n) >= room)) lamps.push(i);
+  }
+  return lamps;
+}
 /** 1 for every square inside the dashed lines, where nobody may draw. @param {number} world @param {number} step @param {readonly number[]} [lamps] @returns {Uint8Array} */
 export function closedIn(world, step, lamps = lampsIn(world, step)) {
   const n = stepAt(step).size, { near } = lampRule(step), closed = new Uint8Array(n * n);
