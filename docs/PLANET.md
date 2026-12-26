@@ -24,7 +24,7 @@ After 16,000 generations life lies evenly over the whole board. It has no sea an
 - **Land and sea.** The hash of the finished board, together with the chain's name, gives the seed for the same map maker that draws every [world of the game](REALM.md). The chain takes the first seed that gives enough big continents. Nobody can choose it, because nobody knows the board before it is finished.
 - **Who lives where.** Each land of 256 by 256 squares reads its own piece of the board. What is alive there and lasts are the places of its animals. A piece holds hundreds of them, so the chain keeps 28 to 52 for a land, about 40 on average. Animals in the sea are left out.
 
-Every computer works out the same land. It is then a world of the game like the others, called "Shared planet 1" until it gets a name. Everybody can walk on the first one. A later one is reached by ship.
+Every computer works out the same land. It is then a world of the game like the others, called "Shared planet 1" until it gets a name. Everybody can walk on the first one. A later one waits until a common planet comes to life on the [map of all planets](JOINED-MAP.md), takes that place, and is reached by ship.
 
 ## The next planet
 

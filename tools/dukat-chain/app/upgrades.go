@@ -229,3 +229,6 @@ func silenceIsFree(ctx context.Context, a *App) error {
 	params.SlashFractionDowntime = math.LegacyZeroDec()
 	return a.Slashing.SetParams(ctx, params)
 }
+
+// partsBecomePlaces moves the parts of the first planet that ships had found to the map of all planets.
+func partsBecomePlaces(ctx context.Context, a *App) error { return a.Realm.PartsBecomePlaces(ctx) }

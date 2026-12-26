@@ -697,6 +697,7 @@ const STEPS = {
   'planet-look': (w) => ['Now find your planet', 'It often takes less than a minute.', 'Start the search', quietly(() => search(w.id, true))],
   'planet-looking': (w, s) => ['Looking for your planet', searching(s)],
   'planet-found': (w, s) => ['Your planet is found', 'Sign once more, and it opens.', 'Open its planet', press({ do: 'find_planet', world: w.id, nonce: s.nonce }, opened)],
+  join: (w) => ['As wide as a planet', 'Your world is finished. Now it becomes a planet of its own. Give it a name, and pick its place on the map of all planets.', 'Name your planet', () => { location.href = 'map.html#world=' + w.id; }],
   visit: (w) => ['Your planet is open', w.planet.name + ' waits for you in the big world.', 'Go there', () => { location.href = 'realm.html#planet=' + w.planet.id; }],
   done: () => ['As wide as a planet', 'Your world is finished, and it stays yours.', 'Begin another world', () => { choose('new'); show(); }],
 };

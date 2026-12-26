@@ -97,6 +97,9 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 	if msg, ok, err := bridgeMessage(from, in); ok {
 		return msg, true, err
 	}
+	if msg, ok, err := atlasMessage(from, in); ok {
+		return msg, true, err
+	}
 	return shipMessage(from, in)
 }
 
@@ -256,11 +259,13 @@ func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealm
 	return now, lands, animals, nil
 }
 
-// worldOf is a planet as a trip needs it, with the finished board on its first land.
-func worldOf(now *realm.QueryRealmResponse) realm.World {
+// worldOf is a planet as a trip needs it, with the finished board on its first land or on all of it.
+func (c *chain) worldOf(now *realm.QueryRealmResponse) realm.World {
 	w := realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
-	if now.Planet.Id > 0 && !now.Planet.IsPart() {
-		w.Grown = &realm.Grown{Land: int(now.Planet.First), Board: now.Board}
+	if p := now.Planet; p.Opened() {
+		w.Grown = &realm.Grown{Land: int(p.First), Board: now.Board}
+	} else if p.Shared > 0 || p.Whole() {
+		w.Herds = &board{c.NodeURI, c.ChainID, p.Shared, p.World}
 	}
 	return w
 }
@@ -276,9 +281,15 @@ type planetView struct {
 	East  int32  `json:"east"`
 	South int32  `json:"south"`
 	Found bool   `json:"found,omitempty"` // this wallet's ship found it
+	// Joined planets lie on the one map of all planets (atlas.go). They are shown like parts of Slovjacko, the middle of it.
+	Joined bool `json:"joined,omitempty"`
 }
 
 func viewOfPlanet(p realm.Planet, who sdk.AccAddress) planetView {
+	if p.Joined {
+		return planetView{ID: p.Id, Name: planetName(p), Mine: who != nil && p.Founder == who.String(), World: p.World,
+			East: p.MapEast, South: p.MapSouth, Found: who != nil && p.Finder == who.String(), Joined: true}
+	}
 	return planetView{ID: p.Id, Name: planetName(p), Mine: who != nil && p.Founder == who.String() && !p.IsPart(), World: p.World,
 		Of: p.Root(), East: p.East, South: p.South, Found: who != nil && p.Finder == who.String()}
 }
@@ -340,10 +351,17 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 	if err != nil {
 		return nil, err
 	}
+	s, err := c.sight(ctx, who)
+	if err != nil && now.Planet.Joined { // a chain from before the map has no travellers
+		return nil, err
+	}
 	out := []planetView{}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	for _, p := range found {
+		if !s.sees(p) {
+			continue
+		}
 		tide := now.Realm.TideOf(p.Born, status.SyncInfo.LatestBlockTime.Unix())
 		one := viewOfPlanet(p, who)
 		one.Tide = tide
@@ -392,7 +410,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	if err != nil {
 		return nil, err
 	}
-	g, w := now.Realm, worldOf(now)
+	g, w := now.Realm, c.worldOf(now)
 	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
 		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
@@ -402,7 +420,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	for _, l := range realm.Lairs(g.Seed) {
 		v.Lairs = append(v.Lairs, lairView{l, l.Land(), !realm.Dry(w.Look(l.X, l.Y, 1, 1).Tiles[0])})
 	}
-	if number > 0 && !now.Planet.IsPart() {
+	if now.Planet.World != "" {
 		v.First = &now.Planet.First
 	}
 	me := who.String()
@@ -472,7 +490,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	for i := range v.Did {
 		v.Did[i] = player.Did(i)
 	}
-	v.Reached = player.Reached(number)
+	v.Reached = player.Reached(number) || now.Planet.Shared == 1
 	v.Holds = max(0, player.HoldsUntil-status.SyncInfo.LatestBlockTime.Unix())
 	if t := all.trip(me); t != nil {
 		if t.chain == c.ChainID && t.planet != number {
@@ -650,11 +668,11 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	if err != nil {
 		return nil, plain(err)
 	}
-	if !p.Player.Reached(ask.Planet) {
+	if !p.Player.Reached(ask.Planet) && now.Planet.Shared != 1 {
 		return nil, errors.New("this planet lies across the ocean. Sail there first")
 	}
 	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
-	s := realm.Start{World: worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
+	s := realm.Start{World: c.worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
 	if bridges, err := c.bridges(r.Context(), ask.Planet); err == nil { // an older chain has none
 		s.Bridges, t.knows = finished(bridges, everyAge)
 	}
@@ -746,6 +764,12 @@ func (all *walks) do(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	whole := false
+	defer func() {
+		if !whole { // a land's board could not be read (atlas.go). The trip goes on from where it was written down
+			delete(all.all, ask.Address)
+		}
+	}()
 	var said []string
 	why := ""
 	for range max(1, min(ask.Times, 10)) {
@@ -758,6 +782,7 @@ func (all *walks) do(r *http.Request) (any, error) {
 		}
 		said = append(said, t.Said...)
 	}
+	whole = true
 	all.save(t)
 	v := t.view()
 	v.Said, v.Why = said, why

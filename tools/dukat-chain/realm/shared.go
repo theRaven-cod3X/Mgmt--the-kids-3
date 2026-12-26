@@ -92,7 +92,7 @@ func (k Keeper) drawShared(ctx context.Context) error {
 	return kv.Set(seekKey, binary.BigEndian.AppendUint64(nil, nonce))
 }
 
-// Herds gives the board that a shared planet grew from, land by land, packed as Grown.Board.
+// Herds gives the board that a whole planet grew from, land by land, packed as Grown.Board.
 type Herds interface {
 	Piece(x, y int) []byte
 }
@@ -101,13 +101,19 @@ type Herds interface {
 type herds struct {
 	ctx   context.Context
 	games Games
-	which uint32
+	from  Planet
 }
 
 func (h herds) Piece(x, y int) []byte {
-	piece, err := h.games.SharedPiece(h.ctx, h.which, x, y)
+	var piece []byte
+	var err error
+	if h.from.Shared > 0 {
+		piece, err = h.games.SharedPiece(h.ctx, h.from.Shared, x, y)
+	} else {
+		piece, err = h.games.WholePiece(h.ctx, h.from.World, x, y)
+	}
 	if err != nil {
-		panic(sdkerrors.ErrLogic.Wrapf("a shared planet: %s", err))
+		panic(sdkerrors.ErrLogic.Wrapf("the board of a planet: %s", err))
 	}
 	return piece
 }

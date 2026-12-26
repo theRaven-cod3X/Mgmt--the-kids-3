@@ -209,6 +209,12 @@ func gameWords(msgs []sdk.Msg) string {
 			return fmt.Sprintf("Hand in voyage %d of ship %d, to %s", m.Number, m.Ship, toPlanet(m.To))
 		case *realm.MsgGiveShip:
 			return fmt.Sprintf("Give ship %d to %s", m.Id, m.To)
+		case *realm.MsgJoinMap:
+			return "Make world " + short(m.World) + " the planet " + m.Name + " and ask for a place on the map. Everybody can see the name, and it stays for good"
+		case *realm.MsgTakePlace:
+			return "Lay the planet of world " + short(m.World) + " " + whereOnMap(m.East, m.South) + ", for good"
+		case *realm.MsgMoveOn:
+			return "Move my base to " + whereOnMap(m.East, m.South)
 		case *realm.MsgAskPlanet:
 			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World)
 		case *realm.MsgDropPlanet:
@@ -269,6 +275,7 @@ type worldView struct {
 	Asked       *growth       `json:"asked,omitempty"`   // what the owner asks for now
 	Carries     *carries      `json:"carries,omitempty"`
 	Opens       bool          `json:"opens,omitempty"`  // it is big enough to open a planet, and has not yet (realm.go)
+	Joins       bool          `json:"joins,omitempty"`  // it is as wide as a planet, and has no place on the map yet (atlas.go)
 	Sought      *sought       `json:"sought,omitempty"` // its owner asks for one now
 	Planet      *planetView   `json:"planet,omitempty"` // the one it has opened
 }
@@ -520,14 +527,18 @@ func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) e
 	for i := range v.Worlds {
 		w := &v.Worlds[i]
 		for _, p := range planets {
-			if p.World == w.ID {
-				w.Planet = &planetView{ID: p.Id, Name: p.Name, Mine: who != nil && p.Founder == who.String()}
+			if p.World == w.ID && (w.Planet == nil || p.Joined) {
+				w.Planet = &planetView{ID: p.Id, Name: p.Name, Mine: who != nil && p.Founder == who.String(), Joined: p.Joined}
 			}
 		}
 		for _, a := range asks {
 			if a.World == w.ID {
 				w.Sought = &sought{a.Name, inWhole(a.Fee), who != nil && a.Owner == who.String()}
 			}
+		}
+		if w.Side >= realm.Side && now.Planet.Joined {
+			w.Joins = w.Planet == nil || !w.Planet.Joined
+			continue
 		}
 		w.Opens = w.Planet == nil && w.Sought == nil && w.Settled && w.Side >= realm.PlanetBoard
 	}

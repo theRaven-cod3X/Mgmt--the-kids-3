@@ -92,26 +92,40 @@ func (s server) Sail(ctx context.Context, msg *MsgSail) (*MsgSailResponse, error
 	}
 	now := sdk.UnwrapSDKContext(ctx)
 	to, found := (*site)(nil), false
-	if msg.Beyond == 0 {
+	switch {
+	case msg.Beyond == 0:
 		to, err = s.on(ctx, msg.To)
-	} else {
+	case from.Joined:
+		to, found, err = s.sideways(ctx, from, msg.Beyond, who)
+	default:
 		to, found, err = s.beyond(ctx, from, msg.Beyond, who.String())
 	}
 	if err != nil {
 		return nil, err
+	}
+	if to.Joined {
+		if err := s.reach(ctx, who, to); err != nil {
+			return nil, err
+		}
 	}
 	leaves, err := from.player(ctx, who)
 	if err != nil {
 		return nil, err
 	}
 	planks := leaves.Planks()
-	v, err := ReplayVoyage(Passage{Planks: planks, From: from.Seed, To: to.Seed, Length: Way(from.Planet, to.Planet), Player: who.String(), Ship: one.Id, Number: msg.Number}, msg.Log,
+	coast, other, length := Crossing(from.Planet, to.Planet)
+	v, err := ReplayVoyage(Passage{Planks: planks, From: coast, To: other, Length: length, Player: who.String(), Ship: one.Id, Number: msg.Number}, msg.Log,
 		func(work uint64) { now.GasMeter().ConsumeGas(work/workPerGas, "replay a voyage") })
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
-	if found { // the voyage was good, so the planet grows
-		if err := s.grow(ctx, to); err != nil {
+	if found { // the voyage was good, so the map or the planet grows
+		if to.Joined {
+			to, err = s.discover(ctx, to.Spot(), to.Finder)
+		} else {
+			err = s.grow(ctx, to)
+		}
+		if err != nil {
 			return nil, err
 		}
 	}

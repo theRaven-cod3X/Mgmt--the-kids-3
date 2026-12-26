@@ -41,6 +41,12 @@ service Msg {
   rpc HelpBridge(MsgHelpBridge) returns (MsgHelpBridgeResponse);
   // LeaveBridge gives a role up and takes its goods back, as long as the bridge does not stand.
   rpc LeaveBridge(MsgLeaveBridge) returns (MsgLeaveBridgeResponse);
+  // JoinMap turns a finished board as wide as a planet into one, and asks for places on the map of all planets.
+  rpc JoinMap(MsgJoinMap) returns (MsgJoinMapResponse);
+  // TakePlace lays it on one of the places that the chain offered.
+  rpc TakePlace(MsgTakePlace) returns (MsgTakePlaceResponse);
+  // MoveOn makes another place the player's base.
+  rpc MoveOn(MsgMoveOn) returns (MsgMoveOnResponse);
 }
 
 message MsgHelpBridge {
@@ -278,6 +284,99 @@ message Planet {
   // It has no founder and no first land. Everybody may walk on the first one. A ship sails to the later ones.
   string board = 15;
   uint32 shared = 16;
+  // Whether it lies on the one map of all planets, and how many places east and south of the first planet (realm/atlas.go).
+  // If it has a world too, the whole of it grew from that game's board, which says who lives where.
+  bool joined = 17;
+  sint32 map_east = 18;
+  sint32 map_south = 19;
+}
+
+// MsgJoinMap costs what the NFT of the planet's first land costs. Sent again, it changes the name. It also asks for other
+// places, if a week is over or one of the three is taken.
+message MsgJoinMap {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/JoinMap";
+  string owner = 1;
+  // A game whose board is 16,384 squares wide.
+  string world = 2;
+  string name = 3;
+}
+
+message MsgJoinMapResponse {}
+
+message MsgTakePlace {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/TakePlace";
+  string owner = 1;
+  string world = 2;
+  // One of the offers, from 1. A place and not only its number, so that nobody takes one that they have not seen.
+  uint32 offer = 3;
+  sint32 east = 4;
+  sint32 south = 5;
+}
+
+message MsgTakePlaceResponse {
+  uint32 planet = 1;
+  // The common planets that came to life between three others.
+  repeated uint32 born = 2;
+}
+
+// MsgMoveOn goes to one of the eight places around the base once all of them are conquered. To an own planet and to an
+// earlier base a player may always go.
+message MsgMoveOn {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/MoveOn";
+  string player = 1;
+  sint32 east = 2;
+  sint32 south = 3;
+}
+
+message MsgMoveOnResponse {}
+
+// Place lies so many places east and south of the first planet.
+message Place {
+  option (gogoproto.equal) = true;
+  sint32 east = 1;
+  sint32 south = 2;
+}
+
+// Offer is a free place, and why it is one of the three: home, frontier, middle or beside.
+message Offer {
+  string kind = 1;
+  Place place = 2 [(gogoproto.nullable) = false];
+}
+
+// Joining is a planet that has no place yet.
+message Joining {
+  string world = 1;
+  string owner = 2;
+  string name = 3;
+  // The hash of the game's board, and the seed that the chain found with it.
+  string board = 4;
+  uint64 nonce = 5;
+  string seed = 6;
+  // They come with the block after the seed.
+  repeated Offer offers = 7 [(gogoproto.nullable) = false];
+  // When they came, in seconds since 1970.
+  int64 drawn = 8;
+}
+
+// Traveller is where a player stands on the map of all planets.
+message Traveller {
+  Place base = 1 [(gogoproto.nullable) = false];
+  // Earlier bases.
+  repeated Place stood = 2 [(gogoproto.nullable) = false];
+  // The places of the planets this player laid on the map.
+  repeated Place own = 3 [(gogoproto.nullable) = false];
+}
+
+// Neighbour is one of the eight places around a base.
+message Neighbour {
+  Place place = 1 [(gogoproto.nullable) = false];
+  // Whether a planet lies there, and its number.
+  bool known = 2;
+  uint32 planet = 3;
+  bool conquered = 4;
 }
 
 // PlanetAsk is a finished game that waits for its planet.
@@ -431,6 +530,19 @@ service Query {
   rpc Ships(QueryShipsRequest) returns (QueryShipsResponse);
   // Bridges lists those of a planet that somebody has begun, by their ages.
   rpc Bridges(QueryBridgesRequest) returns (QueryBridgesResponse);
+  // Traveller is a player's base on the map of all planets, the eight places around it, and planets that have no place yet.
+  rpc Traveller(QueryTravellerRequest) returns (QueryTravellerResponse);
+}
+
+message QueryTravellerRequest {
+  string address = 1;
+}
+
+message QueryTravellerResponse {
+  Traveller traveller = 1 [(gogoproto.nullable) = false];
+  // From the north-west, row by row.
+  repeated Neighbour around = 2 [(gogoproto.nullable) = false];
+  repeated Joining joining = 3 [(gogoproto.nullable) = false];
 }
 
 message QueryBridgesRequest {

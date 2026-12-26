@@ -69,7 +69,9 @@ On such a planet a new NFT costs the same 0.01 dukát, half burned and half for 
 
 ## A planet has no end
 
-A planet begins with one part of 16,384 × 16,384 squares, with open sea around it. A ship that [sails](#voyages) past the northern, eastern, southern or western edge finds the next part, which is as big. So a planet grows where people go, and nobody sets a limit to it.
+**Slovjacko lies on the [map of all planets](JOINED-MAP.md)**, and past its edges lie other planets. The rest of this chapter is about planets outside that map, which are those opened from a board of 256 × 256.
+
+Such a planet begins with one part of 16,384 × 16,384 squares, with open sea around it. A ship that [sails](#voyages) past the northern, eastern, southern or western edge finds the next part, which is as big. So a planet grows where people go, and nobody sets a limit to it.
 
 - The first captain who hands in such a voyage is kept as the part's finder. That is an honour without any payment.
 - What a part looks like follows from the planet's seed and its place. Everybody who sails that way finds the same one. It has at least three continents with room for 100 lands each. The chain looks at one to three seeds for that, about 10 milliseconds each, and the voyage pays the gas.
@@ -82,6 +84,8 @@ On the map, zoom out past the whole part to see its neighbours. A question mark 
 ## Voyages
 
 One endless ocean lies between the planets, and only a ship crosses it. Everybody can walk in Slovjacko. A trip on another planet begins only after a ship of the player's has arrived there once, or if the player opened the planet or owns a land on it.
+
+On the [map of all planets](JOINED-MAP.md) a ship reaches the eight places around the player's base. The sea is 256 squares long to the next one, and 64 longer for each crossing more.
 
 **A ship** takes 200 wood and 40 fish from the player's store on one planet, and the usual 0.01 dukát for a new NFT. It is built in the map room and lies at that planet. It keeps its name, who built it, its voyages, how often a storm hit it, and its longest way. Its owner can give it away, and it may lie anywhere. No goods and no NFTs travel with it.
 
@@ -472,6 +476,9 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | `MsgAskPlanet` | Sets a fee aside and keeps the finished board, so that the owner can look for its planet |
 | `MsgDropPlanet` | Stops that and gives the fee back |
 | `MsgFindPlanet` | Hands in a number. If it is an answer, the planet opens. Only the owner of the game can |
+| `MsgJoinMap` | Names a finished board's planet and asks for three places on the [map](JOINED-MAP.md) |
+| `MsgTakePlace` | Takes one of the three |
+| `MsgMoveOn` | Makes a planet the player's base, once all eight around the last one are conquered |
 
 While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills, banners, challenges, planets and help for a bridge wait. Giving an NFT away, leaving a bridge and taking a planet's fee back still work.
 

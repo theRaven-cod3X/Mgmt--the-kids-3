@@ -100,6 +100,29 @@ func (k Keeper) Piece(ctx context.Context, id string, x, y uint32) ([]byte, erro
 	return piece(k.store.OpenKVStore(ctx), widePieces(id, w.Side), int(x), int(y))
 }
 
+// WholeBoard is a world's owner and the hash of its board, once that is as wide as a planet.
+func (k Keeper) WholeBoard(ctx context.Context, id string) (owner, hash string, err error) {
+	w, err := k.world(ctx, id)
+	if err != nil {
+		return "", "", err
+	}
+	if w.Width() < planetSide {
+		return "", "", sdkerrors.ErrInvalidRequest.Wrap("this world has to grow to 16,384 by 16,384 squares first")
+	}
+	var last Revision
+	if found, err := k.load(ctx, key(revisionPrefix, id, binary.BigEndian.AppendUint32(nil, w.Revision)...), &last); err != nil {
+		return "", "", err
+	} else if !found {
+		return "", "", sdkerrors.ErrLogic.Wrap("this world has no last revision")
+	}
+	return w.Owner, last.BoardHash, nil
+}
+
+// WholePiece is one land of such a board. It always comes from the store, so it costs the same on every node.
+func (k Keeper) WholePiece(ctx context.Context, id string, x, y int) ([]byte, error) {
+	return k.Piece(ctx, id, uint32(x), uint32(y))
+}
+
 // open reads a world's board and lays it in the top left corner of one of side n.
 func (k Keeper) open(ctx context.Context, w World, n int) (*board, error) {
 	kv := k.store.OpenKVStore(ctx)

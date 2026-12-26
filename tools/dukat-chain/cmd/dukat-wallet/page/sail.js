@@ -154,7 +154,7 @@ function ended() {
 sends($('end').querySelector('form'), () => { const t = trip; return [{ do: 'sail' }, (result, fee) => {
   trip = null;
   show();
-  tell(t.name + ' lies at ' + goal(t), (result.found ? 'Nobody had been there before. The planet has grown, and you are remembered as the finder. ' : '') + (result.first ? 'From now on you can walk there. ' : '') + landed(result, fee));
+  tell(t.name + ' lies at ' + goal(t), (result.found ? 'Nobody had been there before, and you are remembered as the finder. ' : '') + (result.first ? 'From now on you can walk there. ' : '') + landed(result, fee));
 }]; });
 
 // ---------- the page ----------
@@ -182,13 +182,15 @@ function options(select, all) {
   select.replaceChildren(...all.map(([value, textContent]) => el('option', { value, textContent })));
   if (all.some(([v]) => String(v) === was)) select.value = was;
 }
-let wanted = Number(new URLSearchParams(location.hash.slice(1)).get('to')) || 0;
+const link = new URLSearchParams(location.hash.slice(1)), past = Number(link.get('past')) || 0; // as map.html writes it
+let wanted = past ? 'past-' + past : Number(link.get('to')) || 0, first = Number(link.get('ship')) || 0;
 /** Where the chosen ship can go. */
 function ways() {
   const one = seen.ships.find((s) => s.id === Number($('ship').value));
   if (!one) return;
   const here = seen.planets.find((p) => p.id === one.planet);
-  const fresh = !seen.endless || !here ? [] : EDGES.map(([x, y, name], i) => ({ i, name, x: here.east + x, y: here.south + y })).filter((e) => !seen.planets.some((p) => p.of === here.of && p.east === e.x && p.south === e.y));
+  const fresh = !seen.endless || !here ? [] : EDGES.map(([x, y, name], i) => ({ i, name, x: here.east + x, y: here.south + y })).filter((e) => !seen.planets.some((p) => p.of === here.of && p.east === e.x && p.south === e.y))
+    .filter((e) => !here.joined || !seen.base || Math.max(Math.abs(e.x - seen.base.e), Math.abs(e.y - seen.base.s)) < 2); // the others are still hidden
   options($('to'), [...seen.planets.filter((p) => p.id !== one.planet).map((p) => [p.id, p.name]), ...fresh.map((e) => ['past-' + (e.i + 1), 'Past the ' + e.name + ' edge, where nobody has been'])]);
   if (wanted && wanted !== one.planet) { $('to').value = wanted; wanted = 0; }
   $('begin').querySelector('.go').disabled = !$('to').value;
@@ -213,6 +215,7 @@ function show() {
   $('own').hidden = !page.me || sailing();
   $('price').textContent = 'A ship takes ' + seen.cost.wood + ' wood and ' + seen.cost.fish + ' fish from your harvest on one planet, and the fee for a new NFT. Build it in the map room of that planet.';
   options($('ship'), seen.ships.map((s) => [s.id, s.name + ', at ' + named(s.planet)]));
+  if (first && seen.ships.some((s) => s.id === first)) { $('ship').value = first; first = 0; }
   ways();
   const waits = trip?.arrived ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: trip.name + ' has arrived' }), el('p', { className: 'quiet', textContent: 'Hand the voyage in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
   if ($('waits').children.length !== waits.length) $('waits').replaceChildren(...waits);

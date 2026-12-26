@@ -19,7 +19,8 @@ const saveEvery = 2 * time.Second
 
 type keptWalk struct {
 	realm.Start
-	Owns                       []int // it stands before Start.Owns, which is a function
+	Owns                       []int  // it stands before Start.Owns, which is a function
+	Herds                      *board // and this one before Start.Herds, which can be anything
 	Planet                     uint32
 	Chain                      string
 	Gate, Companion, Knows     uint32
@@ -110,8 +111,13 @@ func (all *walks) save(t *walk) {
 		return
 	}
 	t.saved = time.Now()
-	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
+	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Owned: numbers(t.owned),
 		Animals: numbers(t.animals), Log: t.log, Tick: t.Tick, AtX: t.X, AtY: t.Y, HeartsLeft: t.Hearts})
+}
+
+func boardOf(w realm.World) *board {
+	b, _ := w.Herds.(*board)
+	return b
 }
 
 // trip is a wallet's trip, from memory or from its file, or nil. The caller holds the lock.
@@ -124,6 +130,9 @@ func (all *walks) trip(address string) *walk {
 		return nil
 	}
 	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, mine: setOf(k.Owns), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
+	if k.Herds != nil {
+		k.Start.Herds = k.Herds
+	}
 	k.Start.Owns = func(land int) bool { return t.mine[land] }
 	var err error
 	if t.Trip, err = again(k.Start, k.Log, nil); err != nil || t.Tick != k.Tick || t.X != k.AtX || t.Y != k.AtY || t.Hearts != k.HeartsLeft {

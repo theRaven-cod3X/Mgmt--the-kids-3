@@ -148,4 +148,73 @@ func TestAShipCrossesTheOcean(t *testing.T) {
 	require.Contains(t, part["name"], ", 1 east")
 	_, problem = visit(t, "/api/realm/begin", answers{"address": other, "planet": 2, "start": realm.Gates(east)[0].Land()})
 	require.Empty(t, problem)
+
+	// Slovjacko lies on the map of all planets. Past its edge the ship finds a common planet, and a land of it is freed there.
+	steer := func(from, to realm.Planet, number uint64) {
+		t.Helper()
+		coast, far, length := realm.Crossing(from, to)
+		_, log, err := pilot.Cross(realm.Passage{From: coast, To: far, Length: length, Player: other, Ship: 1, Number: number})
+		require.NoError(t, err)
+		for _, b := range log {
+			for left := int(b>>4) + 1; left > 0; left -= 10 {
+				_, problem := visit(t, "/api/ships/steer", answers{"address": other, "way": b & 15, "times": min(left, 10)})
+				require.Empty(t, problem)
+			}
+		}
+	}
+	home := realm.Planet{Seed: seeds[0], Joined: true}
+	_, problem = visit(t, "/api/ships/sail", answers{"address": other, "ship": 1, "to": 0})
+	require.Empty(t, problem)
+	steer(realm.Planet{Id: 2, Seed: east, Of: 1, East: 1}, home, 4)
+	do(friend, answers{"do": "sail"})
+	atlas := func() answers {
+		t.Helper()
+		all, problem := visit(t, "/api/map?address="+other, nil)
+		require.Empty(t, problem)
+		return all
+	}
+	require.Len(t, atlas()["spots"], 1)
+	require.Len(t, atlas()["around"], 8)
+	require.Contains(t, signAndSend(t, friend, answers{"do": "move_on", "east": 1, "south": 0}), "free a land on each of the eight")
+	_, problem = visit(t, "/api/ships/sail", answers{"address": other, "ship": 1, "beyond": 2})
+	require.Empty(t, problem)
+	steer(home, realm.Planet{Joined: true, MapEast: 1}, 5)
+	found = do(friend, answers{"do": "sail"})
+	require.Equal(t, []any{true, true, 3.0}, []any{found["first"], found["found"], found["planet"]})
+	around := func() answers {
+		t.Helper()
+		for _, one := range atlas()["around"].([]any) {
+			if one := one.(answers); one["e"] == 1.0 && one["s"] == 0.0 {
+				return one
+			}
+		}
+		return nil
+	}
+	require.Equal(t, answers{"e": 1.0, "s": 0.0, "planet": 3.0, "conquered": false}, around())
+	common := atlas()["spots"].([]any)[1].(answers)
+	require.Equal(t, []any{"common", 1.0, 0.0, true}, []any{common["kind"], common["e"], common["s"], common["found"]})
+	freeLand(t, friend, 3, realm.Start{World: realm.World{Seed: common["seed"].(string)}, Room: realm.LandsEach}, realm.Gates(common["seed"].(string)))
+	require.Equal(t, true, around()["conquered"])
+	require.Contains(t, signAndSend(t, friend, answers{"do": "move_on", "east": 1, "south": 0}), "7 are left")
+}
+
+// freeLand walks a trip from one of these gates that beats a land's guards and builds a camp there, and hands it in.
+func freeLand(t *testing.T, key *secp256k1.PrivKey, planet uint32, start realm.Start, gates []realm.Gate) {
+	t.Helper()
+	start.Player, start.Number, start.Friend = sdk.AccAddress(key.PubKey().Address()).String(), 1, -1
+	var err error
+	for _, gate := range gates {
+		start.X, start.Y = gate.X, gate.Y
+		var trip *pilot.Pilot
+		if trip, err = pilot.Trip(start); err != nil {
+			continue
+		}
+		_, problem := visit(t, "/api/realm/begin", answers{"address": start.Player, "planet": planet, "start": gate.Land()})
+		require.Empty(t, problem)
+		walk(t, start.Player, trip.Log)
+		_, problem = carry(t, key, answers{"do": "trip"})
+		require.Empty(t, problem)
+		return
+	}
+	require.NoError(t, err)
 }
