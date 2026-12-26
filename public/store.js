@@ -82,6 +82,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {unknown} [dreams]
  * @property {{ value?: string, ageGroup?: string | null }} [answers] from older versions
  * @property {Record<string, string>} [stickers] Pip's twelve stations: station ('01' to '12') → the world that earned it
+ * @property {import('./saved-planets.js').SavedPlanet[]} [planets] planets this player named, kept with the player on this device
  * @property {import('./score-book.js').Results} [arcade] Private best runs, bounded to ten scores per game.
  */
 /** @typedef {{ ref: string, at: string, kind: 'world' | 'name' }} ReportReceipt a report sent from this device: its number, when, and what it was about */

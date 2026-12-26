@@ -195,3 +195,23 @@
 .sw-near .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
 .shared-world[data-mode="planet"] .sw-frame { min-height: min(76vw, 300px); }
 @media (min-width: 800px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (min-width: 520px) { .shared-world[data-mode="planet"] .sw-desk { grid-template-columns: minmax(0, 1fr); } .shared-world[data-mode="planet"] .sw-frame { min-height: 0; grid-column: 1; } }
+/* From far away it is a cube in the dark. Under it stand its name and the planets that were named before. */
+.sw-room { display: contents; }
+.sw-space { display: grid; place-items: center; background: #0E1028; border: 5px solid var(--sw-well); }
+.sw-cube { display: block; width: 100%; aspect-ratio: 1; cursor: grab; }
+.sw-cube:active { cursor: grabbing; }
+.sw-cube:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.sw-name { display: grid; gap: 8px; }
+.sw-name[hidden] { display: none; }
+.sw-name label, .sw-planets h4 { font-size: 1.05rem; font-weight: 800; }
+.sw-name input { width: 100%; min-width: 0; min-height: 48px; padding: 6px 12px; border: 2px solid currentColor; background: #fff; color: #14173A; font: inherit; font-size: 1.1rem; }
+.sw-name input:focus-visible { outline: 3px solid var(--pl-here, #FFCC73); outline-offset: 2px; }
+.sw-wrong, .sw-kept { font-weight: 800; }
+.sw-kept:empty { display: none; }
+.sw-planets { display: grid; gap: 8px; }
+.sw-planets:empty { display: none; }
+.sw-planets h4 { margin: 0; }
+.sw-planets .sw-row { flex-wrap: nowrap; }
+.sw-planets .sw-open { overflow-wrap: anywhere; }
+.sw-planets .sw-open[aria-current] { outline: 3px solid var(--pl-here, #FFCC73); outline-offset: -3px; }
+.shared-world .sw-row > .btn.sw-away { flex: 0 0 48px; padding: 0; }

@@ -59,9 +59,12 @@ export type GamingTotals = {
 export type DeviceSummary = {
   games: number; wins: number; generations: number; badges: Record<string, number>;
 };
+/** A planet the player has named. */
+export type SavedPlanet = { seed: string; name: string };
 export interface Account {
   gamingTotals?: GamingTotals; // read-only to account operations, changed by game transactions
   deviceSummary?: DeviceSummary | null;
+  planets?: SavedPlanet[]; // named by the player, private
   id: string; subHash: string; tag: string; userId: string | null;
   human: string; humanAt: string | null; mfa: string; createdAt: string; lastAt: string;
   team?: string | null; // fixed by the account's first shared game, so nobody plays for every team
@@ -125,6 +128,8 @@ export interface Store {
   withdrawGameDetails(accountId: string, tag: string): Promise<number>;
   /** Replace the private device snapshot for this account, or clear it with null. */
   saveDeviceSummary(accountId: string, tag: string, summary: DeviceSummary | null): Promise<void>;
+  /** Replace the private list of named planets for this account. */
+  savePlanets(accountId: string, tag: string, planets: SavedPlanet[]): Promise<void>;
   issueInvite(owner: Account, playerNumber: string, invite: Invite & { digest: string }): Promise<void>;
   revokeInvite(owner: Account, digest?: string): Promise<void>;
   acceptInvite(owner: Account, digest: string, now: () => Date): Promise<Invite | null>;
@@ -230,6 +235,7 @@ export type LeaverDoc = { address: string; left_at: string };
 export type AccountDoc = {
   gaming_profile?: GamingTotals | null;
   device_summary?: DeviceSummary | null;
+  planets?: SavedPlanet[] | null;
   id: string; sub_hash: string; tag: string; user_id?: string | null; human: string; human_at?: string | null; mfa: string; created_at: string; last_at: string;
   team?: string | null; wallet?: string | null;
 };

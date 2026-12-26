@@ -1880,7 +1880,7 @@
  "Pick an animal and read its story": [
   "crossroads/map.html"
  ],
- "13 to 17 · nothing is kept, nothing is sent": [
+ "13 to 17 · nothing is sent": [
   "crossroads/map.html"
  ],
  "Twelve station puzzles and a prophecy": [
@@ -8436,6 +8436,62 @@
   "playground/teens.html"
  ],
  "Stars: {0} of {1}": [
+  "playground/teens.html"
+ ],
+ "Your world is a planet now, with the sea all around.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Drag to turn it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "See the map": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "See it from far away": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Name your planet": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Another name": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Save": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your planets": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Remove {0}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "{0} is saved on this device.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "There is room for {0} planets. Remove one first.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "A name has 2 to 24 letters or numbers.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "This name could hurt somebody. Please choose another one.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your planet from far away. The arrow keys turn it.": [
+  "playground/kids.html",
   "playground/teens.html"
  ]
 }

@@ -1,9 +1,13 @@
-// The garden's worlds, kept on this device only, and only when the child taps "Keep this world". The one file of
+// The garden's worlds, kept on this device only, and only when the child taps "Keep this world", and the planets that
+// somebody named in the garden or the workshop (planet-room.js), kept the same way. The one file of
 // Pip's places that uses the browser's storage (a test checks): no account, no name, nothing sent. What is kept is a
 // world on paper (world.js, toPaper): the board, the mosaic, the step, the friends' animals and the stickers.
 // "Forget" takes a world away; clearing the browser's data takes them all.
 
+import { readPlanets, withPlanet } from './saved-planets.js';
+
 const KEY = 'pip.garden.worlds';
+const PLANETS = 'pip.planets';
 /** At most this many worlds on one device. When they are all taken, the garden asks the child to forget one first. */
 export const MAX_KEPT = 6;
 
@@ -46,3 +50,23 @@ export function forgetWorld(id) {
   if (list.length) write(list);
   else try { localStorage.removeItem(KEY); } catch { /* nothing kept */ }
 }
+
+/** @returns {import('./saved-planets.js').SavedPlanet[]} */
+function keptPlanets() {
+  try { return readPlanets(JSON.parse(localStorage.getItem(PLANETS) || '[]')); } catch { return []; }
+}
+/** The named planets of this device. A device that will not keep one says so with an error. @type {import('./saved-planets.js').PlanetShelf} */
+export const planetShelf = {
+  list: keptPlanets,
+  save(planet) {
+    const list = withPlanet(keptPlanets(), planet);
+    if (!list) throw new Error('No room.');
+    localStorage.setItem(PLANETS, JSON.stringify(list));
+    return list;
+  },
+  remove(seed) {
+    const list = keptPlanets().filter((p) => p.seed !== seed);
+    if (list.length) localStorage.setItem(PLANETS, JSON.stringify(list)); else localStorage.removeItem(PLANETS);
+    return list;
+  },
+};

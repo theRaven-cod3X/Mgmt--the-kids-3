@@ -40,10 +40,22 @@ The chain keeps to this. It refuses a voyage to a place that is out of reach and
 
 From far away a planet is a cube with round edges, full of ocean. It shows the planet in front and its four neighbours on the sides. An empty place is open sea, and so is the back, because a planet has four neighbours and not five.
 
+## Planets on the website
+
+A finished shared world on the website is a planet too. It shows as a cube with the sea all around, and *See the map* goes closer. The player can give it a name and save it, up to 24 of them, and find them again under *Your planets* in the game menu.
+
+| Who plays | Where a planet is saved |
+| --- | --- |
+| With a wallet, in the wallet's own pages | On the blockchain, for everyone to see and for good |
+| An adult who is signed in to a game account | On that account. Only they can see it |
+| Everyone else, and always children and teenagers | On this device only. Nothing is sent |
+
+A planet on the website has no place on the map of all planets. That takes a board of 16,384 squares each way.
+
 ## What was measured
 
 A program let made-up players join who pick evenly among their three places. With 100 of them, about 33 common planets were born, and with 1,000 about 430. In fewer than 1 of 100 offers no middle place was there, and a second *Home* took its turn. The average planet of 1,000 was 18 crossings from the middle.
 
 ## Not there yet
 
-Names for planets on the website. A way to hide a hurtful name that somebody signed without our page: the map then shows "Planet 27", but other pages still show the name. Nobody but its makers has tried the map, and no board has grown to the full size on a real chain, which takes about 25 hours of searching.
+A way to hide a hurtful name that somebody signed without our page: the map then shows "Planet 27", but other pages still show the name. Nobody but its makers has tried the map, and no board has grown to the full size on a real chain, which takes about 25 hours of searching.

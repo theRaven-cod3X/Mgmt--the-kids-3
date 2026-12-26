@@ -11,6 +11,7 @@
     { "collectionGroup": "invites", "fieldPath": "seed", "indexes": [] },
     { "collectionGroup": "accounts", "fieldPath": "device_summary", "indexes": [] },
     { "collectionGroup": "accounts", "fieldPath": "gaming_profile", "indexes": [] },
+    { "collectionGroup": "accounts", "fieldPath": "planets", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "profile_version", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "small", "indexes": [] },
     { "collectionGroup": "mosaics", "fieldPath": "big", "indexes": [] },

@@ -57,6 +57,7 @@ import { invitation, invitationFor } from './invite.js';
 import { invitationFromHash } from './invite-code.js';
 import { worldFacts, BADGES, isFacts } from './traits.js';
 import { deviceTotals } from './device-totals.js';
+import { readPlanets, withPlanet } from './saved-planets.js';
 import { inbox, pipName } from './inbox.js';
 import { makePin, turnstile, googleButton, firebaseCredential } from './security.js';
 import { pipTopic, PIP_FAQ, PIP_VOICELESS, PIP_ANSWERS_LEFT, PIP_GRANT_NOTE, PIP_COUNT_NOTE, PIP_MEMORY_NOTE, PIP_SUPPORT_NOTE, PIP_LIVE_NOTE } from './pip-chat.js';
@@ -4125,6 +4126,27 @@ function pickBoard() {
 // held for this visit only.
 /** @type {{ player: string, state: import('./shared-world.js').SharedState } | null} */
 let sharedPlace = null;
+/** Where this player's named planets are kept: on the game account of who is signed in, and else with the player on this
+ * device. Planets kept here before stay in the list. @param {Player} me @returns {import('./saved-planets.js').PlanetShelf} */
+function planetShelf(me) {
+  const session = isAdult(me) && reusableSession(me) ? me.session : null, here = () => readPlanets(me.planets);
+  /** @param {import('./saved-planets.js').SavedPlanet[]} list */
+  const keep = (list) => {
+    const was = me.planets;
+    me.planets = list;
+    if (!store.save() && store.persistence() === 'failed') { me.planets = was; throw new Error('Not saved.'); }
+    return list;
+  };
+  if (!session) return { list: here,
+    save: (planet) => { const list = withPlanet(here(), planet); if (!list) throw new Error('No room.'); return keep(list); },
+    remove: (seed) => keep(here().filter((p) => p.seed !== seed)) };
+  /** @param {Promise<{ planets: import('./saved-planets.js').SavedPlanet[] }>} answer */
+  const both = async (answer) => {
+    try { const { planets } = await answer; return readPlanets([...planets, ...here()]); } catch (error) { expiredLogin(me, session, error); throw error; }
+  };
+  return { said: (name) => t('{name} is saved on your game account. Only you can see it.', { name }), list: () => both(api.planets(session)), save: (planet) => both(api.savePlanet(session, planet)),
+    remove: async (seed) => { const list = await both(api.removePlanet(session, seed)); if (here().some((p) => p.seed === seed)) keep(here().filter((p) => p.seed !== seed)); return list.filter((p) => p.seed !== seed); } };
+}
 function playShared() {
   const me = /** @type {Player} */ (store.current()), slow = store.slow();
   let placed = false; // the first bar goes up with the page itself
@@ -4132,7 +4154,7 @@ function playShared() {
     view: 'adults', larger: slow, t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
     review: { title: t('Replay'), tip: t('Show the drawing you started with.') },
     state: sharedPlace?.player === me.id ? sharedPlace.state : null,
-    onState: (state) => { sharedPlace = { player: me.id, state }; },
+    onState: (state) => { sharedPlace = { player: me.id, state }; }, shelf: planetShelf(me),
     menu: () => [
       el('nav', { class: 'sw-links', 'aria-label': t('Game menu') }, [
         button(t('Other ways to play'), () => screen('opponent')), link(t('How to play'), '#learn'), link(t('Practice'), '#practice'),

@@ -7,6 +7,7 @@ import { RULES } from './governance.js';
 import { ballotShapes } from './ballot.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 import { validScore, isScoreGame, scoreFromEntry } from './game-scores.js';
+import { MOST_PLANETS, readPlanet } from './saved-planets.js';
 import { validInviteId, isInviteBoard } from './invite-code.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
@@ -189,6 +190,7 @@ export const SHAPES = {
   gamingProfile: isCollection,
   deviceSummary: a => validDeviceSummary(a) || SHAPES.deletedSummary(a),
   savedSummary: validDeviceSummary,
+  planets: a => isObject(a) && Object.keys(a).length === 1 && Array.isArray(a.planets) && a.planets.length <= MOST_PLANETS && a.planets.every((p) => !!readPlanet(p)),
   deletedSummary: a => isObject(a) && Object.keys(a).length === 1 && a.summary === null,
   nftProfile: a => isObject(a) && Object.keys(a).length === 4 && a.format === 'violet-night-nft-profile/v1' && a.network === 'off-chain' &&
     a.minted === false && Array.isArray(a.worlds) && a.worlds.every(validNftWorld),
@@ -330,7 +332,7 @@ async function pipRequest(action, shape, data, session, view) {
 
 /** Keep both the timeout and cancellation on older installed browsers.
  * @template T
- * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'|'deviceSummary'|'nftProfile'|keyof typeof ballotShapes} shape
+ * @param {string} path @param {'gamingProfile'|'accountWorlds'|'daoMembership'|'deviceSummary'|'planets'|'nftProfile'|keyof typeof ballotShapes} shape
  * @param {string} session @param {AbortSignal} [signal] @param {string} [body] @param {number} [ms]
  * @returns {Promise<T>} */
 async function privateRead(path, shape, session, signal, body, ms = 15000) {
@@ -444,6 +446,13 @@ export const api = {
   },
   /** @type {(session: string) => Promise<{ summary: null }>} */
   deleteDeviceSummary: session => checked(call('/account/device-summary', { ...membership, method: 'DELETE', headers: bearer(session) }), 'deletedSummary'),
+  // The planets this player has named, on their game account. Only they can see them.
+  /** @type {(session: string, signal?: AbortSignal) => Promise<{ planets: import('./saved-planets.js').SavedPlanet[] }>} */
+  planets: (session, signal) => privateRead('/account/planets', 'planets', session, signal),
+  /** @type {(session: string, planet: import('./saved-planets.js').SavedPlanet) => Promise<{ planets: import('./saved-planets.js').SavedPlanet[] }>} */
+  savePlanet: (session, { seed, name }) => checked(call('/account/planets', { ...membership, method: 'PUT', headers: bearer(session), body: JSON.stringify({ seed, name }) }), 'planets'),
+  /** @type {(session: string, seed: string) => Promise<{ planets: import('./saved-planets.js').SavedPlanet[] }>} */
+  removePlanet: (session, seed) => checked(call('/account/planets?seed=' + encodeURIComponent(seed), { ...membership, method: 'DELETE', headers: bearer(session) }), 'planets'),
   /** @type {(session: string, signal?: AbortSignal) => Promise<{ worlds: NftWorld[] }>} */
   nftProfile: (session, signal) => privateRead('/account/nft-profile', 'nftProfile', session, signal, undefined, 60000),
   /** @type {(session: string) => Promise<{ changed: number }>} */

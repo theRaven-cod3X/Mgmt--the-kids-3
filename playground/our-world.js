@@ -1,6 +1,8 @@
 // Puts the one shared world on the garden's and the workshop's page: the same game the adults play, with this page's
-// words and pace. It lives in this page only. Nothing is kept and nothing is sent.
+// words and pace. It lives in this page only, and nothing is sent. Only a
+// planet that somebody names stays, on this device.
 import { sharedWorld } from './shared-world.js';
+import { planetShelf } from './garden-saves.js';
 
 const place = /** @type {HTMLElement} */ (document.getElementById('shared-world'));
 const view = document.body.classList.contains('kids') ? 'kids' : 'teens';
@@ -14,4 +16,4 @@ const menu = () => {
   open.className = 'btn'; open.href = '#' + practice; open.textContent = own.textContent;
   return [open];
 };
-place.append(sharedWorld({ view, calm, menu }).el);
+place.append(sharedWorld({ view, calm, menu, shelf: planetShelf }).el);
