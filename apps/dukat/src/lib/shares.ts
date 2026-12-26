@@ -14,4 +14,4 @@ export const gift = (): Part[] => [
 	{ name: t('The Founder'), size: 20, says: '20%', ink: 'var(--zk)' }
 ];
 /** The jobs for Pip and Beep, by the names the chain has for them. */
-export const jobNames = (): Record<string, string> => ({ answer: t('Answer questions as Pip'), characters: t('Play the characters of the world game'), beep: t('Choose Beep’s plans for tomorrow'), train: t('Teach Pip’s model when the Assembly posts a task') });
+export const jobNames = (): Record<string, string> => ({ answer: t('Answer questions as Pip'), characters: t('Play the characters of the world game'), beep: t('Choose Beep’s plans for tomorrow'), teach: t('Teach Pip’s model in the background'), train: t('Teach Pip’s model when the Assembly posts a task') });

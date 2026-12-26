@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -278,11 +279,12 @@ func TestAGameGoesOnWithoutItsPlayer(t *testing.T) {
 	work, said := exec.Command(wallet, "work", "--node", "http://"+all[1].rpc, "--home", home), &bytes.Buffer{}
 	work.Stdout, work.Stderr = said, said
 	require.NoError(t, work.Start())
-	t.Cleanup(func() {
+	rest := sync.OnceFunc(func() {
 		_ = work.Process.Signal(syscall.SIGTERM)
 		_ = work.Wait()
 		t.Logf("the validator's computer said:\n%s", said)
 	})
+	t.Cleanup(rest)
 
 	p := plays(all[0], app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{}))
 	me := p.card.Operator
@@ -308,4 +310,15 @@ func TestAGameGoesOnWithoutItsPlayer(t *testing.T) {
 		require.True(t, assertWithin(time.Minute, func() bool { return stands() == then }), "Pip and Beep have decided in half %d: %s", half, stands())
 	}
 	require.Equal(t, "0 DUKT", balanceOf(t, helper), "the game paid")
+
+	// The desktop app does the same with that key, once the other program has stopped.
+	ask, end := openDesk(t, wallet, all[1], home)
+	defer end()
+	operator := answers{"address": sdk.AccAddress(helps.PubKey().Address()).String()}
+	require.True(t, assertWithin(time.Minute, func() bool { return ask("jobs", operator)["snag"] != nil }), "two programs do not work with one key")
+	rest()
+	require.True(t, assertWithin(time.Minute, func() bool { now := ask("jobs", operator); return now["self"] == true && now["snag"] == nil }), "%v", ask("jobs", operator))
+	p.landed(p.send([]sdk.Msg{&mining.MsgGrowLanterns{Sender: me, Player: me}}, fee, 2_000_000))
+	p.landed(p.send([]sdk.Msg{&mining.MsgDrawLanterns{Sender: me, Player: me, Board: 1}}, fee, 1_000_000))
+	require.True(t, assertWithin(time.Minute, func() bool { return stands() == fmt.Sprint(1.0, 1.0, "draw") }), "the app sends the decisions: %s", stands())
 }

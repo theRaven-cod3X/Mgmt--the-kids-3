@@ -465,7 +465,7 @@ export type Civic = {
 
 /** What the desktop is told about. The words are in src-tauri/src/program.rs. */
 /** The jobs for Pip (work.go). "pip" says why there is nothing to report from this computer now. */
-export type Jobs = { pool: string; pip?: string; mine?: { jobs: string[]; duty: string; reported: boolean; earned: string } };
+export type Jobs = { pool: string; pip?: string; /** The app does them by itself on this computer, and what is in its way. */ self?: boolean; snag?: string; mine?: { jobs: string[]; duty: string; reported: boolean; earned: string } };
 /** The planet that all validators grow (planet.go). Number 0: this chain has none yet. */
 export type Planet = {
 	number: number;

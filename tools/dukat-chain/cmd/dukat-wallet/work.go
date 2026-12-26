@@ -144,12 +144,15 @@ type jobsNow struct {
 	Pip  string   `json:"pip,omitempty"`  // why there is nothing to report from this computer now
 	// Before is what this wallet's validator still lacks until it earns: "world", "board" or both.
 	Before []string `json:"before,omitempty"`
+	Self   bool     `json:"self,omitempty"` // the app does the jobs by itself on this computer (chores.go)
+	Snag   string   `json:"snag,omitempty"` // what is in its way
 }
 type jobMine struct {
 	Jobs     []string `json:"jobs"`
 	Duty     string   `json:"duty"` // today's job, or none
 	Reported bool     `json:"reported"`
 	Earned   string   `json:"earned"`
+	helper   string
 }
 
 // jobsOf reads the pool and what one operator offers.
@@ -170,7 +173,7 @@ func (c *chain) jobsOf(ctx context.Context, who sdk.AccAddress, pip string) (*jo
 	me := sdk.ValAddress(who).String()
 	if i := slices.IndexFunc(all.Workers, func(w dukat.Worker) bool { return who != nil && w.Operator == me }); i >= 0 {
 		w := all.Workers[i]
-		now.Mine = &jobMine{Jobs: append([]string{}, w.Jobs...), Duty: w.Duty, Reported: w.Reported == time.Now().Unix()/86_400, Earned: inDukaty(micro(w.Earned))}
+		now.Mine = &jobMine{Jobs: append([]string{}, w.Jobs...), Duty: w.Duty, Reported: w.Reported == time.Now().Unix()/86_400, Earned: inDukaty(micro(w.Earned)), helper: w.Helper}
 	}
 	if now.Mine != nil && len(now.Mine.Jobs) > 0 {
 		if _, err := askPip(ctx, pip); err != nil {
@@ -250,7 +253,14 @@ func (p *program) addJobs(root *cobra.Command) {
 		}
 		return err
 	}).Hidden = true
-	add("work", "Do the job of the day: answer the chain's question and report, until you stop it", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.work(ctx) })
+	add("work", "Do the job of the day: answer the chain's question and report, until you stop it", cobra.NoArgs, func(ctx context.Context, _ []string) error {
+		return p.work(ctx, func(trouble bool, words string) {
+			if trouble {
+				words = "Not yet: " + words
+			}
+			fmt.Println(words)
+		})
+	})
 	add("report WALLET", "Report what your computer did for Pip today. A later report on the same day replaces it", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		w, err := askPip(ctx, pipStatus)
 		if err != nil {

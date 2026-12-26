@@ -72,13 +72,13 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 
 **What the proof shows, and what not.** Nobody is punished for a different answer: it is not paid, and that is all, because a broken computer and a lazy one look the same from here. If only one computer had a job, there is nothing to compare, and it is paid (the Charter, Part X). Two who disagree are both unpaid. If most of them agree on a lie, it counts. The proof shows that a computer can do the job, not that it was kind to everybody who asked. What the computers agree on changes no coin, no land and no board.
 
-**A computer that works by itself.** The operator's key should not lie open on it. `dukat-wallet offer WALLET answer watch chronicle --by-itself` makes a helper's key on this computer and names it in the offer. On the chain a helper may seal, open and report for this one validator, and nothing else. It holds no coins, because the treasury pays for these messages. Then `dukat-wallet work` does the day's part until it is stopped. Without a helper, `dukat-wallet report WALLET` sends a report by hand, but only `work` answers the day's question.
+**A computer that works by itself.** The operator's key should not lie open on it. `dukat-wallet offer WALLET answer watch chronicle --by-itself` makes a helper's key on this computer and names it in the offer. On the chain a helper may seal, open and report for this one validator, and nothing else. It holds no coins, because the treasury pays for these messages. Then `dukat-wallet work` does the day's part until it is stopped. The desktop app does both by itself: offering a job there makes the key, and the jobs are done while the app runs. Without a helper, `dukat-wallet report WALLET` sends a report by hand, but only `work` answers the day's question.
 
 A chronicler needs a node that keeps every block (`min-retain-blocks = 0`, as it is by default).
 
 If all seals of a training task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
 
-**Not built yet:** the programs marked above, a service that starts `dukat-wallet work` with the computer, and the private connections on which a computer answers for others.
+**Not built yet:** the programs marked above, a service that does the jobs while the desktop app is not running, and the private connections on which a computer answers for others.
 
 ## Training work
 

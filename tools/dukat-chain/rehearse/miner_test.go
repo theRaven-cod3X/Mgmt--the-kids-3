@@ -50,30 +50,8 @@ func TestTheAppMinesByItself(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(filepath.Join(home, "addresses.json"), list, 0o600))
 	open := func() (ask func(do string, mining answers) answers, end func()) {
-		app := exec.Command(program, "desktop", "--node", "http://"+v.rpc, "--home", home)
-		in, err := app.StdinPipe()
-		require.NoError(t, err)
-		out, err := app.StdoutPipe()
-		require.NoError(t, err)
-		app.Stderr = os.Stderr
-		require.NoError(t, app.Start())
-		read := bufio.NewReader(out)
-		return func(do string, mining answers) answers {
-				t.Helper()
-				require.NoError(t, json.NewEncoder(in).Encode(answers{"id": 1, "do": do, "with": answers{"mining": mining}}))
-				line, err := read.ReadBytes('\n')
-				require.NoError(t, err)
-				var got struct {
-					Out   answers
-					Error string
-				}
-				require.NoError(t, json.Unmarshal(line, &got))
-				require.Empty(t, got.Error)
-				return got.Out
-			}, func() {
-				_ = in.Close()
-				require.NoError(t, app.Wait())
-			}
+		desk, end := openDesk(t, program, v, home)
+		return func(do string, mining answers) answers { t.Helper(); return desk(do, answers{"mining": mining}) }, end
 	}
 	ask, end := open()
 	until := func(why string, right func(is answers) bool) answers {
@@ -132,4 +110,33 @@ func TestTheAppMinesByItself(t *testing.T) {
 		return is["leaving"] == nil && strings.HasPrefix(is["balance"].(string), "0.000")
 	})
 	t.Log("then the owner had", before, "and has", balanceOf(t, mine), "while", is["balance"], "stay behind")
+}
+
+// openDesk starts the program behind the desktop app, and asks it as the app does.
+func openDesk(t *testing.T, program string, v *node, home string) (ask func(do string, with answers) answers, end func()) {
+	t.Helper()
+	app := exec.Command(program, "desktop", "--node", "http://"+v.rpc, "--home", home)
+	in, err := app.StdinPipe()
+	require.NoError(t, err)
+	out, err := app.StdoutPipe()
+	require.NoError(t, err)
+	app.Stderr = os.Stderr
+	require.NoError(t, app.Start())
+	read := bufio.NewReader(out)
+	return func(do string, with answers) answers {
+			t.Helper()
+			require.NoError(t, json.NewEncoder(in).Encode(answers{"id": 1, "do": do, "with": with}))
+			line, err := read.ReadBytes('\n')
+			require.NoError(t, err)
+			var got struct {
+				Out   answers
+				Error string
+			}
+			require.NoError(t, json.Unmarshal(line, &got))
+			require.Empty(t, got.Error)
+			return got.Out
+		}, func() {
+			_ = in.Close()
+			require.NoError(t, app.Wait())
+		}
 }

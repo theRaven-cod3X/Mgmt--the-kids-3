@@ -112,17 +112,26 @@ type worker struct {
 	say    func(string, ...any)
 }
 
-func (p *program) work(ctx context.Context) error {
+// work goes through the days until the program ends. "say" tells what was done, and what is in the way.
+func (p *program) work(ctx context.Context, say func(trouble bool, words string)) error {
 	dir := p.helperDir()
 	if _, err := readWorkday(dir); err != nil {
 		return err
 	}
+	// Two programs with one key would hand in everything twice.
+	lock, err := alone(filepath.Join(dir, "working"))
+	if errors.Is(err, errTaken) {
+		return errors.New("another program on this computer does the jobs already")
+	} else if err != nil {
+		return err
+	}
+	defer lock.Close()
 	ring, err := practiceRing(dir)
 	if err != nil {
 		return err
 	}
 	w := &worker{dir: dir, now: time.Now, answer: p.answerOf, count: func(ctx context.Context) (*waited, error) { return askPip(ctx, pipStatus) },
-		say: func(form string, a ...any) { fmt.Println(printable(fmt.Sprintf(form, a...))) }}
+		say: func(form string, a ...any) { say(false, printable(fmt.Sprintf(form, a...))) }}
 	list, err := readAddresses(dir)
 	if err != nil {
 		return err
@@ -160,7 +169,7 @@ func (p *program) work(ctx context.Context) error {
 			trouble = err.Error()
 		}
 		if trouble != "" && trouble != last {
-			w.say("Not yet: %s", trouble)
+			say(true, printable(trouble))
 		}
 		last = trouble
 		select {

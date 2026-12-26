@@ -52,7 +52,7 @@ dukat-wallet jobs                             # who does what today, and what it
 dukat-wallet report WALLET                    # once a day, free. A later report on the same day replaces it
 ```
 
-A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. Without an answer the day is not paid.
+A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. The desktop app does the same while it runs, once a job is ticked there. Without an answer the day is not paid.
 
 The [desktop app](DESKTOP-APP.md) does the same with buttons, under *Mining and jobs*, *Pip and Beep*.
 
