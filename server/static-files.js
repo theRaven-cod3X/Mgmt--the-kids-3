@@ -33,6 +33,14 @@ export function largerDemo(html) {
     .replace(/(<a\b[^>]*? href=")([^"]+)"/g, largerLink);
 }
 
+/**
+ * While the site waits behind its countdown: does this address open a page of it? The owner's back office and the
+ * doors of the Android app's sign-in stay open, and so do the files and the API that the other sites and the app use.
+ * @param {string} file a path, already decoded and tidied
+ */
+export const waitsBehindCountdown = (file) => /(?:\.html?|\/[^/.]*)$/i.test(file) &&
+  !['/office.html', '/sso.html', '/app-sign-in.html', '/firebase-access.html'].includes(file);
+
 export const STATIC_MAX_AGE = 300; // seconds a browser may reuse a static file before asking again
 
 /**
@@ -47,9 +55,10 @@ const opensPage = (req) => (req.method === 'GET' || req.method === 'HEAD') && St
  * @param {string} o.publicDir the folder the files are served from
  * @param {unknown} [o.firebase] set when the Firebase sign-in window is switched on
  * @param {string} [o.notFoundPage] the page shown at an address with nothing behind it. No such file: a plain line, as before.
+ * @param {boolean} [o.countdown] visitors of the public address get the countdown and no page behind it (SITE_COUNTDOWN=1)
  * @returns {(req: ServerRequest, res: ServerReply, url: URL) => Promise<unknown>}
  */
-export function createFiles({ root, publicDir, firebase = null, notFoundPage = path.join(publicDir, 'not-found.html') }) {
+export function createFiles({ root, publicDir, firebase = null, notFoundPage = path.join(publicDir, 'not-found.html'), countdown = false }) {
   /** @type {Buffer | null | undefined} read once: a release never changes its files */
   let page;
   /**
@@ -78,6 +87,13 @@ export function createFiles({ root, publicDir, firebase = null, notFoundPage = p
   return async function files(req, res, url) {
     let file;
     try { file = path.normalize(decodeURIComponent(url.pathname)); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request'); }
+    // On this computer itself (localhost, also through an SSH tunnel) the owner still sees everything.
+    if (countdown && adultOrigin(req.headers.host)?.startsWith('https:') && waitsBehindCountdown(file)) {
+      if (file !== '/') { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); return res.end(); }
+      const page = await readFile(path.join(publicDir, 'countdown.html'));
+      res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' });
+      return res.end(req.method === 'HEAD' ? undefined : page);
+    }
     if (file.endsWith(path.sep)) file += 'index.html';
     if (/^\/chamber[.-]/.test(file) && !adultOrigin(req.headers.host)) {
       return missing(req, res, true);

@@ -125,6 +125,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {{ snapshot(): Promise<Record<string, unknown>> } | null} [daoContracts] the DAO's contracts on the chain, read-only (DAO_ADDRESSES_FILE)
  * @property {Pick<ReturnType<typeof import('./practice-chain.js').createPracticeChain>, 'snapshot' | 'worlds'> | null} [practiceChain] the practice chain on this computer, read-only (DUKAT_RPC_URL)
+ * @property {boolean} [countdown] visitors get the countdown to the crypto game instead of every page (SITE_COUNTDOWN=1)
  * @property {boolean} [communityWorlds] signed-in adults may share finished lantern worlds (COMMUNITY_WORLDS=1)
  * @property {boolean} [communityChain] show it on the community page too (COMMUNITY_CHAIN=1)
  * @property {import('./book-chain.js').MintCheck | null} [mintCheck] checks a mint against the chain before the back office records it (BOOK_NFT_CONTRACT)
@@ -231,7 +232,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, daoContracts = null, practiceChain = null, communityChain = false, communityWorlds = false, ballotJournal = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, daoContracts = null, practiceChain = null, communityChain = false, communityWorlds = false, countdown = false, ballotJournal = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // One Node process owns the game. Reserve a signed identity before the online lookup until
@@ -1467,7 +1468,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return send(res, 404, { error: 'Not found.' });
   };
 
-  const files = createFiles({ root: ROOT, publicDir: PUBLIC, firebase, notFoundPage });
+  const files = createFiles({ root: ROOT, publicDir: PUBLIC, firebase, notFoundPage, countdown });
 
   const server = http.createServer((req, res) => {
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
@@ -1551,7 +1552,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pipLibrary = await openPipLibrary();
   const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
   createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, sharedQuestions, transfer: projectTransfer(process.env),
-    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, communityChain: process.env.COMMUNITY_CHAIN === '1', communityWorlds: process.env.COMMUNITY_WORLDS === '1', booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
+    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, communityChain: process.env.COMMUNITY_CHAIN === '1', communityWorlds: process.env.COMMUNITY_WORLDS === '1', countdown: process.env.SITE_COUNTDOWN === '1', booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
     pipCross: process.env.PIP_CROSS === 'passed', ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);

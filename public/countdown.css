@@ -1,0 +1,60 @@
+/* The countdown in front of gameoflife.digital, in the night colours of Pip's workshop (playground/night.css). */
+@font-face { font-family: 'Berkshire Swash'; src: url('berkshire.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nunito; src: url('nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+:root { --word: #fff8ef; --pale: #c9dafa; --raise: #20365e; --rule: #4f6997; --lamp: #ffd888; --go: #82eac3; --deep: #14173a; color-scheme: dark; }
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: #0a1231; }
+body { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); min-height: 100dvh; overflow-x: clip; background: linear-gradient(#0a1231, #101e41 60rem); color: var(--word); font: 1.0625rem/1.5 Nunito, system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 0.75rem clamp(1rem, 3vw, 1.75rem); background: #09172b; border-bottom: 1px solid #ffffff14; }
+.brand { min-width: 0; display: flex; align-items: center; gap: 0.75rem; line-height: 1.15; }
+.brand b { display: block; font: 400 1.5rem/1.1 'Berkshire Swash', Nunito, serif; }
+.brand small { font-size: 0.9rem; font-weight: 700; }
+.age { margin-inline-start: auto; padding: 0.35rem 0.7rem; border-radius: 10px; background: var(--raise); font-weight: 850; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; padding-top: clamp(1.25rem, 6vh, 4rem); text-align: center; }
+main > :not(.land) { margin-inline: 1rem; }
+h1 { font-size: min(clamp(2.4rem, 9vw, 4.5rem), 13vw); font-weight: 850; line-height: 1.1; }
+.lead { margin-top: 0.75rem; max-width: 34rem; color: var(--pale); font-size: 1.15rem; font-weight: 700; text-wrap: balance; }
+.day { margin-top: 0.35rem; color: var(--lamp); font-size: clamp(1.5rem, 4.5vw, 2.1rem); font-weight: 850; }
+
+/* A lit square is a lantern. The unlit ones stay visible, as on the board of the game. */
+.clock { --sq: clamp(7px, 1.35vw, 15px); display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 1.25rem calc(4 * var(--sq)); margin-top: clamp(1.5rem, 5vh, 3rem); }
+.part { display: grid; justify-items: center; gap: 0.75rem; }
+.digits { display: flex; gap: calc(var(--sq) * 1.1); direction: ltr; }
+.digits i { display: grid; grid-template-columns: repeat(3, var(--sq)); gap: 2px; }
+.digits b { height: var(--sq); background: #1a2c52; }
+.digits .lit { background: var(--lamp); box-shadow: 0 0 calc(var(--sq) * 0.9) #ffb84d66; }
+.part small { font-size: 1rem; font-weight: 800; color: var(--pale); }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ready { font-size: 1.5rem; font-weight: 850; color: var(--go); }
+
+.land { width: 100%; height: 190px; margin-top: 1rem; background: url('countdown-land.png') center bottom -28px / auto 448px repeat-x; border-bottom: 3px solid #4a5470; image-rendering: pixelated; -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }
+.story { padding-block: 1.75rem; }
+.story p { max-width: 38rem; }
+.ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 1.25rem auto 0; }
+.ways a { display: inline-flex; align-items: center; min-height: 48px; padding: 0.5rem 1.4rem; border-radius: 12px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--rule); color: inherit; font-weight: 800; text-decoration: none; }
+.ways a:hover { background: #2b4676; }
+.ways a:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+footer { padding: 1rem 1rem 1.5rem; color: var(--pale); font-size: 0.95rem; text-align: center; }
+
+footer p + p { margin-top: 0.35rem; }
+footer a { display: inline-block; overflow-wrap: anywhere; padding-block: 0.6rem; color: inherit; }
+
+@media (max-width: 45rem) {
+  /* The days take a line of their own, large, and the rest stands below. */
+  .clock { --sq: clamp(6px, 2.1vw, 11px); }
+  .part.day { flex-basis: 100%; }
+  .part.day { --sq: clamp(11px, 4vw, 18px); }
+  .land { height: 120px; background-size: auto 256px; background-position: center bottom -16px; }
+}
+@media (max-height: 30rem) {
+  header { padding-block: 0.35rem; }
+  .brand img { width: 34px; height: 34px; }
+  main { padding-top: 0.75rem; }
+  h1 { font-size: 2rem; }
+  .lead { margin-top: 0.25rem; }
+  .clock { --sq: 6px; flex-wrap: nowrap; margin-top: 0.9rem; }
+  .part.day { --sq: 6px; flex-basis: auto; }
+  .land { height: 80px; }
+}
