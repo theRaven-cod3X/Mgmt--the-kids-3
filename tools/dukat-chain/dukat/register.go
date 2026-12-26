@@ -24,6 +24,7 @@ const (
 	jobWeather    = "weather"
 	jobStory      = "story"
 	jobPost       = "post"
+	jobBeep       = "beep"
 )
 
 // loose is how many places of a model's answer may differ from another computer's. Two processors now and then disagree
@@ -46,6 +47,7 @@ var daily = []dailyJob{
 	// Teaches Pip's model in the background. The question is a small lesson drawn for this day, and the answer says how
 	// wrong the model still was after each of its 32 steps, in coarse levels. Processors differ a little there too.
 	{name: jobTeach, differs: loose},
+	{name: jobBeep, differs: 1}, // chooses how Beep plays tomorrow, a plan for each of the twelve animals (BeepsPlans)
 	{name: jobChronicle},        // keeps every block since the first
 	{name: jobWorlds},           // the world game for members without a node of their own
 	{name: jobGate, door: true}, // lets new computers in

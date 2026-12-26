@@ -59,6 +59,10 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 			fmt.Fprintf(w, `{"answer":%q}`, strings.Repeat("b", len(ask.Menus))) // the cat tells everything
 			return
 		}
+		if ask.Job == "beep" {
+			fmt.Fprint(w, `{"answer":"abcdabcdabcd"}`)
+			return
+		}
 		fmt.Fprintf(w, `{"answer":%q}`, ask.Seed[:32])
 	})}
 	go func() { _ = model.Serve(pip) }()
@@ -69,7 +73,7 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 	require.NoError(t, os.WriteFile(filepath.Join(bin, "dukat-pip"), []byte("#!/bin/sh\n[ \"$1\" = lesson ] && echo \"$2\" | cut -c 1-32\n"), 0o755))
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 
-	jobs := [][]string{{"answer"}, {"chronicle"}, {"watch", "answer", "chronicle", "story", "teach"}, {"answer"}}
+	jobs := [][]string{{"answer"}, {"chronicle"}, {"watch", "answer", "chronicle", "story", "teach", "beep"}, {"answer"}}
 	var helpers []string
 	var said []*bytes.Buffer
 	for i, v := range nodes {
@@ -162,19 +166,20 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 		}
 	}
 
-	// Then she teaches, and the watchdog learns the same lesson.
-	require.Empty(t, signAndSend(t, nodes[1].operator, answers{"do": "offer_jobs", "jobs": []string{"teach"}, "to": helpers[1]}))
-	taught := func() bool {
-		time.Sleep(time.Second)
-		require.NoError(t, json.Unmarshal([]byte(nodes[1].run("query", "dukat", "jobs", "--output", "json")), &got))
-		return slices.ContainsFunc(got.Agreed, func(a struct {
-			Job          string
-			Opened, Same int
-		}) bool {
-			return a.Job == "teach" && a.Same == 2
-		})
+	// Then she teaches, and at last she chooses Beep's plans. The watchdog does the same each time.
+	for _, job := range []string{"teach", "beep"} {
+		require.Empty(t, signAndSend(t, nodes[1].operator, answers{"do": "offer_jobs", "jobs": []string{job}, "to": helpers[1]}))
+		require.True(t, assertWithin(5*day*time.Second, func() bool {
+			time.Sleep(time.Second)
+			require.NoError(t, json.Unmarshal([]byte(nodes[1].run("query", "dukat", "jobs", "--output", "json")), &got))
+			return slices.ContainsFunc(got.Agreed, func(a struct {
+				Job          string
+				Opened, Same int
+			}) bool {
+				return a.Job == job && a.Same == 2
+			})
+		}), "two computers agree on %s: %+v", job, got)
 	}
-	require.True(t, assertWithin(5*day*time.Second, taught), "two teachers agree: %+v", got)
 	out, err = exec.Command(wallet, "news", "--language", "sk", "--node", "http://"+nodes[0].rpc, "--home", t.TempDir()).CombinedOutput()
 	require.NoError(t, err, string(out))
 	require.Contains(t, string(out), "Bloky od posledných správ")

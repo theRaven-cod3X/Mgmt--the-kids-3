@@ -20,7 +20,7 @@ import (
 //
 // Nobody is punished. Who is alone with an answer is not paid for that day, and that is all, because a broken computer
 // and a lazy one look the same from here. The chain never works out an answer itself, and what the computers agree on
-// changes no coin, no land and no board. Two limits: if only one computer had a job, nobody can compare, and if most of
+// changes no coin. Only Beep's plans reach a game (BeepsPlans): they change points and the shape of a world. Two limits: if only one computer had a job, nobody can compare, and if most of
 // them agree on a lie, it counts.
 
 const noon = Day / 2
@@ -300,6 +300,20 @@ func (k Keeper) agreements(ctx context.Context) ([]Agreed, error) {
 		all = append(all, a)
 	}
 	return all, nil
+}
+
+// BeepsPlans are what the computers agreed on yesterday for Beep: a letter for each animal that a lantern game can begin
+// with (../mining/beep.go). Older plans no longer count, and what is not a plan the game leaves to chance.
+func (k Keeper) BeepsPlans(ctx context.Context) (string, error) {
+	data, err := k.store.OpenKVStore(ctx).Get(append([]byte{agreedPrefix[0]}, jobBeep...))
+	if err != nil || data == nil {
+		return "", err
+	}
+	var a Agreed
+	if err := a.Unmarshal(data); err != nil || today(ctx)-a.Day > 1 {
+		return "", err
+	}
+	return a.Answer, nil
 }
 
 // DaysWork names the validator for whom a message tells about the day's work: the report, the sealed answers or the

@@ -293,14 +293,21 @@ type worldView struct {
 
 // lanterns is what a lantern game came to, without its drawings.
 type lanterns struct {
-	Player string         `json:"player"`
-	Number uint32         `json:"number"` // what the code of its world stands for (public/world-seed.js)
-	Color  uint32         `json:"color"`
-	Rounds []lanternRound `json:"rounds"`
-	Won    int            `json:"won"`
-	Lit    uint32         `json:"lit"`
-	Stars  uint32         `json:"stars"`
-	Land   uint32         `json:"land"` // percent
+	Player string          `json:"player"`
+	Number uint32          `json:"number"` // what the code of its world stands for (public/world-seed.js)
+	Color  uint32          `json:"color"`
+	Rounds []lanternRound  `json:"rounds"`
+	Won    int             `json:"won"`
+	Lit    uint32          `json:"lit"`
+	Stars  uint32          `json:"stars"`
+	Land   uint32          `json:"land"` // percent
+	Beep   mining.BeepsWay `json:"beep"`
+}
+
+// begunGame is the open lantern game of a player: the number of its world, and how Beep plays there.
+type begunGame struct {
+	Number uint32          `json:"number"`
+	Beep   mining.BeepsWay `json:"beep"`
 }
 
 type lanternRound struct {
@@ -315,7 +322,7 @@ func lanternsOf(g *mining.Lanterns) *lanterns {
 	if g == nil {
 		return nil
 	}
-	out := &lanterns{Player: g.Player, Number: g.World, Color: g.Color, Stars: g.Stars, Land: g.Land, Rounds: []lanternRound{}}
+	out := &lanterns{Player: g.Player, Number: g.World, Color: g.Color, Stars: g.Stars, Land: g.Land, Beep: g.Beep, Rounds: []lanternRound{}}
 	for _, r := range g.Rounds {
 		out.Rounds = append(out.Rounds, lanternRound{r.Yours, r.Pips, r.Beeps, r.Won, r.Lit})
 		out.Lit += r.Lit
@@ -452,7 +459,7 @@ type gameView struct {
 	Realm    *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
 	Search   *searchView `json:"search,omitempty"`
 	// The world that the chain chose for this wallet's next lantern game, until that game is handed in.
-	Begun *uint32 `json:"begun,omitempty"`
+	Begun *begunGame `json:"begun,omitempty"`
 
 	// What opening a planet costs: the fee for whoever finds it, and that for the NFT of its first land.
 	PlanetFee string `json:"planetFee,omitempty"`
@@ -525,7 +532,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		}
 		v.Balance = inDukaty(has.Amount)
 		if open, err := ask.LanternGame(ctx, &mining.QueryLanternGameRequest{Player: who.String()}); err == nil && open.Game.Height > 0 {
-			v.Begun = &open.Game.World
+			v.Begun = &begunGame{open.Game.World, open.Game.Beep}
 		}
 	}
 	v.Realm = c.realmNow(ctx)
@@ -930,7 +937,7 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
-			out["number"] = x.World
+			out["begun"] = begunGame{x.World, x.Beep}
 		case sdk.MsgTypeURL(&mining.MsgPlayLanternsResponse{}):
 			var x mining.MsgPlayLanternsResponse
 			if err := x.Unmarshal(any.Value); err != nil {

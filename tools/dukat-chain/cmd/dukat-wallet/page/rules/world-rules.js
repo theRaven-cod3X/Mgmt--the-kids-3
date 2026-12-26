@@ -313,23 +313,34 @@ function worth(board, rival, color, look, both = false) {
 }
 
 /**
+ * How Beep plays. On the website he always chases the player and draws as many squares as the player and Pip together.
+ * On a chain the plan comes from the validators, and "squares" from the player's games before (tools/dukat-chain/mining/beep.go).
+ * @typedef {{ plan?: number, squares?: number }} BeepsWay plan: 0 near the player's squares, 1 near the lanterns, 2 anywhere, 3 near Pip's squares. squares: in eighths of the usual number
+ */
+/** The squares Beep stays near, on the board as he finds it. None means anywhere. @param {BeepsWay} way @param {Uint8Array} board @param {number} color the player's @param {readonly number[]} lamps @returns {readonly number[]} */
+function aimOf({ plan = 0 }, board, color, lamps) {
+  const cells = (/** @type {number} */ side) => [...board.keys()].filter((i) => board[i] === side), pips = plan === 3 ? cells(PIP_CELL) : [];
+  return plan === 1 ? lamps : plan === 2 ? [] : pips.length ? pips : cells(color);
+}
+
+/**
  * His squares for a round: on free ground only, and never more than the player used.
  * @param {'pip' | 'beep'} rival @param {Uint8Array} board the world with the player's drawing on it @param {number} color the player's @param {number} used how many squares the player drew
- * @param {number} generations how long the round lasts @param {number} seed @param {Uint8Array} [closed] 1 where nobody may draw @param {number} [share] how much of the player's number he uses when all three play, instead of his own @returns {Generator<void, Uint8Array, void>} 1 for each of his squares. It works in small pieces, so that a page can draw in between: call next() until done.
+ * @param {number} generations how long the round lasts @param {number} seed @param {Uint8Array} [closed] 1 where nobody may draw @param {number} [share] how much of the player's number he uses when all three play, instead of his own @param {BeepsWay} [way] @param {readonly number[]} [lamps] @returns {Generator<void, Uint8Array, void>} 1 for each of his squares. It works in small pieces, so that a page can draw in between: call next() until done.
  */
-export function* rivalDraws(rival, board, color, used, generations, seed, closed = new Uint8Array(board.length), share = 0) {
+export function* rivalDraws(rival, board, color, used, generations, seed, closed = new Uint8Array(board.length), share = 0, way = {}, lamps = []) {
   const n = Math.sqrt(board.length), free = board.reduce((sum, v, i) => sum + (v || closed[i] ? 0 : 1), 0), tries = rival === 'beep' ? beepAt(n).tries : PIP_TRIES;
   const budget = Math.min(share ? Math.round(used * share) : rival === 'beep' ? Math.round(used * beepAt(n).share) : used, Math.floor(free / 3));
   let mix = seed;
   const theirs = [...board.keys()].filter((i) => board[i] === color);
   for (const i of theirs) mix = Math.imul(mix ^ (i + 1), 16777619);
-  const roll = dice(mix ^ n), hands = HANDS[rival];
+  const roll = dice(mix ^ n), hands = HANDS[rival], aim = rival === 'beep' ? aimOf(way, board, color, lamps) : [];
   let best = new Uint8Array(board.length), most = -Infinity;
   for (let attempt = 0; attempt < tries; attempt++) {
     const his = new Uint8Array(board.length), all = board.slice();
     let left = budget;
     for (let turn = budget * 2 + 8; left > 2 && turn; turn--) {
-      const near = rival === 'beep' && theirs.length ? theirs[Math.floor(roll() * theirs.length)] : -1;
+      const near = aim.length ? aim[Math.floor(roll() * aim.length)] : -1;
       const spots = laid(hands[Math.floor(roll() * hands.length)], n, roll, near);
       if (spots.length > left || new Set(spots).size < spots.length || spots.some((i) => all[i] || closed[i])) continue;
       for (const i of spots) { his[i] = 1; all[i] = cellOf(rival); }
@@ -342,17 +353,17 @@ export function* rivalDraws(rival, board, color, used, generations, seed, closed
   return best;
 }
 /**
- * His one pattern at half-time. @param {'pip' | 'beep'} rival @param {Uint8Array} board @param {number} color @param {number} generations how many are still to come @param {number} seed @param {Uint8Array} [closed] @param {boolean} [both] does Beep play against Pip as well? @returns {number[]} its squares
+ * His one pattern at half-time. @param {'pip' | 'beep'} rival @param {Uint8Array} board @param {number} color @param {number} generations how many are still to come @param {number} seed @param {Uint8Array} [closed] @param {boolean} [both] does Beep play against Pip as well? @param {BeepsWay} [way] @param {readonly number[]} [lamps] @returns {number[]} its squares
  */
-export function rivalAdds(rival, board, color, generations, seed, closed = new Uint8Array(board.length), both = false) {
+export function rivalAdds(rival, board, color, generations, seed, closed = new Uint8Array(board.length), both = false, way = {}, lamps = []) {
   const n = Math.sqrt(board.length), roll = dice(seed ^ (n * 31)), hands = HANDS[rival], look = Math.min(LOOK, generations);
-  const theirs = [...board.keys()].filter((i) => board[i] === color);
+  const aim = rival === 'beep' ? aimOf(way, board, color, lamps) : [];
   /** @type {number[]} */
   let best = [];
   let most = -Infinity;
   const spotsNow = rival === 'beep' ? beepAt(n).spots : SPOTS;
   for (let k = 0; k < spotsNow; k++) {
-    const near = rival === 'beep' && theirs.length ? theirs[Math.floor(roll() * theirs.length)] : -1, spots = laid(hands[Math.floor(roll() * hands.length)], n, roll, near);
+    const near = aim.length ? aim[Math.floor(roll() * aim.length)] : -1, spots = laid(hands[Math.floor(roll() * hands.length)], n, roll, near);
     if (new Set(spots).size < spots.length || spots.some((i) => board[i] || closed[i])) continue;
     const all = board.slice();
     for (const i of spots) all[i] = cellOf(rival);
@@ -365,15 +376,15 @@ export function rivalAdds(rival, board, color, generations, seed, closed = new U
 // ---------- all three on one board ----------
 // The shared world on the page (shared-world.js): in every round the player and Pip draw together, against Beep. Whoever
 // has more squares at the end wins, the two of them or Beep, and then the board grows.
-/** How much of the player's number Pip uses, and Beep. Beep never uses more than the two together. Measured
+/** How much of the player's number Pip uses, and Beep. Beep never uses more than the two together, except for a good player on the chain (BeepsWay). Measured
  * in test games: patterns laid without a plan win about half of the rounds. */
 export const TOGETHER = Object.freeze({ pip: 0.5, beep: 1.5 });
 /** Pip's drawing and then Beep's. @param {Uint8Array} board the world with the player's drawing on it @param {number} color @param {number} used how many squares the player drew
- * @param {number} generations @param {number} seed @param {Uint8Array} [closed] @returns {Generator<void, Uint8Array, void>} each one's cell for each of his squares; call next() until done */
-export function* othersDraw(board, color, used, generations, seed, closed = new Uint8Array(board.length)) {
+ * @param {number} generations @param {number} seed @param {Uint8Array} [closed] @param {BeepsWay} [way] @param {readonly number[]} [lamps] where the lanterns stand @returns {Generator<void, Uint8Array, void>} each one's cell for each of his squares; call next() until done */
+export function* othersDraw(board, color, used, generations, seed, closed = new Uint8Array(board.length), way = {}, lamps = []) {
   const all = board.slice(), theirs = new Uint8Array(board.length);
   for (const who of /** @type {const} */ (['pip', 'beep'])) {
-    const his = yield* rivalDraws(who, all, color, used, generations, seed, closed, who === 'pip' ? TOGETHER.pip : TOGETHER.beep);
+    const his = yield* rivalDraws(who, all, color, used, generations, seed, closed, who === 'pip' ? TOGETHER.pip : TOGETHER.beep * (way.squares || 8) / 8, way, lamps);
     his.forEach((v, i) => { if (v) all[i] = theirs[i] = cellOf(who); });
   }
   return theirs;

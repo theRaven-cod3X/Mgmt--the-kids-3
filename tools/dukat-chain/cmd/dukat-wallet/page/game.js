@@ -28,14 +28,15 @@ const square = (n) => count(n) + ' × ' + count(n);
 // run on this page alone. A finished game goes to the chain as what the player drew, and the chain plays it again.
 let lantern = null;
 const roomWords = { sign: 'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.', begin: 'Begin on the chain',
-  practise: 'Practise first', chosen: 'The chain chose this world.', practice: 'A practice game. It stays on this device.' };
+  practise: 'Practise first', chosen: 'The chain chose this world.', practice: 'A practice game. It stays on this device.',
+  plans: ['Beep chases your squares.', 'Beep goes for the lanterns.', 'Beep spreads over the whole board.', 'Beep goes after Pip.'], fewer: 'He draws fewer squares than usual.', more: 'He draws more squares than usual.' };
 const dress = (root) => root.append(...['rules/board-tools.css', 'rules/shared-world.css', 'lantern-page.css'].map((href) => el('link', { rel: 'stylesheet', href })));
 function newGame() {
   lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(), chain: { begun: seen.begun, words: roomWords,
       begin: async (event) => {
-        let number;
-        await press({ do: 'begin_lanterns' }, ({ number: chosen }) => { number = chosen; $('told').close(); })(event);
-        return number;
+        let open;
+        await press({ do: 'begin_lanterns' }, ({ begun }) => { open = begun; $('told').close(); })(event);
+        return open;
       } },
     finish: { label: 'Put this world on the chain', press: async (game, event) => {
       let kept = false;

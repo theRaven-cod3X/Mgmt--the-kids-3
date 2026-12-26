@@ -54,6 +54,8 @@ type Recorder interface {
 	// Grew notes that somebody moved a world on by so many generations. Began notes a world that did not come through Record.
 	Grew(ctx context.Context, world, who string, generations uint64) error
 	Began(ctx context.Context, world, who string) error
+	// BeepsPlans are what the validators' model chose for him yesterday, a letter for each animal, or nothing.
+	BeepsPlans(ctx context.Context) (string, error)
 }
 
 type Keeper struct {

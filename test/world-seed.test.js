@@ -167,6 +167,8 @@ test('a game can be put away and taken up again, and a finished one is handed on
   const w = freshWorld(1234567);
   w.mine[3] = 1;
   assert.deepEqual(placeFrom(placeAsText(w)), w);
+  const against = freshWorld(1234567, [], { plan: 2, squares: 9 });
+  assert.deepEqual(placeFrom(placeAsText(against))?.beep, { plan: 2, squares: 9 }, 'Beep keeps his plan');
   assert.equal(gameAsText(w), null, 'it is not over yet');
   for (const broken of [null, '', 'x', '{}', placeAsText({ ...w, step: 1 }), placeAsText({ ...w, mode: 'watch' })]) assert.equal(placeFrom(broken), null);
   const past = Array.from({ length: STEPS.length }, () => ({ start: new Uint8Array(1), half: new Uint8Array(1), drawn: [1, 258], added: [] }));

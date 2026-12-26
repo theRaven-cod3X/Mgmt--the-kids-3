@@ -7,8 +7,8 @@ import { LAMPS, GROUND, closedIn, groundIn, kindsOf, lampsIn, landShare, leaveMa
 /** @param {Uint8Array} board @param {number} side */
 const held = (board, side) => board.reduce((sum, v) => sum + (v === side ? 1 : 0), 0);
 
-/** @param {number} world @param {number} color @param {number} seed what the drawings follow */
-export function playLanterns(world, color, seed) {
+/** @param {number} world @param {number} color @param {number} seed what the drawings follow @param {import('../../../../public/world-rules.js').BeepsWay} [way] how Beep plays */
+export function playLanterns(world, color, seed, way) {
   const roll = dice(seed), marks = new Uint8Array(GROUND * GROUND), out = { drawings: [], rounds: [], boards: [], marks, lamps: [], land: 0, stars: 0 };
   let land = new Uint8Array(64);
   STEPS.forEach(({ size: n, gens, ink }, step) => {
@@ -27,7 +27,7 @@ export function playLanterns(world, color, seed) {
     };
     const animal = step ? [] : [...startIn(world).keys()].filter((i) => startIn(world)[i]); // the first drawing begins with it
     for (const i of animal) land[i] = color;
-    const drawn = [...animal, ...lay(land, Math.max(0, Math.floor(roll() * (ink + 1)) - animal.length), 60)], drawing = othersDraw(land, color, drawn.length, gens, choice, closed);
+    const drawn = [...animal, ...lay(land, Math.max(0, Math.floor(roll() * (ink + 1)) - animal.length), 60)], drawing = othersDraw(land, color, drawn.length, gens, choice, closed, way, lamps);
     let now = drawing.next();
     while (!now.done) now = drawing.next();
     let board = land.map((v, i) => v || now.value[i]), added = [];
@@ -35,7 +35,7 @@ export function playLanterns(world, color, seed) {
     for (const from of [0, gens / 2]) {
       if (from) {
         added = lay(board, ink, 1);
-        for (const who of ['pip', 'beep']) for (const i of rivalAdds(who, board, color, gens / 2, choice, closed, true)) board[i] = cellOf(who);
+        for (const who of ['pip', 'beep']) for (const i of rivalAdds(who, board, color, gens / 2, choice, closed, true, way, lamps)) board[i] = cellOf(who);
       }
       out.boards.push(board.slice());
       const life = field(board, color, lamps);

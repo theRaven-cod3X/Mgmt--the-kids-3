@@ -18,6 +18,7 @@ import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lamp
  * Where a player is in the shared world. The page may hold on to it and show the same world again.
  * @typedef {object} SharedState
  * @property {number} world which one it is (world-seed.js)
+ * @property {import('./world-rules.js').BeepsWay} [beep] how Beep plays, in a world that a chain chose
  * @property {number} step
  * @property {'draw' | 'think' | 'watch' | 'half' | 'result' | 'planet'} mode
  * @property {Uint8Array} land the world from the round before, in the middle of this board
@@ -132,8 +133,8 @@ export function lampOn(g, x, y, s, by, dark, soon, beeps) {
   if (by === BEEP_CELL) { g.fillStyle = '#14173A'; g.fillRect(x - s * 0.2, y - s * 0.06, s * 0.4, s * 0.14); }
 }
 
-/** @param {number} world @param {Unit[]} [units] @returns {SharedState} */
-export const freshWorld = (world, units = []) => ({ world, step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
+/** @param {number} world @param {Unit[]} [units] @param {import('./world-rules.js').BeepsWay} [beep] @returns {SharedState} */
+export const freshWorld = (world, units = [], beep = undefined) => ({ world, ...(beep && { beep }), step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
   board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
 
 /** A game to put away on this device and take up again (placeFrom). @param {SharedState} state */
@@ -383,7 +384,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function goOn() {
     const b = withExtra();
     w.added = [...new Set(w.extra)];
-    for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, b, color, total() - w.gen, rivalIn(w.world) + w.step, closed, true)) b[i] = cellOf(who); // each on free ground
+    for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, b, color, total() - w.gen, rivalIn(w.world) + w.step, closed, true, w.beep, lamps)) b[i] = cellOf(who); // each on free ground
     w.half = w.board = b; w.extra = []; w.mode = 'watch'; running = null;
     if (calm) { ahead(total()); return; }
     run(); show();
@@ -404,7 +405,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function think() {
     past.forget(); settle(); trail = null;
     w.gen = 0; w.half = null; w.extra = [];
-    const drawing = othersDraw(start(), color, held(w.mine, 1), total(), rivalIn(w.world) + w.step, closed), from = performance.now(), least = calm ? 0 : slow ? 2600 : 1700;
+    const drawing = othersDraw(start(), color, held(w.mine, 1), total(), rivalIn(w.world) + w.step, closed, w.beep, lamps), from = performance.now(), least = calm ? 0 : slow ? 2600 : 1700;
     w.mode = 'think'; shownPart = 0;
     let ready = 0; // since when his drawing is known
     const work = () => {
@@ -444,7 +445,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     show(); unfold();
   }
   const visit = (/** @type {SharedState['mode']} */ mode) => () => { w.mode = mode; show(); };
-  function again(/** @type {number} */ world) { away = false; pause(); stopThinking(); settle(); running = null; if (world !== w.world) ground = groundIn(world); w = freshWorld(world, w.units); place(); at = 0; past.forget(); show(); }
+  function again(/** @type {number} */ world) { away = false; pause(); stopThinking(); settle(); running = null; if (world !== w.world) ground = groundIn(world); w = freshWorld(world, w.units, world === w.world ? w.beep : undefined); place(); at = 0; past.forget(); show(); }
 
   /** Puts a piece where it was dropped. @param {readonly string[]} rows @param {number} spot */
   function drop(rows, spot) {

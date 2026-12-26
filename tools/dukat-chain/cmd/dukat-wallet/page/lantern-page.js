@@ -29,11 +29,12 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
  * "look" gives the root its styles. The game that is being played is kept under "place" in this browser. "finish" is the
  * main key at the end of a whole game: its label, and what it does with the game. When that says true, the game is over.
  *
- * With "chain", the chain chooses the world: "begin" signs for a new game and gives its number, or nothing if nobody
- * signed. "begun" is the number of the game that is open there now. In any other world one can only practise.
- * @typedef {{ sign: string, begin: string, practise: string, chosen: string, practice: string }} Words
+ * With "chain", the chain chooses the world, and how Beep plays in it: "begin" signs for a new game and gives both, or
+ * nothing if nobody signed. "begun" is the game that is open there now. In any other world one can only practise.
+ * @typedef {{ number: number, beep?: import('./rules/world-rules.js').BeepsWay }} Begun
+ * @typedef {{ sign: string, begin: string, practise: string, chosen: string, practice: string, plans: readonly string[], fewer: string, more: string }} Words "plans" says what each of Beep's plans is
  * @param {{ look: (root: ShadowRoot) => void, place: string, you?: string, t?: import('./rules/board-tools.js').Say, onState?: (state: State) => void, finish?: { label: string, press: (game: Game, event: Event) => Promise<boolean> },
- *   chain?: { begun?: number, begin: (event: Event) => Promise<number | undefined>, words: Words } }} options
+ *   chain?: { begun?: Begun, begin: (event: Event) => Promise<Begun | undefined>, words: Words } }} options
  */
 export function lanternPage({ look, place, you = MINT, t = plain, onState = () => {}, finish, chain }) {
   const { el, page } = night(look);
@@ -58,17 +59,19 @@ export function lanternPage({ look, place, you = MINT, t = plain, onState = () =
   }
   /** Signs for a new game, unless one is open already. @param {Event} event */
   async function ask(event) {
-    const number = begun ?? await chain?.begin(event);
-    if (number === undefined) return;
-    begun = number;
-    if (now?.world !== number) begin(freshWorld(number)); // the page may have heard of it already
+    const open = begun ?? await chain?.begin(event);
+    if (!open) return;
+    begun = open;
+    if (now?.world !== open.number) begin(freshWorld(open.number, [], open.beep)); // the page may have heard of it already
   }
-  const ours = () => !chain || now?.world === begun;
+  const ours = () => !chain || (!!begun && now?.world === begun.number);
+  /** What Beep is up to in this world. @param {Words} words */
+  const beepSays = ({ plans, fewer, more }) => { const { plan = 0, squares = 8 } = begun?.beep ?? {}; return [plans[plan], ...(squares < 8 ? [fewer] : squares > 8 ? [more] : [])].join(' '); };
   /** Says over the board where its world comes from, and leads from a practice game to one that counts. */
   function from() {
     bar.hidden = !chain || waiting;
     if (!chain || waiting) return;
-    const says = make('span', '', [ours() ? `${chain.words.chosen} ` : chain.words.practice, ...(ours() ? [make('b', '', [codeOf(now?.world ?? 0)])] : [])]);
+    const says = make('span', '', [ours() ? `${chain.words.chosen} ` : chain.words.practice, ...(ours() ? [make('b', '', [codeOf(now?.world ?? 0)]), ` ${beepSays(chain.words)}`] : [])]);
     if (bar.dataset.says === String(ours()) + now?.world) return;
     bar.dataset.says = String(ours()) + now?.world;
     bar.replaceChildren(make('i', ours() ? 'is-ours' : ''), says, ...(ours() ? [] : [key(chain.words.begin, ask)]));
@@ -93,7 +96,7 @@ export function lanternPage({ look, place, you = MINT, t = plain, onState = () =
     game = sharedWorld({ view: 'teens', you, state, t, calm: calm(),
       onState: (next) => { now = next; onState(next); keep(); from(); },
       finish: (done) => {
-        if (chain && done.world !== begun) return { label: chain.words.begin, press: (/** @type {Event} */ event = new Event('click')) => { void ask(event); } };
+        if (chain && done.world !== begun?.number) return { label: chain.words.begin, press: (/** @type {Event} */ event = new Event('click')) => { void ask(event); } };
         const played = finish && gameAsText(done);
         return played ? { label: finish.label, press: async (/** @type {Event} */ event = new Event('click')) => {
           if (!await finish.press(played, event)) return;
@@ -104,15 +107,15 @@ export function lanternPage({ look, place, you = MINT, t = plain, onState = () =
     field.replaceChildren(game.el);
   }
   const before = kept();
-  if (before) begin(before); else if (begun !== undefined) begin(freshWorld(begun)); else first();
+  if (before) begin(before); else if (begun) begin(freshWorld(begun.number, [], begun.beep)); else first();
   addEventListener('pagehide', keep); // with the squares drawn so far
   return {
     el,
-    /** What the chain says now: the number of the open game, if there is one. @param {number} [number] */
-    tell(number) {
-      if (!chain || number === begun) return;
-      begun = number;
-      if (waiting && begun !== undefined) begin(freshWorld(begun)); else from();
+    /** What the chain says now: the open game, if there is one. @param {Begun} [open] */
+    tell(open) {
+      if (!chain || open?.number === begun?.number) return;
+      begun = open;
+      if (waiting && begun) begin(freshWorld(begun.number, [], begun.beep)); else from();
     },
     /** @param {string} colour */
     recolour(colour) { you = colour; game?.recolour(colour); },

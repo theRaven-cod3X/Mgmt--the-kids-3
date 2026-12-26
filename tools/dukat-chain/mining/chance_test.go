@@ -26,10 +26,14 @@ func TestTheChainChoosesTheWorldOfAGame(t *testing.T) {
 
 	open, err := s.LanternGame(ctx, &QueryLanternGameRequest{Player: player.String()})
 	require.NoError(t, err)
-	require.Equal(t, LanternGame{World: last, Height: ctx.BlockHeight()}, open.Game, "the newest takes the place of the others")
-	require.Error(t, k.begun(ctx, player, one))
-	require.NoError(t, k.begun(ctx, player, last))
-	require.Error(t, k.begun(ctx, player, last), "each is handed in once")
+	require.Equal(t, LanternGame{World: last, Height: ctx.BlockHeight(), Beep: open.Game.Beep}, open.Game, "the newest takes the place of the others")
+	_, err = k.begun(ctx, player, one)
+	require.Error(t, err)
+	way, err := k.begun(ctx, player, last)
+	require.NoError(t, err)
+	require.Equal(t, open.Game.Beep, way)
+	_, err = k.begun(ctx, player, last)
+	require.Error(t, err, "each is handed in once")
 
 	r := nextWide(w)
 	w.Round = &r

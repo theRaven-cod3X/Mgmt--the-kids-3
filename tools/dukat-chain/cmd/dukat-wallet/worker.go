@@ -305,7 +305,7 @@ func sealedJobs(seals []dukat.JobSeal) (jobs []string) {
 // answerOf works out the answer to the question of the day.
 func (p *program) answerOf(ctx context.Context, job string, today *dukat.QueryJobsResponse) (string, error) {
 	switch job {
-	case "answer", "characters":
+	case "answer", "characters", "beep":
 		return askSample(ctx, pipSample, object{"job": job, "seed": today.Seed})
 	case "teach":
 		return dayLesson(ctx, today.Seed)

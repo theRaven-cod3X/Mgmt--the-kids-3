@@ -29,4 +29,7 @@ var versions = []step{
 	// Only who signed a block earns the validators' pay for it (../dukat/keeper.go). The contributor pool has a budget for the
 	// year (../dukat/budget.go). A growth fee is shared by the solver, the validators and the pool (../mining/keeper.go).
 	{name: "fair-pay"},
+	// The validators' model chooses how Beep plays a lantern game, a day ahead (../dukat/proof.go), and he adapts to each
+	// player (../mining/beep.go).
+	{name: "beeps-plans"},
 }

@@ -24,7 +24,7 @@ func rolled(ctx context.Context, what string) []byte {
 }
 
 // OpenLanterns lets chance choose the world of a new game. Where its lanterns stand and what Pip and Beep make of a drawing
-// follow from its number (lanternsOn and rival.draws).
+// follow from its number (lanternsOn and rival.draws) and from Beep's way (beep.go).
 func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpenLanternsResponse, error) {
 	player, err := address("player", msg.Player)
 	if err != nil {
@@ -35,21 +35,24 @@ func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpe
 	}
 	g := LanternGame{Height: sdk.UnwrapSDKContext(ctx).BlockHeight()}
 	g.World = uint32(binary.BigEndian.Uint64(rolled(ctx, "lanterns "+player.String())) % lanternWorlds)
-	return &MsgOpenLanternsResponse{World: g.World}, s.save(ctx, key(gamePrefix, "", player...), &g)
+	if g.Beep, err = s.beepsWay(ctx, player, g.World); err != nil {
+		return nil, err
+	}
+	return &MsgOpenLanternsResponse{World: g.World, Beep: g.Beep}, s.save(ctx, key(gamePrefix, "", player...), &g)
 }
 
-// begun takes the open game of a player, so that it is handed in once.
-func (k Keeper) begun(ctx context.Context, player sdk.AccAddress, world uint32) error {
+// begun takes the open game of a player, so that it is handed in once, and says how Beep plays in it.
+func (k Keeper) begun(ctx context.Context, player sdk.AccAddress, world uint32) (BeepsWay, error) {
 	var g LanternGame
 	at := key(gamePrefix, "", player...)
 	if found, err := k.load(ctx, at, &g); err != nil {
-		return err
+		return g.Beep, err
 	} else if !found {
-		return sdkerrors.ErrInvalidRequest.Wrap("begin a game on the chain first, which chooses its world")
+		return g.Beep, sdkerrors.ErrInvalidRequest.Wrap("begin a game on the chain first, which chooses its world")
 	} else if g.World != world {
-		return sdkerrors.ErrInvalidRequest.Wrap("this is not the world of your open game")
+		return g.Beep, sdkerrors.ErrInvalidRequest.Wrap("this is not the world of your open game")
 	}
-	return k.store.OpenKVStore(ctx).Delete(at)
+	return g.Beep, k.store.OpenKVStore(ctx).Delete(at)
 }
 
 func (s server) LanternGame(ctx context.Context, req *QueryLanternGameRequest) (*QueryLanternGameResponse, error) {

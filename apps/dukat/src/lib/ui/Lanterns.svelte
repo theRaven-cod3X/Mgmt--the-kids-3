@@ -7,8 +7,9 @@
 	import { lanternPage, look, say, type Played, type State } from '#lib/lanterns.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
+	import type { Begun } from '#lib/types.ts';
 
-	let { finish, begun, begin }: { finish?: (game: Played) => Promise<boolean>; begun?: number; begin?: () => Promise<number | undefined> } = $props();
+	let { finish, begun, begin }: { finish?: (game: Played) => Promise<boolean>; begun?: Begun; begin?: () => Promise<Begun | undefined> } = $props();
 
 	let place: HTMLElement;
 	let game = $state.raw<ReturnType<typeof lanternPage>>();
@@ -30,7 +31,8 @@
 		const eye = new ResizeObserver(() => (over = Math.max(0, innerHeight < 480 ? 0 : innerHeight - room.clientHeight)));
 		eye.observe(room);
 		game = lanternPage({ look, place: 'dukat-lanterns', you: hand.ink, t: say, onState: deeds, finish: finish && { label: t('Put this world on the chain'), press: finish },
-			chain: begin && { begun, begin, words: { sign: t('Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.'), begin: t('Begin on the chain'), practise: t('Practise first'), chosen: t('The chain chose this world.'), practice: t('A practice game. It stays on this device.') } } });
+			chain: begin && { begun, begin, words: { sign: t('Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.'), begin: t('Begin on the chain'), practise: t('Practise first'), chosen: t('The chain chose this world.'), practice: t('A practice game. It stays on this device.'),
+				plans: [t('Beep chases your squares.'), t('Beep goes for the lanterns.'), t('Beep spreads over the whole board.'), t('Beep goes after Pip.')], fewer: t('He draws fewer squares than usual.'), more: t('He draws more squares than usual.') } } });
 		place.replaceChildren(game.el);
 		return () => {
 			app.drawing = false;

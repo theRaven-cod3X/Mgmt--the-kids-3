@@ -123,12 +123,12 @@
 	});
 
 	let film = $state<Film | null>(null);
-	/** Signs for a new lantern game, and gives the world that the chain chose. */
+	/** Signs for a new lantern game, and gives the world and Beep's plan that the chain chose. */
 	async function begin() {
 		wrong = '';
 		const landed = await app.sign({ do: 'begin_lanterns' }, t('The chain chose this world.'));
 		if (landed) await look();
-		return landed?.number;
+		return landed?.begun;
 	}
 	/** Hands in a finished lantern game: what was drawn in it. The chain plays it again and keeps the world. */
 	async function finish(played: { number: number; drawings: { drawn: string; added: string }[] }) {

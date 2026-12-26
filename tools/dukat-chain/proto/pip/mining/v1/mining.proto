@@ -60,6 +60,7 @@ message MsgOpenLanterns {
 message MsgOpenLanternsResponse {
   // The number of the world, which its short code stands for.
   uint32 world = 1;
+  BeepsWay beep = 2 [(gogoproto.nullable) = false];
 }
 
 // The game of the website (public/shared-world.js): the player and Pip against Beep, on six boards from 8 by 8 to 256 by 256.
@@ -245,6 +246,15 @@ message QueryLanternGameResponse {
 message LanternGame {
   uint32 world = 1;
   int64 height = 2;
+  BeepsWay beep = 3 [(gogoproto.nullable) = false];
+}
+
+// BeepsWay is how Beep plays a lantern game. It is fixed when the game begins.
+message BeepsWay {
+  // 0 near the player's squares, 1 near the lanterns, 2 anywhere, 3 near Pip's squares.
+  uint32 plan = 1;
+  // How many squares he may draw, in eighths of what the player and Pip draw together. 0 means 8.
+  uint32 squares = 2;
 }
 
 message QueryPictureRequest {
@@ -325,6 +335,7 @@ message Lanterns {
   // How much of the ground is land, in percent, and the stars of all rounds, at most 18.
   uint32 land = 6;
   uint32 stars = 7;
+  BeepsWay beep = 8 [(gogoproto.nullable) = false];
 }
 
 // LanternRound is how one board ended.

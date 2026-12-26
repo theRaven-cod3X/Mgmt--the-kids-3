@@ -33,7 +33,10 @@ func lanternGame(t *testing.T, r *rand.Rand, world, color uint32) *Lanterns {
 func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 	t.Parallel()
 	r := rand.New(rand.NewSource(9))
-	type question struct{ World, Color, Seed uint32 }
+	type question struct {
+		World, Color, Seed uint32
+		Beep               BeepsWay
+	}
 	type answer struct {
 		Drawings []LanternDrawing
 		Rounds   []LanternRound
@@ -46,15 +49,16 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 	}
 	var in []question
 	for i := range 24 {
-		in = append(in, question{uint32(r.Intn(lanternWorlds)), uint32(1 + i%3), r.Uint32()})
+		in = append(in, question{uint32(r.Intn(lanternWorlds)), uint32(1 + i%3), r.Uint32(), BeepsWay{Plan: uint32(i % beepPlans), Squares: uint32(fewestBeeps + i%5)}})
 	}
 	in[0].World, in[1].World = 0, lanternWorlds-1
+	in[4].Beep = BeepsWay{} // as on the website
 	var want []answer
 	js(t, `import { playLanterns } from '../tools/dukat-chain/mining/testdata/lantern-game.js';
 		import { shapedSeed } from '../public/planet-map.js';
 		import { groundIn, planetHeights } from '../public/world-seed.js';
 		const text = (all) => Buffer.from(all).toString('base64');
-		console.log(JSON.stringify(input.map((q) => { const g = playLanterns(q.World, q.Color, q.Seed);
+		console.log(JSON.stringify(input.map((q) => { const g = playLanterns(q.World, q.Color, q.Seed, q.Beep);
 			return { ...g, boards: g.boards.map(text), marks: text(g.marks),
 				shape: shapedSeed(planetHeights(groundIn(q.World), g.marks, g.lamps[5]), g.boards.at(-1)).split('~')[1] }; })));`, in, &want)
 	won := 0
@@ -63,7 +67,7 @@ func TestLanternsAreTheGameOfTheWebsite(t *testing.T) {
 		for step := range lanternBoards {
 			require.Equal(t, w.Lamps[step], lanternsOn(q.World, step), "world %d, board %d", q.World, step)
 		}
-		g := Lanterns{World: q.World, Color: q.Color, Drawings: w.Drawings}
+		g := Lanterns{World: q.World, Color: q.Color, Drawings: w.Drawings, Beep: q.Beep}
 		end, parts, marks, err := g.Watch()
 		require.NoError(t, err)
 		require.Equal(t, w.Marks, marks, "world %d, where life has been", q.World)

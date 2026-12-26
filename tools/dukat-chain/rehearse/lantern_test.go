@@ -33,6 +33,7 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 		require.Empty(t, problem)
 		return seen["begun"]
 	}
+	number := func(game any) int { return int(game.(answers)["number"].(float64)) }
 	require.Nil(t, begun())
 	_, problem := carry(t, me, answers{"do": "lanterns", "number": 7654321, "color": 2, "drawings": make([]answers, 6)})
 	require.Contains(t, problem, "begin a game on the chain first")
@@ -40,12 +41,14 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	require.Empty(t, problem)
 	second, problem := carry(t, me, answers{"do": "begin_lanterns"})
 	require.Empty(t, problem)
-	require.NotEqual(t, first["number"], second["number"], "every transaction rolls the dice again")
-	number := int(second["number"].(float64))
-	require.EqualValues(t, number, begun())
+	require.NotEqual(t, number(first["begun"]), number(second["begun"]), "every transaction rolls the dice again")
+	open := number(second["begun"])
+	require.Equal(t, second["begun"], begun())
+	beep, err := json.Marshal(second["begun"].(answers)["beep"])
+	require.NoError(t, err)
 
 	play := exec.Command("node", "--input-type=module", "-e", `import { playLanterns } from './mining/testdata/lantern-game.js';
-		const { drawings, rounds, land, stars, boards } = playLanterns(`+strconv.Itoa(number)+`, 2, 5);
+		const { drawings, rounds, land, stars, boards } = playLanterns(`+strconv.Itoa(open)+`, 2, 5, `+string(beep)+`);
 		console.log(JSON.stringify({ drawings, rounds, land, stars, end: Array.from(boards.at(-1)).join('') }));`)
 	play.Dir = ".."
 	out, err := play.Output()
@@ -64,10 +67,10 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 		return seen["worlds"].([]any)[0].(answers)
 	}
 
-	handIn := answers{"do": "lanterns", "number": number, "color": 2, "drawings": game.Drawings}
-	_, problem = carry(t, me, answers{"do": "lanterns", "number": number, "color": 2, "drawings": game.Drawings[:5]})
+	handIn := answers{"do": "lanterns", "number": open, "color": 2, "drawings": game.Drawings}
+	_, problem = carry(t, me, answers{"do": "lanterns", "number": open, "color": 2, "drawings": game.Drawings[:5]})
 	require.Contains(t, problem, "six boards")
-	_, problem = carry(t, me, answers{"do": "lanterns", "number": first["number"], "color": 2, "drawings": game.Drawings})
+	_, problem = carry(t, me, answers{"do": "lanterns", "number": number(first["begun"]), "color": 2, "drawings": game.Drawings})
 	require.Contains(t, problem, "not the world of your open game")
 	got, problem := carry(t, me, handIn)
 	require.Empty(t, problem)
@@ -139,7 +142,7 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	yours := sdk.AccAddress(you.PubKey().Address()).String()
 	begins, problem := carry(t, you, answers{"do": "begin_lanterns"})
 	require.Empty(t, problem)
-	_, problem = carry(t, you, answers{"do": "lanterns", "number": begins["number"], "color": 3, "drawings": playedIn(t, int(begins["number"].(float64)), 3)})
+	_, problem = carry(t, you, answers{"do": "lanterns", "number": number(begins["begun"]), "color": 3, "drawings": playedIn(t, begins["begun"], 3)})
 	require.Empty(t, problem)
 	require.EqualValues(t, 1, apart(place, atlas(yours)), "neighbours in the chain are neighbours on the map")
 	require.Greater(t, atlas(yours)["block"], place["block"])
@@ -176,9 +179,12 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 }
 
 // playedIn is a whole game in a world, drawn by a program.
-func playedIn(t *testing.T, number, color int) (drawings []answers) {
+func playedIn(t *testing.T, game any, color int) (drawings []answers) {
+	begun, err := json.Marshal(game)
+	require.NoError(t, err)
 	play := exec.Command("node", "--input-type=module", "-e", fmt.Sprintf(`import { playLanterns } from './mining/testdata/lantern-game.js';
-		console.log(JSON.stringify(playLanterns(%d, %d, 5).drawings));`, number, color))
+		const { number, beep } = %s;
+		console.log(JSON.stringify(playLanterns(number, %d, 5, beep).drawings));`, begun, color))
 	play.Dir = ".."
 	out, err := play.Output()
 	require.NoError(t, err, "Node.js plays the game")

@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 const salt = "0123456789abcdef0123456789abcdef"
@@ -245,10 +246,53 @@ func TestTeachersAreComparedAndPaid(t *testing.T) {
 	require.Equal(t, []string{"18264", "18264", "18264", ""}, c.earned())
 }
 
+// What the computers chose for Beep is how he plays the next day, and what one of them says alone is not.
+func TestBeepPlaysByTheChosenPlans(t *testing.T) {
+	c := newChain(t, 4, nil)
+	for _, k := range c.operators {
+		require.Zero(t, c.send(k, offer(k, "", "beep")).Code)
+	}
+	k := c.operators[0]
+	begin := func() (plan uint32, animal int) {
+		require.Zero(t, c.send(k, &mining.MsgOpenLanterns{Player: account(k).String()}).Code)
+		var got mining.QueryLanternGameResponse
+		c.ask("/pip.mining.v1.Query/LanternGame", &mining.QueryLanternGameRequest{Player: account(k).String()}, &got)
+		require.EqualValues(t, 8, got.Game.Beep.Squares)
+		return got.Game.Beep.Plan, int(got.Game.World % 12)
+	}
+	chosen := "abcdabcdabcd"
+	chance := func() bool { // does any of a few games go another way?
+		for range 12 {
+			if plan, animal := begin(); plan != uint32(chosen[animal]-'a') {
+				return true
+			}
+		}
+		return false
+	}
+	c.hour(1)
+	require.Equal(t, []string{"beep", "beep", "beep", "beep"}, c.duties())
+	require.True(t, chance(), "nobody has chosen yet")
+	said := []string{chosen, chosen, "abcdabcdabca", "dddddddddddd"}
+	for i, o := range c.operators {
+		require.Empty(t, c.seal(o, map[string]string{"beep": said[i]}))
+	}
+	c.hour(13)
+	for i, o := range c.operators {
+		require.Empty(t, c.open(o, map[string]string{"beep": said[i]}))
+	}
+	require.True(t, chance(), "the plans are for tomorrow")
+	c.hour(1)
+	require.False(t, chance())
+	c.hour(23)
+	require.False(t, chance(), "all day long")
+	c.hour(1)
+	require.True(t, chance(), "old plans do not count")
+}
+
 func TestTheRegisterIsOneList(t *testing.T) {
 	c := newChain(t, 1, nil)
 	k := c.operators[0]
-	for _, job := range []string{"train", "answer", "characters", "teach", "watch", "chronicle", "worlds", "gate", "weather", "story", "post"} {
+	for _, job := range []string{"train", "answer", "characters", "teach", "beep", "watch", "chronicle", "worlds", "gate", "weather", "story", "post"} {
 		require.Zero(t, c.send(k, offer(k, "", job)).Code, job)
 	}
 	require.Contains(t, c.send(k, offer(k, "", "mint")).Log, "the jobs are train, answer")

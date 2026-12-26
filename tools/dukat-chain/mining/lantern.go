@@ -318,16 +318,16 @@ type rival struct {
 	tries, spots int
 }
 
-func rivalsOn(s lanternStep) [2]rival {
-	return [2]rival{{pipCell, pipHands, pipTries, pipSpots}, {beepCell, beepHands, s.tries, s.spots}}
+func rivalsOn(s lanternStep) (pip, beep rival) {
+	return rival{pipCell, pipHands, pipTries, pipSpots}, rival{beepCell, beepHands, s.tries, s.spots}
 }
 
-// laid is one of his patterns, turned and somewhere on the board. Beep stays near a square of the player. It gives
-// nothing when the pattern would not lie on free ground.
-func (r rival) laid(board []byte, closed []bool, n int, roll *lanternDice, theirs []int) []int {
+// laid is one of his patterns, turned and somewhere on the board, or near one of the squares he aims at. It gives nothing
+// when the pattern would not lie on free ground.
+func (r rival) laid(board []byte, closed []bool, n int, roll *lanternDice, aim []int) []int {
 	near := -1
-	if r.cell == beepCell && len(theirs) > 0 {
-		near = theirs[roll.below(len(theirs))]
+	if len(aim) > 0 {
+		near = aim[roll.below(len(aim))]
 	}
 	rows := r.hands[roll.below(len(r.hands))]
 	turn, high, wide, reach := roll.below(8), len(rows), len(rows[0]), max(4, n>>3)
@@ -394,7 +394,7 @@ func cellsOf(board []byte, color byte) (all []int) {
 }
 
 // draws lays his drawing on the board. He compares a few and takes the one that looks best.
-func (r rival) draws(board []byte, closed []bool, s lanternStep, color byte, most int, seed uint32) []byte {
+func (r rival) draws(board []byte, closed []bool, s lanternStep, color byte, most int, seed uint32, aim []int) []byte {
 	free := 0
 	for i, v := range board {
 		if v == 0 && !closed[i] {
@@ -410,7 +410,7 @@ func (r rival) draws(board []byte, closed []bool, s lanternStep, color byte, mos
 	for range r.tries {
 		all, left := slices.Clone(board), budget
 		for turn := budget*2 + 8; left > 2 && turn > 0; turn-- {
-			spots := r.laid(all, closed, s.side, &roll, theirs)
+			spots := r.laid(all, closed, s.side, &roll, aim)
 			if spots == nil || len(spots) > left {
 				continue
 			}
@@ -427,11 +427,11 @@ func (r rival) draws(board []byte, closed []bool, s lanternStep, color byte, mos
 }
 
 // adds lays his one pattern on the board at half-time.
-func (r rival) adds(board []byte, closed []bool, s lanternStep, color byte, seed uint32) []byte {
-	theirs, roll := cellsOf(board, color), lanternDice(seed^uint32(s.side*31))
+func (r rival) adds(board []byte, closed []bool, s lanternStep, color byte, seed uint32, aim []int) []byte {
+	roll := lanternDice(seed ^ uint32(s.side*31))
 	best, top := board, math.MinInt
 	for range r.spots {
-		spots := r.laid(board, closed, s.side, &roll, theirs)
+		spots := r.laid(board, closed, s.side, &roll, aim)
 		if spots == nil {
 			continue
 		}
@@ -621,20 +621,18 @@ func (g *Lanterns) play() (end []byte, parts []LanternPart, marks []int, err err
 		if len(cellsOf(land, 0)) == len(land) {
 			return nil, nil, nil, sdkerrors.ErrInvalidRequest.Wrapf("board %d: nothing lives there", step+1)
 		}
-		// Pip draws half as many squares as the player, and Beep at most as many as the two together.
-		board := land
-		for k, r := range rivalsOn(s) {
-			board = r.draws(board, closed, s, color, []int{(used + 1) / 2, (3*used + 1) / 2}[k], seed)
-		}
+		// Pip draws half as many squares as the player, and Beep about as many as the two together.
+		pip, beep := rivalsOn(s)
+		board := pip.draws(land, closed, s, color, (used+1)/2, seed, nil)
+		board = beep.draws(board, closed, s, color, g.Beep.most(used), seed, g.Beep.aim(board, color, lamps))
 		lit := make([]byte, len(lamps))
 		for half := range 2 {
 			if half == 1 {
 				if _, err := lay(board, g.Drawings[step].Added); err != nil {
 					return nil, nil, nil, err
 				}
-				for _, r := range rivalsOn(s) {
-					board = r.adds(board, closed, s, color, seed)
-				}
+				board = pip.adds(board, closed, s, color, seed, nil)
+				board = beep.adds(board, closed, s, color, seed, g.Beep.aim(board, color, lamps))
 			}
 			parts = append(parts, LanternPart{n, s.generations / 2, board, lit})
 			f := newLanternField(board, n, color, lamps)
@@ -724,7 +722,7 @@ func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPla
 	if err := s.games.MayPlay(ctx); err != nil {
 		return nil, err
 	}
-	if err := s.begun(ctx, player, g.World); err != nil {
+	if g.Beep, err = s.begun(ctx, player, g.World); err != nil {
 		return nil, err
 	}
 	now, kv := sdk.UnwrapSDKContext(ctx), s.store.OpenKVStore(ctx)
@@ -773,6 +771,9 @@ func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPla
 		if round.Won {
 			won++
 		}
+	}
+	if err := s.adapts(ctx, player, g.Beep, won); err != nil {
+		return nil, err
 	}
 	now.EventManager().EmitEvent(sdk.NewEvent("lanterns_played", sdk.NewAttribute("world", id), sdk.NewAttribute("player", g.Player),
 		sdk.NewAttribute("won", fmt.Sprint(won)), sdk.NewAttribute("stars", fmt.Sprint(g.Stars))))

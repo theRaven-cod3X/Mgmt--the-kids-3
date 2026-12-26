@@ -1,6 +1,6 @@
 // The chain's daily question to a computer that speaks for Pip (tools/dukat-chain/dukat/proof.go). From the number of the
-// day follow 32 small choices, made up anew each time, so nobody can keep a list of what the model would say. Every
-// computer with the same model gives nearly the same 32 letters. Nothing a person asked is in it.
+// day follow small choices, made up anew each time, so nobody can keep a list of what the model would say. Every
+// computer with the same model gives nearly the same letters. Nothing a person asked is in it.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pipTopic } from '../../public/pip-chat.js';
@@ -9,8 +9,8 @@ import { NONE, TOPICS } from './answer.js';
 import { reply, settings } from './model.js';
 
 const PLACES = 32, MENU = 4;
-/** @typedef {'answer' | 'characters'} SampleJob */
-export const SAMPLE_JOBS = Object.freeze(/** @type {SampleJob[]} */ (['answer', 'characters']));
+/** @typedef {'answer' | 'characters' | 'beep'} SampleJob */
+export const SAMPLE_JOBS = Object.freeze(/** @type {SampleJob[]} */ (['answer', 'characters', 'beep']));
 
 /** Numbers that follow from a text, the same on every computer. @param {string} text @returns {(most: number) => number} */
 export function numbersFrom(text) {
@@ -40,7 +40,27 @@ const WHO = ['a proud god of the sea, easily offended', 'a cheeky cat who loves 
 const FACTS = ['The player built a well.', 'The player lost a cart in the mud.', 'The player fed a hungry otter.', 'The player stayed away for nine days.', 'The player won against a stronger rival.', 'The player broke a promise.', 'The player planted twelve apple trees.', 'The player closed the city gate at noon.', 'The player gave away the last bread.', 'The player sailed through a storm.', 'The player forgot a friend’s feast.', 'The player found an old bell.'];
 const DEEDS = ['praise the player', 'tease the player', 'ask for a small favour', 'be offended', 'tell an old story', 'warn about a storm', 'invite the player to a feast', 'say nothing and wait', 'thank the player', 'suggest a trip'];
 
-/** The 32 requests of one day. @param {SampleJob} job @param {string} seed */
+// Beep's plans for tomorrow's lantern games (tools/dukat-chain/mining/beep.go), a, b, c and d in the answer. The model
+// chooses one for each animal a world can begin with. What each animal is like today comes from the number of the day.
+const PLANS = ['chase the squares that the player draws', 'take the lanterns before the player reaches them', 'spread over the whole board, where nobody expects it', 'crowd out Pip, who helps the player'];
+const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+const MOODS = ['sleeps in the middle of the board', 'runs in circles', 'keeps close to the edge', 'guards the lanterns', 'follows Pip everywhere', 'grows fast', 'falls apart quickly', 'stands quite still', 'has many gaps', 'throws gliders in all directions'];
+const YESTERDAY = ['The player won easily.', 'The player lost most rounds.', 'The player lit every lantern.', 'Hardly any lantern was lit.', 'Pip helped a lot.', 'Pip was no help.', 'The player drew only a few squares.', 'The player filled the board.'];
+
+/** One request for each animal, in the order of the years. The plan's letter is its place in PLANS, wherever the menu had it.
+ * @param {string} seed @returns {{ order: number[], request: object }[]} */
+export function beepRequests(seed) {
+  const next = numbersFrom(`dukat-beep/1\n${seed}`), yesterday = drawn(YESTERDAY, 1, next)[0];
+  return ANIMALS.map(animal => {
+    const order = drawn([...PLANS.keys()], PLANS.length, next), system = 'You are Beep, the cunning rival in a board game. You love chaos. The player and little Pip play against you. Which of the numbered plans fits this world best? Reply with its number only.';
+    return { order, request: {
+      messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify({ world: `The ${animal} ${drawn(MOODS, 1, next)[0]}.`, yesterday, plans: order.map((plan, i) => `${i + 1}: ${PLANS[plan]}`) }) }],
+      ...settings, cache_prompt: false, max_tokens: 2, grammar: 'root ::= "1" | "2" | "3" | "4"',
+    } };
+  });
+}
+
+/** The 32 requests of one day. @param {'answer' | 'characters'} job @param {string} seed */
 export function sampleRequests(job, seed) {
   const next = numbersFrom(`dukat-question/1\n${job}\n${seed}`), all = job === 'answer' ? lessons() : [];
   return Array.from({ length: PLACES }, () => {
@@ -92,10 +112,11 @@ export async function newsAnswer(ask, facts, menus) {
 /** @param {(body: unknown) => Promise<unknown>} ask one request to the model @param {SampleJob} job @param {string} seed */
 export async function sampleAnswer(ask, job, seed) {
   let answer = '';
-  for (const request of sampleRequests(job, seed)) {
+  const all = job === 'beep' ? beepRequests(seed) : sampleRequests(job, seed).map(request => ({ order: [0, 1, 2, 3], request }));
+  for (const { order, request } of all) {
     const choice = reply(await ask(request));
     if (!choice || !/^[1-4]$/.test(choice)) throw new Error('The model made no choice.');
-    answer += 'abcd'[Number(choice) - 1];
+    answer += 'abcd'[order[Number(choice) - 1]];
   }
   return answer;
 }
