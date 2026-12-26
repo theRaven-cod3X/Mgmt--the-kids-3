@@ -60,6 +60,11 @@ export function act(city, name, args = [], out = []) {
 }
 /** The log with the time that has gone by since the last move, ready to be handed in. */
 export const finished = (city) => (city.minutes > since ? [...log, ...wait(city), 0] : [...log]);
+/** How many moves are in a log. */
+export function movesIn(bytes) {
+  let n = 0; for (let k = 0; k < bytes.length; n++) { while (bytes[k++] & 128); k += 1 + MOVES[CODES[bytes[k]]].args.length; }
+  return n;
+}
 /** Plays a log on a city. Throws if something in it was not possible. */
 export function replay(city, bytes) {
   const news = []; let k = 0;

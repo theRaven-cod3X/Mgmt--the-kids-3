@@ -60,6 +60,6 @@
 
 {#if stopping}
 	<Form title={t('Stop {0}?', stopping.title || stopping.name)} go={t('Stop it')} danger act={stop} onclose={() => (stopping = null)}>
-		<p>{!signs(stopping) || goesOn(total, away + weight(stopping)) ? t('The chain goes on without it. It loses no stake, but after a long absence it has to return to work.') : t('Without it the chain stands still, because more than two thirds of the weight have to sign.')}</p>
+		<p>{!signs(stopping) || goesOn(total, away + weight(stopping)) ? t('The chain goes on without it. After a long absence it loses a small part of its stake, more each time, and has to return to work.') : t('Without it the chain stands still, because more than two thirds of the weight have to sign.')}</p>
 	</Form>
 {/if}

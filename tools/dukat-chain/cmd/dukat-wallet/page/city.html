@@ -52,6 +52,7 @@
   <div class="foot">
     <div class="corner">
       <button type="button" id="practice" data-open="practice-box" aria-haspopup="dialog">Practice</button>
+      <button type="button" id="saving" data-open="save-box" aria-haspopup="dialog" hidden></button>
       <button type="button" id="out" aria-haspopup="dialog">World map</button>
       <button type="button" id="go-walk" data-tip="Walk through the city yourself"><canvas id="own-face" width="104" height="104" aria-hidden="true"></canvas>Walk</button>
       <canvas id="mini" width="260" height="260" role="img" aria-label="Mini map, north is up. Press it to go there."></canvas>
@@ -111,7 +112,7 @@
   </div>
   <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="mosaic-box">Mosaic of your world</button><button type="button" data-open="guests-box">Twelve guests</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
-  <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
+  <p class="quiet small" data-only="practice">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
 <dialog id="story-box" aria-labelledby="story-title">
   <header><h2 id="story-title">How it all began</h2><button type="button" data-close>Skip</button></header>
@@ -177,6 +178,12 @@
 </dialog>
 <dialog id="city-box" aria-labelledby="city-title">
   <header><h2 id="city-title" tabindex="-1">Your cities</h2><button type="button" data-close>Done</button></header>
+  <h3>On your lands</h3>
+  <p class="quiet">Each land in your wallet can carry a city on the chain. Every building there is a transaction of its own. The rest comes along when you save. It is a practice chain, and nothing on it is worth money.</p>
+  <div class="acts"><button type="button" id="land-show">Show my lands</button></div>
+  <p class="quiet" id="land-word" role="status"></p><p class="wrong" id="land-no" role="alert"></p>
+  <ul class="folk" id="lands"></ul>
+  <h3>For practice</h3>
   <p class="quiet">You can be mayor of four cities, one on each land. While you are in one, the others wait, and nothing happens there.</p>
   <p id="ship-word"></p>
   <ul class="folk" id="cities"></ul>
@@ -187,6 +194,17 @@
     <p class="quiet" id="boat-word" role="status"></p>
     <div class="acts" id="boat-to"></div>
   </section>
+</dialog>
+<dialog id="save-box" aria-labelledby="save-title">
+  <header><h2 id="save-title"></h2><button type="button" data-close>Done</button></header>
+  <p id="save-word" role="status"></p>
+  <p class="warn" id="save-full" hidden></p>
+  <p class="wrong" id="save-no" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="go" id="save-now">Save now</button><button type="button" class="go" id="save-again" hidden>Try again</button><button type="button" id="save-undo" hidden>Take the building back</button><button type="button" id="save-back" hidden></button></div>
+  <p class="quiet" id="save-price"></p>
+  <h3>How the chain keeps it</h3>
+  <p class="quiet">This page writes down what you do. With a save, every validator plays it again by the same rules, and only what they come to is your city. Visitors, weather and troubles after a save come from its block, so nobody knows them before.</p>
+  <p class="quiet">The city belongs to this land. Whoever holds the land holds the city. Everybody can look at it.</p>
 </dialog>
 <dialog id="study-box" aria-labelledby="study-title">
   <header><h2 id="study-title" tabindex="-1">Research</h2><button type="button" data-close>Done</button></header>
@@ -226,11 +244,13 @@
 </dialog>
 <dialog id="visit-box" aria-labelledby="visit-title">
   <header><h2 id="visit-title" tabindex="-1">Visits</h2><button type="button" data-close>Done</button></header>
+  <div id="show-city">
   <h3>Show your city</h3>
   <p class="quiet">Give a friend a code or a file. It holds your buildings, the citizens and your figure as they are now. It holds no name, no goods and no talks.</p>
   <div class="acts"><button type="button" class="go" id="give-code">Copy a code</button><button type="button" id="give-file">Save as a file</button></div>
   <p class="quiet small" id="give-word" role="status"></p>
   <label class="code" id="given" hidden><span>The code of your city</span><textarea id="given-code" rows="3" readonly spellcheck="false"></textarea></label>
+  </div>
   <h3>Open what a friend sent</h3>
   <p class="quiet">Paste the code of a city to visit it, or the code of a gift to put it into your city.</p>
   <label class="code"><span>Code from a friend</span><textarea id="got-code" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="got-word"></textarea></label>
@@ -329,6 +349,7 @@
   <h3>Dogs and cats</h3><p>Stray dogs and stray cats live in your city and belong to nobody. The larger the city, the more there are, up to six of each. Press one to see what it is up to. Then Pip puts on a costume and speaks as the Dog, who stands for order, or as the Cat, who stands for chaos. “Be quiet” sends him away, and the settings turn it off. You find them all under “Dogs and cats” in the menu.</p>
   <p>From a village on they knock something over now and then: a market stall lies on its side, three fish are gone, or carts wait for a wild game in the street. It costs little and ends by itself, and then a cat leaves something behind. Or send your dog: it ends the mischief at once and keeps the city quiet for a day. A well for every 60 people and a moot make mischief rarer.</p>
   <h3>Your cities</h3><p>There are four lands, and you can found a city on each. A landing place with a road and enough in store send the first ship. Every land is good at something, and once a day a boat carries goods from one of your cities to another. No time goes by in a city while you are away.</p>
+  <h3>On your lands</h3><p>A land in your wallet can carry a city on the practice chain. Open “Your cities” and press “Show my lands”. Whatever you build, make bigger or take away there is a transaction for one groš, and the city waits about five seconds until a block has it. Everything else is written down and comes along with the next building or save. One save holds ten days.</p>
   <h3>Visits</h3><p>In the menu, under “Visits”, you give your city away as a code or a file. A friend who opens it walks through it as a guest, meets your figure at the market square and can leave one flower or one line. That is a code too. When you paste it under “Visits”, the gift stands in your city. A guest can change nothing, and your own city waits while you visit another.</p>
   <h3>Neighbours</h3><p>The Game of Life runs through your streets. A home counts the homes that touch it, corners too. With two or three it is a painted house for eight people. Alone, or with one, it is a hut under turf for three. With four or more it is crowded, and people grumble. An orchard between painted houses gives each of them room for two more, so rings of homes hold more people than blocks. A well makes up for one missing neighbour. A minus sign means too few neighbours, a plus sign too many.</p>
   <h3>Families that ask</h3><p>At dawn the rule of Life has an idea of its own. Where three homes meet a free place, a new family wants to begin. A lonely or crowded family wants to move. You say yes or no, and no costs nothing.</p>

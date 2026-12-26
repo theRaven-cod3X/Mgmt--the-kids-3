@@ -1,6 +1,6 @@
 // A city on a land that the player holds on the chain. It is played like every other, in the browser, and each move is
 // written down (moves.js). Only when the player saves are the moves handed in, and every validator plays them again.
-import { fresh } from './city-rules.js';
+import { fresh, read } from './city-rules.js';
 import { folkOf } from './folk.js';
 import { polisOf } from './polis.js';
 
@@ -9,7 +9,12 @@ export function found(on, seed) {
   const c = fresh(); c.chain = { ...on }; folkOf(c, seed); c.folk.next = c.minutes + 60; polisOf(c);
   return c;
 }
-/** What the chain keeps of a city: everything but the stories, the news and what Pip has said already. For the tests. */
+/** The city as the chain handed it over, ready to be played on. Null if it can't be read. */
+export function revive(on, view) {
+  const c = read(JSON.stringify(view)); if (!c) return null;
+  c.chain = { ...on }; folkOf(c); polisOf(c); return c;
+}
+/** What the chain keeps of a city: everything but the stories, the news and what Pip has said already. */
 export function bare(city) {
   const drop = new Set(['chain', 'mosaic', 'gifts', 'log', 'story', 'facts', 'verdict', 'heard', 'tried', 'rest', 'did', 'say', 'words', 'own', 'end', 'why', 'seen', 'ready', 'word']);
   const lean = (v) => {
@@ -19,4 +24,10 @@ export function bare(city) {
     return out;
   };
   return lean(city);
+}
+/** If the chain came to the same city. The number for what comes next and the owner's animal are new with every save. */
+export function alike(a, b) {
+  const steady = (v) => (Array.isArray(v) ? `[${v.map(steady)}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${k}:${steady(v[k])}`)}}` : JSON.stringify(v));
+  const core = (c) => { const { spirit, ...rest } = bare(c); return steady({ ...rest, polis: { ...rest.polis, seed: 0 } }); };
+  return core(a) === core(b);
 }
