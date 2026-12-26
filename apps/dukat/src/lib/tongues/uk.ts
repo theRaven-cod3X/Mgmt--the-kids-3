@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Відтворює все життя цього світу, від першого поля дотепер. Це нічого не коштує.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Тут ти знайдеш свої світи. Їх можна збільшити й побачити, що вони заробляють.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Торкнися поля або спершу візерунка. Ти й Піп виграєте раунд, якщо у вас більше живих квадратиків, ніж має Біп, а життя дорогою засвічує ліхтарі.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Після шостого поля ти підписуєш один раз. Ланцюг розігрує всю твою гру знову й зберігає світ.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Грати можна безкоштовно. Помістити готовий світ у ланцюг коштує {0} DUKT, які спалюються, і мережеву комісію. Ти виграєш очки, ніколи не монети.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Зіграй у гру з ліхтарями й помісти свій світ у ланцюг. Потім він твій.',
 	'Better than Beep': 'Краще за Біпа',
 	'Win four of the six rounds in one world on the chain.': 'Виграй чотири з шести раундів в одному світі в ланцюзі.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Повернути все до {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Сам він ніколи не просить більшої дошки. Для твоїх власних світів повертаються лише дві третини твоєї ж комісії, тож не чекай прибутку. Тестові монети нічого не варті.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Автоматичний майнінг шукає дошку й сам завершує ріст.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Підпиши, щоб почати. Ця транзакція та її блок обирають тварину, ліхтарі й те, як малюють Піп і Біп.',
 	'Begin on the chain': 'Почати в ланцюзі',
 	'Practise first': 'Спершу потренуватися',
 	'The chain chose this world.': 'Цей світ обрав ланцюг.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'У браузері',
 	'{0} squares': 'Клітинки: {0}',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Приховано: де ти, якою була твоя дорога і що вже досліджено.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Відкрито для всіх: земля, табір, щойно він стоїть, і те, що є в запасах міста.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Відкрито для всіх: земля, табір, щойно він стоїть, і те, що є в запасах міста.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Підпиши один раз, щоб почати. Далі кожен малюнок, кожна відповідь Піпа й Біпа і кожна нова дошка — окрема транзакція, а випадок вирішує наступний блок.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Шість дощок коштують разом {0} DUKT, широкі більше, ніж малі. На них і на комісії відкладається {1} DUKT, а що лишиться, повернеться тобі.',
+	'The next block chooses your world.': 'Наступний блок обирає твій світ.',
+	'The next block decides the chance.': 'Випадок вирішує наступний блок.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Цю гру почато на іншому комп’ютері, і її ключ там. Грай далі там або закінчи її й почни нову тут.',
+	'End this game': 'Закінчити цю гру',
+	'Try again': 'Спробувати ще раз',
+	'Your game has ended': 'Твоя гра закінчилася',
+	'You win points, never coins.': 'Ти виграєш бали, ніколи не монети.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Цей файл завеликий для запрошення.',
 	'A part of the app is missing. Install it again.': 'Бракує частини застосунку. Встанови його знову.',
 	'World {0}': 'Світ {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Помістити мою гру з ліхтарями в ланцюг, з усіма шістьма малюнками, щоб її бачили всі',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Почати гру з ліхтарями. Ця транзакція та її блок обирають світ, його ліхтарі й те, як грають Піп і Біп'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Цю гру почато на іншому комп’ютері, і її ключ там. Грай далі там або закінчи її й почни нову тут.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Почати гру з ліхтарями. Її шість дощок коштують {0}, а на них і на комісії відкладається {1}. Невикористане повертається',
+	'End my open lantern game, and take back what it has not used': 'Закінчити мою відкриту гру з ліхтарями й забрати те, чого вона не використала',
+	'This wallet has no open game on the chain.': 'У цього гаманця немає відкритої гри в ланцюгу.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Новий блок не прийшов вчасно. Твоя гра чекає в ланцюгу. Спробуй ще раз за мить.'
 };

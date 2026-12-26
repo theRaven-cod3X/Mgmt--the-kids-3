@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'เล่นชีวิตทั้งหมดของโลกนี้ ตั้งแต่กระดานแรกจนถึงตอนนี้ ไม่มีค่าใช้จ่าย',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'คุณพบโลกของคุณได้ที่นี่ ทำให้ใหญ่ขึ้นได้ และเห็นว่ามันหารายได้เท่าไร',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'แตะกระดาน หรือแตะรูปแบบก่อน คุณกับ Pip ชนะรอบเมื่อมีช่องที่มีชีวิตมากกว่า Beep และชีวิตจะจุดโคมไฟตามทาง',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'หลังกระดานที่หก คุณลงนามหนึ่งครั้ง เชนจะเล่นเกมทั้งหมดของคุณซ้ำและเก็บโลกไว้',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'เล่นฟรี การนำโลกที่เสร็จแล้วขึ้นเชนใช้ {0} DUKT ซึ่งจะถูกเผาทิ้ง และค่าธรรมเนียมเครือข่าย คุณชนะได้แต้ม ไม่ใช่เหรียญ',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'เล่นเกมโคมไฟแล้วนำโลกของคุณขึ้นเชน หลังจากนั้นมันเป็นของคุณ',
 	'Better than Beep': 'เก่งกว่า Beep',
 	'Win four of the six rounds in one world on the chain.': 'ชนะสี่ในหกรอบในโลกเดียวบนเชน',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'ส่งทั้งหมดคืนไปที่ {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'มันไม่เคยขอกระดานที่ใหญ่กว่าเอง สำหรับโลกของคุณเอง มีเพียงสองในสามของค่าธรรมเนียมของคุณเองที่กลับมา จึงอย่าคาดหวังกำไร เหรียญทดสอบไม่มีมูลค่า',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'การขุดอัตโนมัติจะหากระดานและทำให้โลกโตจนเสร็จเอง',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'เซ็นเพื่อเริ่ม ธุรกรรมนั้นและบล็อกของมันจะเลือกสัตว์ โคมไฟ และวิธีที่ Pip กับ Beep วาด',
 	'Begin on the chain': 'เริ่มบนเชน',
 	'Practise first': 'ฝึกก่อน',
 	'The chain chose this world.': 'เชนเลือกโลกนี้',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'ในเบราว์เซอร์',
 	'{0} squares': '{0} ช่อง',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'ซ่อนไว้: คุณอยู่ที่ไหน ทางที่คุณเดิน และสิ่งที่คุณสำรวจแล้ว',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'เปิดให้ทุกคนเห็น: ผืนดิน ค่ายเมื่อตั้งแล้ว และสิ่งที่อยู่ในคลังของเมือง'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'เปิดให้ทุกคนเห็น: ผืนดิน ค่ายเมื่อตั้งแล้ว และสิ่งที่อยู่ในคลังของเมือง',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'ลงชื่อครั้งเดียวเพื่อเริ่ม หลังจากนั้นทุกภาพวาด ทุกคำตอบของ Pip และ Beep และทุกกระดานใหม่เป็นธุรกรรมของตัวเอง และบล็อกถัดไปเป็นผู้ตัดสินโชค',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'หกกระดานราคารวม {0} DUKT กระดานกว้างแพงกว่ากระดานเล็ก กัน {1} DUKT ไว้สำหรับกระดานและค่าธรรมเนียม ส่วนที่เหลือคืนให้คุณ',
+	'The next block chooses your world.': 'บล็อกถัดไปเลือกโลกของคุณ',
+	'The next block decides the chance.': 'บล็อกถัดไปเป็นผู้ตัดสินโชค',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'เกมนี้เริ่มบนคอมพิวเตอร์เครื่องอื่น และกุญแจอยู่ที่นั่น เล่นต่อที่นั่น หรือจบเกมแล้วเริ่มใหม่ที่นี่',
+	'End this game': 'จบเกมนี้',
+	'Try again': 'ลองอีกครั้ง',
+	'Your game has ended': 'เกมของคุณจบแล้ว',
+	'You win points, never coins.': 'คุณได้คะแนน ไม่ใช่เหรียญ'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นคำเชิญ',
 	'A part of the app is missing. Install it again.': 'ส่วนหนึ่งของแอปหายไป ติดตั้งใหม่อีกครั้ง',
 	'World {0}': 'โลก {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'นำเกมโคมไฟของฉันขึ้นเชน พร้อมภาพวาดทั้งหก ให้ทุกคนเห็น',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'เริ่มเกมโคมไฟ ธุรกรรมนี้และบล็อกของมันจะเลือกโลก โคมไฟ และวิธีที่ Pip กับ Beep เล่น'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'เกมนี้เริ่มบนคอมพิวเตอร์เครื่องอื่น และกุญแจอยู่ที่นั่น เล่นต่อที่นั่น หรือจบเกมแล้วเริ่มใหม่ที่นี่',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'เริ่มเกมโคมไฟ หกกระดานราคา {0} และกัน {1} ไว้สำหรับกระดานและค่าธรรมเนียม ส่วนที่ไม่ได้ใช้จะคืนมา',
+	'End my open lantern game, and take back what it has not used': 'จบเกมโคมไฟที่เปิดอยู่ของฉัน และรับส่วนที่ไม่ได้ใช้คืน',
+	'This wallet has no open game on the chain.': 'กระเป๋านี้ไม่มีเกมที่เปิดอยู่บนเชน',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'ไม่มีบล็อกใหม่มาทันเวลา เกมของคุณรออยู่บนเชน ลองอีกครั้งในอีกสักครู่'
 };

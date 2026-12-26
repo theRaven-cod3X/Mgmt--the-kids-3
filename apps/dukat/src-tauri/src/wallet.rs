@@ -28,6 +28,7 @@ pub enum Ask {
     Network,
     History,
     Game,
+    Lanterns,
     Ground,
     World,
     Film,

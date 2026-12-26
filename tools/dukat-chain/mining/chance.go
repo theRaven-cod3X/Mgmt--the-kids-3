@@ -6,61 +6,92 @@ import (
 	"encoding/binary"
 	"fmt"
 
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
-	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
-// Chance comes out of a transaction and the block that holds it. The transaction alone would not do: its sender could sign
-// it again and again until the hash suits them. The block's hash is only known when it is too late for that. Whoever
-// proposes the block has some choice in it, which is fine for points and would not be for coins.
+// Chance comes out of a transaction and the block after the one that holds it. The transaction alone would not do: its
+// sender could sign it again and again until the hash suits them. The hash of its own block would not do either: a sender
+// who does not like the roll could let the transaction fail, for example for want of gas, and nothing would have
+// happened. So the transaction is written down first, and its chance is rolled when the next block begins. Whoever
+// proposes that block has some choice in it, which is fine for points and would not be for coins.
 
-var gamePrefix = []byte{0x11} // the lantern game each player has begun
+var (
+	waitsPrefix  = []byte{0x20} // what waits for its chance in the next block, and the hash of its transaction
+	chancePrefix = []byte{0x21} // the chance a world had for its last growth
+)
 
-// rolled is the chance in this transaction. "what" keeps two messages of one transaction apart.
-func rolled(ctx context.Context, what string) []byte {
-	now := sdk.UnwrapSDKContext(ctx)
-	sum := sha256.Sum256(fmt.Appendf(nil, "pip-chance/1\n%s\n%s\n%x\n%x", now.ChainID(), what, sha256.Sum256(now.TxBytes()), now.HeaderHash()))
-	return sum[:16]
+// What can wait for chance. The letter stands in front of the player, the world or the number.
+const (
+	gameWaits   = 'g' // a lantern game: its world, or an answer of Pip and Beep
+	growthWaits = 'w' // the bigger board of a world
+	landWaits   = 'l' // the place of a new continent
+)
+
+func (k Keeper) wait(ctx context.Context, what byte, id []byte) error {
+	tx := sha256.Sum256(sdk.UnwrapSDKContext(ctx).TxBytes())
+	return k.store.OpenKVStore(ctx).Set(append(append(append([]byte{}, waitsPrefix...), what), id...), tx[:])
 }
 
-// OpenLanterns lets chance choose the world of a new game. Where its lanterns stand and what Pip and Beep make of a drawing
-// follow from its number (lanternsOn and rival.draws) and from Beep's way (beep.go).
-func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpenLanternsResponse, error) {
-	player, err := address("player", msg.Player)
+// rollChance gives everything that waits its chance.
+func (k Keeper) rollChance(ctx context.Context) error {
+	kv, now := k.store.OpenKVStore(ctx), sdk.UnwrapSDKContext(ctx)
+	it, err := kv.Iterator(waitsPrefix, storetypes.PrefixEndBytes(waitsPrefix))
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if err := s.games.MayPlay(ctx); err != nil {
-		return nil, err
+	type waiting struct{ at, tx []byte }
+	var all []waiting
+	for ; it.Valid(); it.Next() {
+		all = append(all, waiting{append([]byte{}, it.Key()...), append([]byte{}, it.Value()...)})
 	}
-	g := LanternGame{Height: sdk.UnwrapSDKContext(ctx).BlockHeight()}
-	g.World = uint32(binary.BigEndian.Uint64(rolled(ctx, "lanterns "+player.String())) % lanternWorlds)
-	if g.Beep, err = s.beepsWay(ctx, player, g.World); err != nil {
-		return nil, err
+	if err := it.Close(); err != nil {
+		return err
 	}
-	return &MsgOpenLanternsResponse{World: g.World, Beep: g.Beep}, s.save(ctx, key(gamePrefix, "", player...), &g)
+	for _, w := range all {
+		if err := kv.Delete(w.at); err != nil {
+			return err
+		}
+		what, id := w.at[len(waitsPrefix)], w.at[len(waitsPrefix)+1:]
+		sum := sha256.Sum256(fmt.Appendf(nil, "pip-chance/2\n%s\n%x\n%x\n%x", now.ChainID(), w.at[len(waitsPrefix):], w.tx, now.HeaderHash()))
+		chance := sum[:16]
+		switch what {
+		case gameWaits:
+			err = k.gameRolled(ctx, id, chance)
+		case growthWaits:
+			err = k.growthRolled(ctx, string(id), chance)
+		case landWaits:
+			err = k.landRolled(ctx, binary.BigEndian.Uint32(id), chance)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-// begun takes the open game of a player, so that it is handed in once, and says how Beep plays in it.
-func (k Keeper) begun(ctx context.Context, player sdk.AccAddress, world uint32) (BeepsWay, error) {
-	var g LanternGame
-	at := key(gamePrefix, "", player...)
-	if found, err := k.load(ctx, at, &g); err != nil {
-		return g.Beep, err
-	} else if !found {
-		return g.Beep, sdkerrors.ErrInvalidRequest.Wrap("begin a game on the chain first, which chooses its world")
-	} else if g.World != world {
-		return g.Beep, sdkerrors.ErrInvalidRequest.Wrap("this is not the world of your open game")
-	}
-	return g.Beep, k.store.OpenKVStore(ctx).Delete(at)
-}
-
-func (s server) LanternGame(ctx context.Context, req *QueryLanternGameRequest) (*QueryLanternGameResponse, error) {
-	player, err := address("player", req.Player)
+// chanceFor gives a round its chance. A world keeps the one it had when its owner closes the round and asks again, so
+// asking again does not bring a better one. Without any yet, the next block rolls it.
+func (k Keeper) chanceFor(ctx context.Context, id string, round *Round) error {
+	had, err := k.store.OpenKVStore(ctx).Get(key(chancePrefix, id))
 	if err != nil {
-		return nil, err
+		return err
 	}
-	res := &QueryLanternGameResponse{}
-	_, err = s.load(ctx, key(gamePrefix, "", player...), &res.Game)
-	return res, err
+	if len(had) > 4 && binary.BigEndian.Uint32(had) == round.Revision {
+		round.Chance = had[4:]
+		return nil
+	}
+	return k.wait(ctx, growthWaits, []byte(id))
+}
+
+func (k Keeper) growthRolled(ctx context.Context, id string, chance []byte) error {
+	w, err := k.world(ctx, id)
+	if err != nil || w.Round == nil {
+		return err
+	}
+	if err := k.store.OpenKVStore(ctx).Set(key(chancePrefix, id), append(binary.BigEndian.AppendUint32(nil, w.Round.Revision), chance...)); err != nil {
+		return err
+	}
+	w.Round.Chance = chance
+	return k.save(ctx, key(worldPrefix, id), &w)
 }

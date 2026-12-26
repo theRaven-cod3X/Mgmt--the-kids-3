@@ -96,6 +96,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 type chain struct {
 	client.Context
 	contracts map[uint64]string // the address of each contract asked for so far
+	tables    *tables           // the lantern games played from here, if this program keeps any (lanterns.go)
 }
 
 // dial meets the node anew each time, so a restarted one, or another chain, is never mistaken for the last.

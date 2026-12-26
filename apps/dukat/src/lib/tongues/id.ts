@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Memutar seluruh hidup dunia ini, dari papan pertama sampai sekarang. Tidak ada biayanya.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Di sini kamu menemukan duniamu. Kamu bisa membuatnya lebih besar dan melihat penghasilannya.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Ketuk papan, atau pilih pola dulu. Kamu dan Pip memenangkan ronde dengan kotak hidup lebih banyak dari Beep, dan kehidupan menyalakan lentera di jalannya.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Setelah papan keenam kamu menandatangani satu kali. Rantai memainkan ulang seluruh permainanmu dan menyimpan dunianya.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Bermain itu gratis. Menaruh dunia yang selesai di rantai memakan {0} DUKT, yang dibakar, dan biaya jaringan. Kamu memenangkan poin, tidak pernah koin.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Mainkan permainan lentera dan taruh duniamu di rantai. Setelah itu dunia itu milikmu.',
 	'Better than Beep': 'Lebih hebat dari Beep',
 	'Win four of the six rounds in one world on the chain.': 'Menangkan empat dari enam ronde dalam satu dunia di rantai.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Kirim semuanya kembali ke {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Ia tidak pernah meminta papan lebih besar sendiri. Untuk duniamu sendiri hanya dua pertiga biayamu sendiri yang kembali, jadi jangan berharap untung. Koin uji tidak bernilai apa pun.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Penambangan otomatis mencari papannya dan menyelesaikan pertumbuhan sendiri.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Tanda tangani untuk mulai. Transaksi itu dan bloknya memilih hewan, lentera, dan cara Pip dan Beep menggambar.',
 	'Begin on the chain': 'Mulai di rantai',
 	'Practise first': 'Berlatih dulu',
 	'The chain chose this world.': 'Rantai memilih dunia ini.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Di peramban',
 	'{0} squares': '{0} kotak',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Tersembunyi: di mana kamu berada, jalan yang kamu tempuh, dan apa yang sudah kamu jelajahi.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Terbuka untuk semua: tanahnya, perkemahan setelah berdiri, dan isi gudang sebuah kota.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Terbuka untuk semua: tanahnya, perkemahan setelah berdiri, dan isi gudang sebuah kota.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Tanda tangani sekali untuk mulai. Setelah itu setiap gambar, setiap jawaban Pip dan Beep, dan setiap papan baru adalah transaksi tersendiri, dan blok berikutnya menentukan untung-untungannya.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Enam papan berharga {0} DUKT seluruhnya, yang lebar lebih mahal daripada yang kecil. {1} DUKT disisihkan untuk papan dan biaya, dan sisanya kembali kepadamu.',
+	'The next block chooses your world.': 'Blok berikutnya memilih duniamu.',
+	'The next block decides the chance.': 'Blok berikutnya menentukan untung-untungannya.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Permainan ini dimulai di komputer lain, dan kuncinya ada di sana. Lanjutkan di sana, atau akhiri dan mulai yang baru di sini.',
+	'End this game': 'Akhiri permainan ini',
+	'Try again': 'Coba lagi',
+	'Your game has ended': 'Permainanmu sudah berakhir',
+	'You win points, never coins.': 'Kamu memenangkan poin, tidak pernah koin.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Berkas ini terlalu besar untuk sebuah undangan.',
 	'A part of the app is missing. Install it again.': 'Ada bagian aplikasi yang hilang. Pasang lagi.',
 	'World {0}': 'Dunia {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Menaruh permainan lenteraku di rantai, dengan keenam gambarnya, agar semua orang bisa melihat',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Memulai permainan lentera. Transaksi ini dan bloknya memilih dunia, lenteranya, dan cara Pip dan Beep bermain'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Permainan ini dimulai di komputer lain, dan kuncinya ada di sana. Lanjutkan di sana, atau akhiri dan mulai yang baru di sini.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Mulai permainan lentera. Enam papannya berharga {0}, dan {1} disisihkan untuk papan dan biaya. Yang tidak terpakai kembali',
+	'End my open lantern game, and take back what it has not used': 'Akhiri permainan lentera saya yang terbuka dan ambil kembali yang tidak terpakai',
+	'This wallet has no open game on the chain.': 'Dompet ini tidak punya permainan terbuka di rantai.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tidak ada blok baru yang datang tepat waktu. Permainanmu menunggu di rantai. Coba lagi sebentar lagi.'
 };

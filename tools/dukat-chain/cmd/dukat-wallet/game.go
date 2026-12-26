@@ -39,9 +39,9 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 	case "play":
 		return &mining.MsgPlayPip{Player: me, Small: in.Small, Big: in.Big, Color: in.Color, Guess: in.Guess}, nil
 	case "begin_lanterns":
-		return &mining.MsgOpenLanterns{Player: me}, nil
-	case "lanterns":
-		return &mining.MsgPlayLanterns{Player: me, World: in.Number, Color: in.Color, Drawings: in.Drawings}, nil
+		return &mining.MsgOpenLanterns{Player: me, Key: in.gameKey, Color: in.Color}, nil
+	case "leave_lanterns":
+		return &mining.MsgLeaveLanterns{Sender: me, Player: me}, nil
 	case "open_world":
 		return &mining.MsgOpenWorld{Owner: me, Id: in.World, MaxFee: in.MaxFee, Drawing: in.Drawing}, nil
 	case "close_world":
@@ -156,9 +156,9 @@ func gameWords(msgs []sdk.Msg) string {
 		case *mining.MsgPlayPip:
 			return "Play Pip. My prophecy: " + prophecies[m.Guess]
 		case *mining.MsgOpenLanterns:
-			return "Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play"
-		case *mining.MsgPlayLanterns:
-			return "Put my lantern game on the chain, with all six drawings, for everyone to see"
+			return "Begin a lantern game. Its six boards cost 0.21 DUKT, and 0.27 DUKT are set aside for them and for the fees. What is not used comes back"
+		case *mining.MsgLeaveLanterns:
+			return "End my open lantern game, and take back what it has not used"
 		case *mining.MsgMintWorld, *dukat.MsgRecordWorld:
 			return "Bring a finished world to the chain, for everyone to see"
 		case *mining.MsgOpenWorld:
@@ -247,18 +247,27 @@ func gameWords(msgs []sdk.Msg) string {
 
 // puzzle is what this wallet has to solve to make a world grow now.
 func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mining.Puzzle, err error) {
-	got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
-	if err != nil {
-		return p, plain(err)
+	ctx, stop := context.WithTimeout(ctx, moveTakes)
+	defer stop()
+	for {
+		got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
+		if err != nil {
+			return p, plain(err)
+		}
+		w := got.World
+		if w.Round == nil {
+			return p, notAsked("nobody asks for this world to grow now")
+		}
+		if w.Round.Playing() {
+			return p, errors.New("the chain is playing this board now. Nobody has to look for anything")
+		}
+		if len(w.Round.Chance) > 0 {
+			return w.Puzzle(c.ChainID, who.String(), got.Board), nil
+		}
+		if pause(ctx, blockLook) != nil { // the next block gives the board its chance (../../mining/chance.go)
+			return p, errors.New("no new block came in time. Try again in a moment")
+		}
 	}
-	w := got.World
-	if w.Round == nil {
-		return p, notAsked("nobody asks for this world to grow now")
-	}
-	if w.Round.Playing() {
-		return p, errors.New("the chain is playing this board now. Nobody has to look for anything")
-	}
-	return w.Puzzle(c.ChainID, who.String(), got.Board), nil
 }
 
 // ---------- what the page shows ----------
@@ -308,12 +317,6 @@ type lanterns struct {
 	Lit    uint32          `json:"lit"`
 	Stars  uint32          `json:"stars"`
 	Land   uint32          `json:"land"` // percent
-	Beep   mining.BeepsWay `json:"beep"`
-}
-
-// begunGame is the open lantern game of a player: the number of its world, and how Beep plays there.
-type begunGame struct {
-	Number uint32          `json:"number"`
 	Beep   mining.BeepsWay `json:"beep"`
 }
 
@@ -453,18 +456,21 @@ func (c *chain) mail(ctx context.Context) (*mailView, error) {
 }
 
 type gameView struct {
-	ChainID  string      `json:"chainId"`
-	Height   int64       `json:"height"`
-	Balance  string      `json:"balance,omitempty"`
-	MintFee  string      `json:"mintFee"`
-	MinStake string      `json:"minStake"`
-	Times    uint32      `json:"times"`
-	Hand     uint32      `json:"hand,omitempty"` // how many squares an owner may draw on the next board; none on an older chain
-	Burned   string      `json:"burned"`         // the percentage of a stake that a false answer costs
-	Worlds   []worldView `json:"worlds"`
-	Mail     *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
-	Realm    *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
-	Search   *searchView `json:"search,omitempty"`
+	ChainID string `json:"chainId"`
+	Height  int64  `json:"height"`
+	Balance string `json:"balance,omitempty"`
+	MintFee string `json:"mintFee"`
+	// A lantern game: what its boards cost with the NFT, and what is set aside for them and the fees.
+	LanternCost  string      `json:"lanternCost"`
+	LanternAside string      `json:"lanternAside"`
+	MinStake     string      `json:"minStake"`
+	Times        uint32      `json:"times"`
+	Hand         uint32      `json:"hand,omitempty"` // how many squares an owner may draw on the next board; none on an older chain
+	Burned       string      `json:"burned"`         // the percentage of a stake that a false answer costs
+	Worlds       []worldView `json:"worlds"`
+	Mail         *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
+	Realm        *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
+	Search       *searchView `json:"search,omitempty"`
 	// Leaving are the stakes of this wallet that left a world and have not arrived yet.
 	Leaving []leavingView `json:"leaving,omitempty"`
 	// The world that the chain chose for this wallet's next lantern game, until that game is handed in.
@@ -534,6 +540,10 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 	r := rules.Rules
 	v := &gameView{ChainID: c.ChainID, Height: node.SyncInfo.LatestBlockHeight, MintFee: inWhole(r.MintFee), MinStake: inWhole(r.MinStake),
 		Times: r.Times, Hand: rules.Hand, Burned: percent(r.FalseAnswer), Worlds: []worldView{}}
+	if mint, ok := math.NewIntFromString(r.MintFee); ok {
+		boards, fees := mining.LanternAside()
+		v.LanternCost, v.LanternAside = inDukaty(mint.AddRaw(boards)), inDukaty(mint.AddRaw(boards+fees))
+	}
 	if who != nil {
 		has, err := c.balance(ctx, who.String())
 		if err != nil {
@@ -541,7 +551,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		}
 		v.Balance = inDukaty(has.Amount)
 		if open, err := ask.LanternGame(ctx, &mining.QueryLanternGameRequest{Player: who.String()}); err == nil && open.Game.Height > 0 {
-			v.Begun = &begunGame{open.Game.World, open.Game.Beep}
+			v.Begun = c.tables.view(&open.Game)
 		}
 		if _, v.Leaving, err = c.leavingWorlds(ctx, who.String()); err != nil {
 			return nil, err
@@ -949,9 +959,15 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
-			out["begun"] = begunGame{x.World, x.Beep}
-		case sdk.MsgTypeURL(&mining.MsgPlayLanternsResponse{}):
-			var x mining.MsgPlayLanternsResponse
+			out["aside"] = inWhole(x.Aside)
+		case sdk.MsgTypeURL(&mining.MsgLeaveLanternsResponse{}):
+			var x mining.MsgLeaveLanternsResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["back"] = inWhole(x.Back)
+		case sdk.MsgTypeURL(&mining.MsgGrowLanternsResponse{}):
+			var x mining.MsgGrowLanternsResponse
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}

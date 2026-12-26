@@ -53,7 +53,7 @@ func (w BeepsWay) aim(board []byte, color byte, lamps []int) []int {
 }
 
 // beepsWay is how Beep plays in a game that begins now.
-func (k Keeper) beepsWay(ctx context.Context, player sdk.AccAddress, world uint32) (w BeepsWay, err error) {
+func (k Keeper) beepsWay(ctx context.Context, player sdk.AccAddress, world uint32, chance byte) (w BeepsWay, err error) {
 	if w.Squares, err = k.beepsSquares(ctx, player); err != nil {
 		return w, err
 	}
@@ -61,7 +61,7 @@ func (k Keeper) beepsWay(ctx context.Context, player sdk.AccAddress, world uint3
 	if err != nil {
 		return w, err
 	}
-	w.Plan = uint32(rolled(ctx, "beep "+player.String())[0]) % beepPlans
+	w.Plan = uint32(chance) % beepPlans
 	if animal := int(world % uint32(len(lanternAnimals))); animal < len(plans) && plans[animal] >= 'a' && plans[animal] < 'a'+beepPlans {
 		w.Plan = uint32(plans[animal] - 'a')
 	}
@@ -76,7 +76,7 @@ func (k Keeper) beepsSquares(ctx context.Context, player sdk.AccAddress) (uint32
 	return uint32(data[0]), nil
 }
 
-// adapts gives Beep more squares after a game that was easy, and fewer after a hard one. A game that nobody hands in
+// adapts gives Beep more squares after a game that was easy, and fewer after a hard one. A game that nobody finishes
 // changes nothing.
 func (k Keeper) adapts(ctx context.Context, player sdk.AccAddress, played BeepsWay, won int) error {
 	next := played.Squares

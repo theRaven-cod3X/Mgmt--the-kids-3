@@ -27,7 +27,7 @@ func (quiet) BeepsPlans(context.Context) (string, error)         { return "", ni
 func wideWorld(t *testing.T) (Keeper, sdk.Context, World) {
 	at := storetypes.NewKVStoreKey(StoreKey)
 	ctx := testutil.DefaultContext(at, storetypes.NewTransientStoreKey("t")).WithChainID("dukat-workshop-test").WithBlockHeight(1).WithBlockTime(time.Unix(1_800_000_000, 0))
-	k := NewKeeper(runtime.NewKVStoreService(at), nil, quiet{}, &watch{}, "")
+	k := NewKeeper(runtime.NewKVStoreService(at), nil, quiet{}, &watch{}, nil, "")
 	r := newRun(puzzle(5, 0).start(1))
 	for range 300 {
 		r.step()

@@ -61,8 +61,9 @@
         <p>Lanterns wait on every board. If your life or Pip’s reaches one in time, it lights up and lifts an island. Where life has been, the sea turns into land. A round has three stars: win it, light all its lanterns, and win with squares to spare.</p>
         <p>It is the same game as on the website. The same world code gives everybody the same start, lanterns and ground.</p></details></li>
       <li class="block"><details><summary>Your game on the chain</summary>
-        <p>Playing costs nothing and is sent to nobody. After the sixth board you can put your world on the chain. That costs <span data-rule="mintFee">0.01</span> DUKT, which is burned, and the network’s fee.</p>
-        <p>Your wallet sends only your own drawings. Every validator then plays the whole game again and writes down who won each round, the lanterns, the stars and the land. So nobody can claim a game that did not happen, and the same game counts once.</p></details></li>
+        <p>Your wallet signs once, to begin. The six boards cost 1, 2, 3, 4, 5 and 6 groše, each when it opens, and the last groš is burned when the world becomes your NFT. <span data-rule="lanternAside">0.27</span> DUKT are set aside for them and for the fees of all moves. What is left comes back, also when you end the game early.</p>
+        <p>Every drawing is a transaction, and so are Pip’s answer, Beep’s answer and every new board. What Pip and Beep choose by comes from the transaction of your drawing and from the block after it, so nobody knows it before, and nobody can roll again.</p>
+        <p>After the sixth board every validator plays the whole game again and writes down who won each round, the lanterns, the stars and the land. So nobody can claim a game that did not happen, and the same game counts once.</p></details></li>
       <li class="block"><details><summary>When Beep wins</summary>
         <p>You lose no coins and no world. The world is your NFT however many rounds you won, and it can grow either way. The result stays written on it.</p>
         <p>Stars are a score. Nobody can spend, stake or lose them.</p></details></li>

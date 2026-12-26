@@ -51,10 +51,21 @@ func (m miners) must(who *secp256k1.PrivKey, msg sdk.Msg) *abci.ExecTxResult {
 	return res
 }
 
+// rolled waits for the block that gives a world's round its chance.
+func (m miners) rolled(id string) *mining.QueryWorldResponse {
+	m.t.Helper()
+	if len(m.world(id).World.Round.Chance) == 0 {
+		m.block(5*time.Second, nil)
+	}
+	w := m.world(id)
+	require.NotEmpty(m.t, w.World.Round.Chance)
+	return w
+}
+
 // answers finds the first number that solves a world's round for a player, and the first that does not.
 func (m miners) answers(id string, who sdk.AccAddress) (good, bad uint64) {
 	m.t.Helper()
-	w := m.world(id)
+	w := m.rolled(id)
 	p := w.World.Puzzle("dukat-workshop-test", who.String(), w.Board)
 	var haveGood, haveBad bool
 	for n := uint64(0); n < 400 && !(haveGood && haveBad); n++ {
@@ -382,7 +393,7 @@ func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.Pri
 	for i, nonce := range answers {
 		before := m.world(game.ID)
 		m.must(owner, &mining.MsgOpenWorld{Owner: me, Id: game.ID, MaxFee: "20000000"})
-		round := m.world(game.ID).World.Round
+		round := m.rolled(game.ID).World.Round
 		if nonce == unknown {
 			nonce = m.search(game.ID, me)
 		}
@@ -421,12 +432,12 @@ func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.Pri
 }
 
 func TestAWorldOf512Lives(t *testing.T) {
-	m, owner, id, first := grownWorld(t, 1, 3, 1480, 353)
+	m, owner, id, first := grownWorld(t, 2, 1, 1515, 1227)
 	carriesOnTheWidestBoard(t, m, owner, id, first)
 }
 
 func TestAWorldGetsWiderThan512(t *testing.T) {
-	m, owner, id, first := grownWorld(t, 1, 3, 1480, 353, 689, 3786)
+	m, owner, id, first := grownWorld(t, 2, 1, 1515, 1227, 2607, 23040)
 	got := m.world(id)
 	require.EqualValues(t, 2048, got.World.Side)
 	require.EqualValues(t, 6, got.World.Revision)

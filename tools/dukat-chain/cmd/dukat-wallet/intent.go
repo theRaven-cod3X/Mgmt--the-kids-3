@@ -19,7 +19,6 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
-	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
@@ -53,15 +52,14 @@ type intent struct {
 	Entries []uint32 `json:"entries,omitempty"`
 
 	// In the game (game.go).
-	World  string `json:"world,omitempty"`  // the ID of a world
-	Small  string `json:"small,omitempty"`  // play: the 8 by 8 drawing, 0 or 1 for each square
-	Big    string `json:"big,omitempty"`    // play: the 16 by 16 drawing
-	Color  uint32 `json:"color,omitempty"`  // play: 1 red, 2 green, 3 blue
-	Number uint32 `json:"number,omitempty"` // lanterns: which world, as its code says
-	// lanterns: what the player drew on each of the six boards, and at half-time
-	Drawings []mining.LanternDrawing `json:"drawings,omitempty"`
-	Guess    string                  `json:"guess,omitempty"`  // play: few, same or more; lives or dies on an older chain
-	MaxFee   string                  `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
+	World string `json:"world,omitempty"` // the ID of a world
+	Small string `json:"small,omitempty"` // play: the 8 by 8 drawing, 0 or 1 for each square
+	Big   string `json:"big,omitempty"`   // play: the 16 by 16 drawing
+	Color uint32 `json:"color,omitempty"` // play, begin_lanterns: 1 red, 2 green, 3 blue
+	// begin_lanterns: the address that makes the moves (lanterns.go). This program chooses it
+	gameKey string
+	Guess   string `json:"guess,omitempty"`  // play: few, same or more; lives or dies on an older chain
+	MaxFee  string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
 	// open_world: what the owner draws on the next board (mining/hand.go), or nothing
 	Drawing []byte `json:"drawing,omitempty"`
 	Nonce   uint64 `json:"nonce,omitempty"` // solve_world, find_planet: the answer
@@ -84,7 +82,8 @@ type intent struct {
 	Offer     uint32         `json:"offer,omitempty"` // take_place: which of the three, from 1
 	East      int32          `json:"east,omitempty"`  // take_place, move_on: the place on the map of all planets
 	South     int32          `json:"south,omitempty"`
-	Log       []byte         `json:"log,omitempty"`    // save_city: the moves since the last save. Number says how many saves came before
+	Log       []byte         `json:"log,omitempty"`    // save_city: the moves since the last save
+	Number    uint32         `json:"number,omitempty"` // save_city: how many saves came before
 	Spirit    *realm.Spirit  `json:"spirit,omitempty"` // spirit: the animal, its element, and if it is the one of the own year. Never a date
 	Age       uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
 	Role      uint32         `json:"role,omitempty"`   // help_bridge: from 1

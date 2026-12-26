@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Phát lại cả cuộc đời của thế giới này, từ bàn đầu tiên đến bây giờ. Không tốn gì.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Bạn tìm thấy các thế giới của mình ở đây. Bạn có thể làm chúng lớn hơn và xem chúng kiếm được gì.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Chạm vào bàn, hoặc chọn một mẫu trước. Bạn và Pip thắng một vòng khi có nhiều ô sống hơn Beep, và sự sống thắp đèn lồng trên đường đi.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Sau bàn thứ sáu, bạn ký một lần. Chuỗi chơi lại toàn bộ ván của bạn và giữ thế giới.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Chơi miễn phí. Đưa thế giới đã hoàn thành lên chuỗi tốn {0} DUKT, số xu đó bị đốt bỏ, và phí mạng. Bạn thắng điểm, không bao giờ thắng xu.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Chơi trò đèn lồng và đưa thế giới của bạn lên chuỗi. Sau đó nó là của bạn.',
 	'Better than Beep': 'Giỏi hơn Beep',
 	'Win four of the six rounds in one world on the chain.': 'Thắng bốn trong sáu vòng ở một thế giới trên chuỗi.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Gửi trả tất cả về {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Nó không bao giờ tự yêu cầu bàn lớn hơn. Với thế giới của chính bạn, chỉ có hai phần ba phí của bạn quay lại, nên đừng mong có lãi. Xu thử nghiệm không có giá trị gì.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Đào tự động tìm bàn và tự hoàn tất việc lớn lên.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Ký để bắt đầu. Giao dịch đó và khối của nó chọn con vật, các đèn lồng và cách Pip và Beep vẽ.',
 	'Begin on the chain': 'Bắt đầu trên chuỗi',
 	'Practise first': 'Luyện tập trước',
 	'The chain chose this world.': 'Chuỗi đã chọn thế giới này.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Trong trình duyệt',
 	'{0} squares': '{0} ô',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Được giấu: bạn ở đâu, đường bạn đã đi và những gì bạn đã khám phá.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Ai cũng thấy: đất, một trại khi đã dựng xong, và những gì có trong kho của thành phố.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Ai cũng thấy: đất, một trại khi đã dựng xong, và những gì có trong kho của thành phố.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Ký một lần để bắt đầu. Sau đó mỗi hình vẽ, mỗi câu trả lời của Pip và Beep và mỗi bàn mới là một giao dịch riêng, và khối tiếp theo quyết định sự may rủi.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Sáu bàn tốn tất cả {0} DUKT, bàn rộng đắt hơn bàn nhỏ. {1} DUKT được để riêng cho chúng và cho phí, phần còn lại trả về cho bạn.',
+	'The next block chooses your world.': 'Khối tiếp theo chọn thế giới của bạn.',
+	'The next block decides the chance.': 'Khối tiếp theo quyết định sự may rủi.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Ván này bắt đầu trên máy tính khác, và chìa khóa của nó ở đó. Hãy chơi tiếp ở đó, hoặc kết thúc nó và bắt đầu ván mới ở đây.',
+	'End this game': 'Kết thúc ván này',
+	'Try again': 'Thử lại',
+	'Your game has ended': 'Ván của bạn đã kết thúc',
+	'You win points, never coins.': 'Bạn thắng điểm, không bao giờ thắng xu.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tệp này quá lớn để là một lời mời.',
 	'A part of the app is missing. Install it again.': 'Thiếu một phần của ứng dụng. Hãy cài lại.',
 	'World {0}': 'Thế giới {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Đưa trò đèn lồng của tôi lên chuỗi, với cả sáu bức vẽ, cho mọi người cùng xem',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Bắt đầu một ván đèn lồng. Giao dịch này và khối của nó chọn thế giới, các đèn lồng và cách Pip và Beep chơi'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Ván này bắt đầu trên máy tính khác, và chìa khóa của nó ở đó. Hãy chơi tiếp ở đó, hoặc kết thúc nó và bắt đầu ván mới ở đây.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Bắt đầu một ván đèn lồng. Sáu bàn của nó tốn {0}, và {1} được để riêng cho chúng và cho phí. Phần không dùng sẽ trả về',
+	'End my open lantern game, and take back what it has not used': 'Kết thúc ván đèn lồng đang mở của tôi và lấy lại phần chưa dùng',
+	'This wallet has no open game on the chain.': 'Ví này không có ván nào đang mở trên chuỗi.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Không có khối mới kịp lúc. Ván của bạn đang chờ trên chuỗi. Hãy thử lại sau giây lát.'
 };

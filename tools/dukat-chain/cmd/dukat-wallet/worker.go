@@ -16,9 +16,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keyring"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
@@ -27,7 +29,7 @@ import (
 // "dukat-wallet work" does a validator's daily part without its owner: it finds out which job the chain gave this
 // computer, answers the question of the day, hands the answer in sealed, opens it after noon and reports
 // (../../dukat/proof.go). It signs with a helper's key that lies open in a folder of its own. On the chain that key can
-// report for one validator and nothing else, and it holds no coins. The operator's key stays locked.
+// report for one validator, and it holds no coins. It also sends decisions of Pip and Beep, as anyone may (decider.go). The operator's key stays locked.
 
 const (
 	helperName = "helper"
@@ -137,7 +139,18 @@ func (p *program) work(ctx context.Context) error {
 		}
 		return got, nil
 	}
-	w.send = func(ctx context.Context, msg sdk.Msg) error { return p.sendAsHelper(ctx, ring, w.who, msg) }
+	var sending sync.Mutex // one key, so one transaction after the other
+	w.send = func(ctx context.Context, msg sdk.Msg) error {
+		sending.Lock()
+		defer sending.Unlock()
+		return p.sendAsHelper(ctx, ring, w.who, msg)
+	}
+	d := &decider{who: w.who, say: w.say, waiting: p.waitingGames, jobs: w.jobs, send: func(ctx context.Context, msgs []sdk.Msg) error {
+		sending.Lock()
+		defer sending.Unlock()
+		return p.movesAsHelper(ctx, ring, w.who, msgs)
+	}}
+	go d.run(ctx)
 	w.say("This computer looks for its job of the day. Stop it with Ctrl+C.")
 	last := ""
 	for {
@@ -172,6 +185,24 @@ func (p *program) sendAsHelper(ctx context.Context, ring keyring.Keyring, who st
 		return err
 	}
 	_, err = c.signAndSend(ctx, s, msg)
+	return err
+}
+
+// movesAsHelper sends moves of a lantern game, which pays for them.
+func (p *program) movesAsHelper(ctx context.Context, ring keyring.Keyring, who string, msgs []sdk.Msg) error {
+	from, err := account(who)
+	if err != nil {
+		return err
+	}
+	s, err := signerIn(ring, helperName, from)
+	if err != nil {
+		return err
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	_, err = c.moves(ctx, &secp256k1.PubKey{Key: s.public}, s.sign, msgs)
 	return err
 }
 

@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Ipinapakita ang buong buhay ng mundong ito, mula sa unang board hanggang ngayon. Wala itong bayad.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Dito mo makikita ang mga mundo mo. Mapapalaki mo ang mga ito, at makikita mo ang kinikita nila.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Tapikin ang board, o pumili muna ng pattern. Panalo kayo ni Pip sa round kapag mas marami ang buhay ninyong parisukat kaysa kay Beep, at iniilawan ng buhay ang mga parol sa daan nito.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Pagkatapos ng ikaanim na board, minsan kang pipirma. Lalaruin muli ng chain ang buong laro mo at itatago ang mundo.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Libre ang maglaro. Nagkakahalaga ang paglalagay ng tapos na mundo sa chain ng {0} DUKT, na sinusunog, at ng singil ng network. Puntos ang napapanalunan mo, hindi kailanman coin.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Laruin ang laro ng mga parol at ilagay ang mundo mo sa chain. Pagkatapos, iyo na ito.',
 	'Better than Beep': 'Mas magaling kay Beep',
 	'Win four of the six rounds in one world on the chain.': 'Manalo sa apat sa anim na round sa isang mundo sa chain.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Ibalik ang lahat sa {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Hindi ito kailanman humihingi ng mas malaking board nang kusa. Sa sarili mong mga mundo, dalawang-katlo lang ng sarili mong bayad ang bumabalik, kaya huwag umasa ng kita. Walang halaga ang mga test coin.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Hinahanap ng awtomatikong pagmimina ang board at kusa nitong tinatapos ang paglaki.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Pumirma para magsimula. Ang transaksyong iyon at ang bloke nito ang pumipili ng hayop, mga parol, at kung paano gumuhit sina Pip at Beep.',
 	'Begin on the chain': 'Magsimula sa chain',
 	'Practise first': 'Magsanay muna',
 	'The chain chose this world.': 'Pinili ng chain ang mundong ito.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Sa browser',
 	'{0} squares': '{0} parisukat',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Nakatago: kung nasaan ka, ang dinaanan mo, at ang mga nagalugad mo.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Bukas sa lahat: ang lupain, ang kampo kapag nakatayo na, at ang laman ng mga imbakan ng lungsod.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Bukas sa lahat: ang lupain, ang kampo kapag nakatayo na, at ang laman ng mga imbakan ng lungsod.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Pumirma nang isang beses para magsimula. Pagkatapos, bawat guhit, bawat sagot nina Pip at Beep, at bawat bagong board ay sariling transaksiyon, at ang susunod na block ang nagpapasya sa suwerte.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Ang anim na board ay {0} DUKT lahat, mas mahal ang malalapad kaysa maliliit. Itinatabi ang {1} DUKT para sa mga ito at sa mga bayarin, at bumabalik sa iyo ang matitira.',
+	'The next block chooses your world.': 'Ang susunod na block ang pipili ng mundo mo.',
+	'The next block decides the chance.': 'Ang susunod na block ang nagpapasya sa suwerte.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Sinimulan ang larong ito sa ibang computer, at naroon ang susi nito. Ituloy doon, o tapusin ito at magsimula ng bago rito.',
+	'End this game': 'Tapusin ang larong ito',
+	'Try again': 'Subukan muli',
+	'Your game has ended': 'Tapos na ang laro mo',
+	'You win points, never coins.': 'Puntos ang napapanalunan mo, hindi kailanman barya.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Masyadong malaki ang file na ito para maging imbitasyon.',
 	'A part of the app is missing. Install it again.': 'May kulang na bahagi ang app. I-install ito ulit.',
 	'World {0}': 'Mundo {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Ilagay ang laro ko ng mga parol sa chain, kasama ang lahat ng anim na guhit, para makita ng lahat',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Magsimula ng laro ng mga parol. Ang transaksyong ito at ang bloke nito ang pumipili ng mundo, mga parol nito, at kung paano maglaro sina Pip at Beep'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Sinimulan ang larong ito sa ibang computer, at naroon ang susi nito. Ituloy doon, o tapusin ito at magsimula ng bago rito.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Magsimula ng larong parol. Ang anim na board nito ay {0}, at itinatabi ang {1} para sa mga ito at sa mga bayarin. Bumabalik ang hindi nagamit',
+	'End my open lantern game, and take back what it has not used': 'Tapusin ang bukas kong larong parol at bawiin ang hindi nito nagamit',
+	'This wallet has no open game on the chain.': 'Walang bukas na laro sa chain ang wallet na ito.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Walang bagong block na dumating sa oras. Naghihintay sa chain ang laro mo. Subukan muli maya-maya.'
 };

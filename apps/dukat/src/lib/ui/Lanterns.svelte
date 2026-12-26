@@ -1,15 +1,15 @@
 <script lang="ts">
-	// The lantern game, with the page it was made on around it (lantern-page.js). The chain chooses its
-	// world ("begin" signs for that), and without a wallet one can practise. "finish" takes a game that was played to the end, and says whether it is on the chain: then a new one begins.
+	// The lantern game, with the page it was made on around it (lantern-page.js). With a wallet it is played on the
+	// chain ("table" signs, sends and waits), and without one it can be practised.
 	import { onMount } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { hand } from '#lib/hand.svelte.ts';
-	import { lanternPage, look, say, type Played, type State } from '#lib/lanterns.ts';
+	import { lanternPage, look, say, type Chain, type State } from '#lib/lanterns.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import { t } from '#lib/tongue.ts';
+	import { coins, t } from '#lib/tongue.ts';
 	import type { Begun } from '#lib/types.ts';
 
-	let { finish, begun, begin }: { finish?: (game: Played) => Promise<boolean>; begun?: Begun; begin?: () => Promise<Begun | undefined> } = $props();
+	let { begun, table, costs = '' }: { begun?: Begun; table?: Omit<Chain, 'begun' | 'words'>; costs?: string } = $props();
 
 	let place: HTMLElement;
 	let game = $state.raw<ReturnType<typeof lanternPage>>();
@@ -30,8 +30,11 @@
 		const room = place.closest('.room')!;
 		const eye = new ResizeObserver(() => (over = Math.max(0, innerHeight < 480 ? 0 : innerHeight - room.clientHeight)));
 		eye.observe(room);
-		game = lanternPage({ look, place: 'dukat-lanterns', you: hand.ink, t: say, onState: deeds, finish: finish && { label: t('Put this world on the chain'), press: finish },
-			chain: begin && { begun, begin, words: { sign: t('Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.'), begin: t('Begin on the chain'), practise: t('Practise first'), chosen: t('The chain chose this world.'), practice: t('A practice game. It stays on this device.'),
+		game = lanternPage({ look, place: 'dukat-lanterns', you: hand.ink, t: say, onState: deeds,
+			chain: table && { ...table, begun, words: { sign: t('Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.'), cost: costs,
+				begin: t('Begin on the chain'), practise: t('Practise first'), chosen: t('The chain chose this world.'), practice: t('A practice game. It stays on this device.'),
+				choosing: t('The next block chooses your world.'), waits: t('The next block decides the chance.'), elsewhere: t('This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.'),
+				leave: t('End this game'), again: t('Try again'), keep: t('Put this world on the chain'), price: coins,
 				plans: [t('Beep chases your squares.'), t('Beep goes for the lanterns.'), t('Beep spreads over the whole board.'), t('Beep goes after Pip.')], fewer: t('He draws fewer squares than usual.'), more: t('He draws more squares than usual.') } } });
 		place.replaceChildren(game.el);
 		return () => {

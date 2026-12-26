@@ -38,7 +38,7 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgPlayPip{}, &MsgOpenLanterns{}, &MsgPlayLanterns{}, &MsgMintWorld{}, &MsgTransferWorld{}, &MsgOpenWorld{}, &MsgCloseWorld{},
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgPlayPip{}, &MsgOpenLanterns{}, &MsgDrawLanterns{}, &MsgDecideLanterns{}, &MsgGrowLanterns{}, &MsgLeaveLanterns{}, &MsgMintWorld{}, &MsgTransferWorld{}, &MsgOpenWorld{}, &MsgCloseWorld{},
 		&MsgJoinWorld{}, &MsgLeaveWorld{}, &MsgSolveWorld{}, &MsgSetRules{}, &MsgBanSolver{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
@@ -112,6 +112,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "Piece", Use: "piece [id] [x] [y]", Short: "Show 256 by 256 squares of a world wider than 512", PositionalArgs: arg("id", "x", "y")},
 			{RpcMethod: "Picture", Use: "picture [id]", Short: "Show a world wider than 512 in 512 by 512 points, also while the chain plays it", PositionalArgs: arg("id")},
 			{RpcMethod: "LanternGame", Use: "lantern-game [player]", Short: "Show the lantern game a player has begun", PositionalArgs: arg("player")},
+			{RpcMethod: "WaitingLanterns", Use: "waiting-lanterns", Short: "List the answers of Pip and Beep that nobody has sent yet"},
 			{RpcMethod: "Planet", Use: "planet [number]", PositionalArgs: optional("number"), Short: "Show the planet that all validators grow, and how long it takes until it is ready"},
 			{RpcMethod: "PlanetPicture", Use: "planet-picture [number]", PositionalArgs: optional("number"), Short: "Show the planet in 512 by 512 points"},
 			{RpcMethod: "PlanetPiece", Use: "planet-piece [x] [y]", Short: "Show one land of the planet", PositionalArgs: arg("x", "y")},

@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Показывает всю жизнь этого мира, от первого поля до сих пор. Это ничего не стоит.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Здесь ты найдёшь свои миры. Их можно увеличить и увидеть, что они зарабатывают.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Коснись поля или сначала узора. Ты и Пип выигрываете раунд, если у вас больше живых квадратиков, чем имеет Бип, а жизнь по пути зажигает фонари.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'После шестого поля ты подписываешь один раз. Цепь разыгрывает всю твою игру заново и хранит мир.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Играть можно бесплатно. Поместить готовый мир в цепь стоит {0} DUKT, которые сжигаются, и сетевую комиссию. Ты выигрываешь очки, но никогда не монеты.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Сыграй в игру с фонарями и помести свой мир в цепь. Потом он твой.',
 	'Better than Beep': 'Лучше Бипа',
 	'Win four of the six rounds in one world on the chain.': 'Выиграй четыре из шести раундов в одном мире в цепи.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Вернуть всё в {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Сам он никогда не просит доску побольше. Для твоих собственных миров возвращаются лишь две трети твоей же комиссии, так что не жди прибыли. Тестовые монеты ничего не стоят.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Автоматический майнинг ищет доску и сам завершает рост.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Подпиши, чтобы начать. Эта транзакция и её блок выбирают животное, фонари и то, как рисуют Пип и Бип.',
 	'Begin on the chain': 'Начать в цепи',
 	'Practise first': 'Сначала потренироваться',
 	'The chain chose this world.': 'Этот мир выбрала цепь.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'В браузере',
 	'{0} squares': 'Клетки: {0}',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Скрыто: где ты, каким был твой путь и что уже исследовано.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Открыто для всех: земля, лагерь, как только он стоит, и то, что есть в запасах города.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Открыто для всех: земля, лагерь, как только он стоит, и то, что есть в запасах города.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Подпиши один раз, чтобы начать. Потом каждый рисунок, каждый ответ Пипа и Бипа и каждая новая доска — отдельная транзакция, а случай решает следующий блок.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Шесть досок стоят вместе {0} DUKT, широкие дороже маленьких. На них и на комиссии откладывается {1} DUKT, а что останется, вернётся тебе.',
+	'The next block chooses your world.': 'Следующий блок выбирает твой мир.',
+	'The next block decides the chance.': 'Случай решает следующий блок.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Эта игра начата на другом компьютере, и её ключ там. Играй дальше там или закончи её и начни новую здесь.',
+	'End this game': 'Закончить эту игру',
+	'Try again': 'Попробовать ещё раз',
+	'Your game has ended': 'Твоя игра закончилась',
+	'You win points, never coins.': 'Ты выигрываешь очки, никогда не монеты.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Этот файл слишком большой для приглашения.',
 	'A part of the app is missing. Install it again.': 'Не хватает части приложения. Установи его снова.',
 	'World {0}': 'Мир {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Поместить мою игру с фонарями в цепь, со всеми шестью рисунками, чтобы её видели все',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Начать игру с фонарями. Эта транзакция и её блок выбирают мир, его фонари и то, как играют Пип и Бип'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Эта игра начата на другом компьютере, и её ключ там. Играй дальше там или закончи её и начни новую здесь.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Начать игру с фонарями. Её шесть досок стоят {0}, а на них и на комиссии откладывается {1}. Неиспользованное возвращается',
+	'End my open lantern game, and take back what it has not used': 'Закончить мою открытую игру с фонарями и забрать то, что она не использовала',
+	'This wallet has no open game on the chain.': 'У этого кошелька нет открытой игры в цепи.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Новый блок не пришёл вовремя. Твоя игра ждёт в цепи. Попробуй ещё раз через минуту.'
 };

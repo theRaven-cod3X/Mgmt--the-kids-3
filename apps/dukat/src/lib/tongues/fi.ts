@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Näyttää tämän maailman koko elämän ensimmäisestä laudasta tähän hetkeen. Se ei maksa mitään.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Täältä löydät maailmasi. Voit suurentaa niitä ja näet, mitä ne tienaavat.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Napauta lautaa tai ensin kuviota. Sinä ja Pip voitatte kierroksen, kun teillä on enemmän eläviä ruutuja kuin Beepillä, ja elämä sytyttää lyhdyt matkallaan.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Kuudennen laudan jälkeen allekirjoitat kerran. Ketju pelaa koko pelisi uudelleen ja säilyttää maailman.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Pelaaminen on ilmaista. Valmiin maailman vieminen ketjuun maksaa {0} DUKT, jotka poltetaan, ja verkkomaksun. Voitat pisteitä, et koskaan kolikoita.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Pelaa lyhtypeli ja vie maailmasi ketjuun. Sen jälkeen se on sinun.',
 	'Better than Beep': 'Parempi kuin Beep',
 	'Win four of the six rounds in one world on the chain.': 'Voita neljä kuudesta kierroksesta yhdessä maailmassa ketjussa.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Lähetä kaikki takaisin: {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Se ei koskaan itse pyydä suurempaa lautaa. Omista maailmoistasi palaa vain kaksi kolmasosaa omasta maksustasi, joten älä odota voittoa. Testikolikot eivät ole minkään arvoisia.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automaattinen louhinta etsii laudan ja saattaa kasvun valmiiksi itse.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Aloita allekirjoittamalla. Se tapahtuma ja sen lohko valitsevat eläimen, lyhdyt ja sen, miten Pip ja Beep piirtävät.',
 	'Begin on the chain': 'Aloita ketjussa',
 	'Practise first': 'Harjoittele ensin',
 	'The chain chose this world.': 'Ketju valitsi tämän maailman.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Selaimessa',
 	'{0} squares': '{0} ruutua',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Piilossa: missä olet, mitä reittiä kuljit ja mitä olet tutkinut.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Kaikille avointa: maa, leiri, kun se on pystyssä, ja se, mitä kaupungin varastoissa on.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Kaikille avointa: maa, leiri, kun se on pystyssä, ja se, mitä kaupungin varastoissa on.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Allekirjoita kerran ja aloita. Sen jälkeen jokainen piirros, jokainen Pip- ja Beep-vastaus ja jokainen uusi lauta on oma tapahtumansa, ja seuraava lohko ratkaisee sattuman.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Kuusi lautaa maksaa yhteensä {0} DUKT, leveät enemmän kuin pienet. Niitä ja maksuja varten pannaan syrjään {1} DUKT, ja loput palaavat sinulle.',
+	'The next block chooses your world.': 'Seuraava lohko valitsee maailmasi.',
+	'The next block decides the chance.': 'Seuraava lohko ratkaisee sattuman.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Tämä peli aloitettiin toisella tietokoneella, ja sen avain on siellä. Jatka siellä, tai lopeta se ja aloita uusi täällä.',
+	'End this game': 'Lopeta tämä peli',
+	'Try again': 'Yritä uudelleen',
+	'Your game has ended': 'Pelisi on päättynyt',
+	'You win points, never coins.': 'Voitat pisteitä, et koskaan kolikoita.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tämä tiedosto on liian suuri kutsuksi.',
 	'A part of the app is missing. Install it again.': 'Sovelluksesta puuttuu osa. Asenna se uudelleen.',
 	'World {0}': 'Maailma {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Viedä lyhtypelini ketjuun, kaikki kuusi piirrosta mukana, kaikkien nähtäväksi',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Aloita lyhtypeli. Tämä tapahtuma ja sen lohko valitsevat maailman, sen lyhdyt ja sen, miten Pip ja Beep pelaavat'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Tämä peli aloitettiin toisella tietokoneella, ja sen avain on siellä. Jatka siellä, tai lopeta se ja aloita uusi täällä.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Aloita lyhtypeli. Sen kuusi lautaa maksaa {0}, ja niitä ja maksuja varten pannaan syrjään {1}. Käyttämätön osa palaa',
+	'End my open lantern game, and take back what it has not used': 'Lopeta avoin lyhtypelini ja ota takaisin se, mitä se ei käyttänyt',
+	'This wallet has no open game on the chain.': 'Tällä lompakolla ei ole avointa peliä ketjussa.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Uusi lohko ei tullut ajoissa. Pelisi odottaa ketjussa. Yritä hetken päästä uudelleen.'
 };

@@ -7,11 +7,11 @@
 	import { BEEP_FROM, first, met, nextStep, stageOf } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
 	import { hand, onChain } from '#lib/hand.svelte.ts';
-	import { cameTo, codeWords, say } from '#lib/lanterns.ts';
+	import { cameTo, codeWords, say, type Move } from '#lib/lanterns.ts';
 	import { hint, stopAt, tour, tourEnds } from '#lib/hint.ts';
 	import { play as player } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
-	import type { Carries, Film, Game, Mining, OneWorld, World } from '#lib/types.ts';
+	import type { Begun, Carries, Film, Game, Mining, OneWorld, World } from '#lib/types.ts';
 	import { count, day, nice, nothing, number, square, until } from '#lib/words.ts';
 	import Beep from '#lib/ui/Beep.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
@@ -123,22 +123,28 @@
 	});
 
 	let film = $state<Film | null>(null);
-	/** Signs for a new lantern game, and gives the world and Beep's plan that the chain chose. */
-	async function begin() {
-		wrong = '';
-		const landed = await app.sign({ do: 'begin_lanterns' }, t('The chain chose this world.'));
-		if (landed) await look();
-		return landed?.begun;
-	}
-	/** Hands in a finished lantern game: what was drawn in it. The chain plays it again and keeps the world. */
-	async function finish(played: { number: number; drawings: { drawn: string; added: string }[] }) {
-		wrong = '';
-		const landed = await app.sign({ do: 'lanterns', ...played, color: onChain(hand.ink) }, t('Your world is on the chain'));
-		if (!landed?.world) return false;
-		choose(landed.world);
-		await look();
-		return true;
-	}
+	/** A lantern game on the chain. The wallet signs its beginning, and the moves are signed with a key of their own. */
+	const table = {
+		begin: async () => {
+			wrong = '';
+			const landed = await app.sign({ do: 'begin_lanterns', color: onChain(hand.ink) }, t('Begin on the chain'));
+			return !!landed;
+		},
+		leave: async () => !!(await app.sign({ do: 'leave_lanterns' }, t('Your game has ended'))),
+		play: async (move: Move) => {
+			try {
+				return await wallet<Begun>('lanterns', { address: me, move });
+			} catch (e) {
+				throw new Error(whyNot(e));
+			}
+		},
+		done: async (played: Begun) => {
+			choose(played.world!);
+			await look();
+			void app.refresh();
+		}
+	};
+	const costs = $derived(game ? t('The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.', nice(game.lanternCost), nice(game.lanternAside)) : '');
 	async function watch(id: string) {
 		wrong = '';
 		try {
@@ -358,7 +364,7 @@
 
 <div class="lantern-room" bind:this={room}>
 {#if view === 'play' && world && now}<Kept {world} {next} stage={step && stageOf(step)} go={world.planet ? { label: t('Go there'), act: () => visit(world.planet!.id) } : null} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
-{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>{#key me}<Lanterns finish={me ? finish : undefined} begun={game?.begun} begin={me ? begin : undefined} />{/key}</div>{/if}
+{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>{#key me}<Lanterns begun={game?.begun} table={me ? table : undefined} {costs} />{/key}</div>{/if}
 <div class="below">
 <div class="head">
 	<h1>{t('Create the block world')}</h1>
@@ -374,7 +380,7 @@
 		{const w = $derived(world)}
 		<section class="block"><details><summary>{t('More')}</summary><h3>{t('World {0}', w.id.slice(0, 6))}</h3>{@render about(w, true)}</details></section>
 	{:else}
-		<p class="quiet small" {@attach stopAt(t('Put this world on the chain'), t('After the sixth board you sign once. The chain plays your whole game again and keeps the world.'))}>{t('Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</p>
+		<p class="quiet small" {@attach stopAt(t('Begin on the chain'), t('Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.'))}>{costs} {t('You win points, never coins.')}</p>
 		<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
 	{/if}
 	{#if own.length}

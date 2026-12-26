@@ -12,12 +12,12 @@ func TestBeepAdaptsToEachPlayer(t *testing.T) {
 	k, ctx, _ := wideWorld(t)
 	good, new := sdk.AccAddress(make([]byte, 20)), sdk.AccAddress([]byte("somebody else comes."))
 	squares := func(who sdk.AccAddress) uint32 {
-		w, err := k.beepsWay(ctx, who, 1)
+		w, err := k.beepsWay(ctx, who, 1, 0)
 		require.NoError(t, err)
 		return w.Squares
 	}
 	play := func(who sdk.AccAddress, won int) uint32 {
-		w, err := k.beepsWay(ctx, who, 1)
+		w, err := k.beepsWay(ctx, who, 1, 0)
 		require.NoError(t, err)
 		require.NoError(t, k.adapts(ctx, who, w, won))
 		return squares(who)

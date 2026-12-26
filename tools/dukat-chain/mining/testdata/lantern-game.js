@@ -7,12 +7,12 @@ import { LAMPS, GROUND, closedIn, groundIn, kindsOf, lampsIn, landShare, leaveMa
 /** @param {Uint8Array} board @param {number} side */
 const held = (board, side) => board.reduce((sum, v) => sum + (v === side ? 1 : 0), 0);
 
-/** @param {number} world @param {number} color @param {number} seed what the drawings follow @param {import('../../../../public/world-rules.js').BeepsWay} [way] how Beep plays */
-export function playLanterns(world, color, seed, way) {
+/** @param {number} world @param {number} color @param {number} seed what the drawings follow @param {import('../../../../public/world-rules.js').BeepsWay} [way] how Beep plays @param {number[]} [seeds] two for each board, what Pip and Beep choose by. Without them it is as on the website */
+export function playLanterns(world, color, seed, way, seeds) {
   const roll = dice(seed), marks = new Uint8Array(GROUND * GROUND), out = { drawings: [], rounds: [], boards: [], marks, lamps: [], land: 0, stars: 0 };
   let land = new Uint8Array(64);
   STEPS.forEach(({ size: n, gens, ink }, step) => {
-    const lamps = lampsIn(world, step), closed = closedIn(world, step), choice = rivalIn(world) + step;
+    const lamps = lampsIn(world, step), closed = closedIn(world, step), [first, second] = seeds ? seeds.slice(2 * step) : [rivalIn(world) + step, rivalIn(world) + step];
     /** Lays patterns until so many squares are used. @param {Uint8Array} board @param {number} most @param {number} times */
     const lay = (board, most, times) => {
       const all = [];
@@ -27,7 +27,7 @@ export function playLanterns(world, color, seed, way) {
     };
     const animal = step ? [] : [...startIn(world).keys()].filter((i) => startIn(world)[i]); // the first drawing begins with it
     for (const i of animal) land[i] = color;
-    const drawn = [...animal, ...lay(land, Math.max(0, Math.floor(roll() * (ink + 1)) - animal.length), 60)], drawing = othersDraw(land, color, drawn.length, gens, choice, closed, way, lamps);
+    const drawn = [...animal, ...lay(land, Math.max(0, Math.floor(roll() * (ink + 1)) - animal.length), 60)], drawing = othersDraw(land, color, drawn.length, gens, first, closed, way, lamps);
     let now = drawing.next();
     while (!now.done) now = drawing.next();
     let board = land.map((v, i) => v || now.value[i]), added = [];
@@ -35,7 +35,7 @@ export function playLanterns(world, color, seed, way) {
     for (const from of [0, gens / 2]) {
       if (from) {
         added = lay(board, ink, 1);
-        for (const who of ['pip', 'beep']) for (const i of rivalAdds(who, board, color, gens / 2, choice, closed, true, way, lamps)) board[i] = cellOf(who);
+        for (const who of ['pip', 'beep']) for (const i of rivalAdds(who, board, color, gens / 2, second, closed, true, way, lamps)) board[i] = cellOf(who);
       }
       out.boards.push(board.slice());
       const life = field(board, color, lamps);
@@ -50,7 +50,7 @@ export function playLanterns(world, color, seed, way) {
     }
     const [two, beep] = sidesOf(board), litNow = lit.filter((by) => by && by !== BEEP_CELL).length;
     out.lamps.push(lamps);
-    out.drawings.push({ drawn: squaresAsText(drawn), added: squaresAsText(added) });
+    out.drawings.push({ drawn: squaresAsText(drawn), added: squaresAsText(added), seed: first >>> 0, half_seed: second >>> 0 });
     out.rounds.push({ yours: held(board, color), pips: held(board, PIP_CELL), beeps: beep, won: two > beep, lit: litNow, beeps_lit: lit.filter((by) => by === BEEP_CELL).length });
     out.stars += starsOf(step, two > beep, litNow, drawn.length).filter(Boolean).length;
     if (step === STEPS.length - 1) { out.boards.push(board); out.land = landShare(kindsOf(groundIn(world), marks, GROUND)); } else land = grownBoard(board);

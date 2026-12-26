@@ -53,9 +53,17 @@ import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lamp
  * @property {() => Node[]} [menu] what the page adds to the game menu
  * @property {(state: SharedState) => Node[]} [after] what the page adds below the result of a round
  * @property {import('./saved-planets.js').PlanetShelf | null} [shelf] where named planets are kept
- * @property {(state: SharedState) => { label: string, press: () => void } | null} [finish] where the way on leads at the end of the last round, in place of the planet, which keeps a smaller button
+ * @property {Moves | null} [moves] a chain that plays this game too, move by move
+ * @property {(state: SharedState) => { label: string, press: () => void | Promise<void> } | null} [finish] where the way on leads at the end of the last round, in place of the planet, which keeps a smaller button
  * @property {(message: string) => void} [announce]
  * @property {(way: { back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }) => void} [bar] a page with a bar of its own shows the way back and on there
+ */
+
+/**
+ * Where every move is a transaction, the chain chooses what Pip and Beep choose by. "draw" hands in the player's squares and
+ * gives that number. "grow" opens the next board, and "price" says what the next move of that kind costs. What goes wrong is thrown, in words.
+ * The squares come back as the chain has them, which may be those of an earlier try. "waits" says what everybody waits for.
+ * @typedef {{ draw: (step: number, half: 0 | 1, squares: number[]) => Promise<{ choice: number, squares: number[] }>, grow: (step: number) => Promise<void>, price: () => string, waits: string }} Moves
  */
 
 /** @param {string} text @param {Record<string, string | number>} [values] */
@@ -137,13 +145,13 @@ export function lampOn(g, x, y, s, by, dark, soon, beeps) {
 export const freshWorld = (world, units = [], beep = undefined) => ({ world, ...(beep && { beep }), step: 0, mode: 'draw', land: new Uint8Array(64), mine: startIn(world), his: new Uint8Array(64),
   board: null, half: null, extra: [], gen: 0, won: false, rounds: [], units, first: null, past: [], lit: Array(LAMPS[0].many).fill(0), looks: LOOKS, stars: [], marks: new Uint8Array(GROUND * GROUND) });
 
-/** A game to put away on this device and take up again (placeFrom). @param {SharedState} state */
-export const placeAsText = (state) => JSON.stringify(state, (_, value) => (value instanceof Uint8Array ? { cells: Array.from(value).join('') } : value));
+/** A game to put away on this device and take up again (placeFrom). Each number is one letter, from "0" on. @param {SharedState} state */
+export const placeAsText = (state) => JSON.stringify(state, (_, value) => (value instanceof Uint8Array ? { cells: Array.from(value, (n) => String.fromCharCode(48 + n)).join('') } : value));
 /** The game that was put away, or null where there is none that fits. A round that was running begins again. @param {string | null} text @returns {SharedState | null} */
 export function placeFrom(text) {
   try {
     /** @type {SharedState} */
-    const w = JSON.parse(text || 'null', (_, value) => (value && typeof value.cells === 'string' ? Uint8Array.from(value.cells, Number) : value));
+    const w = JSON.parse(text || 'null', (_, value) => (value && typeof value.cells === 'string' ? Uint8Array.from(value.cells, (/** @type {string} */ c) => c.charCodeAt(0) - 48) : value));
     if (!w || !STEPS[w.step] || ![w.land, w.mine, w.his].every((cells) => cells.length === STEPS[w.step].size ** 2) || w.marks.length !== GROUND * GROUND) return null;
     if (['draw', 'half', 'result'].includes(w.mode)) return w;
     return w.mode === 'planet' ? { ...w, mode: 'result' } : null;
@@ -151,7 +159,7 @@ export function placeFrom(text) {
 }
 
 /** @param {SharedOptions} options @returns {{ el: HTMLElement, recolour: (colour: string) => void, stop: () => void }} */
-export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], shelf = null, finish = () => null, announce, bar, review }) {
+export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], shelf = null, finish = () => null, announce, bar, review, moves = null }) {
   const kids = view === 'kids', slow = larger, thisWeek = weekOf(Date.now());
   let w = state || freshWorld(worldOfWeek(thisWeek));
   let timer = 0, thinking = 0, growing = 0, at = 0, framed = false;
@@ -170,6 +178,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   let turns = 0; // how often the pieces were turned
   /** @type {ReturnType<typeof planetRoom> | null} the planet, while it is open */
   let globe = null;
+  let asking = false; // the chain is asked, and nothing can be changed until it answers
+  let gone = false; // the page has taken this game away
   let away = false; // looking at the planets that were named before
   let short = 0; // the clock of the note that there are too few squares left
   /** @type {{ seen: Uint8Array, met: readonly number[] } | null} where the drawing alone would go, after a look ahead */
@@ -194,8 +204,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   const past = stepsBack(() => w.mine, (cells) => { trail = null; w.mine.set(cells); paint(); ready(); });
   const left = () => STEPS[w.step].ink - held(w.mine, 1);
   /** Only free ground can be drawn on, and only while there are squares left. @param {number} i @param {boolean} on */
-  const put = (i, on) => { if (w.mode !== 'draw' || w.land[i]) return; if (on && closed[i]) note(t('Nobody can draw inside the dashed lines.')); else if (on && !w.mine[i] && left() < 1) tooFew(); else { trail = null; w.mine[i] = on ? 1 : 0; } };
-  const hand = boardHand(canvas, { size: () => size(), open: () => w.mode === 'draw' || (w.mode === 'half' && !!chosen), alive: (i) => !!w.mine[i], put: (i, on) => { put(i, on); paint(); ready(); },
+  const put = (i, on) => { if (w.mode !== 'draw' || asking || w.land[i]) return; if (on && closed[i]) note(t('Nobody can draw inside the dashed lines.')); else if (on && !w.mine[i] && left() < 1) tooFew(); else { trail = null; w.mine[i] = on ? 1 : 0; } };
+  const hand = boardHand(canvas, { size: () => size(), open: () => !asking && (w.mode === 'draw' || (w.mode === 'half' && !!chosen)), alive: (i) => !!w.mine[i], put: (i, on) => { put(i, on); paint(); ready(); },
     redraw: () => paint(), remember: () => past.remember(), takeBack: () => { past.undo(); }, touched: (i) => { at = i; },
     stamp: (i) => { if (chosen) drop(turnedRows(chosen.rows), i); },
     aim: (i) => { ghost = i < 0 || !chosen ? [] : pieceSquares(turnedRows(chosen.rows), i, size()); paint(); } });
@@ -291,12 +301,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     box.style.setProperty('--sw-share', `${two ? (yours / two) * 100 : 50}%`);
     box.replaceChildren(make('i', ''), make('span', '', [make('b', '', [t('You and Pip')]), ` ${num(two)}`]), make('span', '', [`Beep ${num(beeps)}`]));
   }
-  /** Says why nothing was drawn, on the board's own line too. @param {string} why */
-  function note(why) {
-    if (short) return;
+  /** Says why nothing was drawn, on the board's own line too. @param {string} why @param {number} [long] */
+  function note(why, long = 1800) {
+    if (short) { if (long < 1801) return; clearTimeout(short); }
     warning.textContent = why; warning.hidden = false;
     say(why);
-    short = window.setTimeout(() => { short = 0; ink.classList.remove('is-short'); warning.hidden = true; }, 1800);
+    short = window.setTimeout(() => { short = 0; ink.classList.remove('is-short'); warning.hidden = true; }, long);
   }
   /** Says that a drawing needs more squares than there are left. */
   function tooFew() {
@@ -305,7 +315,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     note(t('Not enough squares left. Erase some first.'));
   }
   canvas.addEventListener('keydown', (e) => {
-    if ((w.mode !== 'draw' && w.mode !== 'half') || e.altKey) return;
+    if ((w.mode !== 'draw' && w.mode !== 'half') || asking || e.altKey) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); past.undo(); return; }
     if (e.ctrlKey || e.metaKey) return;
     const n = size(), move = /** @type {Record<string, [number, number]>} */ ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] })[e.key];
@@ -381,10 +391,13 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     chooseAgain();
     say(t('Half-time'), t('Add one pattern anywhere, or go on without.'));
   }
-  function goOn() {
+  async function goOn() {
+    const said = moves ? await ask(() => moves.draw(w.step, 1, [...new Set(w.extra)])) : { choice: rivalIn(w.world) + w.step, squares: w.extra };
+    if (!said) return;
+    w.extra = said.squares;
     const b = withExtra();
     w.added = [...new Set(w.extra)];
-    for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, b, color, total() - w.gen, rivalIn(w.world) + w.step, closed, true, w.beep, lamps)) b[i] = cellOf(who); // each on free ground
+    for (const who of /** @type {const} */ (['pip', 'beep'])) for (const i of rivalAdds(who, b, color, total() - w.gen, said.choice, closed, true, w.beep, lamps)) b[i] = cellOf(who); // each on free ground
     w.half = w.board = b; w.extra = []; w.mode = 'watch'; running = null;
     if (calm) { ahead(total()); return; }
     run(); show();
@@ -401,11 +414,28 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     say(...[...side.querySelectorAll('h3, .sw-verdict')].map((n) => n.textContent || ''));
   }
   const wins = () => w.rounds.filter((r) => r === 'both').length;
+  /** Waits for the chain. It gives nothing when the chain said no, or when the game is gone. @template T @param {() => Promise<T>} move @returns {Promise<T | undefined>} */
+  async function ask(move) {
+    if (asking) return undefined;
+    asking = true; show();
+    try {
+      const said = await move();
+      asking = false;
+      return gone ? undefined : said;
+    } catch (e) {
+      asking = false;
+      if (!gone) { show(); note(e instanceof Error ? e.message : String(e), 9000); }
+      return undefined;
+    }
+  }
   /** Pip draws, and then Beep. */
-  function think() {
+  async function think() {
     past.forget(); settle(); trail = null;
     w.gen = 0; w.half = null; w.extra = [];
-    const drawing = othersDraw(start(), color, held(w.mine, 1), total(), rivalIn(w.world) + w.step, closed, w.beep, lamps), from = performance.now(), least = calm ? 0 : slow ? 2600 : 1700;
+    const said = moves && await ask(() => moves.draw(w.step, 0, [...w.mine.keys()].filter((i) => w.mine[i])));
+    if (moves && !said) return;
+    if (said) { w.mine.fill(0); for (const i of said.squares) w.mine[i] = 1; }
+    const drawing = othersDraw(start(), color, held(w.mine, 1), total(), said ? said.choice : rivalIn(w.world) + w.step, closed, w.beep, lamps), from = performance.now(), least = calm ? 0 : slow ? 2600 : 1700;
     w.mode = 'think'; shownPart = 0;
     let ready = 0; // since when his drawing is known
     const work = () => {
@@ -429,7 +459,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function place() { lamps = lampsIn(w.world, w.step); closed = closedIn(w.world, w.step); w.lit = lamps.map(() => 0); trail = null; lay(); }
   /** Shows for a moment where the drawing alone would go while the lanterns wait. Pip's and Beep's squares stay unknown. */
   function lookAhead() {
-    if (w.mode !== 'draw' || !w.looks || trail) return;
+    if (w.mode !== 'draw' || asking || !w.looks || trail) return;
     const world = field(start(), color, lamps);
     world.run(LAMPS[w.step].wait);
     w.looks--; trail = { seen: world.seen(), met: world.met.map((m) => m.cell) };
@@ -437,7 +467,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     say(t('The small dots show where your drawing alone would go.'), t('Lanterns lit: {a} of {b}', { a: trail.met.filter(Boolean).length, b: lamps.length }));
   }
   /** The next board, whoever won. Everything that lives moves on. */
-  function bigger() {
+  async function bigger() {
+    if (moves && await ask(() => moves.grow(w.step).then(() => true)) === undefined) return;
     w.land = grownBoard(/** @type {Uint8Array} */ (w.board));
     w.step++; place(); w.looks = LOOKS; w.mode = 'draw'; w.board = null; w.half = null; w.gen = 0;
     w.mine = new Uint8Array(size() ** 2); w.his = new Uint8Array(size() ** 2);
@@ -449,6 +480,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
 
   /** Puts a piece where it was dropped. @param {readonly string[]} rows @param {number} spot */
   function drop(rows, spot) {
+    if (asking) return;
     const spots = pieceSquares(rows, spot, size());
     at = spot;
     if (w.mode === 'half') { const now = /** @type {Uint8Array} */ (w.half); if (spots.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; } if (spots.length > STEPS[w.step].ink) { tooFew(); return; } w.extra = spots.filter((i) => !now[i]); }
@@ -463,6 +495,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   }
   /** Fills the board by chance with patterns, as many as there are squares for. */
   function byChance() {
+    if (asking) return;
     past.remember(); w.mine.fill(0); trail = null;
     const all = patternsOf(wins()).filter((u) => u.rows.length <= size() && u.rows[0].length <= size() && costOf(u.rows) <= Math.max(6, STEPS[w.step].ink / 4));
     for (let look = 0; look < 400 && left() > 2; look++) {
@@ -486,18 +519,20 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   /** Each sentence is a text of its own, because the young pages look sentences up whole (playground/shell.js). */
   const text = (/** @type {string | string[]} */ words, cls = '') => make('p', cls, [words].flat().flatMap((one, i) => (i ? [' ', one] : [one])));
   const ending = () => (w.step === LAST_STEP ? finish(w) : null);
+  const last = () => { const end = ending(); return end && { label: end.label, press: () => { if (moves) void ask(async () => { await end.press(); }).then(() => { if (!gone) show(); }); else void end.press(); } }; };
   /** The way back and on. @returns {{ back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }} */
   function ways() {
     if (away) return { back: () => { away = false; show(); }, next: null };
+    if (asking) return { back: null, next: { label: '…', ready: false, press: () => {} } };
     if (w.mode === 'draw') return { back: null, next: { label: t('Next'), ready: w.mine.some(Boolean) || w.land.some(Boolean), press: think } };
     if (w.mode === 'half') return { back: null, next: { label: t('Go on'), ready: true, press: goOn } };
-    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world'), ready: true, press: bigger } : { ready: true, ...(ending() || { label: t('See its planet'), press: visit('planet') }) } };
+    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world') + (moves ? ' · ' + moves.price() : ''), ready: true, press: bigger } : { ready: true, ...(last() || { label: t('See its planet'), press: visit('planet') }) } };
     if (w.mode === 'planet') return { back: visit('result'), next: { label: t('New game'), ready: true, press: () => again(w.world) } };
     return { back: null, next: null };
   }
   /** Shows the way on: in the page's own bar, or under the words, always in reach at the bottom of a phone. */
   function ready() {
-    const way = ways(), now = `${away} ${w.mode} ${w.step} ${way.next?.ready}`;
+    const way = ways(), now = `${away} ${asking} ${w.mode} ${w.step} ${way.next?.ready}`;
     const keep = /** @type {HTMLButtonElement | null} */ (side.querySelector('.sw-keep')); if (keep) keep.disabled = w.units.length >= OWN_UNITS || !unitOf(w.mine);
     const look = /** @type {HTMLButtonElement | null} */ (side.querySelector('.sw-look')); if (look) { look.setAttribute('aria-disabled', String(!w.looks || !!trail || !way.next?.ready)); /** @type {HTMLElement} */ (look.lastElementChild).textContent = lookLabel(); }
     if (now === barred) return;
@@ -512,7 +547,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (bar || (!way.back && !way.next)) return [];
     const next = way.next && button(way.next.label, way.next.press, 'go primary sw-go');
     if (next) next.disabled = !way.next?.ready;
-    return [make('div', 'sw-steps', [...(way.back ? [button(t('Back'), way.back)] : []), ...(w.mode === 'draw' && !away ? [button(lookLabel(), lookAhead, 'sw-look')] : []), ...(next ? [next] : [])])];
+    return [make('div', 'sw-steps', [...(way.back ? [button(t('Back'), way.back)] : []), ...(w.mode === 'draw' && !away && !asking ? [button(lookLabel(), lookAhead, 'sw-look')] : []), ...(next ? [next] : [])])];
   }
   /** @param {readonly string[]} rows */
   function picture(rows) { const c = pieceArt(rows); c.className = 'sw-shape'; return c; }
@@ -626,11 +661,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   }
   function panel() {
     if (globe) return [...globe.side, ...steps()];
+    if (asking && w.mode !== 'result') return [make('h3', '', [t('Pip and Beep are drawing…')]), text(moves?.waits || ''), text(goalWords(), 'sw-goal'), ...steps()];
     if (w.mode === 'draw') {
       const units = tray();
       return [sides(), text(goalWords(), 'sw-goal'), text(lampGoal(), 'sw-goal sw-lampgoal' + (w.step ? '' : ' is-first')), ...(bar ? [button(lookLabel(), lookAhead, 'sw-look')] : []),
         units.box, make('div', 'sw-hint', [text(t('Tap a unit, then the board. You can also drag it.'), 'sw-small'), units.turn]),
-        row(button(t('Random'), byChance), button(t('Clear'), () => { past.remember(); w.mine.fill(0); trail = null; paint(); ready(); }), units.keep),
+        row(button(t('Random'), byChance), button(t('Clear'), () => { if (asking) return; past.remember(); w.mine.fill(0); trail = null; paint(); ready(); }), units.keep),
         text(!w.step ? (weekWith(w.world, Date.now()) === thisWeek ? t('This week everyone gets the same start, at every age. Tap squares to change it.') : t('The same code gives everyone the same start, lanterns and ground. Your drawing makes the rest.'))
           : w.land.some(Boolean) ? t('Everything that lived moved here in its own colour. Draw around it.') : t('Nothing was left alive. Draw a new world.'), 'sw-small'),
         ...steps()];
@@ -650,7 +686,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? t('You and Pip both won') : t('Beep won the round');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
+      ...(w.step === LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() && !asking ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -701,7 +737,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       make('ul', '', STEPS.map((s) => make('li', '', [make('b', '', [t(s.name)]), make('span', '', [`${s.size} × ${s.size} · ${num(s.gens)}`])])))]);
     const close = button(t('Close'), () => sheet.close());
     sheet.setAttribute('aria-label', t('Game menu'));
-    sheet.replaceChildren(make('div', 'sw-menu-head', [make('h2', '', [t('Game menu')]), close]), button(t('New game'), () => { sheet.close(); again(w.world); }), ...(shelf && !isEmpty(shelf.list()) ? [button(t('Your planets'), () => { sheet.close(); pressed = true; away = true; show(); })] : []), about, ...menu(), codes(), week());
+    sheet.replaceChildren(make('div', 'sw-menu-head', [make('h2', '', [t('Game menu')]), close]), ...(moves ? [] : [button(t('New game'), () => { sheet.close(); again(w.world); })]), ...(shelf && !isEmpty(shelf.list()) ? [button(t('Your planets'), () => { sheet.close(); pressed = true; away = true; show(); })] : []), about, ...menu(), ...(moves ? [] : [codes(), week()]));
   }
   sheet.addEventListener('click', (e) => { if (e.target === sheet || (e.target instanceof Element && e.target.closest('a'))) sheet.close(); });
   const opener = button(t('Game menu'), () => { if (timer) { pause(); show(); } fill(); sheet.showModal(); }, 'sw-menu-key');
@@ -726,9 +762,9 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const stars = w.stars.flat().filter(Boolean).length;
     if (!kids) { score.textContent = `★ ${stars} / ${w.stars.length * STARS}`; score.setAttribute('role', 'img'); score.setAttribute('aria-label', t('Stars: {a} of {b}', { a: stars, b: w.stars.length * STARS })); }
     canvas.setAttribute('aria-label', t('{n} by {n} drawing board', { n: size() }));
-    canvas.classList.toggle('is-drawing', w.mode === 'draw' || w.mode === 'half');
+    canvas.classList.toggle('is-drawing', !asking && (w.mode === 'draw' || w.mode === 'half'));
     root.dataset.mode = away ? 'planet' : w.mode;
-    tools.el.hidden = away || (w.mode !== 'draw' && w.mode !== 'half');
+    tools.el.hidden = away || asking || (w.mode !== 'draw' && w.mode !== 'half');
     if (chosen) tools.pick('pencil');
     tools.large(size() > 8);
     settle(); hand.view.zoom = 1; hand.view.x = hand.view.y = 0; ghost = [];
@@ -756,5 +792,5 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   lay();
   show();
   if (w.mode === 'half') chooseAgain();
-  return { el: root, recolour: (colour) => { root.style.setProperty('--sw-you', colour); paint(); }, stop: () => { globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(reviewing); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
+  return { el: root, recolour: (colour) => { root.style.setProperty('--sw-you', colour); paint(); }, stop: () => { gone = true; globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(reviewing); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
 }

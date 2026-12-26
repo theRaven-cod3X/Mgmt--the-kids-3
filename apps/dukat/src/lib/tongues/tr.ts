@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Bu dünyanın bütün yaşamını, ilk tahtadan şimdiye kadar oynatır. Hiçbir ücreti yoktur.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Dünyalarını burada bulursun. Onları büyütebilir ve ne kazandıklarını görebilirsin.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Tahtaya ya da önce bir desene dokun. Beep’ten çok canlı kareniz olunca sen ve Pip turu kazanırsınız; yaşam da yolu üzerindeki fenerleri yakar.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Altıncı tahtadan sonra bir kez imzalarsın. Zincir bütün oyununu yeniden oynar ve dünyayı saklar.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Oynamak ücretsizdir. Biten dünyayı zincire koymak, yakılan {0} DUKT ile ağ ücretine mal olur. Puan kazanırsın, hiçbir zaman para değil.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Fener oyununu oyna ve dünyanı zincire koy. Sonra o senindir.',
 	'Better than Beep': 'Beep bile geride kaldı',
 	'Win four of the six rounds in one world on the chain.': 'Zincirdeki bir dünyada altı turdan dördünü kazan.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Hepsini geri gönder: {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Kendisi hiçbir zaman daha büyük bir tahta istemez. Kendi dünyalarında kendi ücretinin yalnızca üçte ikisi geri gelir, bu yüzden kazanç bekleme. Test paralarının hiçbir değeri yoktur.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Otomatik madencilik tahtayı arar ve büyümeyi kendiliğinden tamamlar.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Başlamak için imzala. O işlem ve bloğu hayvanı, fenerleri ve Pip ile Beep’in nasıl çizeceğini seçer.',
 	'Begin on the chain': 'Zincirde başla',
 	'Practise first': 'Önce alıştırma yap',
 	'The chain chose this world.': 'Bu dünyayı zincir seçti.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Tarayıcıda',
 	'{0} squares': '{0} kare',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Gizli: nerede olduğun, yürüdüğün yol ve keşfettiklerin.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Herkese açık: toprak, kurulduktan sonra bir kamp ve bir şehrin depolarındakiler.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Herkese açık: toprak, kurulduktan sonra bir kamp ve bir şehrin depolarındakiler.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Başlamak için bir kez imzala. Sonra her çizim, Pip ve Beep adına her yanıt ve her yeni tahta ayrı bir işlemdir ve şansa sonraki blok karar verir.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Altı tahta toplam {0} DUKT tutar, genişler küçüklerden pahalıdır. Onlar ve ücretler için {1} DUKT ayrılır, kalan sana geri döner.',
+	'The next block chooses your world.': 'Dünyanı sonraki blok seçer.',
+	'The next block decides the chance.': 'Şansa sonraki blok karar verir.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Bu oyun başka bir bilgisayarda başladı ve anahtarı orada. Orada oynamaya devam et ya da onu bitirip burada yenisini başlat.',
+	'End this game': 'Bu oyunu bitir',
+	'Try again': 'Yeniden dene',
+	'Your game has ended': 'Oyunun bitti',
+	'You win points, never coins.': 'Puan kazanırsın, asla para değil.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Bu dosya bir davet için fazla büyük.',
 	'A part of the app is missing. Install it again.': 'Uygulamanın bir parçası eksik. Yeniden kur.',
 	'World {0}': 'Dünya {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Fener oyunumu altı çizimin hepsiyle, herkes görsün diye zincire koy',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Bir fener oyunu başlat. Bu işlem ve bloğu dünyayı, fenerlerini ve Pip ile Beep’in nasıl oynayacağını seçer'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Bu oyun başka bir bilgisayarda başladı ve anahtarı orada. Orada oynamaya devam et ya da onu bitirip burada yenisini başlat.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Fener oyununa başla. Altı tahtası {0} tutar, onlar ve ücretler için {1} ayrılır. Kullanılmayan geri gelir',
+	'End my open lantern game, and take back what it has not used': 'Açık fener oyunumu bitir ve kullanmadığını geri al',
+	'This wallet has no open game on the chain.': 'Bu cüzdanın zincirde açık oyunu yok.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Zamanında yeni blok gelmedi. Oyunun zincirde bekliyor. Birazdan yeniden dene.'
 };

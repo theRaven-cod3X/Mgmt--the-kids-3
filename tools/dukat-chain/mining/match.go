@@ -232,8 +232,12 @@ func (s server) PlayPip(ctx context.Context, msg *MsgPlayPip) (*MsgPlayPipRespon
 	return &MsgPlayPipResponse{Id: w.Id}, s.save(ctx, key(worldPrefix, w.Id), &w)
 }
 
-// BeginBlock settles the matches of the block before.
+// BeginBlock rolls the chance for what the block before asked, gives back the stakes that have waited long enough, and
+// settles the matches of the block before.
 func (k Keeper) BeginBlock(ctx context.Context) error {
+	if err := k.rollChance(ctx); err != nil {
+		return err
+	}
 	if err := k.giveBack(ctx); err != nil {
 		return err
 	}

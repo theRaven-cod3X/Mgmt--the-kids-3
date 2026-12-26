@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'همهٔ زندگی این جهان را نشان می‌دهد، از صفحهٔ اول تا حالا. هزینه‌ای ندارد.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'جهان‌هایت را اینجا پیدا می‌کنی. می‌توانی بزرگشان کنی و می‌بینی چه درمی‌آورند.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'روی صفحه بزن، یا اول روی یک طرح. اگر مربع‌های زندهٔ شما بیشتر از Beep باشد، تو و Pip دور را می‌برید و زندگی در راهش فانوس‌ها را روشن می‌کند.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'بعد از صفحهٔ ششم یک بار امضا می‌کنی. زنجیره همهٔ بازی‌ات را دوباره اجرا می‌کند و جهان را نگه می‌دارد.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'بازی رایگان است. گذاشتن جهان تمام‌شده روی زنجیره {0} DUKT هزینه دارد که سوزانده می‌شود، و کارمزد شبکه. امتیاز می‌بری، هیچ‌وقت سکه نمی‌بری.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'بازی فانوس‌ها را بازی کن و جهانت را روی زنجیره بگذار. بعد از آن مال توست.',
 	'Better than Beep': 'بهتر از Beep',
 	'Win four of the six rounds in one world on the chain.': 'چهار دور از شش دور را در یک جهان روی زنجیره ببر.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'همه را به {0} برگردان',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'خودش هرگز صفحهٔ بزرگ‌تری نمی‌خواهد. برای جهان‌های خودت فقط دو سوم کارمزد خودت برمی‌گردد، پس انتظار سود نداشته باش. سکه‌های آزمایشی هیچ ارزشی ندارند.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'استخراج خودکار دنبال صفحه می‌گردد و رشد را خودش تمام می‌کند.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'برای شروع امضا کن. آن تراکنش و بلوکش حیوان، فانوس‌ها و شیوهٔ کشیدن Pip و Beep را انتخاب می‌کنند.',
 	'Begin on the chain': 'شروع روی زنجیره',
 	'Practise first': 'اول تمرین کن',
 	'The chain chose this world.': 'زنجیره این دنیا را انتخاب کرد.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'در مرورگر',
 	'{0} squares': '{0} خانه',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'پنهان: جای تو، راهی که رفته‌ای و آنچه کاوش کرده‌ای.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'باز برای همه: زمین، اردوگاه پس از برپا شدن، و آنچه در انبارهای یک شهر است.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'باز برای همه: زمین، اردوگاه پس از برپا شدن، و آنچه در انبارهای یک شهر است.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'یک بار امضا کن تا شروع شود. پس از آن هر نقاشی، هر پاسخ Pip و Beep و هر صفحهٔ تازه یک تراکنش جداست و بلوک بعدی شانس را تعیین می‌کند.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'شش صفحه روی هم {0} DUKT هزینه دارند، پهن‌ها بیشتر از کوچک‌ها. {1} DUKT برای آن‌ها و کارمزدها کنار گذاشته می‌شود و هرچه بماند به تو برمی‌گردد.',
+	'The next block chooses your world.': 'بلوک بعدی جهان تو را انتخاب می‌کند.',
+	'The next block decides the chance.': 'بلوک بعدی شانس را تعیین می‌کند.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'این بازی روی رایانهٔ دیگری شروع شده و کلیدش آنجاست. همان‌جا ادامه بده، یا تمامش کن و اینجا یکی تازه شروع کن.',
+	'End this game': 'پایان این بازی',
+	'Try again': 'دوباره امتحان کن',
+	'Your game has ended': 'بازی تو تمام شد',
+	'You win points, never coins.': 'امتیاز می‌بری، هرگز سکه نه.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'این فایل برای یک دعوت‌نامه زیادی بزرگ است.',
 	'A part of the app is missing. Install it again.': 'بخشی از برنامه کم است. دوباره نصبش کن.',
 	'World {0}': 'جهان {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'گذاشتن بازی فانوس‌های من روی زنجیره، با هر شش نقاشی، تا همه ببینند',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'شروع یک بازی فانوس. این تراکنش و بلوکش دنیا، فانوس‌هایش و شیوهٔ بازی Pip و Beep را انتخاب می‌کنند'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'این بازی روی رایانهٔ دیگری شروع شده و کلیدش آنجاست. همان‌جا ادامه بده، یا تمامش کن و اینجا یکی تازه شروع کن.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'شروع یک بازی فانوس. شش صفحهٔ آن {0} هزینه دارند و {1} برای آن‌ها و کارمزدها کنار گذاشته می‌شود. آنچه استفاده نشود برمی‌گردد',
+	'End my open lantern game, and take back what it has not used': 'پایان بازی باز فانوس من و پس گرفتن آنچه استفاده نکرده',
+	'This wallet has no open game on the chain.': 'این کیف پول بازی بازی روی زنجیره ندارد.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'بلوک تازه‌ای به‌موقع نیامد. بازی تو روی زنجیره منتظر است. کمی بعد دوباره امتحان کن.'
 };

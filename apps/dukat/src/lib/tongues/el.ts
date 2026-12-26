@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Παίζει όλη τη ζωή αυτού του κόσμου, από το πρώτο ταμπλό μέχρι τώρα. Δεν κοστίζει τίποτα.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Εδώ βρίσκεις τους κόσμους σου. Μπορείς να τους μεγαλώσεις και βλέπεις τι κερδίζουν.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Πάτησε το ταμπλό ή πρώτα ένα σχέδιο. Εσύ και ο Πιπ κερδίζετε έναν γύρο με πιο πολλά ζωντανά τετράγωνα από τον Μπιπ, και η ζωή ανάβει τα φανάρια στον δρόμο της.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'Μετά το έκτο ταμπλό υπογράφεις μία φορά. Η αλυσίδα ξαναπαίζει όλο το παιχνίδι σου και κρατά τον κόσμο.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'Το παιχνίδι είναι δωρεάν. Για να μπει ο έτοιμος κόσμος στην αλυσίδα χρειάζονται {0} DUKT, που καίγονται, και η προμήθεια του δικτύου. Κερδίζεις πόντους, ποτέ νομίσματα.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Παίξε το παιχνίδι με τα φανάρια και βάλε τον κόσμο σου στην αλυσίδα. Μετά είναι δικός σου.',
 	'Better than Beep': 'Καλύτερα κι από τον Μπιπ',
 	'Win four of the six rounds in one world on the chain.': 'Κέρδισε τέσσερις από τους έξι γύρους σε έναν κόσμο στην αλυσίδα.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Επιστροφή όλων στο {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Δεν ζητά ποτέ από μόνη της μεγαλύτερο πίνακα. Για τους δικούς σου κόσμους επιστρέφουν μόνο τα δύο τρίτα του δικού σου τέλους, οπότε μην περιμένεις κέρδος. Τα δοκιμαστικά νομίσματα δεν αξίζουν τίποτα.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Η αυτόματη εξόρυξη ψάχνει τον πίνακα και ολοκληρώνει μόνη της την ανάπτυξη.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Υπόγραψε για να αρχίσεις. Αυτή η συναλλαγή και το μπλοκ της διαλέγουν το ζώο, τα φανάρια και πώς σχεδιάζουν ο Πιπ και ο Μπιπ.',
 	'Begin on the chain': 'Ξεκίνα στην αλυσίδα',
 	'Practise first': 'Πρώτα εξάσκηση',
 	'The chain chose this world.': 'Η αλυσίδα διάλεξε αυτόν τον κόσμο.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Σε πρόγραμμα περιήγησης',
 	'{0} squares': '{0} τετράγωνα',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Κρυφά: πού είσαι, ο δρόμος που πήρες και ό,τι έχεις εξερευνήσει.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Ανοιχτά σε όλους: η γη, ένας καταυλισμός μόλις στηθεί, και ό,τι υπάρχει στις αποθήκες μιας πόλης.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Ανοιχτά σε όλους: η γη, ένας καταυλισμός μόλις στηθεί, και ό,τι υπάρχει στις αποθήκες μιας πόλης.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Υπόγραψε μία φορά για να αρχίσεις. Μετά κάθε σχέδιο, κάθε απάντηση του Πιπ και του Μπιπ και κάθε νέος πίνακας είναι ξεχωριστή συναλλαγή, και το επόμενο μπλοκ αποφασίζει την τύχη.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'Οι έξι πίνακες κοστίζουν συνολικά {0} DUKT, οι πλατιοί περισσότερο από τους μικρούς. {1} DUKT μπαίνουν στην άκρη γι’ αυτούς και για τα τέλη, και ό,τι μείνει επιστρέφει σε σένα.',
+	'The next block chooses your world.': 'Το επόμενο μπλοκ διαλέγει τον κόσμο σου.',
+	'The next block decides the chance.': 'Το επόμενο μπλοκ αποφασίζει την τύχη.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Αυτό το παιχνίδι άρχισε σε άλλον υπολογιστή και το κλειδί του είναι εκεί. Συνέχισε εκεί, ή τελείωσέ το και άρχισε ένα νέο εδώ.',
+	'End this game': 'Τέλος αυτού του παιχνιδιού',
+	'Try again': 'Δοκίμασε ξανά',
+	'Your game has ended': 'Το παιχνίδι σου τελείωσε',
+	'You win points, never coins.': 'Κερδίζεις πόντους, ποτέ νομίσματα.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Αυτό το αρχείο είναι πολύ μεγάλο για πρόσκληση.',
 	'A part of the app is missing. Install it again.': 'Λείπει ένα μέρος της εφαρμογής. Εγκατάστησέ την ξανά.',
 	'World {0}': 'Κόσμος {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Να μπει το παιχνίδι μου με τα φανάρια στην αλυσίδα, με όλα τα έξι σχέδια, για να το βλέπουν όλοι',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Ξεκίνημα παιχνιδιού με φανάρια. Αυτή η συναλλαγή και το μπλοκ της διαλέγουν τον κόσμο, τα φανάρια του και πώς παίζουν ο Πιπ και ο Μπιπ'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Αυτό το παιχνίδι άρχισε σε άλλον υπολογιστή και το κλειδί του είναι εκεί. Συνέχισε εκεί, ή τελείωσέ το και άρχισε ένα νέο εδώ.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Αρχή παιχνιδιού με φανάρια. Οι έξι πίνακές του κοστίζουν {0}, και {1} μπαίνουν στην άκρη γι’ αυτούς και για τα τέλη. Ό,τι δεν χρησιμοποιηθεί επιστρέφει',
+	'End my open lantern game, and take back what it has not used': 'Τέλος του ανοιχτού παιχνιδιού μου με φανάρια και επιστροφή όσων δεν χρησιμοποίησε',
+	'This wallet has no open game on the chain.': 'Αυτό το πορτοφόλι δεν έχει ανοιχτό παιχνίδι στην αλυσίδα.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Δεν ήρθε εγκαίρως νέο μπλοκ. Το παιχνίδι σου περιμένει στην αλυσίδα. Δοκίμασε ξανά σε λίγο.'
 };

@@ -10,10 +10,13 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 	"github.com/cosmos/cosmos-sdk/x/auth/ante"
+	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // Democracy is free (the Charter, Part I): voting, proposing, endorsing and serving cost a member nothing.
@@ -31,6 +34,9 @@ type treasuryPays struct {
 }
 
 func (t treasuryPays) UseGrantedFees(ctx context.Context, granter, grantee sdk.AccAddress, fee sdk.Coins, msgs []sdk.Msg) error {
+	if granter.Equals(gamesAddress()) { // a lantern game pays for its moves from what its player has set aside
+		return t.app.Mining.PayMove(ctx, grantee, fee, msgs)
+	}
 	if !granter.Equals(assemblyAddress()) {
 		return t.FeegrantKeeper.UseGrantedFees(ctx, granter, grantee, fee, msgs)
 	}
@@ -66,10 +72,10 @@ func decides(msg sdk.Msg, who sdk.AccAddress) bool {
 	return false
 }
 
-// checkFree refuses a free transaction that would spend the treasury's coins on a place at the front of the block.
+// checkFree refuses a free transaction that would spend the treasury's coins, or those of a game, on a place at the front of the block.
 func (a *App) checkFree(ctx sdk.Context, tx sdk.Tx) error {
 	paid, ok := tx.(sdk.FeeTx)
-	if !ok || !bytes.Equal(paid.FeeGranter(), assemblyAddress()) {
+	if !ok || !bytes.Equal(paid.FeeGranter(), assemblyAddress()) && !bytes.Equal(paid.FeeGranter(), gamesAddress()) {
 		return nil
 	}
 	tip, err := a.Dukat.Tip(ctx, tx)
@@ -79,7 +85,21 @@ func (a *App) checkFree(ctx sdk.Context, tx sdk.Tx) error {
 	fee := paid.GetFee().AmountOf(dukat.Denom)
 	// Twice the base fee leaves room for a price that rises until the block.
 	if fee.GT(math.NewInt(mostFree)) || tip.GT(fee.Sub(tip)) {
-		return sdkerrors.ErrUnauthorized.Wrapf("the treasury pays at most twice the base fee, and %d%s", mostFree, dukat.Denom)
+		return sdkerrors.ErrUnauthorized.Wrapf("others pay at most twice the base fee, and %d%s", mostFree, dukat.Denom)
 	}
+	return nil
+}
+
+// gamesAddress holds what is set aside for lantern games, and so it can pay the fees of their moves (../mining/moves.go).
+func gamesAddress() sdk.AccAddress { return authtypes.NewModuleAddress(mining.ModuleName) }
+
+// newAccounts opens the accounts of game keys.
+type newAccounts struct{ keeper authkeeper.AccountKeeper }
+
+func (n newAccounts) Begin(ctx context.Context, who sdk.AccAddress) error {
+	if n.keeper.HasAccount(ctx, who) {
+		return sdkerrors.ErrInvalidRequest.Wrap("the key of a game must be a new one")
+	}
+	n.keeper.SetAccount(ctx, n.keeper.NewAccountWithAddress(ctx, who))
 	return nil
 }

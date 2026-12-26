@@ -2074,8 +2074,6 @@ export const words: Book = {
 	'Plays the whole life of this world, from the first board until now. It costs nothing.': 'Lejátssza ennek a világnak az egész életét, az első táblától mostanáig. Nem kerül semmibe.',
 	'Here you find your worlds. You can make them bigger, and you see what they earn.': 'Itt találod a világaidat. Megnövelheted őket, és látod, mennyit keresnek.',
 	'Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.': 'Koppints a táblára, vagy előbb egy mintára. Te és Pip akkor nyertek egy kört, ha több élő négyzetetek van, mint Beepnek, és az élet útközben meggyújtja a lámpásokat.',
-	'After the sixth board you sign once. The chain plays your whole game again and keeps the world.': 'A hatodik tábla után egyszer aláírsz. A lánc újra lejátssza az egész játékodat, és megőrzi a világot.',
-	'Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.': 'A játék ingyenes. A kész világ felvétele a láncra {0} DUKT, amelyet elégetnek, és a hálózati díj. Pontokat nyersz, érmét soha.',
 	'Play the lantern game and put your world on the chain. It is yours afterwards.': 'Játszd végig a lámpásos játékot, és tedd a világodat a láncra. Utána a tiéd.',
 	'Better than Beep': 'Jobb, mint Beep',
 	'Win four of the six rounds in one world on the chain.': 'Nyerj meg négyet a hat körből egy láncon lévő világban.',
@@ -2139,7 +2137,6 @@ export const words: Book = {
 	'Send everything back to {0}': 'Minden visszaküldése ide: {0}',
 	'It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.': 'Magától soha nem kér nagyobb táblát. A saját világaidnál csak a saját díjad kétharmada jön vissza, ezért ne várj nyereséget. A tesztérmék semmit sem érnek.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Az automatikus bányászat megkeresi a táblát, és magától befejezi a növekedést.',
-	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Írd alá a kezdéshez. Az a tranzakció és a blokkja választja ki az állatot, a lámpásokat és azt, hogyan rajzol Pip és Beep.',
 	'Begin on the chain': 'Kezdés a láncon',
 	'Practise first': 'Előbb gyakorlok',
 	'The chain chose this world.': 'Ezt a világot a lánc választotta.',
@@ -2243,7 +2240,16 @@ export const words: Book = {
 	'In a browser': 'Böngészőben',
 	'{0} squares': '{0} mező',
 	'Hidden: where you are, the way you walked, and what you have explored.': 'Rejtve: hol vagy, merre jártál, és mit fedeztél fel.',
-	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Mindenki látja: a földet, a tábort, amint áll, és azt, ami egy város készleteiben van.'
+	'Open to everybody: the land, a camp once it stands, and what is in a city’s stores.': 'Mindenki látja: a földet, a tábort, amint áll, és azt, ami egy város készleteiben van.',
+	'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.': 'Írj alá egyszer a kezdéshez. Utána minden rajz, Pip és Beep minden válasza és minden új tábla külön tranzakció, és a véletlenről a következő blokk dönt.',
+	'The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.': 'A hat tábla összesen {0} DUKT, a szélesek drágábbak a kicsiknél. Rájuk és a díjakra {1} DUKT kerül félre, és ami megmarad, visszajár neked.',
+	'The next block chooses your world.': 'A következő blokk választja ki a világodat.',
+	'The next block decides the chance.': 'A véletlenről a következő blokk dönt.',
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Ez a játék egy másik számítógépen kezdődött, és a kulcsa ott van. Játssz tovább ott, vagy fejezd be, és kezdj itt egy újat.',
+	'End this game': 'A játék befejezése',
+	'Try again': 'Újra próbálom',
+	'Your game has ended': 'A játékod véget ért',
+	'You win points, never coins.': 'Pontokat nyersz, érméket soha.'
 };
 
 export const chain: Book = {
@@ -2452,6 +2458,9 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Ez a fájl túl nagy egy meghívóhoz.',
 	'A part of the app is missing. Install it again.': 'Az alkalmazás egy része hiányzik. Telepítsd újra.',
 	'World {0}': 'Világ: {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'A lámpásos játékom felvétele a láncra, mind a hat rajzzal, hogy mindenki lássa',
-	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Lámpásos játék kezdése. Ez a tranzakció és a blokkja választja ki a világot, a lámpásait és azt, hogyan játszik Pip és Beep'
+	'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.': 'Ez a játék egy másik számítógépen kezdődött, és a kulcsa ott van. Játssz tovább ott, vagy fejezd be, és kezdj itt egy újat.',
+	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Lámpásos játék kezdése. A hat táblája {0}, és rájuk meg a díjakra {1} kerül félre. Ami nem kell, visszajön',
+	'End my open lantern game, and take back what it has not used': 'A nyitott lámpásos játékom befejezése, és amit nem használt el, visszavétele',
+	'This wallet has no open game on the chain.': 'Ennek a tárcának nincs nyitott játéka a láncon.',
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nem jött időben új blokk. A játékod a láncon vár. Próbáld újra egy pillanat múlva.'
 };

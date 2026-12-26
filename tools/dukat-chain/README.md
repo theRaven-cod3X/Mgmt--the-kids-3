@@ -51,7 +51,7 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 | `answer` | Answers questions as Pip | The day's question to the model |
 | `characters` | Speaks for the characters of the world game | The day's question to the model |
 | `teach` | Teaches Pip's model in the background ([how](../pip-learn/README.md)) | The diary of a small lesson drawn for the day: how wrong the model still was after each of 32 steps, in coarse levels |
-| `beep` | Chooses how Beep plays tomorrow's lantern games: one of four plans for each of the twelve starting animals (`mining/beep.go`) | The twelve plans, of which one may differ |
+| `beep` | Chooses how Beep plays tomorrow's lantern games: one of four plans for each of the twelve starting animals (`mining/beep.go`). While a game goes on whose player closed the program, it also sends Pip's and Beep's decisions there | The twelve plans, of which one may differ |
 | `watch` | Answers the day's question of every other job it takes | Its answers stand beside theirs |
 | `chronicle` | Keeps every block since the first | The checksum of one old block |
 | `worlds` | Serves the world game to members without a node | The day's question. **No program yet** |
