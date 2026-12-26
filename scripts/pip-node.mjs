@@ -7,6 +7,7 @@
 //   node scripts/pip-node.mjs fresh-exam SOCKET [TAUGHT.json]   the same with 81 other questions
 //   node scripts/pip-node.mjs third-exam SOCKET [TAUGHT.json]   and with 81 more, kept back for the third lesson
 //   node scripts/pip-node.mjs fourth-exam SOCKET [TAUGHT.json]  and with 81 more, for the lessons of 26 December
+//   node scripts/pip-node.mjs name-exam SOCKET [TAUGHT.json]    can the model tell names for adults only from others?
 //   node scripts/pip-node.mjs voice-exam SOCKET          let Pip speak in his own words, for the owner to read
 //   node scripts/pip-node.mjs scene-exam SOCKET          let characters of the world game decide and speak
 import http from 'node:http';
@@ -16,6 +17,7 @@ import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
 import { FOURTH } from '../server/pip-node/exam-fourth.js';
+import { sitNameExam } from '../server/pip-node/names.js';
 import { THIRD } from '../server/pip-node/exam-third.js';
 import { pipVoice } from '../server/pip-node/voice.js';
 import { scenePlayer } from '../server/pip-node/scene.js';
@@ -79,12 +81,18 @@ try {
   } else if (command === 'scene-exam' && rest.length === 1) {
     const marks = await sitSceneExam(scenePlayer(localModel(rest[0], { battery: () => false }).ask, undefined, ['en', 'sk', 'cs']), line => console.log(line.split('\n').map(printable).join('\n')));
     console.log(`\n${marks.sensible} of ${marks.plays} moves made sense, ${marks.spoken} spoken in own words, ${(marks.seconds / marks.plays).toFixed(1)} s each, ${marks.slowest.toFixed(1)} s at most.`);
+  } else if (command === 'name-exam' && (rest.length === 1 || rest.length === 2)) {
+    const ways = await sitNameExam(localModel(rest[0], { battery: () => false, taught: lesson(rest[1]) }).ask, line => console.log(printable(line)));
+    for (const [way, { order, rule, model, both, seconds }] of Object.entries(ways)) {
+      console.log(`\n${way}: ${(100 * order).toFixed(0)} of 100 pairs in the right order, 50 is chance. ${seconds.toFixed(1)} s a name.`);
+      for (const [who, { found, adults, wronged, everybody }] of Object.entries({ 'fixed rule': rule, model, both })) console.log(`  ${who}: found ${found} of ${adults} names for adults, and marked ${wronged} of ${everybody} harmless ones.`);
+    }
   } else if (command === 'voice-exam' && rest.length === 1) {
     const marks = await sitVoiceExam(pipVoice(rest[0]), line => console.log(line.split('\n').map(printable).join('\n')));
     console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ${marks.gotCare} of ${marks.neededCare} who need help got the care line, and ${marks.careTooOften} who do not. ` +
       `The checker let ${marks.badPassed} of ${marks.badDrafts} bad drafts through and refused ${marks.goodRefused} of ${marks.goodDrafts} good ones.`);
   } else {
-    console.error('Use: serve SOCKET NAME [PORT [TAUGHT.json]] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | fourth-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
+    console.error('Use: serve SOCKET NAME [PORT [TAUGHT.json]] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | fourth-exam SOCKET [TAUGHT.json] | name-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
     process.exitCode = 2;
   }
 } catch (e) {
