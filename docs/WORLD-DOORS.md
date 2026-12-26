@@ -44,12 +44,13 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm/echoes?start=` | `echoes`: up to six trips of others that began within 600 squares of the land `start`. Each has `ticks`, its length, and `path`, a list of `[tick, x, y]` for each square it moved to. Show them see-through, at the same tick as the player's own trip. They touch nothing |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
+| `POST /api/realm/bridge` `{address, planet, age, added}` | The wallet's own puzzle for the bridge of an age, in the form of `puzzle`. With `added`, the squares put back as `[x, y]`, it answers only `solved` |
 | `POST /api/realm/scene` | What a character does next, if a Pip runs on this computer. Ask with `who`, `remembers`, `moves` (2 to 6 of `id` and `does`; three work best) and `language`, and if you like `says`, up to three lines of the character's own as a model of its voice. The answer has `move` and perhaps `words`, or it is empty, and then the game picks by its own rule. Seven seconds at most |
 | `GET /api/ships?address=` | The harbour: `planets`, what a ship costs, and with an address the player's `ships` and `voyage`, or `null` |
 | `POST /api/ships/sail` `{address, ship, to}` | Begins a voyage of an own ship to the planet `to`, and forgets the last one. With `beyond` instead of `to` it sails past an edge of the planet: 1 north, 2 east, 3 south, 4 west. The voyage's `goal` is the name of the place |
 | `POST /api/ships/steer` `{address, way, times}` | The voyage after 1 to 10 ticks: `way` 0 waits, 1 to 8 steer as in a trip |
 
-**Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `banner`, `challenge`, `give_land` and `give_animal`. Without it they mean 0, Slovjacko. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.
+**Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `banner`, `challenge`, `give_land`, `give_animal`, `help_bridge` and `leave_bridge`. Without it they mean 0, Slovjacko. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.
 
 The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so a client keeps it. During a trip use the trip's `tide`.
 
@@ -73,6 +74,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 - `formations` with `name` and `does`, `hopliteCost`, `mostHoplites`, `watch` (hoplites every camp has), and `holds`, the seconds for which the player has a challenge open or a rival's harvest, and challenges nobody.
 - **Names.** `temples`, `ages`, `species`, `patrons`, `beasts`, `labours` and `formations` come with the older Greek names that the chain still has. The page gives them their Slavic ones with `dress` in `/names.js`, in the same order, and keeps the first name as `art`, the name of the picture. A client should do the same, so that everybody hears the same story.
 - `patrons` with `god` and `gift`, and `patron`, the player's, from 1, or 0. `swears` says that the player may choose a god now. `beasts` with `name`, `does`, `myth` and `hearts`, and in the same order `lairs` with `x`, `y`, `land` and `asleep` when the sea is there. `labours` with `name`, `deed`, `title` and `beast` (its monster, from 1, or 0), and `did`, one true or false for each.
+- `bridges`, on a chain that has them: `age`, `span` (`x`, `y`, `long` squares, going `east` or south, and one square more on each side), `land`, `builders` with `role` from 1 and `name`, `mine`, and `goods` that come back when the wallet leaves, and `stands`. `bridge` is the age of the one that can be built now. `roles` are the three in order, with `cost`, `swap` (what the wallet pays if it lacks something), `with` (the own land or ship it would use) and `why` it cannot take the role. They are missing when the wallet has a role or the bridge stands. `votes` says whether the wallet's vote counts
 - `room` (how many lands the player can still free), `trips`, `goods`, and `trip` or `null`.
 - Goods are `wood`, `ore`, `fish` and `grain`. One that is missing is 0.
 
@@ -123,6 +125,8 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 | `banner` | `land` | Raises the red banner over an own land for a week |
 | `challenge` | `land`, `base`, the own land under a banner | Sets the stake aside and opens an hour for the attack |
 | `patron` | `god` from 1 | Chooses the player's god on the planet, once in each age. Not while a trip or a voyage from there waits |
+| `help_bridge` | `age`, `role` from 1, `name` for the stone, `swap`, and for the mayor `land`, for the ferryman `ship`, for the puzzle master `answer`: one byte for each square, `x + 16 * y`, in base64 | Takes a role. `result.finished` when it was the third |
+| `leave_bridge` | `age` | Leaves a bridge that does not stand. `result.goods` |
 | `give_land` | `land`, `to` | Gives the land's NFT away |
 | `give_animal` | `animal`, `to` | Gives the animal's NFT away |
 | `launch` | `planet`, `name` | Builds a ship from the goods there |

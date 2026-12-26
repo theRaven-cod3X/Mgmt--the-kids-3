@@ -91,7 +91,7 @@
 
   <p class="block step" id="step" hidden><b>Next for you: </b><span id="step-words"></span></p>
   <div class="jumps" id="jumps" role="group" aria-label="Go to a part of this page" hidden>
-    <button type="button" value="begin">Trip</button><button type="button" value="room">Map room</button><button type="button" value="gods-title">Patron</button><button type="button" value="labours-title">Labours</button><button type="button" value="animals-title">Animals</button><button type="button" value="today">Today</button><button type="button" value="how">Help</button>
+    <button type="button" value="begin">Trip</button><button type="button" value="room">Map room</button><button type="button" value="gods-title">Patron</button><button type="button" value="labours-title">Labours</button><button type="button" value="animals-title">Animals</button><button type="button" value="bridge" id="bridge-jump" hidden>Bridge</button><button type="button" value="today">Today</button><button type="button" value="how">Help</button>
   </div>
 
   <section id="own" hidden>
@@ -134,6 +134,20 @@
     <ul class="block" id="labours"></ul>
     <h2 id="animals-title">Your animals</h2>
     <ul class="list" id="animals"></ul>
+  </section>
+
+  <section id="bridge" aria-labelledby="bridge-title" hidden>
+    <h2 id="bridge-title">A bridge for three</h2>
+    <p class="quiet">Three members build it together, each in another role. It costs goods and no coins, and nobody earns anything. When it stands, everybody can walk over it, and a stone keeps the three names.</p>
+    <div class="block" id="bridge-now">
+      <h3>The bridge of this age</h3>
+      <p id="bridge-state"></p>
+      <p class="quiet" id="bridge-where"></p>
+      <ul id="bridge-roles"></ul>
+      <p class="quiet small" id="bridge-who" hidden></p>
+      <button type="button" id="bridge-show">Show it on the map</button>
+    </div>
+    <ul class="block" id="bridge-old"></ul>
   </section>
 
   <section id="today" aria-labelledby="today-title">
@@ -211,6 +225,9 @@
         <p>A challenge sets as many of the rival’s goods aside as the land gives in a week. Then there is an hour to walk there, beat the sworn guards, press “Conquer”, go home and hand the trip in. If that works, the stake comes back and the harvest is the rival’s for a week. If not, the stake is the owner’s. The land, its buildings and what waited there always stay with the owner. You have one challenge or one such harvest at a time.</p>
         <p>A sworn guard takes three strikes and holds his place behind his shield. Your strike does not stop his blow, so step back before it falls and come again.</p>
         <p>Every camp has a watch of two sworn guards. You can drill up to ten more and choose how they stand. Each land beside yours that somebody else than the attacker owns sends one too, up to four. You need not be there when a rival comes. A new land has peace for a week, one that held out for a week too, and a conquered one for two.</p></details></li>
+      <li class="block"><details><summary>Bridges for three</summary>
+        <p>In each age of the sea three members of the Assembly can build one bridge on a planet. The mayor gives wood and ore and has an own land. The ferryman gives fish and has a ship that lies there. The puzzle master has led an animal home and solves a puzzle that nobody else has. Nobody can have two roles.</p>
+        <p>Until the bridge stands, everybody can leave it and gets the goods back, also after the age is over. A bridge that stands stays, and a trip that begins afterwards can cross the water there.</p></details></li>
       <li class="block"><details><summary>Why the sea rises</summary>
         <p>In the old story the great empire of Slovjacko lay here, until Perun called the rain. Two people landed on the last hill. They dived for a grain of sand, and new land grew from it. This world is flooding too. It goes through six ages, about three months each: <span id="ages"></span>. The mountains stay dry the longest and are the hardest place to settle.</p>
         <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes. Collect the harvest before the sea comes, because a sleeping land gives none.</p></details></li>
@@ -268,7 +285,7 @@
 <dialog id="puzzle" aria-labelledby="puzzle-title"><div class="sheet">
   <h2 id="puzzle-title"></h2>
   <p id="puzzle-words"></p>
-  <div class="helped"><div class="grid" id="puzzle-board" role="group" aria-label="The animal’s squares"></div><figure><canvas id="target" width="96" height="96" role="img" aria-label="The shape it should settle into"></canvas><figcaption class="quiet">It should settle into this, turned any way</figcaption></figure></div>
+  <div class="helped"><div class="grid" id="puzzle-board" role="group" aria-label="The squares"></div><figure><canvas id="target" width="96" height="96" role="img" aria-label="The shape it should settle into"></canvas><figcaption class="quiet">It should settle into this, turned any way</figcaption></figure></div>
   <p class="quiet" id="puzzle-news" role="status"></p>
   <div class="acts"><button type="button" class="cancel" data-close>Not now</button><button type="button" class="go" id="puzzle-try">Try it</button></div>
 </div></dialog>
@@ -291,6 +308,14 @@
   <label>To<small>An address that starts with dukat1 or cosmos1</small><input name="to" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="build" aria-labelledby="build-title"><form method="dialog">
+  <h2 id="build-title"></h2>
+  <p id="build-cost"></p>
+  <label>The name on the stone<small>2 to 24 letters. Everybody can read it, and it stays for good. Take a name for the game, not your real one.</small><input name="name" required minlength="2" maxlength="24" autocomplete="off"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Not now</button><button class="go">Open Keplr</button></div>
 </form></dialog>
 
 <dialog id="drill" aria-labelledby="drill-title"><form method="dialog">

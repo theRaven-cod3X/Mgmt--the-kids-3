@@ -65,6 +65,7 @@ export function company(world) {
   /** What stands near the player and wants to be pressed: { words, does }, or null. */
   function near() {
     const trip = world.trip(); if (!trip || trip.over) return null;
+    const other = world.near?.(); if (other) return other;
     const at = { x: trip.x + 0.5, y: trip.y + 0.5 }, t = townAt(world.towns(), trip.x, trip.y); if (!t) return null;
     const gate = t.items.find((i) => i.kind === 'gate');
     if (gate && far(at, { x: gate.x + 1.5, y: gate.y + 1.5 }) < 4.2) return { words: 'Enter Kocúrkovo', does: world.leave };

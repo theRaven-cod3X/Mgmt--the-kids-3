@@ -100,7 +100,11 @@ func PuzzleOf(seed string, l *Land, habitat int) Puzzle {
 	dice := chance(chanceOf(seed, "puzzle").at(l.X*LandSide+h.X, l.Y*LandSide+h.Y))
 	of := allPuzzles()[h.Species]
 	p := of[dice.next(len(of))]
-	turn := dice.next(8)
+	return p.turned(dice.next(8))
+}
+
+// turned is the same puzzle, turned or mirrored in one of eight ways.
+func (p Puzzle) turned(turn int) Puzzle {
 	cells := make([][2]int, len(p.Cells))
 	for i, c := range p.Cells {
 		x, y := c[0], c[1]

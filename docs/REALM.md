@@ -250,6 +250,27 @@ Three things only the player's own browser remembers. They are not on the chain,
 
 `node --test test/puzzles-by-players.test.js` covers the rules and the codes. `node scripts/check-puzzles.cjs pictures` plays the page in a browser at four sizes.
 
+## Bridges for three
+
+In each age of a planet's sea, three members of the Assembly can build one bridge together. It is the first work in the game that nobody can finish alone.
+
+| Role | Gives | Needs |
+| --- | --- | --- |
+| Mayor | 200 wood and 100 ore | An own land on the planet whose camp is awake |
+| Ferryman | 120 fish | An own ship that lies at the planet |
+| Puzzle master | The two squares that hold the middle, a puzzle of the Game of Life | An animal led home on the planet |
+
+- **Three people.** A wallet has one role in a bridge, and only a member whose vote counts can help. The chain asks the members' contract for that. On a practice chain the practice members count as well.
+- **Goods and time, never coins.** Only the network's fee is paid. The bridge earns nothing and belongs to nobody. What a store lacks can be paid with whatever it has most of, two for one.
+- **Leaving.** Until the bridge stands, everybody can leave it and gets all goods back. That works after the age is over and while the game is paused, too.
+- **The puzzle** follows from the planet, the age and the wallet, so nobody can hand in what somebody else found.
+- **The place** follows from the planet and the age. The program looks for a strip of 8 to 40 squares of water on a coast near a temple, where the way round is long or there is none. The bridge is three squares wide and goes on over the banks, so that its ends stay dry for long.
+- **When it stands**, everybody can walk over the water there, on trips that begin afterwards. It stays when the sea rises. No camp can be built on it.
+- **The stone** beside its first square keeps the three names for good. They are chosen for the game, and the page asks for no real name.
+- A planet has six ages, so it has six bridges at most.
+
+The page shows the bridge on the map, under “A bridge for three” and as a goal of the compass (`page/bridge.js`). The rules are in `realm/bridge.go`. The costs, the size and the puzzle's difficulty are proposals and can change with a new version.
+
 ## Rivals and defence
 
 Rivalry is only for those who want it. An owner can raise the **red banner** over a land. It flies for a week and then comes down by itself, so nobody is at war who has stopped playing. Only a land under a banner can be attacked, and only from an own land under a banner can one attack.
@@ -445,12 +466,14 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | `MsgBanner` | Raises the red banner over an own land for a week |
 | `MsgChallenge` | Sets a stake aside, fixes the defence and opens the hour for an attack |
 | `MsgPatron` | Chooses the player's god on a planet, once in each age |
+| `MsgHelpBridge` | Takes one of the three roles in this age's bridge. The third finishes it |
+| `MsgLeaveBridge` | Gives the role up and takes the goods back, until the bridge stands |
 | `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
 | `MsgAskPlanet` | Sets a fee aside and keeps the finished board, so that the owner can look for its planet |
 | `MsgDropPlanet` | Stops that and gives the fee back |
 | `MsgFindPlanet` | Hands in a number. If it is an answer, the planet opens. Only the owner of the game can |
 
-While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills, banners, challenges and planets wait. Giving an NFT away and taking a planet's fee back still work.
+While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills, banners, challenges, planets and help for a bridge wait. Giving an NFT away, leaving a bridge and taking a planet's fee back still work.
 
 An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
 
@@ -472,6 +495,8 @@ go test ./rehearse -run ItsPlanet        # the same, from a finished game to a t
 go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd whose harvest days last a second
 ```
 
+`go test ./app -run ABridge` and `go test ./rehearse -run ThreeWallets` build a bridge with three wallets, and show that one alone and one without a vote cannot. `node scripts/check-worlds.cjs pictures` also plays its forms and walks over it in a browser.
+
 `TestTheWorldIsTheSameFromEverywhere` holds a sum of two lands. If it fails, the world that people know has changed. A running chain must never get that.
 
 ## Known limits
@@ -483,6 +508,8 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 - A trip goes on after `dukat-wallet` was stopped and started again, but the last two seconds before the stop can be lost. A walk without a wallet is not written down, so that one is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
 - The first trip on a planet after a node starts takes up to a second longer, because the node looks for the lairs once.
+- Three wallets are not always three people. Whoever has several members' wallets can build a bridge with them.
+- The first look at a planet in a new age takes up to a second longer, because the program looks for the bridge's place once.
 - The monsters were beaten by a program. Nobody knows yet how hard they are for a person.
 - Every planet stays on the chain for good. It takes about 8 kilobytes for the board, and 0.01 dukát at least.
 - It needs a new chain. A chain that already runs does not have this module.

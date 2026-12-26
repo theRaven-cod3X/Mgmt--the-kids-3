@@ -7,6 +7,7 @@
 package app
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -209,7 +210,8 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Envelope = envelope.NewKeeper(service(keys[envelope.StoreKey]), a.Bank, a.Mining, neverPayments(), authority)
 	a.Mining = a.Mining.WithCarrier(a.Envelope)
 	a.Bank.AppendSendRestriction(a.Envelope.OnSend)
-	a.Realm = realm.NewKeeper(service(keys[realm.StoreKey]), a.Bank, a.Mining)
+	a.Realm = realm.NewKeeper(service(keys[realm.StoreKey]), a.Bank, a.Mining,
+		func(ctx context.Context, who sdk.AccAddress) (bool, error) { return a.assembly.IsMember(ctx, who) })
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
 	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)

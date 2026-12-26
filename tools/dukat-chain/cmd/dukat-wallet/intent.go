@@ -77,7 +77,10 @@ type intent struct {
 	trip      *realm.MsgTrip // trip: written by this program, never by the page
 	Ship      uint32         `json:"ship,omitempty"` // give_ship: its number
 	sail      *realm.MsgSail // sail: written by this program too
-	Body      []byte         `json:"body,omitempty"` // played: what the game's page in the app's window wrote (played.go)
+	Age       uint32         `json:"age,omitempty"`    // help_bridge, leave_bridge: whose bridge it is
+	Role      uint32         `json:"role,omitempty"`   // help_bridge: from 1
+	Answer    []byte         `json:"answer,omitempty"` // help_bridge: the squares, each x + 16 * y
+	Body      []byte         `json:"body,omitempty"`   // played: what the game's page in the app's window wrote (played.go)
 }
 
 type proposal struct {

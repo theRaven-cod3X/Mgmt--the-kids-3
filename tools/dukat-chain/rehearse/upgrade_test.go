@@ -118,6 +118,7 @@ var withoutDaily = [][3]string{
 	{"versions.go", "\t{name: \"fairer-pip\"},\n", ""},
 	{"versions.go", "\t{name: \"the-lantern\"},\n", ""},
 	{"versions.go", "\t{name: \"close-matches\"},\n", ""},
+	{"versions.go", "\t{name: \"three-builders\"}, // a bridge in each age that three members build together (../realm/bridge.go)\n", ""},
 	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
 	{"genesis.go", ", daily.StoreKey}", "}"},
 }
@@ -287,7 +288,7 @@ func TestARunningChainGetsTheOpenJobs(t *testing.T) {
 	if source == "" {
 		t.Skip("OLD_SOURCE names no earlier commit")
 	}
-	const newest, day, at = "close-matches", 60, 30
+	const newest, day, at = "three-builders", 60, 30
 	shortDays(t, "dukat/register.go", day)
 	next := program
 	data, err := os.ReadFile(next)
@@ -348,7 +349,7 @@ func TestWorldsFromBeforePipIsFairerGoOn(t *testing.T) {
 	data, err := os.ReadFile(next)
 	require.NoError(t, err)
 	t.Cleanup(func() { program = next })
-	program = changedIn(t, source, decided("close-matches", sha256.Sum256(data), at))
+	program = changedIn(t, source, decided("three-builders", sha256.Sum256(data), at))
 
 	nodes := network(t, 4)
 	for _, v := range nodes {
@@ -433,7 +434,7 @@ func TestTheWalletPlaysBeforeAndAfter(t *testing.T) {
 	data, err := os.ReadFile(next)
 	require.NoError(t, err)
 	t.Cleanup(func() { program = next })
-	program = changedIn(t, source, decided("close-matches", sha256.Sum256(data), at))
+	program = changedIn(t, source, decided("three-builders", sha256.Sum256(data), at))
 	v := network(t, 1)[0]
 	v.start()
 	v.reach(3)

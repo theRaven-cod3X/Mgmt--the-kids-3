@@ -28,6 +28,7 @@ type walk struct {
 	log     realm.Log
 	chain   string
 	start   uint32
+	knows   uint32          // MsgTrip.bridges
 	friend  uint32          // the animal's ID + 1, or 0
 	mine    map[int]bool    // the player's own lands when the trip began
 	owned   map[int]bool    // lands that have an owner: nobody can free them again
@@ -92,6 +93,9 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return &realm.MsgGiveLand{Planet: in.Planet, Owner: from.String(), Number: in.Land, To: to.String()}, true, nil
 		}
 		return &realm.MsgGiveAnimal{Planet: in.Planet, Owner: from.String(), Id: in.Animal, To: to.String()}, true, nil
+	}
+	if msg, ok, err := bridgeMessage(from, in); ok {
+		return msg, true, err
 	}
 	return shipMessage(from, in)
 }
@@ -202,6 +206,12 @@ type realmView struct {
 	// The twelve labours, and whether each is done here.
 	Labours any    `json:"labours"`
 	Did     []bool `json:"did"`
+
+	// The bridges (bridge.go), on a chain that has them. Bridge is the age of the one that can be built now.
+	Bridges []bridgeView `json:"bridges,omitempty"`
+	Bridge  *uint32      `json:"bridge,omitempty"`
+	Roles   []roleView   `json:"roles,omitempty"` // for this wallet, unless it has one
+	Votes   bool         `json:"votes"`           // only a member with a vote can help
 
 	Trip *tripView `json:"trip"`
 }
@@ -444,6 +454,9 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 			v.Animals = append(v.Animals, realmAnimal{a.Id, a.Species, a.Id / realm.AnimalsPerLand, a.Height, a.Trips, a.Beaten, a.Farthest})
 		}
 	}
+	if err := v.bridgesOf(ctx, c, now, lands, player, who, status.SyncInfo.LatestBlockTime.Unix()); err != nil {
+		return nil, err
+	}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	won := map[uint32]bool{}
@@ -642,6 +655,9 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	}
 	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
 	s := realm.Start{World: worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
+	if bridges, err := c.bridges(r.Context(), ask.Planet); err == nil { // an older chain has none
+		s.Bridges, t.knows = finished(bridges, everyAge)
+	}
 	t.mine = map[int]bool{}
 	s.Owns = func(land int) bool { return t.mine[land] }
 	found := false
@@ -796,6 +812,7 @@ type tripView struct {
 	Number    uint64         `json:"number"`
 	Start     uint32         `json:"start"` // the land it began on
 	Tide      int            `json:"tide"`
+	Bridges   uint32         `json:"bridges"` // it knows the finished ones of the ages before this number
 	Tick      int            `json:"tick"`
 	MaxTicks  int            `json:"maxTicks"`
 	X         int            `json:"x"`
@@ -831,7 +848,7 @@ type tripView struct {
 const seen = 260
 
 func (t *walk) view() *tripView {
-	v := &tripView{Number: t.Number, Start: t.start, Tide: t.Tide, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Most: t.Most(), Wood: t.Wood, Stone: t.Stone,
+	v := &tripView{Number: t.Number, Start: t.start, Tide: t.Tide, Bridges: t.knows, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Most: t.Most(), Wood: t.Wood, Stone: t.Stone,
 		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, New: len(t.Finds)}
 	for _, e := range t.Enemies() {
 		if max(e.X-t.X, t.X-e.X, e.Y-t.Y, t.Y-e.Y) <= seen {
@@ -915,5 +932,5 @@ func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
 	case !t.Over:
 		return nil, errors.New("this trip is still under way. Go home first")
 	}
-	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid}, nil
+	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows}, nil
 }

@@ -12,7 +12,7 @@ import { stray } from './strays.js';
 import { houseAt, inTown, levelled, people, seaAt, stepOf } from './towns.js';
 
 const CHUNK = 8; // squares along the side of a piece of ground that is drawn once and kept
-const KINDS = ['deep', 'sea', 'beach', 'grass', 'forest', 'swamp', 'rock', 'snow'];
+const KINDS = ['deep', 'sea', 'beach', 'grass', 'forest', 'swamp', 'rock', 'snow', 'deck'];
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const FOG = 3; // the step on which fog lies, whatever is under it
 const MOST = 26e6; // points of ground that are kept
@@ -36,7 +36,7 @@ export class Country extends Picture {
     const a = Math.floor(x / land), b = Math.floor(y / land), key = b * 4096 + a;
     let p = this.near.get(key); if (p === undefined) { p = piece(a * land, b * land); this.near.set(key, p); }
     if (!p) return null;
-    const i = y % land * land + x % land; return [p.tiles[i], p.heights[i]];
+    const i = y % land * land + x % land; return [p.tiles[i] < 2 && this.world.deck?.(x, y) ? 8 : p.tiles[i], p.heights[i]];
   }
   /** 0 where nobody has been, 1 where somebody has, 2 where somebody looks now. A world without fog has 2 everywhere. */
   mist(x, y) { return this.world.fog ? this.world.fog(x, y) : 2; }
@@ -69,7 +69,7 @@ export class Country extends Picture {
     const paved = (x, y) => this.world.towns.some((t) => t.paved.has(`${x},${y}`));
     for (let s = 0; s <= 2 * n - 2; s++) for (let u = Math.max(0, s - n + 1); u <= Math.min(s, n - 1); u++) {
       const v = s - u, i = v * (n + 1) + u, l = level[i], z = l * rise, kind = kinds[i], [x, y] = places[i], right = level[i + 1] * rise, left = level[i + n + 1] * rise;
-      const soil = kind === 'fog' ? '#5B6F86' : kind === 'beach' ? '#D3BD80' : kind === 'rock' || kind === 'snow' ? '#857C6E' : '#9A7148';
+      const soil = kind === 'fog' ? '#5B6F86' : kind === 'beach' ? '#D3BD80' : kind === 'deck' ? '#865331' : kind === 'rock' || kind === 'snow' ? '#857C6E' : '#9A7148';
       const face = (down, a, light, salt) => {
         const w = fine ? 9 : 3, rows = Math.max(1, Math.round((z - down) / rise * (fine ? 4 : 2)));
         this.poly([a(0, z), a(1, z), a(1, down), a(0, down)], shade(soil, light));
@@ -84,13 +84,14 @@ export class Country extends Picture {
       if (this.mist(x, y) === 1) { p.globalAlpha = 0.34; this.poly([this.at(u, v, z), this.at(u + 1, v, z), this.at(u + 1, v + 1, z), this.at(u, v + 1, z)], '#1B2A45', false); p.globalAlpha = 1; }
       const k = 1 / FINE, square = (a, b, col) => this.poly([[0, 0], [k, 0], [k, k], [0, k]].map(([g, h]) => { const [r, t] = this.spin(x + a * k + g, y + b * k + h); return this.at(r - u0, t - v0, z); }), col, false);
       const strip = ([a, b], deep, col) => { const q = [a > 0 ? 1 - deep : 0, b > 0 ? 1 - deep : 0], [e, f] = [a ? deep : 1, b ? deep : 1]; this.poly([[0, 0], [e, 0], [e, f], [0, f]].map(([g, h]) => { const [r, t] = this.spin(x + q[0] + g, y + q[1] + h); return this.at(r - u0, t - v0, z); }), col); };
+      if (kind === 'deck' && fine) for (let e = 0; e < 9; e++) for (const d of [2, 5, 8]) this.world.deck(x, y).east ? square(d, e, '#7A4B2C') : square(e, d, '#7A4B2C'); // the gaps between its boards
       if (l === 0) { // foam along the shore, and lighter water before it
         for (const [a, b] of SIDES) { const o = this.mist(x + a, y + b) && this.step1(x + a, y + b); if (!o) continue; p.globalAlpha = 0.35; strip([a, b], 1, '#7CC6DE'); p.globalAlpha = 0.85; strip([a, b], 0.15 + luck(x, y, 3) * 0.2, '#EAF8FF'); p.globalAlpha = 1; }
         if (luck(x, y, 9) < 0.09) waves.push([x, y]);
         continue;
       }
-      if (fine) for (const [a, b] of SIDES) { // where one ground meets another, fine squares of each reach into the other
-        const o = this.look(x + a, y + b), other = o && (paved(x + a, y + b) ? 'road' : KINDS[o[0]]); if (!o || !this.mist(x + a, y + b) || o[0] < 2 || other === (road ? 'road' : kind) || (road && other !== 'road' ? false : other === 'road')) continue;
+      if (fine && kind !== 'deck') for (const [a, b] of SIDES) { // where one ground meets another, fine squares of each reach into the other
+        const o = this.look(x + a, y + b), other = o && (paved(x + a, y + b) ? 'road' : KINDS[o[0]]); if (!o || !this.mist(x + a, y + b) || o[0] < 2 || o[0] === 8 || other === (road ? 'road' : kind) || (road && other !== 'road' ? false : other === 'road')) continue;
         for (let e = 0; e < 9; e++) for (let d = 0; d < 2; d++) if (luck(x * 9 + e, y * 9 + a + d * 31, b + 7) < 0.5 - d * 0.22) square(a > 0 ? 8 - d : a < 0 ? d : e, b > 0 ? 8 - d : b < 0 ? d : e, shade(this.terrain[other], 0.98));
       }
       const town = this.world.towns.find((t) => inTown(t, x, y));
@@ -111,7 +112,7 @@ export class Country extends Picture {
   }
 
   // ---------- the picture ----------
-  /** Everything at once. `world` is { key, side, land, piece(x, y), tide, towns }, and `s` what is there now: { at: [x, y] in
+  /** Everything at once. `world` is { key, side, land, piece(x, y), tide, towns, deck(x, y) }, and `s` what is there now: { at: [x, y] in
    * squares, zoom, step in points, time, motion, light, seconds since the last picture, me, dog, foes, homes, camps, lairs, gates, strays, folk, marks, echoes, hind, struck, aim, red, sleeps, quarrel }. */
   show(world, s) {
     this.world = world; this.near = new Map(); this.sea = seaAt(world.tide); this.light = s.light; this.stage = 2;
@@ -119,7 +120,7 @@ export class Country extends Picture {
     this.unfinished = false; this.until = performance.now() + (s.first ? 200 : 9); this.grace = 0;
     this.measure(Math.max(8, Math.round(s.step * this.dpr / 4) * 4), 0.5); this.lift = Math.max(2, Math.round(this.cube * 5));
     const look = [this.step, this.dpr, season].join();
-    if (this.look0 !== look) { this.look0 = look; this.patches = new Map(); this.terrain = { ...TOP, ...this.light.season, deep: '#256B9F', fog: '#8499AE', snow: season === 'Winter' ? '#FFFFFF' : '#EEF3F6', swamp: blend(this.light.season.grass, '#5E6B3E', 0.55) }; }
+    if (this.look0 !== look) { this.look0 = look; this.patches = new Map(); this.terrain = { ...TOP, ...this.light.season, deep: '#256B9F', fog: '#8499AE', deck: '#C08A52', snow: season === 'Winter' ? '#FFFFFF' : '#EEF3F6', swamp: blend(this.light.season.grass, '#5E6B3E', 0.55) }; }
     this.look1 = `${look} ${world.key} ${this.view.turn}`;
     const eye = this.step1(Math.floor(s.at[0]), Math.floor(s.at[1])); // the eye climbs with the player, a little later
     if (eye !== null) { if (this.base === null || Math.abs(eye - this.base) > 12 || !s.motion) this.base = eye; else { this.base += (eye - this.base) * Math.min(1, s.seconds * 5); if (Math.abs(eye - this.base) > 0.02) this.unfinished = true; else this.base = eye; } }
