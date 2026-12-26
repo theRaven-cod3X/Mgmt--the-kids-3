@@ -107,7 +107,7 @@
 			stake: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('Nothing happens until a computer finds the board. Yours can look for it.'), press: t('Start the search'), act: () => open('join', w) }),
 			look: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('You are in. Your computer can look for the board now.'), press: t('Start the search'), act: () => search(w.id) }),
 			looking: () => ({ title: t('A computer searches'), says: tried + (s?.usual && s.tries > 9 && s.seconds ? ' ' + t('On average it takes about {0} tries: {1} on this computer. Luck decides, so it can end at once or take several times longer.', s.usual, time((s.usual * s.seconds) / s.tries)) : '') + ' ' + t('It goes on while this app is open, and from here when you open the app again.') }),
-			finish: () => ({ title: t('Found. It waits here until you sign it.'), says: t('Your computer has found it. Sign once more, and it happens. Whoever found the bigger board gets the fee.'), press: t('Finish growing'), act: solve(w, s?.nonce ?? 0) }),
+			finish: () => ({ title: t('Found. It waits here until you sign it.'), says: t('Your computer has found it. Sign once more, and it happens. Whoever found the bigger board gets two thirds of the fee.'), press: t('Finish growing'), act: solve(w, s?.nonce ?? 0) }),
 			playing: () => ({ title: t('It is growing now.'), says: w.playing ? t('The chain plays the new board of {0}: generation {1} of {2}.', square(w.playing.side), count(w.playing.done), count(w.playing.of)) : '' }),
 			vote: () => ({ title: t('This is the biggest board on this chain.'), says: t('This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.', square(w.side), square(PLANET)), ...again }),
 			empty: () => ({ title: t('Nothing lived here, so it cannot grow.'), says: '', ...again }),
@@ -270,7 +270,7 @@
 	{const s = $derived(game?.search?.world === w.id && game.search.address === me && Boolean(game.search.planet) === planet ? game.search : null)}
 	<div class="search">
 		{#if !s}<p>{planet ? t('Your computer can look for the planet. It often takes less than a minute.') : t('You are in. Your computer can look for the board now.')}</p><div class="acts"><button class="go" onclick={() => search(w.id, planet)}>{t('Start the search')}</button></div>
-		{:else if s.found}<p>{t('Found. It waits here until you sign it.')}</p><p class="quiet">{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)} {@attach hint(t('Your computer has found it. Sign once more, and it happens. Whoever found the bigger board gets the fee.'))}>{planet ? t('Open its planet') : t('Finish growing')}</button></div>
+		{:else if s.found}<p>{t('Found. It waits here until you sign it.')}</p><p class="quiet">{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)} {@attach hint(t('Your computer has found it. Sign once more, and it happens. Whoever found the bigger board gets two thirds of the fee.'))}>{planet ? t('Open its planet') : t('Finish growing')}</button></div>
 		{:else}
 			<p>{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p>
 			{#if !planet && w.asked}<p>{t('Each try plays a new board, which has to live for {0|generation|generations}.', w.asked.target)}</p>{/if}
@@ -326,7 +326,7 @@
 			{#if w.planet && step !== 'visit'}{const id = $derived(w.planet.id)}<button class="go" disabled={opening} onclick={() => visit(id)}>{opening ? t('Opening…') : t('Go there')}</button>{/if}
 			{#if mine && w.opens && step !== 'planet'}<button class={stage ? '' : 'go'} onclick={() => open('planet', w)} {@attach hint(t('Your world becomes the first land of a new planet in the big world. You see the fee first.'))}>{t('Open its planet')}</button>{/if}
 			{#if mine && w.next && step !== 'grow'}<button onclick={() => open('grow', w)} {@attach hint(t('Asks for a bigger board on which life goes on longer. Your computer then searches for it. You see the fee first.'))}>{t('Grow it')}</button>{/if}
-			{#if me && w.asked && !w.stake && !stage}<button class="go" onclick={() => open('join', w)} {@attach hint(t('You stake a little, and your computer searches for the bigger board. If it finds one first, the fee is yours.'))}>{mine ? t('Start the search') : t('Help it grow')}</button>{/if}
+			{#if me && w.asked && !w.stake && !stage}<button class="go" onclick={() => open('join', w)} {@attach hint(t('You stake a little, and your computer searches for the bigger board. If it finds one first, two thirds of the fee are yours.'))}>{mine ? t('Start the search') : t('Help it grow')}</button>{/if}
 			{#if mine && w.carries && !nothing(w.carries.earned)}<button onclick={act({ do: 'collect_world', world: w.id }, t('Collected'))} {@attach hint(t('Brings what this world has earned into your wallet.'))}>{t('Collect {0} DUKT', nice(w.carries.earned))}</button>{/if}
 			{#if stage && w.side >= BEEP_FROM && !w.playing}<button onclick={() => (beep = w)}>{t('Play Beep')}</button>{/if}
 			{#if stage && (step === 'looking' || step === 'planet-looking')}<button onclick={() => wallet('search_end').then(look)}>{t('Stop')}</button>{/if}
@@ -387,7 +387,7 @@
 	{:else if view === 'play'}<p class="quiet">{t('You need a wallet first.')}</p>
 	{:else}
 		<h2>{t('Help others grow')}</h2>
-		<p class="quiet">{t('A bigger board has to develop for {0} times as many generations as the world has lived.', game.times)} {game.mail ? t('From {0} on, each step is about four times as hard to find as the one before, until the board is as wide as a planet: {1}.', square(512), square(PLANET)) + ' ' : ''}{t('Whoever finds one is paid the owner’s fee.')}</p>
+		<p class="quiet">{t('A bigger board has to develop for {0} times as many generations as the world has lived.', game.times)} {game.mail ? t('From {0} on, each step is about four times as hard to find as the one before, until the board is as wide as a planet: {1}.', square(512), square(PLANET)) + ' ' : ''}{t('Whoever finds one gets two thirds of the owner’s fee.')}</p>
 		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">{t('Nobody else asks for a bigger board now.')}</li>{/each}</ul>
 	{/if}</div>
 {/if}
@@ -399,7 +399,7 @@
 	{const w = $derived(form.world)}
 	<Form title={t('Grow it')} go={t('Go on')} act={grow(w)} onclose={() => (form = null)}>
 		<p><b>{t('You set {0} DUKT aside', nice(form.world.next.fee))}</b></p>
-		<p class="quiet">{t('The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.')}</p>
+		<p class="quiet">{t('The fee waits on the chain. Two thirds go to whoever finds the board, the rest to the validators and the contributor pool. You can close the request and take the fee back until then.')}</p>
 		{#if mines && !looks}<p>{t('Automatic mining looks for the board and finishes the growth by itself.')}</p>{/if}
 		<details><summary>{t('More')}</summary>
 		{@render widest(w)}
@@ -409,7 +409,7 @@
 			<p class="quiet">{t('On the planet that all validators grow, only its first {0} squares are planted.', square(512))}</p>
 		{/if}
 		<label class="tick"><input type="checkbox" bind:checked={looks} /><span>{t('My computer looks for it')}</span></label>
-		<p class="quiet">{t('Some computer has to find the new board. If yours finds it, the fee comes back to you.')} {#if looks && !w.stake}{t('For that, {0} DUKT is staked behind this world. You can take it back at any time.', nice(game.minStake))}{/if}</p>
+		<p class="quiet">{t('Some computer has to find the new board. If yours finds it, two thirds of the fee come back to you.')} {#if looks && !w.stake}{t('For that, {0} DUKT is staked behind this world. You can take it back at any time.', nice(game.minStake))}{/if}</p>
 		</details>
 	</Form>
 {:else if form?.is === 'planet' && form.world && game}
