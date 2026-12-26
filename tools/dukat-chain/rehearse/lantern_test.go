@@ -206,7 +206,7 @@ func playRound(t *testing.T, who *secp256k1.PrivKey, world func() answers, board
 	w, player := world(), sdk.AccAddress(who.PubKey().Address()).String()
 	require.Nil(t, w["next"], "no bigger board before this one is played")
 	price := float64(board+1) / 100
-	require.Equal(t, answers{"board": float64(board), "cost": fmt.Sprintf("%.2f DUKT", price), "aside": fmt.Sprintf("%.2f DUKT", price+0.04)}, w["waits"])
+	require.Equal(t, answers{"board": float64(board), "cost": fmt.Sprintf("%.2f DUKT", price), "aside": fmt.Sprintf("%.2f DUKT", price+0.05)}, w["waits"])
 	before := len(w["lanterns"].(answers)["rounds"].([]any))
 	had := balanceOf(t, player)
 	_, problem := carry(t, who, answers{"do": "begin_lanterns", "world": w["id"], "board": board})

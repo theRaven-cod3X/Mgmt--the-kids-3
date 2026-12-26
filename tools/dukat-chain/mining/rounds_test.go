@@ -2,6 +2,7 @@ package mining
 
 import (
 	"context"
+	"math/rand/v2"
 	"slices"
 	"testing"
 	"time"
@@ -64,9 +65,20 @@ func newTable(t *testing.T, side int) *table {
 	p.s = server{k}
 	rules := DefaultRules()
 	require.NoError(t, k.save(ctx, rulesKey, &rules))
-	// Life has settled on such a board, as it has when somebody found it.
-	r := newRun(puzzle(5, 0).start(1))
-	for range 6_000 {
+	// Life has settled on such a board, as it has when somebody found it. On a wider one the new ground is more crowded: it
+	// begins with three squares in eight alive, and the chain plays it for 2,000 generations.
+	first, lived := puzzle(5, 0).start(1), 6_000
+	if side > testSide {
+		first, lived = newBoard(testSide), 2_000
+		chance := rand.New(rand.NewPCG(1, 2))
+		for i := range testSide * testSide {
+			if chance.IntN(8) < 3 {
+				first.set(i%testSide, i/testSide)
+			}
+		}
+	}
+	r := newRun(first)
+	for range lived {
 		r.step()
 	}
 	board, whose := r.now.bytes(), threeSides(2, testSide)
@@ -120,6 +132,11 @@ func (p *table) try(msg sdk.Msg) error {
 	cached, write := p.ctx.CacheContext()
 	cached = cached.WithGasMeter(storetypes.NewInfiniteGasMeter())
 	var err error
+	if MoveGas(msg) > 0 { // the game pays for its move first, and that writes the game down once more
+		if key, bad := sdk.AccAddressFromBech32(p.key); bad == nil {
+			_ = p.s.PayMove(cached, key, sdk.Coins{}, []sdk.Msg{msg})
+		}
+	}
 	name := "open"
 	switch m := msg.(type) {
 	case *MsgOpenLanterns:

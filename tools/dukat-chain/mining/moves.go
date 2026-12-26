@@ -41,14 +41,15 @@ const (
 	// lanternFees is set aside for the network's fees, in micro-dukáty. What is left of it goes back.
 	lanternFees = 60_000
 	// roundFees is the same for a round on a wide board.
-	roundFees = 40_000
+	roundFees = 50_000
 	// mostMoveFee is the most that a game pays for one of its moves.
 	mostMoveFee = 20_000
 	mostWaiting = 50
 )
 
-// roundGas is what a move of a wide round asks for beside its work: for reading and writing what lives there.
-const roundGas = 1_000_000
+// roundGas is what a move of a wide round asks for beside its work: for reading and writing what lives there, once
+// when the game pays and once for the move. A crowded board takes about 1,200,000.
+const roundGas = 2_500_000
 
 // What each move costs the validators to work out, on each of the six boards. A round on a wider one costs what the sixth does.
 var (

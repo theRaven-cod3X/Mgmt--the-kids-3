@@ -49,7 +49,7 @@ Since the version `wide-rounds` a world from the six boards goes on by the same 
 - **Lanterns.** Up to ten. The same chance places them, where nothing lives within eight squares.
 - **The round.** Up to 768 squares before it and again at half-time, 4,096 generations, and a lantern waits for 512 of them. When it is over, its squares go back into the world, in their colours.
 - **The transactions.** `MsgOpenLanterns` names the world and its board, and then come two drawings, four answers and one `MsgGrowLanterns`, each as on the small boards, with the same chance and a new game key.
-- **What it costs.** 7, 8, 9, 10, 11 and 12 groše for the six wide boards, shared out as before. Another 4 groše are set aside for the fees of the moves, and what is left comes back. The search between the boards keeps its own fee.
+- **What it costs.** 7, 8, 9, 10, 11 and 12 groše for the six wide boards, shared out as before. Another 5 groše are set aside for the fees of the moves, and what is left comes back. The search between the boards keeps its own fee.
 - **What you win.** The round, its lanterns and up to three stars are written on the NFT. Points only.
 - **How even it is.** Patterns laid without a plan won 208 of 360 rounds in a trial of our own, on crowded and on nearly empty ground.
 - **While a round waits, the world stands still.** It carries no payments, so that nothing moves between your look at the board and your drawing.
