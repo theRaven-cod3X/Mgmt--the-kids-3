@@ -17,6 +17,8 @@ export const SHARED_FILES = {
   'duel.js': ['playground', WALLET],
   'world-rules.js': ['playground', WALLET],
   'planet-map.js': ['playground', 'apps/dukat/src/lib', WALLET],
+  'planet-atlas.js': [WALLET],
+  'planet-cube.js': [WALLET],
   'shared-world.js': ['playground'],
   'shared-world.css': ['playground'],
 };

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The map of all planets</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="coast.css">
+<link rel="stylesheet" href="map.css">
+<script type="module" src="in-app.js"></script>
+<script type="module" src="map.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+<nav class="rooms" aria-label="Pages"><a href="game.html">Create the block world</a><a href="realm.html" aria-current="true">Block Worlds</a><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="life.html">Testing grounds</a></nav>
+</header>
+<main class="atlas">
+  <div class="sight" id="sight">
+    <canvas id="cube" tabindex="0" role="img" aria-label="Your planet from far away. The arrow keys turn it."></canvas>
+    <canvas id="chart" tabindex="0" role="img" aria-label="The map of all planets. The arrow keys move it." hidden></canvas>
+    <div class="zoom" id="zoom" role="group" aria-label="Zoom" hidden><button id="near" aria-label="Zoom in">+</button><button id="away" aria-label="Zoom out">−</button></div>
+    <p class="where" id="where"></p>
+  </div>
+  <div class="desk">
+    <p class="kick">Practice map</p>
+    <h1 id="title" tabindex="-1">A planet of your own</h1>
+    <p id="says"></p>
+    <form id="naming" class="step">
+      <label for="name">Its name</label>
+      <div class="row"><input id="name" maxlength="24" autocomplete="off" spellcheck="false"><button type="button" id="other-name">Another name</button></div>
+      <p class="wrong" id="wrong" role="alert" hidden></p>
+      <div class="row"><button class="go">Find its place</button><button type="button" id="other-planet">Another planet</button></div>
+    </form>
+    <div id="offers" class="step" hidden></div>
+    <div id="home" class="step" hidden>
+      <ul id="sides"></ul>
+      <div class="row"><button class="go" id="view">See the whole map</button><button id="back" hidden>Back to your planet</button></div>
+      <div class="row"><button id="one">A player joins</button><button id="ten">Ten players join</button><button id="second">Grow another planet</button></div>
+    </div>
+    <p id="news" role="status"></p>
+    <p class="quiet small">Every other player here is made up. Your map is kept in this browser only, and nothing goes to the chain. <button id="anew" class="plain">Begin again</button></p>
+  </div>
+</main>
+</body>
+</html>
