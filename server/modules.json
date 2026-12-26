@@ -79,6 +79,7 @@
       "files": [
         "chain.js",
         "practice-chain.js",
+        "community.js",
         "eth.js",
         "wallets.js",
         "cosmos/client.js",

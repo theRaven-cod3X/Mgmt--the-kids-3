@@ -23,6 +23,7 @@ import { galleryCursor } from './gallery-cursor.js';
 import { worldFacts } from '../public/traits.js';
 import { firebaseAccess } from './firebase-access.js';
 import { createFiles } from './static-files.js';
+import { createCommunity } from './community.js';
 import { APP_ORIGINS, adultOrigin, adultSurface, separatePipSite } from './adult-origin.js';
 import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
@@ -122,7 +123,8 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {string | null} [booksDir] the books' private files, <key>.pdf (BOOKS_DIR, /var/lib/game/books)
  * @property {string | null} [bookNftContract] the book NFTs' contract once it exists (BOOK_NFT_CONTRACT)
  * @property {{ snapshot(): Promise<Record<string, unknown>> } | null} [daoContracts] the DAO's contracts on the chain, read-only (DAO_ADDRESSES_FILE)
- * @property {{ snapshot(): Promise<Record<string, unknown>> } | null} [practiceChain] the practice chain on this computer, read-only (DUKAT_RPC_URL)
+ * @property {Pick<ReturnType<typeof import('./practice-chain.js').createPracticeChain>, 'snapshot' | 'worlds'> | null} [practiceChain] the practice chain on this computer, read-only (DUKAT_RPC_URL)
+ * @property {boolean} [communityChain] show it on the community page too (COMMUNITY_CHAIN=1)
  * @property {import('./book-chain.js').MintCheck | null} [mintCheck] checks a mint against the chain before the back office records it (BOOK_NFT_CONTRACT)
  * @property {string} [officeDomain] the site's host name, for Sign-In with Ethereum (OFFICE_DOMAIN)
  * @property {number} [chamberGenesis] Test clock origin. Production follows Part XIV.
@@ -227,7 +229,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
-  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, daoContracts = null, practiceChain = null, ballotJournal = null } = {}) {
+  postcardDir = path.join(ROOT, 'data', 'postcards'), postcardsOpen = false, postcardVisitorCap = 5, oidc = null, forumVoice = null, forumErase = null, wallets = null, mintCheck = null, daoContracts = null, practiceChain = null, communityChain = false, ballotJournal = null } = {}) {
   store = store || createSqliteStore({ dbPath });
   const theStore = store;
   // One Node process owns the game. Reserve a signed identity before the online lookup until
@@ -522,6 +524,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!turn.signal.aborted) throw error;
     } finally { res.off('close', stop); }
   }
+  const community = createCommunity({ practice: practiceChain, open: communityChain });
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf: adultBody, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean),
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
@@ -1284,6 +1287,16 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       return send(res, 200, { milestone: MILESTONE, ...(chain ? chain.status() : { enabled: false }) });
     }
 
+    // GET /api/community/chain → the practice chain for the community page: blocks, validators, worlds without owners.
+    // GET /api/community/chain/worlds?owner=dukat1… → which of those worlds belong to an address the visitor names.
+    if (parts[1] === 'community' && parts[2] === 'chain' && req.method === 'GET') {
+      if (parts.length === 3) return send(res, 200, await community.status());
+      if (parts.length === 4 && parts[3] === 'worlds') {
+        const mine = await community.ownedBy(url.searchParams.get('owner'));
+        return mine ? send(res, 200, mine) : send(res, 400, { error: 'This is not a dukát address.' });
+      }
+    }
+
     // ---------- the DAO: opt-in public profiles for wallet players ----------
     if (parts[1] === 'dao') {
       if (parts[2] === 'v1') {
@@ -1530,7 +1543,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pipLibrary = await openPipLibrary();
   const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
   createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, sharedQuestions, transfer: projectTransfer(process.env),
-    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
+    pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, communityChain: process.env.COMMUNITY_CHAIN === '1', booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
     pipCross: process.env.PIP_CROSS === 'passed', ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
