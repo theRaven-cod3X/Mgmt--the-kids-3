@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Chứng minh những chuyến đi ẩn cho người chơi chọn máy tính này',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Chuyến đi ẩn: người chơi trả 1 groš cho mỗi bằng chứng, không phải quỹ chung. Máy tính của bạn biết người chơi đó đi ở đâu, vì vậy hãy giữ kín.',
 	'Make the weather over the first planet': 'Tạo thời tiết trên hành tinh đầu tiên',
+	'Your doors to this chain': 'Các cửa của bạn vào chuỗi này',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Có cửa thứ hai, bạn vẫn chơi tiếp khi một máy tính bị tắt. Ứng dụng tự chuyển và so sánh các khối của cả hai.',
+	'Give up the door “{0}”': 'Bỏ cửa “{0}”',
+	'Give up': 'Bỏ',
+	'Add a door': 'Thêm cửa',
+	'An invitation from another person who runs this chain.': 'Lời mời từ một người khác đang chạy chuỗi này.',
+	'Ready': 'Sẵn sàng',
+	'It is behind the others': 'Chậm hơn các cửa khác',
+	'Its blocks differ from yours, so this app does not use it': 'Các khối của nó khác với của bạn, nên ứng dụng này không dùng nó',
+	'It does not answer now': 'Hiện không trả lời'
 };
 
 export const chain: Book = {

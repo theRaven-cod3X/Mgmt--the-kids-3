@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'להוכיח הליכות נסתרות לשחקנים שבוחרים במחשב הזה',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'הליכות נסתרות: על כל הוכחה משלם השחקן 1 groš, ולא הקופה. המחשב שלך לומד היכן השחקן הולך, ולכן כדאי לשמור זאת לעצמך.',
 	'Make the weather over the first planet': 'ליצור את מזג האוויר מעל כוכב הלכת הראשון',
+	'Your doors to this chain': 'הדלתות שלך לשרשרת הזו',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'עם דלת שנייה המשחק נמשך גם כשמחשב אחד כבוי. האפליקציה עוברת בעצמה ומשווה את הבלוקים של שתיהן.',
+	'Give up the door “{0}”': 'ויתור על הדלת ”{0}”',
+	'Give up': 'ויתור',
+	'Add a door': 'הוספת דלת',
+	'An invitation from another person who runs this chain.': 'הזמנה מאדם נוסף שמפעיל את השרשרת הזו.',
+	'Ready': 'מוכנה',
+	'It is behind the others': 'מפגרת אחרי האחרות',
+	'Its blocks differ from yours, so this app does not use it': 'הבלוקים שלה שונים משלך, ולכן האפליקציה לא משתמשת בה',
+	'It does not answer now': 'לא עונה כרגע'
 };
 
 export const chain: Book = {

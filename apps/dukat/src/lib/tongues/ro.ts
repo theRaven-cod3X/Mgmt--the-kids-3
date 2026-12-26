@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Dovedirea plimbărilor ascunse pentru jucătorii care aleg acest calculator',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Plimbări ascunse: pentru fiecare dovadă plătește jucătorul 1 groš, nu fondul. Calculatorul tău află pe unde merge acel jucător, așa că păstrează asta pentru tine.',
 	'Make the weather over the first planet': 'Crearea vremii deasupra primei planete',
+	'Your doors to this chain': 'Ușile tale către acest lanț',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Cu o a doua ușă joci mai departe când un calculator e oprit. Aplicația trece singură la cealaltă și compară blocurile ambelor.',
+	'Give up the door “{0}”': 'Renunță la ușa „{0}”',
+	'Give up': 'Renunță',
+	'Add a door': 'Adaugă o ușă',
+	'An invitation from another person who runs this chain.': 'O invitație de la altă persoană care ține acest lanț.',
+	'Ready': 'Gata',
+	'It is behind the others': 'E în urma celorlalte',
+	'Its blocks differ from yours, so this app does not use it': 'Blocurile ei diferă de ale tale, așa că aplicația nu o folosește',
+	'It does not answer now': 'Acum nu răspunde'
 };
 
 export const chain: Book = {

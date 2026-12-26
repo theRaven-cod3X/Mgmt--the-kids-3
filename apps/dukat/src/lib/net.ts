@@ -14,11 +14,15 @@ export type Net = {
 	to: string;
 	/** Why the way is not there yet. */
 	wrong?: string;
+	/** All ways that a guest has to the chain. They stand in for one another. */
+	doors?: Way[];
 	/** Whoever came in through an invitation, newest first. For the one who runs the node. */
 	guests?: Guest[];
 	/** Where the owner's phone finds the pages that Keplr signs on, while they are open. */
 	page?: string;
 };
+/** `at` tells two of the same name apart. The blocks behind one that `is` "other" are not those of the one in use. */
+export type Way = { name: string; at: string; used?: boolean; is: 'open' | 'silent' | 'late' | 'other' };
 /** `name` and `address` are there once the person has asked for their first coins. */
 export type Guest = { device: string; name?: string; address?: string; at: number; refused?: boolean };
 
@@ -30,9 +34,10 @@ async function ask<T = Net>(what: string, given?: Record<string, unknown>): Prom
 	}
 }
 export const net = () => ask('look');
-/** Goes in with an invitation. It works once, and it is kept nowhere. */
+/** Goes in with an invitation, or gets a second door with it. It works once, and it is kept nowhere. */
 export const netJoin = (invitation: string) => ask('join', { invitation });
-export const netLeave = () => ask('leave');
+/** Leaves the chain, or gives up one of several doors to it. */
+export const netLeave = (device?: string) => ask('leave', device ? { device } : undefined);
 /** Tells the person who invited which address waits for its first coins. */
 export const netKnock = (name: string, address: string) => ask<void>('knock', { name, address });
 /** Lets invited devices reach this computer's node. The client is one of Tailscale's that writes keys for tag:dukat-owner

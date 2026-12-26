@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Provar caminhadas ocultas para jogadores que escolham este computador',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Caminhadas ocultas: o jogador paga 1 groš por cada prova, não o fundo. O teu computador fica a saber por onde esse jogador anda, por isso guarda-o para ti.',
 	'Make the weather over the first planet': 'Fazer o tempo sobre o primeiro planeta',
+	'Your doors to this chain': 'As tuas portas para esta cadeia',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Com uma segunda porta continuas a jogar quando um computador está desligado. A app muda sozinha e compara os blocos das duas.',
+	'Give up the door “{0}”': 'Desistir da porta «{0}»',
+	'Give up': 'Desistir',
+	'Add a door': 'Adicionar uma porta',
+	'An invitation from another person who runs this chain.': 'Um convite de outra pessoa que mantém esta cadeia.',
+	'Ready': 'Pronta',
+	'It is behind the others': 'Está atrasada em relação às outras',
+	'Its blocks differ from yours, so this app does not use it': 'Os blocos dela são diferentes dos teus, por isso esta app não a usa',
+	'It does not answer now': 'Agora não responde'
 };
 
 export const chain: Book = {

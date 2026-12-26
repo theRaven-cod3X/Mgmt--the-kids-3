@@ -34,6 +34,12 @@ The person with the chain prepares it once, in the room *Invitations*. The way i
 
 *Close the door* turns one device away at once. *Close it to all guests* forgets the key and the guests. Both leave their entries in Tailscale's own list of machines, where they lead nowhere and you can delete them.
 
+### A second door
+
+A guest can have up to three doors to the same chain, each with an invitation from a different person who runs it (*Add a door*). When the computer in use falls silent for 8 seconds, stands still or falls more than 10 blocks behind, the app goes on with the next one by itself. A payment goes to a second computer only if it never left for the first. So if the way breaks while it is being sent, the app says so, and you look before you pay again.
+
+Every 10 seconds the app compares a block of all doors. One with other blocks than the door in use is never used, and a new door with other blocks is turned away. This shows that two computers disagree, not which of them is right: ask both people.
+
 Guests reach the chain while the host's app is open. Tailscale's free plan is for personal use and has room for 50 such devices.
 
 ## The iPhone
@@ -63,12 +69,12 @@ The page takes only devices that somebody signed in to with an account of the ne
 [tools/dukat-net](../tools/dukat-net) is a program and a Go module of its own with Tailscale built in (`tsnet`), so `dukatd` and its checksum know nothing of it. The app starts it and speaks JSON lines with it.
 
 - **On the host** it is a device `tag:dukat-node` that listens on port 8121 of the private network only. It asks the network who calls, lets in only `tag:dukat-guest`, and passes on only the twelve questions a wallet asks. Those about the node's own network, and those that can stop it, stay closed. The node's own port stays on `127.0.0.1`.
-- **On a guest's device** it is a door on `127.0.0.1` that leads there. `dukat-wallet` uses it as its node (`--node`), checks that the chain is a practice chain, and signs on the device. No key of a wallet ever passes. A guest's app never falls back to another chain: if the way is gone, it says so.
+- **On a guest's device** it is a door on `127.0.0.1` that leads there. `dukat-wallet` uses it as its node (`--node`), checks that the chain is a practice chain, and signs on the device. No key of a wallet ever passes. It asks at the door in use, and at a second one if that falls silent ([doors.go](../tools/dukat-net/doors.go)). A guest's app never falls back to another chain: if every way is gone, it says so.
 - **For the owner's phone** `dukat-net` also answers on port 443, with a certificate that Tailscale gets for it. Keplr's questions for the node (`/rpc`) pass the same list of twelve. Everything else goes to `dukat-wallet page --away ADDRESS` on `127.0.0.1:8122`, which answers to that one name, refuses other origins, and gives Keplr balances under `/rest`.
 - The rest of either computer is not in this network, no administrator password is needed, and nothing is sent to Tailscale's log server. The way itself goes over the internet, always encrypted: straight between the two devices where that works, else through Tailscale's relays. To get it straight, Tailscale's part may ask the router at home to open a port for it, which most routers allow by default. Tailscale itself sees that the two devices know each other and when, and not what they say.
 - The host's rules are checked when it opens, at each start of the app and before each invitation. A network that lets a guest reach more is refused, with the rule that does it.
 
-What stays open: other programs of the same user can use the door on `127.0.0.1` too, as they can use a node there. They can read the chain, and they have no key. And the host can show its guests a false balance, because a wallet here trusts its node.
+What stays open: other programs of the same user can use the door on `127.0.0.1` too, as they can use a node there. They can read the chain, and they have no key. And the host can show its guests a false balance, because a wallet here trusts its node. A second door makes that harder: the host then has to tell the same blocks as the other one.
 
 ## Tests
 

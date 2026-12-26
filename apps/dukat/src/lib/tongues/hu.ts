@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Rejtett séták bizonyítása azoknak a játékosoknak, akik ezt a gépet választják',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Rejtett séták: minden bizonyításért a játékos fizet 1 grošt, nem a közös alap. A géped megtudja, merre jár az a játékos, ezért tartsd meg magadnak.',
 	'Make the weather over the first planet': 'Az időjárás elkészítése az első bolygó fölött',
+	'Your doors to this chain': 'Ajtóid ehhez a lánchoz',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Egy második ajtóval akkor is tovább játszol, ha az egyik számítógép ki van kapcsolva. Az alkalmazás magától vált, és összeveti a kettő blokkjait.',
+	'Give up the door “{0}”': 'Lemondás a(z) „{0}” ajtóról',
+	'Give up': 'Lemondás',
+	'Add a door': 'Ajtó hozzáadása',
+	'An invitation from another person who runs this chain.': 'Meghívó egy másik embertől, aki ezt a láncot működteti.',
+	'Ready': 'Készen áll',
+	'It is behind the others': 'Le van maradva a többitől',
+	'Its blocks differ from yours, so this app does not use it': 'A blokkjai eltérnek a tieidtől, ezért az alkalmazás nem használja',
+	'It does not answer now': 'Most nem válaszol'
 };
 
 export const chain: Book = {

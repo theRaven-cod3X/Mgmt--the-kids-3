@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Membuktikan perjalanan tersembunyi untuk pemain yang memilih komputer ini',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Perjalanan tersembunyi: pemain yang membayar 1 groš untuk setiap bukti, bukan dana bersama. Komputermu tahu di mana pemain itu berjalan, jadi simpanlah untuk dirimu sendiri.',
 	'Make the weather over the first planet': 'Membuat cuaca di atas planet pertama',
+	'Your doors to this chain': 'Pintumu ke rantai ini',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Dengan pintu kedua kamu tetap bermain saat satu komputer dimatikan. Aplikasi berpindah sendiri dan membandingkan blok keduanya.',
+	'Give up the door “{0}”': 'Lepaskan pintu “{0}”',
+	'Give up': 'Lepaskan',
+	'Add a door': 'Tambah pintu',
+	'An invitation from another person who runs this chain.': 'Undangan dari orang lain yang menjalankan rantai ini.',
+	'Ready': 'Siap',
+	'It is behind the others': 'Tertinggal dari yang lain',
+	'Its blocks differ from yours, so this app does not use it': 'Bloknya berbeda dari blokmu, jadi aplikasi ini tidak memakainya',
+	'It does not answer now': 'Tidak menjawab sekarang'
 };
 
 export const chain: Book = {

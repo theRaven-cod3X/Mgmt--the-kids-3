@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Доводити приховані прогулянки для гравців, які вибрали цей комп’ютер',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Приховані прогулянки: за кожен доказ 1 groš платить гравець, а не фонд. Твій комп’ютер дізнається, де йде цей гравець, тому нікому про це не розповідай.',
 	'Make the weather over the first planet': 'Створювати погоду над першою планетою',
+	'Your doors to this chain': 'Твої двері до цього ланцюга',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'З другими дверима ти граєш далі, коли один комп’ютер вимкнено. Застосунок перемикається сам і порівнює блоки обох.',
+	'Give up the door “{0}”': 'Відмовитися від дверей «{0}»',
+	'Give up': 'Відмовитися',
+	'Add a door': 'Додати двері',
+	'An invitation from another person who runs this chain.': 'Запрошення від іншої людини, у якої працює цей ланцюг.',
+	'Ready': 'Готові',
+	'It is behind the others': 'Відстають від інших',
+	'Its blocks differ from yours, so this app does not use it': 'Їхні блоки відрізняються від твоїх, тому застосунок ними не користується',
+	'It does not answer now': 'Зараз не відповідають'
 };
 
 export const chain: Book = {

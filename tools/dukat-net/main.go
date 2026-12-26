@@ -44,10 +44,10 @@ func main() {
 type app struct {
 	dir, node, api string
 
-	mu    sync.Mutex // one change at a time
-	host  *host
-	guest *guest
-	door  *door // a guest's
+	mu     sync.Mutex // one change at a time
+	host   *host
+	guests *doors
+	door   *door // a guest's
 
 	view  sync.Mutex
 	state state
@@ -61,6 +61,8 @@ type state struct {
 	Node   string    `json:"node,omitempty"`
 	Wrong  string    `json:"wrong,omitempty"`
 	Guests []visitor `json:"guests,omitempty"`
+	// All ways to the chain that a guest has, the first one first.
+	Doors []doorState `json:"doors,omitempty"`
 	// Where the owner's phone finds the page, while it is open.
 	Page string `json:"page,omitempty"`
 }
@@ -74,13 +76,16 @@ func (a *app) show(s state) {
 func (a *app) look() state {
 	a.view.Lock()
 	s := a.state
-	h := a.host
+	h, ways := a.host, a.guests
 	if a.door != nil {
 		s.Node = a.door.at()
 	}
 	a.view.Unlock()
 	if s.Way == "" {
 		s.Way = "off"
+	}
+	if ways != nil {
+		s.To, s.Doors = ways.look()
 	}
 	if h != nil {
 		s.Guests = h.visitors()
@@ -108,12 +113,12 @@ func (a *app) answer(ctx context.Context, q *question) (any, error) {
 		return a.look(), nil
 	case "knock":
 		a.view.Lock()
-		g := a.guest
+		ways := a.guests
 		a.view.Unlock()
-		if g == nil {
+		if ways == nil {
 			return nil, errors.New("this device is nobody's guest")
 		}
-		return nil, g.knock(ctx, q.With.Name, q.With.Address)
+		return nil, ways.current().knock(ctx, q.With.Name, q.With.Address)
 	}
 	if !a.mu.TryLock() {
 		return nil, errors.New("something else is still being done with the network")
@@ -123,7 +128,7 @@ func (a *app) answer(ctx context.Context, q *question) (any, error) {
 	case "join":
 		return a.look(), a.join(ctx, q.With.Invitation)
 	case "leave":
-		return a.look(), a.leave(ctx)
+		return a.look(), a.leave(ctx, q.With.Device)
 	case "open":
 		return a.look(), a.open(ctx, q.With.Name, q.With.Client, q.With.Secret)
 	case "close":
@@ -179,7 +184,7 @@ func serve(ctx context.Context, a *app, in io.Reader, out io.Writer) error {
 		all.Wait()
 		a.end()
 	}()
-	var at place
+	var at kept
 	guest := read(a.path("guest.json"), &at) == nil
 	if guest {
 		// The wallet may ask before the way is there, and has to ask the right door.
@@ -244,7 +249,7 @@ func (a *app) again(ctx context.Context) {
 		case <-time.After(wait):
 		}
 		a.mu.Lock()
-		if ctx.Err() != nil || a.guest != nil || a.host != nil || !exists(a.path(file)) {
+		if ctx.Err() != nil || a.guests != nil || a.host != nil || !exists(a.path(file)) {
 			return
 		}
 	}
@@ -252,8 +257,8 @@ func (a *app) again(ctx context.Context) {
 
 func (a *app) end() {
 	a.closeDoor()
-	if a.guest != nil {
-		_ = a.guest.net.Close()
+	if a.guests != nil {
+		a.guests.end(context.Background(), false)
 	}
 	if a.host != nil {
 		a.host.close()

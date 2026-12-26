@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'إثبات المشي الخفي للاعبين الذين يختارون هذا الحاسوب',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'المشي الخفي: يدفع اللاعب 1 groš عن كل إثبات، لا الصندوق. يعرف حاسوبك أين يمشي ذلك اللاعب، فاحتفظ بالأمر لنفسك.',
 	'Make the weather over the first planet': 'صنع الطقس فوق الكوكب الأول',
+	'Your doors to this chain': 'أبوابك إلى هذه السلسلة',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'مع باب ثانٍ تواصل اللعب حين يُطفأ أحد الحاسوبين. ينتقل التطبيق بنفسه ويقارن كتل البابين.',
+	'Give up the door “{0}”': 'التخلي عن الباب «{0}»',
+	'Give up': 'التخلي',
+	'Add a door': 'أضف بابًا',
+	'An invitation from another person who runs this chain.': 'دعوة من شخص آخر يشغّل هذه السلسلة.',
+	'Ready': 'جاهز',
+	'It is behind the others': 'متأخر عن الآخرين',
+	'Its blocks differ from yours, so this app does not use it': 'كتله تختلف عن كتلك، لذلك لا يستخدمه هذا التطبيق',
+	'It does not answer now': 'لا يجيب الآن'
 };
 
 export const chain: Book = {
