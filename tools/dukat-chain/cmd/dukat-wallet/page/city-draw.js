@@ -261,7 +261,7 @@ export class Picture {
   ground(city, water) {
     const { canvas, view } = this, look = [view.zoom, view.tilt, this.dpr, this.light.season.name].join();
     let roads = 0; for (const i of city.items) if (i.kind === 'road' || i.over) roads = Math.imul(roads, 31) + (i.y * SIZE + i.x) * 2 + (i.left ? 1 : 0) | 0;
-    const key = [look, canvas.width, canvas.height, view.turn, landIn(city), roads, water?.key].join(), same = this.key === key, edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
+    const key = [look, canvas.width, canvas.height, view.turn, landIn(city), city.chain && `${city.chain.planet}-${city.chain.land}`, roads, water?.key].join(), same = this.key === key, edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
     // It is a bit larger than the window, so that it can be moved along for a while before it is drawn anew.
     if (same && Math.abs(this.ox - this.from[0]) <= edge && Math.abs(this.oy - this.from[1]) <= edge) { this.uncover(); return; }
     const width = canvas.width + 2 * edge, height = canvas.height + 2 * edge;

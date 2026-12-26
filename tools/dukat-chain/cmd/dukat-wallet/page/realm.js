@@ -1187,6 +1187,7 @@ function room(l) {
   const box = nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number) + (l.number === seen.first ? ', the first land' : ''), lines,
     showing(l),
     ...(l.asleep ? [] : [button('Defend it', () => drill(l)), ...(l.peace ? [] : [button(l.banner ? 'Raise the banner anew' : 'Raise the red banner', () => { hoists = l; $('banner-title').textContent = 'The red banner over ' + landName(l.number); $('banner').querySelector('.wrong').hidden = true; $('banner').showModal(); })])]),
+    ...(l.asleep ? [] : [el('a', { className: 'button', href: `city.html#land=${planet}-${l.number}`, textContent: 'Go to its city' })]),
     button('Give it away', () => give(landName(l.number), { do: 'give_land', planet, land: l.number })));
   if (!l.asleep) box.append(el('ul', { className: 'built' }, ...seen.buildings.map((b, i) => {
     const able = (cost) => cost && !l.held && GOODS.every((k) => Number(seen.goods[k] || 0) + Number(l.waiting[k] || 0) >= Number(cost[k] || 0));
