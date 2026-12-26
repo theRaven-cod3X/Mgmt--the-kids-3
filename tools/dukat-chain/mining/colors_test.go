@@ -130,3 +130,27 @@ func TestDrawnByHandHasItsOwnColours(t *testing.T) {
 		require.Zero(t, (b.pip.cells[i]|b.solver.cells[i])&^b.all.cells[i])
 	}
 }
+
+// A round on a wide board is played on 512 by 512 squares of it. New ground must not lie there for one side alone.
+func TestNewGroundIsSharedOutWhereverARoundIsPlayed(t *testing.T) {
+	p := puzzle(6, 100)
+	p.Side, p.Beep = 2048, true
+	window := threeSides(3, testSide)
+	p.Board = window[0]
+	b := newColored(2048)
+	for i := range 4 {
+		b.lay(window, testSide, i%2*testSide, i/2*testSide)
+	}
+	p.plantColours(b, 1024, 9, window)
+	for y := range 7 {
+		for x := range 7 {
+			if x < 4 && y < 4 && x+y < 6 { // most of it is the world so far
+				continue
+			}
+			left, top := x*pieceSide, y*pieceSide
+			all, pips, beeps := Living(b.all.cut(roundSide, left, top)), Living(b.pip.cut(roundSide, left, top)), Living(b.solver.cut(roundSide, left, top))
+			require.InDelta(t, 0.5, float64(beeps)/float64(all), 0.2, "%d %d", x, y)
+			require.NotZero(t, pips, "%d %d", x, y)
+		}
+	}
+}

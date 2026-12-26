@@ -190,6 +190,8 @@ export type World = {
 	/** The game it began with. */
 	lanterns?: Lanterns;
 	settled: boolean;
+	/** The lanterns of its board, from 512 by 512 on. They are played before it can grow. "board" counts from 0. */
+	waits?: { board: number; cost: string; aside: string };
 	/** How often it grew without getting wider, on 512 by 512. */
 	rounds?: number;
 	/** The board that the chain plays now. */

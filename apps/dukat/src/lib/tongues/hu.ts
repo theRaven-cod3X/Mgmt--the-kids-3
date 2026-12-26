@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Egy lakoma egyötöddel kevesebbe kerül.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Válassz egyet a kínai állatöv tizenkét állata közül, és az ajándéka minden évben számít a városodban. Mindegyiket egyforma erősnek szántuk.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Kocúrkovóban választasz, a figurádnál. A játék csak azért kérdezi a születési dátumodat, hogy megtalálja az állatodat, és azonnal elfelejti.',
+	'The lanterns wait': 'A lámpások várnak',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'A táblád most {0}. Játszd le, mint eddig, és a világod tovább nőhet. Ára {1}. A díjakkal együtt {2} kerül félre, és ami megmarad, visszakerül hozzád.',
+	'Play this board': 'Játszd ezt a táblát',
+	'The chain chose these squares of your world, and its lanterns.': 'A lánc választotta ki a világodnak ezeket a mezőit és a lámpásait.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Van egy befejezetlen játékod. Előbb fejezd be, vagy zárd le a menüjében.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'A nyitott lámpásos játékom befejezése, és amit nem használt el, visszavétele',
 	'This wallet has no open game on the chain.': 'Ennek a tárcának nincs nyitott játéka a láncon.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nem jött időben új blokk. A játékod a láncon vár. Próbáld újra egy pillanat múlva.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'A(z) {0} világ lámpásainak lejátszása. A {1}-szer {2}-es tábla ára {3} DUKT, és {4} DUKT kerül félre rá és a díjakra. Ami nem kell, visszajön'
 };

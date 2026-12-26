@@ -24,6 +24,12 @@ export const STEPS = Object.freeze([
   { key: 'island', name: 'Island', size: 128, gens: 1944, ink: 192, goals: { pip: 490, world: 480 } }, { key: 'continent', name: 'Islands', size: 256, gens: 17496, ink: 384, goals: { pip: 1700, world: 1500 } },
 ]);
 export const LAST_STEP = STEPS.length - 1;
+/** The boards after the sixth, up to a planet's. Their ground has to be found first, on the practice chain by a computer
+ * that searches. Then each has one round like those before, on 512 by 512 squares of the world. "side" is the whole board's
+ * (tools/dukat-chain/mining/rounds.go). */
+export const WIDE_STEPS = Object.freeze(['Continent', 'Continents', 'Pangea', 'Ocean', 'Half a planet', 'Planet'].map((name, i) => Object.freeze({ key: 'wide', name, size: 512, gens: 4096, ink: 768, side: 512 << i })));
+/** The step of any board, from 0. @param {number} step */
+export const stepAt = (step) => STEPS[step] ?? WIDE_STEPS[step - STEPS.length];
 
 // The twelve animals as in Pip's garden (playground/animals.js; a test compares them). '#' is a living square.
 /** @type {readonly { name: string, rows: readonly string[] }[]} */

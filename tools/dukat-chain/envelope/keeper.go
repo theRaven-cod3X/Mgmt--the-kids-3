@@ -287,7 +287,7 @@ func (k Keeper) place(ctx context.Context, r Rules, c *Carrier) error {
 	if can {
 		most = r.mostWaiting(*c, next)
 	}
-	if !c.Settled && w.Round == nil {
+	if _, lanterns := w.RoundDue(); !c.Settled && w.Round == nil && !lanterns {
 		// The next block finds out whether it lives on. A fee can wait that long.
 		if err := kv.Set(idKey(lifePrefix, c.Id), []byte{1}); err != nil {
 			return err
@@ -642,7 +642,7 @@ func (k Keeper) walk(ctx context.Context, r Rules) error {
 		if err != nil {
 			return err
 		}
-		if c.Room > 0 || c.Settled || w.Round != nil {
+		if _, lanterns := w.RoundDue(); c.Room > 0 || c.Settled || w.Round != nil || lanterns {
 			continue
 		}
 		alive, err := k.worlds.Walk(ctx, id, far)

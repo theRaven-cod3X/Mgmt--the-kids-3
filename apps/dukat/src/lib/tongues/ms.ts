@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Kos kenduri kurang satu perlima.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Pilih satu daripada dua belas haiwan zodiak Cina, dan hadiahnya dikira di bandar anda setiap tahun. Semuanya bertujuan sama kuat.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Anda memilih di Kocúrkovo, di bawah watak anda. Permainan bertanya tarikh lahir anda hanya untuk mencari haiwan anda, dan terus melupakannya.',
+	'The lanterns wait': 'Tanglung menunggu',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Papan anda kini {0}. Mainkannya seperti dahulu, kemudian dunia anda boleh terus membesar. Harganya {1}. Bersama yuran, {2} diketepikan, dan bakinya kembali kepada anda.',
+	'Play this board': 'Main papan ini',
+	'The chain chose these squares of your world, and its lanterns.': 'Rantaian memilih petak-petak dunia anda ini serta tanglungnya.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Anda ada permainan yang belum tamat. Habiskannya dahulu, atau tamatkannya dalam menunya.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Tamatkan permainan tanglung saya yang terbuka dan ambil balik yang tidak digunakan',
 	'This wallet has no open game on the chain.': 'Dompet ini tiada permainan terbuka di rantaian.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tiada blok baharu tiba tepat pada masanya. Permainan anda menunggu di rantaian. Cuba lagi sebentar lagi.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Main tanglung dunia {0}. Papannya {1} darab {2} berharga {3} DUKT, dan {4} DUKT diketepikan untuknya dan untuk yuran. Yang tidak digunakan kembali'
 };

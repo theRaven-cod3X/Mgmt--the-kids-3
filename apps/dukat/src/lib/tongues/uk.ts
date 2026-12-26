@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Свято коштує на п’яту частину менше.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Вибери одну з дванадцяти тварин китайського зодіаку, і її дар діятиме у твоєму місті щороку. Усі задумані однаково сильними.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Вибір у Kocúrkovo, біля твоєї постаті. Гра питає дату народження лише для того, щоб знайти твою тварину, і одразу її забуває.',
+	'The lanterns wait': 'Ліхтарі чекають',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Твоє поле тепер {0}. Зіграй його як раніше, і твій світ зможе рости далі. Воно коштує {1}. Разом із комісіями відкладається {2}, а решта повернеться до тебе.',
+	'Play this board': 'Зіграти це поле',
+	'The chain chose these squares of your world, and its lanterns.': 'Ланцюг вибрав ці клітинки твого світу та його ліхтарі.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'У тебе є незакінчена гра. Спершу дограй її або заверши в її меню.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Закінчити мою відкриту гру з ліхтарями й забрати те, чого вона не використала',
 	'This wallet has no open game on the chain.': 'У цього гаманця немає відкритої гри в ланцюгу.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Новий блок не прийшов вчасно. Твоя гра чекає в ланцюгу. Спробуй ще раз за мить.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Зіграти ліхтарі світу {0}. Його поле {1} на {2} коштує {3} DUKT, і на нього та на комісії відкладається {4} DUKT. Невикористане повернеться'
 };

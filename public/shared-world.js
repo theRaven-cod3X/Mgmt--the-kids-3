@@ -10,8 +10,8 @@ import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, t
 import { PIP_CELL, held } from './duel.js';
 import { shapedSeed } from './planet-map.js';
 import { planetRoom } from './planet-room.js';
-import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, animalOf, cellOf, costOf, field, grownBoard, othersDraw, patternsOf, rivalAdds, sidesOf, unitOf, weekOf } from './world-rules.js';
-import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
+import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, WIDE_STEPS, animalOf, cellOf, costOf, field, grownBoard, othersDraw, patternsOf, rivalAdds, sidesOf, stepAt, unitOf, weekOf } from './world-rules.js';
+import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampRule, lampsIn, landShare, leaveMarks, liftIsland, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
 /** @typedef {'kids' | 'teens' | 'adults'} View */
 /** @typedef {import('./world-rules.js').Unit} Unit */
 /**
@@ -38,6 +38,17 @@ import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lamp
  * @property {number} looks how often the player may still look ahead in this round
  * @property {boolean[][]} stars the three stars of every finished round
  * @property {Uint8Array} marks how often life has been on each square of the ground
+ * @property {Wide} [wide] in a round on a board wider than 256
+ */
+/**
+ * A round on 512 by 512 squares of a wide world, which has been there before. "step" is then above 5.
+ * @typedef {object} Wide
+ * @property {string} on which world
+ * @property {number} east where in it the squares lie, in pieces of 256 by 256
+ * @property {number} south
+ * @property {number[]} lamps where its lanterns stand
+ * @property {number} won how many rounds were won before this one
+ * @property {Uint8Array} [first] the marks on the ground of its first 256 by 256 squares, if they are among these
  */
 /**
  * @typedef {object} SharedOptions
@@ -152,7 +163,7 @@ export function placeFrom(text) {
   try {
     /** @type {SharedState} */
     const w = JSON.parse(text || 'null', (_, value) => (value && typeof value.cells === 'string' ? Uint8Array.from(value.cells, (/** @type {string} */ c) => c.charCodeAt(0) - 48) : value));
-    if (!w || !STEPS[w.step] || ![w.land, w.mine, w.his].every((cells) => cells.length === STEPS[w.step].size ** 2) || w.marks.length !== GROUND * GROUND) return null;
+    if (!w || !stepAt(w.step) || w.step > LAST_STEP !== !!w.wide || ![w.land, w.mine, w.his].every((cells) => cells.length === stepAt(w.step).size ** 2) || w.marks.length !== GROUND * GROUND) return null;
     if (['draw', 'half', 'result'].includes(w.mode)) return w;
     return w.mode === 'planet' ? { ...w, mode: 'result' } : null;
   } catch { return null; }
@@ -184,7 +195,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   let short = 0; // the clock of the note that there are too few squares left
   /** @type {{ seen: Uint8Array, met: readonly number[] } | null} where the drawing alone would go, after a look ahead */
   let trail = null;
-  let ground = groundIn(w.world), lamps = lampsIn(w.world, w.step), closed = closedIn(w.world, w.step);
+  const lampsNow = () => w.wide?.lamps ?? lampsIn(w.world, w.step), groundNow = () => groundIn((w.world + w.step * (w.wide ? 7919 : 0)) % WORLDS);
+  let ground = groundNow(), lamps = lampsNow(), closed = closedIn(w.world, w.step, lamps);
   /** @type {Uint8Array} what the ground under the board is made of now */
   let floor = new Uint8Array(0);
   const soil = document.createElement('canvas'); // the ground under small squares, one point for each
@@ -202,7 +214,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
   const past = stepsBack(() => w.mine, (cells) => { trail = null; w.mine.set(cells); paint(); ready(); });
-  const left = () => STEPS[w.step].ink - held(w.mine, 1);
+  const left = () => stepAt(w.step).ink - held(w.mine, 1);
   /** Only free ground can be drawn on, and only while there are squares left. @param {number} i @param {boolean} on */
   const put = (i, on) => { if (w.mode !== 'draw' || asking || w.land[i]) return; if (on && closed[i]) note(t('Nobody can draw inside the dashed lines.')); else if (on && !w.mine[i] && left() < 1) tooFew(); else { trail = null; w.mine[i] = on ? 1 : 0; } };
   const hand = boardHand(canvas, { size: () => size(), open: () => !asking && (w.mode === 'draw' || (w.mode === 'half' && !!chosen)), alive: (i) => !!w.mine[i], put: (i, on) => { put(i, on); paint(); ready(); },
@@ -218,7 +230,9 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
 
   const say = (/** @type {string[]} */ ...words) => { if (announce) announce(words.join(' ')); else news.replaceChildren(...words.flatMap((one, i) => (i ? [' ', one] : [one]))); };
   const num = (/** @type {number} */ n) => n.toLocaleString(document.documentElement.lang || 'en', { numberingSystem: 'latn' });
-  const size = () => STEPS[w.step].size, total = () => STEPS[w.step].gens;
+  const size = () => stepAt(w.step).size, total = () => stepAt(w.step).gens, rule = () => lampRule(w.step, lamps.length);
+  /** How wide the whole board is. */
+  const whole = () => WIDE_STEPS[w.step - STEPS.length]?.side ?? size();
   const turnedRows = (/** @type {readonly string[]} */ rows) => { for (let k = 0; k < turns % 4; k++) rows = turned(rows); return rows; };
   const start = () => w.land.map((v, i) => v || (w.mine[i] ? color : w.his[i]));
   /** Pip's squares come one after the other, in no particular order, and then Beep's. */
@@ -233,7 +247,11 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const gap = squaresOn(g, { board: b, px, view: hand.view, floor, soil, color, colours: { mine: of('--sw-you'), pips: of('--sw-pip'), beeps: of('--sw-beep'), well: of('--sw-well') } });
     if (w.step && w.mode === 'draw') { // where the old board ended
       g.lineWidth = Math.max(1.5, px / 320); g.strokeStyle = of('--sw-edge'); g.setLineDash([px / 60, px / 90]);
-      g.strokeRect((n / 4 - vx) * c, (n / 4 - vy) * c, (n / 2) * c, (n / 2) * c); g.setLineDash([]);
+      if (w.wide) { // it lies in the corner of the world, and these squares are a part of it
+        const x = whole() / 2 - w.wide.east * GROUND, y = whole() / 2 - w.wide.south * GROUND;
+        if (x > 0 && y > 0) g.strokeRect(-9 * n * c, -9 * n * c, (Math.min(x, 9 * n) + 9 * n - vx) * c, (Math.min(y, 9 * n) + 9 * n - vy) * c);
+      } else g.strokeRect((n / 4 - vx) * c, (n / 4 - vy) * c, (n / 2) * c, (n / 2) * c);
+      g.setLineDash([]);
     }
     if (trail && w.mode === 'draw') { // small dots where the drawing alone would come by
       const dot = Math.max(1.5, c * 0.22);
@@ -254,7 +272,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
    * that Beep reached wears his eye, and one whose time is over is grey.
    * @param {number} n @param {number} c @param {number} vx @param {number} vy @param {number} px */
   function lampsOn(n, c, vx, vy, px) {
-    const { near, wait } = LAMPS[w.step], drawing = w.mode === 'draw' || w.mode === 'half' || w.mode === 'think', over = w.gen >= wait || w.mode === 'result', s = Math.max(c * 0.86, px / 26);
+    const { near, wait } = rule(), drawing = w.mode === 'draw' || w.mode === 'half' || w.mode === 'think', over = w.gen >= wait || w.mode === 'result', s = Math.max(c * 0.86, px / 26);
     const beeps = getComputedStyle(root).getPropertyValue('--sw-beep').trim();
     lamps.forEach((lamp, k) => {
       const by = w.lit[k], dark = !by && over, soon = !by && !!trail?.met[k];
@@ -270,11 +288,17 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       lampOn(g, x, y, s, by, dark, soon, beeps);
     });
   }
+  /** @type {Uint8Array | null} */
+  let firstLand = null;
   /** Works out the ground under the board, with what the running world adds to it. @param {Uint8Array} [seen] */
   function lay(seen) {
     let { marks } = w;
     if (seen) { marks = marks.slice(); leaveMarks(marks, seen); }
     floor = kindsOf(ground, marks, size());
+    if (w.wide?.first) { // the land of the six boards before
+      firstLand ??= kindsOf(groundIn(w.world), w.wide.first, GROUND);
+      firstLand.forEach((kind, i) => { const k = Math.floor(i / GROUND) * size() + i % GROUND; floor[k] = Math.max(kind, floor[k]); });
+    }
     soilOn(soil, floor);
   }
   const litNow = () => w.lit.filter((by) => by && by !== BEEP_CELL).length;
@@ -286,7 +310,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (pips) list.push(part('sw-his', 'Pip', pips));
     if (beeps) list.push(part('sw-beeps', 'Beep', beeps));
     ink.textContent = t('Squares left: {n}', { n: num(left()) });
-    list.push(w.mode === 'draw' ? ink : make('span', 'sw-when', [w.mode === 'watch' || w.mode === 'half' ? (kids ? t('Day {a} of {b}', { a: num(w.gen), b: num(total()) }) : t('Generation {a} of {b}', { a: num(w.gen), b: num(total()) })) : `${size()} × ${size()}`]));
+    list.push(w.mode === 'draw' ? ink : make('span', 'sw-when', [w.mode === 'watch' || w.mode === 'half' ? (kids ? t('Day {a} of {b}', { a: num(w.gen), b: num(total()) }) : t('Generation {a} of {b}', { a: num(w.gen), b: num(total()) })) : `${num(whole())} × ${num(whole())}`]));
     const lamp = make('span', 'sw-lamps', [make('i', ''), make('b', '', [`${litNow()} / ${lamps.length}`])]);
     lamp.setAttribute('role', 'img'); lamp.setAttribute('aria-label', lampWords());
     key.replaceChildren(...list, lamp);
@@ -357,7 +381,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   /** Runs the world on the board. A long life shows several generations at once, so no run takes much over ten seconds. */
   function run() {
     pause();
-    const { wait } = LAMPS[w.step], usual = Math.max(1, Math.ceil(total() / 200)), pace = total() > 24 ? (slow ? 70 : 40) : slow ? 420 : kids ? 260 : 180;
+    const { wait } = rule(), usual = Math.max(1, Math.ceil(total() / 200)), pace = total() > 24 ? (slow ? 70 : 40) : slow ? 420 : kids ? 260 : 180;
     // While lanterns wait the world goes slowly enough to watch who gets there.
     timer = window.setInterval(() => { ahead(w.gen < wait && w.lit.includes(0) ? Math.max(1, Math.ceil(wait / 100)) : usual); }, pace);
   }
@@ -368,7 +392,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     running.run(Math.min(generations, to - w.gen));
     w.gen = from + running.gen; w.board = running.board();
     meet(running, from);
-    if (w.gen < to) { if (size() < GROUND || !(ticks++ % 4)) lay(running.seen()); paint(); return; }
+    if (w.gen < to) { if (size() < GROUND || !(ticks++ % (size() > GROUND ? 12 : 4))) lay(running.seen()); paint(); return; }
     leaveMarks(w.marks, running.seen()); lay();
     if (from) ended(); else rest();
   }
@@ -377,7 +401,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function meet(world, from) {
     const before = litNow();
     world.met.forEach(({ gen, cell }, k) => {
-      if (!cell || w.lit[k] || from + gen > LAMPS[w.step].wait) return;
+      if (!cell || w.lit[k] || from + gen > rule().wait) return;
       w.lit[k] = cell;
       if (cell !== BEEP_CELL) liftIsland(w.marks, lamps[k], w.step);
     });
@@ -408,12 +432,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     w.won = two > beep;
     w.past.push({ start: /** @type {Uint8Array} */ (w.first), half: /** @type {Uint8Array} */ (w.half), drawn: [...w.mine.keys()].filter((i) => w.mine[i]), added: w.added || [] });
     w.rounds.push(w.won ? 'both' : 'beep');
-    w.stars.push(starsOf(w.step, w.won, litNow(), held(w.mine, 1)));
+    w.stars.push(starsOf(w.step, w.won, litNow(), held(w.mine, 1), lamps.length));
     w.mode = 'result';
     show();
     say(...[...side.querySelectorAll('h3, .sw-verdict')].map((n) => n.textContent || ''));
   }
-  const wins = () => w.rounds.filter((r) => r === 'both').length;
+  const wins = () => (w.wide?.won ?? 0) + w.rounds.filter((r) => r === 'both').length;
   /** Waits for the chain. It gives nothing when the chain said no, or when the game is gone. @template T @param {() => Promise<T>} move @returns {Promise<T | undefined>} */
   async function ask(move) {
     if (asking) return undefined;
@@ -456,12 +480,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     run(); show();
   }
   /** The lanterns and the ground of this board. */
-  function place() { lamps = lampsIn(w.world, w.step); closed = closedIn(w.world, w.step); w.lit = lamps.map(() => 0); trail = null; lay(); }
+  function place() { lamps = lampsNow(); closed = closedIn(w.world, w.step, lamps); w.lit = lamps.map(() => 0); trail = null; lay(); }
   /** Shows for a moment where the drawing alone would go while the lanterns wait. Pip's and Beep's squares stay unknown. */
   function lookAhead() {
     if (w.mode !== 'draw' || asking || !w.looks || trail) return;
     const world = field(start(), color, lamps);
-    world.run(LAMPS[w.step].wait);
+    world.run(rule().wait);
     w.looks--; trail = { seen: world.seen(), met: world.met.map((m) => m.cell) };
     paint(); ready(); onState(w);
     say(t('The small dots show where your drawing alone would go.'), t('Lanterns lit: {a} of {b}', { a: trail.met.filter(Boolean).length, b: lamps.length }));
@@ -483,7 +507,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (asking) return;
     const spots = pieceSquares(rows, spot, size());
     at = spot;
-    if (w.mode === 'half') { const now = /** @type {Uint8Array} */ (w.half); if (spots.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; } if (spots.length > STEPS[w.step].ink) { tooFew(); return; } w.extra = spots.filter((i) => !now[i]); }
+    if (w.mode === 'half') { const now = /** @type {Uint8Array} */ (w.half); if (spots.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; } if (spots.length > stepAt(w.step).ink) { tooFew(); return; } w.extra = spots.filter((i) => !now[i]); }
     else {
       const fresh = spots.filter((i) => !w.land[i] && !w.mine[i]);
       if (fresh.some((i) => closed[i])) { note(t('Nobody can draw inside the dashed lines.')); return; }
@@ -497,7 +521,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function byChance() {
     if (asking) return;
     past.remember(); w.mine.fill(0); trail = null;
-    const all = patternsOf(wins()).filter((u) => u.rows.length <= size() && u.rows[0].length <= size() && costOf(u.rows) <= Math.max(6, STEPS[w.step].ink / 4));
+    const all = patternsOf(wins()).filter((u) => u.rows.length <= size() && u.rows[0].length <= size() && costOf(u.rows) <= Math.max(6, stepAt(w.step).ink / 4));
     for (let look = 0; look < 400 && left() > 2; look++) {
       let { rows } = all[Math.floor(Math.random() * all.length)];
       for (let k = Math.floor(Math.random() * 4); k > 0; k--) rows = turned(rows);
@@ -518,7 +542,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   const row = (/** @type {Node[]} */ ...list) => make('div', 'sw-row', list);
   /** Each sentence is a text of its own, because the young pages look sentences up whole (playground/shell.js). */
   const text = (/** @type {string | string[]} */ words, cls = '') => make('p', cls, [words].flat().flatMap((one, i) => (i ? [' ', one] : [one])));
-  const ending = () => (w.step === LAST_STEP ? finish(w) : null);
+  const ending = () => (w.step >= LAST_STEP ? finish(w) : null);
   const last = () => { const end = ending(); return end && { label: end.label, press: () => { if (moves) void ask(async () => { await end.press(); }).then(() => { if (!gone) show(); }); else void end.press(); } }; };
   /** The way back and on. @returns {{ back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }} */
   function ways() {
@@ -599,15 +623,15 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }, 'sw-keep');
     return { box, keep, turn: toolButton('turn', t('Turn the pieces'), () => { turns++; lay(); }) };
   }
-  const goalWords = () => [t('Together you win with more living squares than Beep.'), ...(w.step < LAST_STEP ? [t('After this round the world grows to {n} × {n}.', { n: size() * 2 })] : [])];
+  const goalWords = () => [t('Together you win with more living squares than Beep.'), ...((w.step !== LAST_STEP || moves) && whole() < WIDE_STEPS[WIDE_STEPS.length - 1].side ? [t('After this round the world grows to {n} × {n}.', { n: num(whole() * 2) })] : [])];
   const lampWords = () => t('Lanterns lit: {a} of {b}', { a: litNow(), b: lamps.length });
-  const lampGoal = () => [kids ? t('Life must reach the lanterns within {n} days.', { n: num(LAMPS[w.step].wait) }) : t('Life must reach the lanterns within {n} generations.', { n: num(LAMPS[w.step].wait) }),
+  const lampGoal = () => [kids ? t('Life must reach the lanterns within {n} days.', { n: num(rule().wait) }) : t('Life must reach the lanterns within {n} generations.', { n: num(rule().wait) }),
     ...(w.step ? [t('Nobody can draw inside the dashed lines.')] : [])];
   const lookLabel = () => t('Look ahead ({n} left)', { n: w.looks });
   /** The three stars of the round that ended. */
   function starred() {
-    const names = [t('Round won'), t('All lanterns lit'), t('Won with at least {n} squares left', { n: num(STEPS[w.step].ink - thriftOf(w.step)) })];
-    return make('ul', 'sw-stars', w.stars[w.step].map((has, i) => make('li', has ? 'has' : '', [make('i', '', [has ? '★' : '☆']), make('span', '', [names[i]])])));
+    const names = [t('Round won'), t('All lanterns lit'), t('Won with at least {n} squares left', { n: num(stepAt(w.step).ink - thriftOf(w.step)) })];
+    return make('ul', 'sw-stars', w.stars[w.stars.length - 1].map((has, i) => make('li', has ? 'has' : '', [make('i', '', [has ? '★' : '☆']), make('span', '', [names[i]])])));
   }
   /** Who plays: the player's and Pip's faces, the words, and Beep's. */
   function sides() {
@@ -616,7 +640,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   }
   // Scrubbing runs a separate field on demand and keeps at most 25 snapshots.
   function replay() {
-    const history = w.past[w.step];
+    const history = w.past[w.past.length - 1];
     if (!review || !history) return [];
     const summary = make('summary', '', [review.title]);
     summary.dataset.tip = review.tip;
@@ -675,7 +699,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const line = make('div', 'sw-life');
     if (w.mode === 'half') {
       const units = tray();
-      return [make('h3', '', [t('Half-time')]), text(t('Add one pattern anywhere, or go on without.')), line, ...(w.gen < LAMPS[w.step].wait && w.lit.includes(0) ? [text(lampGoal(), 'sw-small')] : []), units.box, make('div', 'sw-hint', [text(goalWords(), 'sw-small'), units.turn]), ...steps()];
+      return [make('h3', '', [t('Half-time')]), text(t('Add one pattern anywhere, or go on without.')), line, ...(w.gen < rule().wait && w.lit.includes(0) ? [text(lampGoal(), 'sw-small')] : []), units.box, make('div', 'sw-hint', [text(goalWords(), 'sw-small'), units.turn]), ...steps()];
     }
     if (w.mode === 'watch') {
       const hold = button(timer ? t('Pause') : t('Play'), () => { if (timer) pause(); else run(); show(); });
@@ -686,7 +710,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? t('You and Pip both won') : t('Beep won the round');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() && !asking ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
+      ...(w.step >= LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: w.step + 1 }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() && !asking && !w.wide ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -734,7 +758,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       text([...(kids ? lampGoal() : [t('Every round has three stars: win it, light all its lanterns, and win with squares to spare.')]), t('Where life has been, the sea turns into land.')]),
       text(t('A square lives on with two or three neighbours. An empty one with exactly three comes alive.')),
       text(kids ? t('Each step is twice as wide. The number says how many days a world can live there.') : t('Each step is twice as wide. The number says how many generations a world can live there.')),
-      make('ul', '', STEPS.map((s) => make('li', '', [make('b', '', [t(s.name)]), make('span', '', [`${s.size} × ${s.size} · ${num(s.gens)}`])])))]);
+      make('ul', '', (w.wide ? [...STEPS, ...WIDE_STEPS.map((s) => ({ ...s, size: s.side }))] : STEPS).map((s) => make('li', '', [make('b', '', [t(s.name)]), make('span', '', [`${num(s.size)} × ${num(s.size)} · ${num(s.gens)}`])])))]);
     const close = button(t('Close'), () => sheet.close());
     sheet.setAttribute('aria-label', t('Game menu'));
     sheet.replaceChildren(make('div', 'sw-menu-head', [make('h2', '', [t('Game menu')]), close]), ...(moves ? [] : [button(t('New game'), () => { sheet.close(); again(w.world); })]), ...(shelf && !isEmpty(shelf.list()) ? [button(t('Your planets'), () => { sheet.close(); pressed = true; away = true; show(); })] : []), about, ...menu(), ...(moves ? [] : [codes(), week()]));
@@ -751,8 +775,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const kept = side.contains(activeElement) || pressed;
     pressed = false;
     ladder.setAttribute('aria-label', t('One shared world'));
-    ladder.replaceChildren(...STEPS.map((s, i) => {
-      const won = w.rounds[i], li = make('li', i < w.step ? 'past' : i === w.step ? 'now' : '', [make('i', ''), make('b', '', [t(s.name)])]);
+    ladder.replaceChildren(...(w.wide ? WIDE_STEPS : STEPS).map((s, at) => {
+      const i = w.wide ? at + STEPS.length : at, won = w.rounds[w.wide ? i - w.step : i], li = make('li', i < w.step ? 'past' : i === w.step ? 'now' : '', [make('i', ''), make('b', '', [t(s.name)])]);
       if (won) li.dataset.won = won;
       if (i === w.step) li.setAttribute('aria-current', 'step');
       return li;
@@ -776,7 +800,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     play.replaceChildren(globe?.el || desk, side);
     side.replaceChildren(...panel());
     if (view === 'adults' && !globe) {
-      side.prepend(make('p', 'sw-stage', [`${t(STEPS[w.step].name)} · ${w.step + 1} / ${STEPS.length} · ${t(animalIn(w.world).name)}`]));
+      side.prepend(make('p', 'sw-stage', [`${t(stepAt(w.step).name)} · ${w.step + 1} / ${STEPS.length} · ${t(animalIn(w.world).name)}`]));
       if (!tools.el.hidden) side.querySelector('.sw-shapes')?.before(tools.el);
     }
     const head = /** @type {HTMLElement} */ (side.querySelector('h3'));

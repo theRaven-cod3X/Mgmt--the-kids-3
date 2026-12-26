@@ -9,7 +9,7 @@ import { gameWords } from './game-words.js';
 import { count, tongue } from './tongue.ts';
 import type { Lanterns } from './types.ts';
 
-export { keptPage, lanternPage, type Chain, type Move, type State } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-page.js';
+export { keptPage, lanternPage, type Chain, type Move, type Round, type State } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-page.js';
 
 export type { Kept } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/kept-world.js';
 

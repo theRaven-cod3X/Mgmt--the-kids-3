@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Bir şölen beşte bir daha ucuzdur.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Çin zodyağının on iki hayvanından birini seç, armağanı şehrinde her yıl geçerli olsun. Hepsi eşit güçte düşünüldü.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Seçimi Kocúrkovo içinde, figürünün altında yaparsın. Oyun doğum tarihini yalnızca hayvanını bulmak için sorar ve hemen unutur.',
+	'The lanterns wait': 'Fenerler bekliyor',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tahtan artık {0}. Onu önceki gibi oyna, sonra dünyan büyümeye devam edebilir. Bedeli {1}. Ücretlerle birlikte {2} ayrılır ve kalan sana geri döner.',
+	'Play this board': 'Bu tahtayı oyna',
+	'The chain chose these squares of your world, and its lanterns.': 'Zincir, dünyanın bu karelerini ve fenerlerini seçti.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Bitmemiş bir oyunun var. Önce onu bitir ya da menüsünden sonlandır.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Açık fener oyunumu bitir ve kullanmadığını geri al',
 	'This wallet has no open game on the chain.': 'Bu cüzdanın zincirde açık oyunu yok.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Zamanında yeni blok gelmedi. Oyunun zincirde bekliyor. Birazdan yeniden dene.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '{0} dünyasının fenerlerini oyna. {1} çarpı {2} tahtası {3} DUKT tutar; onun ve ücretler için {4} DUKT ayrılır. Kullanılmayan geri döner'
 };

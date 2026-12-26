@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Una fiesta cuesta una quinta parte menos.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Elige uno de los doce animales del zodiaco chino, y su don cuenta en tu ciudad todos los años. Todos están pensados para ser igual de fuertes.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Eliges en Kocúrkovo, bajo tu figura. El juego te pide la fecha de nacimiento solo para encontrar tu animal, y la olvida enseguida.',
+	'The lanterns wait': 'Los faroles esperan',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tu tablero mide ahora {0}. Juégalo como antes y tu mundo podrá seguir creciendo. Cuesta {1}. Con las comisiones se apartan {2}, y lo que sobra vuelve a ti.',
+	'Play this board': 'Jugar este tablero',
+	'The chain chose these squares of your world, and its lanterns.': 'La cadena eligió estas casillas de tu mundo y sus faroles.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Tienes una partida sin acabar. Acábala primero, o termínala en su menú.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Terminar mi partida de faroles abierta y recuperar lo que no ha usado',
 	'This wallet has no open game on the chain.': 'Esta cartera no tiene ninguna partida abierta en la cadena.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'No llegó ningún bloque nuevo a tiempo. Tu partida espera en la cadena. Inténtalo de nuevo en un momento.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jugar los faroles del mundo {0}. Su tablero de {1} por {2} cuesta {3} DUKT, y se apartan {4} DUKT para él y para las comisiones. Lo que no se usa vuelve'
 };

@@ -32,7 +32,7 @@ const inGros = (dukaty) => { const n = Math.round(Number(number(dukaty)) * 10000
 const signOnce = 'Sign once to begin. After that every drawing, every answer of Pip and Beep, and every new board is its own transaction, and the next block decides the chance.';
 const costs = () => 'The six boards cost ' + inGros(seen.lanternCost) + ' in all, the wide ones more than the small ones. ' + inGros(seen.lanternAside) + ' are set aside for them and for the fees, and what is left comes back to you.';
 const roomWords = () => ({ sign: signOnce, cost: costs(), begin: 'Begin on the chain',
-  practise: 'Practise first', chosen: 'The chain chose this world.', practice: 'A practice game. It stays on this device.', choosing: 'The next block chooses your world.', waits: 'The next block decides the chance.',
+  practise: 'Practise first', chosen: 'The chain chose this world.', chosenRound: 'The chain chose these squares of your world, and its lanterns.', practice: 'A practice game. It stays on this device.', choosing: 'The next block chooses your world.', waits: 'The next block decides the chance.',
   elsewhere: 'This game was begun on another computer, and its key is there. Play on there, or end it and begin a new one here.', leave: 'End this game', again: 'Try again', keep: 'Put this world on the chain', price: inGros,
   plans: ['Beep chases your squares.', 'Beep goes for the lanterns.', 'Beep spreads over the whole board.', 'Beep goes after Pip.'], fewer: 'He draws fewer squares than usual.', more: 'He draws more squares than usual.' });
 const dress = (root) => root.append(...['rules/board-tools.css', 'rules/shared-world.css', 'lantern-page.css'].map((href) => el('link', { rel: 'stylesheet', href })));
@@ -43,14 +43,25 @@ async function signed(intent, done) {
 }
 function newGame() {
   lantern = lanternPage({ look: dress, place: 'dukat.lanterns', you: ink(), chain: { begun: seen.begun, words: roomWords(),
-    begin: () => signed({ do: 'begin_lanterns', color: onChain(ink()) }, () => $('told').close()),
+    begin: (round) => signed({ do: 'begin_lanterns', color: onChain(ink()), ...round }, () => $('told').close()),
+    before: async (world) => { const { lanterns, land } = await ask('world?id=' + world); return { won: lanterns.won, first: land && fromBase64(land) }; },
     leave: () => signed({ do: 'leave_lanterns' }, 'Your game has ended'),
     play: (move) => ask('lanterns', { address: page.me.address, move }),
     done: async ({ world }) => {
       choose(world);
       await page.look();
-      tell('Your world is on the chain', lanternWords(seen.worlds.find((w) => w.id === world).lanterns));
+      const w = seen.worlds.find((one) => one.id === world);
+      if (w.side > 256) { if (w.next) askToGrow(w); return; }
+      tell('Your world is on the chain', lanternWords(w.lanterns));
     } } });
+}
+let onRound = ''; // the world whose board is about to be played, until the chain tells of the round
+/** Plays the lanterns of a world's board. One game is open at a time, and another one would end it. */
+async function playBoard(w) {
+  if (seen.begun && !seen.begun.on) { choose('new'); show(); tell('Not done', 'You have a game that is not finished. Finish it first, or end it in its menu.'); return; }
+  onRound = w.id;
+  if (!lantern) newGame();
+  try { await lantern.round({ world: w.id, board: w.waits.board }); } finally { onRound = ''; await page.look(); }
 }
 /** The world on the page, on the same screen (kept-world.js). */
 const kept = keptPage({ look: dress, you: ink(), fresh: () => { choose('new'); show(); } });
@@ -499,7 +510,7 @@ function work(w, planet = false) {
 
 /** Asks how a world looks now, once for each of its boards. */
 function withBoard(w, show) {
-  const key = [w.side, w.generations, w.walked, w.playing?.done].join(), had = boards.get(w.id);
+  const key = [w.side, w.generations, w.walked, w.playing?.done, w.lanterns?.rounds.length].join(), had = boards.get(w.id);
   if (had?.key === key) had.got.then(show);
   else {
     const now = { key, got: ask('world?id=' + w.id).catch(() => { boards.delete(w.id); return null; }) };
@@ -583,12 +594,13 @@ const againstBeep = (w) => playBeep(w, show, async (place) => {
 });
 
 /** Whether the owner can draw on the next board. The chain says how many squares it takes ("hand"). */
-const draws = (w) => Boolean(seen.hand && w.next?.side > w.side);
+const draws = (w) => Boolean(seen.hand && !w.lanterns && w.next?.side > w.side);
 
 /** The one thing to do now: a title, a sentence, and at most one button. */
 const STEPS = {
   pip: () => ['Pip is drawing', 'He answers in the next block.'],
   grow: (w) => [w.next.round > 1 ? 'It can live on' : 'Ready to grow', w.next.round > 1 ? 'The next round puts new squares on the board.' : draws(w) ? 'Draw on the next board. Pip plays with you there, and Beep against you both.' : 'The next board is ' + square(w.next.side) + '.', 'Grow it', () => askToGrow(w)],
+  lanterns: (w) => ['The lanterns wait', 'Your world is ' + square(w.side) + ' now. Play this board as before: you draw, Pip and Beep answer, and then it can grow on. It costs ' + inGros(w.waits.cost) + '. ' + inGros(w.waits.aside) + ' are set aside for it and for the fees, and what is left comes back to you.', 'Play this board · ' + inGros(w.waits.cost), () => playBoard(w)],
   stake: (w) => ['Somebody has to look', 'Your world wants to grow, and your computer can look for the board.', 'Start the search', () => stake(w)],
   look: (w) => ['Ready to look', 'Your computer can look for the bigger board now.', 'Start the search', quietly(() => search(w.id))],
   looking: (w, s) => ['Your computer is looking', searching(s) + ' You can close this page meanwhile.'],
@@ -681,14 +693,15 @@ function show() {
   const own = worlds.filter((w) => w.owner === me?.address);
   const others = worlds.filter((w) => w.owner !== me?.address && (w.asked || w.stake));
   if (me) {
+    if (seen.begun?.on && shown === 'new') shown = seen.begun.on; // one game at a time
     if (shown !== 'new' && !own.some((w) => w.id === shown)) shown = first(own, seen.search)?.id || 'new';
-    const w = own.find((o) => o.id === shown);
-    $('now').hidden = !w;
+    const w = own.find((o) => o.id === shown), plays = w && (seen.begun?.on === w.id || onRound === w.id);
+    $('now').hidden = !w || plays;
     $('cost').hidden = Boolean(w);
     $('lantern-game').hidden = false;
     fit();
-    if (!w && !lantern) newGame(); else lantern?.tell(seen.begun);
-    const stage = w ? kept.el : lantern.el;
+    if ((!w || plays) && !lantern) newGame(); else if (!onRound) lantern?.tell(seen.begun);
+    const stage = w && !plays ? kept.el : lantern.el;
     if (!stage.isConnected) $('lantern-game').replaceChildren(stage);
     if (w) stand(w);
     shelf(own);

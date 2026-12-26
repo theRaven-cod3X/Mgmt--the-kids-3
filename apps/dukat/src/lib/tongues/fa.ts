@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'جشن یک‌پنجم ارزان‌تر است.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'یکی از دوازده جانور زودیاک چینی را انتخاب کن تا هدیه‌اش هر سال در شهرت به حساب بیاید. قرار است همه به یک اندازه نیرومند باشند.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'در Kocúrkovo و زیر پیکرت انتخاب می‌کنی. بازی تاریخ تولدت را فقط برای یافتن جانورت می‌پرسد و بی‌درنگ فراموش می‌کند.',
+	'The lanterns wait': 'فانوس‌ها منتظرند',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'تخته‌ات اکنون {0} است. آن را مثل قبل بازی کن تا دنیایت بتواند باز رشد کند. هزینه‌اش {1} است. همراه کارمزدها {2} کنار گذاشته می‌شود و آنچه بماند به تو برمی‌گردد.',
+	'Play this board': 'این تخته را بازی کن',
+	'The chain chose these squares of your world, and its lanterns.': 'زنجیره این خانه‌های دنیایت و فانوس‌هایش را برگزید.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'یک بازی ناتمام داری. اول آن را تمام کن یا از منویش پایان بده.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'پایان بازی باز فانوس من و پس گرفتن آنچه استفاده نکرده',
 	'This wallet has no open game on the chain.': 'این کیف پول بازی بازی روی زنجیره ندارد.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'بلوک تازه‌ای به‌موقع نیامد. بازی تو روی زنجیره منتظر است. کمی بعد دوباره امتحان کن.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'بازی فانوس‌های دنیای {0}. تختهٔ {1} در {2} آن {3} DUKT هزینه دارد و {4} DUKT برای آن و کارمزدها کنار گذاشته می‌شود. آنچه مصرف نشود برمی‌گردد'
 };

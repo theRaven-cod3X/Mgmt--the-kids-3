@@ -152,23 +152,28 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	require.EqualValues(t, 1, apart(place, atlas(yours)), "neighbours in the chain are neighbours on the map")
 	require.Greater(t, atlas(yours)["block"], place["block"])
 
-	// It grows on from there.
-	next := w["next"].(answers)
-	require.EqualValues(t, 512, next["side"])
-	_, problem = carry(t, me, answers{"do": "open_world", "world": id, "maxFee": next["maxFee"], "amount": "1"})
-	require.Empty(t, problem)
-	_, problem = visit(t, "/api/search", answers{"address": mine, "world": id})
-	require.Empty(t, problem)
-	var search answers
-	require.True(t, assertWithin(3*time.Minute, func() bool {
-		seen, _ := visit(t, "/api/game?address="+mine, nil)
-		search, _ = seen["search"].(answers)
-		return search["found"] == true
-	}), "no answer")
-	result, problem := carry(t, me, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]})
-	require.Empty(t, problem)
-	require.Equal(t, true, result["accepted"])
-	require.EqualValues(t, 512, world()["side"])
+	// It grows on from there, with a search between the boards.
+	grow := func(side int, stake string) {
+		next := world()["next"].(answers)
+		require.EqualValues(t, side, next["side"])
+		_, problem = carry(t, me, answers{"do": "open_world", "world": id, "maxFee": next["maxFee"], "amount": stake})
+		require.Empty(t, problem)
+		_, problem = visit(t, "/api/search", answers{"address": mine, "world": id})
+		require.Empty(t, problem)
+		var search answers
+		began := time.Now()
+		require.True(t, assertWithin(8*time.Minute, func() bool {
+			seen, _ := visit(t, "/api/game?address="+mine, nil)
+			search, _ = seen["search"].(answers)
+			return search["found"] == true
+		}), "no answer")
+		t.Logf("found %d by %d after %s", side, side, time.Since(began).Round(time.Second))
+		result, problem := carry(t, me, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]})
+		require.Empty(t, problem)
+		require.Equal(t, true, result["accepted"])
+		require.True(t, assertWithin(3*time.Minute, func() bool { return world()["side"] == float64(side) }), "the chain plays the board")
+	}
+	grow(512, "1")
 	film, problem = visit(t, "/api/film?id="+id, nil)
 	require.Empty(t, problem)
 	require.Len(t, film["grown"], 7, "the game, and the board it grew to")
@@ -176,11 +181,80 @@ func TestALanternGameIsPlayedOnTheChain(t *testing.T) {
 	require.Empty(t, problem)
 	require.Contains(t, one["now"], "5", "Beep's squares live on")
 
+	// The same game goes on there: no next board before this one is played, and its price is on the paper that is signed.
+	playRound(t, me, world, 6, 512)
+	film, problem = visit(t, "/api/film?id="+id, nil)
+	require.Empty(t, problem)
+	require.Len(t, film["grown"], 8, "and the round on it")
+	one, problem = visit(t, "/api/world?id="+id, nil)
+	require.Empty(t, problem)
+	last := film["grown"].([]any)[7].(answers)["boards"].([]any)
+	require.Equal(t, one["board"], last[len(last)-1], "its picture is what the chain has")
+	grow(1024, "")
+	playRound(t, me, world, 7, 1024)
+	require.EqualValues(t, 2048, world()["next"].(answers)["side"])
+
 	// The other validator has played the same game and agrees.
 	height := v.height()
 	all[1].reach(height)
 	require.Equal(t, v.run("query", "mining", "world", id, "--output", "json"), all[1].run("query", "mining", "world", id, "--output", "json"))
 	show(t, "lanterns", me.Bytes())
+}
+
+// playRound plays the lanterns of a wide board, and compares what the wallet's page works out with what the chain wrote down.
+func playRound(t *testing.T, who *secp256k1.PrivKey, world func() answers, board, side int) {
+	t.Helper()
+	w, player := world(), sdk.AccAddress(who.PubKey().Address()).String()
+	require.Nil(t, w["next"], "no bigger board before this one is played")
+	price := float64(board+1) / 100
+	require.Equal(t, answers{"board": float64(board), "cost": fmt.Sprintf("%.2f DUKT", price), "aside": fmt.Sprintf("%.2f DUKT", price+0.05)}, w["waits"])
+	before := len(w["lanterns"].(answers)["rounds"].([]any))
+	had := balanceOf(t, player)
+	_, problem := carry(t, who, answers{"do": "begin_lanterns", "world": w["id"], "board": board})
+	require.Empty(t, problem)
+	move := func(what answers) answers {
+		now, problem := visit(t, "/api/lanterns", answers{"address": player, "move": what})
+		require.Empty(t, problem, "%v", what)
+		return now
+	}
+	works := func(says string, input any, into any) {
+		data, err := json.Marshal(input)
+		require.NoError(t, err)
+		play := exec.Command("node", "--input-type=module", "-e", `import { drawRound, playRound } from './mining/testdata/lantern-game.js';
+			let text = ''; for await (const part of process.stdin) text += part;
+			const input = JSON.parse(text); console.log(JSON.stringify(`+says+`));`)
+		play.Dir, play.Stdin = "..", bytes.NewReader(data)
+		out, err := play.Output()
+		require.NoError(t, err)
+		require.NoError(t, json.Unmarshal(out, into))
+	}
+	first := move(answers{})
+	require.Equal(t, []any{w["id"], float64(board), "draw", true}, []any{first["on"], first["board"], first["next"], first["here"]})
+	require.Len(t, first["lamps"], 10)
+	var drawn, added string
+	works("drawRound(input, 5)", first, &drawn)
+	half := move(answers{"do": "draw", "board": board, "half": 0, "squares": drawn})
+	require.True(t, assertWithin(time.Minute, func() bool { half = move(answers{}); return half["half"] == 1.0 }), "Pip and Beep have answered")
+	works("drawRound(input, 6)", half, &added)
+	move(answers{"do": "draw", "board": board, "half": 1, "squares": added})
+	last := move(answers{})
+	done := move(answers{"do": "grow", "board": board})
+	require.Equal(t, w["id"], done["world"])
+	d := last["drawings"].([]any)[0].(answers)
+	d["half_seed"] = d["halfSeed"]
+	var page struct {
+		Yours, Pips, Beeps float64
+		Won                bool
+		Lit                float64
+	}
+	works("playRound(input.game, input.drawing).round", answers{"game": first, "drawing": d}, &page)
+	w = world()
+	rounds := w["lanterns"].(answers)["rounds"].([]any)
+	require.Len(t, rounds, before+1)
+	require.Equal(t, answers{"yours": page.Yours, "pips": page.Pips, "beeps": page.Beeps, "won": page.Won, "lit": page.Lit}, rounds[before])
+	require.Nil(t, w["waits"])
+	require.EqualValues(t, side, w["side"])
+	t.Logf("round on %d by %d: %v, from %s to %s", side, side, rounds[before], had, balanceOf(t, player))
 }
 
 // beginLanterns signs for a game and waits for the block that chooses its world.

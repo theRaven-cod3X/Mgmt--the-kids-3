@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'En fest kostar en femtedel mindre.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Välj ett av de tolv djuren i den kinesiska zodiaken, så räknas dess gåva i din stad varje år. Alla är tänkta att vara lika starka.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Du väljer i Kocúrkovo, under din figur. Spelet frågar bara efter ditt födelsedatum för att hitta ditt djur och glömmer det genast.',
+	'The lanterns wait': 'Lyktorna väntar',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Ditt bräde är nu {0}. Spela det som förut, sedan kan din värld växa vidare. Det kostar {1}. Med avgifterna läggs {2} undan, och det som blir över kommer tillbaka till dig.',
+	'Play this board': 'Spela det här brädet',
+	'The chain chose these squares of your world, and its lanterns.': 'Kedjan valde de här rutorna i din värld och dess lyktor.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Du har ett spel som inte är klart. Spela klart det först, eller avsluta det i dess meny.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Avsluta mitt öppna lyktspel och ta tillbaka det som inte har använts',
 	'This wallet has no open game on the chain.': 'Den här plånboken har inget öppet spel på kedjan.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Inget nytt block kom i tid. Ditt spel väntar på kedjan. Försök igen om en stund.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Spela lyktorna i världen {0}. Dess bräde på {1} gånger {2} kostar {3} DUKT, och {4} DUKT läggs undan för det och för avgifterna. Det som inte används kommer tillbaka'
 };

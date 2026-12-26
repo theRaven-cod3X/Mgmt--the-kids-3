@@ -50,4 +50,7 @@ var versions = []step{
 	// A wallet can go on from its sealed place without telling anybody where it is: it proves each walk, against a map on
 	// which the validators' computers agree each day (../realm/unseen.go).
 	{name: "hidden-ways"},
+	// The same game goes on up to a planet: every board from 512 by 512 on has its lanterns, its drawing and its answers, and
+	// the next one can be asked for when they are played (../mining/rounds.go).
+	{name: "wide-rounds"},
 }

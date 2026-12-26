@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Μια γιορτή κοστίζει ένα πέμπτο λιγότερο.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Διάλεξε ένα από τα δώδεκα ζώα του κινεζικού ζωδιακού, και το δώρο του μετρά στην πόλη σου κάθε χρόνο. Όλα είναι φτιαγμένα για να είναι εξίσου δυνατά.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Διαλέγεις στο Kocúrkovo, στη φιγούρα σου. Το παιχνίδι ρωτά την ημερομηνία γέννησής σου μόνο για να βρει το ζώο σου, και την ξεχνά αμέσως.',
+	'The lanterns wait': 'Τα φανάρια περιμένουν',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Το ταμπλό σου είναι τώρα {0}. Παίξε το όπως πριν και ο κόσμος σου θα μπορεί να μεγαλώσει κι άλλο. Κοστίζει {1}. Με τα τέλη μπαίνουν στην άκρη {2}, και ό,τι μείνει επιστρέφει σε σένα.',
+	'Play this board': 'Παίξε αυτό το ταμπλό',
+	'The chain chose these squares of your world, and its lanterns.': 'Η αλυσίδα διάλεξε αυτά τα τετράγωνα του κόσμου σου και τα φανάρια του.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Έχεις ένα παιχνίδι που δεν τελείωσε. Τελείωσέ το πρώτα ή κλείσε το από το μενού του.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Τέλος του ανοιχτού παιχνιδιού μου με φανάρια και επιστροφή όσων δεν χρησιμοποίησε',
 	'This wallet has no open game on the chain.': 'Αυτό το πορτοφόλι δεν έχει ανοιχτό παιχνίδι στην αλυσίδα.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Δεν ήρθε εγκαίρως νέο μπλοκ. Το παιχνίδι σου περιμένει στην αλυσίδα. Δοκίμασε ξανά σε λίγο.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Παίξε τα φανάρια του κόσμου {0}. Το ταμπλό του {1} επί {2} κοστίζει {3} DUKT, και {4} DUKT μπαίνουν στην άκρη για αυτό και για τα τέλη. Ό,τι δεν χρησιμοποιηθεί επιστρέφει'
 };

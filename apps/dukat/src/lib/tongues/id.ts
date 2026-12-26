@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Biaya pesta seperlima lebih murah.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Pilih satu dari dua belas hewan zodiak Tionghoa, dan hadiahnya berlaku di kotamu setiap tahun. Semuanya dimaksudkan sama kuat.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Kamu memilih di Kocúrkovo, di bawah tokohmu. Permainan menanyakan tanggal lahirmu hanya untuk menemukan hewanmu, lalu langsung melupakannya.',
+	'The lanterns wait': 'Lentera menunggu',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Papanmu kini {0}. Mainkan seperti sebelumnya, lalu duniamu bisa tumbuh lagi. Biayanya {1}. Bersama ongkos jaringan, {2} disisihkan, dan sisanya kembali kepadamu.',
+	'Play this board': 'Mainkan papan ini',
+	'The chain chose these squares of your world, and its lanterns.': 'Rantai memilih kotak-kotak duniamu ini beserta lenteranya.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Kamu punya permainan yang belum selesai. Selesaikan dulu, atau akhiri di menunya.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Akhiri permainan lentera saya yang terbuka dan ambil kembali yang tidak terpakai',
 	'This wallet has no open game on the chain.': 'Dompet ini tidak punya permainan terbuka di rantai.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tidak ada blok baru yang datang tepat waktu. Permainanmu menunggu di rantai. Coba lagi sebentar lagi.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Mainkan lentera dunia {0}. Papannya {1} kali {2} berbiaya {3} DUKT, dan {4} DUKT disisihkan untuk itu dan untuk ongkosnya. Yang tidak terpakai kembali'
 };

@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'En fest koster en femtedel mindre.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Vælg et af de tolv dyr i den kinesiske dyrekreds, og dets gave tæller i din by hvert år. Alle er ment som lige stærke.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Du vælger i Kocúrkovo, under din figur. Spillet spørger kun om din fødselsdato for at finde dit dyr og glemmer den med det samme.',
+	'The lanterns wait': 'Lanternerne venter',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Dit bræt er nu {0}. Spil det som før, så kan din verden vokse videre. Det koster {1}. Med gebyrerne lægges {2} til side, og det, der er tilbage, kommer tilbage til dig.',
+	'Play this board': 'Spil dette bræt',
+	'The chain chose these squares of your world, and its lanterns.': 'Kæden valgte disse felter i din verden og dens lanterner.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Du har et spil, der ikke er færdigt. Gør det færdigt først, eller afslut det i dets menu.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Afslut mit åbne lanternespil, og tag det tilbage, som det ikke har brugt',
 	'This wallet has no open game on the chain.': 'Denne pung har intet åbent spil på kæden.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Der kom ingen ny blok i tide. Dit spil venter på kæden. Prøv igen om lidt.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Spil lanternerne i verden {0}. Dens bræt på {1} gange {2} koster {3} DUKT, og {4} DUKT lægges til side til det og til gebyrerne. Det, der ikke bruges, kommer tilbage'
 };

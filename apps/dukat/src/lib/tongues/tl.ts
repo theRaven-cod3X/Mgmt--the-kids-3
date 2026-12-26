@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Ikalimang mas mura ang piging.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Pumili ng isa sa labindalawang hayop ng zodiac ng Tsina, at bibilang ang regalo nito sa lungsod mo taon-taon. Nilayong pantay ang lakas ng lahat.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Pumipili ka sa Kocúrkovo, sa ilalim ng tauhan mo. Tinatanong ng laro ang petsa ng kapanganakan mo para lang hanapin ang hayop mo, at kinakalimutan agad ito.',
+	'The lanterns wait': 'Naghihintay ang mga parol',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': '{0} na ang board mo. Laruin ito gaya ng dati, at saka puwedeng lumaki pa ang mundo mo. {1} ang halaga nito. Kasama ang mga bayad, {2} ang itinatabi, at bumabalik sa iyo ang matitira.',
+	'Play this board': 'Laruin ang board na ito',
+	'The chain chose these squares of your world, and its lanterns.': 'Pinili ng chain ang mga parisukat na ito ng mundo mo at ang mga parol nito.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'May laro kang hindi pa tapos. Tapusin muna ito, o wakasan ito sa menu nito.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Tapusin ang bukas kong larong parol at bawiin ang hindi nito nagamit',
 	'This wallet has no open game on the chain.': 'Walang bukas na laro sa chain ang wallet na ito.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Walang bagong block na dumating sa oras. Naghihintay sa chain ang laro mo. Subukan muli maya-maya.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Laruin ang mga parol ng mundong {0}. Ang board nitong {1} por {2} ay {3} DUKT, at {4} DUKT ang itinatabi para rito at sa mga bayad. Bumabalik ang hindi nagamit'
 };

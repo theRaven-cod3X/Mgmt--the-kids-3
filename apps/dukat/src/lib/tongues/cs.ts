@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Hostina stojí o pětinu méně.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Vyber si jedno z dvanácti zvířat čínského zvěrokruhu a jeho dar platí ve tvém městě každý rok. Všechna mají být stejně silná.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Vybíráš si v Kocúrkovu, u své postavy. Hra se ptá na datum narození jen proto, aby našla tvoje zvíře, a hned ho zapomene.',
+	'The lanterns wait': 'Lampiony čekají',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tvoje deska má teď {0}. Zahraj ji jako předtím a tvůj svět může růst dál. Stojí {1}. I s poplatky se odloží {2} a co zbude, vrátí se ti.',
+	'Play this board': 'Hrát tuto desku',
+	'The chain chose these squares of your world, and its lanterns.': 'Řetězec vybral tato políčka tvého světa a jeho lampiony.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Máš nedokončenou hru. Nejdřív ji dohraj, nebo ji ukonči v její nabídce.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Ukončit mou otevřenou hru s lampiony a vzít si zpět, co nepoužila',
 	'This wallet has no open game on the chain.': 'Tato peněženka nemá na řetězci otevřenou hru.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok nepřišel včas. Tvoje hra čeká na řetězci. Za chvíli to zkus znovu.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrát lampiony světa {0}. Jeho deska {1} krát {2} stojí {3} DUKT a na ni a na poplatky se odloží {4} DUKT. Co se nepoužije, vrátí se'
 };

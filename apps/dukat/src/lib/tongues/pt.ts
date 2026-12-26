@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Uma festa custa menos um quinto.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Escolhe um dos doze animais do zodíaco chinês, e o seu dom conta na tua cidade todos os anos. Todos foram pensados para serem igualmente fortes.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Escolhes em Kocúrkovo, debaixo da tua figura. O jogo pede a tua data de nascimento só para encontrar o teu animal, e esquece-a logo.',
+	'The lanterns wait': 'As lanternas esperam',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'O teu tabuleiro tem agora {0}. Joga-o como antes e o teu mundo pode continuar a crescer. Custa {1}. Com as taxas ficam de parte {2}, e o que sobra volta para ti.',
+	'Play this board': 'Jogar este tabuleiro',
+	'The chain chose these squares of your world, and its lanterns.': 'A cadeia escolheu estas casas do teu mundo e as suas lanternas.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Tens um jogo por acabar. Acaba-o primeiro, ou termina-o no menu dele.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Terminar o meu jogo das lanternas aberto e recuperar o que não usou',
 	'This wallet has no open game on the chain.': 'Esta carteira não tem nenhum jogo aberto na cadeia.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Não chegou nenhum bloco novo a tempo. O teu jogo espera na cadeia. Tenta de novo daqui a pouco.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jogar as lanternas do mundo {0}. O seu tabuleiro de {1} por {2} custa {3} DUKT, e {4} DUKT ficam de parte para ele e para as taxas. O que não se usa volta'
 };

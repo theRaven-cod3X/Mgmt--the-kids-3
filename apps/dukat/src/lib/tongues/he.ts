@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'חגיגה עולה חמישית פחות.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'בוחרים אחת משתים עשרה החיות של גלגל המזלות הסיני, והמתנה שלה נחשבת בעיר בכל שנה. כולן אמורות להיות חזקות באותה מידה.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'בוחרים ב-Kocúrkovo, מתחת לדמות. המשחק שואל על תאריך הלידה רק כדי למצוא את החיה, ומיד שוכח אותו.',
+	'The lanterns wait': 'הפנסים מחכים',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'הלוח שלך הוא עכשיו {0}. שחקו בו כמו קודם, ואז העולם שלך יוכל להמשיך לגדול. הוא עולה {1}. עם העמלות מונחים בצד {2}, ומה שנשאר חוזר אליך.',
+	'Play this board': 'לשחק את הלוח הזה',
+	'The chain chose these squares of your world, and its lanterns.': 'השרשרת בחרה את המשבצות האלה בעולם שלך ואת הפנסים שלו.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'יש לך משחק שלא הסתיים. סיימו אותו קודם, או עצרו אותו בתפריט שלו.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'לסיים את משחק הפנסים הפתוח שלי ולקבל בחזרה את מה שלא נוצל',
 	'This wallet has no open game on the chain.': 'לארנק הזה אין משחק פתוח בשרשרת.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'לא הגיע בלוק חדש בזמן. המשחק שלך מחכה בשרשרת. אפשר לנסות שוב בעוד רגע.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'לשחק את הפנסים של העולם {0}. הלוח שלו, {1} על {2}, עולה {3} DUKT, ו‑{4} DUKT מונחים בצד עבורו ועבור העמלות. מה שלא נוצל חוזר'
 };

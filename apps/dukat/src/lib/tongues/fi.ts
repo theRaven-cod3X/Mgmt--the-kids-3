@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Juhla maksaa viidesosan vähemmän.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Valitse yksi kiinalaisen eläinradan kahdestatoista eläimestä, niin sen lahja on voimassa kaupungissasi joka vuosi. Kaikkien on tarkoitus olla yhtä vahvoja.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Valitset Kocúrkovossa oman hahmosi kohdalla. Peli kysyy syntymäpäivääsi vain löytääkseen eläimesi ja unohtaa sen heti.',
+	'The lanterns wait': 'Lyhdyt odottavat',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Lautasi on nyt {0}. Pelaa se kuten ennenkin, niin maailmasi voi taas kasvaa. Se maksaa {1}. Maksujen kanssa varataan {2}, ja loput palaavat sinulle.',
+	'Play this board': 'Pelaa tämä lauta',
+	'The chain chose these squares of your world, and its lanterns.': 'Ketju valitsi nämä maailmasi ruudut ja sen lyhdyt.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Sinulla on kesken oleva peli. Pelaa se ensin loppuun tai lopeta se sen valikosta.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Lopeta avoin lyhtypelini ja ota takaisin se, mitä se ei käyttänyt',
 	'This wallet has no open game on the chain.': 'Tällä lompakolla ei ole avointa peliä ketjussa.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Uusi lohko ei tullut ajoissa. Pelisi odottaa ketjussa. Yritä hetken päästä uudelleen.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Pelaa maailman {0} lyhdyt. Sen lauta {1} kertaa {2} maksaa {3} DUKT, ja {4} DUKT varataan sille ja maksuille. Käyttämättä jäävä palaa'
 };

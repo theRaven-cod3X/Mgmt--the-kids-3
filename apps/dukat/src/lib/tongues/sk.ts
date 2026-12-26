@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Hostina stojí o pätinu menej.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Vyber si jedno z dvanástich zvierat čínskeho zverokruhu a jeho dar platí v tvojom meste každý rok. Všetky majú byť rovnako silné.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Vyberáš si v Kocúrkove, pri svojej postave. Hra sa pýta na dátum narodenia iba preto, aby našla tvoje zviera, a hneď ho zabudne.',
+	'The lanterns wait': 'Lampáše čakajú',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tvoja doska má teraz {0}. Zahraj ju ako predtým a tvoj svet môže rásť ďalej. Stojí {1}. Aj s poplatkami sa odloží {2} a čo zvýši, vráti sa ti.',
+	'Play this board': 'Hrať túto dosku',
+	'The chain chose these squares of your world, and its lanterns.': 'Reťazec vybral tieto políčka tvojho sveta a jeho lampáše.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Máš nedokončenú hru. Najprv ju dohraj alebo ju ukonči v jej ponuke.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Ukončiť moju otvorenú hru s lampášmi a vziať si späť, čo nepoužila',
 	'This wallet has no open game on the chain.': 'Táto peňaženka nemá na reťazci otvorenú hru.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok neprišiel včas. Tvoja hra čaká na reťazci. O chvíľu to skús znova.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrať lampáše sveta {0}. Jeho doska {1} krát {2} stojí {3} DUKT a na ňu a na poplatky sa odloží {4} DUKT. Čo sa nepoužije, vráti sa'
 };

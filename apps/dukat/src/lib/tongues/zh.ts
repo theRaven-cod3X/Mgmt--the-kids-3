@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': '宴会便宜五分之一。',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': '从中国十二生肖中选一种动物，它的礼物每年都在你的城市里生效。所有动物都力求一样强。',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': '你在 Kocúrkovo 里、自己的人物下面选择。游戏询问出生日期只是为了找到你的动物，并且马上忘掉。',
+	'The lanterns wait': '灯笼在等待',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': '你的棋盘现在是 {0}。像以前一样玩完它，你的世界就能继续长大。费用是 {1}。连同手续费先留出 {2}，剩下的会退还给你。',
+	'Play this board': '玩这块棋盘',
+	'The chain chose these squares of your world, and its lanterns.': '链选中了你的世界里的这些格子和灯笼。',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': '你有一局还没有结束。先把它玩完，或在它的菜单里结束它。'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': '结束我进行中的灯笼游戏，并取回没用完的部分',
 	'This wallet has no open game on the chain.': '这个钱包在链上没有进行中的游戏。',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新区块没有及时到来。你的游戏在链上等着。请稍后再试。',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '玩世界 {0} 的灯笼。它 {1} 乘 {2} 的棋盘费用是 {3} DUKT，为它和手续费留出 {4} DUKT。没用完的会退回'
 };

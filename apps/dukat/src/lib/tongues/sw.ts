@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Karamu hugharimu moja ya tano pungufu.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Chagua mmoja wa wanyama kumi na wawili wa zodiaki ya Kichina, na zawadi yake huhesabika katika jiji lako kila mwaka. Wote wamekusudiwa kuwa na nguvu sawa.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Unachagua ndani ya Kocúrkovo, chini ya umbo lako. Mchezo huuliza tarehe yako ya kuzaliwa ili tu kumpata mnyama wako, kisha huisahau mara moja.',
+	'The lanterns wait': 'Taa zinasubiri',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Ubao wako sasa ni {0}. Ucheze kama awali, kisha ulimwengu wako unaweza kuendelea kukua. Unagharimu {1}. Pamoja na ada, {2} zinawekwa kando, na kinachobaki hurudi kwako.',
+	'Play this board': 'Cheza ubao huu',
+	'The chain chose these squares of your world, and its lanterns.': 'Mnyororo ulichagua miraba hii ya ulimwengu wako na taa zake.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Una mchezo ambao haujakwisha. Umalize kwanza, au ufunge kwenye menyu yake.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Maliza mchezo wangu wa taa ulio wazi na urudishe ambacho haukutumia',
 	'This wallet has no open game on the chain.': 'Pochi hii haina mchezo ulio wazi kwenye mnyororo.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Hakuna bloku mpya iliyofika kwa wakati. Mchezo wako unasubiri kwenye mnyororo. Jaribu tena baada ya muda mfupi.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Cheza taa za ulimwengu {0}. Ubao wake wa {1} kwa {2} unagharimu {3} DUKT, na {4} DUKT zinawekwa kando kwa ajili yake na kwa ada. Kisichotumika hurudi'
 };

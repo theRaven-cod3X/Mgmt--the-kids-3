@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Праздник стоит на пятую часть меньше.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Выбери одно из двенадцати животных китайского зодиака, и его дар будет действовать в твоём городе каждый год. Все задуманы одинаково сильными.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Выбор делается в Kocúrkovo, у твоей фигуры. Игра спрашивает дату рождения только для того, чтобы найти твоё животное, и сразу её забывает.',
+	'The lanterns wait': 'Фонари ждут',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Твоё поле теперь {0}. Сыграй его как раньше, и твой мир сможет расти дальше. Оно стоит {1}. Вместе с комиссиями откладывается {2}, а остаток вернётся к тебе.',
+	'Play this board': 'Сыграть это поле',
+	'The chain chose these squares of your world, and its lanterns.': 'Цепочка выбрала эти клетки твоего мира и его фонари.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'У тебя есть незаконченная игра. Сначала доиграй её или заверши в её меню.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Закончить мою открытую игру с фонарями и забрать то, что она не использовала',
 	'This wallet has no open game on the chain.': 'У этого кошелька нет открытой игры в цепи.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Новый блок не пришёл вовремя. Твоя игра ждёт в цепи. Попробуй ещё раз через минуту.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Сыграть фонари мира {0}. Его поле {1} на {2} стоит {3} DUKT, и на него и на комиссии откладывается {4} DUKT. Неиспользованное вернётся'
 };

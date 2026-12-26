@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Une fête coûte un cinquième de moins.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Choisis l’un des douze animaux du zodiaque chinois, et son don compte chaque année dans ta ville. Tous sont pensés pour être aussi forts.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Tu choisis à Kocúrkovo, sous ton personnage. Le jeu demande ta date de naissance seulement pour trouver ton animal, et l’oublie aussitôt.',
+	'The lanterns wait': 'Les lanternes attendent',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Ton plateau fait maintenant {0}. Joue-le comme avant, puis ton monde pourra continuer à grandir. Il coûte {1}. Avec les frais, {2} sont mis de côté, et ce qui reste te revient.',
+	'Play this board': 'Jouer ce plateau',
+	'The chain chose these squares of your world, and its lanterns.': 'La chaîne a choisi ces cases de ton monde et ses lanternes.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Tu as une partie qui n’est pas finie. Finis-la d’abord, ou termine-la dans son menu.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Terminer ma partie de lanternes ouverte et reprendre ce qu’elle n’a pas utilisé',
 	'This wallet has no open game on the chain.': 'Ce portefeuille n’a pas de partie ouverte sur la chaîne.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Aucun nouveau bloc n’est arrivé à temps. Ta partie attend sur la chaîne. Réessaie dans un instant.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jouer les lanternes du monde {0}. Son plateau de {1} sur {2} coûte {3} DUKT, et {4} DUKT sont mis de côté pour lui et pour les frais. Ce qui ne sert pas revient'
 };

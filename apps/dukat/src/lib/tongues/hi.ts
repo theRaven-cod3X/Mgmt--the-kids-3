@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'दावत पाँचवाँ हिस्सा सस्ती पड़ती है।',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'चीनी राशिचक्र के बारह पशुओं में से एक चुनें, और उसका उपहार आपके शहर में हर साल गिना जाएगा। सबको बराबर ताक़तवर रखने का इरादा है।',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'आप Kocúrkovo में अपने पात्र के नीचे चुनते हैं। खेल आपकी जन्मतिथि सिर्फ़ आपका पशु ढूँढने के लिए पूछता है और तुरंत भूल जाता है।',
+	'The lanterns wait': 'लालटेनें इंतज़ार में हैं',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'तुम्हारा बोर्ड अब {0} है। इसे पहले की तरह खेलो, फिर तुम्हारी दुनिया आगे बढ़ सकती है। इसकी कीमत {1} है। शुल्क के साथ {2} अलग रखे जाते हैं, और जो बचता है वह तुम्हें लौट आता है।',
+	'Play this board': 'यह बोर्ड खेलो',
+	'The chain chose these squares of your world, and its lanterns.': 'चेन ने तुम्हारी दुनिया के ये खाने और उसकी लालटेनें चुनीं।',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'तुम्हारा एक खेल अधूरा है। पहले उसे पूरा करो, या उसके मेनू में उसे समाप्त करो।'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'मेरा खुला लालटेन का खेल खत्म करना और जो उसने खर्च नहीं किया वह वापस लेना',
 	'This wallet has no open game on the chain.': 'इस वॉलेट का चेन पर कोई खुला खेल नहीं है।',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'नया ब्लॉक समय पर नहीं आया। तुम्हारा खेल चेन पर इंतज़ार कर रहा है। थोड़ी देर में फिर कोशिश करो।',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'दुनिया {0} की लालटेनें खेलो। उसके {1} गुणा {2} बोर्ड की कीमत {3} DUKT है, और उसके तथा शुल्क के लिए {4} DUKT अलग रखे जाते हैं। जो उपयोग नहीं होता वह लौट आता है'
 };

@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'يكلّف العيد أقل بمقدار الخُمس.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'اختر واحدًا من حيوانات الأبراج الصينية الاثني عشر، وتُحسب هديته في مدينتك كل سنة. صُمّمت كلها لتكون متساوية القوة.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'تختار في Kocúrkovo عند شخصيتك. تسأل اللعبة عن تاريخ ميلادك لتجد حيوانك فقط، ثم تنساه فورًا.',
+	'The lanterns wait': 'الفوانيس تنتظر',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'لوحتك الآن {0}. العبها كما من قبل، ثم يمكن لعالمك أن يواصل النمو. ثمنها {1}. ومع الرسوم يوضع جانبًا {2}، وما يتبقى يعود إليك.',
+	'Play this board': 'العب هذه اللوحة',
+	'The chain chose these squares of your world, and its lanterns.': 'اختارت السلسلة هذه المربعات من عالمك وفوانيسه.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'لديك لعبة لم تنته. أكملها أولًا أو أنهِها من قائمتها.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'إنهاء لعبة الفوانيس المفتوحة لدي واسترداد ما لم تستخدمه',
 	'This wallet has no open game on the chain.': 'ليس لهذه المحفظة لعبة مفتوحة على السلسلة.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'لم تصل كتلة جديدة في الوقت المناسب. لعبتك تنتظر على السلسلة. حاول مرة أخرى بعد لحظة.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'العب فوانيس العالم {0}. لوحته {1} في {2} ثمنها {3} DUKT، ويوضع جانبًا {4} DUKT لها وللرسوم. وما لا يُستخدم يعود'
 };

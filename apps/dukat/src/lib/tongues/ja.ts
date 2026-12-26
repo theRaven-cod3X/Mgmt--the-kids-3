@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': '宴の費用が五分の一減ります。',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': '十二支の動物から一つ選ぶと、その贈り物があなたの街で毎年はたらきます。どれも同じ強さになるように考えています。',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': '選ぶのは Kocúrkovo の自分の姿のところです。ゲームは動物を見つけるためだけに生年月日を聞き、すぐに忘れます。',
+	'The lanterns wait': 'ランタンが待っています',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'ボードは今 {0} です。これまでと同じように遊ぶと、世界はさらに大きくなれます。料金は {1} です。手数料と合わせて {2} を取り分け、残りは戻ってきます。',
+	'Play this board': 'このボードで遊ぶ',
+	'The chain chose these squares of your world, and its lanterns.': 'チェーンがあなたの世界のこのマスとランタンを選びました。',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': '終わっていないゲームがあります。先に最後まで遊ぶか、メニューで終了してください。'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': '開いているランタンゲームを終えて、使わなかった分を受け取る',
 	'This wallet has no open game on the chain.': 'このウォレットには、チェーン上で開いているゲームがありません。',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新しいブロックが間に合いませんでした。ゲームはチェーンで待っています。少し後でもう一度試してください。',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '世界 {0} のランタンで遊ぶ。{1} かける {2} のボードの料金は {3} DUKT で、その分と手数料に {4} DUKT を取り分けます。使わなかった分は戻ります'
 };

@@ -99,10 +99,15 @@ func (k Keeper) testColours(ctx context.Context, w World) (sides [3][]byte, err 
 		}
 		return k.colours(ctx, w.Id, all)
 	}
-	b, kv := newColored(testSide), k.store.OpenKVStore(ctx)
 	left, top := w.window()
+	return colourPart(k.store.OpenKVStore(ctx), w.Id, w.Side, left, top)
+}
+
+// colourPart is part with its colours.
+func colourPart(kv store.KVStore, id string, side uint32, left, top int) (sides [3][]byte, err error) {
+	b := newColored(testSide)
 	for i := range 4 {
-		one, err := colourPiece(kv, w.Id, w.Side, left+i%2, top+i/2)
+		one, err := colourPiece(kv, id, side, left+i%2, top+i/2)
 		if err != nil {
 			return sides, err
 		}
@@ -184,18 +189,21 @@ func (b colored) keepWide(kv store.KVStore, id string, side uint32) error {
 	return nil
 }
 
-// plantColours is plant with whose each square is. Of what is filled by chance Beep has the top right quarter and the left
-// half of the bottom right one. The rest is as much again, and there two rows in three are the player's and one is Pip's. So
-// it is on the smaller boards too (pipDraws and beepDraws). What was found keeps its own colours.
+// plantColours is plant with whose each square is. What is filled by chance goes to them in pieces of 64 by 64: every other
+// one is Beep's, and of the rest two in three are the player's and one is Pip's. So it is on the smaller boards too (pipDraws
+// and beepDraws), and so it is wherever a round is played there (roundPlace). What was found keeps its own colours.
 func (p Puzzle) plantColours(b colored, before int, nonce uint64, window [3][]byte) colored {
 	p.plant(b.all, before, nonce)
 	w, half := b.all.w, before/64
 	for i, cells := range b.all.cells {
-		switch x, y := i%w, i/w; {
-		case x < half && y < before: // the world so far
-		case x >= half && (y < before || x < half+half/2):
+		x, y := i%w, i/w
+		if x < half && y < before { // the world so far
+			continue
+		}
+		switch piece := (x + 3*(y/64)) % 6; {
+		case piece%2 == 1:
 			b.solver.cells[i] = cells
-		case y%before >= before*2/3:
+		case piece == 0:
 			b.pip.cells[i] = cells
 		}
 	}

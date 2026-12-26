@@ -2345,6 +2345,11 @@ export const words: Book = {
 	'A feast costs a fifth less.': 'Bữa tiệc tốn ít hơn một phần năm.',
 	'Choose one of the twelve animals of the Chinese zodiac, and its gift counts in your city in every year. All are meant to be equally strong.': 'Chọn một trong mười hai con giáp của Trung Hoa, và món quà của nó có hiệu lực mỗi năm trong thành phố của bạn. Tất cả được làm ra để mạnh ngang nhau.',
 	'You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.': 'Bạn chọn trong Kocúrkovo, dưới nhân vật của mình. Trò chơi hỏi ngày sinh chỉ để tìm con vật của bạn, rồi quên ngay.',
+	'The lanterns wait': 'Những chiếc đèn lồng đang chờ',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Bàn của bạn giờ là {0}. Hãy chơi như trước, rồi thế giới của bạn có thể lớn tiếp. Giá là {1}. Cùng với phí, {2} được để riêng, và phần còn lại trở về với bạn.',
+	'Play this board': 'Chơi bàn này',
+	'The chain chose these squares of your world, and its lanterns.': 'Chuỗi đã chọn những ô này trong thế giới của bạn và các đèn lồng.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Bạn có một ván chưa xong. Hãy chơi xong trước, hoặc kết thúc nó trong trình đơn.'
 };
 
 export const chain: Book = {
@@ -2555,4 +2560,5 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Kết thúc ván đèn lồng đang mở của tôi và lấy lại phần chưa dùng',
 	'This wallet has no open game on the chain.': 'Ví này không có ván nào đang mở trên chuỗi.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Không có khối mới kịp lúc. Ván của bạn đang chờ trên chuỗi. Hãy thử lại sau giây lát.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Chơi đèn lồng của thế giới {0}. Bàn {1} nhân {2} có giá {3} DUKT, và {4} DUKT được để riêng cho bàn và cho phí. Phần không dùng sẽ trở về'
 };
