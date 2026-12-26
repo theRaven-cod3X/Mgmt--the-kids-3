@@ -86,7 +86,7 @@ After 256 × 256 comes 512 × 512, where life has to go on developing for 18,000
 
 1. *The search* stays on 512 × 512 squares of the world, with a hashed drawing of 256 × 256 among them. One check takes about 0.2 seconds at every step. Each step asks for 2,400 generations more than the one before, which makes the search about four times as long.
 2. *The new ground.* The old board keeps its place, in the top left quarter of the new one. What was found goes into the middle of the new bottom right quarter. Hashed squares, three in eight alive, fill the rest.
-3. *The playing.* Every validator plays the whole board for 2,000 generations, a little in every block: at most 1.1 billion squares, or four generations of the widest board. That one takes about 42 minutes. A world from the six boards takes four times as many blocks, up to 2,000 and under three hours, because the chain also plays whose each square is. The solver is paid when the answer is accepted. The world is wider when the playing is done, and until then its owner can neither close it nor give it away. The game page shows how far it is.
+3. *The playing.* Every validator plays the whole board for 2,000 generations, a little in every block: at most 1.1 billion squares, or four generations of the widest board. That one takes about 42 minutes. A world from the six boards takes four times as many blocks, up to 2,000 and under three hours, because the chain also plays whose each square is. The fee is shared out when the answer is accepted. The world is wider when the playing is done, and until then its owner can neither close it nor give it away. The game page shows how far it is.
 
 Which 512 × 512 squares of a wide board are searched follows from the world's history. Several boards wait for one another: the chain plays one at a time.
 
@@ -108,7 +108,7 @@ The fee is 0.0001 dukát for every million squares the validators play, for the 
 
 - **Proof of stake.** A solver first puts at least 1 dukát behind the world. It comes back whenever they leave. A false answer burns 5% of it.
 - **Proof of work.** The solver's computer tries numbers. Each number is hashed into a small and a big drawing, which join the old world on the new board as in the game. From 1,024 × 1,024 on one big drawing joins 512 × 512 squares of the world. Most boards settle too early.
-- **Proof of game.** Every validator replays the answer once by the rules of Life. A true one grows the NFT, and the solver gets the owner's fee. No new coins are made, and nobody can win another player's stake.
+- **Proof of game.** Every validator replays the answer once by the rules of Life. A true one grows the NFT, and the owner's fee is shared in nine parts: six for the solver, two for the validators, who replay the answer and play the wide board, and one for the contributor pool. No new coins are made, and nobody can win another player's stake.
 
 ## What stops cheating
 

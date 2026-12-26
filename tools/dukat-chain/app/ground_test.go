@@ -174,7 +174,8 @@ func TestNobodyRestsWhileTheChainNeedsThem(t *testing.T) {
 	require.False(t, c.jailed(c.operators[3]))
 }
 
-// New ground earns a hundredth of what is free in the contributor pool, and an empty pool pays nothing.
+// New ground earns a quarter of the grounds' third of a day's budget, once a day has set it aside, and an empty pool
+// pays nothing.
 func TestNewGroundIsPaidFromThePool(t *testing.T) {
 	c := newChain(t, 4, nil)
 	who := account(c.operators[1])
@@ -189,7 +190,15 @@ func TestNewGroundIsPaidFromThePool(t *testing.T) {
 	require.True(t, pay().IsZero())
 	require.Empty(t, c.send(c.operators[0], &dukat.MsgFundPool{Sender: account(c.operators[0]).String(), Pool: "training", Amount: "3000000"}).Log)
 	supply, before := c.Bank.GetSupply(c.ctx(), dukat.Denom), c.balance(who)
-	require.Equal(t, math.NewInt(30_000), pay())
-	require.Equal(t, before+30_000, c.balance(who))
+	require.True(t, pay().IsZero(), "nothing waits for a finder before the day begins")
+	c.block(24*time.Hour, nil)
+	// A day is 3 dukáty by 365, or 8,219 millionths. A third of it is for new ground, and a find takes a quarter of that.
+	require.Equal(t, math.NewInt(684), pay())
+	require.Equal(t, before+684, c.balance(who))
+	for range 3 {
+		require.Equal(t, math.NewInt(684), pay())
+	}
+	require.Equal(t, math.NewInt(2_739-4*684), pay(), "a fifth find on one day takes what is left of the third")
+	require.True(t, pay().IsZero(), "and a sixth nothing")
 	require.False(t, c.Bank.GetSupply(c.ctx(), dukat.Denom).Amount.GT(supply.Amount.AddRaw(1_000_000)), "no new dukáty")
 }

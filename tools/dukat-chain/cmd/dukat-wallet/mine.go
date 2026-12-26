@@ -400,7 +400,8 @@ func (d *digger) step(ctx context.Context) (state string, err error) {
 	}
 	paid, _ := math.NewIntFromString(cmp.Or(s.Paid, "0"))
 	s.Found++
-	s.Paid = paid.Add(pick.fee).String()
+	// Six ninths of the fee are the solver's. The validators get two and the contributor pool one (../../mining/keeper.go).
+	s.Paid = paid.Add(pick.fee.Sub(pick.fee.MulRaw(2).QuoRaw(9)).Sub(pick.fee.QuoRaw(9))).String()
 	return "looking", d.keep(s)
 }
 

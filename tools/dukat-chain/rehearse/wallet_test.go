@@ -262,7 +262,8 @@ func TestGamePage(t *testing.T) {
 	}), "no answer")
 	result := do(solver, "solve_world", answers{"world": id, "nonce": search["nonce"]})
 	require.Equal(t, true, result["accepted"])
-	require.Equal(t, ask["fee"], result["paid"])
+	require.Equal(t, "0.000613 DUKT", ask["fee"])
+	require.Equal(t, "0.000409 DUKT", result["paid"], "six ninths of the fee are the solver's")
 
 	all, world := game(owner)
 	require.EqualValues(t, 64, world["side"])

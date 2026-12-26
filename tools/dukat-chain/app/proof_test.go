@@ -100,8 +100,8 @@ func TestOnlyWhoAnswersTheDaysQuestionIsPaid(t *testing.T) {
 		c.reports(k)
 	}
 	c.hour(1)
-	// Three of four are alike. The pool holds 50 dukáty, and a hundredth goes to the three.
-	require.Equal(t, []string{"166666", "166666", "166666", "", ""}, c.earned())
+	// Three of four are alike. The pool holds 50 dukáty, and two thirds of a 365th of it go to the three.
+	require.Equal(t, []string{"30441", "30441", "30441", "", ""}, c.earned())
 	now := c.theJobs()
 	require.Equal(t, []dukat.Agreed{{Job: "answer", Day: first.Day, Answer: right, Opened: 4, Same: 3}}, now.Agreed)
 	require.NotEqual(t, first.Seed, now.Seed)
@@ -115,7 +115,7 @@ func TestOnlyWhoAnswersTheDaysQuestionIsPaid(t *testing.T) {
 	c.reports(c.operators[0])
 	c.reports(c.operators[1])
 	c.hour(1)
-	require.Equal(t, []string{"166666", "166666", "166666", "", ""}, c.earned())
+	require.Equal(t, []string{"30441", "30441", "30441", "", ""}, c.earned())
 	require.Equal(t, now.Agreed, c.theJobs().Agreed)
 }
 
@@ -147,7 +147,7 @@ func TestAWatchdogAnswersForTheOthers(t *testing.T) {
 	c.reports(c.operators[3])
 	c.hour(1)
 	// The answer has two witnesses. About the old block two disagree, so neither the chronicler nor the watchdog is paid.
-	require.Equal(t, []string{"200000", "", "", "200000"}, c.earned())
+	require.Equal(t, []string{"36530", "", "", "36530"}, c.earned())
 
 	// One of three reached the gate: not enough. The chronicler and the watchdog agree now.
 	both["chronicle"] = block
@@ -163,7 +163,7 @@ func TestAWatchdogAnswersForTheOthers(t *testing.T) {
 		c.reports(k)
 	}
 	c.hour(1)
-	require.Equal(t, []string{"332000", "132000", "132000", "200000"}, c.earned())
+	require.Equal(t, []string{"60883", "24353", "24353", "36530"}, c.earned())
 }
 
 // Every computer offers every job that has a question, and one of them lies. From four computers up the honest ones are paid.
@@ -242,7 +242,7 @@ func TestTeachersAreComparedAndPaid(t *testing.T) {
 		c.reports(k)
 	}
 	c.hour(1)
-	require.Equal(t, []string{"100000", "100000", "100000", ""}, c.earned())
+	require.Equal(t, []string{"18264", "18264", "18264", ""}, c.earned())
 }
 
 func TestTheRegisterIsOneList(t *testing.T) {

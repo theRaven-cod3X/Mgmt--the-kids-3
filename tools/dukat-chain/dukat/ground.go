@@ -17,23 +17,24 @@ import (
 
 // What the planet (../mining/planet.go) needs from the validators' side: who signed a block, a reward and a punishment.
 
-// groundPart is the part of the free contributor pool that new ground for the planet earns: a hundredth, as a day of
-// the other jobs.
-const groundPart = dayPart
-
 // Operator is whose validator signs with this key.
 func (k Keeper) Operator(ctx context.Context, signer sdk.ConsAddress) (string, error) {
 	v, err := k.staking.GetValidatorByConsAddr(ctx, signer)
 	return v.GetOperator(), err
 }
 
-// PayGround pays whoever found new ground for the planet. No dukát is made for it, and an empty pool pays nothing.
+// PayGround pays whoever found new ground for the planet: a quarter of the grounds' part of a day, if so much waits
+// (budget.go). No dukát is made for it, and an empty pool pays nothing.
 func (k Keeper) PayGround(ctx context.Context, operator string) (math.Int, error) {
-	promised, err := k.promised(ctx) // kept aside for the trainers
+	b, err := k.budget(ctx)
 	if err != nil {
 		return math.ZeroInt(), err
 	}
-	share := k.contributors(ctx).Sub(promised).QuoRaw(groundPart)
+	day, err := k.dayBudget(ctx, b)
+	if err != nil {
+		return math.ZeroInt(), err
+	}
+	share := math.MinInt(day.QuoRaw(3).QuoRaw(groundsADay), b.ground)
 	if !share.IsPositive() {
 		return math.ZeroInt(), nil
 	}
@@ -41,7 +42,11 @@ func (k Keeper) PayGround(ctx context.Context, operator string) (math.Int, error
 	if err != nil {
 		return math.ZeroInt(), err
 	}
-	return share, k.bank.SendCoinsFromModuleToAccount(ctx, ContributorsName, sdk.AccAddress(who), sdk.NewCoins(sdk.NewCoin(Denom, share)))
+	b.ground = b.ground.Sub(share)
+	if err := k.spend(ctx, &b, sdk.AccAddress(who), share); err != nil {
+		return math.ZeroInt(), err
+	}
+	return share, k.setBudget(ctx, b)
 }
 
 // PunishGround takes 5% of a validator's stake, as for another lie, but leaves it its licence and its place.

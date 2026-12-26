@@ -89,7 +89,7 @@ func poolErrand(dukaty string) (errand, error) {
 	much := inDukaty(n.Amount)
 	return errand{says: "to move " + much + " to the contributor pool", ends: "the coins are in the pool",
 		draft: &proposal{Kind: "ordinary", Title: much + " for the validators' jobs", Action: "exactly", Text: "[" + string(raw) + "]",
-			Summary: "The treasury moves " + much + " to the contributor pool. Each day a hundredth of what is there pays the validators who did a job. It is a practice chain with test coins."},
+			Summary: "The treasury moves " + much + " to the contributor pool. Each day two thirds of a 365th of the year's pool pay the validators who did a job. It is a practice chain with test coins."},
 		find: func(all []proposalView) (now, failed *proposalView) {
 			for i := range all {
 				p := &all[i]
@@ -489,7 +489,7 @@ func (p *program) addNewVersion(root *cobra.Command) {
 
 	f := &cobra.Command{Use: "fill-pool DUKATY", Short: "Move coins of the treasury to the pool that pays the validators' jobs, through its vote", Args: cobra.ExactArgs(1),
 		Long: "Takes an ordinary proposal through its vote, with every wallet on this computer that may vote: the treasury moves so many\n" +
-			"dukáty to the contributor pool. Each day a hundredth of the pool pays the validators who did a job.\n" +
+			"dukáty to the contributor pool. Each day two thirds of a 365th of the year's pool pay the validators who did a job.\n" +
 			"It says what comes next and at what time, and does it when the time comes. Stop it and run it again as you like.",
 		RunE: func(c *cobra.Command, a []string) error {
 			e, err := poolErrand(a[0])

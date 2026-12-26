@@ -11,14 +11,17 @@ import (
 
 	"cosmossdk.io/core/store"
 	"cosmossdk.io/math"
+	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
 	distrkeeper "github.com/cosmos/cosmos-sdk/x/distribution/keeper"
+	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
@@ -71,6 +74,7 @@ var (
 	answerPrefix  = []byte{0x10}
 	agreedPrefix  = []byte{0x11}
 	seedKey       = []byte{0x12}
+	budgetKey     = []byte{0x13}
 	shortPrefix   = []byte{0x20}
 )
 
@@ -127,8 +131,36 @@ func (k Keeper) due(ctx context.Context) (*big.Int, error) {
 	return new(big.Int).SetBytes(data), err
 }
 
-// pay moves the validators' 5% a year from the reserve to the fee collector, which x/distribution
-// shares out by stake. What the reserve cannot pay stays owed.
+// signer is a validator that signed the block before this one, with what is bonded to it.
+type signer struct {
+	validator stakingtypes.Validator
+	tokens    math.Int
+}
+
+// signers reads the last block's signatures. A validator that was away is not among them.
+func (k Keeper) signers(ctx context.Context) ([]signer, math.Int, error) {
+	var all []signer
+	total := math.ZeroInt()
+	for _, vote := range sdk.UnwrapSDKContext(ctx).VoteInfos() {
+		if vote.BlockIdFlag != cmtproto.BlockIDFlagCommit && vote.BlockIdFlag != cmtproto.BlockIDFlagNil {
+			continue
+		}
+		v, err := k.staking.GetValidatorByConsAddr(ctx, vote.Validator.Address)
+		if err != nil {
+			return nil, total, err
+		}
+		if !v.Tokens.IsPositive() {
+			continue
+		}
+		all = append(all, signer{v, v.Tokens})
+		total = total.Add(v.Tokens)
+	}
+	return all, total, nil
+}
+
+// pay gives the validators' 5% a year from the reserve to those who signed the block before, by their stake (the
+// owner's choice of 26 December 2026). x/distribution then shares each one's part with its delegators. A validator that
+// was away earns nothing for that block, and its part stays in the reserve. What the reserve cannot pay stays owed.
 func (k Keeper) pay(ctx context.Context) error {
 	kv := k.store.OpenKVStore(ctx)
 	now := sdk.UnwrapSDKContext(ctx).BlockTime().UnixNano()
@@ -146,8 +178,8 @@ func (k Keeper) pay(ctx context.Context) error {
 	if elapsed <= 0 {
 		return nil
 	}
-	bonded, err := k.staking.TotalValidatorPower(ctx)
-	if err != nil {
+	signed, bonded, err := k.signers(ctx)
+	if err != nil || len(signed) == 0 {
 		return err
 	}
 	owed, err := k.due(ctx)
@@ -156,14 +188,30 @@ func (k Keeper) pay(ctx context.Context) error {
 	}
 	earned := new(big.Int).Mul(bonded.BigInt(), big.NewInt(rewardPercent))
 	owed.Add(owed, earned.Mul(earned, big.NewInt(elapsed)))
-
 	amount := math.NewIntFromBigInt(new(big.Int).Quo(owed, payDivisor))
 	left := k.bank.GetBalance(ctx, authtypes.NewModuleAddress(ReserveName), Denom).Amount
 	amount = math.MinInt(amount, left)
 	if amount.IsPositive() {
-		coins := sdk.NewCoins(sdk.NewCoin(Denom, amount))
-		if err := k.bank.SendCoinsFromModuleToModule(ctx, ReserveName, authtypes.FeeCollectorName, coins); err != nil {
+		if err := k.bank.SendCoinsFromModuleToModule(ctx, ReserveName, distrtypes.ModuleName, sdk.NewCoins(sdk.NewCoin(Denom, amount))); err != nil {
 			return err
+		}
+		rest := math.LegacyNewDecFromInt(amount)
+		for _, s := range signed {
+			part := math.LegacyNewDecFromInt(amount).MulInt(s.tokens).QuoInt(bonded)
+			if err := k.distr.AllocateTokensToValidator(ctx, s.validator, sdk.NewDecCoins(sdk.NewDecCoinFromDec(Denom, part))); err != nil {
+				return err
+			}
+			rest = rest.Sub(part)
+		}
+		if rest.IsPositive() { // what the division left over, as x/distribution keeps its own
+			pool, err := k.distr.FeePool.Get(ctx)
+			if err != nil {
+				return err
+			}
+			pool.CommunityPool = pool.CommunityPool.Add(sdk.NewDecCoinFromDec(Denom, rest))
+			if err := k.distr.FeePool.Set(ctx, pool); err != nil {
+				return err
+			}
 		}
 		owed.Sub(owed, new(big.Int).Mul(amount.BigInt(), payDivisor))
 	}
