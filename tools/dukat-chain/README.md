@@ -171,6 +171,7 @@ A member brings a case to the contract `dao-jury`, 25 members drawn by lot answe
 - While fewer than 25 can sit, all of them do, but never fewer than nine. A workshop with quick days makes do with one.
 - **The seal.** It is the SHA-256 of `case`, the case, the draw (1 or 2), the juror, the answer and 32 random bytes, each on its own line. A juror sends `{"seal":{"case":1,"hash":"..."}}` and later `{"open_answer":{"case":1,"answer":"true","salt":"..."}}`. An answer that stays closed does not count. A citizens' panel only advises, so it answers openly.
 - **Silence.** A jury is heard when more than half of its seats answered. If not, closing the case draws a second jury, once. If that one is silent too, the case lapses and what it held goes on.
+- **The lantern.** For each proposal `dao-jury` also draws one member who writes the best case against it, up to 2,000 letters. The moment deliberation began names the round, so anyone may bring it (`light`) and nobody can choose it. The proposer, and the Founder or the seated senators, are left out. The text (`against`) can change until the vote opens. Nothing waits for it. `{"lantern":{"proposal":1}}` asks for it.
 - An appeal is a proposal with the action `set_verdict`. It goes on top, and the jury's verdict stays in the record.
 - The Assembly sets the seats (9 to 501), the days (3 to 21), the share (55% to 90%) and the kinds of facts. The largest jury takes about a tenth of a block's gas.
 

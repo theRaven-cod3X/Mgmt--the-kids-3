@@ -923,8 +923,13 @@ func daoInWords(raw []byte) string {
 			Answer string
 		} `json:"open_answer"`
 		Leave, Stay *struct{}
-		ClaimPay    *struct{} `json:"claim_pay"`
-		Open        *struct {
+		Light       *struct{ Proposal uint64 }
+		Against     *struct {
+			Proposal uint64
+			Text     string
+		}
+		ClaimPay *struct{} `json:"claim_pay"`
+		Open     *struct {
 			Election, ID   *uint64
 			Ballot, Choice string
 		}
@@ -992,6 +997,10 @@ func daoInWords(raw []byte) string {
 		return fmt.Sprintf("Open your answer in case %d, so it counts. From then on it is final, and everyone can read it: %s", m.OpenAnswer.Case, printable(m.OpenAnswer.Answer))
 	case m.ClaimPay != nil:
 		return "Take your pay for jury duty, as far as the juries' purse holds it. The rest stays owed"
+	case m.Light != nil:
+		return fmt.Sprintf("Bring the public number that draws the member who writes the case against proposal %d", m.Light.Proposal)
+	case m.Against != nil:
+		return fmt.Sprintf("Write the case against proposal %d. You can change it until the vote opens, and everyone can read it: %s", m.Against.Proposal, printable(m.Against.Text))
 	case m.Leave != nil:
 		return "Leave the DAO. You lose your vote at once. If you hold a seat in the Senate, anyone can then empty it, and a validator's licence runs to its end and is not renewed. Your coins, your stake and your worlds stay yours. To come back you join like anyone new"
 	case m.Stay != nil:

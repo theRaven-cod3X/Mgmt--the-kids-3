@@ -1,6 +1,7 @@
 // The match against Beep and the way of a world, on the wallet's page and in the desktop app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as B from '../tools/dukat-chain/cmd/dukat-wallet/page/beep.js';
 import { first, FIRST, nextStep, PLANET, WIDTHS } from '../tools/dukat-chain/cmd/dukat-wallet/page/steps.js';
 
@@ -91,6 +92,27 @@ test('a shape needs free squares and enough of them, and the board has no edge',
   assert.equal(B.put(board, block.rows, B.GROUND - 1, B.GROUND - 1, 4), 4);
   assert.equal(board[0], B.YOU, 'it goes on at the other side');
   assert.equal(B.put(board, dot.rows, 0, 0, 9), 0, 'it is taken');
+});
+
+test('everybody can practise on the same ready pieces, each with life on it and room to draw', () => {
+  for (let place = 0; place < 8; place++) {
+    const piece = B.readyGround(place), alive = B.held(piece, B.WILD);
+    assert.deepEqual(piece, B.readyGround(place));
+    assert.notDeepEqual(piece, B.readyGround(place + 1));
+    assert.ok(alive > 60 && alive < 800 && alive + piece.filter((v) => !v).length === B.GROUND ** 2, 'alive: ' + alive);
+    const end = Array.from({ length: B.DRAWS }).reduce((board, _, i) => drawTwice(board, byChance(place * 9 + i + 1)).all.at(-1), piece);
+    assert.ok(B.held(end, B.YOU) + B.held(end, B.PIP) + B.held(end, B.BEEP) > 0);
+  }
+});
+
+test('the practice match is the window of the game, and it keeps nothing', () => {
+  const read = (name) => readFileSync(new URL('../tools/dukat-chain/cmd/dukat-wallet/page/' + name, import.meta.url), 'utf8');
+  // Only what a screen reader calls the board differs: one is a piece of the player's own world.
+  const beep = (name) => /<dialog id="beep"[^]*?<\/dialog>/.exec(read(name))[0].replaceAll('the piece of your world', 'the board').replaceAll('the same piece', 'the same board');
+  assert.equal(beep('life.html'), beep('game.html'));
+  assert.match(read('beep-room.js'), /if \(piece\) keep\(/);
+  const app = readFileSync(new URL('../apps/dukat/src/lib/ui/Beep.svelte', import.meta.url), 'utf8');
+  assert.match(app, /if \(world\) keep\(/);
 });
 
 test('who won is who has the most living squares, and wild ones count for nobody', () => {

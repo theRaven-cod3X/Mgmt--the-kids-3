@@ -109,6 +109,7 @@ var withoutDaily = [][3]string{
 	{"versions.go", "\t{name: \"shared-planet\", change: silenceIsFree},\n", ""},
 	{"versions.go", "\t{name: \"boards-to-planets\"},\n", ""},
 	{"versions.go", "\t{name: \"fairer-pip\"},\n", ""},
+	{"versions.go", "\t{name: \"the-lantern\"},\n", ""},
 	{"versions.go", "\t{name: \"three-builders\"}, // a bridge in each age that three members build together (../realm/bridge.go)\n", ""},
 	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
 	{"genesis.go", ", daily.StoreKey}", "}"},
@@ -137,7 +138,7 @@ func TestAChainTakesTheVersionsBetween(t *testing.T) {
 	v.start()
 	v.reach(at + 3)
 	require.Contains(t, v.run("query", "daily", "day", "--output", "json"), fmt.Sprintf(`"height": "%d"`, at), "the version between came along")
-	require.Regexp(t, `"name": ?"versions",\s*"version": ?"10"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"11"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
 	v.stop(syscall.SIGKILL)
 	v.start()
 	v.reach(at + 6)
@@ -320,7 +321,7 @@ func TestARunningChainGetsTheOpenJobs(t *testing.T) {
 	require.Equal(t, world, nodes[0].run("query", "dukat", "world", id, "--output", "json"))
 	require.Contains(t, nodes[0].run("query", "dukat", "jobs", "--output", "json"), helper, "an offer from before still stands")
 	require.Contains(t, nodes[0].run("query", "daily", "day", "--output", "json"), `"height"`)
-	require.Regexp(t, `"name": ?"versions",\s*"version": ?"9"`, nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"10"`, nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
 	require.Regexp(t, `"slash_fraction_downtime": ?"0\.0+"`, nodes[0].run("query", "slashing", "params", "--output", "json"), "silence is free")
 	began := nodes[0].planet()
 	require.Equal(t, 1, began.Planet.Number)

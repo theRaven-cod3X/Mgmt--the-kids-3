@@ -1,0 +1,116 @@
+// The website's match against Pip as it was before 26 December 2026 (public/duel.js). Matches on the chain from before the
+// version "fairer-pip" are worth what this says, and TestPipPlaysAsInTheGame compares the two.
+import { fromDigits, place, step } from '../../../../public/life.js';
+
+export const PIP_NAME = 'Pip';
+export const PIP_CELL = 4; // after red, green and blue (life.js)
+export const PIP_COLOR = '#F2A33A'; // the orange he already wears in a round
+export const MARKS = 6; // the player's block styles, m0 to m5 in gameplay.css
+const TRIES = 6, LOOK = 4; // how many ideas he compares, and how far ahead he looks
+
+/** A small repeatable random source (mulberry32). @param {number} seed @returns {() => number} */
+function dice(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+
+/** How many squares of one colour are on a board. @param {Cells} board @param {number} color */
+export function held(board, color) {
+  let n = 0;
+  for (let i = 0; i < board.length; i++) if (board[i] === color) n++;
+  return n;
+}
+
+/** Both drawings on one grid. @param {Cells} mine @param {Cells} his @param {number} color @returns {Uint8Array} */
+export const together = (mine, his, color) => Uint8Array.from(mine, (on, i) => (on ? color : his[i] ? PIP_CELL : 0));
+
+// The shapes he knows, as steps right and down from their first square.
+const SHAPES = [
+  [[0, 0], [1, 0], [0, 1], [1, 1]], // a block, which stands still
+  [[0, 0], [1, 0], [2, 0]], // a blinker
+  [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]], // a glider
+  [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], // the r-pentomino, which grows
+];
+
+/**
+ * Pip's squares for one drawing: on empty squares only, and never more than the player used.
+ * @param {Cells} mine @param {number} size @param {number} seed @returns {Uint8Array}
+ */
+export function pipDraws(mine, size, seed) {
+  const used = held(Uint8Array.from(mine, (on) => (on ? 1 : 0)), 1);
+  const free = mine.length - used;
+  let mix = seed;
+  for (let i = 0; i < mine.length; i++) if (mine[i]) mix = Math.imul(mix ^ (i + 1), 16777619);
+  const roll = dice(mix ^ size), pick = (/** @type {number} */ n) => Math.floor(roll() * n);
+  const budget = Math.min(free, used - pick(Math.floor(used / 4) + 1));
+  let best = new Uint8Array(mine.length), bestLead = -Infinity;
+  if (!budget) return best;
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    const his = new Uint8Array(mine.length);
+    let left = budget;
+    for (let turn = 40; left && turn; turn--) {
+      const shape = SHAPES[pick(SHAPES.length)], x = pick(size), y = pick(size);
+      const spots = shape.map(([dx, dy]) => ((y + dy) % size) * size + (x + dx) % size);
+      if (shape.length > left || spots.some((i) => mine[i] || his[i])) continue;
+      for (const i of spots) his[i] = 1;
+      left -= shape.length;
+    }
+    // What is left over goes on single squares, so a crowded board still gets an answer.
+    const open = [...his.keys()].filter((i) => !mine[i] && !his[i]);
+    while (left) { his[open.splice(pick(open.length), 1)[0]] = 1; left--; }
+    let board = together(mine, his, 1);
+    for (let g = 0; g < LOOK; g++) board = step(board, size);
+    const lead = held(board, PIP_CELL) - held(board, 1);
+    if (lead > bestLead) { best = his; bestLead = lead; }
+  }
+  return best;
+}
+
+/** The 32 × 32 board with everybody's drawings. @param {Cells} small @param {Cells} big @param {Pick<Foe, 'small' | 'big'>} foe @param {number} color @returns {Uint8Array} */
+export function placeMatch(small, big, foe, color) {
+  const board = place(small, big, color), his = place(foe.small, foe.big, PIP_CELL);
+  for (let i = 0; i < board.length; i++) if (!board[i]) board[i] = his[i];
+  return board;
+}
+
+/** His prophecy: he watches a few generations in his head and trusts what he sees. @param {Uint8Array} board @returns {Guess} */
+export function pipProphecy(board) {
+  let now = board;
+  for (let g = 0; g < LOOK; g++) now = step(now);
+  return now.filter(Boolean).length > 8 ? 'lives' : 'dies';
+}
+
+export const PROPHECY_POINTS = 10, SQUARE_POINTS = 10, SURVIVAL_POINTS = 5;
+/** How much of the player's life is left, in percent of the squares they drew; more than 100 when it grew. @param {number} left @param {number} drawn */
+export const survival = (left, drawn) => (drawn ? Math.round((left / drawn) * 100) : 0);
+
+/**
+ * The points for the squares: ten shared out by what each side holds, and up to five for the player alone, by how much
+ * of their own life survived. So the player can win although Pip's life survives too.
+ * @param {Cells} board @param {number} color @param {number} drawn how many squares the player drew
+ */
+export function squarePoints(board, color, drawn) {
+  const mine = held(board, color), theirs = held(board, PIP_CELL), all = mine + theirs;
+  const share = all ? Math.round((SQUARE_POINTS * mine) / all) : 0;
+  const survived = survival(mine, drawn);
+  return { mine, theirs, survived, share, hisShare: all ? SQUARE_POINTS - share : 0, bonus: Math.round((SURVIVAL_POINTS * Math.min(100, survived)) / 100) };
+}
+
+/**
+ * Who won: the prophecy, the squares at the end and the player's survival, added up.
+ * @param {{ board: Cells, alive: boolean | null }} run a finished world
+ * @param {Guess} guess @param {Guess} his @param {number} color @param {number} drawn how many squares the player drew @returns {Match}
+ */
+export function matchResult(run, guess, his, color, drawn) {
+  const truth = run.alive ? 'lives' : 'dies', s = squarePoints(run.board, color, drawn);
+  const right = guess === truth ? PROPHECY_POINTS : 0, hisRight = his === truth ? PROPHECY_POINTS : 0;
+  const you = { squares: s.mine, prophecy: right, share: s.share, points: right + s.share + s.bonus };
+  const pip = { squares: s.theirs, prophecy: hisRight, share: s.hisShare, points: hisRight + s.hisShare };
+  return { you, pip, survived: s.survived, bonus: s.bonus, won: you.points === pip.points ? null : you.points > pip.points };
+}

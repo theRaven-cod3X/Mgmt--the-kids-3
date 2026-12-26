@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as listener, request } from 'node:http';
 import { createServer as socket } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -151,6 +152,40 @@ test('age and shop links reach the right final page through real Caddy and Node'
         if (tries > 100 || error.code !== 'ECONNREFUSED') throw error;
         await pause(40);
       }
+    }
+  }
+  // Supply an approved local cache to verify byte delivery through the actual generated Caddy rules.
+  if (process.env.PIP_DOWNLOADS) {
+    const books = JSON.parse(readFileSync(join(root, 'tools/library/published.json'), 'utf8'));
+    const dir = join(temp, 'books');
+    mkdirSync(dir);
+    for (const [file, digest] of Object.entries(books)) {
+      assert.match(file, /^[A-Za-z0-9_-]+\.pdf$/);
+      const source = join(process.env.PIP_DOWNLOADS, file);
+      assert.equal(createHash('sha256').update(readFileSync(source)).digest('hex'), digest);
+      copyFileSync(source, join(dir, file));
+      for (const host of ['malign.me', 'www.malign.me']) {
+        const response = await send(new URL('https://' + host + '/books/' + file));
+        assert.equal(response.statusCode, 200, host + ' ' + file);
+        assert.equal(response.headers['content-type'], 'application/pdf');
+        assert.equal(createHash('sha256').update(response.body).digest('hex'), digest);
+      }
+      for (const host of ['malign.io', 'malign.tech', 'shop.malign.me', 'shop.malign.tech', 'shop.gameoflife.digital']) {
+        assert.equal((await send(new URL('https://' + host + '/books/' + file))).statusCode, 404, host + ' ' + file);
+      }
+    }
+    writeFileSync(join(dir, 'unlisted.pdf'), 'test only');
+    for (const host of ['malign.me', 'www.malign.me']) {
+      assert.equal((await send(new URL('https://' + host + '/books/unlisted.pdf'))).statusCode, 404);
+    }
+    t.diagnostic('Matched both copies of each of ' + Object.keys(books).length + ' approved PDFs, five negative hosts per PDF and two unlisted requests');
+  }
+  for (const [file, status] of [['catalogue.html', 200], ['catalogue.js', 200], ['ideas.html', 404]]) {
+    assert.equal((await send(new URL('https://shop.gameoflife.digital/' + file))).statusCode, status, file);
+  }
+  for (const host of ['malign.me', 'malign.tech', 'malign.io', 'shop.malign.me', 'shop.malign.tech']) {
+    for (const file of ['catalogue.html', 'catalogue.js']) {
+      assert.equal((await send(new URL('https://' + host + '/' + file))).statusCode, 404, host + ' ' + file);
     }
   }
   let journeys = 0;

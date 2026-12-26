@@ -329,6 +329,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - A record carries `versus: true` (so share, jury, export, stations and scores leave it alone, as for games against a human) and `foe` (his squares, prophecy, the block style, who won). Making these matches shareable needs the server, ledger and replay checks to know his squares first.
 - Beep is still there as the second card, for games that can be shared.
 - 22 Dec: the owner asked for a third way to win, so Pip can be beaten although his life survives. `matchResult` now adds up 10 for the prophecy, 10 shared by the squares at the end, and up to 5 for the player alone by the share of their drawn squares that is left. Matches saved before keep the winner they were saved with.
+- 26 Dec: three in a row on both boards won 98 of 100, so the match took over the chain's three answers and survival points for both sides, and Pip draws on the bigger board only. Looking further ahead alone does not repair it: Pip then beats a beginner 9 times in 10, and small shapes out of his reach still win nearly always. What works: he borrows the player's own shapes, plays 24 ideas to their end and takes the one nearest to a lead of 1 to 4 points for either side, and his prophecy is what came out most in his first three ideas. `scripts/try-pip.mjs` searches for a drawing that beats him and measures a beginner.
 ## The Raven look on the shop and the book pages (22 Dec 2026)
 - `body.rv` turns it on: tokens, bar, drawer and buttons are at the end of both `shell.css` copies, page parts at the end of `playground/playground.css`. Use only `var(--rv-*)` there, so night, cream and Christmas need no rules of their own. The owner asked for the shop and books first; the other sites follow after they have seen these.
 - Titles use Berkshire Swash (OFL). It lacks several scripts and some Romanian and Vietnamese letters, so those languages use Nunito for the whole title. A page on a new host needs the file on that host's list in `deploy/vps-setup.sh`; without it titles fall back to Nunito.
@@ -478,6 +479,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `rehearse/upgrade_test.go` takes the module out again to build the program before it. The next version does the same with its own lines.
 
 - The pick of a colour (26 Dec 2026) is `page/day-pick.js`, for the page and the app. It must stay a file that asks nobody. `ask()` in `page/keplr.js` puts `/api/` in front by itself: `ask('/api/today')` got a 404, and the page hid the whole part without a word until then.
+
+- `deploy/dukat-fresh.sh` (26 Dec 2026) begins a new practice chain. The machines' cards go into the genesis without their addresses, because `workshop genesis` takes no loopback address, and `dukat-laptop.sh` writes the peers itself (`CARDS`). An ERR trap runs with the output of the step that failed, so the script keeps the window as 3 and 4. `~/.local/share/dukat-laptop/fresh-from` exists only while the old chain can still come back.
 
 ## A new version, from the proposal to the first block (25 Dec 2026)
 - `deploy/dukat-upgrade.sh` is the one command. It calls `dukat-wallet new-version` for the votes, then `dukat-laptop upgrade` and `dukat-machines.sh upgrade`. It keeps no state: every run asks the chain and the files where things stand.

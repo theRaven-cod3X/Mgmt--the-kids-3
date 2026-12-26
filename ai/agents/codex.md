@@ -1,5 +1,21 @@
 # Codex review notes
 
+## 20 December 2026 · Backup and reader review
+
+In the candidate service, missing office data must fail the run. SQLite needs both sources.
+Firestore mode still needs a local office copy. Check each online backup with SQLite integrity
+and its expected table. Compare compressed output to the staged database before publishing
+either file. The last rename publishes the daily checksum manifest. The transfer holds a
+shared lock and rejects a missing manifest or an incomplete same-day replacement.
+A new locked writer removes only its own marked staging files after interruption.
+Run retention even when a source is missing. Never follow a staging directory link.
+The transfer script requires a current matching pair by default. Office-only transfer needs
+an explicit Firestore setting. The on-host backups and the off-host copies serve different roles.
+
+The route test can exercise all approved PDF bytes through Caddy on loopback with PIP_DOWNLOADS.
+It also checks an unlisted test file, the adult catalogue and the separate shelves. A local
+candidate does not prove a private Storage round trip, production deployment or release approval.
+
 ## 21 December 2026 · Optional wallet quiz
 
 Run `node scripts/check-wallet-steps.cjs` with local Chromium and Playwright.

@@ -582,6 +582,14 @@ export const drawJury = (members, seed, rules = RULES) => byLot(members, seed).s
  */
 export const drawPanel = (members, seed, rules = RULES) => byLot(members, `panel:${seed}`).slice(0, rules.panelSize);
 
+/**
+ * The Lantern: one member drawn by lot writes the best case against a proposal. The proposer and those who give the
+ * official opinion are not drawn. It stops nothing, so there may be nobody.
+ * @param {string[]} members @param {string} seed @param {string[]} except the proposer, and the Founder or the senators
+ * @returns {string | null}
+ */
+export const drawLantern = (members, seed, except) => byLot(members.filter((m) => !except.includes(m)), `lantern:${seed}`)[0] ?? null;
+
 /** Charter VIII counts the entire jury. Missing replies never lower the bar.
  * @param {Readonly<Rules>} [rules] */
 export function juryThreshold(rules = RULES) {
