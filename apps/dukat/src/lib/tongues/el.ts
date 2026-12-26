@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Ψευδή: {0}, το τελευταίο στον πλανήτη {1}',
 	'It has lost {0}.': 'Έχασε {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Το δικό του μερίδιο πρέπει να είναι ξανά στα 1.000 DUKT έως {0}. Αλλιώς ίσως χρειαστεί να ξεκουραστεί.',
+	'Show me my world': 'Δείξε μου τον κόσμο μου',
+	'Show me the next one': 'Δείξε μου τον επόμενο',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Ο κόσμος {0} φυτεύτηκε εδώ στη γενιά {1}. Από τότε ζει και αλλάζει μαζί με τους γείτονές του.',
+	'None of your worlds lies on this planet.': 'Κανένας από τους κόσμους σου δεν βρίσκεται σε αυτόν τον πλανήτη.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Κανένας από τους κόσμους σου δεν βρίσκεται ακόμη εδώ. Νέοι φυτεύονται όταν μεγαλώνει ο πλανήτης.',
 };
 
 export const chain: Book = {

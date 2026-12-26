@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '잘못된 그림 {0}개, 마지막은 행성 {1}',
 	'It has lost {0}.': '{0}을(를) 잃었어요.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0}까지 자기 스테이킹이 다시 1,000 DUKT가 되어야 해요. 그러지 않으면 쉬어야 할 수도 있어요.',
+	'Show me my world': '내 세계를 보여 줘',
+	'Show me the next one': '다음 세계를 보여 줘',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': '세계 {0}은(는) {1}세대에 여기에 심어졌어요. 그 뒤로 이웃들과 함께 살며 변하고 있어요.',
+	'None of your worlds lies on this planet.': '이 행성에는 내 세계가 없어요.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': '아직 여기에는 내 세계가 없어요. 행성이 커질 때 새 세계가 심어져요.',
 };
 
 export const chain: Book = {

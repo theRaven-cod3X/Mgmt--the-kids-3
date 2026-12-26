@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'ผิด {0} ภาพ ล่าสุดบนดาวเคราะห์ {1}',
 	'It has lost {0}.': 'เสียไปแล้ว {0}',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'เหรียญค้ำของตัวเองต้องกลับมาเป็น 1,000 DUKT ภายใน {0} ไม่เช่นนั้นอาจต้องหยุดพัก',
+	'Show me my world': 'แสดงโลกของฉัน',
+	'Show me the next one': 'แสดงโลกถัดไป',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'โลก {0} ถูกปลูกไว้ที่นี่ในรุ่นที่ {1} ตั้งแต่นั้นมันก็มีชีวิตและเปลี่ยนไปพร้อมกับเพื่อนบ้าน',
+	'None of your worlds lies on this planet.': 'ไม่มีโลกของคุณบนดาวเคราะห์ดวงนี้',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'ยังไม่มีโลกของคุณที่นี่ โลกใหม่จะถูกปลูกเมื่อดาวเคราะห์โตขึ้น',
 };
 
 export const chain: Book = {

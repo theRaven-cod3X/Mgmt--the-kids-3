@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} غلط، آخری سیارہ {1} پر',
 	'It has lost {0}.': 'اس نے {0} کھو دیے ہیں۔',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'اس کا اپنا اسٹیک {0} تک دوبارہ 1,000 DUKT ہونا چاہیے۔ ورنہ شاید اسے آرام کرنا پڑے۔',
+	'Show me my world': 'مجھے میری دنیا دکھاؤ',
+	'Show me the next one': 'مجھے اگلی دکھاؤ',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'دنیا {0} یہاں نسل {1} پر لگائی گئی تھی۔ تب سے وہ اپنے پڑوسیوں کے ساتھ جیتی اور بدلتی ہے۔',
+	'None of your worlds lies on this planet.': 'اس سیارے پر آپ کی کوئی دنیا نہیں ہے۔',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'یہاں ابھی آپ کی کوئی دنیا نہیں ہے۔ جب سیارہ بڑھتا ہے تو نئی دنیائیں لگائی جاتی ہیں۔',
 };
 
 export const chain: Book = {

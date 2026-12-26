@@ -17,8 +17,18 @@
 	let newest = $state(0);
 	let wrong = $state('');
 	let canvas: HTMLCanvasElement | undefined = $state();
+	let frame: HTMLDivElement | undefined = $state();
 	const height = $derived(app.look?.height);
 	const race = $derived(planet?.race);
+
+	/** The player's own worlds here, and which of them the picture points at now. */
+	const mine = $derived(planet && app.me ? planet.planted.filter((w) => w.owner === app.me?.address) : []);
+	let shown = $state('');
+	const here = $derived(mine.find((w) => w.world === shown));
+	function showMine() {
+		shown = mine[(mine.findIndex((w) => w.world === shown) + 1) % mine.length].world;
+		frame?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	}
 
 	// Once a block, and one question after the other.
 	let asking = false;
@@ -68,8 +78,15 @@
 			</select></label>
 	{/if}
 	<div class="block">
-		<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-		<canvas width={SIDE} height={SIDE} bind:this={canvas} role="img" aria-label={t('The brighter a place is, the more lives there.')}></canvas>
+		{#if mine.length}
+			<div class="acts"><button class="go" onclick={showMine}>{here && mine.length > 1 ? t('Show me the next one') : t('Show me my world')}</button></div>
+			<p role="status" style="margin:12px 0 16px">{here ? t('World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.', here.world.slice(0, 6), here.generation) : ''}</p>
+		{:else if app.me}<p class="quiet" style="margin-bottom:16px">{race ? t('None of your worlds lies here yet. New ones are planted when the planet grows.') : t('None of your worlds lies on this planet.')}</p>{/if}
+		<div class="pointed" bind:this={frame}>
+			<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+			<canvas width={SIDE} height={SIDE} bind:this={canvas} role="img" aria-label={t('The brighter a place is, the more lives there.')}></canvas>
+			{#if here}{#key here.world}<i class="here" aria-hidden="true" style:left="{(100 * (here.x + here.side / 2)) / planet.side}%" style:top="{(100 * (here.y + here.side / 2)) / planet.side}%" style:--side="{(100 * here.side) / planet.side}%"></i>{/key}{/if}
+		</div>
 		<p class="quiet small" style="margin:8px 0 16px">{t('The brighter a place is, the more lives there.')}</p>
 		<h2>{t('Generation {0} of {1}', planet.generation, planet.readyAt)}</h2>
 		<div class="bar" style="margin:12px 0" aria-hidden="true"><i class="fill" style:--w="{Math.min(100, (100 * planet.generation) / (planet.readyAt || 1))}%"></i></div>
@@ -113,9 +130,33 @@
 {/if}
 
 <style>
+	.pointed {
+		position: relative;
+		width: min(100%, 512px);
+	}
+	/* The world itself can be smaller than a point of the picture, so a wide frame stands around it. */
+	.here {
+		position: absolute;
+		width: max(var(--side), 28px);
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		border: 4px solid var(--word);
+		outline: 3px solid var(--ink);
+		animation: here 0.6s steps(4) 3;
+	}
+	@keyframes here {
+		from {
+			scale: 2.4;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.here {
+			animation: none;
+		}
+	}
 	canvas {
 		display: block;
-		width: min(100%, 512px);
+		width: 100%;
 		aspect-ratio: 1;
 		image-rendering: pixelated;
 		background: var(--well);

@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} hình sai, hình cuối ở hành tinh {1}',
 	'It has lost {0}.': 'Nó đã mất {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Ký gửi của chính nó phải trở lại 1.000 DUKT trước {0}. Nếu không, nó có thể phải nghỉ.',
+	'Show me my world': 'Cho tôi xem thế giới của tôi',
+	'Show me the next one': 'Cho tôi xem thế giới tiếp theo',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Thế giới {0} được trồng ở đây vào thế hệ {1}. Từ đó nó sống và thay đổi cùng các láng giềng.',
+	'None of your worlds lies on this planet.': 'Không có thế giới nào của bạn trên hành tinh này.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Chưa có thế giới nào của bạn ở đây. Thế giới mới được trồng khi hành tinh lớn lên.',
 };
 
 export const chain: Book = {

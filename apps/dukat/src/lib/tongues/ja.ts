@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'まちがい {0} 回、最後は惑星 {1}',
 	'It has lost {0}.': '{0} を失いました。',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0} までに、自分のステークを 1,000 DUKT に戻す必要があります。戻らないと、休むことになるかもしれません。',
+	'Show me my world': '自分の世界を見せて',
+	'Show me the next one': '次の世界を見せて',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': '世界 {0} は {1} 世代目にここへ植えられました。それからは、となりの世界といっしょに生きて変わっています。',
+	'None of your worlds lies on this planet.': 'この惑星に、あなたの世界はありません。',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'ここにはまだ、あなたの世界はありません。惑星が広がるときに、新しい世界が植えられます。',
 };
 
 export const chain: Book = {

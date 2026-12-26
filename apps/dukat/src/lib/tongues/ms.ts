@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} palsu, yang terakhir di planet {1}',
 	'It has lost {0}.': 'Ia telah kehilangan {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Pegangan miliknya sendiri mesti kembali kepada 1,000 DUKT sebelum {0}. Jika tidak, ia mungkin perlu berehat.',
+	'Show me my world': 'Tunjukkan dunia saya',
+	'Show me the next one': 'Tunjukkan yang seterusnya',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Dunia {0} ditanam di sini pada generasi {1}. Sejak itu ia hidup dan berubah bersama jirannya.',
+	'None of your worlds lies on this planet.': 'Tiada dunia anda di planet ini.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Belum ada dunia anda di sini. Yang baharu ditanam apabila planet membesar.',
 };
 
 export const chain: Book = {

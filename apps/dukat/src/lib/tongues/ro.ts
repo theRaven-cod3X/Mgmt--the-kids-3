@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'False: {0}, ultimul pe planeta {1}',
 	'It has lost {0}.': 'A pierdut {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Participarea lui proprie trebuie să fie din nou 1.000 DUKT până la {0}. Altfel s-ar putea să trebuiască să se odihnească.',
+	'Show me my world': 'Arată-mi lumea mea',
+	'Show me the next one': 'Arată-mi următoarea',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Lumea {0} a fost plantată aici la generația {1}. De atunci trăiește și se schimbă împreună cu vecinii ei.',
+	'None of your worlds lies on this planet.': 'Niciuna dintre lumile tale nu se află pe această planetă.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Încă nu se află aici niciuna dintre lumile tale. Cele noi se plantează când planeta crește.',
 };
 
 export const chain: Book = {

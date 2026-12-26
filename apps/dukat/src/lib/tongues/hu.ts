@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} hamis, az utolsó a(z) {1}. bolygón',
 	'It has lost {0}.': 'Ennyit veszített: {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'A saját lekötésének eddig újra el kell érnie az 1000 DUKT-ot: {0}. Különben lehet, hogy pihennie kell.',
+	'Show me my world': 'Mutasd a világomat',
+	'Show me the next one': 'Mutasd a következőt',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'A(z) {0} világot itt ültették el a(z) {1}. generációnál. Azóta a szomszédaival együtt él és változik.',
+	'None of your worlds lies on this planet.': 'Egyik világod sincs ezen a bolygón.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Még egyik világod sincs itt. Újakat akkor ültetnek, amikor a bolygó nő.',
 };
 
 export const chain: Book = {

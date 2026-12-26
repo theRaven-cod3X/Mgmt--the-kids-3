@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} yanlış, sonuncusu gezegen {1} üzerinde',
 	'It has lost {0}.': '{0} kaybetti.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Kendi payı şu tarihe kadar yeniden 1.000 DUKT olmalı: {0}. Yoksa dinlenmesi gerekebilir.',
+	'Show me my world': 'Bana dünyamı göster',
+	'Show me the next one': 'Bana sıradakini göster',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': '{0} dünyası buraya {1}. nesilde dikildi. O zamandan beri komşularıyla birlikte yaşıyor ve değişiyor.',
+	'None of your worlds lies on this planet.': 'Bu gezegende senin dünyalarından hiçbiri yok.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Burada henüz senin dünyalarından hiçbiri yok. Gezegen büyüyünce yenileri dikilir.',
 };
 
 export const chain: Book = {

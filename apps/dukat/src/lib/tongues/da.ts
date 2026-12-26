@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} falske, den sidste på planet {1}',
 	'It has lost {0}.': 'Den har mistet {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Dens egen stake skal være tilbage på 1.000 DUKT senest {0}. Ellers må den måske holde pause.',
+	'Show me my world': 'Vis mig min verden',
+	'Show me the next one': 'Vis mig den næste',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Verden {0} blev plantet her ved generation {1}. Siden da lever og ændrer den sig sammen med sine naboer.',
+	'None of your worlds lies on this planet.': 'Ingen af dine verdener ligger på denne planet.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Ingen af dine verdener ligger her endnu. Nye bliver plantet, når planeten vokser.',
 };
 
 export const chain: Book = {

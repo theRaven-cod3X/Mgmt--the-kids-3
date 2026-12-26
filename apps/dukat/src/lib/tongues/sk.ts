@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Nepravdivých: {0}, posledná na planéte {1}',
 	'It has lost {0}.': 'Prišiel o {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Jeho vlastný vklad musí byť do {0} späť na 1 000 DUKT. Inak možno bude musieť odpočívať.',
+	'Show me my world': 'Ukáž mi môj svet',
+	'Show me the next one': 'Ukáž mi ďalší',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Svet {0} tu bol zasadený v generácii {1}. Odvtedy žije a mení sa so svojimi susedmi.',
+	'None of your worlds lies on this planet.': 'Na tejto planéte nie je žiadny z tvojich svetov.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Zatiaľ tu nie je žiadny z tvojich svetov. Nové sa zasadia, keď planéta narastie.',
 };
 
 export const chain: Book = {

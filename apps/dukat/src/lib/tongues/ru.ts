@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Неверных: {0}, последний на планете {1}',
 	'It has lost {0}.': 'Он потерял {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Его собственный вклад должен к {0} снова стать 1000 DUKT. Иначе ему, возможно, придётся отдыхать.',
+	'Show me my world': 'Покажи мне мой мир',
+	'Show me the next one': 'Покажи мне следующий',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Мир {0} посадили здесь в поколении {1}. С тех пор он живёт и меняется вместе с соседями.',
+	'None of your worlds lies on this planet.': 'На этой планете нет ни одного твоего мира.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Здесь пока нет ни одного твоего мира. Новые сажают, когда планета растёт.',
 };
 
 export const chain: Book = {
