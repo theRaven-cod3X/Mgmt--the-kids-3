@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Invitations: into somebody else's chain, or from this computer's chain to others.
 	import { sentence, wallet, whyNot } from '#lib/api.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { netClose, netInvite, netJoin, netLeave, netOpen, netPhone, netRefuse, RULES, type Guest } from '#lib/net.ts';
 	import type { Look } from '#lib/types.ts';
@@ -114,14 +115,14 @@
 		</ul>
 	</section>
 	<section class="block">
-		<h2>{t('Your wallet on your iPhone')}</h2>
+		<Banner is="phone" /><h2>{t('Your wallet on your iPhone')}</h2>
 		<p class="quiet">{t('Apple lets only organisations offer wallet apps. So your iPhone opens a page of this computer, and the app Keplr keeps the key there and signs. Every person’s device in your Tailscale network can open the page, not only yours. Others can look, but not sign for you.')}</p>
 		{#if net?.page}
 			<ol class="steps" style="margin:16px 0">
-				<li class="now"><div><h3>{t('Get two apps')}</h3><p class="quiet">{t('Install Tailscale and Keplr on the iPhone. Sign in to Tailscale with the account of this computer, and switch it on.')}</p></div></li>
-				<li class="now"><div><h3>{t('Make a new wallet in Keplr')}</h3><p class="quiet">{t('Only for practice, with its own 24 words on paper. Never use a wallet that holds real money.')}</p></div></li>
-				<li class="now"><div><h3>{t('Open this address in the browser inside Keplr')}</h3><p class="address"><code dir="ltr">{net.page}</code></p><Copy text={net.page} /></div></li>
-				<li class="now"><div><h3>{t('Press “Connect Keplr”')}</h3><p class="quiet">{t('Then send the new address its first coins, from your wallet here.')}</p></div></li>
+				<li class="now"><div><Banner is="install" /><h3>{t('Get two apps')}</h3><p class="quiet">{t('Install Tailscale and Keplr on the iPhone. Sign in to Tailscale with the account of this computer, and switch it on.')}</p></div></li>
+				<li class="now"><div><Banner is="paper" /><h3>{t('Make a new wallet in Keplr')}</h3><p class="quiet">{t('Only for practice, with its own 24 words on paper. Never use a wallet that holds real money.')}</p></div></li>
+				<li class="now"><div><Banner is="meet" /><h3>{t('Open this address in the browser inside Keplr')}</h3><p class="address"><code dir="ltr">{net.page}</code></p><Copy text={net.page} /></div></li>
+				<li class="now"><div><Banner is="pay" /><h3>{t('Press “Connect Keplr”')}</h3><p class="quiet">{t('Then send the new address its first coins, from your wallet here.')}</p></div></li>
 			</ol>
 			<p class="note">{t('Nobody has tried this on a real iPhone yet. If Keplr does not take the chain there, nothing is lost.')} {t('The page closes with this window, and keeps its address for the next time.')}</p>
 			<div class="acts"><button disabled={busy} onclick={() => phone(false)}>{t('Close the page')}</button></div>
@@ -133,8 +134,8 @@
 	</section>
 {:else}
 	<div class="cols">
-		<div class="block"><h2>{t('You have an invitation')}</h2><p class="quiet" style="margin:8px 0 16px">{t('It takes this app to the chain of the person who sent it.')}</p><button class="go" onclick={() => (open = 'join')}>{t('Open it')}</button></div>
-		<div class="block"><h2>{t('Invite others')}</h2><p class="quiet" style="margin:8px 0 16px">{net?.node === false ? t('This needs a chain of your own, on a computer with Linux for now.') : app.node?.chain ? t('Let friends use your chain from their own devices. You prepare it once, in about ten minutes.') : t('Begin a chain of your own first, under “My validator”.')}</p><button disabled={!net?.node || !app.node?.chain} onclick={() => (open = 'host')}>{t('Prepare it')}</button></div>
+		<div class="block"><Banner is="letter" /><h2>{t('You have an invitation')}</h2><p class="quiet" style="margin:8px 0 16px">{t('It takes this app to the chain of the person who sent it.')}</p><button class="go" onclick={() => (open = 'join')}>{t('Open it')}</button></div>
+		<div class="block"><Banner is="door" /><h2>{t('Invite others')}</h2><p class="quiet" style="margin:8px 0 16px">{net?.node === false ? t('This needs a chain of your own, on a computer with Linux for now.') : app.node?.chain ? t('Let friends use your chain from their own devices. You prepare it once, in about ten minutes.') : t('Begin a chain of your own first, under “My validator”.')}</p><button disabled={!net?.node || !app.node?.chain} onclick={() => (open = 'host')}>{t('Prepare it')}</button></div>
 	</div>
 {/if}
 
@@ -151,9 +152,9 @@
 	<Form title={t('Prepare your network for guests')} go={t('Open it to guests')} wait={t('Checking your network. Up to two minutes')} disabled={!name.trim() || !client.trim() || !secret.trim()} onclose={shut} act={async () => { app.net = await netOpen(name, client.trim(), secret.trim()); client = secret = ''; }}>
 		<p>{t('The way for guests is made by Tailscale, with an account of yours. It is free for personal use. Your guests need no account.')}</p>
 		<ol class="steps">
-			<li class="now"><div><h3>{t('Say what a guest may reach')}</h3><p class="quiet">{t('On login.tailscale.com, open “Access controls” and its text editor. If you never changed these rules, put this in place of all of it and save. If you did, add its tags and its last line, and make sure that no other rule begins with “*”.')}</p><Copy text={RULES} label={t('Copy the rules')} /></div></li>
-			<li class="now"><div><h3>{t('Make the key that writes invitations')}</h3><p class="quiet">{t('There, in the settings, open “Trust credentials”, press “Credential” and choose “OAuth”. Give it Write for “Auth Keys” with the tag tag:dukat-owner, and Read for “Policy File”, with the other Read that Tailscale asks for beside it. No other Write.')}</p></div></li>
-			<li class="now"><div><h3>{t('Bring it here')}</h3><p class="quiet">{t('It is kept on this computer only, unencrypted, in a file that just your own user can read: .dukat-net/host.json in your home folder. Never send it to anybody, and not to Claude either. To withdraw it, delete this credential at Tailscale under “Trust credentials”.')}</p>
+			<li class="now"><div><Banner is="door" /><h3>{t('Say what a guest may reach')}</h3><p class="quiet">{t('On login.tailscale.com, open “Access controls” and its text editor. If you never changed these rules, put this in place of all of it and save. If you did, add its tags and its last line, and make sure that no other rule begins with “*”.')}</p><Copy text={RULES} label={t('Copy the rules')} /></div></li>
+			<li class="now"><div><Banner is="make" /><h3>{t('Make the key that writes invitations')}</h3><p class="quiet">{t('There, in the settings, open “Trust credentials”, press “Credential” and choose “OAuth”. Give it Write for “Auth Keys” with the tag tag:dukat-owner, and Read for “Policy File”, with the other Read that Tailscale asks for beside it. No other Write.')}</p></div></li>
+			<li class="now"><div><Banner is="keys" /><h3>{t('Bring it here')}</h3><p class="quiet">{t('It is kept on this computer only, unencrypted, in a file that just your own user can read: .dukat-net/host.json in your home folder. Never send it to anybody, and not to Claude either. To withdraw it, delete this credential at Tailscale under “Trust credentials”.')}</p>
 				<label>{t('Client ID')}<input bind:value={client} autocomplete="off" spellcheck="false" /></label>
 				<label>{t('Client secret')}<input type="password" bind:value={secret} autocomplete="off" /></label>
 				<label>{t('What should your guests call this computer?')}<input bind:value={name} maxlength="32" autocomplete="off" /></label></div></li>

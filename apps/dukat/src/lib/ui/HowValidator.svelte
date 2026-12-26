@@ -1,5 +1,6 @@
 <script lang="ts">
 	// What a validator does, to try out. The rules are those of the chain (docs/FIRST-VALIDATOR.md).
+	import Banner from './Banner.svelte';
 	import { play } from '#lib/play.svelte.ts';
 	import { EXAM } from '#lib/exam.ts';
 	import { app } from '#lib/app.svelte.ts';
@@ -54,13 +55,14 @@
 	<h2>{t('One block, step by step')}</h2>
 	<p class="quiet" style="margin-top:6px">{t('A validator is a computer that makes and checks the blocks of the chain, together with the others. This happens again for every block.')}</p>
 	<ol class="stages">{#each STEPS as s, i (s.name)}<li class={i < at ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}>{t(s.name)}</li>{/each}</ol>
-	<div style="margin-top:16px"><Table {chairs} middle={t('Block {0}', round + 1)} under={at === 3 ? t('final') : t('on its way')} /></div>
+	<div style="margin-top:16px"><Banner is={(['propose', 'check', 'sign', 'stands'] as const)[at]} /></div>
+	<div style="margin-top:10px"><Table {chairs} middle={t('Block {0}', round + 1)} under={at === 3 ? t('final') : t('on its way')} /></div>
 	<p style="min-height:4.5em;margin-top:12px" aria-live="polite">{t(STEPS[at].says)}</p>
 	<div class="acts"><button class="go" onclick={on}>{at === 3 ? t('The next block') : t('Go on')}</button></div>
 </div>
 
 <div class="block">
-	<h2>{t('Who has to be awake?')}</h2>
+	<Banner is="sleeps" /><h2>{t('Who has to be awake?')}</h2>
 	<p class="quiet" style="margin-top:6px">{t('Send some of them to sleep and see what the chain does. All of them weigh the same here.')}</p>
 	<label style="margin:14px 0">{t('Validators: {0}', many)}<input type="range" min="1" max="7" bind:value={many} oninput={() => (asleep = [])} /></label>
 	<Table chairs={guests} toggle={(id) => (asleep = asleep.includes(id) ? asleep.filter((a) => a !== id) : [...asleep, id])} middle={goes ? t('Goes on') : t('Waits')} under={t('{0|is asleep|are asleep}', away)} />
@@ -68,7 +70,7 @@
 </div>
 
 <div class="block">
-	<h2>{t('What you get, and what it can cost')}</h2>
+	<Banner is="paid" /><h2>{t('What you get, and what it can cost')}</h2>
 	<dl class="facts wide" style="margin-top:14px">
 		<div><dt>{t('Your pay')}</dt><dd>{t('5% a year on what is staked with you, in test coins, a little with every block that you signed. You keep up to 10% of what others earn with you.')}</dd></div>
 		<div><dt>{t('Your computer sleeps')}</dt><dd>{t('Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. “Return to work” brings it back.')} {t('Each time costs a part of the stake: 0.1% the first time in a year, 1% the second and 5% from the third on.')}</dd></div>
@@ -79,7 +81,7 @@
 </div>
 
 <div class="block">
-	<h2>{t('The words')}</h2>
+	<Banner is="book" /><h2>{t('The words')}</h2>
 	<dl class="facts wide" style="margin-top:14px">
 		<div><dt>{t('Node')}</dt><dd>{t('The program that keeps a whole copy of the chain. Every validator is a node, and not every node is a validator.')}</dd></div>
 		<div><dt>{t('Weight')}</dt><dd>{t('The DUKT staked with a validator. It says how much its signature counts, and how often it makes a block.')}</dd></div>
@@ -90,7 +92,7 @@
 </div>
 
 <div class="block" id="exam">
-	<h2>{t('The validator’s exam')}</h2>
+	<Banner is="exam" /><h2>{t('The validator’s exam')}</h2>
 	{#if q < 0}
 		<p class="quiet" style="margin:6px 0 14px">{t('Five questions. You can try as often as you like.')}{play.kept.done.exam ? ' ' + t('You have passed it already.') : ''}</p>
 		<button class="go" onclick={begin}>{t('Begin')}</button>

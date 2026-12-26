@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The node of this computer: how it stands, what it asks for, and what can be done with it. Two pages share it.
 	import { addresses, nodeInvitation, nodeLogs, practiceMake, whyNot } from '#lib/api.ts';
+	import Banner from './Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { crowd } from '#lib/crowd.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -127,18 +128,18 @@
 		<div class="block">
 			<h2>{t('Joining a chain')}</h2>
 			<ol class="steps" style="margin-top:16px">
-				<li class="done"><div><h3>{t('Your card')}</h3><p class="quiet">{t('It names this computer and holds nothing secret. Send it to the person whose chain you join.')}</p>
+				<li class="done"><div><Banner is="card" /><h3>{t('Your card')}</h3><p class="quiet">{t('It names this computer and holds nothing secret. Send it to the person whose chain you join.')}</p>
 					<pre class="log" style="justify-self:stretch">{cardText}</pre><Copy text={cardText} label={t('Copy the card')} /></div></li>
-				<li class="now"><div><h3>{t('Their invitation')}</h3><p class="quiet">{t('They paste your card under “Network”, and the app writes a file for you. Pick it here.')}</p>
+				<li class="now"><div><Banner is="letter" /><h3>{t('Their invitation')}</h3><p class="quiet">{t('They paste your card under “Network”, and the app writes a file for you. Pick it here.')}</p>
 					<label>{t('The invitation')}<input type="file" accept=".json,.gz,application/json,application/gzip" disabled={busy} onchange={accept} /></label></div></li>
-				<li><div><h3>{t('A licence')}</h3><p class="quiet">{t('Their Assembly votes about it. You then stake {0} DUKT and sign blocks too.', nice(bond))}</p></div></li>
+				<li><div><Banner is="licence" /><h3>{t('A licence')}</h3><p class="quiet">{t('Their Assembly votes about it. You then stake {0} DUKT and sign blocks too.', nice(bond))}</p></div></li>
 			</ol>
 			<div class="acts" style="margin-top:18px"><button onclick={() => (open = 'aside')} disabled={busy}>{t('Do not join')}</button></div>
 		</div>
 	{:else}
 		<div class="cols">
-			<div class="block"><h2>{t('Begin a chain')}</h2><p class="quiet" style="margin:8px 0 16px">{t('You are its first validator and its Founder. You can let other computers in later.')}</p><button class="go" disabled={busy} onclick={() => { name = 'My laptop'; open = 'begin'; }}>{t('Begin one')}</button></div>
-			<div class="block"><h2>{t('Join a chain')}</h2><p class="quiet" style="margin:8px 0 16px">{t('Somebody in your own network runs one, and this computer becomes a second validator of it.')}</p><button disabled={busy || !ips.length} onclick={() => { name = 'My laptop'; address = ips[0]; open = 'join'; }}>{t('Join one')}</button>
+			<div class="block"><Banner is="first" /><h2>{t('Begin a chain')}</h2><p class="quiet" style="margin:8px 0 16px">{t('You are its first validator and its Founder. You can let other computers in later.')}</p><button class="go" disabled={busy} onclick={() => { name = 'My laptop'; open = 'begin'; }}>{t('Begin one')}</button></div>
+			<div class="block"><Banner is="meet" /><h2>{t('Join a chain')}</h2><p class="quiet" style="margin:8px 0 16px">{t('Somebody in your own network runs one, and this computer becomes a second validator of it.')}</p><button disabled={busy || !ips.length} onclick={() => { name = 'My laptop'; address = ips[0]; open = 'join'; }}>{t('Join one')}</button>
 				{#if !ips.length}<p class="quiet small" style="margin-top:10px">{t('This computer has no address in a private network now.')}</p>{/if}</div>
 		</div>
 		{#if node && (node.freeGb ?? 99) < 20}<p class="note" style="margin-top:14px">{t('Only {0} GB are free on this computer. A chain wants 20.', node.freeGb ?? 0)}</p>{/if}
@@ -166,17 +167,17 @@
 	{/if}
 	{#if waiting && node.answers}
 		<div class="block" style="margin-bottom:14px">
-			<h2>{t('You have a licence')}</h2>
+			<Banner is="licence" /><h2>{t('You have a licence')}</h2>
 			<p class="quiet" style="margin:8px 0 14px">{t('The Assembly lets you run a validator until {0}.', day(waiting.until))} {node.catchingUp ? t('Wait until this node has every block.') : t('You stake {0} DUKT of your own, and this computer signs blocks from then on.', nice(bond))}</p>
 			<button class="go" disabled={busy || node.catchingUp} onclick={() => { amount = bond; sure = false; open = 'validator'; }}>{t('Begin my validator')}</button>
 		</div>
 	{/if}
 	{#if seat?.jailed}
-		<div class="block" style="margin-bottom:14px"><h2>{t('It is out')}</h2><p style="margin:8px 0 14px">{t('This validator is {0}.', heard(seat.jailed))}</p>
+		<div class="block" style="margin-bottom:14px"><Banner is="sleeps" /><h2>{t('It is out')}</h2><p style="margin:8px 0 14px">{t('This validator is {0}.', heard(seat.jailed))}</p>
 			{#if seat.account === me.address}<button class="go" disabled={busy} onclick={() => app.sign({ do: 'return' }, t('It is back at work'))}>{t('Return to work')}</button>{/if}</div>
 	{/if}
 	{#if swap}
-		<div class="block" style="margin-bottom:14px"><h2>{t('The new key is ready')}</h2><p class="quiet" style="margin:8px 0 14px">{node.power > 0 ? t('The chain still counts the old key. This takes two blocks.') : t('The chain counts the new key now. The node stops for a moment and signs with it from then on.')}</p>
+		<div class="block" style="margin-bottom:14px"><Banner is="swap" /><h2>{t('The new key is ready')}</h2><p class="quiet" style="margin:8px 0 14px">{node.power > 0 ? t('The chain still counts the old key. This takes two blocks.') : t('The chain counts the new key now. The node stops for a moment and signs with it from then on.')}</p>
 			<button class="go" disabled={busy || node.power > 0} onclick={() => run(t('Changing the key.'), t('It signs with the new key now.'), { do: 'swap_key' })}>{t('Sign with the new key')}</button></div>
 	{/if}
 	{#if elsewhere && !swap}
@@ -214,7 +215,7 @@
 
 	{#if view === 'machines'}
 	<section>
-		<h2>{t('Backups')}</h2>
+		<Banner is="copies" /><h2>{t('Backups')}</h2>
 		<p class="quiet">{t('A backup holds the whole chain and the key that signs blocks. Keep it private, and never run it on a second computer.')}</p>
 		<ul class="list" style="margin-top:12px">
 			{#each backups as b (b.file)}
