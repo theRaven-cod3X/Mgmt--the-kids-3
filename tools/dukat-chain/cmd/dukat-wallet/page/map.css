@@ -1,0 +1,35 @@
+/* The map of all planets, on top of page.css and coast.css. */
+main.atlas{display:grid;gap:18px 34px;padding-block:14px 40px}
+.sight{position:relative;height:min(100vw - 24px,58dvh);min-height:260px;background:#0E1028;clip-path:var(--steps);overflow:hidden}
+.sight canvas{display:block;margin:auto;height:100%;touch-action:none;user-select:none;cursor:grab}
+#cube{aspect-ratio:1;max-width:100%;object-fit:contain}
+#chart{width:100%}
+.sight canvas:focus-visible{outline:3px solid #FFC857;outline-offset:-8px}
+.zoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}.zoom button{width:46px;min-height:46px;padding:0 0 4px;font-size:1.5rem}
+.where{position:absolute;inset:auto 0 0;padding:20px 20px 14px;color:#FBF6FF;font-weight:800;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}
+.desk{display:grid;align-content:start;gap:12px}
+.desk .kick{text-align:start}.desk h1{text-align:start;font-size:clamp(2rem,7vw,3.1rem);line-height:1.05;padding:0;overflow-wrap:anywhere}.desk h1:focus{outline:0}
+.step{display:grid;gap:12px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 auto}
+label{font-weight:800}
+input{flex:3 1 12ch;min-width:0;min-height:50px;padding:8px 14px;border:2px solid var(--rule);border-radius:0;background:var(--well);color:var(--word);font:700 1.1rem Nunito,sans-serif}
+input:focus-visible{outline:3px solid var(--hue)}
+.wrong{color:var(--bad);font-weight:750}
+#offers button{display:grid;grid-template-columns:auto 1fr;gap:0 14px;justify-content:start;text-align:start;padding:14px 18px 16px;background:var(--raise)}
+#offers button:hover{background:color-mix(in srgb,var(--raise) 78%,var(--hue))}
+#offers i{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;background:var(--here);color:var(--ink);font-style:normal;font-size:1.2rem}
+#offers b{font-size:1.15rem}#offers span{font-weight:600;color:var(--quiet)}
+#sides{display:grid;gap:2px;padding:0;margin:0;list-style:none}
+#sides li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;border-bottom:2px dotted var(--rule)}
+#sides b{overflow-wrap:anywhere}#sides small{display:block;font-size:.95rem;font-weight:600;color:var(--quiet)}#sides button{min-height:44px;padding:6px 16px 9px}
+#news{min-height:3em;font-weight:750;color:var(--hue)}
+.plain{display:inline;min-height:0;padding:0;background:none;clip-path:none;color:var(--hue);font:inherit;font-weight:800;text-decoration:underline}.plain:hover{background:none}
+@media(min-width:760px){
+  main.atlas{grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr)}
+  .sight{height:min(76dvh,620px);position:sticky;top:12px}
+}
+@media(max-width:380px){#sides li{grid-template-columns:3.6em minmax(0,1fr) auto}}
+@media(min-width:540px) and (max-height:480px){
+  main.atlas{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .sight{height:calc(100dvh - 24px);min-height:0;position:sticky;top:12px}
+}
