@@ -10,6 +10,7 @@
 	import Parts from '#lib/ui/Parts.svelte';
 	import { growing } from '#lib/shares.ts';
 	import Form from '#lib/ui/Form.svelte';
+	import Miners from '#lib/ui/Miners.svelte';
 	import Welcome from '#lib/ui/Welcome.svelte';
 	import { coins, purse, t } from '#lib/tongue.ts';
 	import type { Mining } from '#lib/types.ts';
@@ -113,6 +114,7 @@
 			<div class="block"><Banner is="paid" /><h2>{t('Who gets the fee')}</h2><Parts parts={growing()} /><p class="quiet small" style="margin-top:10px">{t('After three false answers within 30 days you rest for 30 days.')}</p></div>
 		</div>
 	{/if}
+	<Miners />
 	{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 {/if}
 {#if filling}

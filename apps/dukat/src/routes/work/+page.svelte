@@ -3,6 +3,7 @@
 	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { pay } from '#lib/pay.svelte.ts';
+	import BeforePay from '#lib/ui/BeforePay.svelte';
 	import Days from '#lib/ui/Days.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
@@ -56,6 +57,7 @@
 {#if !app.me}<Welcome />{:else}
 	<div class="head"><h1>{t('Mining and jobs')}</h1><p>{t('Four ways to do something for the chain. Choose one, or several at once.')}</p></div>
 	{#if !look}<NoChain />{:else}
+		<BeforePay />
 		<Days many={7} kinds={['mining', 'jobs', 'stake']} title={t('This week')} />
 		<div class="pair" style="margin-top:14px">
 			<section class="block work pow">

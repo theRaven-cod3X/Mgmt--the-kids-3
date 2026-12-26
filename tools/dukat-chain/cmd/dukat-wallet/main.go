@@ -228,6 +228,7 @@ func rootCommand() *cobra.Command {
 	p.addPractice(root)
 	p.addTry(root)
 	p.addPhone(root)
+	p.addMinerMachine(root)
 	p.addJobs(root)
 	p.addToday(root)
 	p.addNewVersion(root)

@@ -128,7 +128,7 @@ A chain goes on only with the version it has, so `build` stops when the reposito
 bash deploy/dukat-fresh.sh
 ```
 
-It says what is lost and what stays, and begins when you type `new chain`. That takes about a minute if the finished program came with the script, as it does with the app. The same wallets are members, the practice members too, and each gets 100 test DUKT. This computer and its [machines in containers](MACHINES.md) sign from the first block, with new keys and without any vote. The chain's name gets the next number.
+It says what is lost and what stays, and begins when you type `new chain`. That takes about a minute if the finished program came with the script, as it does with the app. The same wallets are members, the practice members too, and each gets 100 test DUKT. This computer's validator signs from the first block, with a new key and without any vote. It is the only one that signs: validators [in containers](MACHINES.md) of the old chain become [machines that mine](MINERS.md). The chain's name gets the next number.
 
 **Coins, stake, votes, the Senate, honours, licences and everything in the worlds begin again**, also the worlds recorded with `MsgRecordWorld`. The old chain is put aside whole in `~/.local/share/dukat-laptop/old`. Nothing deletes it, so look at its size now and then. If the new chain makes no block, the old one comes back. Once the new one stands, the old keys are put away, so the old chain cannot sign again. If the window closes in the middle, run the same command again.
 

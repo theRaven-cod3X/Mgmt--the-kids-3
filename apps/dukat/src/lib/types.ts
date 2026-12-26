@@ -230,7 +230,8 @@ export type Game = {
 	worlds: World[];
 	mail?: Mail;
 	/** The big world (docs/REALM.md), if this chain has one. nextAge is in seconds, or 0 in the last age. */
-	realm?: { age: string; nextAge: number };
+	/** The big world. `waits` is the wallet whose first six boards make its land, as long as it has none. */
+	realm?: { age: string; nextAge: number; waits?: string };
 	search?: { world: string; address: string; tries: number; usual?: number; seconds: number; found: boolean; nonce: number; planet?: boolean };
 	/** What opening a planet costs: the fee for whoever finds it, and that for the first land. Empty on a chain without planets. */
 	planetFee?: string;
@@ -264,9 +265,12 @@ export type Node = {
 	memoryMb?: number;
 	freeGb?: number;
 	machines: Machine[];
+	miners: Miner[];
 };
 /** A validator in a container of this computer (Machine in node.rs). */
 export type Machine = { name: string; title: string; operator: string; running: boolean; failing: boolean; answers: boolean; height: number; catchingUp: boolean; power: number; memoryMb?: number };
+/** A machine that only mines (Miner in node.rs). `stand` is what it wrote down last, and `silent` says that it was long ago. */
+export type Miner = { name: string; running: boolean; failing: boolean; silent: boolean; stand?: Mining };
 /** A finished block, seen from this computer (Block in node.rs). */
 export type Block = { height: number; time: string; txs: number; hash: string; signers: number; signed: boolean; ours: boolean };
 /** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed.
@@ -299,6 +303,7 @@ export type Mining = {
 
 export type Intent = {
 	do: string;
+	each?: string[];
 	to?: string;
 	amount?: string;
 	validator?: string;
@@ -345,7 +350,7 @@ export type PhonePage = { open: boolean; url: string; code: string | null; until
 /** One thing the node can have done (Task in node.rs). */
 export type Task =
 	| { do: 'renew'; chain: string }
-	| { do: 'machine_start' | 'machine_stop'; name: string }
+	| { do: 'machine_start' | 'machine_stop' | 'miner_start' | 'miner_stop' | 'miner_back'; name: string }
 	| { do: 'prepare' | 'upgrade' | 'keep_version' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
 	| { do: 'install'; name: string; address: string; members: string[] }
 	| { do: 'restore'; file: string }
@@ -466,8 +471,9 @@ export type Civic = {
 };
 
 /** What the desktop is told about. The words are in src-tauri/src/program.rs. */
-/** The jobs for Pip (work.go). "pip" says why there is nothing to report from this computer now. */
-export type Jobs = { pool: string; pip?: string; /** The app does them by itself on this computer, and what is in its way. */ self?: boolean; snag?: string; mine?: { jobs: string[]; duty: string; reported: boolean; earned: string } };
+/** The jobs for Pip (work.go). "pip" says why there is nothing to report from this computer now, and "before"
+ * what this wallet's validator still lacks until it is paid: "world", "board" or both. */
+export type Jobs = { pool: string; pip?: string; before?: string[]; /** The app does them by itself on this computer, and what is in its way. */ self?: boolean; snag?: string; mine?: { jobs: string[]; duty: string; reported: boolean; earned: string } };
 /** The planet that all validators grow (planet.go). Number 0: this chain has none yet. */
 export type Planet = {
 	number: number;

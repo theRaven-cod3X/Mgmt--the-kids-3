@@ -27,6 +27,7 @@ type intent struct {
 	Do        string    `json:"do"`
 	To        string    `json:"to,omitempty"`        // send: who gets it
 	Amount    string    `json:"amount,omitempty"`    // send, donate, stake, unstake: in dukáty
+	Each      []string  `json:"each,omitempty"`      // supply: several who get the same amount
 	Validator string    `json:"validator,omitempty"` // stake, unstake
 	ID        uint64    `json:"id,omitempty"`        // of a proposal; for carry_out, its place in the timelock's list
 	Choice    string    `json:"choice,omitempty"`    // vote
@@ -323,6 +324,12 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 			return nil, err
 		}
 		return g.gift(from, n)
+	case "supply":
+		n, err := amount(in.Amount)
+		if err != nil {
+			return nil, err
+		}
+		return supply(from, in.Each, n)
 	case "stake", "unstake":
 		n, err := amount(in.Amount)
 		if err != nil {

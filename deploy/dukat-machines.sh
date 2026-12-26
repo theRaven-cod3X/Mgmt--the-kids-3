@@ -294,21 +294,6 @@ up() {
   fi
 }
 
-# again makes a new machine for each one that was put aside in FOLDER, with a new signing key and the same wallet.
-# first_block gives all of them the first block of the chain that this computer's own node begins with them. Both are
-# for deploy/dukat-fresh.sh.
-again() { # FOLDER
-  local at
-  make_image "$LAPTOP/bin/dukatd"
-  for at in "$1"/machine-*/; do make_card "$(basename "$at")" "$(field "$at/card.json" operator)"; done
-}
-first_block() {
-  local name
-  python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["chain_id"])' "$LAPTOP/chain/config/genesis.json" > "$BASE/chain"
-  for name in $(machines); do cp "$LAPTOP/chain/config/genesis.json" "$BASE/$name/config/genesis.json"; done
-  wire > /dev/null
-}
-
 # stopped_for prints the checksum of the version a node has stopped for, and nothing if it has not.
 stopped_for() { # FOLDER
   [ -f "$1/data/upgrade-info.json" ] || return 0
@@ -522,7 +507,7 @@ stop() {
   systemctl --user stop "dukat-$1.service"
   write_unit "$1" off
   say "$1 stands still, and stays so after a restart. Its key and its blocks are in $BASE/$1."
-  say "A validator that is away for long loses no stake, but it has to be put back with \"dukat-wallet return\"."
+  say "A validator that is away for long loses a small part of its stake, more each time, and has to be put back with \"dukat-wallet return\"."
 }
 
 upgrade() {
@@ -592,8 +577,6 @@ case "${1:-}:$#" in
   stop:2) known "$2"; stop "$2" ;;
   logs:2) known "$2"; journal "$2" ;;
   upgrade:1) upgrade ;;
-  again:2) again "$2" ;;
-  first-block:1) first_block ;;
   remove:2) known "$2"; remove "$2" ;;
   *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
