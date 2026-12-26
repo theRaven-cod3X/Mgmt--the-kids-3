@@ -58,13 +58,6 @@ type table struct {
 }
 
 func newTable(t *testing.T, side int) *table {
-	k, ctx, w := wideWorld(t)
-	p := &table{t: t, ctx: ctx, bank: &purse{in: math.ZeroInt(), back: math.ZeroInt(), shared: math.ZeroInt()}, player: sdk.AccAddress("the player's address"),
-		key: sdk.AccAddress("the key of this game").String(), id: w.Id, gas: map[string]uint64{}}
-	k.bank, k.accounts = p.bank, anyKey{}
-	p.s = server{k}
-	rules := DefaultRules()
-	require.NoError(t, k.save(ctx, rulesKey, &rules))
 	// Life has settled on such a board, as it has when somebody found it. On a wider one the new ground is more crowded: it
 	// begins with three squares in eight alive, and the chain plays it for 2,000 generations.
 	first, lived := puzzle(5, 0).start(1), 6_000
@@ -81,7 +74,19 @@ func newTable(t *testing.T, side int) *table {
 	for range lived {
 		r.step()
 	}
-	board, whose := r.now.bytes(), threeSides(2, testSide)
+	return tableOf(t, side, r.now)
+}
+
+// tableOf is a world on which the same 512 by 512 squares lie again and again.
+func tableOf(t *testing.T, side int, life *board) *table {
+	k, ctx, w := wideWorld(t)
+	p := &table{t: t, ctx: ctx, bank: &purse{in: math.ZeroInt(), back: math.ZeroInt(), shared: math.ZeroInt()}, player: sdk.AccAddress("the player's address"),
+		key: sdk.AccAddress("the key of this game").String(), id: w.Id, gas: map[string]uint64{}}
+	k.bank, k.accounts = p.bank, anyKey{}
+	p.s = server{k}
+	rules := DefaultRules()
+	require.NoError(t, k.save(ctx, rulesKey, &rules))
+	board, whose := life.bytes(), threeSides(2, testSide)
 	for i := range board {
 		whose[1][i] &= board[i]
 		whose[2][i] &= board[i]
@@ -288,6 +293,52 @@ func TestAWideBoardIsPlayedLikeTheSmallOnes(t *testing.T) {
 	}
 }
 
+// No board can be fuller than one of blocks that stand one square apart: four squares in nine live, and all of them for ever.
+// None grows like that by chance. Whatever a round meets costs less, so nobody gets stuck in one.
+func TestTheFullestBoardFitsIntoTheFeesOfARound(t *testing.T) {
+	life := newBoard(testSide)
+	for i := range testSide * testSide {
+		if x, y := i%testSide, i/testSide; x%3 < 2 && y%3 < 2 && x < 510 && y < 510 {
+			life.set(x, y)
+		}
+	}
+	for side := testSide; side <= 16_384; side *= 2 {
+		p := tableOf(t, side, life)
+		require.NoError(t, p.try(p.open()))
+		p.block()
+		require.Len(t, p.game().Squares, testSide*testSide/4, "a full board has a most that it takes")
+		inked := []int{}
+		for i, v := range p.game().now().board {
+			if v == 0 && !p.game().now().closed[i] && len(inked) < roundStep.ink {
+				inked = append(inked, i)
+			}
+			if len(inked) == roundStep.ink {
+				break
+			}
+		}
+		asked := uint64(0)
+		for half := range 2 {
+			if half == 1 {
+				inked = p.free(5)
+			}
+			moves := []func() sdk.Msg{func() sdk.Msg { return p.draw(inked...) }, func() sdk.Msg { return p.decide(nextPip) }, func() sdk.Msg { return p.decide(nextBeep) }}
+			for _, move := range moves {
+				msg := move()
+				asked += MoveGas(msg)
+				require.NoError(t, p.try(msg))
+				if msg, ok := msg.(*MsgDrawLanterns); ok && msg.Half == uint32(half) {
+					p.block()
+				}
+			}
+		}
+		last := p.grow()
+		asked += MoveGas(last)
+		require.NoError(t, p.try(last))
+		t.Log(side, "gas", p.gas, "all moves ask for", asked)
+		require.LessOrEqual(t, asked*3/2, uint64(roundFees)*1_000, "a round can pay for all its moves, also after the price has risen")
+	}
+}
+
 func TestAWideRoundRefusesToBeCheated(t *testing.T) {
 	p := newTable(t, 512)
 	stranger := sdk.AccAddress("somebody else's addr").String()
@@ -341,4 +392,19 @@ func TestWhatLivesIsKeptShortly(t *testing.T) {
 	require.Equal(t, board, readSides(packed, 512, 2))
 	require.Less(t, len(packed), 7_000)
 	require.NotPanics(t, func() { readSides(append(packed, 0xff, 0xff), 512, 2) })
+
+	for i := range board { // a crowded one takes a quarter of a byte for each square, and no more
+		if i%3 > 0 && board[i] == 0 {
+			board[i] = []byte{2, pipCell, beepCell}[i/7%3]
+		}
+	}
+	full := writeSides(board)
+	require.Len(t, full, len(board)/4)
+	require.Equal(t, board, readSides(full, 512, 2))
+	for _, kept := range [][]byte{packed, full} {
+		var page []byte
+		js(t, `import { cellsFrom } from '../tools/dukat-chain/cmd/dukat-wallet/page/lantern-again.js';
+			console.log(JSON.stringify(Buffer.from(cellsFrom(input, 512).map((v) => (v === 1 ? 2 : v))).toString('base64')));`, kept, &page)
+		require.Equal(t, readSides(kept, 512, 2), page, "the wallet's page reads the same")
+	}
 }

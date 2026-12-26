@@ -47,9 +47,9 @@ const (
 	mostWaiting = 50
 )
 
-// roundGas is what a move of a wide round asks for beside its work: for reading and writing what lives there, once
-// when the game pays and once for the move. A crowded board takes about 1,200,000.
-const roundGas = 2_500_000
+// roundGas is what a move of a wide round asks for beside its work: for reading what lives there twice, once when the game
+// pays and once for the move, and for writing it down. The fullest board takes about 2,460,000 (writeSides).
+const roundGas = 2_750_000
 
 // What each move costs the validators to work out, on each of the six boards. A round on a wider one costs what the sixth does.
 var (
@@ -87,7 +87,7 @@ func LanternAside(board uint32) (boards, fees int64) {
 func MoveGas(msg sdk.Msg) uint64 {
 	board, work, side := uint32(0), uint64(0), 1
 	if m, ok := msg.(*MsgGrowLanterns); ok && m.Board >= lanternBoards {
-		return 2*roundGas + runGas[lanternBoards-1]
+		return roundGas + runGas[lanternBoards-1]
 	}
 	switch m := msg.(type) {
 	case *MsgDrawLanterns:
@@ -126,13 +126,25 @@ func gameKey(player sdk.AccAddress) []byte { return key(gamePrefix, "", player..
 var (
 	gamePrefix = []byte{0x11} // the lantern game each player has begun
 	duePrefix  = []byte{0x22} // the games that wait for Pip or Beep: since which block, and the player
+	// leftPrefix is what each game has left for fees, once it has paid for a move. It has a place of its own, so that a payment
+	// does not write the whole game down.
+	leftPrefix = []byte{0x23}
 )
+
+func leftKey(player sdk.AccAddress) []byte { return key(leftPrefix, "", player...) }
 
 // openGame is the game a player has begun.
 func (k Keeper) openGame(ctx context.Context, player sdk.AccAddress) (g LanternGame, err error) {
 	found, err := k.load(ctx, gameKey(player), &g)
 	if err == nil && !found {
 		err = sdkerrors.ErrNotFound.Wrap("this player has no open game")
+	}
+	if err != nil {
+		return g, err
+	}
+	left, err := k.store.OpenKVStore(ctx).Get(leftKey(player))
+	if left != nil {
+		g.Fees = string(left)
 	}
 	return g, err
 }
@@ -238,6 +250,9 @@ func (k Keeper) leaveGame(ctx context.Context, player sdk.AccAddress, g LanternG
 		if err := kv.Delete(dueKey(g.Due, player)); err != nil {
 			return back, err
 		}
+	}
+	if err := kv.Delete(leftKey(player)); err != nil {
+		return back, err
 	}
 	return back, kv.Delete(gameKey(player))
 }
@@ -591,12 +606,11 @@ func (k Keeper) PayMove(ctx context.Context, sender sdk.AccAddress, fee sdk.Coin
 	if len(fee) > 1 || cost.GT(math.NewInt(mostMoveFee)) || cost.GT(left) {
 		return sdkerrors.ErrInsufficientFee.Wrapf("this game has %s%s left for fees, and pays at most %d for a move", left, dukat.Denom, mostMoveFee)
 	}
-	g.Fees = left.Sub(cost).String()
 	who, err := address("player", player)
 	if err != nil {
 		return err
 	}
-	return k.save(ctx, gameKey(who), &g)
+	return k.store.OpenKVStore(ctx).Set(leftKey(who), []byte(left.Sub(cost).String()))
 }
 
 func (s server) LanternGame(ctx context.Context, req *QueryLanternGameRequest) (*QueryLanternGameResponse, error) {
@@ -604,9 +618,11 @@ func (s server) LanternGame(ctx context.Context, req *QueryLanternGameRequest) (
 	if err != nil {
 		return nil, err
 	}
-	res := &QueryLanternGameResponse{}
-	_, err = s.load(ctx, gameKey(player), &res.Game)
-	return res, err
+	g, err := s.openGame(ctx, player)
+	if sdkerrors.ErrNotFound.Is(err) {
+		err = nil
+	}
+	return &QueryLanternGameResponse{Game: g}, err
 }
 
 func (s server) WaitingLanterns(ctx context.Context, _ *QueryWaitingLanternsRequest) (*QueryWaitingLanternsResponse, error) {

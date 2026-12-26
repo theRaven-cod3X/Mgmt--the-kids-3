@@ -294,21 +294,31 @@ func partsOf(board []byte) (sides [3][]byte) {
 }
 
 // A wide board is mostly empty, so an open round keeps only what lives: how many squares lie before it since the last one,
-// times three, plus whose it is.
+// times three, plus whose it is. A crowded one would need more room than two bits for each square, so it is written in those.
+// The number of bytes tells which way it is, because the first way always takes fewer.
 
 func writeSides(board []byte) (out []byte) {
 	gap := uint64(0)
 	for _, v := range board {
+		if len(out) >= len(board)/4 {
+			return packSides(board)
+		}
 		if v == 0 {
 			gap++
 			continue
 		}
 		out, gap = binary.AppendUvarint(out, gap*3+uint64(sideOf(v))-1), 0
 	}
+	if len(out) >= len(board)/4 {
+		return packSides(board)
+	}
 	return out
 }
 
 func readSides(packed []byte, side int, color byte) []byte {
+	if len(packed) == side*side/4 {
+		return unpackSides(packed, color)
+	}
 	board, i := make([]byte, side*side), 0
 	for len(packed) > 0 {
 		v, n := binary.Uvarint(packed)

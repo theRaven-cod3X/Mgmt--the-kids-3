@@ -61,11 +61,12 @@ export function playedAgain(game, units = []) {
 }
 
 /** The living squares of a wide round, as the chain keeps them: how many empty ones lie before each, times three, plus whose it is
- * (../../../mining/rounds.go). @param {string} text @param {number} n @returns {Uint8Array} */
+ * (../../../mining/rounds.go). A crowded board comes in two bits for each square. @param {string} text @param {number} n @returns {Uint8Array} */
 export function cellsFrom(text, n) {
-  const board = new Uint8Array(n * n);
+  const board = new Uint8Array(n * n), kept = atob(text);
+  if (kept.length === board.length / 4) return board.map((_, i) => [0, 1, PIP_CELL, BEEP_CELL][(kept.charCodeAt(i >> 2) >> (i % 4 * 2)) & 3]);
   let at = 0, value = 0, scale = 1;
-  for (const sign of atob(text)) {
+  for (const sign of kept) {
     const byte = sign.charCodeAt(0);
     value += (byte & 127) * scale; scale *= 128;
     if (byte > 127) continue;
