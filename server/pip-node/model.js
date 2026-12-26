@@ -63,6 +63,15 @@ function call(socketPath, path, body, ms = 60_000) {
 /** One request to the model, outside the queue. @param {string} socketPath @param {unknown} body */
 export const ask = (socketPath, body) => call(socketPath, '/v1/chat/completions', body);
 
+/** Goes on with a text, outside the queue. The model speaks as it was before it learned.
+ * @param {string} socketPath @param {object} body @param {boolean} learned a lesson is loaded, and it is left out */
+export const complete = (socketPath, body, learned) => call(socketPath, '/completion', learned ? { ...body, lora: [{ id: 0, scale: 0 }] } : body);
+/** The tokens of a text. @param {string} socketPath @param {string} text @returns {Promise<number[]>} */
+export async function split(socketPath, text) {
+  const { tokens } = /** @type {{ tokens?: unknown }} */ (await call(socketPath, '/tokenize', { content: text }));
+  return Array.isArray(tokens) ? tokens.map(Number) : [];
+}
+
 /** What a model learned in a learning phase (tools/pip-learn): it replies with one token, and "tokens" says which reviewed
  * answer each one stands for. "sure" is the share of all of them that the chosen one must have.
  * @typedef {{ tokens: Record<string, string>, sure: number }} Taught */

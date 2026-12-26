@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The page that shows a phone how the validator is doing. It opens on a press and closes with the window.
 	import { phone, whyNot } from '#lib/api.ts';
+	import Banner from './Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { date, t } from '#lib/tongue.ts';
 	import type { PhonePage } from '#lib/types.ts';
@@ -28,7 +29,7 @@
 </script>
 
 <div class="block" style="margin-top:14px">
-	<div class="row"><div><h2>{t('Your validator on your phone')}</h2><p class="quiet">{t('A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.')}</p></div>
+	<Banner is="phone" /><div class="row"><div><h2>{t('Your validator on your phone')}</h2><p class="quiet">{t('A page shows your phone how this validator is doing. It only shows things: it signs, sends and changes nothing.')}</p></div>
 		{#if open}<button class="cancel" disabled={busy} onclick={() => turn('close')}>{t('Close the page')}</button>
 		{:else}<button class="go" disabled={busy} onclick={() => turn('open')}>{t('Open the page')}</button>{/if}</div>
 	{#if wrong}<p class="wrong" role="alert" style="margin-top:12px">{wrong}</p>{/if}

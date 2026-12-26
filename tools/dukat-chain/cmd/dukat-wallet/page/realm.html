@@ -76,6 +76,18 @@
     <p id="chance-words" role="status"></p>
     <p class="quiet small" id="chance-who"></p>
     <div class="acts one"><button type="button" class="go" id="chance-ask">Set me down</button><button type="button" class="go" id="chance-go">Begin there</button></div>
+    <div id="hide" hidden>
+      <p class="quiet small" id="hide-words">Or go unseen: chance sets you down on land, and you walk on without telling anybody where you are. Each walk is one proof from your computer, for 1 groš. Everybody learns only where your trip begins at the end.</p>
+      <div class="acts one"><button type="button" id="hide-ask">Set me down unseen</button></div>
+    </div>
+    <div id="unseen" hidden>
+      <h3>Go on unseen</h3>
+      <p class="small" id="unseen-left"></p>
+      <canvas id="unseen-map" width="449" height="449" tabindex="0" role="application" aria-label="Map of what one walk can reach. The arrow keys move the end of your walk by 8 steps, with Shift by one." aria-describedby="unseen-words"></canvas>
+      <p id="unseen-words" role="status"></p>
+      <div class="acts one"><button type="button" id="unseen-go">Go there unseen</button></div>
+      <p class="wrong" id="unseen-wrong" role="alert" hidden></p>
+    </div>
   </section>
 
   <form id="begin" class="block" hidden>

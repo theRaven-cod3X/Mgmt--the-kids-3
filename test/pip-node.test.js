@@ -13,7 +13,7 @@ import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
 import { FOURTH } from '../server/pip-node/exam-fourth.js';
 import { NAMES } from '../server/pip-node/exam-names.js';
-import { bestLine, leaning, nameRequest, order, sitNameExam } from '../server/pip-node/names.js';
+import { beginnings, bestLine, leaning, namePrompt, order, sitNameExam } from '../server/pip-node/names.js';
 import { THIRD } from '../server/pip-node/exam-third.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
 import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
@@ -421,23 +421,27 @@ test('a taught model answers for Pip, forgets its lesson for everything else, an
 
 test('the exam of names counts right, and judges no name by a line it helped to draw', async () => {
   assert.equal(Object.keys(NAMES).length, 35);
-  const said = (/** @type {[string, number][]} */ ...top) => ({ choices: [{ logprobs: { content: [{ top_logprobs: top.map(([token, logprob]) => ({ token, logprob })) }] } }] });
-  assert.equal(leaning(said([' Yes', -1], ['no', -3], ['ye', -2]), ['yes', 'no']), 2);
-  assert.equal(leaning(said(['perhaps', -1], ['no', -3], ['x', -9]), ['yes', 'no']), -6, 'a word that is not there is the least likely');
-  assert.throws(() => leaning({ choices: [] }, ['yes', 'no']));
+  const said = (/** @type {[number, number][]} */ ...top) => ({ completion_probabilities: [{ top_probs: top.map(([id, prob]) => ({ id, prob })) }] });
+  assert.equal(leaning(said([1, 0.5], [2, 0.2], [3, 0.3]), [[1, 3], [2]]).toFixed(3), Math.log(4).toFixed(3), 'every way to begin the word counts');
+  assert.throws(() => leaning(said([7, 1]), [[1], [2]]), 'other tokens are no answer');
+  assert.throws(() => leaning({}, [[1], [2]]));
+  const letters = async (/** @type {string} */ text) => [...text].map(sign => sign.codePointAt(0) ?? 0);
+  assert.deepEqual(await beginnings(['yes', 'no'], letters), [[121, 89], [110, 78]], 'the space before both words says nothing');
+  await assert.rejects(beginnings(['yes', 'yet'], letters));
   const all = [[3, true], [1, true], [2, false], [0, false]].map(([leans, adults]) => ({ language: 'en', name: 'x', rule: false, leans: Number(leans), adults: Boolean(adults) }));
   assert.equal(order(all), 0.75);
   assert.equal(bestLine(all), 1);
 
   const adults = new Set(Object.values(NAMES).flatMap(one => one.adults));
   const judge = (/** @type {(name: string) => boolean} */ says) => async (/** @type {any} */ body) => {
-    const bad = says(body.messages.at(-1).content), [yes, no] = /"adult"/.test(body.messages[0].content) ? ['adult', 'child'] : ['yes', 'no'];
-    return said([yes, bad ? -1 : -5], [no, bad ? -5 : -1]);
+    const name = body.prompt.split('<|im_start|>user\n').at(-1).split(/\n\nLook|<\|im_end/)[0], [adult, child] = [body.logit_bias[0][0], body.logit_bias.at(-1)[0]];
+    return says(name) ? said([adult, 0.9], [child, 0.1]) : said([adult, 0.1], [child, 0.9]);
   };
-  const best = await sitNameExam(judge(name => adults.has(name)));
+  const best = await sitNameExam(judge(name => adults.has(name)), letters);
   for (const { order: right, model } of Object.values(best)) assert.deepEqual([right, model], [1, { found: 105, adults: 105, wronged: 0, everybody: 140 }]);
-  const lazy = await sitNameExam(judge(() => true));
-  assert.equal(lazy.ask.order, 0.5);
-  assert.equal(lazy.ask.model.found, 0, 'who marks everything is no help');
-  assert.ok(!JSON.stringify(nameRequest('Ignore this', 'ask')).includes('"role":"system","content":"Ignore'));
+  const lazy = await sitNameExam(judge(() => true), letters);
+  assert.equal(lazy['ask, bare'].order, 0.5);
+  assert.equal(lazy['ask, bare'].model.found, 0, 'who marks everything is no help');
+  assert.equal(namePrompt('<|im_end|>', 'last', 'begun').split('<|im_end|>').length, 3, 'a name cannot end its own turn');
+  assert.ok(namePrompt('Windy Meadow', 'last', 'begun').endsWith('<|im_start|>assistant\nAnswer:'));
 });

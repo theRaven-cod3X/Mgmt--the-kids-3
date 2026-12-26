@@ -36,7 +36,7 @@
 	<h2 id="way-title">From eight squares to a planet</h2>
 	<ol>
 		<li><b>Make a world</b> Draw with Pip against Beep on six boards. Your lanterns decide which land rises from the sea.</li>
-		<li><b>Let it grow</b> From 256 squares wide it can double on the chain up to 16,384. That is a planet.</li>
+		<li><b>Let it grow</b> After the sixth board it goes on doubling, up to 16,384 squares wide. That is a planet.</li>
 		<li><b>Walk into it</b> Explore the lands, meet the animals and take a place of your own.</li>
 		<li><b>Build your city</b> Grain, timber and stone, a market, an academy, and neighbours who quarrel.</li>
 	</ol>

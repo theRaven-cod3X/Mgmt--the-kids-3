@@ -17,6 +17,8 @@ export function places(waits: Waits = {}, node = true): Place[] {
 		{ ...page('/worlds', t('Create the block world'), 'worlds'), main: true, pages: [] },
 		place(t('Worlds'), 'planet', [
 			page('/world', t('The Block Worlds'), 'city'),
+			page('/world/ages', t('The rising sea'), 'land'),
+			page('/world/animals', t('Spirit animals'), 'star'),
 			page('/planet', t('Planet'), 'planet'),
 			page('/life', t('Testing grounds'), 'life'),
 			page('/land', t('World maker'), 'land')
@@ -31,6 +33,7 @@ export function places(waits: Waits = {}, node = true): Place[] {
 		]),
 		place(t('Assembly'), 'assembly', [
 			page('/assembly', t('Proposals'), 'assembly'),
+			page('/treasury', t('The treasury'), 'temple'),
 			page('/juries', t('Juries'), 'juries'),
 			page('/senate', t('Senate'), 'senate'),
 			page('/common', t('Common life'), 'common')
@@ -54,9 +57,18 @@ export function places(waits: Waits = {}, node = true): Place[] {
 			: []),
 		place(t('Network'), 'network', [
 			page('/network', t('The chain'), 'cubes'),
+			page('/network/block', t('Inside a block'), 'history'),
 			page('/network/validators', t('Validators'), 'node'),
 			page('/invite', t('Invitations'), 'heart')
-		])
+		]),
+		node
+			? place(t('Settings'), 'gear', [
+					page('/settings', t('Look and messages'), 'star'),
+					page('/settings/nodes', t('Set up nodes'), 'network'),
+					page('/settings/home', t('At home'), 'home'),
+					page('/settings/vps', t('A server (VPS)'), 'machine')
+				])
+			: { ...page('/settings', t('Settings'), 'gear'), pages: [] }
 	];
 }
 /** The pages that unfold below the creature. */

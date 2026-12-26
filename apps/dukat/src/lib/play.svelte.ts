@@ -29,6 +29,8 @@ type Kept = {
 	guide: boolean;
 	/** The looks follow the seasons. */
 	seasons: boolean;
+	/** The pictures above the pages move. */
+	moving: boolean;
 	/** The desktop is told when the validator needs somebody. */
 	alarms: boolean;
 	/** The fossils found so far: how many of each kind, and the first block that had one. */
@@ -45,7 +47,7 @@ export type Away = { gone: string; news: News[] };
 export type Cheer = { id: number; quests: Quest[]; stars?: { name: string; n: number }; xp: number; level?: number; chapters?: Chapter[]; fossil?: string };
 
 class Play {
-	kept = $state<Kept>({ done: {}, counts: {}, stars: {}, duel: { day: '', best: 0, won: false }, seen: { chain: '', height: 0 }, party: true, guide: true, seasons: true, alarms: true, fossils: {}, dug: { chain: '', height: 0, n: 0 }, story: {}, visit: null });
+	kept = $state<Kept>({ done: {}, counts: {}, stars: {}, duel: { day: '', best: 0, won: false }, seen: { chain: '', height: 0 }, party: true, guide: true, seasons: true, moving: true, alarms: true, fossils: {}, dug: { chain: '', height: 0, n: 0 }, story: {}, visit: null });
 	/** What waits to be told, oldest first. */
 	cheers = $state<Cheer[]>([]);
 	blocks = $state.raw<Block[]>([]);
@@ -173,7 +175,7 @@ class Play {
 	duel = $derived(this.kept.duel.day === today() ? this.kept.duel : null);
 
 	/** Turns something on or off. */
-	set(what: 'party' | 'guide' | 'seasons' | 'alarms', on: boolean) {
+	set(what: 'party' | 'guide' | 'seasons' | 'moving' | 'alarms', on: boolean) {
 		this.kept[what] = on;
 		this.#keep();
 	}

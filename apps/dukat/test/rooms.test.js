@@ -8,10 +8,10 @@ const ROUTES = new URL('../src/routes/', import.meta.url);
 const pages = readdirSync(ROUTES, { recursive: true }).filter((f) => f.endsWith('+page.svelte')).map((f) => '/' + f.replace(/\/?\+page\.svelte$/, ''));
 const listed = (all) => all.flatMap((p) => (p.pages.length ? p.pages : [p])).map((p) => p.at);
 
-test('each page stands in the list once, beside the introduction and the settings', () => {
+test('each page stands in the list once, beside the introduction', () => {
 	const all = [...listed(places()), ...yours().map((p) => p.at)];
 	assert.equal(new Set(all).size, all.length);
-	assert.deepEqual([...all, '/begin', '/settings'].sort(), pages.sort());
+	assert.deepEqual([...all, '/begin'].sort(), pages.sort());
 });
 
 test('a closed place counts what waits inside, and a device without a node has no validator page', () => {
@@ -20,8 +20,8 @@ test('a closed place counts what waits inside, and a device without a node has n
 	assert.equal(placeOf(all, '/senate').pages.find((p) => p.at === '/juries').n, 1);
 	assert.equal(placeOf(all, '/wallet').n, 0);
 	const phone = places({}, false);
-	assert.ok(!listed(phone).some((at) => at.startsWith('/node') || at === '/work/mining'));
-	assert.deepEqual(phone.slice(-2).map((p) => p.at), ['/work', '/network']);
+	assert.ok(!listed(phone).some((at) => at.startsWith('/node') || at === '/work/mining' || at.startsWith('/settings/')));
+	assert.deepEqual(phone.slice(-3).map((p) => p.at), ['/work', '/network', '/settings']);
 });
 
 test('Ctrl and a digit open a place, and then its next page, once round', () => {

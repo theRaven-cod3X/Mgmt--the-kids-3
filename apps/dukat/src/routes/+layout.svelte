@@ -20,6 +20,8 @@
 	import Guide from '#lib/ui/Guide.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import Proof from '#lib/ui/Proof.svelte';
+	import { ABOVE } from '#lib/scenes.ts';
+	import Scene from '#lib/ui/Scene.svelte';
 	import Season from '#lib/ui/Season.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
@@ -170,13 +172,14 @@
 		<div class="foot">
 			<p class="beat {beat.look}"><i></i>{beat.says}</p>
 			{#if app.node?.chainId}<p>{app.node.chainId}</p>{/if}
-			<p>{#if app.version.is}{t('Version {0}', app.version.is)} ·{' '}{/if}<a href="/settings" aria-current={here('/settings')}>{t('Settings')}</a></p>
+			{#if app.version.is}<p>{t('Version {0}', app.version.is)}</p>{/if}
 			<p>{t('Test coins. They are worth nothing, and nobody can buy or sell them.')}</p>
 		</div>
 	</div>
 	{#if play.kept.seasons}<Season />{/if}
 	<main class="room" bind:this={room}>
 		{#if app.ready}
+			{#if ABOVE[path]}{#key path}<div class="above"><Scene name={ABOVE[path]} /></div>{/key}{/if}
 			<svelte:boundary>
 				{@render children()}
 				{#snippet failed(_, again)}
@@ -189,7 +192,7 @@
 {/if}
 <Sign />
 {#if renewing}
-	<Form title={t('Open the new version?')} go={t('Open it')} act={versionOpen} onclose={() => (renewing = false)}>
+	<Form is="grows" title={t('Open the new version?')} go={t('Open it')} act={versionOpen} onclose={() => (renewing = false)}>
 		<p>{t('Another version of this app was installed while this window was open. This window closes, and the new one opens.')}</p>
 		<p class="quiet">{t('Your node goes on, and your wallets stay as they are. If you are on a trip in the big world, hand it in first, because it ends with this window.')}</p>
 	</Form>

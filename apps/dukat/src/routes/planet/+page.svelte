@@ -9,6 +9,7 @@
 	import { coins, nice, t } from '#lib/tongue.ts';
 	import type { Planet } from '#lib/types.ts';
 	import { count, day, square, until } from '#lib/words.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Today from '#lib/ui/Today.svelte';
 	import Views from '#lib/ui/Views.svelte';
@@ -102,7 +103,7 @@
 		<p class="quiet small" style="margin-top:8px">{planet.left ? t('The next planet begins by itself as soon as this one is ready.') : t('Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.')}</p>
 	</div>
 	{#if planet.left}
-		<div class="block" style="margin-top:14px"><h2>{race ? t('The race for new ground') : t('Nobody looks for new ground now')}</h2>
+		<div class="block" style="margin-top:14px">{#if race}<Banner is="race" />{/if}<h2>{race ? t('The race for new ground') : t('Nobody looks for new ground now')}</h2>
 			{#if race}<p style="margin-top:8px">{race.won ? t('A validator has found the drawing.') : t('The validators’ computers look for a drawing that still develops in generation {0}.', race.target)} {t('At generation {0} the planet grows to {1} squares.', race.until, square(race.side))}</p>{/if}
 		</div>
 	{/if}
@@ -116,7 +117,7 @@
 		</ul>
 	</section>
 	<section>
-		<h2>{t('False drawings')}</h2>
+		<Banner is="falsely" /><h2>{t('False drawings')}</h2>
 		<p class="quiet">{t('Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.')}</p>
 		<ul class="list" style="margin-top:12px">
 			{#each planet.faults as f, i (i)}
@@ -127,7 +128,7 @@
 		</ul>
 	</section>
 	<section>
-		<h2>{t('Whose worlds grow here')}</h2>
+		<Banner is="planted" /><h2>{t('Whose worlds grow here')}</h2>
 		<p class="quiet">{t('Worlds won against Pip are planted once they have settled. Their owners keep them as they are.')}</p>
 		<ul class="list" style="margin-top:12px">
 			{#each planet.planted as w (w.world)}

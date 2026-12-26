@@ -62,14 +62,14 @@
 
 {#if open === 'new' || open === 'old'}<NewWallet how={open} onclose={close} />{/if}
 {#if open === 'lock'}
-	<Form title={t('Change the passphrase')} go={t('Change it')} act={renew} onclose={leave}>
+	<Form is="unlock" title={t('Change the passphrase')} go={t('Change it')} act={renew} onclose={leave}>
 		<label>{t('The passphrase now')}<input type="password" bind:value={passphrase} required autocomplete="off" /></label>
 		<NewPass bind:value={next} bind:again label={t('The new passphrase')} />
 		<p class="quiet small">{t('The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.')}</p>
 	</Form>
 {/if}
 {#if open === 'forget' && app.me}
-	<Form title={t('Forget “{0}” here?', app.me.name)} go={t('Forget it')} danger act={forget} onclose={close}>
+	<Form is="dark" title={t('Forget “{0}” here?', app.me.name)} go={t('Forget it')} danger act={forget} onclose={close}>
 		<p>{t('Its key is deleted from this computer. Only its 24 words bring it back. Without them the coins are gone, and so is a validator that belongs to it.')}</p>
 		<label>{t('Passphrase')}<input type="password" bind:value={passphrase} required autocomplete="off" /></label>
 	</Form>

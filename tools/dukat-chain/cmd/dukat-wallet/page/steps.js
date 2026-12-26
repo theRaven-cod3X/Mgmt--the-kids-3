@@ -4,19 +4,19 @@
 export const PLANET = 16384;
 /**
  * What this asks about a world, and about the search.
- * @typedef {{ id: string, settled: boolean, side: number, generations: number, stake?: string, asked?: unknown, playing?: unknown, next?: unknown, sought?: { mine: boolean }, opens?: boolean, joins?: boolean, planet?: unknown }} World
+ * @typedef {{ id: string, settled: boolean, side: number, generations: number, stake?: string, asked?: unknown, playing?: unknown, next?: unknown, waits?: unknown, sought?: { mine: boolean }, opens?: boolean, joins?: boolean, planet?: unknown }} World
  * @typedef {{ world: string, found: boolean, planet?: boolean }} Search
  */
 
 /** How many of a step's three stages are done: opened by a transaction, mined by a computer, checked by all validators.
  * @param {string} step @returns {number | undefined} */
-export const stageOf = (step) => /** @type {Record<string, number>} */ ({ grow: 0, stake: 1, look: 1, looking: 1, finish: 2, playing: 2 })[step];
+export const stageOf = (step) => /** @type {Record<string, number>} */ ({ lanterns: 0, grow: 0, stake: 1, look: 1, looking: 1, finish: 2, playing: 2 })[step];
 
 /**
  * The next step of the player's own world.
  * @param {World} w the world, as dukat-wallet shows it
  * @param {Search | null | undefined} search what this computer looks for now
- * @returns {'pip' | 'finish' | 'looking' | 'look' | 'stake' | 'playing' | 'planet-found' | 'planet-looking' | 'planet-look' | 'grow' | 'join' | 'planet' | 'visit' | 'done' | 'vote' | 'empty'}
+ * @returns {'pip' | 'finish' | 'looking' | 'look' | 'stake' | 'playing' | 'planet-found' | 'planet-looking' | 'planet-look' | 'lanterns' | 'grow' | 'join' | 'planet' | 'visit' | 'done' | 'vote' | 'empty'}
  */
 export function nextStep(w, search) {
   const mine = search?.world === w.id ? search : null;
@@ -26,6 +26,7 @@ export function nextStep(w, search) {
   if (w.asked) return bigger?.found ? 'finish' : bigger ? 'looking' : w.stake ? 'look' : 'stake';
   if (w.playing) return 'playing';
   if (w.sought?.mine) return planet ? 'planet-looking' : 'planet-look';
+  if (w.waits) return 'lanterns'; // before anything else, also on the widest board
   if (w.next) return 'grow';
   if (!w.generations) return 'empty';
   if (w.side < PLANET) return 'vote';

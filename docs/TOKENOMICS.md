@@ -71,6 +71,7 @@ The Founder's choice of 20 December 2026 (docs/REWARDS-PROPOSAL.md, option A):
 - **New ground for the planet** earns its finder a quarter of the other third of that budget, or what is left of it. What nobody earns can wait for later finders, up to two days' worth.
 - **The contributor pool's budget for a day** is a 365th of what was free in the pool when the year began and of everything that has come in since. What is not paid stays in the pool, and what is promised for training work is kept aside first.
 - **The fee for growing a world** comes from its owner and is shared in nine parts: six for the solver who found the bigger board, two for the validators by their stake, and one for the contributor pool.
+- Staying away costs a validator 0.1%, 1% and then 5% of its stake within a year. A solver's false answer burns 5% of its stake, and three in 30 days mean a rest of 30 days.
 - On Neutron's testnet, `contracts/dukat-rewards` holds the reserve, the bonds, the 5% and the tasks. That contract pays every bonded dukát and does not look at signed blocks.
 
 ## What does not change

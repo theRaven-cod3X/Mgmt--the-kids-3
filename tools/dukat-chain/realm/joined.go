@@ -300,11 +300,11 @@ func (s server) JoinMap(ctx context.Context, msg *MsgJoinMap) (*MsgJoinMapRespon
 		}
 		if ask = ask || j.Owner != msg.Owner; ask {
 			j.Offers, j.Drawn = nil, 0
-		} else if j.Name == name {
+		} else if j.Name == name && j.Adult == msg.Adult {
 			return nil, sdkerrors.ErrInvalidRequest.Wrap("the three places stay the same for a week")
 		}
 	}
-	j.Owner, j.Name = msg.Owner, name
+	j.Owner, j.Name, j.Adult = msg.Owner, name, msg.Adult
 	if ask {
 		if err := kv.Set(seekingAt(sdk.UnwrapSDKContext(ctx).BlockHeight(), msg.World), []byte{1}); err != nil {
 			return nil, err
@@ -401,7 +401,8 @@ func (s server) TakePlace(ctx context.Context, msg *MsgTakePlace) (*MsgTakePlace
 		return nil, sdkerrors.ErrLogic.Wrap("this planet has no first land")
 	}
 	at := now.BlockTime().Unix()
-	p := &Planet{Name: j.Name, Seed: j.Seed, Founder: msg.Owner, World: msg.World, Nonce: j.Nonce, Height: now.BlockHeight(), Born: at, First: uint32(first.Land()), Board: j.Board}
+	p := &Planet{Seed: j.Seed, Founder: msg.Owner, World: msg.World, Nonce: j.Nonce, Height: now.BlockHeight(), Born: at, First: uint32(first.Land()), Board: j.Board}
+	p.call(j.Name, j.Adult)
 	born, err := s.lay(ctx, p, place)
 	if err != nil {
 		return nil, err

@@ -25,7 +25,7 @@ The list on the left has six places: **Home**, **Create the block world**, **Wor
 | Wallet | Make a wallet or bring one back from its 24 words, send (also to your other wallets and to validators by name), receive, stake, collect. **What happened** lists what the wallet signed and was sent, up to the newest 25. **Your wallets** is where you change to another one, make or bring back one more, lock them, change the passphrase, or forget one |
 | Staking | Stake with a validator, take it back, move it to another one, collect |
 | Coins and prices | One coin with two names, what a world, a planet, its first land and a payment cost now, and who receives a growth fee and a gift. Prices that a later version of the chain will ask are marked *Planned* |
-| Mining and jobs | **All work**: the four ways to do something for the chain, what each brings, how it stands, and what came in this week ([below](#mining-jobs-and-gifts)). **Mining** (Proof of Work): a switch that lets this computer find the bigger boards owners ask for, and hand them in, without a press ([below](#mining-by-itself)). **Pip and Beep** (Proof of Game): what the computer does for them beside blocks, today's job and what was earned. **Proofs** (zero knowledge): what is being prepared. The chain cannot do it yet, and the page says so |
+| Mining and jobs | **All work**: the four ways to do something for the chain, what each brings, how it stands, and what came in this week ([below](#mining-jobs-and-gifts)). **Mining** (Proof of Work): a switch that lets this computer find the bigger boards owners ask for, and hand them in, without a press ([below](#mining-by-itself)). **Pip and Beep** (Proof of Game): the two roles a validator can take, *Teach Pip* and *Play the part of Beep*, today's job and what was earned. **Proofs** (zero knowledge): what is being prepared. The chain cannot do it yet, and the page says so |
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one, or to hurry new code that cannot wait for two votes. Leave the DAO, or stay when the game's server gives notice. *Try it on a copy* shows what a proposal would change today, before it is sent or voted on: the node carries it out in its memory, and nothing is signed. The ten practice members are switched on and off here |
 | Juries | Bring a case, draw the jury, seal an answer, open it once the time to seal is over, close, appeal, sit on a citizens' panel. What was sealed is worked out again from the wallet's key, so any computer with that wallet can open it |
 | Senate | The 27 seats. Stand for one, back others, seal your ballot and open it, and see the count. Write to the Senate. Senators answer, publish, take a position and can pause the game's writes ([rules](../tools/dukat-chain/README.md#the-senate)) |
@@ -36,10 +36,11 @@ The list on the left has six places: **Home**, **Create the block world**, **Wor
 | The Block Worlds | The game itself, in this window. **Walk into the world** opens [Slovjacko](REALM.md), **Enter Kocúrkovo, your city** the [city for practice](REALM.md#a-city-to-try), and a third button the [harbour](REALM.md), where ships sail to other planets. *Whole screen* gives it the whole screen. The wallet chosen in the app plays ([how](#the-game-in-the-window)); without one you walk as a guest who keeps nothing. *Open it in the browser* opens the same pages where Keplr plays. If the package was made with Godot, the older drawing of the same world is at the end of the room ([how it is made](WORLD-DOORS.md#the-frame-made-with-godot)). The pages answer on this computer only and end with the app |
 | Planet | The world that all validators grow together ([PLANET.md](PLANET.md)): its picture, the generation, the race for new ground, who found which, which validators sent false drawings and what that cost them, and whose worlds were planted. **Show me my world** points at the place on the picture where yours was planted, and at the next one if you have several there. From the second planet on you can also look at the finished ones. A chain that has no planet yet says so, and nothing else is there. The second view is [the world of the day](WORLD-OF-THE-DAY.md), where you can pick a colour before noon |
 | My validator | Five pages. **My validator** begins with *the block that grows now*: the newest block of the chain that has a seed, whoever made it. A block has its seed, its own fingerprint, from the moment a validator proposes it. Its generations follow the clock of the chain, so the picture is never behind, also after another room or a closed window, and it comes to rest before the next block. Below it stands *the next block*, which has no seed yet: who proposes it and what waits to go in. *Finished blocks* is a list of its own with who made and signed them and what the newest ones left. The lighthouse and five hearts tell what the validator needs. **Stake and pay** shows who stands behind it, its terms, and its pay by the day. **Health** explains the hearts, how many blocks it may still miss, and what staying away or signing twice costs. A card of its own shows the search for your world, because a validator signs blocks and does not solve them. If [machines](MACHINES.md) run beside this validator, a list shows all of them, whether each signs, and whether the chain could do without one more. Each has *Start* and *Stop*. *End this chain and begin a new one* takes them along (`deploy/dukat-fresh.sh`). The first page also [opens the page for your phone](#your-validator-on-your-phone). **Machines and backups** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, go on with a new version of the chain, begin again, put a chain away |
-| Network | **The chain** at a glance: its newest block, members, worlds, validators and treasury, and what happens when a validator sleeps. **Validators** shows every one and how well it works, opens your computer to your network, and lets another computer in |
+| Network | **The chain** at a glance: its newest block, members, worlds, validators and treasury, and what happens when a validator sleeps. **Validators** shows every one and how well it works |
+| Settings | **Look and messages**: the language, the helpers, the messages, and what goes on in the background. **Set up nodes** shows your nodes and how they are joined. **At home** and **A server (VPS)** bring in one more, [step by step](#more-nodes-of-your-own) |
 | Invitations | Go to somebody else's chain with an invitation, or let guests use yours from their own devices, and send them their first coins ([guide](DEVICES.md)) |
 
-Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit from 1 to 8 open a place, in the order of the list. Pressed again, they go on to its next page. Ctrl+0 opens the quests.
+Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit from 1 to 9 open a place, in the order of the list. Pressed again, they go on to its next page. Ctrl+0 opens the quests.
 
 ### The game in the window
 
@@ -53,7 +54,7 @@ A groš is a hundredth of a dukát, and the same coin. The window shows every am
 
 ## Mining, jobs and gifts
 
-*Mining and jobs* shows the four ways to do something for the chain, each with what it needs, what it brings and how it stands now: stake (Proof of Stake), mine boards (Proof of Work), teach Pip's model (the useful part of Proof of Game; playing never pays), or run a validator. A validator needs 1,000 DUKT of its own and a licence. With an invitation others can connect to it and mine through it, and it can mine as well.
+*Mining and jobs* shows the four ways to do something for the chain, each with what it needs, what it brings and how it stands now: stake (Proof of Stake), mine boards (Proof of Work), teach Pip's model (the useful part of Proof of Game; playing never pays), or run a validator. A validator needs 1,000 DUKT of its own and a licence. With an invitation others can connect to it and mine through it, and it can mine as well. The jobs for Pip and Beep belong to a validator too, which may take none, one or several, under *Pip and Beep*. Whoever plays the part of Beep lets the computer's AI choose his plans for the next day, and sends what Pip and Beep decide in lantern games whose player has closed the app ([decider.go](../tools/dukat-chain/cmd/dukat-wallet/decider.go)). The app does the jobs by itself while it runs, with a key of their own ([chores.go](../tools/dukat-chain/cmd/dukat-wallet/chores.go)).
 
 The chain keeps no history of a wallet's pay. So the app looks once a minute at what mining, jobs and staking have brought, and keeps the last 60 days on this computer (`src/lib/pay.ts`). The record begins on the day this version first runs. What came while the app was closed is shared out over those days.
 
@@ -62,6 +63,15 @@ The chain keeps no history of a wallet's pay. So the app looks once a minute at 
 ## Colours
 
 The window has the indigo of Slovak blue print, by night and by day, with the cream of its flowers for the button to press. The kinds of work keep one colour each everywhere: orange for mining, green for jobs, blue for staking, violet for proofs. All of them are variables at the top of `src/app.css`. The game keeps its own night colours.
+
+## Pictures that move
+
+Every page has a banner in pixel art, and every large step has a picture of its own, for example each step of setting up a validator. They are drawn by code, so they cost no download and follow the width of the window.
+
+- [pixels.ts](../apps/dukat/src/lib/pixels.ts) is the brush and the colours, [scenes.ts](../apps/dukat/src/lib/scenes.ts) holds the figures and pictures, and `ABOVE` in it says which banner belongs to which page. [animals.ts](../apps/dukat/src/lib/animals.ts) draws the spirit animals from the game's own models.
+- Put a picture into a page with `<Banner is="name" />` from `src/lib/ui`. A picture is only decoration: screen readers skip it, so the text must say everything.
+- They stand still when the system asks for less motion or "The pictures move" is off in the settings, and they rest while nobody sees them.
+- `npm test` draws every picture at three widths and checks that every banner has its page.
 
 ## Quests, XP and levels
 
@@ -90,7 +100,7 @@ The code is in `src/lib/guide.ts`, `story.ts`, `away.ts`, `fossils.ts`, `season.
 
 ## Language
 
-The app starts in English. **Settings**, below the list of places, switches it to any of the 35 languages of the website, and this computer keeps the choice. Arabic, Hebrew, Persian and Urdu run from right to left. Boards, addresses and commands keep their direction.
+The app starts in English. **Settings**, the last of the places, switches it to any of the 35 languages of the website, and this computer keeps the choice. Arabic, Hebrew, Persian and Urdu run from right to left. Boards, addresses and commands keep their direction.
 
 - Each language is one file, `src/lib/tongues/xx.ts`, and the English text is the key. The window loads only the language it shows. `npm test` fails when a text is missing, left over or without its blanks.
 - `{0|block|blocks}` is a number with its word. A language gives one, two or three words, as many as it needs. A word that begins with `~` touches the number.
@@ -129,9 +139,9 @@ Both computers have to be in one private network: the same home, or a network li
 
 | | On the computer that has the chain (A) | On the new computer (B) |
 | --- | --- | --- |
-| 1 | **Network**, *Open it* | **Wallet**, *Make a wallet* |
+| 1 | **Settings**, *At home*, *Open it* | **Wallet**, *Make a wallet* |
 | 2 | | **My validator**, *Join one*. Send the card to A. It holds nothing secret |
-| 3 | **Network**: paste the card, *Write the invitation*. Send the file to B | |
+| 3 | **Settings**, *At home*: paste the card, *Write the invitation*. Send the file to B | |
 | 4 | *Propose them as a member*, then vote in the **Assembly**, hand the decision on and carry it out | **My validator**: pick the invitation. The node fetches every block |
 | 5 | *Propose a licence*, and once more vote, hand on and carry out | |
 | 6 | | *Begin my validator* with 1,000 DUKT. It signs from the next block but one |
@@ -147,6 +157,17 @@ The chain gives a licence only to somebody who has been a member for 30 of the C
 **After an upgrade the invitation is a bigger file**, `.tar.gz`. A new computer cannot read blocks that an older program made, so the file brings a copy of the chain as it is now, and the new node goes on from there. It holds no key. The node stands still for a few seconds while the copy is made, and both computers need the same version of the app. Send the file soon, because the way to the newest block grows with every day.
 
 **No second computer at hand?** Up to six more validators can run [in containers on this one](MACHINES.md).
+
+### More nodes of your own
+
+**Settings**, *Set up nodes*, is for computers that are all yours. A new node first only follows the chain: it keeps every block and needs no coins. It becomes a validator later, with the steps above, if you want that.
+
+- **At home**: the other computer has Dukát too, and the steps are those of the table.
+- **A server (VPS)**: it has no screen. It needs Linux with systemd on x86_64, about 4 GB of memory, 20 GB of free disk, Tailscale, and a user who is not root. The app writes four lines, two for this computer and two for the server, and you run them. The first copies the program and `dukat-laptop.sh` through your own `ssh`. The second makes the signing key on the server and prints its public card, which you paste into the app. The third brings the invitation. The last asks for your password there, because without `loginctl enable-linger` a server stops your services when you log out, and then starts the node.
+
+The app never signs in to the server and never asks for its password, a Tailscale key or recovery words. No key is copied. Lines appear only for an address that Tailscale gives (100.64.0.0/10). The wallet you pick owns the node. Once it has a licence, *Begin its validator* signs with that wallet on this computer. Do this only when `dukat-laptop status` on the server shows the same block as here, because a validator that lacks blocks misses them.
+
+The app cannot see how far a node elsewhere is. It shows how many computers are connected. While this computer holds a third of the weight or more, the chain stands still when it sleeps.
 
 In the terminal the same steps are `dukat-laptop open`, `card`, `let-in` and `accept`, and `dukat-laptop` without anything lists them.
 

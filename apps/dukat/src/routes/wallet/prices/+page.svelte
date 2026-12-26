@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The coin and its small name, what things cost on this chain, and who receives it.
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { gift, growing } from '#lib/shares.ts';
@@ -20,9 +21,9 @@
 			[t('Deposit'), game?.minStake]
 		] as [string, string | undefined][]).filter(([, fee]) => fee && !nothing(fee))
 	);
-	const PLANS = $derived([
+	const GAMES = $derived([
 		{ name: t('The lantern game'), says: t('Groš for each of the six boards. You sign once for the whole game.'), bars: [['8', 1], ['16', 2], ['32', 3], ['64', 4], ['128', 5], ['256', 6]] as [string, number][] },
-		{ name: t('Camps in the big world'), says: t('Groš. Each further camp costs double, and a camp cannot be moved.'), bars: [['1', 20], ['2', 40], ['3', 80]] as [string, number][] }
+		{ name: t('Camps in the big world'), says: t('Groš. Each further camp costs double, and a camp cannot be moved.'), bars: [['1', 20], ['2', 40], ['3', 80], ['4', 160]] as [string, number][] }
 	]);
 </script>
 
@@ -32,17 +33,17 @@
 	{#if !app.look}<NoChain />{:else}
 		<div class="pair">
 			<div class="block"><h2>{t('What things cost now')}</h2><dl class="lines">{#each costs as [what, fee] (what)}<div><dt>{what}</dt><dd>{coins(fee)}</dd></div>{/each}</dl></div>
-			{#if game?.mail?.groups.length}<div class="block"><h2>{t('Payments')}</h2>
+			{#if game?.mail?.groups.length}<div class="block"><Banner is="pay" /><h2>{t('Payments')}</h2>
 				<dl class="lines">{#each game.mail.groups as g (g.side)}<div><dt>{g.upTo ? '≤ ' + coins(g.upTo) : t('More')} · {square(g.side)}</dt><dd>{coins(g.fee)}</dd></div>{/each}</dl></div>{/if}
 		</div>
 	{/if}
 	<div class="pair">
-		<div class="block"><h2>{t('Growing a world')}</h2><div><Parts parts={growing()} /></div></div>
-		<div class="block"><h2>{t('A gift')}</h2><div><Parts parts={gift()} /></div></div>
+		<div class="block"><Banner is="grows" /><h2>{t('Growing a world')}</h2><div><Parts parts={growing()} /></div></div>
+		<div class="block"><Banner is="donate" /><h2>{t('A gift')}</h2><div><Parts parts={gift()} /></div></div>
 	</div>
 	<div class="pair">
-		{#each PLANS as p (p.name)}
-			<div class="block"><div class="between"><h2>{p.name}</h2><span class="soon">{t('Planned')}</span></div><p class="quiet">{p.says}</p>
+		{#each GAMES as p (p.name)}
+			<div class="block"><h2>{p.name}</h2><p class="quiet">{p.says}</p>
 				<ol class="cost">{#each p.bars as [name, n] (name)}<li><b>{n}</b><i aria-hidden="true" style:height="{(90 * n) / p.bars[p.bars.length - 1][1]}px"></i><small>{name}</small></li>{/each}</ol></div>
 		{/each}
 	</div>

@@ -2,6 +2,7 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { CHAPTERS, isDone, LEVELS, offered, QUESTS, STAR_XP } from '#lib/quests.ts';
 	import { count } from '#lib/words.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import Creature from '#lib/ui/Creature.svelte';
 	import Next from '#lib/ui/Next.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
@@ -57,7 +58,7 @@
 </section>
 
 <section>
-	<h2>{t('The creatures')}</h2>
+	<Banner is="grows" /><h2>{t('The creatures')}</h2>
 	<p class="quiet">{t('Each level is a creature of the Game of Life. They live by its rule, also here.')}</p>
 	<ol class="creatures">
 		{#each LEVELS as l, i (l.name)}

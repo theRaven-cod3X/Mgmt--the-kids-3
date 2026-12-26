@@ -3,7 +3,7 @@
 // that goes to the chain. The rule is in rules/planet-atlas.js, the same file as on the website, and realm/atlas.go has the
 // same for the chain.
 import { ask, begin as start, block, landed, page, press, tell as told, whyNot } from './keplr.js';
-import { rudeText } from './rules/nickname.js';
+import { adultName, rudeText } from './rules/nickname.js';
 import { VIEW, PLANET, look, painted } from './rules/planet-map.js';
 import { SIDES, around, at, commonSeed, crossings, first, lay, left, nextDoor, offers, planetName, readyName, ring } from './rules/planet-atlas.js';
 import { planetCube } from './rules/planet-cube.js';
@@ -30,7 +30,7 @@ function kept() {
 }
 const same = (a, b) => a.e === b.e && a.s === b.s, among = (list, p) => list.some((q) => same(p, q));
 /** Own worlds from the lantern game that still have the name the chain gave them. Their owner may name each once. */
-const nameless = (got) => got.spots.filter((p) => p.mine && p.world && p.name === readyName(p.world)).map((p) => p.world);
+const nameless = (got) => got.spots.filter((p) => p.mine && p.world && !p.adult && p.name === readyName(p.world)).map((p) => p.world);
 /** What the chain says about this wallet's map, or null on the practice map. @type {any} */
 let real = null;
 const linked = new URLSearchParams(location.hash.slice(1)).get('world'); // from the game's page
@@ -190,6 +190,7 @@ function write(focus = false) {
     $('where').textContent = '';
   } else if (stage === 'new') {
     const lies = real && real.spots.find((q) => q.mine && q.world === state.world);
+    $('instead').textContent = readyName(state.world || state.seed);
     $('title').textContent = lies ? lies.name : state.own.length ? 'Another planet of your own' : 'A planet of your own';
     $('says').textContent = lies ? `Block ${num(lies.block)} recorded this world, and the transaction chose its place on the map. You can give it a name of your own, once.` : `Your board has grown to ${num(PLANET)} squares each way. Now it is a planet. Give it a name.`;
     $('give').textContent = lies ? 'Give it this name' : 'Find its place';
@@ -236,15 +237,24 @@ function write(focus = false) {
 }
 
 // ---------- what happens ----------
-function begin() { state.seed = chance(); stage = 'new'; wide = false; $('name').value = readyName(state.seed); $('wrong').hidden = true; cubed = ''; }
-$('other-name').addEventListener('click', () => { $('name').value = readyName(chance()); $('wrong').hidden = true; });
+function begin() { state.seed = chance(); stage = 'new'; wide = false; $('name').value = readyName(state.seed); $('adult').checked = false; $('wrong').hidden = true; cubed = ''; }
+$('other-name').addEventListener('click', () => { $('name').value = readyName(chance()); $('wrong').hidden = true; $('adult').checked = false; });
+$('name').addEventListener('input', () => { if (adultName($('name').value)) $('adult').checked = true; });
+/** Whether 18+ names are shown. The program keeps it for all its pages. */
+let adults = false;
+const switched = ({ adult }) => { adults = $('adults').checked = adult; shown = ''; };
+ask('names').then(switched, () => { $('adults').disabled = true; });
+$('adults').addEventListener('change', async () => {
+  try { switched(await ask('names', { adult: $('adults').checked })); tell(''); await page.look(); } catch (e) { $('adults').checked = adults; tell(whyNot(e)); }
+});
 $('other-planet').addEventListener('click', () => { state.seed = chance(); show(); });
 $('naming').addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = planetName($('name').value), rude = Boolean(name) && rudeText(name);
-  $('wrong').hidden = Boolean(name) && !rude;
-  if (!name || rude) { $('wrong').textContent = rude ? 'This name could hurt somebody. Please choose another one.' : 'A name has 2 to 24 letters or digits. Spaces, hyphens and apostrophes are fine too.'; $('name').focus(); return; }
-  if (real) { sign($('naming').querySelector('.go'), { do: 'join_map', world: state.world, name }, () => { const lies = nameless(real).includes(state.world); naming = false; if (lies) { cubed = ''; told(name + ' has its name', 'Everyone sees it on the map from now on.'); } else told(name + ' has its name', 'Now the chain looks for good land and three free places.'); }); return; }
+  const own = planetName($('name').value), rude = Boolean(own) && rudeText(own) && !$('adult').checked;
+  $('wrong').hidden = Boolean(own) && !rude;
+  if (!own || rude) { $('wrong').textContent = rude ? 'This name counts as one for adults. Tick 18+, or choose another one.' : 'A name has 2 to 24 letters or digits. Spaces, hyphens and apostrophes are fine too.'; $(rude ? 'adult' : 'name').focus(); return; }
+  const adult = $('adult').checked, name = adult && !adults ? readyName(state.world || state.seed) : own;
+  if (real) { sign($('naming').querySelector('.go'), { do: 'join_map', world: state.world, name: own, adult }, () => { const lies = nameless(real).includes(state.world); naming = false; if (lies) { cubed = ''; told(name + ' has its name', 'Everyone sees it on the map from now on.'); } else told(name + ' has its name', 'Now the chain looks for good land and three free places.'); }); return; }
   if (state.map.length === 1) join(14); // so that there is somebody to live beside
   const draw = chance();
   state.asked = { name, ways: state.own.length ? nextDoor(state.map, state.own, draw) : offers(state.map, draw) };
@@ -334,7 +344,7 @@ const baseAt = (q, button) => sign(button, { do: 'move_on', east: q.e, south: q.
 const again = () => {
   const b = document.createElement('button');
   b.className = 'again'; b.textContent = 'Ask for other places';
-  b.addEventListener('click', () => sign(b, { do: 'join_map', world: state.waits.world, name: state.waits.name }, 'The chain looks for other places'));
+  b.addEventListener('click', () => sign(b, { do: 'join_map', world: state.waits.world, name: state.waits.own, adult: Boolean(state.waits.adult) }, 'The chain looks for other places'));
   return b;
 };
 /** The other places where this player may stand, and boards that could join. */
@@ -362,7 +372,7 @@ const framed = () => frame([...state.asked.ways.map((o) => o.place), ...state.as
 let later = false; // the player looks at the map although a planet waits for its place
 /** Takes over what the chain says. */
 function follow(got) {
-  const whose = (p) => ({ ...p, name: rudeText(p.name) ? `Planet ${p.planet}` : p.name }); // such a name stays on the chain, and is not shown here
+  const whose = (p) => ({ ...p, name: !adults && rudeText(p.name) ? `Planet ${p.planet}` : p.name }); // a name that its owner did not mark
   const was = JSON.stringify([stage, state.base, state.here, state.waits?.world]), map = got.spots.map(whose), waits = !later && !naming ? got.joining[0] : null;
   real = got;
   const ship = got.ships.map((s) => map.find((p) => p.planet === s.planet)).find((p) => p && Math.abs(p.e - got.base.e) <= 1 && Math.abs(p.s - got.base.s) <= 1);
@@ -373,7 +383,7 @@ function follow(got) {
   stage = world ? 'new' : asked ? 'place' : waits ? 'wait' : 'home';
   if (JSON.stringify([stage, state.base, state.here, state.waits?.world]) !== was) {
     cubed = '';
-    if (stage === 'new') { $('name').value = readyName(world); $('wrong').hidden = true; }
+    if (stage === 'new') { $('name').value = readyName(world); $('wrong').hidden = true; $('adult').checked = false; }
     if (stage === 'place') { show(); framed(); }
     if (stage === 'home' && wide) frame(ring(state.base));
   }

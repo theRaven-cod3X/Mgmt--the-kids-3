@@ -35,6 +35,7 @@ var jobs = []job{
 	{"watch", "check the answers of the other jobs it takes"},
 	{"chronicle", "keep every block since the first"},
 	{"story", "tell the day's news"},
+	{"maps", "map the first planet for hidden ways"},
 	{"beep", "choose Beep's plans for tomorrow's lantern games"},
 	{"teach", "teach Pip's model in the background"},
 	{"train", "teach Pip's model when the Assembly posts a task"},
@@ -142,12 +143,17 @@ type jobsNow struct {
 	Pool string   `json:"pool"`           // what the contributor pool can pay from: without what training has been promised
 	Mine *jobMine `json:"mine,omitempty"` // of this wallet's own validator, once it has offered something
 	Pip  string   `json:"pip,omitempty"`  // why there is nothing to report from this computer now
+	// Before is what this wallet's validator still lacks until it earns: "world", "board" or both.
+	Before []string `json:"before,omitempty"`
+	Self   bool     `json:"self,omitempty"` // the app does the jobs by itself on this computer (chores.go)
+	Snag   string   `json:"snag,omitempty"` // what is in its way
 }
 type jobMine struct {
 	Jobs     []string `json:"jobs"`
 	Duty     string   `json:"duty"` // today's job, or none
 	Reported bool     `json:"reported"`
 	Earned   string   `json:"earned"`
+	helper   string
 }
 
 // jobsOf reads the pool and what one operator offers.
@@ -162,10 +168,13 @@ func (c *chain) jobsOf(ctx context.Context, who sdk.AccAddress, pip string) (*jo
 		return nil, plain(err)
 	}
 	now := &jobsNow{Pool: inDukaty(micro(pool.Balance).Sub(micro(pool.Promised)))}
+	if who != nil {
+		now.Before = c.before(ctx, who)
+	}
 	me := sdk.ValAddress(who).String()
 	if i := slices.IndexFunc(all.Workers, func(w dukat.Worker) bool { return who != nil && w.Operator == me }); i >= 0 {
 		w := all.Workers[i]
-		now.Mine = &jobMine{Jobs: append([]string{}, w.Jobs...), Duty: w.Duty, Reported: w.Reported == time.Now().Unix()/86_400, Earned: inDukaty(micro(w.Earned))}
+		now.Mine = &jobMine{Jobs: append([]string{}, w.Jobs...), Duty: w.Duty, Reported: w.Reported == time.Now().Unix()/86_400, Earned: inDukaty(micro(w.Earned)), helper: w.Helper}
 	}
 	if now.Mine != nil && len(now.Mine.Jobs) > 0 {
 		if _, err := askPip(ctx, pip); err != nil {
@@ -173,6 +182,31 @@ func (c *chain) jobsOf(ctx context.Context, who sdk.AccAddress, pip string) (*jo
 		}
 	}
 	return now, nil
+}
+
+// before is what a validator of this account still lacks until it earns (../../dukat/took.go). A chain from before that rule
+// asks for nothing.
+func (c *chain) before(ctx context.Context, who sdk.AccAddress) (lacks []string) {
+	got, err := dukat.NewQueryClient(c).Took(ctx, &dukat.QueryTookRequest{Address: who.String()})
+	if err != nil || !got.Asked {
+		return nil
+	}
+	if !got.Took.World {
+		lacks = append(lacks, "world")
+	}
+	if !got.Took.Board {
+		lacks = append(lacks, "board")
+	}
+	return lacks
+}
+
+func lackInWords(lacks []string) string {
+	does := map[string]string{"world": "record a world of its own (six boards of the lantern game)", "board": "mine one board"}
+	var words []string
+	for _, l := range lacks {
+		words = append(words, does[l])
+	}
+	return strings.Join(words, " and ")
 }
 
 // micro reads millionths of a dukát. The chain leaves the text empty before the first one.
@@ -220,7 +254,14 @@ func (p *program) addJobs(root *cobra.Command) {
 		}
 		return err
 	}).Hidden = true
-	add("work", "Do the job of the day: answer the chain's question and report, until you stop it", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.work(ctx) })
+	add("work", "Do the job of the day: answer the chain's question and report, until you stop it", cobra.NoArgs, func(ctx context.Context, _ []string) error {
+		return p.work(ctx, func(trouble bool, words string) {
+			if trouble {
+				words = "Not yet: " + words
+			}
+			fmt.Println(words)
+		})
+	})
 	add("report WALLET", "Report what your computer did for Pip today. A later report on the same day replaces it", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		w, err := askPip(ctx, pipStatus)
 		if err != nil {
@@ -259,6 +300,7 @@ func (p *program) jobs(ctx context.Context) error {
 	}
 	fmt.Println()
 	day := time.Now().Unix() / dukat.Day
+	var waits []string
 	if err := table(func(row func(...string)) {
 		row("VALIDATOR", "TODAY", "TAKES", "REPORTED TODAY", "EARNED")
 		for _, w := range got.Workers {
@@ -272,10 +314,21 @@ func (p *program) jobs(ctx context.Context) error {
 			if w.Reported == day {
 				reported = "yes"
 			}
+			if at, err := sdk.ValAddressFromBech32(w.Operator); err == nil {
+				if lacks := c.before(ctx, sdk.AccAddress(at)); len(lacks) > 0 {
+					waits = append(waits, fmt.Sprintf("%s earns nothing until its wallet does this once: %s.", names.of(w.Operator), lackInWords(lacks)))
+				}
+			}
 			row(names.of(w.Operator), duty, strings.Join(w.Jobs, ", "), reported, inDukaty(micro(w.Earned)))
 		}
-	}); err != nil || len(got.Agreed) == 0 {
+	}); err != nil {
 		return err
+	}
+	for _, line := range waits {
+		fmt.Println(line)
+	}
+	if len(got.Agreed) == 0 {
+		return nil
 	}
 	fmt.Println("\nThe chain asks a question every day. The last answers:")
 	return table(func(row func(...string)) {

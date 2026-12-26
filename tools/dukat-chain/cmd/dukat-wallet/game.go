@@ -39,7 +39,7 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 	case "play":
 		return &mining.MsgPlayPip{Player: me, Small: in.Small, Big: in.Big, Color: in.Color, Guess: in.Guess}, nil
 	case "begin_lanterns":
-		return &mining.MsgOpenLanterns{Player: me, Key: in.gameKey, Color: in.Color}, nil
+		return &mining.MsgOpenLanterns{Player: me, Key: in.gameKey, Color: in.Color, World: in.World, Board: in.Board}, nil
 	case "leave_lanterns":
 		return &mining.MsgLeaveLanterns{Sender: me, Player: me}, nil
 	case "open_world":
@@ -156,6 +156,12 @@ func gameWords(msgs []sdk.Msg) string {
 		case *mining.MsgPlayPip:
 			return "Play Pip. My prophecy: " + prophecies[m.Guess]
 		case *mining.MsgOpenLanterns:
+			if m.World != "" {
+				boards, fees := mining.LanternAside(m.Board)
+				number := func(n int64) string { return strings.TrimSuffix(inDukaty(math.NewInt(n)), " DUKT") }
+				return fmt.Sprintf("Play the lanterns of world %s. Its board of %d by %d costs %s DUKT, and %s DUKT are set aside for it and for the fees. What is not used comes back",
+					short(m.World), 8<<m.Board, 8<<m.Board, number(boards), number(boards+fees))
+			}
 			return "Begin a lantern game. Its six boards cost 0.21 DUKT, and 0.27 DUKT are set aside for them and for the fees. What is not used comes back"
 		case *mining.MsgLeaveLanterns:
 			return "End my open lantern game, and take back what it has not used"
@@ -202,7 +208,12 @@ func gameWords(msgs []sdk.Msg) string {
 			}
 			return "Record that I play as the " + m.Spirit.Animal + strings.TrimSuffix(", my element is "+m.Spirit.Element, ", my element is ") + ". Everybody can see it"
 		case *realm.MsgSetOut:
+			if m.Hidden {
+				return "Let chance set me down for a hidden way" + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.SetOutFee).String()) + ". Only I will know where, and where I go on to"
+			}
 			return "Let chance set me down somewhere" + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.SetOutFee).String()) + ". Only I will know where, until I hand in my trip"
+		case *realm.MsgWalkHidden:
+			return shownWalk(m.Planet)
 		case *realm.MsgBanner:
 			return "Raise the red banner over " + landName(m.Number) + onPlanet(m.Planet) + " for a week, so that rivals may attack it"
 		case *realm.MsgChallenge:
@@ -229,13 +240,13 @@ func gameWords(msgs []sdk.Msg) string {
 		case *realm.MsgGiveShip:
 			return fmt.Sprintf("Give ship %d to %s", m.Id, m.To)
 		case *realm.MsgJoinMap:
-			return "Give world " + short(m.World) + " the name " + m.Name + " on the map of all planets, and a place there if it has none. Everybody can see the name, and it stays for good"
+			return "Give world " + short(m.World) + " the name " + m.Name + " on the map of all planets, and a place there if it has none. " + whoSees(m.Adult)
 		case *realm.MsgTakePlace:
 			return "Lay the planet of world " + short(m.World) + " " + whereOnMap(m.East, m.South) + ", for good"
 		case *realm.MsgMoveOn:
 			return "Move my base to " + whereOnMap(m.East, m.South)
 		case *realm.MsgAskPlanet:
-			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World)
+			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World) + ". " + whoSees(m.Adult)
 		case *realm.MsgDropPlanet:
 			return "Stop looking for the planet of world " + short(m.World) + " and take the fee back"
 		case *realm.MsgFindPlanet:
@@ -296,6 +307,7 @@ type worldView struct {
 	Stake       string        `json:"stake,omitempty"` // what this wallet has behind it
 	Match       *mining.Match `json:"match,omitempty"`
 	Lanterns    *lanterns     `json:"lanterns,omitempty"` // the game it began with
+	Waits       *waitingRound `json:"waits,omitempty"`    // the lanterns of its board, which are played before it can grow
 	Settled     bool          `json:"settled"`
 	Rounds      uint32        `json:"rounds,omitempty"`  // how often it grew without getting wider, on 512 by 512
 	Playing     *playing      `json:"playing,omitempty"` // the board that the chain plays now
@@ -322,6 +334,13 @@ type lanterns struct {
 	Beep   mining.BeepsWay `json:"beep"`
 }
 
+// waitingRound is a round on a wide board that its owner has not played yet.
+type waitingRound struct {
+	Board uint32 `json:"board"` // from 6
+	Cost  string `json:"cost"`
+	Aside string `json:"aside"` // with the fees of its moves
+}
+
 type lanternRound struct {
 	Yours uint32 `json:"yours"`
 	Pips  uint32 `json:"pips"`
@@ -330,12 +349,18 @@ type lanternRound struct {
 	Lit   uint32 `json:"lit"`
 }
 
-func lanternsOf(g *mining.Lanterns) *lanterns {
+// lanternsOf counts the rounds on the wide boards too.
+func lanternsOf(w mining.World) *lanterns {
+	g := w.Lanterns
 	if g == nil {
 		return nil
 	}
 	out := &lanterns{Player: g.Player, Number: g.World, Color: g.Color, Stars: g.Stars, Land: g.Land, Beep: g.Beep, Rounds: []lanternRound{}}
-	for _, r := range g.Rounds {
+	rounds := slices.Clone(g.Rounds)
+	for _, r := range w.WideRounds {
+		rounds, out.Stars = append(rounds, r.Round), out.Stars+r.Stars
+	}
+	for _, r := range rounds {
 		out.Rounds = append(out.Rounds, lanternRound{r.Yours, r.Pips, r.Beeps, r.Won, r.Lit})
 		out.Lit += r.Lit
 		if r.Won {
@@ -507,13 +532,17 @@ const widestShown = 4
 
 func viewOf(w mining.World, r mining.Rules) worldView {
 	v := worldView{ID: w.Id, Owner: w.Owner, Side: w.Width(), Revision: w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
-		Lanterns: lanternsOf(w.Lanterns), Settled: w.Match == nil || w.Match.Winner != ""}
+		Lanterns: lanternsOf(w), Settled: w.Match == nil || w.Match.Winner != ""}
 	grow := func(n mining.Round) *growth {
 		g := &growth{Side: n.Side, Target: n.Target, Play: n.Play, Fee: inWhole(n.Fee), MaxFee: n.Fee, Drawing: n.Drawing}
 		if n.Play == 0 {
 			g.Round = mining.Rounds(n.Revision)
 		}
 		return g
+	}
+	if board, due := w.RoundDue(); due {
+		price, fees := mining.LanternAside(board)
+		v.Waits = &waitingRound{board, inDukaty(math.NewInt(price)), inDukaty(math.NewInt(price + fees))}
 	}
 	if w.Side == 0 && w.Revision > widestShown {
 		v.Rounds = w.Revision - widestShown
@@ -543,7 +572,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 	v := &gameView{ChainID: c.ChainID, Height: node.SyncInfo.LatestBlockHeight, MintFee: inWhole(r.MintFee), MinStake: inWhole(r.MinStake),
 		Times: r.Times, Hand: rules.Hand, Burned: percent(r.FalseAnswer), Worlds: []worldView{}}
 	if mint, ok := math.NewIntFromString(r.MintFee); ok {
-		boards, fees := mining.LanternAside()
+		boards, fees := mining.LanternAside(0)
 		v.LanternCost, v.LanternAside = inDukaty(mint.AddRaw(boards)), inDukaty(mint.AddRaw(boards+fees))
 	}
 	if who != nil {
@@ -610,7 +639,7 @@ func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) e
 		w := &v.Worlds[i]
 		for _, p := range planets {
 			if p.World == w.ID && (w.Planet == nil || p.Joined) {
-				w.Planet = &planetView{ID: p.Id, Name: p.Name, Mine: who != nil && p.Founder == who.String(), Joined: p.Joined}
+				w.Planet = &planetView{ID: p.Id, Name: planetName(p), Mine: who != nil && p.Founder == who.String(), Joined: p.Joined}
 				if w.Planet.Mine && p.Continent() {
 					w.Map = nearby(p, planets, who)
 				}
@@ -618,7 +647,7 @@ func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) e
 		}
 		for _, a := range asks {
 			if a.World == w.ID {
-				w.Sought = &sought{a.Name, inWhole(a.Fee), who != nil && a.Owner == who.String()}
+				w.Sought = &sought{ownName(a.Name, a.World, a.Adult), inWhole(a.Fee), who != nil && a.Owner == who.String()}
 			}
 		}
 		if w.Side >= realm.Side && now.Planet.Joined {

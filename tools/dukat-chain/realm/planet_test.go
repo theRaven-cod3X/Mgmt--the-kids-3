@@ -55,11 +55,13 @@ func TestAPlanetHasContinentsAndTheFinishedBoard(t *testing.T) {
 }
 
 func TestAPlanetsName(t *testing.T) {
-	for _, bad := range []string{"", "x", "<b>hi</b>", "a planet with a name that is far too long", "one\u202etwo"} {
+	for _, bad := range []string{"", "x", "<b>hi</b>", "a planet with a name that is far too long", "one\u202etwo",
+		"a\u0301\u0301\u0301\u0301b", "\u0301ab", "a \u0301b", "ab\u200c", "a\u200c\u200cb", "1\u200cb", "a\ufe0fb", "a\u034fb", "a\u20ddb"} {
 		_, err := realm.PlanetName(bad)
 		require.Error(t, err, bad)
 	}
-	for in, out := range map[string]string{"  New   Ithaca ": "New Ithaca", "Říp 2": "Říp 2", "Pip’s": "Pip’s"} {
+	for in, out := range map[string]string{"  New   Ithaca ": "New Ithaca", "Říp 2": "Říp 2", "Pip’s": "Pip’s",
+		"मृत सागर": "मृत सागर", "อ่าวมังกร": "อ่าวมังกร", "সোনার বাংলা": "সোনার বাংলা", "می\u200cخواهم": "می\u200cخواهم", "Việt": "Việt"} {
 		got, err := realm.PlanetName(in)
 		require.NoError(t, err)
 		require.Equal(t, out, got)

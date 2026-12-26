@@ -1,6 +1,7 @@
 <script lang="ts">
 	// What this computer can do for Pip beside keeping blocks (docs/PIP-NODE.md). Only the wallet that runs the validator offers it.
 	import { wallet } from '#lib/api.ts';
+	import Banner from './Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { coins, heard, nice, t } from '#lib/tongue.ts';
 	import { jobNames } from '#lib/shares.ts';
@@ -23,7 +24,7 @@
 		void height;
 		if (who) wallet<Jobs>('jobs', { address: who }).then((got) => (now = got), () => {}); // the room above says why the node is silent
 	});
-	const tick = (job: string, on: boolean) => (ticked = Object.keys(JOBS).filter((j) => (j === job ? on : wants.includes(j))));
+	const tick = (job: string, on: boolean) => (ticked = [...wants.filter((j) => j !== job), ...(on ? [job] : [])]); // jobs that were offered in the terminal stay
 	async function offer() {
 		if (await app.sign({ do: 'offer_jobs', jobs: wants }, t('The chain knows which jobs you take'))) ticked = null;
 	}
@@ -31,7 +32,7 @@
 
 {#if now}
 	<div class="block" style="margin-top:14px">
-		<h2>{t('Jobs for Pip')}</h2>
+		<Banner is="school" /><h2>{t('Jobs for Pip')}</h2>
 		<p class="quiet" style="margin:8px 0 14px">{t('Your computer can also work for Pip. The chain gives it one job a day, at midnight UTC. The weight of your validator stays the same.')}</p>
 		<fieldset class="ticks" style="margin:0"><legend class="hush">{t('Jobs for Pip')}</legend>
 			{#each Object.entries(JOBS) as [job, does] (job)}<label class="tick"><input type="checkbox" checked={wants.includes(job)} onchange={(e) => tick(job, e.currentTarget.checked)} /><span>{does}</span></label>{/each}
@@ -44,9 +45,12 @@
 			</dl>
 		{/if}
 		{#if duty && duty !== 'train'}
-			{#if now.mine?.reported}<p style="margin-top:14px">{t('You reported today')}</p>
+			{#if now.self}
+				<p style="margin-top:14px">{t('This computer does your jobs by itself while the app runs.')}</p>
+				{#if now.snag}<p class="note" style="margin-top:10px">{heard(now.snag[0].toUpperCase() + now.snag.slice(1) + '.')}</p>{/if}
+			{:else if now.mine?.reported}<p style="margin-top:14px">{t('You reported today')}</p>
 			{:else}<p style="margin-top:14px">{t('Report once before midnight UTC. Without a report this day is not paid.')}</p>{/if}
-			{#if now.pip}<p class="note" style="margin-top:10px">{heard(now.pip[0].toUpperCase() + now.pip.slice(1) + '.')}</p>
+			{#if now.self}<!-- nothing to press -->{:else if now.pip}<p class="note" style="margin-top:10px">{heard(now.pip[0].toUpperCase() + now.pip.slice(1) + '.')}</p>
 			{:else}<div class="acts" style="margin-top:12px"><button class={now.mine?.reported ? '' : 'go'} onclick={() => app.sign({ do: 'report_day' }, t('You reported today'))}>{t('Report today’s work')}</button></div>{/if}
 		{/if}
 		<p class={empty ? 'note' : 'quiet small'} style="margin-top:14px">{empty ? t('The pool for these jobs is empty, so they pay nothing now. The Assembly can fill it by a vote.') : t('The pool holds {0} DUKT for this. Each day everyone who had a job and reported shares a part of it, from a budget for the whole year.', nice(now.pool))}</p>

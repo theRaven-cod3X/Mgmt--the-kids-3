@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Banner from '#lib/ui/Banner.svelte';
+	import Scene from '#lib/ui/Scene.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { day, groupOf, nice, nothing, rode } from '#lib/words.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -39,7 +41,7 @@
 </script>
 
 {#if !app.me}<Welcome />{:else}
-	<div class="land"><h1>{app.me.name}</h1></div>
+	<div class="land"><Scene name="sky" high={50} over /><h1>{app.me.name}</h1></div>
 	{#if look}
 		<div class="purse">
 			<div class="block">
@@ -65,7 +67,7 @@
 			{#each look.leaving ?? [] as l, i (i)}<li class="quiet">{t('{0} DUKT come back to you on {1}.', nice(l.amount), day(l.until))}</li>{/each}
 		</ul>
 		<section>
-			<div class="between"><h2>{t('What happened')}</h2><a class="more" href="/wallet/history">{t('See all')}</a></div>
+			<Banner is="book" /><div class="between"><h2>{t('What happened')}</h2><a class="more" href="/wallet/history">{t('See all')}</a></div>
 			<History n={4} />
 		</section>
 	{:else}
@@ -76,7 +78,7 @@
 
 {#if open === 'stake'}<StakeForm how="stake" onclose={close} />{/if}
 {#if open === 'send'}
-	<Form title={t('Send')} go={t('Go on')} act={send} onclose={close}>
+	<Form is="pay" title={t('Send')} go={t('Go on')} act={send} onclose={close}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('To')}<small>{t('An address that starts with dukat1 or cosmos1')}</small><input bind:value={to} required autofocus autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 		{#if known.length}<label>{t('Or somebody this app knows')}<select value={known.some((k) => k.address === to) ? to : ''} onchange={(e) => (to = e.currentTarget.value)}><option value="">{t('Choose')}</option>{#each known as k (k.address)}<option value={k.address}>{k.name}</option>{/each}</select></label>{/if}
@@ -85,7 +87,7 @@
 	</Form>
 {/if}
 {#if open === 'receive' && app.me}
-	<Form title={t('Receive')} go={t('Done')} act={async () => {}} onclose={close}>
+	<Form is="pay" title={t('Receive')} go={t('Done')} act={async () => {}} onclose={close}>
 		<p class="quiet">{t('Give this address to whoever sends you test coins. It is no secret.')}</p>
 		<div class="address"><code>{app.me.address}</code><Copy text={app.me.address} /></div>
 		<p class="quiet small">{t('The same wallet, as programs show it that know only Cosmos addresses:')}</p>

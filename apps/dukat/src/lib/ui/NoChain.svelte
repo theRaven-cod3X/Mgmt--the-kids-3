@@ -1,11 +1,13 @@
 <script lang="ts">
 	// Shown in place of anything that needs the chain.
+	import Banner from './Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { t } from '#lib/tongue.ts';
 	const guest = $derived(app.net?.way === 'guest' || app.net?.way === 'joining');
 </script>
 
 <div class="block" role="status">
+	<Banner is="dark" />
 	{#if guest}
 		<h2>{t('“{0}” does not answer', app.net?.to ?? '')}</h2>
 		<p class="quiet">{app.net?.wrong || t('The other computer has to be switched on, with its app open. This app keeps trying.')}</p>

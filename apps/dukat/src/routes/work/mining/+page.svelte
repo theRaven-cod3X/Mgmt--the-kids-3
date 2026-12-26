@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Mining by itself (tools/dukat-chain/cmd/dukat-wallet/mine.go): the switch, the wallet it signs with, and what it does.
 	import { wallet, whyNot } from '#lib/api.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { dukaty } from '#lib/away.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -87,7 +88,7 @@
 				<p class="quiet small">{t('It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.')}</p>
 			</div>
 			<div class="block">
-				<h2>{t('The mining wallet')}</h2>
+				<Banner is="keys" /><h2>{t('The mining wallet')}</h2>
 				<p class="quiet">{t('It is separate, so your other wallets stay locked. Its key lies open on this computer, so that it can sign without you. Keep only a little in it.')}</p>
 				{#if is.address}
 					<p class="sum" style="margin-top:12px">{is.balance ? purse(is.balance)[0] : '–'} <small>{purse(is.balance)[1]}</small></p>
@@ -103,19 +104,19 @@
 				{/if}
 			</div>
 			<div class="block">
-				<h2>{t('Help others grow')}</h2>
+				<Banner is="grows" /><h2>{t('Help others grow')}</h2>
 				{#if asks.length}<div class="scroll" style="margin-top:10px"><table class="sheetlike">
 					<thead><tr><th>{t('Worlds')}</th><th>{t('Board')}</th><th class="n">{t('Whole fee')}</th><th class="n">{t('Yours, two thirds')}</th></tr></thead>
 					<tbody>{#each asks as w (w.id)}<tr><td><b>{w.id.slice(0, 6)}</b></td><td>{square(w.asked!.side)}</td><td class="n">{coins(w.asked!.fee)}</td><td class="n"><b>{coins(dukaty((Number(number(w.asked!.fee)) * 2) / 3))}</b></td></tr>{/each}</tbody>
 				</table></div>{:else}<p class="quiet" style="margin-top:8px">{t('Nobody is asking for a bigger board now. It keeps looking around.')}</p>{/if}
 			</div>
-			<div class="block"><h2>{t('Who gets the fee')}</h2><Parts parts={growing()} /><p class="quiet small" style="margin-top:10px">{t('After three false answers within 30 days you rest for 30 days.')}</p></div>
+			<div class="block"><Banner is="paid" /><h2>{t('Who gets the fee')}</h2><Parts parts={growing()} /><p class="quiet small" style="margin-top:10px">{t('After three false answers within 30 days you rest for 30 days.')}</p></div>
 		</div>
 	{/if}
 	{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 {/if}
 {#if filling}
-	<Form title={t('Put coins in')} go={t('Go on')} act={fill} onclose={() => (filling = false)}>
+	<Form is="lay" title={t('Put coins in')} go={t('Go on')} act={fill} onclose={() => (filling = false)}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('How many DUKT')}<small>{t('You have {0}', nice(app.look?.balance))}</small><input bind:value={amount} required autofocus inputmode="decimal" autocomplete="off" /></label>
 	</Form>

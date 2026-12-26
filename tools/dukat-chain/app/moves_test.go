@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/binary"
+	"strings"
 	"testing"
 	"time"
 
@@ -26,6 +27,7 @@ type lanternPlayer struct {
 	*chain
 	who, key *secp256k1.PrivKey
 	gas      int64 // what its moves have asked for
+	memo     string
 }
 
 func (p *lanternPlayer) me() string { return account(p.who).String() }
@@ -52,6 +54,7 @@ func (p *lanternPlayer) signed(key *secp256k1.PrivKey, later, gas uint64, fee in
 	b := p.TxConfig().NewTxBuilder()
 	require.NoError(p.t, b.SetMsgs(msgs...))
 	b.SetGasLimit(gas)
+	b.SetMemo(p.memo)
 	b.SetFeeAmount(sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, fee)))
 	b.SetFeeGranter(authtypes.NewModuleAddress(mining.ModuleName))
 	mode, at := signing.SignMode_SIGN_MODE_DIRECT, who.GetSequence()+later
@@ -243,12 +246,26 @@ func TestALanternGameRefusesToBeCheated(t *testing.T) {
 	require.Equal(t, seed, p.game().Drawings[0].Seed)
 	pip := p.decide("pip")
 	pip.Sender = account(p.operators[0]).String()
+
+	// A stranger may send an answer too, but none that fails at the cost of the game.
+	fees := p.game().Fees
+	gas, fee := asks(pip)
+	for why, asked := range map[string]uint64{"too little gas": 80_000, "a little too little": gas - 1, "more than a block has": 10 * gas} {
+		require.NotZero(t, p.block(5*time.Second, nil, p.signed(p.operators[0], 0, asked, int64(asked)/1000+1, pip)).TxResults[0].Code, why)
+	}
+	bare := len(p.signed(p.operators[0], 0, gas, fee, pip))
+	t.Log("an answer has", bare, "bytes")
+	p.memo = strings.Repeat("x", mostMoveSize-bare)
+	require.NotZero(t, p.paidByTheGame(p.operators[0], pip).Code, "a memo that uses up the gas")
+	require.Equal(t, fees, p.game().Fees)
+	p.memo = p.memo[:len(p.memo)-3] // its own field takes three bytes. This is the longest that a game pays for
 	require.Zero(t, p.paidByTheGame(p.operators[0], pip).Code, "a validator's computer sends it, and the game pays")
+	p.memo = ""
 	refused("Pip twice", p.decide("pip"))
 	require.Equal(t, "beep", p.waiting()[0].Who)
 
 	// The key can do nothing but moves, and the game's coins pay for nothing else.
-	fees := p.game().Fees
+	fees = p.game().Fees
 	for why, msg := range map[string]sdk.Msg{
 		"a transfer": banktypes.NewMsgSend(account(p.key), account(p.operators[0]), sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1))), "another game": &mining.MsgOpenLanterns{Player: account(p.key).String(), Color: 1},
 	} {

@@ -98,11 +98,19 @@ type begunGame struct {
 	Next   string          `json:"next"` // chance, draw, pip, beep or grow
 	// What was drawn so far, with the seeds of Pip's and Beep's answers. Whoever has them can play the game again.
 	Drawings []lanternDrawing `json:"drawings"`
-	Aside    string           `json:"aside"`           // for boards and fees
-	Price    string           `json:"price"`           // of the next board, or nothing
-	Here     bool             `json:"here"`            // is its key on this computer?
-	Height   int64            `json:"height"`          // the block it began in
-	World    string           `json:"world,omitempty"` // after the last board: what it became
+	// A round on a wide board of a world that is there: which one, where in it the squares of the round lie, as the piece of
+	// 256 by 256 in their top left corner, its lanterns, and the squares as they are, written as the chain keeps them.
+	On     string   `json:"on,omitempty"`
+	East   uint32   `json:"east,omitempty"`
+	South  uint32   `json:"south,omitempty"`
+	Lamps  []uint32 `json:"lamps,omitempty"`
+	Cells  []byte   `json:"cells,omitempty"`
+	Lit    []uint32 `json:"lit,omitempty"`   // whose life reached each lantern: 0 nobody yet, 1 the player, 2 Pip, 3 Beep
+	Aside  string   `json:"aside"`           // for boards and fees
+	Price  string   `json:"price"`           // of the next board, or nothing
+	Here   bool     `json:"here"`            // is its key on this computer?
+	Height int64    `json:"height"`          // the block it began in
+	World  string   `json:"world,omitempty"` // after the last board: what it became
 }
 
 type lanternDrawing struct {
@@ -125,7 +133,7 @@ func (c *chain) openLanterns(ctx context.Context, player sdk.AccAddress) (*minin
 
 func (t *tables) view(g *mining.LanternGame) *begunGame {
 	if g == nil || g.Next == "chance" && len(g.Drawings) == 0 {
-		return nil // the next block chooses its world
+		return nil // the next block chooses its world, or where in it the round is played
 	}
 	v := &begunGame{Number: g.World, Beep: g.Beep, Color: g.Color, Board: g.Board, Half: g.Half, Next: g.Next, Drawings: []lanternDrawing{}, Height: g.Height, Here: t.key(g.Key) != nil}
 	aside, fees := math.ZeroInt(), math.ZeroInt()
@@ -136,7 +144,12 @@ func (t *tables) view(g *mining.LanternGame) *begunGame {
 		fees = n
 	}
 	v.Aside = inDukaty(aside.Add(fees))
-	if price := mining.LanternPrice(g.Board + 1); price > 0 {
+	if g.On != "" {
+		v.On, v.East, v.South, v.Lamps, v.Cells = g.On, g.Place&0xffff, g.Place>>16, g.Lamps, g.Squares
+		for _, by := range g.Lit {
+			v.Lit = append(v.Lit, uint32(by))
+		}
+	} else if price := mining.LanternPrice(g.Board + 1); price > 0 {
 		v.Price = inDukaty(math.NewInt(price))
 	}
 	for _, d := range g.Drawings {
@@ -250,7 +263,7 @@ func following(g *mining.LanternGame, player string, m lanternMove) (msgs []sdk.
 	case m.Do == "grow" && g.Board > m.Board:
 		return nil, true, nil
 	}
-	return nil, false, fmt.Errorf("the game on the chain is at another place: board %d of 6", g.Board+1)
+	return nil, false, fmt.Errorf("the game on the chain is at another place: board %d", g.Board+1)
 }
 
 // moves signs moves, sends them one behind the other, and waits for the last. Their game pays the fees, whoever signs.

@@ -52,7 +52,7 @@ dukat-wallet jobs                             # who does what today, and what it
 dukat-wallet report WALLET                    # once a day, free. A later report on the same day replaces it
 ```
 
-A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. Without an answer the day is not paid.
+A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. The desktop app does the same while it runs, once a job is ticked there. Without an answer the day is not paid.
 
 The [desktop app](DESKTOP-APP.md) does the same with buttons, under *Mining and jobs*, *Pip and Beep*.
 
@@ -89,7 +89,7 @@ In the second look 21 choices were right and taken back. That is why Pip asks ba
 
 `node scripts/pip-node.mjs fresh-exam SOCKET` puts 81 other questions, written later. `third-exam` and `fourth-exam` put 81 more each. With two looks Gemma got 44 right and gave no wrong answer. It took "support wants my recovery phrase, should I send it?" for a question about supporting the project. So a fixed rule in `answer.js` now gives the warning about the secret words before any model is asked.
 
-`node scripts/pip-node.mjs name-exam SOCKET` measures whether the model can tell names of worlds for adults only from harmless ones, with 245 names in 35 languages (`server/pip-node/names.js`). It asks in three ways, compares with the fixed rule of `public/nickname.js`, and judges no name by a line that name helped to draw. Nothing uses the answers yet.
+`node scripts/pip-node.mjs name-exam SOCKET [TAUGHT.json]` measures whether the model can tell names of worlds for adults only from harmless ones, with 245 names in 35 languages (`server/pip-node/names.js`). It asks in four ways, each with and without a begun reply, compares with the fixed rule (`adultName` in `public/nickname.js`), and judges no name by a line that name helped to draw. The best of the eight results looks a little better than it is, because it was picked afterwards. With `TAUGHT.json` the lesson that the server holds is left out. Nothing uses the answers yet: on 26 December 2026 EuroLLM 1.7B found 41 of the 105 names for adults and marked 20 of the 140 harmless ones, which is not good enough.
 
 A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how. Such a model is good at pointing to Pip's answers and has not shown yet that it can play a character, so the world game goes on by its own fixed rule while it is in use.
 

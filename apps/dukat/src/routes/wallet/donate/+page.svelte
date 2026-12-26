@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Giving something back: an idea, time or test coins. Who gets which part of the coins stands beside the button (donate.go).
+	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Welcome from '#lib/ui/Welcome.svelte';
@@ -25,17 +26,17 @@
 	{#if !look}<NoChain />{:else}
 		<div class="cols">
 			<section class="block">
-				<h2>{t('An idea')}</h2>
+				<Banner is="idea" /><h2>{t('An idea')}</h2>
 				<p>{t('Write it down as a proposal. The members talk about it and vote.')}</p>
 				<div class="acts"><a class="button go" href="/assembly">{t('Propose something')}</a></div>
 			</section>
 			<section class="block">
-				<h2>{t('Your time')}</h2>
+				<Banner is="time" /><h2>{t('Your time')}</h2>
 				<p>{t('Let your computer help the chain, or do some work for everyone, such as a translation, a lesson or music.')}</p>
 				<div class="acts"><a class="button go" href="/work">{t('Take part')}</a><a class="button" href="/common">{t('Grants')}</a></div>
 			</section>
 			<form class="block" onsubmit={give}>
-				<h2>{t('Test coins')}</h2>
+				<Banner is="pay" /><h2>{t('Test coins')}</h2>
 				<p>{t('Of each gift, 80% goes to the treasury, which the Assembly spends by a vote. 20% goes to the Founder, who builds this.')}</p>
 				<label>{t('How many DUKT')}<small>{t('You have {0}', nice(look.balance))}</small><input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
 				<dl class="facts" aria-live="polite">

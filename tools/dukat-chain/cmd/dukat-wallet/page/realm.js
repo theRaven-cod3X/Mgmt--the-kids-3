@@ -15,6 +15,7 @@ import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles,
 import { chart, FIELD, forget, known, recall, SEED, uncover, uncovered, written } from './world.js';
 import { beside, bridging, covers, middleOf, present, standing, stoneOf } from './bridge.js';
 import { WILD } from './wild.js';
+import { hiding } from './unseen.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
@@ -1117,7 +1118,7 @@ const setsOut = $('set-out').onclick = async () => {
 /** The place where chance has set this wallet down, once it is drawn and as long as no trip from there was handed in. */
 const settled = () => seen?.setOut?.place;
 const SEALED = -1; // stands for that place in the list of starts
-const spots = () => [...(settled() ? [{ x: settled().x, y: settled().y, land: SEALED, words: settled().raft ? 'Where chance set you down: on a raft' : 'Where chance set you down' }] : []), ...seen.gates.map((g, i) => ({ x: g.x, y: g.y, land: Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND), words: 'Temple of ' + seen.temples[i] })),
+const spots = () => [...(settled() && seen.setOut.unseen?.walks !== 0 ? [{ x: settled().x, y: settled().y, land: SEALED, words: settled().raft ? 'Where chance set you down: on a raft' : 'Where chance set you down' }] : []), ...seen.gates.map((g, i) => ({ x: g.x, y: g.y, land: Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND), words: 'Temple of ' + seen.temples[i] })),
   ...seen.lands.filter((l) => l.mine && !l.wet).map((l) => ({ x: l.x, y: l.y, land: l.number, words: 'My camp on ' + landName(l.number) }))];
 
 function options(select, all) {
@@ -1263,6 +1264,7 @@ function show() {
     plan();
   }
   chance();
+  hiddenWay();
   steps();
   if (me) {
     const waits = worth() && !document.querySelector('dialog[open]') ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'Your last trip waits' }), el('p', { className: 'quiet', textContent: 'Hand it in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
@@ -1374,18 +1376,23 @@ function chance() {
   $('chance-words').textContent = {
     none: 'Chance picks a place in this world, on foot or, more rarely, on a raft near a coast. Find land, build your camp and come home.',
     waits: 'The next block draws your place. That takes a few seconds.',
-ready: place && (place.raft ? 'You are on a raft near ' + landName(landOf(place)) + '. Steer it to land and build your camp.' : 'You stand on ' + landName(landOf(place)) + ', with your animals at your side.'),
+    ready: place && (at.unseen ? 'You stand on ' + landName(landOf(place)) + (at.unseen.walks ? ', and nobody else knows it.' : '. Go on unseen once, and then you can begin a trip.') : place.raft ? 'You are on a raft near ' + landName(landOf(place)) + '. Steer it to land and build your camp.' : 'You stand on ' + landName(landOf(place)) + ', with your animals at your side.'),
     lost: 'The secret of your place lies on another computer, so only that one can begin there.' + waits,
     used: at.again ? 'You have been there and back.' + waits : 'Chance can set you down somewhere new.',
   }[state];
-  $('chance-who').textContent = state === 'ready' ? 'Only you and this computer know where. Everybody learns it when you hand in the trip.' : 'Your wallet signs a sealed secret, and the next block adds its own part. So nobody can pick the place, and nobody else sees it.';
+  $('chance-who').textContent = at.unseen ? 'The chain knows only that you walk over open ground. Everybody learns the end of your way when you hand in a trip from there, and never the way.' : state === 'ready' ? 'Only you and this computer know where. Everybody learns it when you hand in the trip.' : 'Your wallet signs a sealed secret, and the next block adds its own part. So nobody can pick the place, and nobody else sees it.';
   $('chance-ask').hidden = state === 'ready' || state === 'waits' || at.again > 0;
   $('chance-ask').textContent = 'Set me down for ' + inGros(at.fee);
-  $('chance-go').hidden = state !== 'ready';
+  $('chance-go').hidden = state !== 'ready' || at.unseen?.walks === 0;
+  $('chance-go').textContent = at.unseen ? 'Begin my trip here' : 'Begin there';
+  $('hide').hidden = $('chance-ask').hidden || !at.mayHide;
+  $('hide-ask').textContent = 'Set me down unseen for ' + inGros(at.fee);
+  $('hide-ask').onclick = press({ do: 'set_out', planet, unseen: true }, (_, fee) => tell('Your wish is signed', 'The next block draws your place. The network’s fee was at most ' + fee + '.'));
   $('chance-ask').onclick = press({ do: 'set_out', planet }, (_, fee) => tell('Your wish is signed', 'The next block draws your place. The network’s fee was at most ' + fee + '.'));
   if (waited && state === 'ready') { view = { x: settled().x, y: settled().y, zoom: slant() ? view.zoom : 64 }; again(); }
   waited = state === 'waits';
 }
+const hiddenWay = hiding({ seen: () => seen, planet: () => planet, piece, land: LAND, price: (n) => inGros(n) });
 let waited = false; // whether the place was still to be drawn at the last look
 const landOf = (p) => Math.floor(p.y / LAND) * LANDS + Math.floor(p.x / LAND);
 $('chance-go').onclick = () => { if (settled()) $('start').value = SEALED; targets(); setsOut(); };
@@ -1394,7 +1401,7 @@ $('chance-go').onclick = () => { if (settled()) $('start').value = SEALED; targe
 function steps() {
   const mine = seen.lands.filter((l) => l.mine), awake = mine.filter((l) => !l.asleep);
   const able = (cost, have) => cost && GOODS.every((k) => Number(have[k] || 0) >= Number(cost[k] || 0));
-  const step = page.me && seen.reached && !mine.length && ['ready', 'none'].includes(seen.setOut?.state) ? (settled() ? 'Chance has set you down. Begin your trip there.' : 'Let chance set you down somewhere that only you know.')
+  const step = page.me && seen.reached && !mine.length && ['ready', 'none'].includes(seen.setOut?.state) ? (settled() ? (seen.setOut.unseen ? 'Go on unseen, or begin your trip where you are.' : 'Chance has set you down. Begin your trip there.') : 'Let chance set you down somewhere that only you know.')
     : !page.me || !Number(seen.trips) ? ''
     : !seen.patron ? 'Choose a god as your patron.'
       : answers(talk(mineHere()) || newTalk()).length ? patronHere().name + ' has something to tell you. Touch “Patron”.'

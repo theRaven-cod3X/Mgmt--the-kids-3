@@ -12,6 +12,7 @@ import (
 
 	"cosmossdk.io/log/v2"
 	abci "github.com/cometbft/cometbft/abci/types"
+	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/stretchr/testify/require"
 
@@ -20,8 +21,10 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 func TestWorldsAndLicencesMoveToANewChain(t *testing.T) {
@@ -71,6 +74,36 @@ func TestWorldsAndLicencesMoveToANewChain(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, carried.Worlds, again.Worlds, "one to one")
 	require.Equal(t, carried.Licences, again.Licences, "with the same end, and what each operator did")
+
+	// The founder makes the first planet there, and nobody earns before they have a world and have mined a board.
+	at := func(a *App) sdk.Context {
+		return a.NewUncachedContext(false, cmtproto.Header{ChainID: "dukat-workshop-next", Height: 1, Time: later})
+	}
+	require.Nil(t, carried.First)
+	require.Nil(t, again.First, "not yet")
+	genesis, err := next.WorkshopGenesis("dukat-workshop-next", later, []Identity{card(0), card(1)}, Start{Carried: carried})
+	require.NoError(t, err)
+	var state struct {
+		Realm struct{ Founder, Seed string }
+	}
+	require.NoError(t, json.Unmarshal(genesis.AppState, &state))
+	require.Equal(t, account(c.operators[0]).String(), state.Realm.Founder)
+	require.Empty(t, state.Realm.Seed)
+	require.Empty(t, again.Took)
+	for _, k := range c.operators[:2] {
+		require.NoError(t, next.Dukat.Recorded(at(next), account(k)))
+	}
+	require.NoError(t, next.Dukat.Mined(at(next), account(c.operators[0])))
+	again, err = next.Carry("dukat-workshop-next")
+	require.NoError(t, err)
+	require.Len(t, again.Took, 2)
+	again.First = &realm.Made{Seed: "Pip", Founder: account(c.operators[1]).String()}
+	third, err := try("dukat-workshop-third", later, again, card(0), card(1))
+	require.NoError(t, err)
+	kept, err := third.Carry("dukat-workshop-third")
+	require.NoError(t, err)
+	require.Equal(t, again.First, kept.First, "the land is made once")
+	require.Equal(t, again.Took, kept.Took)
 
 	_, err = try("dukat-workshop-test", later, carried, card(0))
 	require.ErrorContains(t, err, "new chain ID")

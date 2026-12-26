@@ -29,6 +29,7 @@
 				...(t ? { t } : {}),
 				calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
 				onState: (state) => {
+					if (state.wide) return; // past the sixth board the world that can be shared stays the same
 					const text = seed.gameAsText(state);
 					if (!text !== !finished) said = 'no';
 					finished = text;

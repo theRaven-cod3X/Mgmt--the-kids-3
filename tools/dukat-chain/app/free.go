@@ -78,6 +78,11 @@ func (a *App) checkFree(ctx sdk.Context, tx sdk.Tx) error {
 	if !ok || !bytes.Equal(paid.FeeGranter(), assemblyAddress()) && !bytes.Equal(paid.FeeGranter(), gamesAddress()) {
 		return nil
 	}
+	if bytes.Equal(paid.FeeGranter(), gamesAddress()) {
+		if err := wholeMove(ctx, paid); err != nil {
+			return err
+		}
+	}
 	tip, err := a.Dukat.Tip(ctx, tx)
 	if err != nil {
 		return err
@@ -86,6 +91,23 @@ func (a *App) checkFree(ctx sdk.Context, tx sdk.Tx) error {
 	// Twice the base fee leaves room for a price that rises until the block.
 	if fee.GT(math.NewInt(mostFree)) || tip.GT(fee.Sub(tip)) {
 		return sdkerrors.ErrUnauthorized.Wrapf("others pay at most twice the base fee, and %d%s", mostFree, dukat.Denom)
+	}
+	return nil
+}
+
+// mostMoveSize is the largest answer of Pip or Beep that a game pays for, in bytes. An ordinary one has about 350.
+const mostMoveSize = 600
+
+// wholeMove refuses a move that cannot succeed. Anybody may send an answer of Pip or Beep, and its game pays the fee even when
+// the transaction fails. So it has to ask for the gas that the move needs, and carry nothing else that uses it up.
+func wholeMove(ctx sdk.Context, tx sdk.FeeTx) error {
+	for _, msg := range tx.GetMsgs() { // PayMove refuses more than one
+		if gas := mining.MoveGas(msg); gas != tx.GetGas() {
+			return sdkerrors.ErrUnauthorized.Wrapf("a game pays for this move only with a gas limit of %d", gas)
+		}
+		if _, answer := msg.(*mining.MsgDecideLanterns); answer && len(ctx.TxBytes()) > mostMoveSize {
+			return sdkerrors.ErrUnauthorized.Wrapf("a game pays for an answer of at most %d bytes", mostMoveSize)
+		}
 	}
 	return nil
 }

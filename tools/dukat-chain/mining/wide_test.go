@@ -21,6 +21,8 @@ func (quiet) Record(context.Context, string, string) error       { return nil }
 func (quiet) MayPlay(context.Context) error                      { return nil }
 func (quiet) Grew(context.Context, string, string, uint64) error { return nil }
 func (quiet) Began(context.Context, string, string) error        { return nil }
+func (quiet) Recorded(context.Context, sdk.AccAddress) error     { return nil }
+func (quiet) Mined(context.Context, sdk.AccAddress) error        { return nil }
 func (quiet) BeepsPlans(context.Context) (string, error)         { return "", nil }
 
 // wideWorld is a chain with nothing but one world of 512 by 512.

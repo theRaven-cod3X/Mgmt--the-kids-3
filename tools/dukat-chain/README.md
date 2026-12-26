@@ -28,7 +28,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | No validator with a third of all stake, or twice an equal share | Checked on every new delegation once there are four validators. Leaving is never refused |
 | The Founder's locked pools never stake | A list in the genesis. The workshop has no such pools |
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
-| Staying away: jail, and a part of the stake that grows | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts the rests of a year and takes 0.1% for the first, 1% for the second and 5% from the third on (the owner's choice of 26 December 2026; the Charter still says that silence costs nothing) |
+| Staying away: jail, and a part of the stake that grows | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts the rests of a year and takes 0.1% for the first, 1% for the second and 5% from the third on (the owner's choice of 26 December 2026) |
 | All validators grow one planet | One generation in each block, a race for new ground, a warning for the first false drawing and 5% for each one after it ([rules](../../docs/PLANET.md)) |
 | Below 1,000 dukáty through that penalty: 30 days to top up | Then the validator rests until it has them. This waits while fewer than four others would stay |
 | 5% a year from the reserve, the rest stays owed | Paid every block to the validators that signed the block before, by their stake. A validator that was away earns nothing for that block, and its part stays in the reserve |
@@ -56,6 +56,7 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 | `chronicle` | Keeps every block since the first | The checksum of one old block |
 | `worlds` | Serves the world game to members without a node | The day's question. **No program yet** |
 | `gate` | Lets new computers in | More than half of the others reached it. **No program yet** |
+| `maps` | Looks at every square of the first planet and says where one can walk tomorrow, for [hidden ways](../../docs/REALM.md#go-on-unseen). About a minute of work when the sea has risen, else a moment | Two hashes of that map, and a look at eight lands that the day's number names |
 | `weather` | Makes the day's weather by a fixed rule | The weather itself. **No program yet**: it needs the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
 | `story` | Tells the day's news in reviewed sentences | The checksum of what happened, and which sentences the model chose |
 | `post` | Carries letters between cities | More than half of the others reached it. **No program yet** |
@@ -70,15 +71,15 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 4. **Each computer reports once a day** how many seconds requests waited there, added up for each job, and whose doors it reached (`MsgReportWaiting`). Never what anybody asked.
 5. **The next day the chain compares and pays.** Everyone who had a daily job, reported, answered like more than half and is still at work gets an equal share of the jobs' part of the pool's day. The pool has a budget for each year: a day is a 365th of what the pool held free when the year began and of all that came in since. Two thirds of a day are for these jobs and one third for the planet's new ground. A day that pays nobody leaves its part in the pool. What open tasks were promised is left out. The pool starts empty, and no new dukáty are made for this: the members fill it by vote, or anyone with `MsgFundPool`. A training task (`train`) is paid by the task.
 
-**What the proof shows, and what not.** Nobody is punished for a different answer: it is not paid, and that is all, because a broken computer and a lazy one look the same from here. If only one computer had a job, there is nothing to compare, and it is paid (the Charter, Part X). Two who disagree are both unpaid. If most of them agree on a lie, it counts. The proof shows that a computer can do the job, not that it was kind to everybody who asked. What the computers agree on changes no coin, no land and no board.
+**What the proof shows, and what not.** Nobody is punished for a different answer: it is not paid, and that is all, because a broken computer and a lazy one look the same from here. If only one computer had a job, there is nothing to compare, and it is paid (the Charter, Part X). Two who disagree are both unpaid. If most of them agree on a lie, it counts. The proof shows that a computer can do the job, not that it was kind to everybody who asked. What the computers agree on changes no coin, no land and no board. The map of `maps` decides over which ground a hidden walk can go.
 
-**A computer that works by itself.** The operator's key should not lie open on it. `dukat-wallet offer WALLET answer watch chronicle --by-itself` makes a helper's key on this computer and names it in the offer. On the chain a helper may seal, open and report for this one validator, and nothing else. It holds no coins, because the treasury pays for these messages. Then `dukat-wallet work` does the day's part until it is stopped. Without a helper, `dukat-wallet report WALLET` sends a report by hand, but only `work` answers the day's question.
+**A computer that works by itself.** The operator's key should not lie open on it. `dukat-wallet offer WALLET answer watch chronicle --by-itself` makes a helper's key on this computer and names it in the offer. On the chain a helper may seal, open and report for this one validator, and nothing else. It holds no coins, because the treasury pays for these messages. Then `dukat-wallet work` does the day's part until it is stopped. The desktop app does both by itself: offering a job there makes the key, and the jobs are done while the app runs. Without a helper, `dukat-wallet report WALLET` sends a report by hand, but only `work` answers the day's question.
 
 A chronicler needs a node that keeps every block (`min-retain-blocks = 0`, as it is by default).
 
 If all seals of a training task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
 
-**Not built yet:** the programs marked above, a service that starts `dukat-wallet work` with the computer, and the private connections on which a computer answers for others.
+**Not built yet:** the programs marked above, a service that does the jobs while the desktop app is not running, and the private connections on which a computer answers for others.
 
 ## Training work
 
@@ -276,6 +277,14 @@ A chain that began before this existed, with `dukatd` 5c6d91ab or older, cannot 
 ## Moving to a new chain
 
 `dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, its licences, with their dates and what each operator did, and its Assembly: the members with the moment each joined, the Founder, the rules they voted, the kinds of facts and every verdict of a jury. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out, or who is not a member, cannot be one of its validators.
+
+`workshop genesis --first-from FILE` takes only two things from the same file: the land of the first planet, and which accounts already have a world and a mined board. `deploy/dukat-fresh.sh` begins that way.
+
+## What a validator needs before it earns
+
+A validator signs blocks from the moment it joins. It earns from blocks and from [jobs](../../docs/PIP-NODE.md) only after its operator's own wallet has done two things once: recorded a world of its own, and mined one board (`dukat/took.go`). What it would have earned before stays in the reserve or the pool. Fees that others pay for transactions are shared by the SDK's own module and are not held back. A board that the app's separate wallet for automatic mining finds does not count, because that is another account. `dukatd query dukat took ADDRESS` shows what is done, and so does `dukat-wallet jobs`. Later chains know it too.
+
+This holds on chains that begin with this program. `--ready-world` leaves it out, for rehearsals.
 
 Coins, stake, open votes, open cases, approved code and open training tasks stay behind. The new chain needs a new ID.
 

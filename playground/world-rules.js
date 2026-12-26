@@ -1,6 +1,6 @@
 // The rules of the one shared world. Every age plays by them, on the game's site, in Pip's garden and in his workshop.
 //
-// It is a game of drawing and growing. A game has six rounds on one growing board, each twice as wide as the one before.
+// It is a game of drawing and growing. A game has six rounds on one growing board, each twice as wide as the one before, and then goes on up to a planet (widerBoard).
 // In every round the player and Pip play together against Beep. The player draws with a set number of squares, freely or
 // with ready-made patterns, then Pip helps, and Beep draws with no more squares than the two of them. The world runs,
 // stops once at half-time for one more pattern each, and runs to its end. Whoever has more living squares wins: the
@@ -24,6 +24,12 @@ export const STEPS = Object.freeze([
   { key: 'island', name: 'Island', size: 128, gens: 1944, ink: 192, goals: { pip: 490, world: 480 } }, { key: 'continent', name: 'Islands', size: 256, gens: 17496, ink: 384, goals: { pip: 1700, world: 1500 } },
 ]);
 export const LAST_STEP = STEPS.length - 1;
+/** The boards after the sixth, up to a planet's. Their ground has to be found first, on the practice chain by a computer
+ * that searches. Then each has one round like those before, on 512 by 512 squares of the world. "side" is the whole board's
+ * (tools/dukat-chain/mining/rounds.go). */
+export const WIDE_STEPS = Object.freeze(['Continent', 'Continents', 'Pangea', 'Ocean', 'Half a planet', 'Planet'].map((name, i) => Object.freeze({ key: 'wide', name, size: 512, gens: 4096, ink: 768, side: 512 << i })));
+/** The step of any board, from 0. @param {number} step */
+export const stepAt = (step) => STEPS[step] ?? WIDE_STEPS[step - STEPS.length];
 
 // The twelve animals as in Pip's garden (playground/animals.js; a test compares them). '#' is a living square.
 /** @type {readonly { name: string, rows: readonly string[] }[]} */
@@ -66,6 +72,21 @@ export function weekStart(week) {
 export function grownBoard(world) {
   const half = Math.sqrt(world.length), n = half * 2, g = new Uint8Array(n * n);
   for (let y = 0; y < half; y++) g.set(world.subarray(y * half, (y + 1) * half), (y + half / 2) * n + half / 2);
+  return g;
+}
+
+/** How long new ground lives before a round on a wide board, as on the practice chain. */
+export const SETTLES = 2000;
+/** The squares of the next round when a world grows past 256: the corner where it ended lies top left, and around it is new
+ * ground, three squares in eight alive. Pieces of 64 by 64 share it out: every other one is Beep's, and of the rest two in
+ * three are the player's and one is Pip's (tools/dukat-chain/mining/colors.go). @param {Uint8Array} world the board of the last round @param {number} color the player's @param {number} seed @returns {Uint8Array} */
+export function widerBoard(world, color, seed) {
+  const was = Math.sqrt(world.length), quarter = 256, n = quarter * 2, from = was - quarter, g = new Uint8Array(n * n), roll = dice(seed);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (x < quarter && y < quarter) { g[y * n + x] = world[(from + y) * was + from + x]; continue; }
+    const piece = ((x >> 6) + 3 * (y >> 6)) % 6;
+    if (roll() < 3 / 8) g[y * n + x] = piece % 2 ? BEEP_CELL : piece ? color : PIP_CELL;
+  }
   return g;
 }
 

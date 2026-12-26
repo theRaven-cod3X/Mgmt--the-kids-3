@@ -55,6 +55,7 @@ type desk struct {
 	looking   *miner
 	mines     *digger
 	games     *tables
+	chores    *chores
 	wait      time.Duration // instead of idle, in tests
 
 	mutex  sync.Mutex // guards everything below
@@ -112,11 +113,12 @@ func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Wr
 	if null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0); err == nil {
 		os.Stderr = null
 	}
-	d := &desk{dir: dir, node: node, looking: newMiner(dir), games: newTables(dir)}
+	d := &desk{dir: dir, node: node, looking: newMiner(dir), games: newTables(dir), chores: &chores{program: program{dir: dir, node: node}}}
 	d.mines = newDigger(dir, node, d.looking.runs)
 	ctx, stop := context.WithCancel(ctx)
 	defer d.looking.whileOpen(ctx, node)()
 	defer d.mines.whileOpen(ctx)()
+	defer d.chores.whileOpen(ctx)()
 	defer stop() // the app is gone, so nothing goes on
 	var writing sync.Mutex
 	lines := bufio.NewScanner(in)
@@ -236,7 +238,11 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	case "search":
 		return object{}, d.looking.seek(ctx, c, who, a.World, a.Planet)
 	case "jobs":
-		return c.jobsOf(ctx, who, pipStatus)
+		now, err := c.jobsOf(ctx, who, pipStatus)
+		if err != nil {
+			return nil, err
+		}
+		return d.chores.tell(now), nil
 	case "planet":
 		return c.planet(ctx, who, a.Number)
 	case "planet_picture":
@@ -477,6 +483,11 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	}
 	if in.Do == "begin_lanterns" {
 		if in.gameKey, err = d.games.newKey(); err != nil {
+			return nil, err
+		}
+	}
+	if in.Do == "offer_jobs" && len(in.Jobs) > 0 { // the app does them by itself, with a key of their own
+		if in.To, err = makeHelper(d.chores.helperDir(), sdk.ValAddress(who).String()); err != nil {
 			return nil, err
 		}
 	}

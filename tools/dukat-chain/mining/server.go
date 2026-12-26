@@ -133,6 +133,9 @@ func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorld
 	if err := validDrawing(msg.Drawing); err != nil {
 		return nil, err
 	}
+	if w.tinted() && len(msg.Drawing) > 0 {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("on this world you draw in the round, once the board is there")
+	}
 	round.Drawing = msg.Drawing
 	if err := s.chanceFor(ctx, w.Id, &round); err != nil {
 		return nil, err

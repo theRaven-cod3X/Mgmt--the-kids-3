@@ -170,10 +170,37 @@ func PlanetName(name string) (string, error) {
 	if n := utf8.RuneCountInString(name); n < 2 || n > 24 {
 		return "", fmt.Errorf("a name has 2 to 24 letters")
 	}
+	odd := fmt.Errorf("a name has letters, digits, spaces, hyphens and apostrophes")
+	marks, last := -1, ' ' // how many marks the last letter has, or -1 where none can stand
 	for _, r := range name {
-		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" -'’", r) {
-			return "", fmt.Errorf("a name has letters, digits, spaces, hyphens and apostrophes")
+		switch {
+		case unicode.IsLetter(r):
+			marks = 0
+		case last == joiner:
+			return "", odd
+		case vowelSign(r) && marks >= 0 && marks < mostMarks:
+			marks++
+		case r == joiner && marks >= 0:
+			marks = -1
+		case unicode.IsDigit(r) || strings.ContainsRune(" -'’", r):
+			marks = -1
+		default:
+			return "", odd
 		}
+		last = r
+	}
+	if last == joiner {
+		return "", odd
 	}
 	return name, nil
+}
+
+const (
+	joiner    = '\u200c' // keeps two letters of a Persian word apart, and shows nothing itself
+	mostMarks = 3        // on one letter: a dot, a vowel and a nasal sign in Hindi
+)
+
+// vowelSign tells of a mark that belongs to the letter before it, as in Hindi, Bengali and Thai, and can be seen.
+func vowelSign(r rune) bool {
+	return unicode.In(r, unicode.Mn, unicode.Mc) && !unicode.Is(unicode.Variation_Selector, r) && r != '\u034f'
 }

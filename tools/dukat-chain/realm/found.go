@@ -63,7 +63,7 @@ func (s server) AskPlanet(ctx context.Context, msg *MsgAskPlanet) (*MsgAskPlanet
 	if err != nil {
 		return nil, err
 	}
-	a := PlanetAsk{World: msg.World, Owner: msg.Owner, Name: name, Fee: g.PlanetFee, Board: BoardHash(board), Height: sdk.UnwrapSDKContext(ctx).BlockHeight()}
+	a := PlanetAsk{World: msg.World, Owner: msg.Owner, Name: name, Adult: msg.Adult, Fee: g.PlanetFee, Board: BoardHash(board), Height: sdk.UnwrapSDKContext(ctx).BlockHeight()}
 	fee, ok := math.NewIntFromString(a.Fee)
 	if !ok {
 		return nil, sdkerrors.ErrLogic.Wrap("planet_fee")
@@ -162,8 +162,9 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 	}
 	first, _ := FirstLand(seed)
 	at := now.BlockTime().Unix()
-	planet := Planet{Id: id, Name: a.Name, Seed: seed, Founder: a.Owner, World: a.World, Solver: solver.String(), Nonce: msg.Nonce,
+	planet := Planet{Id: id, Seed: seed, Founder: a.Owner, World: a.World, Solver: solver.String(), Nonce: msg.Nonce,
 		Height: now.BlockHeight(), Born: at, First: uint32(first.Land())}
+	planet.call(a.Name, a.Adult)
 	if err := s.save(ctx, numbered(planetPrefix, id), &planet); err != nil {
 		return nil, err
 	}
@@ -185,7 +186,7 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 		Collected: at, PeaceUntil: at + NewPeaceDays*Day}); err != nil {
 		return nil, err
 	}
-	now.EventManager().EmitEvent(sdk.NewEvent("planet_opened", sdk.NewAttribute("planet", fmt.Sprint(id)), sdk.NewAttribute("name", a.Name),
+	now.EventManager().EmitEvent(sdk.NewEvent("planet_opened", sdk.NewAttribute("planet", fmt.Sprint(id)), sdk.NewAttribute("name", planet.Name),
 		sdk.NewAttribute("world", a.World), sdk.NewAttribute("founder", a.Owner)))
 	return &MsgFindPlanetResponse{Planet: id}, p.savePlayer(ctx, founder, &Player{Freed: 1, Lands: 1, Landed: true})
 }

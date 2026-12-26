@@ -259,6 +259,25 @@ service Query {
   rpc Jobs(QueryJobsRequest) returns (QueryJobsResponse);
   // Task shows one training task.
   rpc Task(QueryTaskRequest) returns (QueryTaskResponse);
+  // Took shows what an account has done of what a validator needs before it earns.
+  rpc Took(QueryTookRequest) returns (QueryTookResponse);
+}
+
+// Took is what an account did, once and for good: a world of its own on the chain, and a board that it mined.
+message Took {
+  string address = 1;
+  bool world = 2;
+  bool board = 3;
+}
+
+message QueryTookRequest {
+  string address = 1;
+}
+
+message QueryTookResponse {
+  Took took = 1 [(gogoproto.nullable) = false];
+  // Whether this chain asks for both before a validator earns.
+  bool asked = 2;
 }
 
 message QueryWorldRequest {
@@ -405,4 +424,8 @@ message GenesisState {
   repeated string never_stake = 2;
   // Worlds from an earlier chain, each a version 1 world record as JSON, parents first. All are replayed again.
   repeated string worlds = 3;
+  // Whether a validator earns only after it has a world of its own and has mined a board (dukat/took.go), and who did so on an
+  // earlier chain.
+  bool world_first = 4;
+  repeated Took took = 5 [(gogoproto.nullable) = false];
 }

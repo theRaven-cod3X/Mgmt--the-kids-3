@@ -77,10 +77,11 @@ type Keeper struct {
 	games Games
 	// votes says whether somebody is a member of the Assembly with a vote. It lets each person in once.
 	votes func(ctx context.Context, who sdk.AccAddress) (bool, error)
+	maps  Agreements // unseen.go
 }
 
 func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Games, votes func(context.Context, sdk.AccAddress) (bool, error)) Keeper {
-	return Keeper{kv, bank, games, votes}
+	return Keeper{store: kv, bank: bank, games: games, votes: votes}
 }
 
 func DefaultGenesis() GenesisState {
@@ -93,7 +94,13 @@ func DefaultGenesis() GenesisState {
 }
 
 func (g GenesisState) Validate() error {
-	if n := utf8.RuneCountInString(g.Seed); n < 1 || n > 100 || !utf8.ValidString(g.Seed) {
+	if g.Founder != "" {
+		if _, err := address("founder", g.Founder); err != nil {
+			return err
+		}
+	}
+	proper, _ := shapeIn(g.Seed)
+	if n := utf8.RuneCountInString(proper); (n < 1 && g.Founder == "") || n > 100 || !utf8.ValidString(g.Seed) {
 		return sdkerrors.ErrInvalidRequest.Wrap("a seed has 1 to 100 letters")
 	}
 	if n, ok := math.NewIntFromString(g.MintFee); !ok || n.IsNegative() || n.GT(math.NewInt(10_000_000)) { // the Charter's most
@@ -165,7 +172,7 @@ func (k Keeper) on(ctx context.Context, planet uint32) (*site, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &site{k, Planet{Seed: g.Seed, Born: g.Born, Joined: true}, g}
+	p := &site{k, g.planet(), g}
 	if planet == 0 {
 		return p, nil
 	}
@@ -493,7 +500,11 @@ func (s server) open(ctx context.Context, planet uint32) (*site, error) {
 	if err := s.games.MayPlay(ctx); err != nil {
 		return nil, err
 	}
-	return s.on(ctx, planet)
+	p, err := s.on(ctx, planet)
+	if err == nil && p.Seed == "" {
+		return nil, errNoLand
+	}
+	return p, err
 }
 
 func (s server) Trip(ctx context.Context, msg *MsgTrip) (*MsgTripResponse, error) {
@@ -667,7 +678,8 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	} else if found {
 		res.SettingOut = &out
 	}
-	return res, nil
+	res.Maps, err = p.groundMaps(ctx)
+	return res, err
 }
 
 // stock puts goods into somebody's store.

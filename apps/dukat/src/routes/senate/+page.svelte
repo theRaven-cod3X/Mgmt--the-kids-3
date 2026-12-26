@@ -4,6 +4,7 @@
 	import type { Candidate, Election, Petition, Senate } from '#lib/types.ts';
 	import { t } from '#lib/tongue.ts';
 	import { day, moment, short, until } from '#lib/words.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import Ballot from '#lib/ui/Ballot.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
@@ -176,6 +177,7 @@
 			{/if}
 		</div>
 	{:else if view === 'elections'}
+		<Banner is="ballot" />
 		<ul class="list">{#each live as e (e.id)}{@render vote(e, senate)}{:else}<li class="block quiet">{t('There is no election now.')}{senate.founding ? ' ' + t('The first one comes before the founding term ends.') : ''}</li>{/each}</ul>
 		{#if past.length}<details style="margin-top:20px"><summary>{t('Elections before ({0})', past.length)}</summary><ul class="list">{#each past as e (e.id)}{@render vote(e, senate)}{/each}</ul></details>{/if}
 	{:else}
@@ -186,7 +188,7 @@
 			</div>
 		{/if}
 		<section>
-			<div class="between"><h2>{t('Letters to the Senate')}</h2>{#if me && look.member}<button class="go" onclick={() => (writing = 'petition')}>{t('Write to the Senate')}</button>{/if}</div>
+			<Banner is="letter" /><div class="between"><h2>{t('Letters to the Senate')}</h2>{#if me && look.member}<button class="go" onclick={() => (writing = 'petition')}>{t('Write to the Senate')}</button>{/if}</div>
 			<ul class="list">
 				{#each senate.petitions as p (p.id)}
 					<li class="block proposal">
@@ -201,7 +203,7 @@
 			</ul>
 		</section>
 		<section>
-			<h2>{t('Agendas and reports')}</h2>
+			<Banner is="paper" /><h2>{t('Agendas and reports')}</h2>
 			<ul class="list">
 				{#each senate.papers as p (p.id)}
 					<li class="block proposal"><p class="quiet small">{p.paper === 'agenda' ? t('An agenda') : t('A report')} · {speaker(p.by, senate)} · {time(p.at)}</p><p>{p.text}</p>{#if p.link}<p class="quiet small" style="user-select:text">{p.link}</p>{/if}</li>
@@ -209,7 +211,7 @@
 			</ul>
 		</section>
 		<section>
-			<h2>{t('In danger')}</h2>
+			<Banner is="brake" /><h2>{t('In danger')}</h2>
 			<div class="block row">
 				<div>
 					<h3>{senate.pause.paused ? t('The game’s writes are paused') : t('The brake')}</h3>
@@ -229,7 +231,7 @@
 {/if}
 
 {#if standing && senate}
-	<Form title={t('Stand for a seat')} go={t('Go on')} act={stand} onclose={() => (standing = null)}>
+	<Form is="propose" title={t('Stand for a seat')} go={t('Go on')} act={stand} onclose={() => (standing = null)}>
 		<p class="quiet">{t('Other members have to back you before you are on the paper. A senator cannot run a validator or receive a grant. What you write here stays on the chain.')}</p>
 		<label>{t('Which seat?')}<select bind:value={f.seat}>{#each standing.seats as n (n)}<option value={n}>{n}: {t(senate.seats[n - 1].name)}</option>{/each}</select></label>
 		<label>{t('The name people know you by')}<small>{t('It can be a pen name. Everyone can read it for ever')}</small><input bind:value={f.name} required maxlength="60" autocomplete="off" /></label>
@@ -239,7 +241,7 @@
 {/if}
 {#if paper}<Ballot e={paper.e} open={paper.open} onclose={() => (paper = null)} />{/if}
 {#if writing}
-	<Form title={titles[writing]} go={t('Go on')} act={write} onclose={() => (writing = null)}>
+	<Form is={writing === 'pause' ? 'brake' : writing === 'petition' ? 'letter' : 'paper'} title={titles[writing]} go={t('Go on')} act={write} onclose={() => (writing = null)}>
 		<p class="quiet">{writing === 'petition' ? t('You can have one letter waiting at a time. Everyone can read it, so write nothing private.') : writing === 'pause' ? (senate?.founding ? t('New worlds, growth and matches stop for seven days, or until you end the pause.') : t('It begins once enough senators ask for it. Needed: {0}.', senate?.pause.needed ?? 0)) : t('Everyone can read it, and it stays on the chain.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{writing === 'pause' ? t('What is the danger?') : writing === 'petition' ? t('What do you ask?') : t('What does it say?')}<textarea bind:value={w.text} required maxlength={writing === 'pause' ? 500 : writing === 'petition' ? 2000 : 4000} autofocus></textarea></label>
@@ -247,14 +249,14 @@
 	</Form>
 {/if}
 {#if answering}
-	<Form title={t('Answer letter {0}', answering.id)} go={t('Go on')} act={answer} onclose={() => (answering = null)}>
+	<Form is="letter" title={t('Answer letter {0}', answering.id)} go={t('Go on')} act={answer} onclose={() => (answering = null)}>
 		<p class="does">{answering.text}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('The answer')}<textarea bind:value={w.text} required maxlength="2000" autofocus></textarea></label>
 	</Form>
 {/if}
 {#if leaving}
-	<Form title={t('Give up your seat?')} go={t('Go on')} danger onclose={() => (leaving = false)} act={async () => { leaving = false; await app.sign({ do: 'resign' }, t('Your seat is free')); }}>
+	<Form is="moves" title={t('Give up your seat?')} go={t('Go on')} danger onclose={() => (leaving = false)} act={async () => { leaving = false; await app.sign({ do: 'resign' }, t('Your seat is free')); }}>
 		<p>{t('Your seat becomes empty at once. If enough of the term is left, a new election fills it.')}</p>
 	</Form>
 {/if}

@@ -33,6 +33,7 @@ type walk struct {
 	knows   uint32          // MsgTrip.bridges
 	friend  uint32          // the animal's ID + 1, or 0
 	secret  []byte          // of the sealed place it began at (setout.go), or nothing
+	place   *realm.SetDown  // that place, if a hidden way ended there
 	lost    map[int]bool    // the player's own lands whose camp is under water
 	mine    map[int]bool    // the player's own lands when the trip began
 	owned   map[int]bool    // lands that have an owner: nobody can free them again
@@ -44,11 +45,12 @@ type walks struct {
 	mutex   sync.Mutex
 	all     map[string]*walk // by address
 	sails   map[string]*crossing
-	planets map[uint32]planet // those the page has asked about, by number
-	heard   map[string]*echo  // trips of others (echoes.go), by transaction; nil for one that cannot be shown
-	seals   map[string]sealed // the secrets of sealed places, by address (setout.go)
-	guests  map[string]bool   // addresses without a key: their trips are not written down
-	dir     string            // where trips are written down, or nothing
+	planets map[uint32]planet  // those the page has asked about, by number
+	heard   map[string]*echo   // trips of others (echoes.go), by transaction; nil for one that cannot be shown
+	seals   map[string]sealed  // the secrets of sealed places, by address (setout.go)
+	unseen  map[string]*unseen // the proofs of hidden walks, by address (unseen.go)
+	guests  map[string]bool    // addresses without a key: their trips are not written down
+	dir     string             // where trips are written down, or nothing
 }
 
 // planet is what the map needs of one.
@@ -69,6 +71,11 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return nil, true, errors.New("chance sets you down from the page")
 		}
 		return in.setOut, true, nil
+	case "walk_hidden":
+		if in.unseen == nil {
+			return nil, true, errors.New("a hidden walk is chosen on the page")
+		}
+		return in.unseen, true, nil
 	case "harvest":
 		return &realm.MsgCollect{Planet: in.Planet, Owner: from.String(), Numbers: in.Lands}, true, nil
 	case "build":
@@ -93,7 +100,7 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		if err != nil {
 			return nil, true, err
 		}
-		return &realm.MsgAskPlanet{Owner: from.String(), World: in.World, Name: name}, true, nil
+		return &realm.MsgAskPlanet{Owner: from.String(), World: in.World, Name: name, Adult: in.Adult}, true, nil
 	case "drop_planet":
 		return &realm.MsgDropPlanet{Owner: from.String(), World: in.World}, true, nil
 	case "find_planet":
@@ -244,6 +251,11 @@ type lairView struct {
 	Asleep bool `json:"asleep"` // the sea is there, and the monster is gone
 }
 
+// noLand says why nobody can walk on the first planet yet, and who can change that.
+func noLand(founder string) error {
+	return fmt.Errorf("%s has no land yet. The first six boards that this chain's first validator plays make it: %s", realm.FirstPlanet, founder)
+}
+
 // everything the chain keeps about the big world
 func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealmResponse, lands []realm.LandNFT, animals []realm.AnimalNFT, err error) {
 	q := realm.NewQueryClient(c)
@@ -252,6 +264,9 @@ func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealm
 			return nil, nil, nil, plain(err)
 		}
 		return nil, nil, nil, errors.New("this chain has no big world yet. It comes with a newer chain")
+	}
+	if now.Realm.Seed == "" {
+		return nil, nil, nil, noLand(now.Realm.Founder)
 	}
 	for from := uint32(0); ; {
 		res, err := q.Lands(ctx, &realm.QueryLandsRequest{Planet: planet, From: from})
@@ -331,8 +346,11 @@ func (c *chain) planets(ctx context.Context) (all []realm.Planet, asks []realm.P
 
 func planetName(p realm.Planet) string {
 	name := p.Name
+	if p.AdultName != "" && adultNames.Load() {
+		name = p.AdultName
+	}
 	if p.Root() == 0 {
-		name = "Slovjacko"
+		name = realm.FirstPlanet
 	}
 	return name + partName(p.East, p.South)
 }
@@ -365,6 +383,9 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
 	if err != nil {
 		return nil, plain(err)
+	}
+	if now.Realm.Seed == "" {
+		return nil, noLand(now.Realm.Founder)
 	}
 	status, err := c.Client.Status(ctx)
 	if err != nil {
@@ -401,7 +422,7 @@ type realmNow struct {
 // realmNow is nothing on a chain without the big world.
 func (c *chain) realmNow(ctx context.Context) *realmNow {
 	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
-	if err != nil {
+	if err != nil || now.Realm.Seed == "" {
 		return nil
 	}
 	status, err := c.Client.Status(ctx)
@@ -444,13 +465,13 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	}
 	me := who.String()
 	var player realm.Player
-	var out *realm.SettingOut
+	out := &realm.QueryPlayerResponse{}
 	if who != nil {
 		p, err := realm.NewQueryClient(c).Player(ctx, &realm.QueryPlayerRequest{Planet: number, Address: me})
 		if err != nil {
 			return nil, plain(err)
 		}
-		player, out = p.Player, p.SettingOut
+		player, out = p.Player, p
 	}
 	if v.CampFees, err = campFees(g.MintFee, player); err != nil {
 		return nil, err
@@ -708,10 +729,16 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	found := false
 	if ask.Sealed {
 		all.mutex.Lock()
-		_, secret, at, err := all.place(s.World, c.ChainID, s.Player, ask.Planet, p.SettingOut)
+		_, secret, at, err := all.place(s.World, c.ChainID, s.Player, ask.Planet, p)
 		all.mutex.Unlock()
 		if err != nil {
 			return nil, err
+		}
+		if p.SettingOut.Hidden {
+			if p.SettingOut.Walks == 0 {
+				return nil, errors.New("take a first hidden walk before you begin your trip")
+			}
+			t.place = &at
 		}
 		t.secret, t.start = secret, uint32(at.Land())
 		s.X, s.Y, s.Raft, found = int(at.X), int(at.Y), at.Raft, true
@@ -997,7 +1024,7 @@ func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
 	case !t.Over:
 		return nil, errors.New("this trip is still under way. Go home first")
 	}
-	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret}, nil
+	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret, Place: t.place}, nil
 }
 
 // campFees is the price of each camp that a wallet can still build on a planet.

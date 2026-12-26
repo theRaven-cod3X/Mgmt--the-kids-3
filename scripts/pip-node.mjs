@@ -12,7 +12,7 @@
 //   node scripts/pip-node.mjs scene-exam SOCKET          let characters of the world game decide and speak
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
-import { localModel } from '../server/pip-node/model.js';
+import { complete, localModel, split } from '../server/pip-node/model.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
@@ -82,7 +82,7 @@ try {
     const marks = await sitSceneExam(scenePlayer(localModel(rest[0], { battery: () => false }).ask, undefined, ['en', 'sk', 'cs']), line => console.log(line.split('\n').map(printable).join('\n')));
     console.log(`\n${marks.sensible} of ${marks.plays} moves made sense, ${marks.spoken} spoken in own words, ${(marks.seconds / marks.plays).toFixed(1)} s each, ${marks.slowest.toFixed(1)} s at most.`);
   } else if (command === 'name-exam' && (rest.length === 1 || rest.length === 2)) {
-    const ways = await sitNameExam(localModel(rest[0], { battery: () => false, taught: lesson(rest[1]) }).ask, line => console.log(printable(line)));
+    const ways = await sitNameExam(body => complete(rest[0], body, rest.length === 2), text => split(rest[0], text), line => console.log(printable(line)));
     for (const [way, { order, rule, model, both, seconds }] of Object.entries(ways)) {
       console.log(`\n${way}: ${(100 * order).toFixed(0)} of 100 pairs in the right order, 50 is chance. ${seconds.toFixed(1)} s a name.`);
       for (const [who, { found, adults, wronged, everybody }] of Object.entries({ 'fixed rule': rule, model, both })) console.log(`  ${who}: found ${found} of ${adults} names for adults, and marked ${wronged} of ${everybody} harmless ones.`);

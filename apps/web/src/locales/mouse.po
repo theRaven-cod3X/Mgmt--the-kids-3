@@ -553,10 +553,6 @@ msgid "<0>Make a world</0> Draw with Pip against Beep on six boards. Your lanter
 msgstr "<0>Make a world</0> Draw with Pip against Beep on six boards. Your lanterns decide which land rises from the sea. Squeak."
 
 #: src/lib/community/Home.svelte
-msgid "<0>Let it grow</0> From 256 squares wide it can double on the chain up to 16,384. That is a planet."
-msgstr "<0>Let it grow</0> From 256 squares wide it can double on the chain up to 16,384. That is a planet."
-
-#: src/lib/community/Home.svelte
 msgid "<0>Walk into it</0> Explore the lands, meet the animals and take a place of your own."
 msgstr "<0>Walk into it</0> Explore the lands, meet the animals and take a place of your own. Squee."
 
@@ -1003,3 +999,7 @@ msgstr "Get PDF"
 #: src/lib/community/PipBooks.svelte
 msgid "Free, 1 to 3 MB. If a book doesn’t open, it is still on its way."
 msgstr "Free, 1 to 3 MB. If a book doesn’t open, it is still on its way. Squee."
+
+#: src/lib/community/Home.svelte
+msgid "<0>Let it grow</0> After the sixth board it goes on doubling, up to 16,384 squares wide. That is a planet."
+msgstr "<0>Let it grow</0> After the sixth board it goes on doubling, up to 16,384 squares wide. That is a planet. Squeak."

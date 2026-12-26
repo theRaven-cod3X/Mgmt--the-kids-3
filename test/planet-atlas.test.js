@@ -69,7 +69,8 @@ test('the same map and the same block give the same offer, so the chain can chec
 
 test('a name follows the rule of the chain', () => {
   assert.equal(planetName('  Nová   Zem '), 'Nová Zem');
-  for (const bad of ['', 'x', 'a'.repeat(25), '<b>', 'a@b.sk', 'www.a']) assert.equal(planetName(bad), null, bad);
+  for (const bad of ['', 'x', 'a'.repeat(25), '<b>', 'a@b.sk', 'www.a', 'a\u0301\u0301\u0301\u0301b', '\u0301ab', 'a \u0301b', 'ab\u200c', 'a\u200c\u200cb', '1\u200cb', 'a\ufe0fb', 'a\u034fb', 'a\u20ddb']) assert.equal(planetName(bad), null, bad);
+  for (const good of ['मृत सागर', 'อ่าวมังกร', 'সোনার বাংলা', 'می\u200cخواهم', 'Việt']) assert.equal(planetName(good), good); // vowel signs are marks, not letters
   for (let n = 0; n < 200; n++) assert.ok(planetName(readyName(`${n}`)));
 });
 
