@@ -67,6 +67,7 @@ export function questions(variant, audience = 'grown') {
     replies: [
       [t('Choose their job'), 'human', t('Dreams change. Let the child choose.')],
       [t('Offer roles to try'), 'versus', t('Pilot or artist? Let’s try both!')],
+      [t('Some of both'), 'family', t('I share one idea, then we try a few roles. The person playing gets to choose.')],
     ],
   };
   const work = {
@@ -74,6 +75,7 @@ export function questions(variant, audience = 'grown') {
     replies: [
       [t('It will replace me'), 'beep', t('Some tasks will change. People still choose what matters, and new jobs grow too.')],
       [t('It can make my job better'), 'versus', t('That’s the plan: I do the dull parts, you do the human parts.')],
+      [t('Some of both'), 'human', t('That may well happen. Some tasks go, others get better, and people still choose.')],
     ],
   };
   const fair = {
@@ -81,6 +83,7 @@ export function questions(variant, audience = 'grown') {
     replies: [
       [t('The rules'), 'beep', t('We can both see the rules. That’s fair.')],
       [t('My drawing'), 'draw', t('A peek would give Beep a head start.')],
+      [t('Some of both'), 'versus', t('The rules now, and your drawing after your guess. That’s fair.')],
     ],
   };
   const friend = {
@@ -88,6 +91,7 @@ export function questions(variant, audience = 'grown') {
     replies: [
       [t('Play again together'), 'versus', t('Kind! Playing together matters more than winning.')],
       [t('Let them win next time'), 'cake', t('Sweet! Even better: play fair and cheer for them.')],
+      [t('Some of both'), 'family', t('Lovely! Play again, play fair, and cheer for each other.')],
     ],
   };
   const dream = {
@@ -95,7 +99,8 @@ export function questions(variant, audience = 'grown') {
     replies: [[t('Peace'), 'earth'], [t('Family'), 'family'], [t('Health'), 'pulse']],
   };
   const [first, second] = audience === 'kids' ? [fair, friend] : [work, roles];
-  if (variant % 2) { first.replies.reverse(); second.replies.reverse(); }
+  // The middle answer stays last: it only makes sense after the other two.
+  if (variant % 2) for (const { replies } of [first, second]) replies.unshift(...replies.splice(1, 1));
   return variant % 2 ? [second, first, dream] : [first, second, dream];
 }
 
