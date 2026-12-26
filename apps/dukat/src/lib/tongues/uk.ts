@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Бюлетені Сенату, які чекають на тебе: {0}',
 	'Waiting for you': 'Чекає на тебе',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Що підписав і отримав «{0}», спочатку нове. Список закінчується після {1}.',
-	'Your validator has no backup yet.': 'Твій валідатор ще не має резервної копії.'
+	'Your validator has no backup yet.': 'Твій валідатор ще не має резервної копії.',
+	'Your validators on this computer': 'Твої валідатори на цьому комп’ютері',
+	'{0} of {1} sign blocks.': '{0} з {1} підписують блоки.',
+	'Any one of them may be missing, and the chain goes on.': 'Будь-хто з них може бути відсутній, і ланцюг працює далі.',
+	'If one more is missing, the chain can stand still.': 'Якщо бракуватиме ще одного, ланцюг може зупинитися.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Ланцюг стоїть, доки не повернуться валідатори з понад двома третинами ваги.',
+	'It stops again and again': 'Він зупиняється знову і знову',
+	'Stop {0}?': 'Зупинити {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Ланцюг працює далі без нього. Він не втрачає ставки, але після довгої відсутності має повернутися до роботи.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Без нього ланцюг зупиниться, бо підписати мають понад дві третини ваги.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Валідатори в контейнерах на цьому комп’ютері переходять разом і підписують від першого блоку.',
 };
 
 export const chain: Book = {

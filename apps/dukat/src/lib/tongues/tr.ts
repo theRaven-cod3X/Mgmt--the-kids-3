@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Seni bekleyen Senato pusulaları: {0}',
 	'Waiting for you': 'Seni bekleyenler',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}” cüzdanının imzaladıkları ve aldıkları, en yenisi önce. Liste {1} kayıttan sonra biter.',
-	'Your validator has no backup yet.': 'Doğrulayıcının henüz yedeği yok.'
+	'Your validator has no backup yet.': 'Doğrulayıcının henüz yedeği yok.',
+	'Your validators on this computer': 'Bu bilgisayardaki doğrulayıcıların',
+	'{0} of {1} sign blocks.': '{1} doğrulayıcıdan {0} tanesi blok imzalıyor.',
+	'Any one of them may be missing, and the chain goes on.': 'Herhangi biri eksik olabilir, zincir devam eder.',
+	'If one more is missing, the chain can stand still.': 'Bir tanesi daha eksilirse zincir durabilir.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Ağırlığın üçte ikisinden fazlasına sahip doğrulayıcılar dönene kadar zincir duruyor.',
+	'It stops again and again': 'Tekrar tekrar duruyor',
+	'Stop {0}?': '{0} durdurulsun mu?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Zincir onsuz devam eder. Payını kaybetmez, ama uzun bir yokluktan sonra işe dönmesi gerekir.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'O olmadan zincir durur, çünkü ağırlığın üçte ikisinden fazlası imzalamalıdır.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Bu bilgisayarda konteynerlerde çalışan doğrulayıcılar da gelir ve ilk bloktan itibaren imzalar.',
 };
 
 export const chain: Book = {

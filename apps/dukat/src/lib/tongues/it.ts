@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Schede del Senato che ti aspettano: {0}',
 	'Waiting for you': 'Ti aspetta',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Che cosa ha firmato e ricevuto «{0}», dal più recente. L’elenco finisce dopo {1}.',
-	'Your validator has no backup yet.': 'Il tuo validatore non ha ancora un backup.'
+	'Your validator has no backup yet.': 'Il tuo validatore non ha ancora un backup.',
+	'Your validators on this computer': 'I tuoi validatori su questo computer',
+	'{0} of {1} sign blocks.': '{0} di {1} firmano blocchi.',
+	'Any one of them may be missing, and the chain goes on.': 'Uno qualsiasi può mancare e la catena continua.',
+	'If one more is missing, the chain can stand still.': 'Se ne manca un altro, la catena può fermarsi.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'La catena è ferma finché non tornano validatori con più di due terzi del peso.',
+	'It stops again and again': 'Si ferma di continuo',
+	'Stop {0}?': 'Fermare {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'La catena continua senza di lui. Non perde la quota, ma dopo una lunga assenza deve tornare al lavoro.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Senza di lui la catena si ferma, perché devono firmare più di due terzi del peso.',
+	'The validators in containers on this computer come along and sign from the first block.': 'I validatori nei container di questo computer vengono con te e firmano dal primo blocco.',
 };
 
 export const chain: Book = {

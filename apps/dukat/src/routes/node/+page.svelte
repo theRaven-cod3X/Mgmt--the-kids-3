@@ -13,6 +13,7 @@
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import Jobs from '#lib/ui/Jobs.svelte';
+	import Machines from '#lib/ui/Machines.svelte';
 	import HowValidator from '#lib/ui/HowValidator.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
 	import Views from '#lib/ui/Views.svelte';
@@ -223,8 +224,9 @@
 			<div><dt>{t('Free disk')}</dt><dd>{units(node.freeGb + ' GB')}{(node.freeGb ?? 99) < 20 ? '. ' + t('That is little: stop the node until there is more') : ''}</dd></div>
 		</dl>{/if}
 	</div>
+	{#if node.machines.length}<Machines {standing} />{/if}
 	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{#if node.answers}{#if seat && seat.account === me.address}<Jobs />{/if}<Phone />{/if}{/if}
-	{#if others > 0 && others < 3 && node.power > 0}
+	{#if others > 0 && others < 3 && node.power > 0 && !node.machines.length}
 		<p class="quiet small" style="margin-top:10px">{t('This chain has {0} validators. New blocks need more than two thirds of the stake, so it can stand still while one of them is away. From four equal ones on, one may be missing.', others + 1)}</p>
 	{/if}
 
@@ -309,7 +311,8 @@
 			<li>{t('Every proposal and vote. The old chain’s key never signs again.')}</li>
 		</ul>
 		<p>{t('Only the members and the licences come along. If anything fails, the old chain comes back.')}</p>
-		{#if node?.shared}<p class="note">{t('Other computers have this chain too. Each of them needs a new invitation afterwards.')}</p>{/if}
+		{#if node?.machines.length}<p>{t('The validators in containers on this computer come along and sign from the first block.')}</p>{/if}
+		{#if node?.shared && node.letIn > node.machines.length}<p class="note">{t('Other computers have this chain too. Each of them needs a new invitation afterwards.')}</p>{/if}
 		<label>{t('Type the name of your chain to go on')}<small>{node?.chainId}</small><input bind:value={typed} autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
 	</Form>
 {:else if open === 'propose' && node?.offer}

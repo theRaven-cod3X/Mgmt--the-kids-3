@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'सीनेट के मतपत्र जो आपके इंतज़ार में हैं: {0}',
 	'Waiting for you': 'आपके इंतज़ार में',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}” ने जो साइन किया और जो उसे मिला, सबसे नया पहले। सूची {1} के बाद खत्म होती है।',
-	'Your validator has no backup yet.': 'आपके वैलिडेटर का अभी कोई बैकअप नहीं है।'
+	'Your validator has no backup yet.': 'आपके वैलिडेटर का अभी कोई बैकअप नहीं है।',
+	'Your validators on this computer': 'इस कंप्यूटर पर आपके सत्यापक',
+	'{0} of {1} sign blocks.': '{1} में से {0} ब्लॉक पर हस्ताक्षर करते हैं।',
+	'Any one of them may be missing, and the chain goes on.': 'इनमें से कोई एक गायब हो सकता है, और चेन चलती रहती है।',
+	'If one more is missing, the chain can stand still.': 'एक और गायब हुआ तो चेन रुक सकती है।',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'चेन तब तक रुकी है जब तक दो तिहाई से अधिक भार वाले सत्यापक लौट नहीं आते।',
+	'It stops again and again': 'यह बार-बार रुक जाता है',
+	'Stop {0}?': '{0} को रोकें?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'चेन इसके बिना चलती रहती है। इसका हिस्सा नहीं खोता, पर लंबी अनुपस्थिति के बाद इसे काम पर लौटना होता है।',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'इसके बिना चेन रुक जाती है, क्योंकि दो तिहाई से अधिक भार के हस्ताक्षर चाहिए।',
+	'The validators in containers on this computer come along and sign from the first block.': 'इस कंप्यूटर के कंटेनरों में चल रहे सत्यापक साथ आते हैं और पहले ब्लॉक से हस्ताक्षर करते हैं।',
 };
 
 export const chain: Book = {

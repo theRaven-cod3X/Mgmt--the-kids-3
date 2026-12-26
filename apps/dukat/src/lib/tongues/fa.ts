@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'برگه‌های رأی سنا که منتظر تو هستند: {0}',
 	'Waiting for you': 'منتظر تو',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'آنچه «{0}» امضا و دریافت کرده است، تازه‌ترین‌ها اول. فهرست پس از {1} مورد تمام می‌شود.',
-	'Your validator has no backup yet.': 'اعتبارسنج تو هنوز نسخهٔ پشتیبان ندارد.'
+	'Your validator has no backup yet.': 'اعتبارسنج تو هنوز نسخهٔ پشتیبان ندارد.',
+	'Your validators on this computer': 'اعتبارسنج‌های تو روی این رایانه',
+	'{0} of {1} sign blocks.': '{0} از {1} بلوک‌ها را امضا می‌کنند.',
+	'Any one of them may be missing, and the chain goes on.': 'هر کدام از آن‌ها می‌تواند نباشد و زنجیره ادامه می‌دهد.',
+	'If one more is missing, the chain can stand still.': 'اگر یکی دیگر هم نباشد، زنجیره ممکن است بایستد.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'زنجیره ایستاده است تا اعتبارسنج‌هایی با بیش از دو سوم وزن برگردند.',
+	'It stops again and again': 'بارها و بارها می‌ایستد',
+	'Stop {0}?': '{0} متوقف شود؟',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'زنجیره بدون آن ادامه می‌دهد. سهمش را از دست نمی‌دهد، ولی پس از غیبت طولانی باید به کار برگردد.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'بدون آن زنجیره می‌ایستد، چون بیش از دو سوم وزن باید امضا کند.',
+	'The validators in containers on this computer come along and sign from the first block.': 'اعتبارسنج‌های درون کانتینرهای این رایانه هم می‌آیند و از نخستین بلوک امضا می‌کنند.',
 };
 
 export const chain: Book = {

@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Mga balota ng Senado na naghihintay sa iyo: {0}',
 	'Waiting for you': 'Naghihintay sa iyo',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Ang nilagdaan at natanggap ng “{0}”, pinakabago muna. Nagtatapos ang listahan pagkatapos ng {1}.',
-	'Your validator has no backup yet.': 'Wala pang backup ang validator mo.'
+	'Your validator has no backup yet.': 'Wala pang backup ang validator mo.',
+	'Your validators on this computer': 'Mga validator mo sa computer na ito',
+	'{0} of {1} sign blocks.': '{0} sa {1} ang pumipirma ng mga block.',
+	'Any one of them may be missing, and the chain goes on.': 'Puwedeng mawala ang alinman sa kanila, at tuloy ang chain.',
+	'If one more is missing, the chain can stand still.': 'Kung may isa pang mawala, puwedeng huminto ang chain.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Nakahinto ang chain hanggang bumalik ang mga validator na may higit sa dalawang-katlo ng bigat.',
+	'It stops again and again': 'Paulit-ulit itong humihinto',
+	'Stop {0}?': 'Ihinto ang {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Tuloy ang chain kahit wala ito. Hindi nawawala ang inilagak nito, pero pagkatapos ng mahabang pagliban kailangan nitong bumalik sa trabaho.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Kapag wala ito, hihinto ang chain, dahil higit sa dalawang-katlo ng bigat ang kailangang pumirma.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Kasama ang mga validator na nasa container sa computer na ito at pumipirma mula sa unang block.',
 };
 
 export const chain: Book = {

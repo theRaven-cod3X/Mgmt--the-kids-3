@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'أوراق اقتراع لمجلس الشيوخ تنتظرك: {0}',
 	'Waiting for you': 'في انتظارك',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'ما وقّعته «{0}» وما وصل إليها، الأحدث أولًا. تنتهي القائمة بعد {1}.',
-	'Your validator has no backup yet.': 'ليس لمدقّقك نسخة احتياطية بعد.'
+	'Your validator has no backup yet.': 'ليس لمدقّقك نسخة احتياطية بعد.',
+	'Your validators on this computer': 'المدقّقون لديك على هذا الحاسوب',
+	'{0} of {1} sign blocks.': '{0} من {1} يوقّعون الكتل.',
+	'Any one of them may be missing, and the chain goes on.': 'يمكن أن يغيب أيّ واحد منهم وتستمر السلسلة.',
+	'If one more is missing, the chain can stand still.': 'إذا غاب واحد آخر فقد تتوقف السلسلة.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'السلسلة متوقفة حتى يعود مدقّقون لديهم أكثر من ثلثي الوزن.',
+	'It stops again and again': 'يتوقف مرارًا وتكرارًا',
+	'Stop {0}?': 'إيقاف {0}؟',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'تستمر السلسلة من دونه. لا يخسر حصته، لكن بعد غياب طويل عليه أن يعود إلى العمل.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'من دونه تتوقف السلسلة، لأن أكثر من ثلثي الوزن يجب أن يوقّع.',
+	'The validators in containers on this computer come along and sign from the first block.': 'المدقّقون في الحاويات على هذا الحاسوب ينتقلون معك ويوقّعون من الكتلة الأولى.',
 };
 
 export const chain: Book = {

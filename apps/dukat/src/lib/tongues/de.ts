@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Stimmzettel für den Senat, die auf dich warten: {0}',
 	'Waiting for you': 'Wartet auf dich',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Was „{0}“ unterschrieben und bekommen hat, das Neueste zuerst. Die Liste endet nach {1}.',
-	'Your validator has no backup yet.': 'Dein Validator hat noch keine Sicherung.'
+	'Your validator has no backup yet.': 'Dein Validator hat noch keine Sicherung.',
+	'Your validators on this computer': 'Deine Validatoren auf diesem Computer',
+	'{0} of {1} sign blocks.': '{0} von {1} signieren Blöcke.',
+	'Any one of them may be missing, and the chain goes on.': 'Jeder einzelne von ihnen darf fehlen, und die Kette läuft weiter.',
+	'If one more is missing, the chain can stand still.': 'Fehlt noch einer, kann die Kette stillstehen.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Die Kette steht still, bis Validatoren mit mehr als zwei Dritteln des Gewichts zurück sind.',
+	'It stops again and again': 'Er hält immer wieder an',
+	'Stop {0}?': '{0} anhalten?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Die Kette läuft ohne ihn weiter. Er verliert keinen Einsatz, muss aber nach langer Abwesenheit an die Arbeit zurückkehren.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Ohne ihn steht die Kette still, weil mehr als zwei Drittel des Gewichts signieren müssen.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Die Validatoren in Containern auf diesem Computer kommen mit und signieren ab dem ersten Block.',
 };
 
 export const chain: Book = {

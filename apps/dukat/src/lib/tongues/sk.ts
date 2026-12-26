@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Senátne lístky, ktoré na teba čakajú: {0}',
 	'Waiting for you': 'Čaká na teba',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Čo „{0}“ podpísala a dostala, najnovšie navrchu. Zoznam sa končí po {1}.',
-	'Your validator has no backup yet.': 'Tvoj validátor ešte nemá zálohu.'
+	'Your validator has no backup yet.': 'Tvoj validátor ešte nemá zálohu.',
+	'Your validators on this computer': 'Tvoji validátori na tomto počítači',
+	'{0} of {1} sign blocks.': '{0} z {1} podpisujú bloky.',
+	'Any one of them may be missing, and the chain goes on.': 'Ktorýkoľvek z nich môže chýbať a reťazec beží ďalej.',
+	'If one more is missing, the chain can stand still.': 'Ak bude chýbať ešte jeden, reťazec sa môže zastaviť.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Reťazec stojí, kým sa nevrátia validátori s viac než dvoma tretinami váhy.',
+	'It stops again and again': 'Znova a znova sa zastavuje',
+	'Stop {0}?': 'Zastaviť {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Reťazec beží ďalej aj bez neho. O vklad nepríde, ale po dlhej neprítomnosti sa musí vrátiť do práce.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Bez neho sa reťazec zastaví, lebo musia podpísať viac než dve tretiny váhy.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Validátori v kontajneroch na tomto počítači idú s vami a podpisujú od prvého bloku.',
 };
 
 export const chain: Book = {

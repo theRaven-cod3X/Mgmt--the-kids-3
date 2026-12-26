@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Röstsedlar till senaten som väntar på dig: {0}',
 	'Waiting for you': 'Väntar på dig',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Det ”{0}” har signerat och fått, det nyaste först. Listan slutar efter {1}.',
-	'Your validator has no backup yet.': 'Din validator har ingen säkerhetskopia än.'
+	'Your validator has no backup yet.': 'Din validator har ingen säkerhetskopia än.',
+	'Your validators on this computer': 'Dina validerare på den här datorn',
+	'{0} of {1} sign blocks.': '{0} av {1} signerar block.',
+	'Any one of them may be missing, and the chain goes on.': 'Vilken som helst av dem får saknas, och kedjan fortsätter.',
+	'If one more is missing, the chain can stand still.': 'Om en till saknas kan kedjan stå still.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Kedjan står still tills validerare med mer än två tredjedelar av vikten är tillbaka.',
+	'It stops again and again': 'Den stannar om och om igen',
+	'Stop {0}?': 'Stoppa {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Kedjan fortsätter utan den. Den förlorar ingen insats, men efter lång frånvaro måste den återgå till arbetet.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Utan den står kedjan still, eftersom mer än två tredjedelar av vikten måste signera.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Validerarna i containrar på den här datorn följer med och signerar från det första blocket.',
 };
 
 export const chain: Book = {

@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'บัตรลงคะแนนวุฒิสภาที่รอคุณอยู่: {0}',
 	'Waiting for you': 'รอคุณอยู่',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'สิ่งที่ “{0}” ลงนามและได้รับ ใหม่สุดอยู่บน รายการมีไม่เกิน {1} รายการ',
-	'Your validator has no backup yet.': 'ผู้ตรวจสอบของคุณยังไม่มีข้อมูลสำรอง'
+	'Your validator has no backup yet.': 'ผู้ตรวจสอบของคุณยังไม่มีข้อมูลสำรอง',
+	'Your validators on this computer': 'ผู้ตรวจสอบของคุณบนคอมพิวเตอร์เครื่องนี้',
+	'{0} of {1} sign blocks.': '{0} จาก {1} กำลังลงนามบล็อก',
+	'Any one of them may be missing, and the chain goes on.': 'ขาดตัวใดตัวหนึ่งไปได้ แล้วเชนยังเดินต่อ',
+	'If one more is missing, the chain can stand still.': 'ถ้าขาดอีกหนึ่ง เชนอาจหยุดนิ่ง',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'เชนหยุดนิ่งจนกว่าผู้ตรวจสอบที่มีน้ำหนักเกินสองในสามจะกลับมา',
+	'It stops again and again': 'มันหยุดซ้ำแล้วซ้ำเล่า',
+	'Stop {0}?': 'หยุด {0} ไหม',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'เชนเดินต่อได้โดยไม่มีมัน ส่วนที่วางไว้ไม่หาย แต่ถ้าหายไปนานต้องกลับเข้าทำงานใหม่',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'ถ้าไม่มีมันเชนจะหยุดนิ่ง เพราะน้ำหนักเกินสองในสามต้องลงนาม',
+	'The validators in containers on this computer come along and sign from the first block.': 'ผู้ตรวจสอบในคอนเทนเนอร์บนคอมพิวเตอร์เครื่องนี้จะมาด้วยและลงนามตั้งแต่บล็อกแรก',
 };
 
 export const chain: Book = {

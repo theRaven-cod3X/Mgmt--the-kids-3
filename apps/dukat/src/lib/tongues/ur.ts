@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'سینیٹ کی پرچیاں جو آپ کی منتظر ہیں: {0}',
 	'Waiting for you': 'آپ کے منتظر',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}” نے جو دستخط کیا اور جو اسے ملا، سب سے نیا پہلے۔ فہرست {1} کے بعد ختم ہوتی ہے۔',
-	'Your validator has no backup yet.': 'آپ کے ویلیڈیٹر کا ابھی کوئی بیک اپ نہیں۔'
+	'Your validator has no backup yet.': 'آپ کے ویلیڈیٹر کا ابھی کوئی بیک اپ نہیں۔',
+	'Your validators on this computer': 'اس کمپیوٹر پر آپ کے توثیق کار',
+	'{0} of {1} sign blocks.': '{1} میں سے {0} بلاکس پر دستخط کرتے ہیں۔',
+	'Any one of them may be missing, and the chain goes on.': 'ان میں سے کوئی ایک غائب ہو سکتا ہے، اور زنجیر چلتی رہتی ہے۔',
+	'If one more is missing, the chain can stand still.': 'اگر ایک اور غائب ہوا تو زنجیر رک سکتی ہے۔',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'زنجیر رکی ہوئی ہے جب تک دو تہائی سے زیادہ وزن والے توثیق کار واپس نہ آئیں۔',
+	'It stops again and again': 'یہ بار بار رک جاتا ہے',
+	'Stop {0}?': '{0} کو روکیں؟',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'زنجیر اس کے بغیر چلتی رہتی ہے۔ اس کا حصہ ضائع نہیں ہوتا، مگر لمبی غیر حاضری کے بعد اسے کام پر واپس آنا ہوگا۔',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'اس کے بغیر زنجیر رک جاتی ہے، کیونکہ دو تہائی سے زیادہ وزن کے دستخط لازم ہیں۔',
+	'The validators in containers on this computer come along and sign from the first block.': 'اس کمپیوٹر کے کنٹینروں میں موجود توثیق کار ساتھ آتے ہیں اور پہلے بلاک سے دستخط کرتے ہیں۔',
 };
 
 export const chain: Book = {

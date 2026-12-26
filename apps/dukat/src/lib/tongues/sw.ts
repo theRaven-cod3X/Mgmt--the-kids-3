@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Karatasi za kura za Seneti zinazokusubiri: {0}',
 	'Waiting for you': 'Vinakusubiri',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Kilichosainiwa na kupokelewa na “{0}”, kipya zaidi kwanza. Orodha inaishia baada ya {1}.',
-	'Your validator has no backup yet.': 'Mthibitishaji wako bado hana nakala rudufu.'
+	'Your validator has no backup yet.': 'Mthibitishaji wako bado hana nakala rudufu.',
+	'Your validators on this computer': 'Wathibitishaji wako kwenye kompyuta hii',
+	'{0} of {1} sign blocks.': '{0} kati ya {1} wanatia saini bloku.',
+	'Any one of them may be missing, and the chain goes on.': 'Yeyote kati yao anaweza kukosekana, na mnyororo unaendelea.',
+	'If one more is missing, the chain can stand still.': 'Akikosekana mmoja zaidi, mnyororo unaweza kusimama.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Mnyororo umesimama hadi wathibitishaji wenye zaidi ya theluthi mbili za uzito warudi.',
+	'It stops again and again': 'Kinasimama tena na tena',
+	'Stop {0}?': 'Simamisha {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Mnyororo unaendelea bila yeye. Hapotezi amana yake, lakini baada ya kutokuwepo kwa muda mrefu lazima arudi kazini.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Bila yeye mnyororo unasimama, kwa sababu zaidi ya theluthi mbili za uzito lazima zitie saini.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Wathibitishaji walio kwenye kontena za kompyuta hii wanakuja pia na kutia saini kuanzia bloku ya kwanza.',
 };
 
 export const chain: Book = {

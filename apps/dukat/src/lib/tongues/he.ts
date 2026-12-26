@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'פתקי הצבעה לסנאט שמחכים לך: {0}',
 	'Waiting for you': 'מחכה לך',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'מה ש„{0}” חתם וקיבל, החדש ביותר קודם. הרשימה מסתיימת אחרי {1}.',
-	'Your validator has no backup yet.': 'למאמת שלך אין עדיין גיבוי.'
+	'Your validator has no backup yet.': 'למאמת שלך אין עדיין גיבוי.',
+	'Your validators on this computer': 'המאמתים שלך במחשב הזה',
+	'{0} of {1} sign blocks.': '{0} מתוך {1} חותמים על בלוקים.',
+	'Any one of them may be missing, and the chain goes on.': 'כל אחד מהם יכול להיעדר, והשרשרת ממשיכה.',
+	'If one more is missing, the chain can stand still.': 'אם ייעדר עוד אחד, השרשרת עלולה לעצור.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'השרשרת עומדת עד שיחזרו מאמתים עם יותר משני שלישים מהמשקל.',
+	'It stops again and again': 'הוא נעצר שוב ושוב',
+	'Stop {0}?': 'לעצור את {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'השרשרת ממשיכה בלעדיו. הוא לא מפסיד את חלקו, אבל אחרי היעדרות ארוכה עליו לחזור לעבודה.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'בלעדיו השרשרת נעצרת, כי יותר משני שלישים מהמשקל צריכים לחתום.',
+	'The validators in containers on this computer come along and sign from the first block.': 'המאמתים במכולות שבמחשב הזה באים יחד וחותמים מהבלוק הראשון.',
 };
 
 export const chain: Book = {

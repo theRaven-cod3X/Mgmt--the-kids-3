@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Surat suara Senat yang menunggumu: {0}',
 	'Waiting for you': 'Menunggumu',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Yang ditandatangani dan diterima “{0}”, terbaru lebih dulu. Daftar berakhir setelah {1}.',
-	'Your validator has no backup yet.': 'Validatormu belum punya cadangan.'
+	'Your validator has no backup yet.': 'Validatormu belum punya cadangan.',
+	'Your validators on this computer': 'Validatormu di komputer ini',
+	'{0} of {1} sign blocks.': '{0} dari {1} menandatangani blok.',
+	'Any one of them may be missing, and the chain goes on.': 'Salah satu dari mereka boleh tidak ada, dan rantai tetap berjalan.',
+	'If one more is missing, the chain can stand still.': 'Jika satu lagi tidak ada, rantai bisa berhenti.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Rantai berhenti sampai validator dengan lebih dari dua pertiga bobot kembali.',
+	'It stops again and again': 'Ia berhenti berulang kali',
+	'Stop {0}?': 'Hentikan {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Rantai tetap berjalan tanpanya. Taruhannya tidak hilang, tetapi setelah lama tidak ada ia harus kembali bekerja.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Tanpanya rantai berhenti, karena lebih dari dua pertiga bobot harus menandatangani.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Validator dalam kontainer di komputer ini ikut serta dan menandatangani sejak blok pertama.',
 };
 
 export const chain: Book = {

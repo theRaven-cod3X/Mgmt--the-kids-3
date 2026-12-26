@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': '나를 기다리는 원로원 투표지: {0}',
 	'Waiting for you': '기다리는 일',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}” 지갑이 서명하고 받은 것, 최신순이에요. 목록은 {1}개까지예요.',
-	'Your validator has no backup yet.': '내 검증인은 아직 백업이 없어요.'
+	'Your validator has no backup yet.': '내 검증인은 아직 백업이 없어요.',
+	'Your validators on this computer': '이 컴퓨터에 있는 내 검증자',
+	'{0} of {1} sign blocks.': '{1} 중 {0}이(가) 블록에 서명해요.',
+	'Any one of them may be missing, and the chain goes on.': '그중 하나가 빠져도 체인은 계속돼요.',
+	'If one more is missing, the chain can stand still.': '하나가 더 빠지면 체인이 멈출 수 있어요.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': '무게의 3분의 2가 넘는 검증자가 돌아올 때까지 체인은 멈춰 있어요.',
+	'It stops again and again': '자꾸 멈춰요',
+	'Stop {0}?': '{0}을(를) 멈출까요?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': '체인은 그것 없이도 계속돼요. 맡긴 몫은 잃지 않지만, 오래 자리를 비우면 다시 일로 돌아와야 해요.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': '무게의 3분의 2가 넘게 서명해야 하므로, 그것이 없으면 체인이 멈춰요.',
+	'The validators in containers on this computer come along and sign from the first block.': '이 컴퓨터의 컨테이너에 있는 검증자도 함께 옮겨 가서 첫 블록부터 서명해요.',
 };
 
 export const chain: Book = {

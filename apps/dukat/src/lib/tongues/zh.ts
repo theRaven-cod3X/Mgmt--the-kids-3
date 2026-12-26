@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': '等你填写的参议院选票：{0}',
 	'Waiting for you': '在等你',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}”签署和收到的内容，最新的在前。列表到 {1} 条为止。',
-	'Your validator has no backup yet.': '你的验证者还没有备份。'
+	'Your validator has no backup yet.': '你的验证者还没有备份。',
+	'Your validators on this computer': '这台电脑上你的验证者',
+	'{0} of {1} sign blocks.': '{1} 个中有 {0} 个在签署区块。',
+	'Any one of them may be missing, and the chain goes on.': '其中任何一个可以缺席，链照样继续。',
+	'If one more is missing, the chain can stand still.': '如果再缺一个，链可能会停下。',
+	'The chain stands still until validators with more than two thirds of the weight are back.': '在拥有超过三分之二权重的验证者回来之前，链停着不动。',
+	'It stops again and again': '它一次又一次地停下',
+	'Stop {0}?': '停止 {0}？',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': '没有它，链也会继续。它不会失去质押，但长时间缺席后必须重新回到工作。',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': '没有它，链就会停下，因为必须有超过三分之二的权重签名。',
+	'The validators in containers on this computer come along and sign from the first block.': '这台电脑上容器里的验证者会一起过去，并从第一个区块开始签名。',
 };
 
 export const chain: Book = {

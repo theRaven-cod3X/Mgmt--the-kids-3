@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Buletine pentru Senat care te așteaptă: {0}',
 	'Waiting for you': 'Te așteaptă',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Ce a semnat și a primit „{0}”, cele mai noi primele. Lista se oprește după {1}.',
-	'Your validator has no backup yet.': 'Validatorul tău nu are încă o copie de rezervă.'
+	'Your validator has no backup yet.': 'Validatorul tău nu are încă o copie de rezervă.',
+	'Your validators on this computer': 'Validatorii tăi pe acest computer',
+	'{0} of {1} sign blocks.': '{0} din {1} semnează blocuri.',
+	'Any one of them may be missing, and the chain goes on.': 'Oricare dintre ei poate lipsi, iar lanțul merge mai departe.',
+	'If one more is missing, the chain can stand still.': 'Dacă mai lipsește unul, lanțul se poate opri.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Lanțul stă pe loc până se întorc validatori cu peste două treimi din greutate.',
+	'It stops again and again': 'Se oprește iar și iar',
+	'Stop {0}?': 'Oprești {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Lanțul merge mai departe fără el. Nu pierde miza, dar după o absență lungă trebuie să revină la lucru.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Fără el lanțul se oprește, pentru că trebuie să semneze peste două treimi din greutate.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Validatorii din containerele de pe acest computer vin și ei și semnează de la primul bloc.',
 };
 
 export const chain: Book = {

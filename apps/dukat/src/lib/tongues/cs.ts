@@ -2159,7 +2159,17 @@ export const words: Book = {
 	'Senate ballots that wait for you: {0}': 'Senátní lístky, které na tebe čekají: {0}',
 	'Waiting for you': 'Čeká na tebe',
 	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Co „{0}“ podepsala a dostala, nejnovější nahoře. Seznam končí po {1}.',
-	'Your validator has no backup yet.': 'Tvůj validátor ještě nemá zálohu.'
+	'Your validator has no backup yet.': 'Tvůj validátor ještě nemá zálohu.',
+	'Your validators on this computer': 'Tvoji validátoři na tomto počítači',
+	'{0} of {1} sign blocks.': '{0} z {1} podepisují bloky.',
+	'Any one of them may be missing, and the chain goes on.': 'Kterýkoli z nich může chybět a řetězec běží dál.',
+	'If one more is missing, the chain can stand still.': 'Když bude chybět ještě jeden, řetězec se může zastavit.',
+	'The chain stands still until validators with more than two thirds of the weight are back.': 'Řetězec stojí, dokud se nevrátí validátoři s více než dvěma třetinami váhy.',
+	'It stops again and again': 'Znovu a znovu se zastavuje',
+	'Stop {0}?': 'Zastavit {0}?',
+	'The chain goes on without it. It loses no stake, but after a long absence it has to return to work.': 'Řetězec běží dál i bez něj. O vklad nepřijde, ale po dlouhé nepřítomnosti se musí vrátit do práce.',
+	'Without it the chain stands still, because more than two thirds of the weight have to sign.': 'Bez něj se řetězec zastaví, protože musí podepsat více než dvě třetiny váhy.',
+	'The validators in containers on this computer come along and sign from the first block.': 'Validátoři v kontejnerech na tomto počítači půjdou s sebou a podepisují od prvního bloku.',
 };
 
 export const chain: Book = {
