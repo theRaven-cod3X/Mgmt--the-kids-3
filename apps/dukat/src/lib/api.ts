@@ -49,6 +49,11 @@ export const versionOpen = () => call<void>('version_open');
 export const alarm = (about: Alarm) => call<void>('alarm', { about, tongue });
 /** Looks after the validator also while this app is closed (watch.rs), or no longer. */
 export const watch = (on: boolean) => call<void>('watch', { on, tongue });
+/** How Dukát behaves in the background (stay.rs), after setting what is given. Null where it cannot. */
+export type Background = { stay: boolean; login: boolean; symbol: boolean };
+export const background = (set: { stay?: boolean; login?: boolean } = {}) => call<Background | null>('background', { ...set, tongue });
+/** Ends the app, also when closing the window would only hide it. */
+export const quit = () => call<void>('quit');
 export const addresses = () => call<string[]>('addresses');
 
 // The Game of Life and the lands. A board travels as bytes, one for each square.

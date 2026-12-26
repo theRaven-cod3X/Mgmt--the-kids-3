@@ -15,6 +15,8 @@ mod phone;
 mod pipe;
 mod practice;
 mod program;
+#[cfg(target_os = "linux")]
+mod stay;
 mod wallet;
 mod watch;
 
@@ -190,6 +192,8 @@ fn version_open(
     if node.is_busy() {
         return Err("the node is being changed. Wait until that is done".into());
     }
+    #[cfg(target_os = "linux")]
+    stay::make_room();
     program.open()?;
     app.exit(0);
     Ok(())
@@ -209,6 +213,33 @@ async fn watch(on: bool, tongue: String, app: AppHandle, program: State<'_, Prog
     }
     let home = app.path().home_dir().map_err(|e| e.to_string())?;
     watch::set(on, &home, program.path(), &tongue).await
+}
+
+/// How Dukát behaves in the background, after setting what is given. Only Linux has it, and elsewhere there is nothing.
+#[tauri::command(async)]
+fn background(stay: Option<bool>, login: Option<bool>, tongue: String, app: AppHandle, program: State<'_, Program>) -> Result<Value, String> {
+    if !program::is_tongue(&tongue) {
+        return Err("this app does not speak that language".into());
+    }
+    #[cfg(target_os = "linux")]
+    return serde_json::to_value(stay::set(&app, stay, login, &tongue, program.path())?).map_err(|e| e.to_string());
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (stay, login, app, program);
+        Ok(Value::Null)
+    }
+}
+
+/// Ends the app, also when closing the window would only hide it.
+#[tauri::command]
+fn quit(app: AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    return stay::quit(&app);
+    #[cfg(not(target_os = "linux"))]
+    {
+        app.exit(0);
+        Ok(())
+    }
 }
 
 /// The folder for downloads. The files the window can save go there and nowhere else.
@@ -302,10 +333,20 @@ pub fn look() {
 /// The first word after the program's name that asks for it.
 pub const LOOK: &str = watch::FLAG;
 
+/// What the installer starts (stay.rs): a hidden app of this user ends. Says whether none runs any more.
+#[cfg(target_os = "linux")]
+pub use stay::{leave, LEAVE};
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    let hidden = std::env::args().nth(1).as_deref() == Some(stay::HIDDEN);
+    #[cfg(target_os = "linux")]
+    if stay::is_shown_elsewhere(hidden) {
+        return;
+    }
     tauri::Builder::default()
-        .setup(|app| {
+        .setup(move |app| {
             let parts = parts::find(app.path().resource_dir().ok())?;
             // On a phone only this app can look into its own folder.
             let home = if cfg!(target_os = "android") { app.path().app_data_dir()? } else { app.path().home_dir()? };
@@ -322,12 +363,24 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move { app.state::<Net>().ask(net::Do::Look, Value::Null).await });
             }
             app.manage(Downloads(downloads.clone()));
+            #[cfg(target_os = "linux")]
+            app.manage(stay::Stay::new(&app.path().app_config_dir()?, &home));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
+            #[cfg(target_os = "linux")]
+            stay::begin(app.handle(), hidden);
+            #[cfg(all(desktop, not(target_os = "linux")))]
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+            }
             Ok(())
         })
         // The window waits for a change of the node to end, so none is cut off in the middle.
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                #[cfg(target_os = "linux")]
+                if stay::hides(window.app_handle()) {
+                    return api.prevent_close();
+                }
                 if window.state::<Node>().is_busy() {
                     api.prevent_close();
                 }
@@ -356,6 +409,8 @@ pub fn run() {
             version_open,
             alarm,
             watch,
+            background,
+            quit,
             life_step,
             life_save,
             life_open,

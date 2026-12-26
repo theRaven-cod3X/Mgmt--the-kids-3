@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'このラウンドのあと、世界は {0} × {0} に広がります。',
 	'You and Pip against Beep': 'きみと Pip 対 Beep',
 	'Pip and Beep are drawing…': 'Pip と Beep が描いています…',
+	'In the background': 'バックグラウンド',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'ウィンドウを閉じても Dukát はバックグラウンドで動き続け、お知らせ、探索、練習メンバーも続きます',
+	'Start Dukát by itself in the background after I log in': 'ログインしたら Dukát をバックグラウンドで自動的に起動する',
+	'To bring the window back, open Dukát from your list of programs.': 'ウィンドウを戻すには、プログラムの一覧から Dukát を開いてください。',
+	'Its symbol in the bar of your desktop does it too.': 'デスクトップのバーにあるアイコンからも戻せます。',
+	'Quit Dukát': 'Dukát を終了',
 };
 
 export const chain: Book = {

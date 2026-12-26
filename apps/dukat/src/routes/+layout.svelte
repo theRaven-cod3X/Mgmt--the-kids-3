@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
-	import { alarm, versionOpen, watch } from '#lib/api.ts';
+	import { alarm, background, versionOpen, watch } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { crowd } from '#lib/crowd.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
@@ -119,15 +119,17 @@
 		if (!now || known === undefined) return void (known = now);
 		const timer = setTimeout(() => {
 			known = now;
-			if (play.kept.alarms && !document.hasFocus()) void alarm(now);
+			if (play.kept.alarms && !document.hasFocus() && (!document.hidden || app.unwatched)) void alarm(now);
 		}, LASTS);
 		return () => clearTimeout(timer);
 	});
-	// While this app is closed, a timer of this user looks instead, if there is a validator here to look after.
+	// While this window is closed or hidden, a timer of this user looks instead, if there is a validator here to look after.
 	const watched = $derived(app.node ? play.kept.alarms && app.node.chain : null);
 	$effect(() => {
 		if (watched !== null) watch(watched).then(() => (app.unwatched = false), () => (app.unwatched = watched));
 	});
+	// The symbol on the desktop's bar speaks the window's language.
+	$effect(() => void background().catch(() => null));
 	let renewing = $state(false);
 
 	const level = $derived(LEVELS[play.level]);

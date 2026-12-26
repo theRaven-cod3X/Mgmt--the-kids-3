@@ -98,7 +98,8 @@ If the chain was led to a new version without the app (`deploy/dukat-upgrade.sh`
 
 - **A new version.** Installing does not touch a window that is open, so it goes on with the old version. It notices within seconds and offers *Open the new version* above the rooms. The version is written below them. Nothing is downloaded: the app does not look for updates.
 - **A message on the desktop** says that the node stands still, that the chain waits for its new version, that it no longer counts the validator, or that no block comes, once it has lasted for 45 seconds and only while you look at another window. It uses `notify-send`, which most Linux desktops have.
-- **While the app is closed**, a timer of your own user (`dukat-watch.timer`, no administrator password) looks once a minute and says the same, once for each trouble, when three looks in a row found it. It is there only while this computer has a chain. A node that you stopped yourself is no trouble. It looks at your own node, sends nothing anywhere, and ends after a moment. One switch under *Settings*, below the rooms, turns off both, and taking the app away with `install.sh remove` takes the timer along.
+- **In the background.** Closing the window hides it, and Dukát goes on: its searches, its practice members, the page for the phone. The first time, a message says so. *Open Dukát* in the symbol on the desktop's bar, or opening it again from the list of programs, brings the window back. Plain GNOME shows no such symbols, and the second way works there. Under *Settings* you turn this off, let Dukát start hidden after the login (off at first; it is one file, `~/.config/autostart/dukat-desktop.desktop`), or quit it completely. Only one Dukát runs at a time. The node is a service of its own and needs none of this. `install.sh` replaces a hidden Dukát and starts it hidden again, and refuses while its window is open. The code is `src-tauri/src/stay.rs`.
+- **While the window is closed or hidden**, a timer of your own user (`dukat-watch.timer`, no administrator password) looks once a minute and says the same, once for each trouble, when three looks in a row found it. It is there only while this computer has a chain. A node that you stopped yourself is no trouble. It looks at your own node, sends nothing anywhere, and ends after a moment. One switch under *Settings*, below the rooms, turns off both, and taking the app away with `install.sh remove` takes the timer along.
 
 ## Join somebody's chain as a validator
 
@@ -153,11 +154,11 @@ GODOT=path/to/godot npm run package    # the same, with the big world drawn with
 
 ## Ten practice members
 
-*Begin a chain* has a tick for ten made-up members. They vote beside you, stand for the Senate and sit on juries, so one person can lose a vote or fill a Senate. They are a program and say so ([how each of them votes](PRACTICE-WALLET.md#practise-with-ten-made-up-members)). They work while the window is open and end with it, and the app remembers whether they were at work. Their test keys lie in `~/.dukat-practice-members`, apart from your wallets.
+*Begin a chain* has a tick for ten made-up members. They vote beside you, stand for the Senate and sit on juries, so one person can lose a vote or fill a Senate. They are a program and say so ([how each of them votes](PRACTICE-WALLET.md#practise-with-ten-made-up-members)). They work while the app runs, also in the background, and end with it, and the app remembers whether they were at work. Their test keys lie in `~/.dukat-practice-members`, apart from your wallets.
 
 ## Your validator on your phone
 
-At the end of the cockpit, *Open the page* starts the [look-only page for a phone](PRACTICE-WALLET.md#look-at-your-validator-on-your-phone) and shows its address and a code of eight digits. The page answers inside your own Tailscale network only. It signs, sends and changes nothing. When a phone comes in, the window says so, and *Close the page* shuts every phone out. The page also ends with the window.
+At the end of the cockpit, *Open the page* starts the [look-only page for a phone](PRACTICE-WALLET.md#look-at-your-validator-on-your-phone) and shows its address and a code of eight digits. The page answers inside your own Tailscale network only. It signs, sends and changes nothing. When a phone comes in, the window says so, and *Close the page* shuts every phone out. The page also ends with the app.
 
 ## Not there yet
 

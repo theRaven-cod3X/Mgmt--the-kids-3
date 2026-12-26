@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'A kör után a világ {0} × {0} méretűre nő.',
 	'You and Pip against Beep': 'Te és Pip Beep ellen',
 	'Pip and Beep are drawing…': 'Pip és Beep rajzol…',
+	'In the background': 'A háttérben',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'Amikor bezárom az ablakot, a Dukát a háttérben fut tovább, az üzenetekkel, a keresésekkel és a gyakorló tagokkal',
+	'Start Dukát by itself in the background after I log in': 'A Dukát induljon el magától a háttérben, miután bejelentkeztem',
+	'To bring the window back, open Dukát from your list of programs.': 'Az ablakot úgy hozhatod vissza, hogy megnyitod a Dukátot a programjaid listájából.',
+	'Its symbol in the bar of your desktop does it too.': 'Az asztal sávjában lévő jele is visszahozza.',
+	'Quit Dukát': 'Kilépés a Dukátból',
 };
 
 export const chain: Book = {

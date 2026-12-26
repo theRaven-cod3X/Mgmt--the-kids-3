@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'Sau vòng này, thế giới lớn lên thành {0} × {0}.',
 	'You and Pip against Beep': 'Bạn và Pip đấu với Beep',
 	'Pip and Beep are drawing…': 'Pip và Beep đang vẽ…',
+	'In the background': 'Chạy nền',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'Khi tôi đóng cửa sổ, Dukát vẫn chạy nền, cùng với thông báo, tìm kiếm và các thành viên luyện tập',
+	'Start Dukát by itself in the background after I log in': 'Tự khởi động Dukát ở chế độ nền sau khi tôi đăng nhập',
+	'To bring the window back, open Dukát from your list of programs.': 'Để lấy lại cửa sổ, hãy mở Dukát từ danh sách chương trình.',
+	'Its symbol in the bar of your desktop does it too.': 'Biểu tượng của nó trên thanh màn hình cũng làm được việc đó.',
+	'Quit Dukát': 'Thoát Dukát',
 };
 
 export const chain: Book = {

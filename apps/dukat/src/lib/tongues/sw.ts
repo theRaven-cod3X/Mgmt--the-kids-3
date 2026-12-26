@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'Baada ya raundi hii dunia inakua hadi {0} × {0}.',
 	'You and Pip against Beep': 'Wewe na Pip dhidi ya Beep',
 	'Pip and Beep are drawing…': 'Pip na Beep wanachora…',
+	'In the background': 'Kwa nyuma',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'Nikifunga dirisha, Dukát inaendelea kwa nyuma, pamoja na ujumbe, utafutaji na wanachama wa mazoezi',
+	'Start Dukát by itself in the background after I log in': 'Anzisha Dukát yenyewe kwa nyuma baada ya mimi kuingia',
+	'To bring the window back, open Dukát from your list of programs.': 'Kurudisha dirisha, fungua Dukát kutoka orodha ya programu zako.',
+	'Its symbol in the bar of your desktop does it too.': 'Alama yake kwenye upau wa eneo-kazi pia hufanya hivyo.',
+	'Quit Dukát': 'Funga Dukát kabisa',
 };
 
 export const chain: Book = {
