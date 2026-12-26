@@ -48,6 +48,6 @@
 			{#if now.pip}<p class="note" style="margin-top:10px">{heard(now.pip[0].toUpperCase() + now.pip.slice(1) + '.')}</p>
 			{:else}<div class="acts" style="margin-top:12px"><button class={now.mine?.reported ? '' : 'go'} onclick={() => app.sign({ do: 'report_day' }, t('You reported today'))}>{t('Report today’s work')}</button></div>{/if}
 		{/if}
-		<p class={empty ? 'note' : 'quiet small'} style="margin-top:14px">{empty ? t('The pool for these jobs is empty, so they pay nothing now. The Assembly can fill it by a vote.') : t('The pool holds {0} DUKT for this. Each day everyone who had a job and reported shares a hundredth of it.', nice(now.pool))}</p>
+		<p class={empty ? 'note' : 'quiet small'} style="margin-top:14px">{empty ? t('The pool for these jobs is empty, so they pay nothing now. The Assembly can fill it by a vote.') : t('The pool holds {0} DUKT for this. Each day everyone who had a job and reported shares a part of it, from a budget for the whole year.', nice(now.pool))}</p>
 	</div>
 {/if}

@@ -542,10 +542,10 @@ function card(w) {
   const acts = el('div', { className: 'acts' });
   const button = (words, act, className = '', title = '') => acts.append(el('button', { type: 'button', textContent: words, className, title, onclick: act }));
   line(square(w.side) + ' board · ' + plural(w.generations, 'generation', 'generations'));
-  if (w.asked) line('Wants ' + (w.asked.side > w.side ? square(w.asked.side) : 'round ' + count(w.asked.round)) + ', and pays ' + nice(w.asked.fee) + ' DUKT to whoever finds it.', '');
+  if (w.asked) line('Wants ' + (w.asked.side > w.side ? square(w.asked.side) : 'round ' + count(w.asked.round)) + '. A fee of ' + nice(w.asked.fee) + ' DUKT waits, two thirds of it for whoever finds it.', '');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (w.asked) text.append(work(w) || '');
-  if (page.me && w.asked && !w.stake) button('Help it grow', () => stake(w), 'go', 'You stake a little, and your computer searches for the bigger board. If it finds one first, the fee is yours.');
+  if (page.me && w.asked && !w.stake) button('Help it grow', () => stake(w), 'go', 'You stake a little, and your computer searches for the bigger board. If it finds one first, two thirds of the fee are yours.');
   button('Watch its life', look_at(w));
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'), '', 'Without it you cannot finish a search here.');
   text.append(acts);
@@ -623,7 +623,7 @@ function stand(w) {
   if (m) line('The match with Pip: you ' + (m.points || 0) + ', Pip ' + (m.pip_points || 0));
   if (w.lanterns) { line(lanternWords(w.lanterns)); line('World code ' + codeOf(w.lanterns.number)); }
   for (const [side, r] of Object.entries(all)) line('Beep on ' + square(side) + ': won ' + r.wins + ' of ' + r.played);
-  if (w.asked) line('You set ' + nice(w.asked.fee) + ' DUKT aside for whoever finds the board. The new one has to develop for ' + plural(w.asked.target, 'generation', 'generations') + '.');
+  if (w.asked) line('You set ' + nice(w.asked.fee) + ' DUKT aside. Two thirds go to whoever finds the board, the rest to the validators and the contributor pool. The new one has to develop for ' + plural(w.asked.target, 'generation', 'generations') + '.');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (w.carries) facts.push(carrying(w.carries));
   const add = (when, ...of) => { if (when) acts.push(button(...of)); };

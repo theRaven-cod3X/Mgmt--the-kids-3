@@ -62,7 +62,7 @@
 				<p>{t('Your computer looks for the bigger boards that world owners ask for. Whoever finds one first makes that world grow.')}</p>
 				{@render facts(
 					t('{0} DUKT as a deposit that comes back, and a little for fees.', nice(mining?.stake ?? '1')),
-					t('The fee that the owner of the world has set aside. No new coins are made for it.'),
+					t('Two thirds of the fee that the owner of the world has set aside. No new coins are made for it.'),
 					!mining?.on ? t('It is off.') : t('Boards found on this chain: {0}. Fees received: {1} DUKT.', count(mining.found), nice(mining.paid))
 				)}
 				<div class="acts">{#if node}<a class="button go" href="/wallet/mining">{t('Automatic mining')}</a>{/if}<a class="button" href="/worlds">{t('Create the block world')}</a></div>
@@ -86,7 +86,7 @@
 				<p>{t('Your computer signs the blocks and checks every game. With an invitation others can connect to it and mine through it, and it can mine as well.')}</p>
 				{@render facts(
 					t('{0} DUKT of your own, and a licence that the Assembly gives by a vote.', nice(bond)),
-					t('5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.'),
+					t('5% a year on what is staked with you, in test coins, a little with every block that you signed. You keep up to 10% of what others earn with you.'),
 					seat?.jailed ? t('It runs, and signs nothing') : signs ? t('It runs, and signs blocks') : t('You have no validator yet.')
 				)}
 				<div class="bar thin" aria-hidden="true"><i style:--w="{part}%"></i></div>

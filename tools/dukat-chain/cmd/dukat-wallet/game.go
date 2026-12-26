@@ -1061,7 +1061,7 @@ func (p *program) addWorlds(root *cobra.Command) {
 			return errors.New("nothing lived in this world, so it cannot grow")
 		}
 		return p.do(ctx, a[0], intent{Do: "open_world", World: w.ID, MaxFee: w.Next.MaxFee},
-			fmt.Sprintf("Ask for %s, and set %s aside for whoever finds it", w.Next.task(), w.Next.Fee))
+			fmt.Sprintf("Ask for %s, and set %s aside, two thirds of it for whoever finds it", w.Next.task(), w.Next.Fee))
 	})
 	about("close WALLET WORLD", "Stop asking, and take the fee back", two, func(ctx context.Context, _ *gameView, w worldView, a []string) error {
 		return p.do(ctx, a[0], intent{Do: "close_world", World: w.ID}, "Close the request of world "+w.ID+" and take the fee back")

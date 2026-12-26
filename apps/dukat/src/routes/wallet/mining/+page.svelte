@@ -67,7 +67,7 @@
 				<p class="note" role="status" style="margin-top:14px">{now}</p>
 				{#if is.trouble}<p class="quiet small">{is.trouble}</p>{/if}
 				<p style="margin-top:12px">{t('Boards found on this chain: {0}. Fees received: {1} DUKT.', count(is.found), nice(is.paid))}</p>
-				<p class="quiet small">{t('It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.')}</p>
+				<p class="quiet small">{t('It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.')}</p>
 			</div>
 			<div class="block">
 				<h2>{t('The mining wallet')}</h2>
