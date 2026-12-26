@@ -1239,7 +1239,7 @@ function show() {
   const me = page.me;
   block(seen.height);
   $('name').textContent = seen.name;
-  document.title = seen.name + ' · The Block Worlds';
+  document.title = seen.name + ' · Lanterntide';
   $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Perun has called the rivers, and the sea rises. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me) || walking();
   $('begin').hidden = !walker() || walking() || !seen.reached;

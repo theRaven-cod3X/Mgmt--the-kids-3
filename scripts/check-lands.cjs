@@ -101,7 +101,7 @@ async function run(browser, size) {
   await lands(); await page.locator('#lands button').first().click(); await until('stage-name', '6 · 1'); assert.ok(left);
   await page.click('#saving'); assert.match(await word('save-word'), /Saved 4 times.*Not saved yet/); await page.click('#save-back'); await shot('sure'); await page.click('#save-back'); await until('save-word', 'Everything is saved');
   await page.click('#save-box [data-close]'); await page.reload(); await page.waitForTimeout(500); assert.ok(await page.isHidden('#saving')); await page.click('#menu'); await page.click('#menu-box [data-open="city-box"]'); assert.equal(await page.locator('#cities li').count(), 4);
-  const address = page.url(); await page.goto('about:blank'); await page.goto(`${address}#land=0-71`); await until('stage-name', '6 · 2'); await page.waitForSelector('#city-box', { state: 'hidden' }); // the way from the Block Worlds
+  const address = page.url(); await page.goto('about:blank'); await page.goto(`${address}#land=0-71`); await until('stage-name', '6 · 2'); await page.waitForSelector('#city-box', { state: 'hidden' }); // the way from Lanterntide
   await page.goto('about:blank'); await page.goto(`${address}#land=0-99`); await until('land-word', 'not in your wallet');
   chain.away = true; await page.click('#land-show'); await until('land-no', 'away'); assert.ok(await page.isEnabled('#land-show')); await shot('away');
   assert.deepEqual(errors, []); await context.close(); server.close(); console.log(size, 'fine,', chain.intents.length, 'transactions');

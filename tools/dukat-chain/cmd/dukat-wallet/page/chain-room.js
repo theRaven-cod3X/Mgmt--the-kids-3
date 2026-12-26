@@ -113,14 +113,14 @@ export function chainRoom(page) {
       if (!me) { say('Lands belong to a wallet. Open this page in the Dukát app, or in a browser with Keplr.'); return; }
       const all = await road.ask(`cities?address=${encodeURIComponent(me.address)}`); if (turn !== listing) return;
       const there = to && all.lands.find((v) => v.planet === to.planet && v.land === to.land); if (there && !(there.asleep && !there.saves) && !page.held()) { say(''); go(me, there, all); return; }
-      say(to ? 'This land is not in your wallet, or its camp sleeps under water.' : all.lands.length ? `${plural(all.lands.length, 'land')} in your wallet.` : 'There is no land in your wallet yet. You win one on a walk through the Block Worlds.');
+      say(to ? 'This land is not in your wallet, or its camp sleeps under water.' : all.lands.length ? `${plural(all.lands.length, 'land')} in your wallet.` : 'There is no land in your wallet yet. You win one on a walk through Lanterntide.');
       $('lands').replaceChildren(...all.lands.map((v) => {
         const pic = el('canvas'), here = on && own().chain && on.key === keyOf(me, v), old = kept(keyOf(me, v)), stage = v.city && `${STAGES[v.city.best].name} · ${plural(people(v.city), 'person', 'people')} · ${plural(v.saves, 'save')}`;
         pic.width = pic.height = 144; pic.setAttribute('aria-hidden', 'true'); landscape(pic, landFrom(v.kinds, v.heights), v.city?.items);
         const b = button(v.city ? 'Go to this city' : 'Begin a city here', () => { if (page.held()) return; go(me, v, all); }, true); b.setAttribute('aria-label', `${b.textContent}, ${titleOf(v)}`);
         return el('li', '', pic, el('div', '', el('h3', '', nameOf(v)), el('p', 'quiet', [v.place, stage || 'No city yet'].filter(Boolean).join(' · '))), el('div', 'rest',
           ...(old?.log?.length && old.saves === v.saves ? [el('p', '', 'This browser holds more than the last save.')] : []),
-          here ? el('p', 'quiet', 'You are here.') : v.asleep && !v.saves ? el('p', 'quiet', 'Its camp sleeps under water. Build a new one higher up first, in the Block Worlds.') : el('div', 'acts', b)));
+          here ? el('p', 'quiet', 'You are here.') : v.asleep && !v.saves ? el('p', 'quiet', 'Its camp sleeps under water. Build a new one higher up first, in Lanterntide.') : el('div', 'acts', b)));
       }));
     } catch (e) { if (turn === listing) { say(''); words($('land-no'), e.message); } } finally { if (turn === listing) { go1.disabled = false; words(go1, 'Look again'); } }
   }

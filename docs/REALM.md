@@ -1,15 +1,15 @@
-# The Block Worlds
+# Lanterntide
 
 Big worlds for everybody on the practice chain. Each is a planet of 16,384 × 16,384 squares with continents and oceans, grown by Conway's Game of Life and slowly flooded by the sea. The first is Slovjacko, a lost empire under the sea. A finished game of 256 × 256 squares [opens another one](#planets). A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
 
-The page is **Block Worlds** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
+The page is **Lanterntide** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
 These parts are built: **one full trip**, **the map room** with harvests and buildings, **rivals and defence**, **planets from finished games**, **voyages**, and **monsters, patrons and labours**. What comes later is [at the end](#not-there-yet).
 
 ## One game
 
-The wide world and the city are one game, **The Block Worlds** (`realm.html`). Slovjacko is its first land, and Kocúrkovo is the player's own city. One look, that of the city, holds everywhere, and the figure, its looks, the dog and the voices are the same on both sides.
+The wide world and the city are one game, **Lanterntide** (`realm.html`). Slovjacko is its first land, and Kocúrkovo is the player's own city. One look, that of the city, holds everywhere, and the figure, its looks, the dog and the voices are the same on both sides.
 
 **In and out.** One press on **Walk into the world** begins a trip, with a wallet or as a guest. A town stands around every temple, and its gate with the red K leads into Kocúrkovo (`city.html`), on foot. **Out into the world** leads back to the same square, where the trip has waited. On a walk the world fills the window. **Lands, animals and labours** in the menu shows the rest of the page, and **Back to your walk** closes it again.
 

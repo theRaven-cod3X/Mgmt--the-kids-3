@@ -1,4 +1,4 @@
-// Plays The Block Worlds in a real browser, with a small stand-in for the chain: one press into the world, the walk to the
+// Plays Lanterntide in a real browser, with a small stand-in for the chain: one press into the world, the walk to the
 // gate, the city and back, the menu, the roles, a quarrel, turned views, larger text and quick presses.
 // Usage: CHROMIUM_PATH=... node scripts/check-worlds.cjs pictures [390x844]
 const assert = require('node:assert/strict'), fs = require('node:fs'), http = require('node:http'), path = require('node:path'), { pathToFileURL } = require('node:url');
@@ -96,7 +96,7 @@ async function check(browser, folder, size) {
   };
   await page.goto(origin + '/realm.html'); await page.evaluate(() => { localStorage.setItem('dukat-world-life', '{"role":"judge"}'); localStorage.setItem('dukat-soul', '{"animal":"ox","plays":true}'); }); await page.reload();
   await page.waitForSelector('#set-out:not([hidden])'); await wait(1500);
-  assert.equal(await text('h1'), 'The Block Worlds'); await shot('page');
+  assert.equal(await text('h1'), 'Lanterntide'); await shot('page');
   await page.dblclick('#set-out'); await page.waitForSelector('#story-box[open]'); await shot('story'); await page.click('#story-box [data-close]');
   assert.equal(stand.begun(), 1, 'two quick presses begin one trip'); await wait(600); await shot('town');
   const button = page.locator('#town-act');
