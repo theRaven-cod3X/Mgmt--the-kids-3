@@ -22,9 +22,9 @@ const COLOURS = [[24, 52, 98], [45, 104, 158], [232, 213, 158], [124, 172, 88], 
 // ---------- chance, the same everywhere (splitmix64 over FNV-1a) ----------
 const wrap = (/** @type {bigint} */ n) => BigInt.asUintN(64, n);
 /** @param {bigint} z */
-const mix = (z) => { z = wrap((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n); z = wrap((z ^ (z >> 27n)) * 0x94d049bb133111ebn); return z ^ (z >> 31n); };
+export const mix = (z) => { z = wrap((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n); z = wrap((z ^ (z >> 27n)) * 0x94d049bb133111ebn); return z ^ (z >> 31n); };
 /** @param {string} text */
-function chanceOf(text) {
+export function chanceOf(text) {
   let h = 0xcbf29ce484222325n;
   for (const b of new TextEncoder().encode(text)) h = wrap((h ^ BigInt(b)) * 0x100000001b3n);
   return h;
