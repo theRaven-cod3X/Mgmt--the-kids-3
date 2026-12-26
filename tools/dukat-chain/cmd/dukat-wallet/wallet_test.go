@@ -500,7 +500,7 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 		{Do: "close_world", World: id}:                                      "Close the request of world ababab and take the fee back",
 		{Do: "give_world", World: id, To: other.String()}:                   "Give world ababab to " + other.String(),
 		{Do: "join_world", World: id, Amount: "1.5"}:                        "Stake 1.5 DUKT behind world ababab",
-		{Do: "leave_world", World: id}:                                      "Take my whole stake back from world ababab",
+		{Do: "leave_world", World: id}:                                      "Take my whole stake back from world ababab. It arrives 7 days later",
 		{Do: "automate_world", World: id, Amount: "0.5"}:                    "Let world ababab grow by itself, and add 0.5 DUKT to its deposit",
 		{Do: "automate_world", World: id}:                                   "Let world ababab grow by itself, and add 0 DUKT to its deposit",
 		{Do: "pause_world", World: id}:                                      "World ababab no longer grows by itself. Give the unused deposit back",

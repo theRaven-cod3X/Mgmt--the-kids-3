@@ -12,7 +12,7 @@
 	import { play as player } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
 	import type { Carries, Film, Game, Mining, OneWorld, World } from '#lib/types.ts';
-	import { count, nice, nothing, number, square, until } from '#lib/words.ts';
+	import { count, day, nice, nothing, number, square, until } from '#lib/words.ts';
 	import Beep from '#lib/ui/Beep.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -338,7 +338,7 @@
 			<div class="acts">
 				{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, t('Your coins are back'))} {@attach hint(t('Takes the request back. The fee you set aside returns to you, and the world stays as it is.'))}>{t('Take the request back')}</button>{/if}
 				{#if w.sought?.mine}<button onclick={act({ do: 'drop_planet', world: w.id }, t('Your coins are back'))} {@attach hint(t('Takes the request back. The fee you set aside returns to you, and the world stays as it is.'))}>{t('Take the request back')}</button>{/if}
-				{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, t('Your coins are back'))} {@attach hint(t('Your stake returns to your wallet. Without it you cannot finish a search here.'))}>{t('Take your stake back')}</button>{/if}
+				{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, t('Your coins come back in 7 days'))} {@attach hint(t('Your stake returns to your wallet. Without it you cannot finish a search here.') + ' ' + t('A stake that leaves a world arrives in your wallet 7 days later.'))}>{t('Take your stake back')}</button>{/if}
 				{#if mine && !w.asked && !w.playing}<button onclick={() => open('give', w)} {@attach hint(t('It then belongs to them, and only they can give it back.'))}>{t('Give it away')}</button>{/if}
 				<button onclick={() => goto(resolve('/land') + '?seed=' + w.id)} {@attach hint(t('Draws a landscape from this world’s number, only to look at. The world stays as it is.'))}>{t('Show it in World maker')}</button>
 				<Copy text={w.id} label={t('Copy its ID')} />
@@ -384,6 +384,7 @@
 			<li><button type="button" aria-pressed={!world} onclick={() => choose('new')}><b aria-hidden="true">+</b><span>{t('Begin another world')}</span></button></li>
 		</ul>
 	{/if}
+	{#each game.leaving ?? [] as l, i (i)}<p class="quiet">{t('{0} DUKT come back to you on {1}.', nice(l.amount), day(l.until))}</p>{/each}
 	{:else if view === 'play'}<p class="quiet">{t('You need a wallet first.')}</p>
 	{:else}
 		<h2>{t('Help others grow')}</h2>
@@ -409,7 +410,7 @@
 			<p class="quiet">{t('On the planet that all validators grow, only its first {0} squares are planted.', square(512))}</p>
 		{/if}
 		<label class="tick"><input type="checkbox" bind:checked={looks} /><span>{t('My computer looks for it')}</span></label>
-		<p class="quiet">{t('Some computer has to find the new board. If yours finds it, two thirds of the fee come back to you.')} {#if looks && !w.stake}{t('For that, {0} DUKT is staked behind this world. You can take it back at any time.', nice(game.minStake))}{/if}</p>
+		<p class="quiet">{t('Some computer has to find the new board. If yours finds it, two thirds of the fee come back to you.')} {#if looks && !w.stake}{t('For that, {0} DUKT is staked behind this world. You can take it back at any time.', nice(game.minStake))} {t('A stake that leaves a world arrives in your wallet 7 days later.')}{/if}</p>
 		</details>
 	</Form>
 {:else if form?.is === 'planet' && form.world && game}
@@ -430,7 +431,7 @@
 {:else if form?.is === 'join' && form.world && game}
 	{const w = $derived(form.world)}
 	<Form title={w.owner === me ? t('Start the search') : t('Help it grow')} go={t('Go on')} act={join(w)} onclose={() => (form = null)}>
-		<p class="quiet">{t('Only who stakes at least {0} DUKT can hand in an answer. You can take it back at any time. A false answer burns {1}% of it, and this program checks each answer before you sign.', nice(game.minStake), game.burned)}</p>
+		<p class="quiet">{t('Only who stakes at least {0} DUKT can hand in an answer. You can take it back at any time. A false answer burns {1}% of it, and this program checks each answer before you sign.', nice(game.minStake), game.burned)} {t('A stake that leaves a world arrives in your wallet 7 days later.')} {t('After three false answers within 30 days you rest for 30 days.')}</p>
 		<label>{t('How many DUKT')}<input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
 	</Form>
 {:else if form?.is === 'give' && form.world}
