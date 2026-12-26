@@ -18,6 +18,7 @@ type Carrier interface {
 	Given(ctx context.Context, w World) error
 	// Help puts coins for a round into this module's account, and says how many of the fee's they are.
 	Help(ctx context.Context, w World, fee math.Int) (math.Int, error)
+	// Opened comes after a round began, and after the lanterns of a wide board were played.
 	Opened(ctx context.Context, w World) error
 	// Closed comes after a round ended without an answer. Both amounts are still in this module's account, for the
 	// carrier to take back: the first if it paid for the round, the second if it helped.
@@ -119,6 +120,9 @@ func (k Keeper) Walk(ctx context.Context, id string, generations uint64) (alive 
 	}
 	if w.Round != nil {
 		return false, sdkerrors.ErrInvalidRequest.Wrap("this world stands still while its round is open")
+	}
+	if _, due := w.RoundDue(); due {
+		return false, sdkerrors.ErrInvalidRequest.Wrap("this world stands still until its lanterns are played")
 	}
 	if w.Side > 0 {
 		return false, nil // a wide board moves only when it grows (wide.go)

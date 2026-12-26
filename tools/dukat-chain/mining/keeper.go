@@ -197,6 +197,9 @@ func NextRound(w World, r Rules) (Round, error) {
 	if !ok {
 		return Round{}, sdkerrors.ErrLogic.Wrap("price")
 	}
+	if _, due := w.RoundDue(); due {
+		return Round{}, sdkerrors.ErrInvalidRequest.Wrap("play the lanterns of this board first")
+	}
 	if w.Width() >= planetSide {
 		return Round{}, sdkerrors.ErrInvalidRequest.Wrap("this board is as wide as a planet, and finished")
 	}

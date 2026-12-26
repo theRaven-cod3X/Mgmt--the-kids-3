@@ -3,7 +3,6 @@ package mining
 import (
 	"cmp"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"math"
@@ -523,14 +522,25 @@ func landShare(world uint32, marks []int) uint32 {
 
 // ---------- the whole game ----------
 
+// squareSize is how many bytes name a square of a board.
+func squareSize(side int) int {
+	if side > 256 {
+		return 3
+	}
+	return 2
+}
+
 // squaresOf reads one drawing, and refuses squares that are not there, not in order or there twice.
 func squaresOf(packed []byte, side int) ([]int, error) {
-	if len(packed)%2 != 0 {
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("a square is two bytes")
+	size := squareSize(side)
+	if len(packed)%size != 0 {
+		return nil, sdkerrors.ErrInvalidRequest.Wrapf("a square is %d bytes", size)
 	}
-	all := make([]int, len(packed)/2)
+	all := make([]int, len(packed)/size)
 	for k := range all {
-		all[k] = int(binary.BigEndian.Uint16(packed[2*k:]))
+		for _, v := range packed[size*k:][:size] {
+			all[k] = all[k]<<8 | int(v)
+		}
 		if all[k] >= side*side || k > 0 && all[k] <= all[k-1] {
 			return nil, sdkerrors.ErrInvalidRequest.Wrap("the squares of a drawing lie on the board, in rising order")
 		}

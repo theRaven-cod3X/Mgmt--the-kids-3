@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'پایان این بازی',
 	'Try again': 'دوباره امتحان کن',
 	'Your game has ended': 'بازی تو تمام شد',
-	'You win points, never coins.': 'امتیاز می‌بری، هرگز سکه نه.'
+	'You win points, never coins.': 'امتیاز می‌بری، هرگز سکه نه.',
+	'The lanterns wait': 'فانوس‌ها منتظرند',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'تخته‌ات اکنون {0} است. آن را مثل قبل بازی کن تا دنیایت بتواند باز رشد کند. هزینه‌اش {1} است. همراه کارمزدها {2} کنار گذاشته می‌شود و آنچه بماند به تو برمی‌گردد.',
+	'Play this board': 'این تخته را بازی کن',
+	'The chain chose these squares of your world, and its lanterns.': 'زنجیره این خانه‌های دنیایت و فانوس‌هایش را برگزید.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'یک بازی ناتمام داری. اول آن را تمام کن یا از منویش پایان بده.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'شروع یک بازی فانوس. شش صفحهٔ آن {0} هزینه دارند و {1} برای آن‌ها و کارمزدها کنار گذاشته می‌شود. آنچه استفاده نشود برمی‌گردد',
 	'End my open lantern game, and take back what it has not used': 'پایان بازی باز فانوس من و پس گرفتن آنچه استفاده نکرده',
 	'This wallet has no open game on the chain.': 'این کیف پول بازی بازی روی زنجیره ندارد.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'بلوک تازه‌ای به‌موقع نیامد. بازی تو روی زنجیره منتظر است. کمی بعد دوباره امتحان کن.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'بلوک تازه‌ای به‌موقع نیامد. بازی تو روی زنجیره منتظر است. کمی بعد دوباره امتحان کن.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'بازی فانوس‌های دنیای {0}. تختهٔ {1} در {2} آن {3} DUKT هزینه دارد و {4} DUKT برای آن و کارمزدها کنار گذاشته می‌شود. آنچه مصرف نشود برمی‌گردد'
 };

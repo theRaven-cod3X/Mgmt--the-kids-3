@@ -40,29 +40,41 @@ var lanternPrices = [lanternBoards]int64{10_000, 20_000, 30_000, 40_000, 50_000,
 const (
 	// lanternFees is set aside for the network's fees, in micro-dukáty. What is left of it goes back.
 	lanternFees = 60_000
+	// roundFees is the same for a round on a wide board.
+	roundFees = 40_000
 	// mostMoveFee is the most that a game pays for one of its moves.
 	mostMoveFee = 20_000
 	mostWaiting = 50
 )
 
-// What each move costs the validators to work out, on each of the six boards.
+// roundGas is what a move of a wide round asks for beside its work: for reading and writing what lives there.
+const roundGas = 1_000_000
+
+// What each move costs the validators to work out, on each of the six boards. A round on a wider one costs what the sixth does.
 var (
 	drawGas   = [lanternBoards]uint64{5_000, 5_000, 5_000, 5_000, 5_000, 10_000}
 	decideGas = [lanternBoards]uint64{20_000, 20_000, 60_000, 60_000, 150_000, 500_000}
 	runGas    = [lanternBoards]uint64{5_000, 5_000, 15_000, 40_000, 400_000, 4_000_000}
 )
 
-// LanternPrice is what a board costs when it opens, from 0, in micro-dukáty. There is none after the last.
+// LanternPrice is what a board costs when it opens, from 0, in micro-dukáty: 7 to 12 groše after the sixth. There is none after
+// the last.
 func LanternPrice(board uint32) int64 {
-	if board >= lanternBoards {
+	if board >= planetBoards {
 		return 0
+	}
+	if board >= lanternBoards {
+		return int64(board+1) * 10_000
 	}
 	return lanternPrices[board]
 }
 
-// LanternAside is what a game sets aside when it begins, in micro-dukáty, besides the fee for the NFT: for the boards, and
-// for the network's fees.
-func LanternAside() (boards, fees int64) {
+// LanternAside is what a game sets aside when it begins, in micro-dukáty: for the boards, besides the fee for the NFT, and
+// for the network's fees. A round on a wide board, whose number is above 5, sets aside its own price only.
+func LanternAside(board uint32) (boards, fees int64) {
+	if board >= lanternBoards {
+		return LanternPrice(board), roundFees
+	}
 	for _, price := range lanternPrices {
 		boards += price
 	}
@@ -73,15 +85,17 @@ func LanternAside() (boards, fees int64) {
 // way, so it reads the number here. It is 0 for any other message.
 func MoveGas(msg sdk.Msg) uint64 {
 	board, work, side := uint32(0), uint64(0), 1
+	if m, ok := msg.(*MsgGrowLanterns); ok && m.Board >= lanternBoards {
+		return 2*roundGas + runGas[lanternBoards-1]
+	}
 	switch m := msg.(type) {
 	case *MsgDrawLanterns:
 		board = m.Board
 	case *MsgDecideLanterns:
-		if board = m.Board; board < lanternBoards {
-			work = decideGas[board]
-			if m.Who == nextBeep && m.Half == 0 {
-				work += runGas[board]
-			}
+		board = m.Board
+		work = decideGas[min(board, lanternBoards-1)]
+		if m.Who == nextBeep && m.Half == 0 {
+			work += runGas[min(board, lanternBoards-1)]
 		}
 	case *MsgGrowLanterns:
 		if board = m.Board; board < lanternBoards-1 {
@@ -92,8 +106,11 @@ func MoveGas(msg sdk.Msg) uint64 {
 	default:
 		return 0
 	}
-	if board >= lanternBoards {
+	if board >= planetBoards {
 		return 0
+	}
+	if board >= lanternBoards {
+		return roundGas + work
 	}
 	side *= lanternSteps[board].side
 	kept := 0 // the drawings that lie beside the board
@@ -132,7 +149,7 @@ func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpe
 	if err != nil {
 		return nil, err
 	}
-	if msg.Color < 1 || msg.Color > 3 {
+	if msg.World == "" && (msg.Color < 1 || msg.Color > 3) {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the colour is 1, 2 or 3")
 	}
 	if err := s.games.MayPlay(ctx); err != nil {
@@ -146,6 +163,16 @@ func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpe
 		return nil, err
 	}
 	g := LanternGame{Height: sdk.UnwrapSDKContext(ctx).BlockHeight(), Key: msg.Key, Color: msg.Color, Next: nextChance, Fees: "0"}
+	if msg.World != "" { // a round on a board of a world that is there
+		w, board, err := s.roundWorld(ctx, player, msg.World)
+		if err != nil {
+			return nil, err
+		}
+		if board != msg.Board {
+			return nil, sdkerrors.ErrInvalidRequest.Wrapf("the lanterns of board %d wait", board)
+		}
+		g.On, g.Board, g.Color = w.Id, board, w.Lanterns.Color
+	}
 	if msg.Key != "" {
 		who, err := address("key", msg.Key)
 		if err != nil {
@@ -155,14 +182,20 @@ func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpe
 			return nil, err
 		}
 		g.Fees = fmt.Sprint(lanternFees)
+		if g.On != "" {
+			g.Fees = fmt.Sprint(roundFees)
+		}
 	}
 	rules, err := s.rules(ctx)
 	if err != nil {
 		return nil, err
 	}
-	aside := micro(rules.MintFee)
-	for _, price := range lanternPrices {
-		aside = aside.AddRaw(price)
+	aside := math.NewInt(LanternPrice(g.Board))
+	if g.On == "" {
+		aside = micro(rules.MintFee)
+		for _, price := range lanternPrices {
+			aside = aside.AddRaw(price)
+		}
 	}
 	g.Aside = aside.String()
 	all := aside.Add(micro(g.Fees))
@@ -182,7 +215,7 @@ func (s server) OpenLanterns(ctx context.Context, msg *MsgOpenLanterns) (*MsgOpe
 // payBoard shares out the price of the board that opens now: two thirds to the validators, who play every move, and one
 // third to the contributors' pool.
 func (k Keeper) payBoard(ctx context.Context, g *LanternGame) error {
-	price := math.NewInt(lanternPrices[g.Board])
+	price := math.NewInt(LanternPrice(g.Board))
 	pool := price.QuoRaw(3)
 	g.Aside = micro(g.Aside).Sub(price).String()
 	if err := k.bank.SendCoinsFromModuleToModule(ctx, ModuleName, authtypes.FeeCollectorName, coins(price.Sub(pool))); err != nil {
@@ -217,14 +250,22 @@ func (k Keeper) gameRolled(ctx context.Context, player sdk.AccAddress, chance []
 	if err != nil {
 		return err
 	}
-	if len(g.Drawings) == 0 {
+	if len(g.Drawings) == 0 && g.On != "" {
+		if _, _, err := k.roundWorld(ctx, player, g.On); err != nil { // given away since. An error here would stop the chain
+			_, err := k.leaveGame(ctx, player, g)
+			return err
+		}
+		if err := k.beginRound(ctx, player, &g, chance); err != nil {
+			return err
+		}
+	} else if len(g.Drawings) == 0 {
 		g.World = uint32(binary.BigEndian.Uint64(chance) % lanternWorlds)
 		if g.Beep, err = k.beepsWay(ctx, player, g.World, chance[8]); err != nil {
 			return err
 		}
 		g.Next, g.Squares = nextDraw, packSides(make([]byte, firstLantern*firstLantern))
 	} else {
-		d, seed := &g.Drawings[g.Board], binary.BigEndian.Uint32(chance)
+		d, seed := g.drawing(), binary.BigEndian.Uint32(chance)
 		if g.Half == 0 {
 			d.Seed = seed
 		} else {
@@ -256,14 +297,27 @@ func (g LanternGame) mayMove(sender, player string) error {
 	return nil
 }
 
+// drawing is what was drawn on the board of now, or nil before that.
+func (g LanternGame) drawing() *LanternDrawing {
+	if at := len(g.Rounds); at < len(g.Drawings) {
+		return &g.Drawings[at]
+	}
+	return nil
+}
+
 // now is the board of a game as it stands.
 func (g LanternGame) now() *lanternBoard {
-	b := boardOf(g.World, int(g.Board), byte(g.Color), g.Beep, unpackSides(g.Squares, byte(g.Color)))
+	var b *lanternBoard
+	if g.On != "" {
+		b = roundBoard(g)
+	} else {
+		b = boardOf(g.World, int(g.Board), byte(g.Color), g.Beep, unpackSides(g.Squares, byte(g.Color)))
+	}
 	for i, side := range g.Lit {
 		b.lit[i] = [4]byte{0, byte(g.Color), pipCell, beepCell}[side]
 	}
-	if int(g.Board) < len(g.Drawings) {
-		b.used = len(g.Drawings[g.Board].Drawn) / 2
+	if d := g.drawing(); d != nil {
+		b.used = len(d.Drawn) / squareSize(b.side)
 	}
 	return b
 }
@@ -289,9 +343,16 @@ func (k Keeper) keep(ctx context.Context, player sdk.AccAddress, g *LanternGame)
 	return k.save(ctx, gameKey(player), g)
 }
 
+// sixth is the board whose work the board of now takes: a wide round is as much as the sixth.
+func (g LanternGame) sixth() int { return int(min(g.Board, lanternBoards-1)) }
+
 // put writes a board down in its game.
 func (g *LanternGame) put(b *lanternBoard) {
-	g.Squares, g.Lit = packSides(b.board), nil
+	if g.Lit = nil; g.On != "" {
+		g.Squares = writeSides(b.board)
+	} else {
+		g.Squares = packSides(b.board)
+	}
 	for _, cell := range b.lit {
 		g.Lit = append(g.Lit, sideOf(cell))
 	}
@@ -308,7 +369,7 @@ func (s server) DrawLanterns(ctx context.Context, msg *MsgDrawLanterns) (*MsgDra
 	if err := s.games.MayPlay(ctx); err != nil {
 		return nil, err
 	}
-	sdk.UnwrapSDKContext(ctx).GasMeter().ConsumeGas(drawGas[g.Board], "check a drawing")
+	sdk.UnwrapSDKContext(ctx).GasMeter().ConsumeGas(drawGas[g.sixth()], "check a drawing")
 	b := g.now()
 	if err := b.lay(msg.Squares, int(g.Half)); err != nil {
 		return nil, err
@@ -316,14 +377,14 @@ func (s server) DrawLanterns(ctx context.Context, msg *MsgDrawLanterns) (*MsgDra
 	if g.Half == 0 {
 		g.Drawings = append(g.Drawings, LanternDrawing{Drawn: msg.Squares})
 	} else {
-		g.Drawings[g.Board].Added = msg.Squares
+		g.drawing().Added = msg.Squares
 	}
 	g.put(b)
 	g.Next = nextChance
 	if err := s.wait(ctx, gameWaits, player); err != nil {
 		return nil, err
 	}
-	tell(ctx, "lanterns_drawn", player, g, sdk.NewAttribute("squares", fmt.Sprint(len(msg.Squares)/2)))
+	tell(ctx, "lanterns_drawn", player, g, sdk.NewAttribute("squares", fmt.Sprint(len(msg.Squares)/squareSize(b.side))))
 	return &MsgDrawLanternsResponse{}, s.keep(ctx, player, &g)
 }
 
@@ -336,19 +397,22 @@ func (s server) DecideLanterns(ctx context.Context, msg *MsgDecideLanterns) (*Ms
 		return nil, err
 	}
 	meter := sdk.UnwrapSDKContext(ctx).GasMeter()
-	meter.ConsumeGas(decideGas[g.Board], "choose among drawings")
+	meter.ConsumeGas(decideGas[g.sixth()], "choose among drawings")
 	b, cell, half := g.now(), byte(pipCell), int(g.Half)
 	if msg.Who == nextBeep {
 		cell = beepCell
 	}
-	before, seed := b.board, g.Drawings[g.Board].Seed
+	before, seed := b.board, g.drawing().Seed
 	if half == 1 {
-		seed = g.Drawings[g.Board].HalfSeed
+		seed = g.drawing().HalfSeed
 	}
 	b.decide(cell, half, seed)
 	var chosen []byte
 	for i, v := range b.board {
 		if v == cell && before[i] == 0 {
+			if b.side > 256 {
+				chosen = append(chosen, byte(i>>16))
+			}
 			chosen = binary.BigEndian.AppendUint16(chosen, uint16(i))
 		}
 	}
@@ -356,7 +420,7 @@ func (s server) DecideLanterns(ctx context.Context, msg *MsgDecideLanterns) (*Ms
 	case cell == pipCell:
 		g.Next = nextBeep
 	case half == 0: // everybody has drawn, and the board lives until half-time
-		meter.ConsumeGas(runGas[g.Board], "play half a round")
+		meter.ConsumeGas(runGas[g.sixth()], "play half a round")
 		b.run(0, nil)
 		g.Next, g.Half = nextDraw, 1
 	default:
@@ -364,7 +428,7 @@ func (s server) DecideLanterns(ctx context.Context, msg *MsgDecideLanterns) (*Ms
 	}
 	g.put(b)
 	tell(ctx, "lanterns_decided", player, g, sdk.NewAttribute("who", msg.Who), sdk.NewAttribute("of_half", fmt.Sprint(half)), sdk.NewAttribute("seed", fmt.Sprint(seed)),
-		sdk.NewAttribute("plan", fmt.Sprint(g.Beep.Plan)), sdk.NewAttribute("squares", fmt.Sprint(len(chosen)/2)))
+		sdk.NewAttribute("plan", fmt.Sprint(g.Beep.Plan)), sdk.NewAttribute("squares", fmt.Sprint(len(chosen)/squareSize(b.side))))
 	return &MsgDecideLanternsResponse{Seed: seed, Squares: chosen}, s.keep(ctx, player, &g)
 }
 
@@ -382,7 +446,10 @@ func (s server) GrowLanterns(ctx context.Context, msg *MsgGrowLanterns) (*MsgGro
 	if g.Board == lanternBoards-1 {
 		return s.finish(ctx, player, g)
 	}
-	sdk.UnwrapSDKContext(ctx).GasMeter().ConsumeGas(runGas[g.Board], "play half a round")
+	sdk.UnwrapSDKContext(ctx).GasMeter().ConsumeGas(runGas[g.sixth()], "play half a round")
+	if g.On != "" {
+		return s.endRound(ctx, player, g)
+	}
 	b := g.now()
 	b.run(1, nil)
 	round, _ := b.ended()

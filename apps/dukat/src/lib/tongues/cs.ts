@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Ukončit tuto hru',
 	'Try again': 'Zkusit znovu',
 	'Your game has ended': 'Tvoje hra skončila',
-	'You win points, never coins.': 'Vyhráváš body, nikdy ne mince.'
+	'You win points, never coins.': 'Vyhráváš body, nikdy ne mince.',
+	'The lanterns wait': 'Lampiony čekají',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tvoje deska má teď {0}. Zahraj ji jako předtím a tvůj svět může růst dál. Stojí {1}. I s poplatky se odloží {2} a co zbude, vrátí se ti.',
+	'Play this board': 'Hrát tuto desku',
+	'The chain chose these squares of your world, and its lanterns.': 'Řetězec vybral tato políčka tvého světa a jeho lampiony.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Máš nedokončenou hru. Nejdřív ji dohraj, nebo ji ukonči v její nabídce.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Začít hru s lampiony. Jejích šest desek stojí {0} a na ně a na poplatky se odloží {1}. Co se nepoužije, vrátí se',
 	'End my open lantern game, and take back what it has not used': 'Ukončit mou otevřenou hru s lampiony a vzít si zpět, co nepoužila',
 	'This wallet has no open game on the chain.': 'Tato peněženka nemá na řetězci otevřenou hru.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok nepřišel včas. Tvoje hra čeká na řetězci. Za chvíli to zkus znovu.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok nepřišel včas. Tvoje hra čeká na řetězci. Za chvíli to zkus znovu.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrát lampiony světa {0}. Jeho deska {1} krát {2} stojí {3} DUKT a na ni a na poplatky se odloží {4} DUKT. Co se nepoužije, vrátí se'
 };

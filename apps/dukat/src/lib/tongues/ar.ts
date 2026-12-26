@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'إنهاء هذه اللعبة',
 	'Try again': 'حاول مرة أخرى',
 	'Your game has ended': 'انتهت لعبتك',
-	'You win points, never coins.': 'تربح نقاطًا، لا عملات أبدًا.'
+	'You win points, never coins.': 'تربح نقاطًا، لا عملات أبدًا.',
+	'The lanterns wait': 'الفوانيس تنتظر',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'لوحتك الآن {0}. العبها كما من قبل، ثم يمكن لعالمك أن يواصل النمو. ثمنها {1}. ومع الرسوم يوضع جانبًا {2}، وما يتبقى يعود إليك.',
+	'Play this board': 'العب هذه اللوحة',
+	'The chain chose these squares of your world, and its lanterns.': 'اختارت السلسلة هذه المربعات من عالمك وفوانيسه.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'لديك لعبة لم تنته. أكملها أولًا أو أنهِها من قائمتها.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'بدء لعبة الفوانيس. تكلّف ألواحها الستة {0}، ويُوضع {1} جانبًا لها وللرسوم. وما لا يُستخدم يعود',
 	'End my open lantern game, and take back what it has not used': 'إنهاء لعبة الفوانيس المفتوحة لدي واسترداد ما لم تستخدمه',
 	'This wallet has no open game on the chain.': 'ليس لهذه المحفظة لعبة مفتوحة على السلسلة.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'لم تصل كتلة جديدة في الوقت المناسب. لعبتك تنتظر على السلسلة. حاول مرة أخرى بعد لحظة.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'لم تصل كتلة جديدة في الوقت المناسب. لعبتك تنتظر على السلسلة. حاول مرة أخرى بعد لحظة.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'العب فوانيس العالم {0}. لوحته {1} في {2} ثمنها {3} DUKT، ويوضع جانبًا {4} DUKT لها وللرسوم. وما لا يُستخدم يعود'
 };

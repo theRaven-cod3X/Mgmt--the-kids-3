@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Încheie acest joc',
 	'Try again': 'Încearcă din nou',
 	'Your game has ended': 'Jocul tău s-a încheiat',
-	'You win points, never coins.': 'Câștigi puncte, niciodată monede.'
+	'You win points, never coins.': 'Câștigi puncte, niciodată monede.',
+	'The lanterns wait': 'Felinarele așteaptă',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tabla ta are acum {0}. Joac-o ca înainte, apoi lumea ta poate crește mai departe. Costă {1}. Cu taxele se pun deoparte {2}, iar ce rămâne se întoarce la tine.',
+	'Play this board': 'Joacă această tablă',
+	'The chain chose these squares of your world, and its lanterns.': 'Lanțul a ales aceste pătrate ale lumii tale și felinarele ei.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Ai un joc neterminat. Termină-l mai întâi sau închide-l din meniul lui.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Începe un joc cu felinare. Cele șase table ale lui costă {0}, iar {1} se pun deoparte pentru ele și pentru taxe. Ce nu se folosește se întoarce',
 	'End my open lantern game, and take back what it has not used': 'Încheie jocul meu deschis cu felinare și ia înapoi ce nu a folosit',
 	'This wallet has no open game on the chain.': 'Acest portofel nu are niciun joc deschis pe lanț.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nu a venit la timp niciun bloc nou. Jocul tău așteaptă pe lanț. Încearcă din nou peste o clipă.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nu a venit la timp niciun bloc nou. Jocul tău așteaptă pe lanț. Încearcă din nou peste o clipă.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Joacă felinarele lumii {0}. Tabla ei de {1} pe {2} costă {3} DUKT, iar {4} DUKT se pun deoparte pentru ea și pentru taxe. Ce nu se folosește se întoarce'
 };

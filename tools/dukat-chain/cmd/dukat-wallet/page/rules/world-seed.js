@@ -7,7 +7,7 @@
 // ground and lanterns only watch, they never change who lives or dies.
 //
 // Pure: no page, no storage, no requests. Copied as it is into playground/ (scripts/shared-world.mjs).
-import { STEPS, WEEK_ANIMALS, dice, field, stampRows, weekOf } from './world-rules.js';
+import { LAST_STEP, STEPS, WEEK_ANIMALS, dice, field, stampRows, stepAt, weekOf } from './world-rules.js';
 
 // ---------- the code ----------
 const SIGNS = '23456789CDFGHJKMNPQRTVWX'; // nothing that looks alike, and no vowels, so that no code spells a word
@@ -67,6 +67,8 @@ export const LAMPS = Object.freeze([
   { many: 2, near: 0, wait: 6 }, { many: 2, near: 1, wait: 12 }, { many: 3, near: 2, wait: 24 },
   { many: 4, near: 4, wait: 64 }, { many: 6, near: 7, wait: 128 }, { many: 8, near: 12, wait: 256 },
 ]);
+/** The same for a board, or for a round on a wide one, whose ground says how many it has room for. @param {number} step @param {number} [many] */
+export const lampRule = (step, many = 10) => LAMPS[step] ?? { many, near: 8, wait: 512 };
 /** How far from the edge a lantern stands at least. Its island then lies whole inside the deep ocean around the board. */
 const SHELF = Object.freeze([0, 0, 0, 9, 17, 34]);
 /** How far two squares lie apart on a board without edges. @param {number} a @param {number} b @param {number} n */
@@ -87,26 +89,30 @@ export function lampsIn(world, step) {
   }
   return lamps;
 }
-/** 1 for every square inside the dashed lines, where nobody may draw. @param {number} world @param {number} step @returns {Uint8Array} */
-export function closedIn(world, step) {
-  const n = STEPS[step].size, { near } = LAMPS[step], closed = new Uint8Array(n * n);
-  for (const i of lampsIn(world, step)) for (let y = -near; y <= near; y++) for (let x = -near; x <= near; x++) closed[((Math.floor(i / n) + y + n) % n) * n + (i % n + x + n) % n] = 1;
+/** 1 for every square inside the dashed lines, where nobody may draw. @param {number} world @param {number} step @param {readonly number[]} [lamps] @returns {Uint8Array} */
+export function closedIn(world, step, lamps = lampsIn(world, step)) {
+  const n = stepAt(step).size, { near } = lampRule(step), closed = new Uint8Array(n * n);
+  for (const i of lamps) for (let y = -near; y <= near; y++) for (let x = -near; x <= near; x++) closed[((Math.floor(i / n) + y + n) % n) * n + (i % n + x + n) % n] = 1;
   return closed;
 }
 
 // ---------- the stars ----------
 export const STARS = 3; // of a round
 /** How many squares may be used for the star of a saving hand. @param {number} step */
-export const thriftOf = (step) => (step ? Math.floor(STEPS[step].ink * 2 / 3) : STEPS[0].ink - 6);
-/** The three stars of a round: won, every lantern lit, squares saved. @param {number} step @param {boolean} won @param {number} lit @param {number} used @returns {[boolean, boolean, boolean]} */
-export const starsOf = (step, won, lit, used) => [won, lit === LAMPS[step].many, won && used <= thriftOf(step)];
+export const thriftOf = (step) => (step ? Math.floor(stepAt(step).ink * 2 / 3) : STEPS[0].ink - 6);
+/** The three stars of a round: won, every lantern lit, squares saved. @param {number} step @param {boolean} won @param {number} lit @param {number} used @param {number} [many] how many lanterns there were @returns {[boolean, boolean, boolean]} */
+export const starsOf = (step, won, lit, used, many = lampRule(step).many) => [won, lit === many, won && used <= thriftOf(step)];
 
 // ---------- the game, written down ----------
-/** Squares as the practice chain reads them: two bytes each, in rising order, as base64. The chain plays the whole game
- * again from these (tools/dukat-chain/mining/lantern.go), and a test compares it with this one. @param {readonly number[]} squares */
-export const squaresAsText = (squares) => btoa([...squares].sort((a, b) => a - b).map((i) => String.fromCharCode(i >> 8, i & 255)).join(''));
-/** The squares again. @param {string | null | undefined} text @returns {number[]} */
-export const squaresFrom = (text) => { const bytes = atob(text || ''); return Array.from({ length: bytes.length / 2 }, (_, i) => bytes.charCodeAt(2 * i) << 8 | bytes.charCodeAt(2 * i + 1)); };
+/** Squares as the practice chain reads them: two bytes each, or three on a board wider than 256, in rising order, as base64. The
+ * chain plays the whole game again from these (tools/dukat-chain/mining/lantern.go), and a test compares it with this one.
+ * @param {readonly number[]} squares @param {number} [step] */
+export const squaresAsText = (squares, step = 0) => btoa([...squares].sort((a, b) => a - b).map((i) => (step > LAST_STEP ? String.fromCharCode(i >> 16) : '') + String.fromCharCode((i >> 8) & 255, i & 255)).join(''));
+/** The squares again. @param {string | null | undefined} text @param {number} [step] @returns {number[]} */
+export const squaresFrom = (text, step = 0) => {
+  const bytes = atob(text || ''), each = step > LAST_STEP ? 3 : 2;
+  return Array.from({ length: bytes.length / each }, (_, i) => [...bytes.slice(each * i, each * i + each)].reduce((sum, c) => sum << 8 | c.charCodeAt(0), 0));
+};
 
 // ---------- the ground ----------
 // It is as wide as the last board, and every smaller board lies in its middle. Life leaves a mark for each half of a
@@ -148,8 +154,11 @@ export function groundIn(world) {
   const wet = hills(world + 1, [32, 16, 8, 4]), middle = [...wet].sort((a, b) => a - b)[wet.length >> 1];
   return { high, woods: Uint8Array.from(wet, (v) => (v > middle ? 1 : 0)) };
 }
-/** Where a square of a board lies on the ground. @param {number} i @param {number} n the board's width */
-export const onGround = (i, n) => { const off = (GROUND - n) / 2; return (Math.floor(i / n) + off) * GROUND + i % n + off; };
+/** Where a square of a board lies on the ground. On 512 by 512 squares, each square of the ground is four of them. @param {number} i @param {number} n the board's width */
+export const onGround = (i, n) => {
+  const x = i % n, y = Math.floor(i / n), each = n / GROUND, off = (GROUND - n) / 2;
+  return each > 1 ? Math.floor(y / each) * GROUND + Math.floor(x / each) : (y + off) * GROUND + x + off;
+};
 /** Life was on these squares for half a round. @param {Uint8Array} marks changed in place @param {Uint8Array} seen 1 for each square of a board where it was */
 export function leaveMarks(marks, seen) {
   const n = Math.sqrt(seen.length);
@@ -157,7 +166,7 @@ export function leaveMarks(marks, seen) {
 }
 /** A lantern that is lit lifts an island around itself. @param {Uint8Array} marks changed in place @param {number} lamp its square @param {number} step */
 export function liftIsland(marks, lamp, step) {
-  const n = STEPS[step].size, wide = LAMPS[step].near + 1, k = onGround(lamp, n), x0 = k % GROUND, y0 = Math.floor(k / GROUND);
+  const { size: n } = stepAt(step), wide = Math.ceil((lampRule(step).near + 1) / Math.max(1, n / GROUND)), k = onGround(lamp, n), x0 = k % GROUND, y0 = Math.floor(k / GROUND);
   for (let y = Math.max(0, y0 - wide); y <= Math.min(GROUND - 1, y0 + wide); y++) for (let x = Math.max(0, x0 - wide); x <= Math.min(GROUND - 1, x0 + wide); x++) {
     if ((x - x0) * (x - x0) + (y - y0) * (y - y0) <= wide * (wide + 1)) marks[y * GROUND + x] = Math.min(255, marks[y * GROUND + x] + 12);
   }
@@ -195,7 +204,7 @@ export function planetHeights({ high }, marks, lamps) {
 export function kindsOf({ high, woods }, marks, n) {
   const out = new Uint8Array(n * n);
   for (let i = 0; i < out.length; i++) {
-    const k = onGround(i, n), h = heightAt(high, marks, k, n);
+    const k = onGround(i, n), h = heightAt(high, marks, k, Math.min(n, GROUND));
     out[i] = h < 120 ? DEEP : h < SHORE ? SEA : h < SHORE + 14 ? SAND : h < 310 ? (woods[k] ? WOOD : GRASS) : h < 370 ? ROCK : SNOW;
   }
   return out;

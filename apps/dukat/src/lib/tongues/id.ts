@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Akhiri permainan ini',
 	'Try again': 'Coba lagi',
 	'Your game has ended': 'Permainanmu sudah berakhir',
-	'You win points, never coins.': 'Kamu memenangkan poin, tidak pernah koin.'
+	'You win points, never coins.': 'Kamu memenangkan poin, tidak pernah koin.',
+	'The lanterns wait': 'Lentera menunggu',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Papanmu kini {0}. Mainkan seperti sebelumnya, lalu duniamu bisa tumbuh lagi. Biayanya {1}. Bersama ongkos jaringan, {2} disisihkan, dan sisanya kembali kepadamu.',
+	'Play this board': 'Mainkan papan ini',
+	'The chain chose these squares of your world, and its lanterns.': 'Rantai memilih kotak-kotak duniamu ini beserta lenteranya.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Kamu punya permainan yang belum selesai. Selesaikan dulu, atau akhiri di menunya.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Mulai permainan lentera. Enam papannya berharga {0}, dan {1} disisihkan untuk papan dan biaya. Yang tidak terpakai kembali',
 	'End my open lantern game, and take back what it has not used': 'Akhiri permainan lentera saya yang terbuka dan ambil kembali yang tidak terpakai',
 	'This wallet has no open game on the chain.': 'Dompet ini tidak punya permainan terbuka di rantai.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tidak ada blok baru yang datang tepat waktu. Permainanmu menunggu di rantai. Coba lagi sebentar lagi.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tidak ada blok baru yang datang tepat waktu. Permainanmu menunggu di rantai. Coba lagi sebentar lagi.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Mainkan lentera dunia {0}. Papannya {1} kali {2} berbiaya {3} DUKT, dan {4} DUKT disisihkan untuk itu dan untuk ongkosnya. Yang tidak terpakai kembali'
 };

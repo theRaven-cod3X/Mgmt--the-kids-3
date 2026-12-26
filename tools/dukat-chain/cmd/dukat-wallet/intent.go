@@ -58,8 +58,10 @@ type intent struct {
 	Color uint32 `json:"color,omitempty"` // play, begin_lanterns: 1 red, 2 green, 3 blue
 	// begin_lanterns: the address that makes the moves (lanterns.go). This program chooses it
 	gameKey string
-	Guess   string `json:"guess,omitempty"`  // play: few, same or more; lives or dies on an older chain
-	MaxFee  string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
+	// begin_lanterns with World: the number of its board, whose lanterns wait
+	Board  uint32 `json:"board,omitempty"`
+	Guess  string `json:"guess,omitempty"`  // play: few, same or more; lives or dies on an older chain
+	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
 	// open_world: what the owner draws on the next board (mining/hand.go), or nothing
 	Drawing []byte `json:"drawing,omitempty"`
 	Nonce   uint64 `json:"nonce,omitempty"` // solve_world, find_planet: the answer

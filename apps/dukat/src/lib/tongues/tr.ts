@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Bu oyunu bitir',
 	'Try again': 'Yeniden dene',
 	'Your game has ended': 'Oyunun bitti',
-	'You win points, never coins.': 'Puan kazanırsın, asla para değil.'
+	'You win points, never coins.': 'Puan kazanırsın, asla para değil.',
+	'The lanterns wait': 'Fenerler bekliyor',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Tahtan artık {0}. Onu önceki gibi oyna, sonra dünyan büyümeye devam edebilir. Bedeli {1}. Ücretlerle birlikte {2} ayrılır ve kalan sana geri döner.',
+	'Play this board': 'Bu tahtayı oyna',
+	'The chain chose these squares of your world, and its lanterns.': 'Zincir, dünyanın bu karelerini ve fenerlerini seçti.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Bitmemiş bir oyunun var. Önce onu bitir ya da menüsünden sonlandır.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Fener oyununa başla. Altı tahtası {0} tutar, onlar ve ücretler için {1} ayrılır. Kullanılmayan geri gelir',
 	'End my open lantern game, and take back what it has not used': 'Açık fener oyunumu bitir ve kullanmadığını geri al',
 	'This wallet has no open game on the chain.': 'Bu cüzdanın zincirde açık oyunu yok.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Zamanında yeni blok gelmedi. Oyunun zincirde bekliyor. Birazdan yeniden dene.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Zamanında yeni blok gelmedi. Oyunun zincirde bekliyor. Birazdan yeniden dene.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '{0} dünyasının fenerlerini oyna. {1} çarpı {2} tahtası {3} DUKT tutar; onun ve ücretler için {4} DUKT ayrılır. Kullanılmayan geri döner'
 };

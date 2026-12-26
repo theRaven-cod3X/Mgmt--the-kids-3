@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Zakończ tę grę',
 	'Try again': 'Spróbuj ponownie',
 	'Your game has ended': 'Twoja gra się skończyła',
-	'You win points, never coins.': 'Zdobywasz punkty, nigdy monety.'
+	'You win points, never coins.': 'Zdobywasz punkty, nigdy monety.',
+	'The lanterns wait': 'Lampiony czekają',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Twoja plansza ma teraz {0}. Zagraj ją jak poprzednio, a twój świat będzie mógł rosnąć dalej. Kosztuje {1}. Razem z opłatami odkłada się {2}, a to, co zostanie, wraca do ciebie.',
+	'Play this board': 'Zagraj tę planszę',
+	'The chain chose these squares of your world, and its lanterns.': 'Łańcuch wybrał te pola twojego świata i jego lampiony.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Masz niedokończoną grę. Najpierw ją dokończ albo zakończ ją w jej menu.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Zacząć grę z latarniami. Jej sześć plansz kosztuje {0}, a na nie i na opłaty odkłada się {1}. To, co niewykorzystane, wraca',
 	'End my open lantern game, and take back what it has not used': 'Zakończyć moją otwartą grę z latarniami i odebrać to, czego nie zużyła',
 	'This wallet has no open game on the chain.': 'Ten portfel nie ma otwartej gry na łańcuchu.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nowy blok nie przyszedł na czas. Twoja gra czeka na łańcuchu. Spróbuj ponownie za chwilę.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nowy blok nie przyszedł na czas. Twoja gra czeka na łańcuchu. Spróbuj ponownie za chwilę.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zagrać lampiony świata {0}. Jego plansza {1} na {2} kosztuje {3} DUKT, a na nią i na opłaty odkłada się {4} DUKT. To, co nie zostanie użyte, wraca'
 };

@@ -43,4 +43,7 @@ var versions = []step{
 	// Chance sets a player down at a place that only they know, and each camp costs twice as much as the one before
 	// (../realm/setout.go).
 	{name: "sealed-starts"},
+	// The same game goes on up to a planet: every board from 512 by 512 on has its lanterns, its drawing and its answers, and
+	// the next one can be asked for when they are played (../mining/rounds.go).
+	{name: "wide-rounds"},
 }

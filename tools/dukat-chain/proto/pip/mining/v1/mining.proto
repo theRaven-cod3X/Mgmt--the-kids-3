@@ -68,6 +68,11 @@ message MsgOpenLanterns {
   string key = 2;
   // 1 red, 2 green, 3 blue.
   uint32 color = 3;
+  // A world of the player's whose board is at least 512 wide, to play the round of that board. Empty for a new world. The
+  // colour is then the world's.
+  string world = 4;
+  // The number of that board, from 6, which tells its price. Another board than the world's now is refused.
+  uint32 board = 5;
 }
 
 message MsgOpenLanternsResponse {
@@ -358,6 +363,27 @@ message LanternGame {
   bytes squares = 14;
   // Who lit each of its lanterns in the first half: 0 nobody yet, 1 the player, 2 Pip, 3 Beep.
   bytes lit = 15;
+  // A round on a wide board: the world, the piece in the top left corner of its 512 by 512 squares (row times 65536, plus
+  // column), and where its lanterns stand on them. "squares" then holds only what lives, as varints: the empty squares since
+  // the last one times 3, plus 0 for the player, 1 for Pip and 2 for Beep.
+  string on = 16;
+  uint32 place = 17;
+  repeated uint32 lamps = 18;
+}
+
+// WideRound is a lantern round that was played on a board of 512 by 512 or wider.
+message WideRound {
+  uint32 side = 1;
+  // As in LanternGame.
+  uint32 place = 2;
+  repeated uint32 lamps = 3;
+  // Three bytes a square.
+  LanternDrawing drawing = 4 [(gogoproto.nullable) = false];
+  BeepsWay beep = 5 [(gogoproto.nullable) = false];
+  LanternRound round = 6 [(gogoproto.nullable) = false];
+  uint32 stars = 7;
+  // SHA-256 of the 512 by 512 squares after it, in lowercase hex.
+  string board_hash = 8;
 }
 
 // BeepsWay is how Beep plays a lantern game. It is fixed when the game begins.
@@ -455,6 +481,8 @@ message World {
   uint32 side = 16;
   // The lantern game this world began with, if it did. Its first board is 256 by 256, so its revision begins at 3.
   Lanterns lanterns = 17;
+  // The rounds on its wide boards, one for each. The next board can be asked for once this board's is played.
+  repeated WideRound wide_rounds = 18 [(gogoproto.nullable) = false];
 }
 
 // Lanterns is a lantern game and what it came to. Anyone can replay it from the drawings.

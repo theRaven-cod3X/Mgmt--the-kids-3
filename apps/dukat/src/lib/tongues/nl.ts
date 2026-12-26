@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Dit spel beëindigen',
 	'Try again': 'Opnieuw proberen',
 	'Your game has ended': 'Je spel is afgelopen',
-	'You win points, never coins.': 'Je wint punten, nooit munten.'
+	'You win points, never coins.': 'Je wint punten, nooit munten.',
+	'The lanterns wait': 'De lantaarns wachten',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Je bord is nu {0}. Speel het zoals eerst, dan kan je wereld verder groeien. Het kost {1}. Met de kosten wordt {2} opzijgezet, en wat overblijft komt bij je terug.',
+	'Play this board': 'Dit bord spelen',
+	'The chain chose these squares of your world, and its lanterns.': 'De keten koos deze vakjes van je wereld en de lantaarns.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Je hebt een spel dat niet af is. Maak het eerst af, of beëindig het in zijn menu.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Een lantaarnspel beginnen. De zes borden kosten {0}, en {1} wordt daarvoor en voor de kosten opzijgezet. Wat niet gebruikt wordt, komt terug',
 	'End my open lantern game, and take back what it has not used': 'Mijn open lantaarnspel beëindigen en terugnemen wat het niet gebruikt heeft',
 	'This wallet has no open game on the chain.': 'Deze wallet heeft geen open spel op de keten.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Er kwam niet op tijd een nieuw blok. Je spel wacht op de keten. Probeer het zo nog eens.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Er kwam niet op tijd een nieuw blok. Je spel wacht op de keten. Probeer het zo nog eens.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'De lantaarns van wereld {0} spelen. Het bord van {1} bij {2} kost {3} DUKT, en {4} DUKT wordt opzijgezet voor het bord en voor de kosten. Wat niet gebruikt wordt, komt terug'
 };

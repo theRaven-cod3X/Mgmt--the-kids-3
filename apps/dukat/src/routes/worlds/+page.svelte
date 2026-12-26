@@ -7,10 +7,10 @@
 	import { BEEP_FROM, first, met, nextStep, stageOf } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
 	import { hand, onChain } from '#lib/hand.svelte.ts';
-	import { cameTo, codeWords, say, type Move } from '#lib/lanterns.ts';
+	import { cameTo, codeWords, say, type Move, type Round } from '#lib/lanterns.ts';
 	import { hint, stopAt, tour, tourEnds } from '#lib/hint.ts';
 	import { play as player } from '#lib/play.svelte.ts';
-	import { t } from '#lib/tongue.ts';
+	import { coins, t } from '#lib/tongue.ts';
 	import type { Begun, Carries, Film, Game, Mining, OneWorld, World } from '#lib/types.ts';
 	import { count, day, nice, nothing, number, square, until } from '#lib/words.ts';
 	import Beep from '#lib/ui/Beep.svelte';
@@ -82,8 +82,11 @@
 		localStorage.setItem(CHOSEN, id);
 	}
 	const world = $derived(chosen === 'new' ? undefined : (own.find((w) => w.id === chosen) ?? first(own, game?.search)));
+	/** The board that is about to be played, until the chain tells of its round. One game is open at a time. */
+	let onRound = $state.raw<Round | null>(null);
+	const plays = $derived(Boolean(world && (game?.begun?.on === world.id || onRound?.world === world.id)));
 	/** The game is on the page while no world is: as soon as the chain has told of the worlds, or when it does not answer. */
-	const drawing = $derived(view === 'play' && !world && Boolean(game || app.trouble));
+	const drawing = $derived(view === 'play' && (!world || plays) && Boolean(game || app.trouble));
 	const quest = $derived(game?.search?.address === me ? game?.search : undefined);
 	let beeps = $state(0); // counts the matches against Beep, which this computer keeps
 	let beep = $state.raw<World | null>(null);
@@ -104,6 +107,7 @@
 		const all: Record<typeof step, () => Now> = {
 			pip: () => ({ title: t('Pip is drawing…'), says: t('Pip answers in the next block.') }),
 			grow: () => ({ title: t('Ready to grow'), says: draws ? say('Together you win with more living squares than Beep.') : w.next && w.next.side > w.side ? t('The next board is {0}.', square(w.next.side)) : t('Round {0}', w.next?.round ?? 0), press: t('Grow it'), act: () => open('grow', w) }),
+			lanterns: () => ({ title: t('The lanterns wait'), says: w.waits ? t('Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.', square(w.side), coins(w.waits.cost), coins(w.waits.aside)) : '', press: t('Play this board') + (w.waits ? ' · ' + coins(w.waits.cost) : ''), act: () => playBoard(w) }),
 			stake: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('Nothing happens until a computer finds the board. Yours can look for it.'), press: t('Start the search'), act: () => open('join', w) }),
 			look: () => mines ? alone : ({ title: t('Your world wants to grow'), says: t('You are in. Your computer can look for the board now.'), press: t('Start the search'), act: () => search(w.id) }),
 			looking: () => ({ title: t('A computer searches'), says: tried + (s?.usual && s.tries > 9 && s.seconds ? ' ' + t('On average it takes about {0} tries: {1} on this computer. Luck decides, so it can end at once or take several times longer.', s.usual, time((s.usual * s.seconds) / s.tries)) : '') + ' ' + t('It goes on while this app is open, and from here when you open the app again.') }),
@@ -125,10 +129,14 @@
 	let film = $state<Film | null>(null);
 	/** A lantern game on the chain. The wallet signs its beginning, and the moves are signed with a key of their own. */
 	const table = {
-		begin: async () => {
+		begin: async (round?: Round) => {
 			wrong = '';
-			const landed = await app.sign({ do: 'begin_lanterns', color: onChain(hand.ink) }, t('Begin on the chain'));
+			const landed = await app.sign({ do: 'begin_lanterns', color: onChain(hand.ink), ...round }, t('Begin on the chain'));
 			return !!landed;
+		},
+		before: async (id: string) => {
+			const { lanterns, land } = await wallet<OneWorld>('world', { world: id });
+			return { won: lanterns?.won ?? 0, first: land ? Uint8Array.from(atob(land), (c) => c.charCodeAt(0)) : undefined };
 		},
 		leave: async () => !!(await app.sign({ do: 'leave_lanterns' }, t('Your game has ended'))),
 		play: async (move: Move) => {
@@ -141,10 +149,21 @@
 		done: async (played: Begun) => {
 			choose(played.world!);
 			await look();
+			onRound = null;
 			void app.refresh();
+			const w = own.find((one) => one.id === played.world);
+			if (w && w.side > 256 && w.next) open('grow', w);
 		}
 	};
 	const costs = $derived(game ? t('The six boards cost {0} DUKT in all, the wide ones more than the small ones. {1} DUKT are set aside for them and for the fees, and what is left comes back to you.', nice(game.lanternCost), nice(game.lanternAside)) : '');
+	$effect(() => {
+		if (chosen === 'new' && game?.begun?.on) choose(game.begun.on);
+	});
+	function playBoard(w: World) {
+		wrong = '';
+		if (game?.begun && !game.begun.on) wrong = t('You have a game that is not finished. Finish it first, or end it in its menu.');
+		else if (w.waits) onRound = { world: w.id, board: w.waits.board };
+	}
 	async function watch(id: string) {
 		wrong = '';
 		try {
@@ -155,7 +174,7 @@
 	}
 
 	/** Whether the owner can draw on the next board. The chain says how many squares it takes ("hand"), if any. */
-	const draws = $derived(Boolean(world && step === 'grow' && game?.hand && world.next && world.next.side > world.side));
+	const draws = $derived(Boolean(world && step === 'grow' && !world.lanterns && game?.hand && world.next && world.next.side > world.side));
 	let sown = ''; // what was drawn there. Nothing of it is sent before the growth is signed
 	const next = $derived(draws && world?.next && game?.hand ? { side: world.next.side, squares: game.hand, grow: (drawing: string) => open('grow', world, drawing) } : null);
 
@@ -363,8 +382,8 @@
 {/snippet}
 
 <div class="lantern-room" bind:this={room}>
-{#if view === 'play' && world && now}<Kept {world} {next} stage={step && stageOf(step)} go={world.planet ? { label: t('Go there'), act: () => visit(world.planet!.id) } : null} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
-{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>{#key me}<Lanterns begun={game?.begun} table={me ? table : undefined} {costs} />{/key}</div>{/if}
+{#if view === 'play' && world && now && !plays}<Kept {world} {next} stage={step && stageOf(step)} go={world.planet ? { label: t('Go there'), act: () => visit(world.planet!.id) } : null} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
+{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>{#key me}<Lanterns begun={game?.begun} table={me ? table : undefined} {costs} round={onRound ?? undefined} ended={() => (onRound = null)} />{/key}</div>{/if}
 <div class="below">
 <div class="head">
 	<h1>{t('Create the block world')}</h1>

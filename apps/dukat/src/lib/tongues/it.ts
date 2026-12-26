@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Termina questa partita',
 	'Try again': 'Riprova',
 	'Your game has ended': 'La tua partita è finita',
-	'You win points, never coins.': 'Vinci punti, mai monete.'
+	'You win points, never coins.': 'Vinci punti, mai monete.',
+	'The lanterns wait': 'Le lanterne aspettano',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'La tua tavola ora è {0}. Giocala come prima, poi il tuo mondo potrà crescere ancora. Costa {1}. Con le commissioni vengono messi da parte {2}, e ciò che resta torna a te.',
+	'Play this board': 'Gioca questa tavola',
+	'The chain chose these squares of your world, and its lanterns.': 'La catena ha scelto queste caselle del tuo mondo e le sue lanterne.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Hai una partita non finita. Prima finiscila, oppure terminala nel suo menu.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Iniziare una partita con le lanterne. Le sue sei tavole costano {0}, e {1} vengono messi da parte per loro e per le commissioni. Ciò che non si usa torna indietro',
 	'End my open lantern game, and take back what it has not used': 'Terminare la mia partita con le lanterne aperta e riprendere ciò che non ha usato',
 	'This wallet has no open game on the chain.': 'Questo portafoglio non ha partite aperte sulla catena.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nessun nuovo blocco è arrivato in tempo. La tua partita aspetta sulla catena. Riprova tra un momento.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nessun nuovo blocco è arrivato in tempo. La tua partita aspetta sulla catena. Riprova tra un momento.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Giocare le lanterne del mondo {0}. La sua tavola di {1} per {2} costa {3} DUKT, e {4} DUKT vengono messi da parte per lei e per le commissioni. Ciò che non si usa torna indietro'
 };

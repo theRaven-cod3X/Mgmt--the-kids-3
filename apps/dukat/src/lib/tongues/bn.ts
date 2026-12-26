@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'এই খেলা শেষ করো',
 	'Try again': 'আবার চেষ্টা করো',
 	'Your game has ended': 'তোমার খেলা শেষ হয়েছে',
-	'You win points, never coins.': 'তুমি পয়েন্ট জেতো, কখনও মুদ্রা নয়।'
+	'You win points, never coins.': 'তুমি পয়েন্ট জেতো, কখনও মুদ্রা নয়।',
+	'The lanterns wait': 'লণ্ঠনগুলো অপেক্ষা করছে',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'তোমার বোর্ড এখন {0}। আগের মতোই খেলো, তারপর তোমার জগৎ আরও বাড়তে পারবে। এর দাম {1}। ফি সহ {2} আলাদা রাখা হয়, আর যা বাঁচে তা তোমার কাছে ফিরে আসে।',
+	'Play this board': 'এই বোর্ড খেলো',
+	'The chain chose these squares of your world, and its lanterns.': 'চেইন তোমার জগতের এই ঘরগুলো আর তার লণ্ঠনগুলো বেছে নিয়েছে।',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'তোমার একটি খেলা শেষ হয়নি। আগে সেটি শেষ করো, বা তার মেনু থেকে বন্ধ করো।'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'লণ্ঠনের খেলা শুরু করা। এর ছয়টি বোর্ডের দাম {0}, আর সেগুলো ও ফি-র জন্য {1} আলাদা রাখা হয়। যা লাগে না তা ফিরে আসে',
 	'End my open lantern game, and take back what it has not used': 'আমার খোলা লণ্ঠনের খেলা শেষ করা আর যা খরচ হয়নি তা ফেরত নেওয়া',
 	'This wallet has no open game on the chain.': 'চেইনে এই ওয়ালেটের কোনো খোলা খেলা নেই।',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'সময়মতো নতুন ব্লক আসেনি। তোমার খেলা চেইনে অপেক্ষা করছে। একটু পরে আবার চেষ্টা করো।'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'সময়মতো নতুন ব্লক আসেনি। তোমার খেলা চেইনে অপেক্ষা করছে। একটু পরে আবার চেষ্টা করো।',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'জগৎ {0}-এর লণ্ঠন খেলো। তার {1} গুণ {2} বোর্ডের দাম {3} DUKT, আর তার ও ফি-র জন্য {4} DUKT আলাদা রাখা হয়। যা লাগে না তা ফিরে আসে'
 };

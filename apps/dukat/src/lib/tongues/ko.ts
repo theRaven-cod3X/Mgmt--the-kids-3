@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': '이 게임 끝내기',
 	'Try again': '다시 시도',
 	'Your game has ended': '게임이 끝났습니다',
-	'You win points, never coins.': '점수를 얻을 뿐, 코인은 절대 얻지 않습니다.'
+	'You win points, never coins.': '점수를 얻을 뿐, 코인은 절대 얻지 않습니다.',
+	'The lanterns wait': '등불이 기다려요',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': '이제 보드는 {0}입니다. 전처럼 플레이하면 세계가 계속 자랄 수 있어요. 비용은 {1}입니다. 수수료와 함께 {2}을(를) 따로 두고, 남은 것은 돌려받아요.',
+	'Play this board': '이 보드 플레이하기',
+	'The chain chose these squares of your world, and its lanterns.': '체인이 당신 세계의 이 칸들과 등불을 골랐어요.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': '끝나지 않은 게임이 있어요. 먼저 끝까지 하거나 메뉴에서 종료하세요.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': '등불 게임 시작하기. 여섯 판은 {0}이고, 판과 수수료를 위해 {1}를 따로 둡니다. 쓰지 않은 것은 돌아옵니다',
 	'End my open lantern game, and take back what it has not used': '열려 있는 내 등불 게임을 끝내고 쓰지 않은 것을 돌려받기',
 	'This wallet has no open game on the chain.': '이 지갑은 체인에 열린 게임이 없습니다.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': '새 블록이 제때 오지 않았습니다. 게임은 체인에서 기다립니다. 잠시 후 다시 시도하세요.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': '새 블록이 제때 오지 않았습니다. 게임은 체인에서 기다립니다. 잠시 후 다시 시도하세요.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '세계 {0}의 등불 플레이. {1} 곱하기 {2} 보드의 비용은 {3} DUKT이고, 보드와 수수료를 위해 {4} DUKT를 따로 둡니다. 쓰지 않은 것은 돌아옵니다'
 };

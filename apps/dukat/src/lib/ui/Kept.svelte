@@ -30,7 +30,7 @@
 	const { id, side, generations, walked, settled, lanterns, map } = $derived(world);
 	const done = $derived(world.playing?.done);
 	$effect(() => screen?.tell({ id, side, lanterns, now, next, stage, map: map && { ...map, go } }));
-	const looks = $derived(JSON.stringify([id, side, generations, walked, done]));
+	const looks = $derived(JSON.stringify([id, side, generations, walked, done, lanterns?.rounds.length]));
 	$effect(() => {
 		if (!settled || !screen) return;
 		const asked = looks;

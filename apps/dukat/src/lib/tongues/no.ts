@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Avslutt dette spillet',
 	'Try again': 'Prøv igjen',
 	'Your game has ended': 'Spillet ditt er slutt',
-	'You win points, never coins.': 'Du vinner poeng, aldri mynter.'
+	'You win points, never coins.': 'Du vinner poeng, aldri mynter.',
+	'The lanterns wait': 'Lyktene venter',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Brettet ditt er nå {0}. Spill det som før, så kan verdenen din vokse videre. Det koster {1}. Med gebyrene legges {2} til side, og det som blir igjen, kommer tilbake til deg.',
+	'Play this board': 'Spill dette brettet',
+	'The chain chose these squares of your world, and its lanterns.': 'Kjeden valgte disse rutene i verdenen din og lyktene dens.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Du har et spill som ikke er ferdig. Gjør det ferdig først, eller avslutt det i menyen.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Begynne et lanternespill. De seks brettene koster {0}, og {1} legges til side for dem og for gebyrene. Det som ikke brukes, kommer tilbake',
 	'End my open lantern game, and take back what it has not used': 'Avslutte det åpne lanternespillet mitt og ta tilbake det som ikke er brukt',
 	'This wallet has no open game on the chain.': 'Denne lommeboken har ikke noe åpent spill på kjeden.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Det kom ingen ny blokk i tide. Spillet ditt venter på kjeden. Prøv igjen om litt.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Det kom ingen ny blokk i tide. Spillet ditt venter på kjeden. Prøv igjen om litt.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Spill lyktene i verdenen {0}. Brettet på {1} ganger {2} koster {3} DUKT, og {4} DUKT legges til side for det og for gebyrene. Det som ikke brukes, kommer tilbake'
 };

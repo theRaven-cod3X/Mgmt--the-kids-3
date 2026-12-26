@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'یہ کھیل ختم کرو',
 	'Try again': 'دوبارہ کوشش کرو',
 	'Your game has ended': 'تمہارا کھیل ختم ہو گیا',
-	'You win points, never coins.': 'تم پوائنٹ جیتتے ہو، سکے کبھی نہیں۔'
+	'You win points, never coins.': 'تم پوائنٹ جیتتے ہو، سکے کبھی نہیں۔',
+	'The lanterns wait': 'لالٹینیں منتظر ہیں',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'تمہارا تختہ اب {0} ہے۔ اسے پہلے کی طرح کھیلو، پھر تمہاری دنیا مزید بڑھ سکتی ہے۔ اس کی قیمت {1} ہے۔ فیس سمیت {2} الگ رکھے جاتے ہیں، اور جو بچے وہ تمہیں واپس ملتا ہے۔',
+	'Play this board': 'یہ تختہ کھیلو',
+	'The chain chose these squares of your world, and its lanterns.': 'زنجیر نے تمہاری دنیا کے یہ خانے اور اس کی لالٹینیں چنیں۔',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'تمہارا ایک کھیل ادھورا ہے۔ پہلے اسے پورا کرو، یا اس کے مینو میں ختم کرو۔'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'لالٹینوں کا کھیل شروع کرنا۔ اس کے چھ بورڈ {0} کے ہیں، اور ان کے لیے اور فیسوں کے لیے {1} الگ رکھے جاتے ہیں۔ جو استعمال نہ ہو وہ واپس آتا ہے',
 	'End my open lantern game, and take back what it has not used': 'میرا کھلا لالٹینوں کا کھیل ختم کرنا اور جو اس نے استعمال نہیں کیا وہ واپس لینا',
 	'This wallet has no open game on the chain.': 'اس بٹوے کا چین پر کوئی کھلا کھیل نہیں۔',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'نیا بلاک وقت پر نہیں آیا۔ تمہارا کھیل چین پر انتظار کر رہا ہے۔ ذرا دیر میں دوبارہ کوشش کرو۔'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'نیا بلاک وقت پر نہیں آیا۔ تمہارا کھیل چین پر انتظار کر رہا ہے۔ ذرا دیر میں دوبارہ کوشش کرو۔',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'دنیا {0} کی لالٹینیں کھیلو۔ اس کے {1} ضرب {2} تختے کی قیمت {3} DUKT ہے، اور اس کے اور فیس کے لیے {4} DUKT الگ رکھے جاتے ہیں۔ جو استعمال نہ ہو وہ واپس آتا ہے'
 };

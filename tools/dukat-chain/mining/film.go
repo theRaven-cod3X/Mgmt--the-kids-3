@@ -77,7 +77,11 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 		if r.Number != uint32(begins+i+1) {
 			return nil, errHistory
 		}
-		heads = append(heads, grownHead(heads[i], r))
+		head := grownHead(heads[i], r)
+		if round := w.roundOn(r); round != nil {
+			head = roundHead(head, *round)
+		}
+		heads = append(heads, head)
 	}
 	if heads[len(revisions)] != w.Head {
 		return nil, errHistory
@@ -100,8 +104,12 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 		if i+1 < len(revisions) {
 			walked = revisions[i+1].Walked
 		}
+		round, later := w.roundOn(r), uint64(0) // a world walks on only when its lanterns were played
+		if round != nil {
+			walked, later = 0, walked
+		}
 		if r.Number < uint32(from) {
-			walked = 0 // nobody watches this one
+			walked, later = 0, 0 // nobody watches this one
 		}
 		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0], Drawing: r.Drawing, Chance: r.Chance, Beep: w.Lanterns != nil}
 		if err := p.check(); err != nil {
@@ -121,7 +129,9 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 				}
 				// Kept without the generations after it, because those go on while the world carries payments.
 				now = [3][]byte{b.now.all.bytes(), b.now.pip.bytes(), b.now.solver.bytes()}
-				known.add(heads[i+1], now)
+				if round == nil {
+					known.add(heads[i+1], now)
+				}
 			}
 			if r.Number >= uint32(from) && (t%every == 0 || t == p.Target || t == p.Target+walked) {
 				g.Generations, g.Boards = append(g.Generations, t), append(g.Boards, b.now.all.bytes())
@@ -134,6 +144,24 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 		}
 		if r.Number >= uint32(from) {
 			all = append(all, g)
+		}
+		if round != nil {
+			end, parts, err := round.play(boardOfParts(now, byte(w.Lanterns.Color)), w.Lanterns.Color)
+			if err != nil {
+				return nil, err
+			}
+			now = partsOf(end)
+			known.add(heads[i+1], now)
+			if r.Number >= uint32(from) {
+				g := LanternFilm(parts, most)[0]
+				g.Number = r.Number
+				if later > 0 {
+					on := walkColored(roundSide, now, later)
+					g.Generations, g.Boards = append(g.Generations, g.Target+later), append(g.Boards, on[0])
+					g.Pip, g.Solvers = append(g.Pip, on[1]), append(g.Solvers, on[2])
+				}
+				all = append(all, g)
+			}
 		}
 		if err := ctx.Err(); err != nil {
 			return nil, err

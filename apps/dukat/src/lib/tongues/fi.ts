@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'Lopeta tämä peli',
 	'Try again': 'Yritä uudelleen',
 	'Your game has ended': 'Pelisi on päättynyt',
-	'You win points, never coins.': 'Voitat pisteitä, et koskaan kolikoita.'
+	'You win points, never coins.': 'Voitat pisteitä, et koskaan kolikoita.',
+	'The lanterns wait': 'Lyhdyt odottavat',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'Lautasi on nyt {0}. Pelaa se kuten ennenkin, niin maailmasi voi taas kasvaa. Se maksaa {1}. Maksujen kanssa varataan {2}, ja loput palaavat sinulle.',
+	'Play this board': 'Pelaa tämä lauta',
+	'The chain chose these squares of your world, and its lanterns.': 'Ketju valitsi nämä maailmasi ruudut ja sen lyhdyt.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'Sinulla on kesken oleva peli. Pelaa se ensin loppuun tai lopeta se sen valikosta.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'Aloita lyhtypeli. Sen kuusi lautaa maksaa {0}, ja niitä ja maksuja varten pannaan syrjään {1}. Käyttämätön osa palaa',
 	'End my open lantern game, and take back what it has not used': 'Lopeta avoin lyhtypelini ja ota takaisin se, mitä se ei käyttänyt',
 	'This wallet has no open game on the chain.': 'Tällä lompakolla ei ole avointa peliä ketjussa.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Uusi lohko ei tullut ajoissa. Pelisi odottaa ketjussa. Yritä hetken päästä uudelleen.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Uusi lohko ei tullut ajoissa. Pelisi odottaa ketjussa. Yritä hetken päästä uudelleen.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Pelaa maailman {0} lyhdyt. Sen lauta {1} kertaa {2} maksaa {3} DUKT, ja {4} DUKT varataan sille ja maksuille. Käyttämättä jäävä palaa'
 };

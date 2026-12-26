@@ -21,7 +21,7 @@ A game of the six boards, or a game against Pip, can become an NFT. Its owner ca
 | `MsgDecideLanterns` | Pip answers, or Beep answers. It names no squares: every validator works them out | 24 |
 | `MsgGrowLanterns` | The round is over, the next board opens. After the sixth the world becomes an NFT | 6 |
 
-*End this game* sends `MsgLeaveLanterns`. Anyone may send the answers of Pip and Beep, because nothing in them can be chosen. Usually the player's own program does it while the board already runs. If it is closed, a validator's computer with the job `beep` does it after a few seconds, and the game pays the fee from what it set aside.
+*End this game* sends `MsgLeaveLanterns`. Anyone may send the answers of Pip and Beep, because nothing in them can be chosen. Usually the player's own program does it while the board already runs. If it is closed, a validator's computer with the job `beep` does it after a few seconds, and the game pays the fee from what it set aside. It pays only for a move that is due, with the gas that the move needs.
 
 **Chance.** After each drawing Pip and Beep get a number to choose by, the seed. It comes from the hash of the drawing's transaction and the hash of the block after it, and it is fixed the moment that block begins ([chance.go](../tools/dukat-chain/mining/chance.go)). So your drawing is written down before anybody knows the answer, and you cannot look at the answer and draw again. It would not be enough to use the drawing's own block: whoever disliked the number could let the transaction fail and try once more. All twelve seeds are kept with the world, so everybody can play the game again.
 
@@ -31,7 +31,7 @@ A game of the six boards, or a game against Pip, can become an NFT. Its owner ca
 
 **Nobody can cheat.** The chain works out every board itself and refuses a move that is not due, too many squares, a square inside the dashed lines, a pattern that was not yet earned, and any move for somebody else's game. When the sixth board is over, every validator plays the whole game once more from its drawings and seeds and compares it with what it had step by step ([lantern.go](../tools/dukat-chain/mining/lantern.go)). [One test](../tools/dukat-chain/app/moves_test.go) plays a game and tries about twenty ways to cheat, and [another](../tools/dukat-chain/mining/lantern_test.go) compares every square with the website's rules.
 
-**What you win.** A world of 256 × 256 as an NFT, with your rounds and lanterns written on it, and no coins. The world also becomes a continent on the [map of all planets](JOINED-MAP.md), with the land that you made, beside the world recorded before it. The next bigger board, 512 × 512, has to be found by a search, as below.
+**What you win.** A world of 256 × 256 as an NFT, with your rounds and lanterns written on it, and no coins. The world also becomes a continent on the [map of all planets](JOINED-MAP.md), with the land that you made, beside the world recorded before it. The next bigger board, 512 × 512, has to be found by a search, as below. Then [its lanterns](#the-same-game-on-every-wider-board) are played.
 
 **What chance does not do.** Whoever makes a block has a little choice in its hash. With only points to win, that is not worth much. It would not be good enough for coins. Once a seed is known, a program can work out how the round will end, but then the drawing is already on the chain.
 
@@ -40,6 +40,21 @@ A game of the six boards, or a game against Pip, can become an NFT. Its owner ca
 **No cryptography of our own.** Hashes are SHA-256 from Go's standard library, version 1.26. The game's key is an ordinary secp256k1 key of the Cosmos SDK 0.55 (Apache License 2.0), and the chain checks it like any other signature. There are no zero-knowledge proofs in this game yet.
 
 This needs a chain with the version `lantern-moves`. On an older chain the page and the app let you practise only.
+
+### The same game on every wider board
+
+Since the version `wide-rounds` a world from the six boards goes on by the same rules until it is a planet: lanterns stand ready, you draw, Pip and Beep answer, life runs, half-time, once more, and the world can grow. After every growth, at 512, 1,024, 2,048, 4,096, 8,192 and 16,384, one round waits, and nobody can ask for the next board before it is played ([rounds.go](../tools/dukat-chain/mining/rounds.go)).
+
+- **Where it is played.** On 512 × 512 squares of the world itself, with what lives there. The chance of the first transaction picks the place, and on boards from 1,024 it touches new ground.
+- **Lanterns.** Up to ten. The same chance places them, where nothing lives within eight squares.
+- **The round.** Up to 768 squares before it and again at half-time, 4,096 generations, and a lantern waits for 512 of them. When it is over, its squares go back into the world, in their colours.
+- **The transactions.** `MsgOpenLanterns` names the world and its board, and then come two drawings, four answers and one `MsgGrowLanterns`, each as on the small boards, with the same chance and a new game key.
+- **What it costs.** 7, 8, 9, 10, 11 and 12 groše for the six wide boards, shared out as before. Another 4 groše are set aside for the fees of the moves, and what is left comes back. The search between the boards keeps its own fee.
+- **What you win.** The round, its lanterns and up to three stars are written on the NFT. Points only.
+- **How even it is.** Patterns laid without a plan won 208 of 360 rounds in a trial of our own, on crowded and on nearly empty ground.
+- **While a round waits, the world stands still.** It carries no payments, so that nothing moves between your look at the board and your drawing.
+
+The owner of such a world no longer draws when asking for a bigger board. The drawing has its place in the round. Anyone can play a finished round again from the squares it began with. The film of a world shows the one on 512 × 512.
 
 ### The older match with Pip
 
@@ -77,12 +92,9 @@ So the first two steps are quick and the third is real work. A world that lived 
 
 ### Drawing on the next board
 
-Since the version `fairer-pip` the owner may draw up to 48 squares on the next board when they ask for it (`drawing` in `MsgOpenWorld`), at every size. The field is 64 × 64 squares around the corner where the old board ends, and nobody draws on the old board. The drawing joins the hashed ones, so any drawing can be solved. The answers in the same field follow from the solver's number, so nobody knows them while drawing. In a world from the six boards the transaction that opens the round and the block after it add their chance to it as well, so a search begins one block later. That part is fixed before anybody searches.
+This is for worlds from before the lantern game. Since the version `fairer-pip` the owner may draw up to 48 squares on the next board when they ask for it (`drawing` in `MsgOpenWorld`), at every size. The field is 64 × 64 squares around the corner where the old board ends, and nobody draws on the old board. The drawing joins the hashed ones, so any drawing can be solved. The answers in the same field follow from the solver's number, so nobody knows them while drawing. In a world from the six boards the transaction that asks for the board and the block after it add their chance to the hashed squares, so a search begins one block later. That part is fixed before anybody searches.
 
-#### Pip and Beep at a growth
-
-A world from the six boards goes on as it was played: you and Pip against Beep. Pip draws half as many squares as you, near yours, and Beep as many as the two of you together, close to both. Of the hashed squares on the new ground up to 512 × 512, Beep's part is as big as yours and Pip's together. On an older world Pip answers alone, with as many squares as the owner or up to 5% fewer.
-
+Pip answers with as many squares as the owner or up to 5% fewer. A world from the six boards has no drawing here since the version `wide-rounds`. Its new ground still holds hashed squares of all three, and Beep's part is as big as yours and Pip's together. Its game goes on [on every wider board](#the-same-game-on-every-wider-board).
 
 - **It does not make growing easy.** With r-pentominoes, blocks, gliders or one square, 98 to 100% of the tries worked at 64 × 64 (100% without a drawing), 59 to 60% at 128 × 128 (56%), and 3 to 5% at 256 × 256 with 9,000 generations (5%). A [test](../tools/dukat-chain/mining/hand_test.go) holds that.
 - **Nobody loses a stake over it.** An answer names the drawing it belongs to. If the owner closed the round and opened it with another drawing, the answer is refused and costs nothing.

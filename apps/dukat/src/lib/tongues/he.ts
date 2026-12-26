@@ -2249,7 +2249,12 @@ export const words: Book = {
 	'End this game': 'סיום המשחק הזה',
 	'Try again': 'לנסות שוב',
 	'Your game has ended': 'המשחק שלך הסתיים',
-	'You win points, never coins.': 'מרוויחים נקודות, אף פעם לא מטבעות.'
+	'You win points, never coins.': 'מרוויחים נקודות, אף פעם לא מטבעות.',
+	'The lanterns wait': 'הפנסים מחכים',
+	'Your board is {0} now. Play it as before, and then your world can grow on. It costs {1}. With the fees {2} are set aside, and what is left comes back to you.': 'הלוח שלך הוא עכשיו {0}. שחקו בו כמו קודם, ואז העולם שלך יוכל להמשיך לגדול. הוא עולה {1}. עם העמלות מונחים בצד {2}, ומה שנשאר חוזר אליך.',
+	'Play this board': 'לשחק את הלוח הזה',
+	'The chain chose these squares of your world, and its lanterns.': 'השרשרת בחרה את המשבצות האלה בעולם שלך ואת הפנסים שלו.',
+	'You have a game that is not finished. Finish it first, or end it in its menu.': 'יש לך משחק שלא הסתיים. סיימו אותו קודם, או עצרו אותו בתפריט שלו.'
 };
 
 export const chain: Book = {
@@ -2462,5 +2467,6 @@ export const chain: Book = {
 	'Begin a lantern game. Its six boards cost {0}, and {1} are set aside for them and for the fees. What is not used comes back': 'להתחיל משחק פנסים. ששת הלוחות שלו עולים {0}, ו־{1} מונחים בצד עבורם ועבור העמלות. מה שלא נוצל חוזר',
 	'End my open lantern game, and take back what it has not used': 'לסיים את משחק הפנסים הפתוח שלי ולקבל בחזרה את מה שלא נוצל',
 	'This wallet has no open game on the chain.': 'לארנק הזה אין משחק פתוח בשרשרת.',
-	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'לא הגיע בלוק חדש בזמן. המשחק שלך מחכה בשרשרת. אפשר לנסות שוב בעוד רגע.'
+	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'לא הגיע בלוק חדש בזמן. המשחק שלך מחכה בשרשרת. אפשר לנסות שוב בעוד רגע.',
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'לשחק את הפנסים של העולם {0}. הלוח שלו, {1} על {2}, עולה {3} DUKT, ו‑{4} DUKT מונחים בצד עבורו ועבור העמלות. מה שלא נוצל חוזר'
 };
