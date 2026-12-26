@@ -169,7 +169,7 @@ export function chainRoom(page) {
     /** How many of these minutes may go by. */
     time(minutes) {
       if (!chained()) return minutes; if (frozen() || batch) return 0;
-      const left = on.from + on.days * DAY - own().minutes; if (left <= 0 && !full) { full = true; page.tell(`One save holds ${on.days} days. Save, and time goes on.`, true); }
+      const left = on.from + on.days * DAY - own().minutes; if (left <= 0 && !full) { full = true; page.tell(`One save holds ${on.days} days. Save, and time goes on.`, true); page.show(); }
       return Math.min(minutes, Math.max(0, left));
     },
     /** Another tab has played on this land. */
