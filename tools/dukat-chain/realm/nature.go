@@ -102,7 +102,7 @@ func own(yes bool) int {
 // When its owner has played a round on a wide board of the world, the lands they played for go to whoever holds them then. Only wild
 // ground changes. Where somebody has a camp, or an animal was won, everything stays as it is, and so do the lands around.
 
-var naturePrefix = []byte{0x1d} // by the planet
+var naturePrefix = []byte{0x1e} // by the planet
 
 // wildFrom is how many lands away from the next camp the ground is wild. The border between two holders bends by less than
 // two lands, so nothing changes on the land of the camp itself.
