@@ -72,17 +72,23 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 	require.NoError(t, err)
 	at := starts.Places[number]
 
-	// Two walks of up to 200 squares to somewhere else.
+	// Two walks to the nearest find, or as far towards it as they go.
 	salts := []hidden.Number{hidden.Fresh(), hidden.Fresh()}
+	finds := world.Finds()
 	next := func(i int) hidden.Walk {
 		var way []hidden.Place
-		for far := 150; len(way) == 0; far -= 10 {
-			for _, to := range []hidden.Place{{X: at.X + far, Y: at.Y}, {X: at.X, Y: at.Y + far}, {X: at.X - far, Y: at.Y}, {X: at.X, Y: at.Y - far}} {
-				if way = hidden.Way(world.Open, at, to); way != nil {
-					break
+		for _, f := range finds.Places {
+			for _, d := range [][2]int{{0, 0}, {-hidden.Near, 0}, {hidden.Near, 0}, {0, -hidden.Near}, {0, hidden.Near}} {
+				to := hidden.Place{X: f.X + d[0], Y: f.Y + d[1]}
+				if max(to.X-at.X, at.X-to.X, to.Y-at.Y, at.Y-to.Y) > hidden.Steps {
+					continue
+				}
+				if one := hidden.Way(world.Open, at, to); one != nil && (way == nil || len(one) < len(way)) {
+					way = one
 				}
 			}
 		}
+		require.NotNil(t, way, "a find in reach")
 		way = hidden.Within(way)
 		walk := hidden.Walk{Path: way, NewSalt: salts[i][:]}
 		if i == 0 {
@@ -187,6 +193,65 @@ func TestAPlayerWalksUnseen(t *testing.T) {
 	require.NotZero(t, w.send(helper, hand(helper)).Code)
 	require.Equal(t, end[:], w.settingOut(player).Note)
 	require.EqualValues(t, 2, w.settingOut(player).Walks)
+
+	// What lies there goes into a store that only the player can look into, and comes out again.
+	require.NotEqual(t, -1, finds.Beside(at))
+	store := func() []byte {
+		var res realm.QueryPlayerResponse
+		w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &res)
+		return res.SecretStore
+	}
+	goods := func() realm.Goods {
+		var res realm.QueryPlayerResponse
+		w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &res)
+		return res.Player.Goods
+	}
+	took, opened := hidden.Fresh(), hidden.Fresh()
+	proof, found, has, err := prove.Find(finds, hidden.Find{At: at, Salt: salts[1][:], Secret: secret[:], Chance: out.Chance,
+		StoreSalt: make([]byte, 32), AfterSalt: took[:]}, hidden.BindFind("dukat-workshop-test", me, 0))
+	require.NoError(t, err)
+	find := &realm.MsgTakeFind{Player: me, Spent: found.Spent[:], After: found.After[:], Proof: proof}
+	for what, change := range map[string]func(*realm.MsgTakeFind){
+		"another mark":    func(m *realm.MsgTakeFind) { m.Spent = salts[0][:] },
+		"another store":   func(m *realm.MsgTakeFind) { m.After = salts[0][:] },
+		"no proof":        func(m *realm.MsgTakeFind) { m.Proof = nil },
+		"a changed proof": func(m *realm.MsgTakeFind) { m.Proof = append([]byte{m.Proof[0] ^ 1}, m.Proof[1:]...) },
+	} {
+		bad := *find
+		change(&bad)
+		require.NotZero(t, w.send(player, &bad).Code, what)
+	}
+	theirs := *find
+	theirs.Player = account(rival).String()
+	require.NotZero(t, w.send(rival, &theirs).Code)
+	require.Contains(t, w.send(player, &realm.MsgOpenStore{Player: me, Goods: realm.Goods{Wood: 1}, After: opened[:], Proof: proof}).Log, "is empty")
+	had = w.balance(account(player))
+	w.must(player, find)
+	require.Equal(t, int64(sendFee), had-w.balance(account(player)), "only the network's fee")
+	require.Equal(t, found.After[:], store())
+	require.Contains(t, w.send(player, find).Log, "taken this find already")
+	find.Fresh = true
+	require.Contains(t, w.send(player, find).Log, "taken this find already")
+	require.Zero(t, goods())
+
+	some := hidden.Goods{}
+	for i, n := range has {
+		some[i] = min(n, 2)
+	}
+	proof, opens, left, err := prove.Take(has, some, took[:], opened[:], hidden.BindTake("dukat-workshop-test", me, 0))
+	require.NoError(t, err)
+	opening := &realm.MsgOpenStore{Player: me, Goods: realm.Unsealed(some), After: opens.After[:], Proof: proof}
+	more := *opening
+	more.Goods.Wood++
+	require.NotZero(t, w.send(player, &more).Code, "more than was proved")
+	nothing := *opening
+	nothing.Goods = realm.Goods{}
+	require.NotZero(t, w.send(player, &nothing).Code)
+	w.must(player, opening)
+	require.Equal(t, realm.Unsealed(some), goods())
+	require.Equal(t, opens.After[:], store())
+	require.NotZero(t, w.send(player, opening).Code, "a proof is good once")
+	require.Equal(t, uint32(hidden.FindSize-2), left[0]+left[1]+left[2]+left[3])
 
 	// The trip begins where the way ended, and nowhere else.
 	trip := open(salts[1])

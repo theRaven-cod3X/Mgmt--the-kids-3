@@ -214,6 +214,10 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Let chance set me down somewhere" + onPlanet(m.Planet) + " for " + inWhole(math.NewInt(realm.SetOutFee).String()) + ". Only I will know where, until I hand in my trip"
 		case *realm.MsgWalkHidden:
 			return shownWalk(m.Planet)
+		case *realm.MsgTakeFind:
+			return shownFind(m)
+		case *realm.MsgOpenStore:
+			return shownOpen(m)
 		case *realm.MsgAskProof:
 			return shownAsk(m)
 		case *realm.MsgDropProof:

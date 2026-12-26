@@ -49,6 +49,7 @@ type walks struct {
 	heard   map[string]*echo   // trips of others (echoes.go), by transaction; nil for one that cannot be shown
 	seals   map[string]sealed  // the secrets of sealed places, by address (setout.go)
 	unseen  map[string]*unseen // the proofs of hidden walks, by address (unseen.go)
+	signs   map[string]*signs  // finds near a hidden place, by address (finds.go)
 	guests  map[string]bool    // addresses without a key: their trips are not written down
 	dir     string             // where trips are written down, or nothing
 }
@@ -71,9 +72,9 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return nil, true, errors.New("chance sets you down from the page")
 		}
 		return in.setOut, true, nil
-	case "walk_hidden":
+	case "walk_hidden", "take_find", "open_store":
 		if in.unseen == nil {
-			return nil, true, errors.New("a hidden walk is chosen on the page")
+			return nil, true, errors.New("the page of the world makes the proof for this")
 		}
 		return in.unseen, true, nil
 	case "drop_proof":

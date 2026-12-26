@@ -1,6 +1,7 @@
 package prove
 
 import (
+	"bytes"
 	"os"
 	"slices"
 	"testing"
@@ -99,17 +100,60 @@ func TestAWalkIsProvedAndShowsNothing(t *testing.T) {
 }
 
 func TestTheChainHasTheKeyOfThisRule(t *testing.T) {
-	vk, err := Key()
+	for _, rule := range []string{hidden.WalkRule, hidden.FindRule, hidden.TakeRule} {
+		vk, err := Key(rule)
+		require.NoError(t, err)
+		var made bytes.Buffer
+		_, err = vk.WriteTo(&made)
+		require.NoError(t, err)
+		kept, err := os.ReadFile("../" + rule + ".vk")
+		require.NoError(t, err)
+		require.Equal(t, kept, made.Bytes(), "run go generate ./realm/hidden")
+	}
+}
+
+// Finds and stores: real proofs, as the chain checks them.
+func TestFindsAndStoresAreProved(t *testing.T) {
+	places := make([]hidden.Place, hidden.Starts)
+	for i := range places {
+		places[i] = hidden.Place{X: i%64*256 + 9, Y: i/64*256 + 200}
+	}
+	l := hidden.Lay(places)
+	secret, chance, salt, next, last := hidden.Fresh(), hidden.Fresh(), hidden.Fresh(), hidden.Fresh(), hidden.Fresh()
+	began := time.Now()
+	proof, public, store, err := Find(l, hidden.Find{At: hidden.Place{X: 0, Y: 210}, Salt: salt[:], Secret: secret[:], Chance: chance[:],
+		StoreSalt: make([]byte, 32), AfterSalt: next[:]}, hidden.BindFind("c", "p", 1))
 	require.NoError(t, err)
-	at := t.TempDir() + "/vk"
-	f, err := os.Create(at)
+	t.Log("the first find took", time.Since(began))
+	require.Len(t, proof, hidden.SmallProof)
+	require.Equal(t, hidden.EmptyStore, public.Before)
+	for i, change := range []func(p *hidden.PublicFind){
+		func(p *hidden.PublicFind) { p.Finds = salt }, func(p *hidden.PublicFind) { p.Here = salt }, func(p *hidden.PublicFind) { p.Seal = salt },
+		func(p *hidden.PublicFind) { p.Chance = salt }, func(p *hidden.PublicFind) { p.Spent = salt }, func(p *hidden.PublicFind) { p.Before = salt },
+		func(p *hidden.PublicFind) { p.After = salt }, func(p *hidden.PublicFind) { p.Bound = hidden.BindFind("c", "q", 1) },
+	} {
+		bad := public
+		change(&bad)
+		require.ErrorIs(t, hidden.VerifyFind(bad, proof), hidden.ErrProof, i)
+	}
+	began = time.Now()
+	proof, out, left, err := Take(store, store, next[:], last[:], hidden.BindTake("c", "p", 1))
 	require.NoError(t, err)
-	_, err = vk.WriteTo(f)
-	require.NoError(t, err)
-	require.NoError(t, f.Close())
-	made, err := os.ReadFile(at)
-	require.NoError(t, err)
-	kept, err := os.ReadFile("../walk.vk")
-	require.NoError(t, err)
-	require.Equal(t, kept, made, "run go generate ./realm/hidden")
+	t.Log("opening a store took", time.Since(began))
+	require.Equal(t, public.After, out.Before)
+	require.Zero(t, left)
+	for i, change := range []func(p *hidden.PublicTake){
+		func(p *hidden.PublicTake) { p.Before = salt }, func(p *hidden.PublicTake) { p.After = salt }, func(p *hidden.PublicTake) { p.Bound = salt },
+		func(p *hidden.PublicTake) { p.Take[0]++ },
+	} {
+		bad := out
+		change(&bad)
+		require.ErrorIs(t, hidden.VerifyTake(bad, proof), hidden.ErrProof, i)
+	}
+	require.ErrorIs(t, hidden.VerifyFind(public, proof), hidden.ErrProof, "a proof of another rule")
+	for i := range proof {
+		bad := append([]byte{}, proof...)
+		bad[i] ^= 0x41
+		require.Error(t, hidden.VerifyTake(out, bad), i)
+	}
 }

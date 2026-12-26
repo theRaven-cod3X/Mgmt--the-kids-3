@@ -15,7 +15,7 @@ import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles,
 import { chart, FIELD, forget, known, recall, SEED, uncover, uncovered, written } from './world.js';
 import { beside, bridging, covers, middleOf, present, standing, stoneOf } from './bridge.js';
 import { WILD } from './wild.js';
-import { hiding, named } from './unseen.js';
+import { finding, hiding, named } from './unseen.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
@@ -1274,6 +1274,7 @@ function show() {
   }
   chance();
   hiddenWay();
+  finds();
   steps();
   if (me) {
     const waits = worth() && !document.querySelector('dialog[open]') ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'Your last trip waits' }), el('p', { className: 'quiet', textContent: 'Hand it in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
@@ -1401,6 +1402,7 @@ function chance() {
   if (waited && state === 'ready') { view = { x: settled().x, y: settled().y, zoom: slant() ? view.zoom : 64 }; again(); }
   waited = state === 'waits';
 }
+const finds = finding({ seen: () => seen, planet: () => planet });
 const hiddenWay = hiding({ seen: () => seen, planet: () => planet, piece, land: LAND, price: (n) => inGros(n) });
 let waited = false; // whether the place was still to be drawn at the last look
 const landOf = (p) => Math.floor(p.y / LAND) * LANDS + Math.floor(p.x / LAND);

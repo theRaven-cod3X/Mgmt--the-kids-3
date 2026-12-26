@@ -58,4 +58,7 @@ var versions = []step{
 	// Who holds the ground of a lantern game decides the nature of its planet: meadows, forests or rock and swamp, and who
 	// lives there (../realm/nature.go). An older planet keeps its land.
 	{name: "land-and-life"},
+	// Finds lie along hidden ways. A wallet proves that it stands beside one and puts it into a store that only it can look
+	// into (../realm/find.go).
+	{name: "secret-finds"},
 }

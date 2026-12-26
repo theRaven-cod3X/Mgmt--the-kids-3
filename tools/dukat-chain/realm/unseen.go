@@ -161,8 +161,8 @@ func (out *SettingOut) drawHidden(text []byte) error {
 	return err
 }
 
-// onWay is where a wallet is on its hidden way, if it can go on from there.
-func (p *site) onWay(ctx context.Context, who sdk.AccAddress) (out SettingOut, err error) {
+// onItsWay is where a wallet is on its hidden way.
+func (p *site) onItsWay(ctx context.Context, who sdk.AccAddress) (out SettingOut, err error) {
 	found, err := p.load(ctx, p.settingOut(who), &out)
 	switch {
 	case err != nil:
@@ -171,10 +171,17 @@ func (p *site) onWay(ctx context.Context, who sdk.AccAddress) (out SettingOut, e
 		return out, sdkerrors.ErrInvalidRequest.Wrap("a hidden walk begins where chance set you down for one")
 	case len(out.Note) == 0:
 		return out, sdkerrors.ErrInvalidRequest.Wrap("the next block has to draw this place first")
-	case out.Walks >= WalksEach:
-		return out, sdkerrors.ErrInvalidRequest.Wrapf("a hidden way has %d walks at most. Begin your trip where you are", WalksEach)
 	}
 	return out, p.noWish(ctx, who)
+}
+
+// onWay is the same, if it can go on from there.
+func (p *site) onWay(ctx context.Context, who sdk.AccAddress) (SettingOut, error) {
+	out, err := p.onItsWay(ctx, who)
+	if err == nil && out.Walks >= WalksEach {
+		err = sdkerrors.ErrInvalidRequest.Wrapf("a hidden way has %d walks at most. Begin your trip where you are", WalksEach)
+	}
+	return out, err
 }
 
 // mapAt is the map for one height of the sea.

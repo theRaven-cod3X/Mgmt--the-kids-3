@@ -686,6 +686,9 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	if found {
 		res.Wish = &wish
 	}
+	if res.SecretStore, err = p.secretStore(ctx, who); err != nil {
+		return nil, err
+	}
 	res.Maps, err = p.groundMaps(ctx)
 	return res, err
 }

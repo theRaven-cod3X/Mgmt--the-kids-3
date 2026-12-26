@@ -128,7 +128,7 @@ type stop struct {
 	Note, Salt []byte
 }
 
-// keptStops is how many are kept for each planet: the one the chain knows, and walks that it has not taken yet.
+// keptStops is how many are kept for each planet beside the one the chain knows: walks that it has not taken yet.
 const keptStops = 8
 
 // unseen is one wallet's hidden way, as this program sees it.
@@ -198,6 +198,7 @@ type unseenView struct {
 	HelpFee string       `json:"helpFee"`
 	Wish    *wishView    `json:"wish,omitempty"`
 	Told    string       `json:"told,omitempty"` // the helper that knows this place too
+	Found   *foundView   `json:"found,omitempty"`
 }
 
 // goUnseen makes the proof of a walk towards a place. The page asks again until it is there, because that takes a while.
@@ -338,7 +339,7 @@ func (all *walks) keepStop(address, chain string, planet uint32, walk hidden.Wal
 	if have.Stops == nil {
 		have.Stops = map[string][]stop{}
 	}
-	have.Stops[key] = stops[max(0, len(stops)-keptStops):]
+	have.Stops[key] = newest(stops, func(s stop) bool { return bytes.Equal(s.Salt, walk.Salt) }) // where the walk begins is still needed
 	return all.keepSealed(address, have)
 }
 

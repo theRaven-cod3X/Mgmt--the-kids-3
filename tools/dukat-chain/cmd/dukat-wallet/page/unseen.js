@@ -22,11 +22,53 @@ export const named = (operator, helpers) => helpers?.find((h) => h.operator === 
 /** Within the reach of one walk. */
 export const reach = (n) => Math.max(-FAR, Math.min(FAR, n));
 
+const KINDS = ['wood', 'ore', 'fish', 'grain'];
+
+/** Goods in words. */
+export const pieces = (goods) => KINDS.filter((k) => goods[k]).map((k) => goods[k].toLocaleString('en') + ' ' + k).join(', ');
+
+/** The secret store, and what lies beside the player on a hidden way. Proofs keep both from everybody else. */
+export function finding({ seen, planet }) {
+  const box = $('stash'), out = $('stash-out'), wrong = $('stash-wrong');
+  const fields = KINDS.map((k) => { const i = Object.assign(el('input'), { type: 'number', inputMode: 'numeric', min: 0, step: 1, value: 0, id: 'stash-' + k }), l = el('label', {}, k[0].toUpperCase() + k.slice(1)); l.append(i); out.append(l); return i; });
+  let busy = false;
+  $('found-take').onclick = (event) => press({ do: 'take_find', planet: planet(), fresh: Boolean(seen().setOut.store?.lost) }, (_, fee) => tell('It is in your secret store', 'Nobody else knows where you are or what you found. The network’s fee was at most ' + fee + '.'))(event);
+  box.onsubmit = async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const goods = Object.fromEntries(fields.map((f, i) => [KINDS[i], Math.floor(Number(f.value))]).filter(([, n]) => n > 0));
+    wrong.hidden = true;
+    if (!pieces(goods)) { wrong.textContent = 'Write how much to bring out first.'; wrong.hidden = false; return; }
+    busy = $('stash-open').disabled = true;
+    try {
+      await carry({ do: 'open_store', planet: planet(), goods }, (_, fee) => { for (const f of fields) f.value = 0; tell('It is in your ordinary store', 'You brought out ' + pieces(goods) + '. The network’s fee was at most ' + fee + '.'); });
+    } catch (e) {
+      wrong.textContent = whyNot(e);
+      wrong.hidden = false;
+    } finally { busy = $('stash-open').disabled = false; }
+  };
+  return () => {
+    const { unseen, store } = seen().setOut || {}, found = unseen?.found, shown = !$('chance').hidden;
+    const put = (id, words) => { if ($(id).textContent !== words) $(id).textContent = words; };
+    $('found').hidden = !shown || !found?.good || Boolean(unseen.wish);
+    if (!$('found').hidden) put('found-words', 'A forgotten chest holds ' + found.pieces + ' ' + found.good + '. Taking it costs only the network’s fee.' + (store?.lost ? ' What is in your secret store stands on another computer. If you take this one here, you begin a new store, and what was in the old one is lost.' : ''));
+    put('found-take', store?.lost ? 'Take it and begin a new store' : 'Put it into my secret store');
+    box.hidden = !shown || !store;
+    if (box.hidden) return;
+    const none = store.lost || !pieces(store.goods);
+    put('stash-words', store.lost ? 'What is in it stands on another computer, so only that one can open it.' : none ? 'It is empty. More lies along hidden ways.' : 'In it are ' + pieces(store.goods) + '. Only you and this computer know that. Everybody else sees a sealed store.');
+    out.hidden = $('stash-who').hidden = $('stash-open').hidden = none;
+    fields.forEach((f, i) => { const most = store.goods[KINDS[i]] || 0; f.max = most; f.parentElement.hidden = !most; if (!most) f.value = 0; });
+  };
+}
+
 /** "with" gives the page's own things: the view of the world, the planet, a piece of the map, and prices in words. */
 export function hiding({ seen, planet, piece, land, price }) {
   const box = $('unseen'), map = $('unseen-map'), pen = map.getContext('2d'), go = $('unseen-go'), wrong = $('unseen-wrong');
   const by = $('unseen-who'), learns = $('unseen-learns');
   let goal = [0, 0], at = null, busy = false;
+  const sign = $('unseen-sign'), signs = () => seen().setOut?.unseen?.found?.signs || [];
+  sign.onclick = () => { const [to] = signs(); if (to && at) { choose(to.x - at.x, to.y - at.y); map.focus({ preventScroll: true }); } };
   const pay = (amount) => price((parseFloat(amount) || 0) + ' DUKT');
 
   /** The choice of who makes the proof, and what a helper learns. */
@@ -39,7 +81,7 @@ export function hiding({ seen, planet, piece, land, price }) {
     }
     $('unseen-by').hidden = !helpers.length;
     learns.hidden = !by.value;
-    const words = by.value ? 'The computer of ' + named(by.value, helpers) + ' learns where you walk, from the first step to the last. Nobody else does. It gets ' + pay(helpFee) + ' once the network has accepted its proof. If none comes for ten minutes, you can take everything back.' : '';
+    const words = by.value ? 'The computer of ' + named(by.value, helpers) + ' learns where you walk, from the first step to the last' + (seen().setOut.unseen.walks ? '' : ', and can work out what you find on this way') + '. Nobody else does. It gets ' + pay(helpFee) + ' once the network has accepted its proof. If none comes for ten minutes, you can take everything back.' : '';
     if (learns.textContent !== words) learns.textContent = words;
     go.textContent = by.value ? 'Ask for the proof, ' + pay(parseFloat(fee) + parseFloat(helpFee)) : 'Go there unseen for ' + price(fee);
   }
@@ -59,8 +101,10 @@ export function hiding({ seen, planet, piece, land, price }) {
       if (p) pen.drawImage(p.picture, u - left, v - top); else all = false;
     }
     const ring = (dx, dy, r, color) => { for (const [w, c] of [[6, '#000'], [3, color]]) { pen.beginPath(); pen.lineWidth = w; pen.strokeStyle = c; pen.arc(FAR + dx + 0.5, FAR + dy + 0.5, r, 0, 7); pen.stroke(); } };
+    pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = 'bold 26px sans-serif'; pen.lineJoin = 'round';
+    for (const s of signs()) { pen.lineWidth = 6; pen.strokeStyle = '#000'; pen.strokeText('?', FAR + s.x - x, FAR + s.y - y); pen.fillStyle = '#ffd34d'; pen.fillText('?', FAR + s.x - x, FAR + s.y - y); }
     ring(0, 0, 6, '#fff');
-    if (goal[0] || goal[1]) ring(...goal, 10, '#ffd34d');
+    if (goal[0] || goal[1]) ring(...goal, 18, '#ffd34d');
     const no = goal[0] || goal[1] ? barred(tile(x + goal[0], y + goal[1])) : 'Choose a place on the map, or use the arrow keys.';
     if (!busy) $('unseen-words').textContent = no || 'You go ' + beside(...goal) + '. If the way around is longer than one walk, you stop on it.';
     go.disabled = busy || Boolean(no);
@@ -103,6 +147,9 @@ export function hiding({ seen, planet, piece, land, price }) {
     if (box.hidden) { at = null; return; }
     if (at?.x !== place.x || at?.y !== place.y) { goal = [0, 0]; at = place; }
     $('unseen-left').textContent = (unseen.walks ? 'You have gone on ' + unseen.walks + (unseen.walks === 1 ? ' time. ' : ' times. ') : '') + 'You can go on ' + unseen.left + (unseen.left === 1 ? ' more time.' : unseen.walks ? ' more times.' : ' times.');
+    const [near] = signs();
+    sign.hidden = !near;
+    if (near) sign.textContent = 'Choose the nearest find, ' + beside(near.x - at.x, near.y - at.y);
     helped();
     draw();
   };

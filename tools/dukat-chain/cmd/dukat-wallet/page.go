@@ -191,7 +191,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	if at.frame != "" {
 		frame = at.frame
 	}
-	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, unseen: map[string]*unseen{}, dir: dir}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, unseen: map[string]*unseen{}, signs: map[string]*signs{}, dir: dir}
 	adult := adultSwitch(dir)
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
@@ -409,6 +409,10 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 			in.setOut, err = out.seal(r.Context(), c, who, in.Planet, in.Unseen)
 		case "walk_hidden":
 			in.unseen, err = out.walked(who.String(), in.Planet)
+		case "take_find":
+			in.unseen, err = out.takeFind(r.Context(), c, who, in.Planet, in.Fresh)
+		case "open_store":
+			in.unseen, err = out.openStore(r.Context(), c, who, in.Planet, in.Goods)
 		case "patron":
 			err = out.idle(who.String(), c.ChainID, in.Planet)
 		case "sail":

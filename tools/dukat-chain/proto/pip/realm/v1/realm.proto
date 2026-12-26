@@ -62,6 +62,44 @@ service Msg {
   rpc AskProof(MsgAskProof) returns (MsgAskProofResponse);
   rpc HandProof(MsgHandProof) returns (MsgHandProofResponse);
   rpc DropProof(MsgDropProof) returns (MsgDropProofResponse);
+  // TakeFind puts what lies beside a wallet on its hidden way into its secret store, and OpenStore brings goods out of that
+  // (realm/find.go). Proofs show that all is right, and not where the wallet is, what it found or what it has.
+  rpc TakeFind(MsgTakeFind) returns (MsgTakeFindResponse);
+  rpc OpenStore(MsgOpenStore) returns (MsgOpenStoreResponse);
+}
+
+message MsgTakeFind {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/TakeFind";
+  string player = 1;
+  uint32 planet = 2;
+  // The mark of the find. The same one gives the same mark on the same hidden way, and nobody else can tell which it is.
+  bytes spent = 3;
+  // The secret store afterwards, sealed.
+  bytes after = 4;
+  bytes proof = 5;
+  // Begin with an empty store, because the seal of the old one is lost. What was in that is lost too.
+  bool fresh = 6;
+}
+
+message MsgTakeFindResponse {}
+
+message MsgOpenStore {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/OpenStore";
+  string player = 1;
+  uint32 planet = 2;
+  // What comes out. Everybody sees that, and nobody sees what stays.
+  Goods goods = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  bytes after = 4;
+  bytes proof = 5;
+}
+
+message MsgOpenStoreResponse {}
+
+// SecretStore is a wallet's store on one planet of which the chain knows only the seal.
+message SecretStore {
+  bytes note = 1;
 }
 
 message MsgSetOut {
@@ -92,6 +130,8 @@ message SettingOut {
   bytes note = 6;
   // How many walks were proved.
   uint32 walks = 7;
+  // The marks of what was found on this way.
+  repeated bytes spent = 8;
 }
 
 // MsgWalkHidden says only that somebody walked over open ground, at most 224 squares far.
@@ -876,6 +916,8 @@ message QueryPlayerResponse {
   repeated GroundMap maps = 3 [(gogoproto.nullable) = false];
   // The proof that this player waits for, if there is one.
   ProofWish wish = 4;
+  // The seal of the secret store. Nothing while that is empty from the start.
+  bytes secret_store = 5;
 }
 
 // LandNFT is 256 by 256 squares of the world that somebody freed.

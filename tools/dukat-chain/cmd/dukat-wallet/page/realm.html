@@ -85,16 +85,30 @@
       <p id="wish-words" role="status"></p>
       <div class="acts one"><button type="button" id="wish-drop">Take my wish back</button></div>
     </div>
+    <div id="found" hidden>
+      <h3>Something lies here</h3>
+      <p id="found-words" role="status"></p>
+      <div class="acts one"><button type="button" class="go" id="found-take">Put it into my secret store</button></div>
+    </div>
     <div id="unseen" hidden>
       <h3>Go on unseen</h3>
       <p class="small" id="unseen-left"></p>
       <canvas id="unseen-map" width="449" height="449" tabindex="0" role="application" aria-label="Map of what one walk can reach. The arrow keys move the end of your walk by 8 steps, with Shift by one." aria-describedby="unseen-words"></canvas>
       <p id="unseen-words" role="status"></p>
+      <div class="acts one"><button type="button" id="unseen-sign" hidden>Choose the nearest find</button></div>
       <label id="unseen-by" hidden>Who proves the walk<select id="unseen-who" aria-describedby="unseen-learns"></select></label>
       <p class="small" id="unseen-learns" hidden></p>
       <div class="acts one"><button type="button" id="unseen-go">Go there unseen</button></div>
       <p class="wrong" id="unseen-wrong" role="alert" hidden></p>
     </div>
+    <form id="stash" hidden>
+      <h3>Your secret store</h3>
+      <p id="stash-words"></p>
+      <fieldset id="stash-out"><legend class="small">How much to bring out</legend></fieldset>
+      <p class="quiet small" id="stash-who">Your ordinary store gets it, and you can build with it there. Everybody sees how much comes out, and nobody sees what stays.</p>
+      <div class="acts one"><button id="stash-open">Bring it out</button></div>
+      <p class="wrong" id="stash-wrong" role="alert" hidden></p>
+    </form>
   </section>
 
   <form id="begin" class="block" hidden>
