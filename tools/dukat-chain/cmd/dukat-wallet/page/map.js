@@ -3,7 +3,7 @@
 // that goes to the chain. The rule is in rules/planet-atlas.js, the same file as on the website, and realm/atlas.go has the
 // same for the chain.
 import { ask, begin as start, block, landed, page, press, tell as told, whyNot } from './keplr.js';
-import { rudeText } from './rules/nickname.js';
+import { adultName, rudeText } from './rules/nickname.js';
 import { VIEW, PLANET, look, painted } from './rules/planet-map.js';
 import { SIDES, around, at, commonSeed, crossings, first, lay, left, nextDoor, offers, planetName, readyName, ring } from './rules/planet-atlas.js';
 import { planetCube } from './rules/planet-cube.js';
@@ -239,7 +239,7 @@ function write(focus = false) {
 // ---------- what happens ----------
 function begin() { state.seed = chance(); stage = 'new'; wide = false; $('name').value = readyName(state.seed); $('adult').checked = false; $('wrong').hidden = true; cubed = ''; }
 $('other-name').addEventListener('click', () => { $('name').value = readyName(chance()); $('wrong').hidden = true; $('adult').checked = false; });
-$('name').addEventListener('input', () => { if (rudeText($('name').value)) $('adult').checked = true; });
+$('name').addEventListener('input', () => { if (adultName($('name').value)) $('adult').checked = true; });
 /** Whether 18+ names are shown. The program keeps it for all its pages. */
 let adults = false;
 const switched = ({ adult }) => { adults = $('adults').checked = adult; shown = ''; };

@@ -1,9 +1,10 @@
 // Nicknames: the shared rules, the server's check (with ChatGPT when switched on), and approvals for public names.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkNickname, safeNickname, suggestNickname } from '../public/nickname.js';
+import { adultName, checkNickname, rudeText, safeNickname, suggestNickname } from '../public/nickname.js';
 import { handleFor, leaderboardHandle, safePlayerNumber } from '../public/handle.js';
 import { createNicknameAi, createNicknameGate, nicknamePrompt } from '../server/nickname.js';
+import { NAMES } from '../server/pip-node/exam-names.js';
 import { createServer } from '../server/server.js';
 
 test('the rules block rude, disguised and pretend names, and let friendly or made-up ones through', () => {
@@ -19,6 +20,14 @@ test('the rules block rude, disguised and pretend names, and let friendly or mad
   assert.deepEqual(checkNickname('  '), { ok: true, name: '', reason: null }, 'no nickname is fine: it stays private');
   assert.equal(checkNickname('Ada‮\u0000 ').name, 'Ada', 'hidden and direction-changing characters are dropped');
   for (let i = 0; i < 50; i++) assert.equal(checkNickname(suggestNickname()).ok, true);
+});
+
+test('names of worlds for drugs and stripping are for adults, and harmless ones that sound alike are not', () => {
+  for (const name of ['Cocaine Coast', 'C0caine Coast', 'C o c a i n e', 'Kokaínový breh', 'Heroinhafen', 'Heroïnebaai', 'Strip Club Island', 'Nahé striptérky', 'Meztelen sztriptíz', 'Героиновый залив', 'Героїнова затока', 'Κοκαΐνη',
+    'ساحل الكوكايين', 'חוף הקוקאין', 'جزیره ماری\u200cجوانا', 'कोकीन तट', 'কোকেন উপকূল', 'Đảo Cần Sa', 'หาดโคเคน', '可卡因海岸', 'コカイン海岸', '코카인 해안', 'Kurva hora']) assert.ok(adultName(name), name);
+  for (const name of ['Heroine Harbour', 'Isla de la Heroína', 'Остров героини', 'Bare Hill', 'Strip Mine', 'Coconut Bay', 'Mleczna Droga', 'Huumorisaari', 'Phasis River', 'Hydrogen Lake', 'नाग द्वीप', 'नंगा पर्वत', 'ヌードル島', 'Can Sa', 'Bangi', '']) assert.ok(!adultName(name), name);
+  for (const { everybody } of Object.values(NAMES)) for (const name of everybody) assert.ok(!adultName(name), name);
+  assert.ok(checkNickname('Cocoa').ok && !rudeText('Is heroine a drug?') && !rudeText('What is cannabis?'), 'nicknames and questions keep their own rule');
 });
 
 test('the gate signs approvals, and asks ChatGPT once per name when it is switched on', async () => {

@@ -7,7 +7,7 @@ import { isOpen, isOver, lastPicked, midnight, most as mostOf, noon, pick, picks
 import { onChain } from './palette.js';
 import { colours, ink } from './shape-menu.js';
 import { first, nextStep, PLANET, stageOf } from './steps.js';
-import { rudeText } from './rules/nickname.js';
+import { adultName, rudeText } from './rules/nickname.js';
 import { codeOf } from './rules/world-seed.js';
 import { keptPage, lanternPage } from './lantern-page.js';
 import { landUnder, sidesOf } from './lantern-land.js';
@@ -464,6 +464,7 @@ function openPlanet(w) {
   $('open-words').textContent = 'You set ' + nice(seen.planetFee) + ' DUKT aside, and can take it back until the planet opens. Then half is burned, and half goes to Pip’s purse. The NFT of the first land costs ' + nice(seen.landFee) + ' DUKT, and the network’s fee comes on top.';
   $('open').showModal();
 }
+$('open').querySelector('[name=name]').addEventListener('input', (e) => { if (adultName(e.target.value)) $('open').querySelector('[name=adult]').checked = true; });
 sends($('open').querySelector('form'), (f) => {
   if (rudeText(f.name) && !f.adult) throw new Error('This name counts as one for adults. Tick 18+, or choose another one.');
   return [{ do: 'ask_planet', world: naming.id, name: f.name, adult: Boolean(f.adult) }, 'Now look for your planet'];

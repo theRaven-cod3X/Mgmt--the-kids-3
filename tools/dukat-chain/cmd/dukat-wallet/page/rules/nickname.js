@@ -140,6 +140,49 @@ export function rudeText(text) {
   });
 }
 
+// Names of worlds only: words for drugs and stripping. They are not rude, so nicknames and questions to Pip may have them,
+// but a world with such a name is marked 18+. No native speaker has read the 35 languages yet.
+// Matched inside a word, so that compounds and endings count. Left out because they also mean something harmless: Polish
+// "droga" (road), Arabic "hashish" (grass), "naked" (a bare hill), and heroin where it is spelled like the heroine of a story.
+const ADULT_ROOTS = `cocain kokain kokaiin kokein heroiin cannab kannab canabis marihuan marijuan mariuan hashish haschisch haschich haszysz hasjisj
+  maconha knark opium fetamin ketamin pervitin mephedron mefedron narcoti narkoti narkoman drogue drogenb drogenk drogeni kabitoszer uyusturucu
+  stripper strippor strippar stripter striptea striptiz sztriptiz sztripper striptis stripteuz striptyz stripclub stripklub strippiklub spogliarell
+  кокаин кокаїн марихуан каннабис канабіс гашиш опиум опіум амфетамин амфетамін метамфет наркоти наркоман стриптиз стрипклуб стриптёрш стриппер
+  κοκαιν ηρωιν μαριχουαν κανναβ χασις ναρκωτικ στριπτιζ στριπερ
+  كوكايين كوكاين هيروين ماريجوانا ماريخوانا مخدرات ستربتيز کوکائین کوکایین کوکاین هروئین هرویین ماریجوانا
+  קוקאין הרואין מריחואנה קנאביס חשפני חשפנו סטריפטיז סטריפר
+  कोकीन कोकेन हेरोइन मारिजुआना अफीम अफ़ीम गांजा गाँजा स्ट्रिपर কোকেন হেরোইন গাঁজা গাঞ্জা ইয়াবা মারিজুয়ানা মাদকদ্রব্য স্ট্রিপার
+  โคเคน เฮโรอีน กัญชา ฝิ่น ยาบ้า ยาเสพติด เปลื้องผ้า ระบำเปลือย นักเต้นเปลือย สตริปคลับ สตริปโชว์
+  可卡因 海洛因 大麻 冰毒 鸦片 鴉片 毒品 摇头丸 搖頭丸 脱衣舞 脫衣舞
+  コカイン ヘロイン マリファナ 覚醒剤 覚せい剤 麻薬 アヘン ストリップ ストリッパー
+  코카인 헤로인 대마초 마리화나 필로폰 마약 아편 스트립쇼 스트립클럽 스트리퍼`;
+// Matched as a whole word.
+const ADULT_WORDS = `drugs drogen drogy drogova drogovy drogove drogas narkoba dadah huumeet huumeiden lsd ecstasy ganja eroin hasis oppio esrar striptease
+  نشہ منشیات کوکین چرس افیون تریاک סמים הסמים חשיש אופיום चरस মাদক আফিম`;
+// Matched as written, because their words alone are harmless or the accents matter.
+const ADULT_PHRASES = ['heroïne', 'heroinei', 'cha bangi', 'ya bangi', 'la bangi', 'strip club', 'strip show', 'strip tease', 'strip-tease', 'lap dance', 'ma túy', 'ma tuý', 'cần sa', 'thuốc phiện', 'thoát y', 'vũ nữ khỏa thân', 'vũ nữ khoả thân',
+  'madawa ya kulevya', 'wacheza uchi', 'penari telanjang', 'penari bogel', 'penari bugil', 'hubad na mananayaw', 'راقصات عاريات', 'راقصة عارية', 'رقاصه لخت', 'رقاصه های لخت', 'رقاصههای لخت', 'ننگی رقاص', 'नंगी नर्तक', 'নগ্ন নর্তক'];
+// Unlike fold, this keeps the vowel signs of the Indic and Thai scripts: without them "naked" and "snake" are one word in Hindi.
+/** @param {string} text */
+const foldName = (text) => [...text.normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0640]|\p{Cf}/gu, '').toLowerCase()].map((c) => LOOKALIKE[c] ?? c).join('').normalize('NFC');
+/** @param {string} list */
+const folded = (list) => list.split(/\s+/).filter(Boolean).map(foldName);
+const ROOTS_18 = folded(ADULT_ROOTS), WORDS_18 = folded(ADULT_WORDS), PHRASES_18 = ADULT_PHRASES.map((p) => p.normalize('NFC'));
+const HEROIN = /heroin(?![eai])|героин(?![еиюья]|о[ию])|героін(?![еиіюья]|[оє]ю)/u; // and not the heroine, in folded letters
+/** Whether the name of a world should be for adults only. @param {unknown} text @returns {boolean} */
+export function adultName(text) {
+  const name = String(text || '').slice(0, 200);
+  if (rudeText(name)) return true;
+  const written = name.normalize('NFC').replace(/\p{Cf}/gu, '').toLowerCase().replace(/\s+/g, ' ');
+  if (PHRASES_18.some((p) => written.includes(p))) return true;
+  const plainName = foldName(name);
+  return [plainName, twins(plainName)].some((version) => {
+    const words = version.split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+    if (words.length > 3 && words.every((w) => w.length === 1)) words.push(words.join(''));
+    return words.some((w) => [w, runsOf(w, 2), runsOf(w, 1)].some((form) => HEROIN.test(form) || WORDS_18.includes(form) || ROOTS_18.some((r) => form.includes(r))));
+  });
+}
+
 // Words that may mean someone is in danger or thinking of hurting themselves. The chat answers them with care, never a telling-off.
 const CARE = /suicid|kill (my ?self|me)|end (my|it all)|self[- ]?harm|hurt (my ?self)|want to die|don'?t want to live|sebevra[žz]|zab[ií]t se|zabi[tť] sa|samovra[žz]|nechci [zž][ií]t|selbstmord|suicidio|suicídio|самоуб|убить себя|samob[oó]j/i;
 /** @param {unknown} text @returns {boolean} */

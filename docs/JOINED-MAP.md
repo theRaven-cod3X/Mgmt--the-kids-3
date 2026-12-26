@@ -42,7 +42,7 @@ It is made once. `dukat-fresh.sh` takes the land along, so every later practice 
 
 An owner can mark a name as one for adults (18+) when they give it. The chain then keeps two names: a ready one, made from the world itself, which every page shows, and the owner's own. The own name appears only after somebody switches on *Show me 18+ names of planets* on the map. That is off at first, and holds for all pages of the wallet program on that computer.
 
-The page marks names with rude words by itself. It knows words and no meanings, so it asks the owner plainly. A rude name that somebody signed elsewhere without the mark shows as "Planet 27" on the map. The mark is no lock: the chain is public, so whoever asks a node directly can read both names.
+The page marks names with rude words by itself, and also names with words for drugs and stripping (`adultName` in `public/nickname.js`, in the game's 35 languages). The owner can take the second kind of mark away again. The page knows words and no meanings, so it asks the owner plainly. A rude name that somebody signed elsewhere without the mark shows as "Planet 27" on the map. The mark is no lock: the chain is public, so whoever asks a node directly can read both names.
 
 A name has 2 to 24 letters, digits, spaces, hyphens and apostrophes. Vowel signs, as in Hindi and Thai, count as part of their letter, up to three on each.
 
