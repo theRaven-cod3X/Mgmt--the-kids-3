@@ -57,7 +57,7 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 | `worlds` | Serves the world game to members without a node | The day's question. **No program yet** |
 | `gate` | Lets new computers in | More than half of the others reached it. **No program yet** |
 | `maps` | Looks at every square of the first planet and says where one can walk tomorrow, for [hidden ways](../../docs/REALM.md#go-on-unseen). About a minute of work when the sea has risen, else a moment | Two hashes of that map, and a look at eight lands that the day's number names |
-| `weather` | Makes the day's weather by a fixed rule | The weather itself. **No program yet**: it needs the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
+| `weather` | Reads the newest finished planet and works out the weather over its 4,096 lands by a fixed rule (`weather/weather.go`). A few seconds of work | The commonest weather in each of 64 regions, and the checksum of the weather over every land |
 | `story` | Tells the day's news in reviewed sentences | The checksum of what happened, and which sentences the model chose |
 | `post` | Carries letters between cities | More than half of the others reached it. **No program yet** |
 | `train` | Trains Pip's model for a task of the Assembly | The same result from at least two (below) |

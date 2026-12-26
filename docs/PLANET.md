@@ -26,6 +26,17 @@ After 16,000 generations life lies evenly over the whole board. It has no sea an
 
 Every computer works out the same land. It is then a world of the game like the others, called "Shared planet 1" until it gets a name. Everybody can walk on the first one. A later one waits until a common planet comes to life on the [map of all planets](JOINED-MAP.md), takes that place, and is reached by ship.
 
+## The weather over the lands
+
+The finished board also makes the weather over the first planet's lands. The rule is in [`weather/weather.go`](../tools/dukat-chain/weather/weather.go). Every computer comes to the same, and nobody can choose it.
+
+- **A day reads a stripe.** The piece of the board over a land has 64 stripes, 8 squares wide. Each day reads the next one. How full it is, against the whole piece, gives the weather: clear, sun, clouds, mist, rain, a storm, snow or frost.
+- **A year has 28 days**, seven for each season. Snow and frost come in winter only.
+- **The board is that of the newest planet that was finished when the day began.** Until the first one is finished, there is no weather.
+- **Validators' computers with the job `weather`** work it out for all 4,096 lands once a day, and the chain compares their answers ([the jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)).
+
+The page tells it when you touch a land on the map. It is for looking at: it changes no harvest, no city and no coin.
+
 ## The next planet
 
 The block after a planet is ready begins the next one, with the same timetable: the second is ready at 32,000, the third at 48,000, and so on. The finished ones stay as they are and can still be played on.

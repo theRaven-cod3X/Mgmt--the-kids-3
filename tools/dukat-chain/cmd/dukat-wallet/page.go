@@ -383,6 +383,13 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	here("POST /api/names", adult)
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
+	answer("GET /api/realm/weather", func(r *http.Request, c *chain) (any, error) {
+		number, err := strconv.Atoi(r.URL.Query().Get("number"))
+		if err != nil {
+			return nil, errors.New("there is no such land")
+		}
+		return c.weather(r.Context(), number)
+	})
 	answer("POST /api/realm/begin", out.begin)
 	answer("POST /api/realm/unseen", out.goUnseen)
 	here("GET /api/realm/guest", func(*http.Request) (any, error) { return object{"address": out.guest()}, nil })
