@@ -16,8 +16,8 @@ import (
 )
 
 // TestAWalletGoesOnUnseen lets a validator's computer map the planet as its job of a short day. Then a wallet is set down
-// on the page, goes on twice with proofs and takes what it finds, a third time with one that the validator's computer makes, and begins a trip where
-// its way ended.
+// on the page, goes on twice with proofs and a third time with one that the validator's computer makes, takes what it finds, and begins a
+// trip where its way ended.
 func TestAWalletGoesOnUnseen(t *testing.T) {
 	const day = 150
 	shortDays(t, "dukat/register.go", day)
@@ -69,6 +69,7 @@ func TestAWalletGoesOnUnseen(t *testing.T) {
 	_, problem = visit(t, "/api/realm/unseen", answers{"address": me, "x": x + 400, "y": y})
 	require.Contains(t, problem, "cannot reach")
 
+	taken := false
 	for i := range 3 {
 		by := ""
 		if i == 2 {
@@ -80,7 +81,7 @@ func TestAWalletGoesOnUnseen(t *testing.T) {
 		var made answers
 		steps := 0
 		ways := [][2]int{{80, 0}, {0, 80}, {-80, 0}, {0, -80}, {30, 0}, {0, 30}, {-30, 0}, {0, -30}}
-		if i == 0 { // to what lies nearest
+		if !taken { // to what lies nearest, which can take more than one walk: a proof holds only so many blocks of the map
 			sign := look()["unseen"].(answers)["found"].(answers)["signs"].([]any)[0].(answers)
 			ways = [][2]int{{int(sign["x"].(float64)) - x, int(sign["y"].(float64)) - y}}
 		}
@@ -114,13 +115,16 @@ func TestAWalletGoesOnUnseen(t *testing.T) {
 		require.NotEqual(t, [2]int{x, y}, [2]int{nx, ny})
 		x, y = nx, ny
 		require.EqualValues(t, i+1, look()["unseen"].(answers)["walks"])
-		if i > 0 {
+		if taken {
 			continue
 		}
+		good, _ := look()["unseen"].(answers)["found"].(answers)["good"].(string)
+		if good == "" && i < 2 {
+			continue
+		}
+		taken = true
+		require.NotEmpty(t, good)
 		require.Contains(t, signAndSend(t, key, answers{"do": "open_store", "goods": answers{"wood": 1}}), "not so much")
-		found := look()["unseen"].(answers)["found"].(answers)
-		good, _ := found["good"].(string)
-		require.NotEmpty(t, good, found)
 		require.Empty(t, signAndSend(t, key, answers{"do": "take_find"}))
 		require.Equal(t, answers{"goods": answers{good: 5.0}}, look()["store"])
 		require.Nil(t, look()["unseen"].(answers)["found"].(answers)["good"])
