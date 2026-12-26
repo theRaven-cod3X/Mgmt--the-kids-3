@@ -29,6 +29,8 @@ const (
 	Swamp
 	Rock
 	Snow
+	// Deck is no ground of the world: it is a bridge over water, on a trip only (bridge.go).
+	Deck
 )
 
 // chance is the same everywhere (splitmix64 over FNV-1a).

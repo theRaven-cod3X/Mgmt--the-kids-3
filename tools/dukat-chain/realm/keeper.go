@@ -44,6 +44,7 @@ var (
 	keptPrefix   = []byte{0x09} // the finished board of an ask, by the game's ID
 	partPrefix   = []byte{0x0b} // the number of a planet's part, by the planet and the place
 	shipPrefix   = []byte{0x0a} // by number, from 1
+	bridgePrefix = []byte{0x0c} // by the planet and the age
 )
 
 func numbered(prefix []byte, n uint32) []byte {
@@ -66,10 +67,12 @@ type Keeper struct {
 	store store.KVStoreService
 	bank  bankkeeper.Keeper
 	games Games
+	// votes says whether somebody is a member of the Assembly with a vote. It lets each person in once.
+	votes func(ctx context.Context, who sdk.AccAddress) (bool, error)
 }
 
-func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Games) Keeper {
-	return Keeper{kv, bank, games}
+func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Games, votes func(context.Context, sdk.AccAddress) (bool, error)) Keeper {
+	return Keeper{kv, bank, games, votes}
 }
 
 func DefaultGenesis() GenesisState {
@@ -267,6 +270,9 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	s := Start{World: World{Seed: k.Seed, Tide: int(msg.Tide), Grown: grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
 	if k.Shared > 0 {
 		s.Herds = herds{ctx, k.games, k.Shared}
+	}
+	if s.Bridges, err = k.bridgesBefore(ctx, msg.Bridges); err != nil {
+		return nil, err
 	}
 	s.Owns = func(number int) bool {
 		l, found, err := k.land(ctx, uint32(number))

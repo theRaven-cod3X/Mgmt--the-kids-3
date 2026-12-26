@@ -1,8 +1,8 @@
-// The main game: six rounds on one board that doubles, with Pip, against the world or against Beep. The rules are the
+// The main game: six rounds on one board that doubles, and in each the player and Pip against Beep. The rules are the
 // website's (public/world-rules.js), and the course of a round is as in public/shared-world.js. It lives outside its
 // screen, so a game is still there after a look at another room. Nothing goes to the chain.
 import { play } from './play.svelte.ts';
-import { BEEP_CELL, cellOf, costOf, field, grownBoard, LAST_STEP, OWN_UNITS, patternsOf, PIP_CELL, rivalAdds, rivalDraws, RIVALS, rivalSeed, STEPS, unitOf, weekOf, weekStart, type Field, type Rival, type Unit } from './rules.ts';
+import { BEEP_CELL, cellOf, costOf, field, grownBoard, LAST_STEP, othersDraw, OWN_UNITS, patternsOf, PIP_CELL, rivalAdds, rivalSeed, sidesOf, STEPS, unitOf, weekOf, weekStart, type Field, type Unit } from './rules.ts';
 import { covered, turned } from './patterns.ts';
 
 const KEEP = 'dukat-units';
@@ -14,12 +14,11 @@ class Big {
 	week = $state(weekOf(Date.now()));
 	step = $state(0);
 	mode = $state<'draw' | 'think' | 'watch' | 'half' | 'result'>('draw');
-	who = $state<Rival>('pip');
 	/** The player's colour, 1 to 3. */
 	color = $state(2);
 	/** What lived on from the round before, with its colours. */
 	land = $state.raw<Uint8Array>(new Uint8Array(64));
-	/** What the player draws in this round, and what Pip or Beep answers. */
+	/** What the player draws in this round, and what Pip and Beep answer, each with his own cell. */
 	mine = $state.raw<Uint8Array>(weekStart(this.week));
 	his = $state.raw<Uint8Array>(new Uint8Array(64));
 	/** The world once it runs, and the player's pattern at half-time. */
@@ -28,8 +27,8 @@ class Big {
 	gen = $state(0);
 	running = $state(false);
 	won = $state(false);
-	/** Who won each round so far. */
-	rounds = $state<(Rival | 'you' | 'both')[]>([]);
+	/** Who won each round so far: the player and Pip, or Beep. */
+	rounds = $state<('both' | 'beep')[]>([]);
 	units = $state<Unit[]>([]);
 	#field: Field | null = null;
 	/** The generation the field above began at. */
@@ -49,8 +48,7 @@ class Big {
 
 	now = $derived(STEPS[this.step]);
 	left = $derived(this.now.ink - have(this.mine, 1));
-	wins = $derived(this.rounds.filter((r) => r === 'you' || r === 'both').length);
-	goal = $derived(this.who === 'beep' ? 0 : this.now.goals[this.who]);
+	wins = $derived(this.rounds.filter((r) => r === 'both').length);
 	last = $derived(this.step === LAST_STEP);
 	/** The patterns that fit on this board. */
 	patterns = $derived([...this.units, ...patternsOf(this.wins)].filter((u) => u.rows.length <= this.now.size && u.rows[0].length <= this.now.size));
@@ -63,13 +61,13 @@ class Big {
 		return cells;
 	});
 	counts = $derived.by(() => {
-		const [pip, beep] = [have(this.shown, PIP_CELL), have(this.shown, BEEP_CELL)];
-		const all = this.shown.reduce((n, c) => n + (c ? 1 : 0), 0);
-		return { all, pip, beep, you: all - pip - beep };
+		const [two, beep] = sidesOf(this.shown);
+		const pip = have(this.shown, PIP_CELL);
+		return { two, pip, beep, you: two - pip };
 	});
 
 	#start() {
-		return this.land.map((c, i) => c || (this.mine[i] ? this.color : this.his[i] ? cellOf(this.who) : 0));
+		return this.land.map((c, i) => c || (this.mine[i] ? this.color : this.his[i]));
 	}
 	#remember() {
 		this.#undo.push(this.mine);
@@ -145,22 +143,20 @@ class Big {
 	ready = $derived(this.mine.some(Boolean) || this.land.some(Boolean));
 	#seed = () => rivalSeed(this.week) + this.step;
 
-	/** Pip or Beep draws. The world does not, so its round begins at once. */
+	/** Pip draws, and then Beep. */
 	async go() {
 		if (this.mode !== 'draw' || !this.ready) return;
 		this.#forget();
 		this.gen = 0;
-		if (this.who !== 'world') {
-			this.mode = 'think';
-			const drawing = rivalDraws(this.who, this.#start(), this.color, have(this.mine, 1), this.now.gens, this.#seed());
-			let his = drawing.next();
-			while (!his.done) {
-				await new Promise((r) => setTimeout(r)); // the window stays awake
-				his = drawing.next();
-			}
-			this.his = his.value;
-			if (!still()) await new Promise((r) => setTimeout(r, 1300)); // time to see what was drawn
+		this.mode = 'think';
+		const drawing = othersDraw(this.#start(), this.color, have(this.mine, 1), this.now.gens, this.#seed());
+		let his = drawing.next();
+		while (!his.done) {
+			await new Promise((r) => setTimeout(r)); // the window stays awake
+			his = drawing.next();
 		}
+		this.his = his.value;
+		if (!still()) await new Promise((r) => setTimeout(r, 1300)); // time to see what was drawn
 		this.#run(this.#start(), 0);
 	}
 	#run(cells: Uint8Array, from: number) {
@@ -206,19 +202,19 @@ class Big {
 		if (to === half) this.mode = 'half';
 		else this.#end();
 	}
-	/** After half-time: the player's pattern, and one of Pip or Beep. */
+	/** After half-time: the player's pattern, then one of Pip's and one of Beep's. */
 	goOn() {
 		if (this.mode !== 'half') return;
 		const cells = this.shown.slice();
-		if (this.who !== 'world') for (const i of rivalAdds(this.who, cells.slice(), this.color, this.now.gens - this.gen, this.#seed())) if (!cells[i]) cells[i] = cellOf(this.who);
+		for (const who of ['pip', 'beep'] as const) for (const i of rivalAdds(who, cells, this.color, this.now.gens - this.gen, this.#seed(), undefined, true)) cells[i] = cellOf(who);
 		this.#run(cells, this.gen);
 	}
 	#end() {
-		const { all, you, beep } = this.counts;
-		this.won = this.who === 'beep' ? you > beep : all >= this.goal;
-		this.rounds.push(!this.won ? this.who : this.who === 'pip' ? 'both' : 'you');
+		const { two, beep } = this.counts;
+		this.won = two > beep;
+		this.rounds.push(this.won ? 'both' : 'beep');
 		this.mode = 'result';
-		if (this.won) play.did('round_' + this.who);
+		if (this.won) for (const deed of ['round_pip', 'round_beep', ...(this.last ? ['round_last'] : [])]) play.did(deed);
 		if (this.last) {
 			play.did('planet_round');
 			if (this.wins === STEPS.length) play.did('clean_game');
@@ -228,7 +224,6 @@ class Big {
 	grow() {
 		if (this.mode !== 'result' || this.last) return;
 		this.land = grownBoard(this.board);
-		this.who = RIVALS[(RIVALS.indexOf(this.who) + 1) % RIVALS.length];
 		this.step++;
 		this.#fresh(new Uint8Array(this.land.length));
 	}
@@ -236,7 +231,6 @@ class Big {
 		this.pause();
 		this.week = weekOf(Date.now());
 		this.step = 0;
-		this.who = 'pip';
 		this.rounds = [];
 		this.land = new Uint8Array(64);
 		this.#fresh(weekStart(this.week));

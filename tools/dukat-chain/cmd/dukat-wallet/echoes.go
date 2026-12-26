@@ -34,9 +34,10 @@ type echo struct {
 // echoOf plays a trip again that the chain has taken. The state it began in is long gone, so what the message does not
 // say is worked out from today's: which lands were the player's, and whether they had their patron yet. Of these
 // possibilities one has to lead to the end the chain saw. Nil means that none does.
-func echoOf(m *realm.MsgTrip, height int64, w realm.World, lands []realm.LandNFT, animals []realm.AnimalNFT, patron int) *echo {
+func echoOf(m *realm.MsgTrip, height int64, w realm.World, lands []realm.LandNFT, animals []realm.AnimalNFT, bridges []realm.Bridge, patron int) *echo {
 	w.Tide = int(m.Tide)
 	s := realm.Start{World: w, Player: m.Player, Number: m.Number, Friend: -1, Room: realm.LandsEach, Raid: m.Raid}
+	s.Bridges, _ = finished(bridges, m.Bridges)
 	found := false
 	for _, g := range realm.Gates(w.Seed) {
 		if g.Land() == int(m.Start) {
@@ -100,6 +101,10 @@ func (all *walks) echoes(ctx context.Context, c *chain, planet uint32, start str
 	if err != nil {
 		return nil, err
 	}
+	bridges, err := c.bridges(ctx, planet)
+	if err != nil {
+		bridges = nil // an older chain has none
+	}
 	w := worldOf(now)
 	where := func(land uint32) (x, y int) {
 		for _, g := range realm.Gates(w.Seed) {
@@ -136,7 +141,7 @@ func (all *walks) echoes(ctx context.Context, c *chain, planet uint32, start str
 				if err != nil {
 					return nil, plain(err)
 				}
-				e = echoOf(m, one.Height, w, lands, animals, int(p.Player.Patron))
+				e = echoOf(m, one.Height, w, lands, animals, bridges, int(p.Player.Patron))
 				all.mutex.Lock()
 				all.heard[key] = e
 				all.mutex.Unlock()

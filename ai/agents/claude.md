@@ -500,3 +500,16 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The chain keeps the number of versions it has under `versions` among the modules' versions (`query upgrade module-versions`). A line in `app/versions.go` is known by its place, so new ones only go at the end.
 - The practice chain of 25 December 2026 began before that. `lastUnwritten` in `app/upgrades.go` says what it began with, and `GetDoneHeight` what it took since.
 - It works when it is in the new program. The program that stops needs none of it.
+
+## Bridges for three (26 Dec 2026)
+- `realm/bridge.go` is the version `three-builders`. The chain keeps a bridge by planet and age. Its place comes from `Site`, which is cached and costs every first helper gas for the whole search.
+- `MsgTrip.bridges` says which bridges a trip knew: all that stood from ages before that number. A bridge is finished only in its own age, so a trip that began before it stood is still played again the same way.
+- `Deck` is a tile of trips only, never of the map. The page puts its own number 8 over the water (`Country.look`).
+- `realm.NewKeeper` takes the question whether somebody votes, which `app.go` answers with the members' contract.
+- `page/bridge.js` gets functions from `realm.js`, some of which are declared further down there: hand those over inside an arrow.
+
+## Lanterns and worlds from a code (26 Dec 2026)
+- `public/world-seed.js` holds the codes, lanterns, stars and ground of the shared world. What a code gives is pinned by a hash in `test/world-seed.test.js`, because people write codes down. The ground uses only sums, products and divisions: powers and `Math.exp` may differ between browsers in the last digit.
+- `field()` in `world-rules.js` knows every square life has been on (`seen`) and who came first to a watched one (`met`), also over the generations it leaves out. So a run that is skipped lights the same lanterns as one that is watched.
+- An 8 by 8 start that fills the board by itself (the Ox) loses a few squares, or its lanterns would light without a drawing.
+- Measured: patterns laid by chance light all lanterns of a board in 0 to 5 of 100 rounds from 32 squares on; a program that aims needs less than half of the squares.

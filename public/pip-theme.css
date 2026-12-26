@@ -281,7 +281,7 @@ body[data-page=game] #dock .dock-item[aria-current] { background: #263960; color
 #view .sw-stage { color: var(--pl-here); font: 900 .8em/1.4 var(--pip-body); letter-spacing: .08em; text-transform: uppercase; }
 #view .sw-side > h3 { font: 400 clamp(1.7em,3.2vw,2.65em)/1.13 var(--pip-display); }
 #view .sw-side > p:not(.sw-stage,.sw-whole,.sw-verdict) { text-wrap: pretty; line-height: 1.4; font-weight: 620; }
-#view .shared-world :is(.bt-tool,.sw-rivals .btn,.sw-shapes .btn,.sw-menu-key) { border: 1px solid var(--pip-line); border-radius: 11px; }
+#view .shared-world :is(.bt-tool,.sw-shapes .btn,.sw-menu-key) { border: 1px solid var(--pip-line); border-radius: 11px; }
 #view .sw-shape { max-height: 30px; border-radius: 4px; }
 #view .sw-shapes .btn { padding: 5px; min-height: 65px; gap: 4px; height: auto; }
 #view .sw-shapes .sw-prize.btn { border: 2px dashed currentColor; background: transparent; }

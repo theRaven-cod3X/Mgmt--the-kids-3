@@ -121,6 +121,8 @@ type Start struct {
 	Blessed int
 	// Patron is the place of the player's god in Patrons and one, or 0 (labour.go).
 	Patron int
+	// Bridges are those that stood when the trip began (bridge.go).
+	Bridges []Span
 }
 
 func (s Start) owns(land int) bool { return s.Owns != nil && s.Owns(land) }
@@ -267,7 +269,11 @@ func (t *Trip) tile(x, y int) (byte, *awake) {
 	if l == nil {
 		return Deep, nil // beyond the last land a trip may wake
 	}
-	return l.Tiles[y%LandSide*LandSide+x%LandSide], l
+	tile := l.Tiles[y%LandSide*LandSide+x%LandSide]
+	if !Dry(tile) && slices.ContainsFunc(t.Bridges, func(s Span) bool { return s.Covers(x, y) }) {
+		return Deck, l
+	}
+	return tile, l
 }
 
 // Stand says whether the player could stand on a square.
@@ -325,6 +331,8 @@ func (t *Trip) Claim() error {
 	switch {
 	case l == nil || !Dry(tile):
 		return errors.New("a camp stands on dry ground")
+	case tile == Deck:
+		return errors.New("a bridge is no place for a camp")
 	case !l.Ownable():
 		return errors.New("this land is mostly water, so nobody can own it")
 	case slices.ContainsFunc(Gates(t.Seed), func(g Gate) bool { return landAt(g.X, g.Y) == landAt(t.X, t.Y) }):
