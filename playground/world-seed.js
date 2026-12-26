@@ -99,6 +99,13 @@ export const thriftOf = (step) => (step ? Math.floor(STEPS[step].ink * 2 / 3) : 
 /** The three stars of a round: won, every lantern lit, squares saved. @param {number} step @param {boolean} won @param {number} lit @param {number} used @returns {[boolean, boolean, boolean]} */
 export const starsOf = (step, won, lit, used) => [won, lit === LAMPS[step].many, won && used <= thriftOf(step)];
 
+// ---------- the game, written down ----------
+/** Squares as the practice chain reads them: two bytes each, in rising order, as base64. The chain plays the whole game
+ * again from these (tools/dukat-chain/mining/lantern.go), and a test compares it with this one. @param {readonly number[]} squares */
+export const squaresAsText = (squares) => btoa([...squares].sort((a, b) => a - b).map((i) => String.fromCharCode(i >> 8, i & 255)).join(''));
+/** A finished game of six boards, or null while it is not finished. @param {{ world: number, past: readonly { drawn: number[], added: number[] }[] }} state */
+export const gameAsText = ({ world, past }) => (past.length < STEPS.length ? null : { number: world, drawings: past.map(({ drawn, added }) => ({ drawn: squaresAsText(drawn), added: squaresAsText(added) })) });
+
 // ---------- the ground ----------
 // It is as wide as the last board, and every smaller board lies in its middle. Life leaves a mark for each half of a
 // round in which it touched a square. The marks raise the ground, and the sea there becomes land.

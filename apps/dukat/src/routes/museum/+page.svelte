@@ -37,7 +37,7 @@
 	const cups = $derived([
 		{ name: t('Duels won'), n: play.kept.counts.duel ?? 0, at: '/life?play=duel' },
 		{ name: t('Stars from puzzles'), n: play.stars, at: '/life?play=puzzles' },
-		{ name: t('Matches won'), n: play.facts.wins, at: '/worlds' }
+		{ name: t('Rounds won'), n: play.facts.wins, at: '/worlds' }
 	]);
 </script>
 

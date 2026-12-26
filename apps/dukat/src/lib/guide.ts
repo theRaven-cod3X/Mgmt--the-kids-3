@@ -45,7 +45,7 @@ export function lines(s: Sees): Line[] {
 		!s.wallet && { id: 'hello', text: t('Hello, I am Pip. First you need a purse. You write down 24 words, and only you ever see them. Not even I do.') },
 		s.wallet && !s.chain && { id: 'nochain', text: t('There is no chain on this computer yet. You can begin one or join a friend’s.'), at: '/node', go: t('Let’s go') },
 		s.room === '/life' && { id: 'life', text: t('On the six boards I am on your side, against Beep.') },
-		s.room === '/worlds' && (s.worlds ? { id: 'worlds', text: t('Press “Watch its life” on one of your worlds, and then “Play its tune”. Each one sounds different.') } : { id: 'noworlds', text: t('Your first world begins with a match against me. I play fair, and the chain checks it.') }),
+		s.room === '/worlds' && s.worlds > 0 && { id: 'worlds', text: t('Press “Watch its life” on one of your worlds, and then “Play its tune”. Each one sounds different.') },
 		s.room === '/land' && { id: 'land', text: t('Type your name as a seed. Whoever types the same word gets the same coast.') },
 		s.room === '/world' && { id: 'world', text: t('Out there the sea is rising. Take a boat’s eye view first, and remember where the temples are.') },
 		s.room === '/network' && { id: 'network', text: t('Send one of the validators to sleep in the picture, and see what happens. It is only a picture.') },

@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { colourOf, paint, replay, SOLVERS, stagesOf, Walk, WIDER, type Place } from '#lib/board.ts';
+	import { cameTo } from '#lib/lanterns.ts';
+	import { hand } from '#lib/hand.svelte.ts';
 	import { Tune } from '#lib/music.ts';
 	import { PIP_CELL } from '#lib/rules.ts';
 	import { t } from '#lib/tongue.ts';
@@ -13,7 +15,8 @@
 
 	let { world, me, onclose }: { world: Film; me?: string; onclose: () => void } = $props();
 	const m = $derived(world.match);
-	const mine = $derived(m?.player === me);
+	const played = $derived(world.lanterns);
+	const mine = $derived((m ?? played)?.player === me);
 	const says: Record<string, string> = { few: t('Far fewer'), same: t('About as many'), more: t('Clearly more'), lives: t('Life goes on'), dies: t('It dies out') }; // the last two are from before the chain's version "fairer-pip"
 	const title = $derived(!m ? t('World {0}', world.id.slice(0, 6)) : m.winner === 'draw' ? t('A draw') : m.winner === 'pip' ? t('Pip wins') : mine ? t('You win') : t('The player wins'));
 	const color = $derived(colourOf(world));
@@ -64,19 +67,21 @@
 		for (const c of cells) all[c]++;
 		return all;
 	});
+	const others = $derived(Boolean(world.grown?.some((g) => !g.own)) || parts > 0);
 	const sides = $derived(
 		[
 			{ c: color, who: mine ? t('You') : t('The player'), is: true },
 			{ c: PIP_CELL, who: t('Pip'), is: Boolean(m || world.grown?.length) },
-			{ c: SOLVERS, who: t('Solvers'), is: Boolean(world.grown?.some((g) => !g.own)) || parts > 0 }
+			{ c: SOLVERS, who: [...(played ? [t('Beep')] : []), ...(others ? [t('Solvers')] : [])].join(', '), is: Boolean(played) || others }
 		].filter((s) => s.is)
 	);
+	const inkOf = (c: number) => (c < 4 && mine ? hand.ink : c === SOLVERS && played ? 'var(--beep)' : `var(--c${c})`);
 	const every = $derived(walk.stages[place.stage].generations[1] || 1);
 	const atEnd = $derived(!walk.onward(place, 1));
 
 	$effect(() => {
 		const { side } = walk.stages[place.stage];
-		paint(canvas, side, (i) => cells[i], part1, heat ? (i) => heat.strong[i] : undefined);
+		paint(canvas, side, (i) => cells[i], part1, heat ? (i) => heat.strong[i] : undefined, mine ? hand.ink : '', { beep: Boolean(played), middle: walk.stages[place.stage + 1]?.game });
 	});
 	function show(i: number) {
 		off = null;
@@ -139,13 +144,13 @@
 <Dialog {title} {onclose}>
 	{#if parts}
 		<label>{t('Part of its life')}<select value={part} disabled={asking} onchange={(e) => openPart(Number(e.currentTarget.value), !still())}>
-			{#each { length: parts + 1 } as _, i (i)}<option value={i}>{i ? t('Round {0}', i + 1) : t('From the match to {0}', square(512))}</option>{/each}
+			{#each { length: parts + 1 } as _, i (i)}<option value={i}>{i ? t('Round {0}', i + 1) : square(played ? 8 : 32) + ' – ' + square(512)}</option>{/each}
 		</select></label>
 	{/if}
 	<div style="text-align:center"><Views label={t('View')} all={VIEWS} now={view} pick={(v) => (view = v)} /></div>
 	<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
 	<canvas class="film" width="512" height="512" bind:this={canvas} role="img" aria-label={t('World {0}', world.id.slice(0, 6))}></canvas>
-	<p class="sides">{#each sides as s (s.c)}<span><i style="background:var(--c{s.c})"></i>{s.who} <b>{count(has[s.c])}</b></span>{/each}</p>
+	<p class="sides">{#each sides as s (s.c)}<span><i style="background:{inkOf(s.c)}"></i>{s.who} <b>{count(has[s.c])}</b></span>{/each}</p>
 	<p class="quiet generation">{asking ? t('Working out this round.') : words}</p>
 	{#if trouble}<p class="wrong" role="alert">{trouble}</p>{/if}
 	<div class="walk">
@@ -161,7 +166,8 @@
 		</div>
 		<p class="quiet small"><b>{m.lived ? t('Life goes on') : t('It dies out')}</b> · {t('A right prophecy is worth 10 points, and the squares left share 10 more.')} {m.guess === 'lives' || m.guess === 'dies' ? t('Up to 5 go to whoever drew against Pip, for how much of their own life survived.') : t('Each side gets up to 5 for how much of its own life survived.')} {t('Points are not coins.')}</p>
 	{/if}
-	{#if world.grown?.length}<p class="quiet small">{t('On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.')}</p>{/if}
+	{#if played}<p class="quiet small">{cameTo(played)}</p>{/if}
+	{#if (world.grown?.length ?? 0) > (played?.rounds.length ?? 0)}<p class="quiet small">{t('On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.')}</p>{/if}
 	{#if world.side > 512}<p class="quiet small">{t('This shows its life up to {0}. The chain plays the wider boards itself, and the picture beside the world shows how they look now.', square(512))}</p>{/if}
 	{#if tune}<p class="quiet small">{t('From left to right, every column is a moment. A square high up is a high note, and every side has its own voice.')}</p>{/if}
 	{#if mute}<p class="wrong" role="alert">{mute}</p>{/if}

@@ -203,16 +203,20 @@ export function boardHand(canvas, o) {
   };
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
-  pencil: '<path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z"/><path d="M14 6 L18 10"/>', eraser: '<path d="M9 19 L3 13 L13 3 L21 11 L13 19 Z"/><path d="M8 8 L16 16 M9 19 H21"/>',
-  undo: '<path d="M9 4 L3 10 L9 16 M4 10 H14 A5 5 0 0 1 14 20 H9"/>', move: '<path d="M12 3 V21 M3 12 H21 M9 6 L12 3 L15 6 M9 18 L12 21 L15 18 M6 9 L3 12 L6 15 M18 9 L21 12 L18 15"/>',
-  out: '<path d="M5 12 H19"/>', fit: '<path d="M4 4 H20 V20 H4 Z"/>', in: '<path d="M5 12 H19 M12 5 V19"/>', turn: '<path d="M19 12 A7 7 0 1 1 15 5.7 M12 3 L16 6 L13 10"/>',
+  pencil: ['M4 20 L5 15 L16 4 L20 8 L9 19 Z', 'M14 6 L18 10'], eraser: ['M9 19 L3 13 L13 3 L21 11 L13 19 Z', 'M8 8 L16 16 M9 19 H21'],
+  undo: ['M9 4 L3 10 L9 16 M4 10 H14 A5 5 0 0 1 14 20 H9'], move: ['M12 3 V21 M3 12 H21 M9 6 L12 3 L15 6 M9 18 L12 21 L15 18 M6 9 L3 12 L6 15 M18 9 L21 12 L18 15'],
+  out: ['M5 12 H19'], fit: ['M4 4 H20 V20 H4 Z'], in: ['M5 12 H19 M12 5 V19'], turn: ['M19 12 A7 7 0 1 1 15 5.7 M12 3 L16 6 L13 10'],
 };
 /** @param {keyof typeof ICONS} name @param {string} label @param {() => void} press @param {boolean} [words] show the label */
 export function toolButton(name, label, press, words = false) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'bt-tool'; b.dataset.tool = name; b.dataset.tip = label;
-  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+  const picture = document.createElementNS(SVG, 'svg');
+  picture.setAttribute('viewBox', '0 0 24 24'); picture.setAttribute('aria-hidden', 'true'); picture.setAttribute('focusable', 'false');
+  for (const d of ICONS[name]) picture.appendChild(document.createElementNS(SVG, 'path')).setAttribute('d', d);
+  b.append(picture);
   b.setAttribute('aria-label', label);
   if (words) b.append(Object.assign(document.createElement('span'), { textContent: label }));
   b.addEventListener('click', press);

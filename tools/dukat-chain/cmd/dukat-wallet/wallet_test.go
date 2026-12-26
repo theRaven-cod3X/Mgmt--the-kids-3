@@ -490,6 +490,7 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	c, me, other := offline(), someone(), someone()
 	id := strings.Repeat("ab", 32)
 	for in, want := range map[*intent]string{
+		{Do: "lanterns", Color: 1}:                                          "Put my lantern game on the chain, with all six drawings, for everyone to see",
 		{Do: "play", Guess: "lives"}:                                        "Play Pip. My prophecy: life goes on",
 		{Do: "play", Guess: "few"}:                                          "Play Pip. My prophecy: far fewer squares",
 		{Do: "open_world", World: id, MaxFee: "613"}:                        "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",

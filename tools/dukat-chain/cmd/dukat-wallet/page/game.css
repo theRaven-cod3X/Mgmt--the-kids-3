@@ -1,7 +1,7 @@
 /* The game page, on top of page.css. The colours of the cells are the game's own (public/styles.css, public/duel.js). */
-:root{--c1:#E5484D;--c2:#3E9B5F;--c3:#5A6BF0;--c4:#F2A33A;--c5:#B9B3C4;--mine:var(--c3)}
-@media(prefers-color-scheme:light){:root{--c3:#1F31A8;--c5:#6F6A78}}
-#table{margin-top:20px;display:grid;gap:14px}
+:root{--c1:#E5484D;--c2:#3E9B5F;--c3:#5A6BF0;--c4:#F2A33A;--c5:#B9B3C4;--c6:#D18CFF;--mine:var(--c3)}
+@media(prefers-color-scheme:light){:root{--c3:#1F31A8;--c5:#6F6A78;--c6:#8A35C4}}
+#table{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 #play .acts .go{flex:1;min-height:62px;font-size:1.2rem}
 .world{display:grid;gap:16px;align-content:start}
 .world canvas{width:100%;max-width:220px;aspect-ratio:1;image-rendering:pixelated;background:var(--well)}
@@ -241,3 +241,11 @@ figcaption .count { margin: 0 0 0 auto; padding: 0; min-height: 0; font-weight: 
 .where { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; }
 .where button { min-height: 44px; padding: 6px 12px 8px; font-size: .95rem; }
 .where button[hidden] { display: none; }
+
+/* The lantern game is the website's (rules/shared-world.css). Here it takes this page's buttons and colours. */
+#play { margin-top: 0; }
+#play .shared-world { --sw-room: min(100dvh, 900px); --sw-peek: 0px; --pl-here: var(--here); --pl-raise: var(--raise); --pl-word: var(--word); }
+#play .shared-world :is(h2, h3) { text-align: start; }
+#play :is(.sw-shapes, .sw-hint, .bt-row) button { box-shadow: none; }
+#play .shared-world :is(ol, ul) li { background: none; }
+#play .sw-look[aria-disabled="true"] { opacity: 1; color: var(--quiet); }

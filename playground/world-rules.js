@@ -6,8 +6,8 @@
 // stops once at half-time for one more pattern each, and runs to its end. Whoever has more living squares wins: the
 // player and Pip, or Beep. Then the board grows, whoever won, and everything that lives moves on in the colour it has.
 //
-// The desktop app (apps/dukat) still lets the player pick one opponent a round: Pip, the world or Beep (`RIVALS` and the
-// goals below are for that). A new world begins every Monday (UTC) with one of the twelve animals,
+// The practice chain plays the same game in Go (tools/dukat-chain/mining/lantern.go). `RIVALS` and the goals below are
+// from the time when the player chose an opponent; tests still measure Pip's and Beep's strength with them. A new world begins every Monday (UTC) with one of the twelve animals,
 // worked out from the calendar, so nothing has to be fetched or sent. Pure: no page, no storage, no requests.
 //
 // Copied as it is into playground/ (scripts/shared-world.mjs).

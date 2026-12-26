@@ -4,28 +4,28 @@
 // test/shared-world.test.js fails when a copy is older than its original.
 import { copyFileSync } from 'node:fs';
 
-/** The wallet's page, where Beep plays by the same rules. */
+/** The wallet's page, which has the same game. */
 const WALLET = 'tools/dukat-chain/cmd/dukat-wallet/page/rules';
 /** Each shared file and the folders that carry a copy. @type {Record<string, string[]>} */
 export const SHARED_FILES = {
   'flags.js': ['crossroads', 'playground'],
   'film-art.js': ['crossroads'],
   'film-art.css': ['crossroads'],
-  'board-tools.js': ['playground'],
-  'board-tools.css': ['playground'],
+  'board-tools.js': ['playground', WALLET],
+  'board-tools.css': ['playground', WALLET],
   'life.js': ['playground', WALLET],
   'duel.js': ['playground', WALLET],
   'world-rules.js': ['playground', WALLET],
-  'world-seed.js': ['playground'],
+  'world-seed.js': ['playground', WALLET],
   'planet-map.js': ['playground', 'apps/dukat/src/lib', WALLET],
   'planet-atlas.js': ['playground', WALLET],
   'planet-cube.js': ['playground', WALLET],
-  'planet-room.js': ['playground'],
-  'saved-planets.js': ['playground'],
+  'planet-room.js': ['playground', WALLET],
+  'saved-planets.js': ['playground', WALLET],
   'nickname.js': ['playground', WALLET],
   'handle.js': ['playground', WALLET],
-  'shared-world.js': ['playground'],
-  'shared-world.css': ['playground'],
+  'shared-world.js': ['playground', WALLET],
+  'shared-world.css': ['playground', WALLET],
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {

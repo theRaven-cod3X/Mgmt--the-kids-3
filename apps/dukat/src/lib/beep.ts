@@ -1,6 +1,6 @@
 // The match against Beep and the way to a planet are those of the wallet's page, so both play the same game.
 export { ahead, BEEP, BEEP_JOINS, drawFor, DRAWS, ground, GROUND, held, INK, join, LINES, NEXT, onward, PIP, readyGround, RUN, WILD, winner, YOU } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/beep.js';
-export { first, nextStep, WIDTHS } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/steps.js';
+export { first, nextStep, PLAYED, WIDTHS } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/steps.js';
 
 /** The matches on one world, by its width: whether one was won, how many, and how many there were. */
 export type Met = Record<string, { won: boolean; wins: number; played: number }>;

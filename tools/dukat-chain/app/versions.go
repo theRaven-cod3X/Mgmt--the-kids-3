@@ -25,4 +25,5 @@ var versions = []step{
 	{name: "three-builders"}, // a bridge in each age that three members build together (../realm/bridge.go)
 	// All planets lie on one map, and boards of 16,384 squares join it (../realm/joined.go).
 	{name: "joined-map", change: partsBecomePlaces},
+	{name: "lantern-game"}, // a world can begin with the lantern game of the website, six boards long (../mining/lantern.go)
 }

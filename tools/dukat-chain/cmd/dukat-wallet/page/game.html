@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="practice-look.css">
+<link rel="stylesheet" href="rules/board-tools.css">
+<link rel="stylesheet" href="rules/shared-world.css">
 <script type="module" src="game.js"></script>
 </head>
 <body class="practice-game">
@@ -28,7 +30,7 @@
       <p class="kick">On this computer only</p>
       <h1 id="page-title">Create the block world</h1>
       <div id="closed">
-        <p class="lead">Draw a few squares and see what lives. The world is yours, and you make it grow until it is a planet.</p>
+        <p class="lead">Light lanterns and turn sea into land, with Pip against Beep. The world is yours, and you make it grow until it is a planet.</p>
         <div class="start">
           <button class="go" id="connect">Connect Keplr</button>
           <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
@@ -62,38 +64,27 @@
         <details id="now-more"><summary>More about this world</summary><div id="now-facts"></div><div class="acts" id="now-acts"></div></details>
       </div>
     </section>
-    <form id="play" class="now block" hidden>
-      <figure class="small-state"><figcaption><b>Now</b> <span class="quiet">8 × 8</span></figcaption><canvas class="easel" id="small" width="512" height="512" tabindex="0" role="application" aria-label="Now, 8 × 8. The arrow keys move, and Enter draws the shape."></canvas></figure>
-      <div class="do">
-        <h2>Draw now and next</h2>
-        <fieldset class="dots" id="colours"><legend>Your colour</legend></fieldset>
-      </div>
-      <figure class="large-state"><figcaption><b>Next</b> <span class="quiet">16 × 16</span> <span class="count" id="drawn" role="status"></span></figcaption><canvas class="easel" id="big" width="768" height="768" tabindex="0" role="application" aria-label="Next, 16 × 16. The arrow keys move, and Enter draws the shape."></canvas>
-        <p class="quiet small" id="pip-words"></p></figure>
-      <div class="menu-place" id="play-menu"></div>
-      <div class="after">
-          <input type="hidden" name="guess" value="">
-          <h3 id="ask">How many squares live after 24 generations?</h3>
-          <div class="ends" id="ends-fair" role="group" aria-labelledby="ask"><button data-go name="end" value="few" title="Starts the match. You see the cost first and sign with your wallet.">Far fewer</button><button data-go name="end" value="same" title="Starts the match. You see the cost first and sign with your wallet.">About as many</button><button data-go name="end" value="more" title="Starts the match. You see the cost first and sign with your wallet.">Clearly more</button></div>
-          <div class="ends" id="ends-old" role="group" aria-labelledby="ask" hidden><button data-go name="end" value="lives" title="Starts the match. You see the cost first and sign with your wallet.">Life goes on</button><button data-go name="end" value="dies" title="Starts the match. You see the cost first and sign with your wallet.">It dies out</button></div>
-          <p class="quiet small" id="ends-words">Beside your squares and Pip’s at the start. Far fewer is less than two thirds, and clearly more is over a quarter more.</p>
-          <p class="wrong" role="alert" hidden></p>
-          <p class="quiet small" id="cost"></p>
-      </div>
-    </form>
+    <section id="play" aria-label="A new world" hidden>
+      <form class="own-colour"><fieldset class="dots" id="colours"><legend>Your colour</legend></fieldset></form>
+      <div id="lantern-game"></div>
+      <p class="quiet small" id="cost"></p>
+    </section>
     <div id="all-worlds" hidden><h2>Your worlds</h2><ul class="shelf" id="mine"></ul></div>
   </div>
   <section id="rest" aria-labelledby="rest-title">
     <h2 id="rest-title">More</h2>
   <details id="how"><summary>How the game works</summary>
     <ul class="list how">
-      <li class="block"><details><summary>A match against Pip</summary>
-        <p>You draw your squares, choose a colour and say how many squares will live at the end. Pip is always orange. A match costs <span data-rule="mintFee">0.01</span> DUKT, which is burned, and the network’s fee. You pay it whether you win or lose.</p>
-        <p>In the next block Pip gets his squares and makes his own prophecy. He never sees yours. The world then lives for up to 24 generations, and the chain writes down who won.</p>
-        <p>A right prophecy is worth 10 points. The squares left share 10 more, by whose they are. Each side gets up to 5 for how much of its own life survived. Most points win.</p></details></li>
-      <li class="block"><details><summary>When Pip wins</summary>
-        <p>You lose no coins and no world. The world is your NFT whether you win or lose, and it can grow either way. Only the result and the points are written on it, in the block after yours, and they stay.</p>
-        <p>Points are a score. Nobody can spend, stake or lose them.</p></details></li>
+      <li class="block"><details><summary>The lantern game</summary>
+        <p>You and Pip play against Beep on six boards, from 8 × 8 to 256 × 256. You draw with a set number of squares, then Pip and Beep draw. At half-time everybody may add one pattern. The side with more living squares wins the round, and the world grows whoever won.</p>
+        <p>Lanterns wait on every board. If your life or Pip’s reaches one in time, it lights up and lifts an island. Where life has been, the sea turns into land. A round has three stars: win it, light all its lanterns, and win with squares to spare.</p>
+        <p>It is the same game as on the website. The same world code gives everybody the same start, lanterns and ground.</p></details></li>
+      <li class="block"><details><summary>Your game on the chain</summary>
+        <p>Playing costs nothing and is sent to nobody. After the sixth board you can put your world on the chain. That costs <span data-rule="mintFee">0.01</span> DUKT, which is burned, and the network’s fee.</p>
+        <p>Your wallet sends only your own drawings. Every validator then plays the whole game again and writes down who won each round, the lanterns, the stars and the land. So nobody can claim a game that did not happen, and the same game counts once.</p></details></li>
+      <li class="block"><details><summary>When Beep wins</summary>
+        <p>You lose no coins and no world. The world is your NFT however many rounds you won, and it can grow either way. The result stays written on it.</p>
+        <p>Stars are a score. Nobody can spend, stake or lose them.</p></details></li>
       <li class="block"><details><summary>How your world grows</summary>
         <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations.</p>
         <p>From 512 × 512 the board goes on doubling: 1,024, 2,048, 4,096, 8,192 and then 16,384, as wide as a planet. Each step is about four times as hard to find as the one before, so its fee is higher. All five together keep half of a laptop busy for about half a day.</p>
@@ -118,7 +109,7 @@
         <p>A wrong answer burns <span data-rule="burned">5</span>% of the stake. Pip never touches it. A stake earns nothing by itself: only a right answer is paid.</p></details></li>
       <li class="block"><details><summary>Walking through a world, and its heat map</summary>
         <p>Open one of your worlds and press Pause. Previous and Next go one generation at a time, and the small screens show the ones that follow.</p>
-        <p>The heat map shows who held each square longest: you in your colour, Pip in orange and other solvers in grey. Each time a world grows, Pip draws some of the new squares. The rest go to whoever solved it, in your colour if that was you. The stronger the colour, the longer the square was alive.</p></details></li>
+        <p>The heat map shows who held each square longest: you in your colour, Pip in orange and other solvers in grey. In the lantern game Beep’s squares are violet. Each time a world grows, Pip draws some of the new squares. The rest go to whoever solved it, in your colour if that was you. The stronger the colour, the longer the square was alive.</p></details></li>
     </ul>
   </details>
   <details id="help"><summary id="help-title">Help others grow</summary>

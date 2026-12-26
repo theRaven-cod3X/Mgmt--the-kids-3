@@ -4,9 +4,10 @@
 	import { page } from '$app/state';
 	import { wallet, whyNot, worldDrawn, worldOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import { BEEP_JOINS, first, met, nextStep, WIDTHS } from '#lib/beep.ts';
+	import { BEEP_JOINS, first, met, nextStep, PLAYED, WIDTHS } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
 	import { CORNER, Drawing, HAND, hand, handCells, handText, inside, KINDS, lines, onChain, onNew, type Look, type Table } from '#lib/hand.svelte.ts';
+	import { cameTo, codeWords } from '#lib/lanterns.ts';
 	import { hint, stopAt, tour, tourEnds } from '#lib/hint.ts';
 	import { trimmed } from '#lib/patterns.ts';
 	import { play as player } from '#lib/play.svelte.ts';
@@ -19,6 +20,7 @@
 	import Easel from '#lib/ui/Easel.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import InkPicker from '#lib/ui/InkPicker.svelte';
+	import Lanterns from '#lib/ui/Lanterns.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Payments from '#lib/ui/Payments.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
@@ -69,7 +71,6 @@
 	const worlds = $derived((game?.worlds ?? []).toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1)));
 	const own = $derived(worlds.filter((w) => w.owner === me));
 	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake)));
-	const matches = $derived(worlds.filter((w) => w.match?.player === me && w.match?.winner));
 	const time = (s: number) => until(Math.max(2, s), 0);
 
 	// ---------- your world, one step at a time ----------
@@ -117,68 +118,22 @@
 		return all[step]();
 	});
 
-	// ---------- a match ----------
-	const SIZES = [8, 16];
-	// A chain with the version “fairer-pip” gives "hand". An older one asks only whether anything lives.
-	const fair = $derived(Boolean(game?.hand));
-	/** The most squares on each board. A newer chain takes no more, because Pip needs room for his answer. */
-	const mostDrawn = $derived(fair ? [32, 96] : [32, 128]);
-	const answers = $derived(fair ? ([['few', t('Far fewer')], ['same', t('About as many')], ['more', t('Clearly more')]] as const) : ([['lives', t('Life goes on')], ['dies', t('It dies out')]] as const));
-	const first2 = new Drawing(SIZES);
-	const drawn = $derived(first2.count(0) + first2.count(1));
 	let told = $state(''); // beside the shapes
 	let film = $state<Film | null>(null);
-	let waiting = $state('');
-
 	type Paint = (g: CanvasRenderingContext2D, cell: number, colour: (name: string) => string) => void;
 	function fill(g: CanvasRenderingContext2D, c: number, cells: Uint8Array, colour: string, who = 1) {
 		g.fillStyle = colour;
 		const n = Math.sqrt(cells.length);
 		cells.forEach((v, i) => v === who && g.fillRect((i % n) * c, Math.floor(i / n) * c, c, c));
 	}
-	const paintFirst = (k: number): Paint => (g, c, colour) => {
-		fill(g, c, first2.boards[k], hand.ink);
-		lines(g, SIZES[k], colour('--rule'), 4);
-	};
-	const putFirst = (k: number) => (squares: number[]) => {
-		told = squares.length ? '' : t('This shape is too large for this board.');
-		const [more, room] = [squares.filter((i) => !first2.boards[k][i]).length, mostDrawn[k] - first2.count(k)];
-		if (more > room) told = t('Squares left: {0}', room);
-		else if (more) first2.put(k, squares);
-	};
-	const forPlay: Table = {
-		undo: first2.undo,
-		canUndo: first2.canUndo,
-		clear: first2.clear,
-		forMe: () => first2.all(SIZES.map((n) => Uint8Array.from({ length: n * n }, () => (Math.random() < 0.25 ? 1 : 0)))),
-		keep: () => trimmed(first2.boards[1], 16) ?? trimmed(first2.boards[0], 8)
-	};
-	async function play(guess: (typeof answers)[number][0]) {
-		if (!first2.count(0) || !first2.count(1)) return void (wrong = t('Draw on both boards, now and next.'));
-		if (first2.count(0) > mostDrawn[0] || first2.count(1) > mostDrawn[1]) return void (wrong = t('Squares left: {0}', 0));
-		if (fair && drawn < 3) return void (wrong = t('Draw 3 to 128 squares.'));
-		if (!fair && (drawn < 12 || drawn > 128)) return void (wrong = t('Draw 12 to 128 squares.')); // fewer or more beat Pip nearly every time there
-		const landed = await app.sign({ do: 'play', small: first2.boards[0].join(''), big: first2.boards[1].join(''), color: onChain(hand.ink), guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
+	/** Hands in a finished lantern game: what was drawn in it. The chain plays it again and keeps the world. */
+	async function finish(played: { number: number; drawings: { drawn: string; added: string }[] }) {
 		wrong = '';
-		if (!landed?.world) return;
-		first2.forget();
+		const landed = await app.sign({ do: 'lanterns', ...played, color: onChain(hand.ink) }, t('Your world is on the chain'));
+		if (!landed?.world) return false;
 		choose(landed.world);
-		// Pip's squares come out of the block after the player's.
-		waiting = landed.world;
-		try {
-			for (let tries = 0; tries < 60 && waiting; tries++) {
-				const w = await wallet<OneWorld>('world', { world: waiting });
-				if (w.settled) {
-					await watch(w.id);
-					break;
-				}
-				await new Promise((r) => setTimeout(r, 1000));
-			}
-		} catch (x) {
-			wrong = whyNot(x);
-		}
-		waiting = '';
 		await look();
+		return true;
 	}
 	async function watch(id: string) {
 		wrong = '';
@@ -217,7 +172,7 @@
 		);
 	});
 	const paintNext: Paint = (g, c, colour) => {
-		if (corner) for (const [who, ink] of [[1, hand.ink], [4, colour('--c4')], [5, colour('--c5')]] as const) fill(g, c, corner, ink, who);
+		if (corner) for (const [who, ink] of [[1, hand.ink], [4, colour('--c4')], [5, colour(world?.lanterns ? '--beep' : '--c5')]] as const) fill(g, c, corner, ink, who);
 		else {
 			g.save();
 			g.beginPath();
@@ -417,6 +372,7 @@
 	{#if !w.settled}<p class="quiet">{t('Pip answers in the next block.')}</p>{:else}
 		<p class="quiet">{t('Board: {0}', square(w.side))} · {w.rounds && w.side === 512 ? t('Round {0}', w.rounds + 1) + ' · ' : ''}{t('{0|generation|generations}', w.generations)}</p>
 		{#if w.match}<p class="quiet">{w.match.player === me ? t('You') : t('The player')} {w.match.points ?? 0} · {t('Pip')} {w.match.pip_points ?? 0}</p>{/if}
+		{#if w.lanterns}<p class="quiet">{cameTo(w.lanterns)}</p><p class="quiet">{codeWords(w.lanterns)}</p>{/if}
 		{#if w.playing && !stage}
 			{const p = $derived(w.playing)}
 			<label class="playing">{t('The chain plays the new board of {0}: generation {1} of {2}.', square(p.side), count(p.done), count(p.of))}<progress max={p.of} value={p.done}></progress></label>
@@ -450,7 +406,7 @@
 			{#if mine && w.carries && !nothing(w.carries.earned)}<button onclick={act({ do: 'collect_world', world: w.id }, t('Collected'))} {@attach hint(t('Brings what this world has earned into your wallet.'))}>{t('Collect {0} DUKT', nice(w.carries.earned))}</button>{/if}
 			{#if stage && w.side >= BEEP_JOINS && !w.playing && step !== 'beep'}<button onclick={() => (beep = w)}>{t('Play Beep')}</button>{/if}
 			{#if stage && (step === 'looking' || step === 'planet-looking')}<button onclick={() => wallet('search_end').then(look)}>{t('Stop')}</button>{/if}
-			<button onclick={() => watch(w.id)} {@attach hint(t('Plays the whole life of this world, from the match until now. It costs nothing.'))}>{t('Watch its life')}</button>
+			<button onclick={() => watch(w.id)} {@attach hint(t('Plays the whole life of this world, from the first board until now. It costs nothing.'))}>{t('Watch its life')}</button>
 			<button class="ask" onclick={(e) => tour(e.currentTarget.closest('.world')!)}>{t('What do these buttons do?')}</button>
 		</div>
 		<details class="rest" open={stage}>
@@ -478,16 +434,16 @@
 
 <div class="head">
 	<h1>{t('Create the block world')}</h1>
-		{#if me && game && view === 'play' && !world}<div class="acts"><button class={matches.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
-	<p>{t('You draw, you say how it ends, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
+		{#if me && game && view === 'play' && !world}<div class="acts"><button class={own.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
+	<p>{t('Draw side by side with Pip, against Beep, and light the lanterns. After six boards the world is yours, and other computers can make it grow.')}</p>
 </div>
 {#if !app.look || !game}{#if app.look && !unread}<p class="quiet">{t('Reading…')}</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
-	<div bind:this={room}><div style="margin-bottom:20px" {@attach view === 'play' && stopAt(t('Your worlds'), t('After the match you find your world here. You can make it bigger, and you see what it earns.'), true)}><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
+	<div bind:this={room}><div style="margin-bottom:20px" {@attach view === 'play' && stopAt(t('Your worlds'), t('Here you find your worlds. You can make them bigger, and you see what they earn.'), true)}><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
 	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'play' && me}
 	{const wide = $derived(world?.side ?? 0)}
 	<ol class="way" aria-label={t('A planet at {0}', square(PLANET))}>{#each WIDTHS as n (n)}<li class={[n < wide && 'done', n === wide && 'now', n === BEEP_JOINS && 'beep', n === PLANET && 'planet']} title={square(n)} aria-label={square(n)} aria-current={n === wide ? 'step' : undefined}>{#if n === BEEP_JOINS}<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5M2.5 15v6M29.5 15v6" /><rect x="5" y="8" width="22" height="19" rx="5" /><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z" /></svg>{:else if n === PLANET}<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" /><path d="M8.5 21C3 24.5 1 26 2 27.5c2 2.5 27-15 27.5-19C30 6 26 7.5 23 9.3" /></svg>{/if}</li>{/each}</ol>
-	<p class="quiet way-says">{t('Board: {0}', square(wide || WIDTHS[0]))}{wide < BEEP_JOINS ? ' · ' + t('Beep joins at {0}', square(BEEP_JOINS)) : ''}{wide < PLANET ? ' · ' + t('A planet at {0}', square(PLANET)) : ''}</p>
+	<p class="quiet way-says">{t('Board: {0}', square(wide || PLAYED))}{wide < BEEP_JOINS ? ' · ' + t('Beep joins at {0}', square(BEEP_JOINS)) : ''}{wide < PLANET ? ' · ' + t('A planet at {0}', square(PLANET)) : ''}</p>
 	{#if world && now}
 		{const w = $derived(world)}
 		{const n = $derived(now)}
@@ -507,24 +463,13 @@
 			</div>
 		</section>
 	{:else}
-		<div class="block draw" style:--mine={hand.ink}>
-			<section {@attach stopAt(t('Draw your squares'), t('Press a square to bring it to life, or draw a line. Both boards become part of your world, beside Pip’s squares.'))}>
-				<div class="over"><h2>{t('Draw your squares')}</h2><p class="quiet" role="status">{t('{0|square|squares}', drawn)}</p></div>
-				<div class="boards">
-					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Easel n={8} label={t('The board now')} paint={paintFirst(0)} free={() => true} put={putFirst(0)} pen={(s, b) => first2.pen(0, s, b, mostDrawn[0])} says={(x) => (told = x)} /></div>
-					<div class="tools-of"><InkPicker /></div>
-					<div class="second"><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><Easel n={16} label={t('The next board')} paint={paintFirst(1)} free={() => true} put={putFirst(1)} pen={(s, b) => first2.pen(1, s, b, mostDrawn[1])} says={(x) => (told = x)} /></div>
-				</div>
-				<p class="quiet small">{game.hand ? t('Pip answers only on the next board: with as many squares as you drew on both, or up to 5% fewer.') : t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
-				<ShapeMenu table={forPlay} bind:says={told} />
-			</section>
-			<section {@attach stopAt(t('Say how it ends'), t('A right prophecy is worth 10 points. The squares that are left at the end bring more, and most points win.'))}>
-				<h3 id="ask">{fair ? t('Your prophecy: how many squares live after 24 generations?') : t('Your prophecy: is anything alive after 24 generations?')}</h3>
-				<div class="ends" role="group" aria-labelledby="ask">{#each answers as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
-				{#if fair}<p class="quiet small">{t('Beside the start: far fewer is less than two thirds, clearly more is over a quarter more.')}</p>{/if}
-				<p class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</p>
-				<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
-			</section>
+		<div class="block lantern-game">
+			<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>
+				<InkPicker />
+				<Lanterns {finish} />
+			</div>
+			<p class="quiet small" {@attach stopAt(t('Put this world on the chain'), t('After the sixth board you sign once. The chain plays your whole game again and keeps the world.'))}>{t('Playing is free. Putting the finished world on the chain costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</p>
+			<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
 		</div>
 	{/if}
 	{#if own.length}
@@ -542,9 +487,6 @@
 	{/if}</div>
 {/if}
 
-{#if waiting && !film}
-	<Dialog title={t('Pip is drawing…')} onclose={() => (waiting = '')}><p class="quiet" role="status">{t('Pip answers in the next block.')}</p></Dialog>
-{/if}
 {#if beep}<Beep world={beep} onclose={() => { beep = null; beeps++; }} />{/if}
 {#if film}<Watch world={film} {me} onclose={() => { film = null; }} />{/if}
 {#if form?.is === 'grow' && form.world?.next && game}
@@ -621,10 +563,10 @@
 	.way .now svg { stroke: var(--ink); }
 	.way .now :global(.eyes) { fill: var(--ink); }
 	.way-says { margin: 8px 0 18px; }
-	.stage, .draw { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; margin-bottom: 28px; align-items: start; }
-	.draw { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
-	.stage > div:last-child, .draw section { display: grid; gap: 14px; }
-	/* Now and next, always both. On the drawing boards a square is as large on one as on the other. */
+	.stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; margin-bottom: 28px; align-items: start; }
+	.lantern-game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 28px; }
+	.stage > div:last-child { display: grid; gap: 14px; }
+	/* Now and next, always both. */
 	.states { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }
 	.states figure:only-child { grid-column: 1 / -1; }
 	.states figure { margin: 0; min-width: 0; }
@@ -636,20 +578,9 @@
 	.states figure > :global(canvas), .ground { border: 2px solid var(--rule); }
 	.ground { direction: ltr; aspect-ratio: 1; background: repeating-linear-gradient(45deg, var(--well) 0 9px, var(--rule) 9px 10px); }
 	.ground :global(canvas) { width: 50%; }
-	.boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px 18px; align-items: start; max-width: 660px; }
-	.boards h3 { margin-bottom: 8px; }
-	.boards h3 span { display: block; white-space: nowrap; }
-	.second { grid-column: 2; grid-row: 1 / span 2; }
-	.over { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
-	.over p { margin-bottom: 8px; }
-	.tools-of { min-width: 0; }
-	/* A phone: a square stays as large on both boards, so the tools stand beside the first one. */
+	/* A phone: the board to draw on takes the whole width. */
 	@media (max-width: 599px) {
-		.boards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-		.boards h3 { font-size: 1.15rem; }
-		.tools-of { align-self: end; }
-		.second { grid-column: 1 / -1; grid-row: auto; }
-		.states:has(:global(.open)) { grid-template-columns: 1fr; }
+					.states:has(:global(.open)) { grid-template-columns: 1fr; }
 		.states:has(:global(.open)) figure:first-child { width: 45%; }
 	}
 	.stage progress { appearance: none; width: 100%; height: 18px; border: 0; background: var(--well); outline: 1px solid var(--rule); }
@@ -658,8 +589,6 @@
 	.stage progress::-moz-progress-bar { background: var(--go-edge); }
 	.main { min-height: 58px; width: 100%; font-size: 1.15rem; }
 	.stage .acts:has(.main) { display: grid; }
-	.ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 8px; }
-	.ends button { min-height: 60px; background: var(--here); color: var(--ink); }
 	.shelf { list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 	.shelf button { width: 100%; height: 100%; padding: 10px; display: grid; gap: 8px; align-content: space-between; background: var(--raise); }
 	.shelf [aria-pressed='true'] { background: var(--here); color: var(--ink); }

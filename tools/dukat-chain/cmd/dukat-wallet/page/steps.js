@@ -3,6 +3,8 @@
 import { BEEP_JOINS } from './beep.js';
 
 export const FIRST = 32, PLANET = 16384;
+/** How wide a world is when the lantern game ends. */
+export const PLAYED = 256;
 /**
  * What this asks about a world, and about the search.
  * @typedef {{ id: string, settled: boolean, side: number, generations: number, stake?: string, asked?: unknown, playing?: unknown, next?: unknown, sought?: { mine: boolean }, opens?: boolean, joins?: boolean, planet?: unknown }} World
