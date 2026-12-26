@@ -2,29 +2,15 @@
 	// The main game on the screen: six boards, a round on each. What happens in it is in big.svelte.ts.
 	import { big } from '#lib/big.svelte.ts';
 	import { turned } from '#lib/patterns.ts';
-	import { animalOf, BEEP_CELL, costOf, PIP_CELL, PRIZES, STEPS, type Rival, type Unit } from '#lib/rules.ts';
+	import { animalOf, BEEP_CELL, costOf, PIP_CELL, PRIZES, STEPS, type Unit } from '#lib/rules.ts';
 	import { count, square } from '#lib/words.ts';
 	import { t } from '#lib/tongue.ts';
 	import Board from './Board.svelte';
 	import Rows from './Rows.svelte';
 
-	const RIVAL: { is: Rival; name: string; dot: string }[] = [
-		{ is: 'pip', name: t('With Pip'), dot: 'var(--c4)' },
-		{ is: 'world', name: t('The world'), dot: 'var(--life)' },
-		{ is: 'beep', name: t('Against Beep'), dot: 'var(--beep)' }
-	];
 	// “Seed” also names what a land grows from, and that is another word in some languages.
 	const NAME: Record<string, string> = { seed: t('The seed'), patch: t('Patch'), meadow: t('Meadow'), forest: t('Forest'), island: t('Island'), continent: t('Continent') };
-	const goal = $derived(
-		big.who === 'pip'
-			? t('Pip helps. You both win with {0} living squares at the end.', big.goal)
-			: big.who === 'world'
-				? t('You draw alone. You win with {0} living squares at the end.', big.goal)
-				: t('Beep draws against you. Win with more living squares than Beep at the end.')
-	);
-	const title = $derived(
-		big.won ? (big.who === 'pip' ? t('You and Pip both won') : t('You won the round')) : big.who === 'beep' ? t('Beep won the round') : big.who === 'world' ? t('The world won the round') : t('Not enough life this time')
-	);
+	const goal = $derived(t('Together you win with more living squares than Beep.') + (big.last ? '' : ' ' + t('After this round the world grows to {0} × {0}.', big.now.size * 2)));
 	/** What this round won. */
 	const prize = $derived(big.mode === 'result' && big.won && !big.last ? PRIZES[big.wins - 1] : null);
 	const next = $derived(big.last ? null : PRIZES[big.wins]);
@@ -114,20 +100,15 @@
 {/snippet}
 {#snippet life()}
 	{const c = $derived(big.counts)}
-	{#if big.who === 'beep'}
-		<div class="tug" style:--w="{c.you + c.beep ? (100 * c.you) / (c.you + c.beep) : 50}%"><i></i></div>
-		<p class="between"><b>{t('You')} {count(c.you)}</b><b>{t('Beep')} {count(c.beep)}</b></p>
-	{:else}
-		<div class="bar goal"><i class={{ enough: c.all >= big.goal }} style:--w="{Math.min(100, (50 * c.all) / big.goal)}%"></i></div>
-		<p class="between"><b>{t('{0} alive, {1} needed', c.all, big.goal)}</b></p>
-	{/if}
+	<div class="tug" style:--w="{c.two + c.beep ? (100 * c.two) / (c.two + c.beep) : 50}%" style:--of="{c.two ? (100 * c.you) / c.two : 50}%"><i></i></div>
+	<p class="between"><b>{t('You and Pip')} {count(c.two)}</b><b>{t('Beep')} {count(c.beep)}</b></p>
 {/snippet}
 
 <svelte:window onkeydown={undo} />
 <ol class="ladder" aria-label={t('The six boards')}>
 	{#each STEPS as s, i (s.key)}
 		{const by = $derived(big.rounds[i])}
-		<li class={[i === big.step && 'now', by]} aria-current={i === big.step ? 'step' : undefined}><i style:--s="{8 + i * 3}px"></i><span><b>{NAME[s.key]}</b><small>{by ? (by === 'both' ? t('With Pip') : by === 'you' ? t('You') : by === 'pip' ? t('Not enough life this time') : by === 'beep' ? t('Beep') : t('The world')) : square(s.size)}</small></span></li>
+		<li class={[i === big.step && 'now', by]} aria-current={i === big.step ? 'step' : undefined}><i style:--s="{8 + i * 3}px"></i><span><b>{NAME[s.key]}</b><small>{by ? (by === 'both' ? t('You and Pip') : t('Beep')) : square(s.size)}</small></span></li>
 	{/each}
 </ol>
 <div class="life big-game" style:--mine="var(--c{big.color})">
@@ -142,9 +123,7 @@
 	</div>
 	<div class="tools">
 		{#if big.mode === 'draw'}
-			<fieldset class="pick rivals"><legend>{t('Who do you play this round?')}</legend>
-				{#each RIVAL as r (r.is)}<label><input type="radio" name="rival" value={r.is} bind:group={big.who} /><span class="dot" style:--dot={r.dot}>{r.name}</span></label>{/each}
-			</fieldset>
+			<h2>{t('You and Pip against Beep')}</h2>
 			<p class="quiet" role="status">{goal}</p>
 			<div class="acts"><button class="go wide" disabled={!big.ready} onclick={() => big.go()}>{t('Begin')}</button></div>
 			{#if !big.step}
@@ -156,7 +135,7 @@
 			{@render units()}
 			<p class="quiet small">{!big.step ? t('This week everybody begins with this animal, on the website too: {0}. Change it as you like.', t(animalOf(big.week).name)) : big.land.some(Boolean) ? t('Everything that lived moved here in its own colour. Draw around it.') : t('Nothing was left alive. Draw a new world.')}</p>
 		{:else if big.mode === 'think'}
-			<h2>{big.who === 'pip' ? t('Pip is drawing…') : t('Beep is drawing…')}</h2>
+			<h2>{t('Pip and Beep are drawing…')}</h2>
 			<p class="quiet" role="status">{goal}</p>
 		{:else if big.mode === 'watch'}
 			<h2>{t('Watching it play out')}</h2>
@@ -168,12 +147,12 @@
 			</div>
 		{:else if big.mode === 'half'}
 			<h2>{t('Half-time')}</h2>
-			<p role="status">{t('Add one pattern anywhere, or go on without.')}{big.who === 'world' ? '' : ' ' + (big.who === 'pip' ? t('Pip adds one too.') : t('Beep adds one too.'))}</p>
+			<p role="status">{t('Add one pattern anywhere, or go on without.')} {t('Pip adds one too.')} {t('Beep adds one too.')}</p>
 			{@render life()}
 			<div class="acts"><button class="go wide" onclick={() => big.goOn()}>{big.extra.length ? t('Go on with it') : t('Go on')}</button></div>
 			{@render units()}
 		{:else}
-			<div class={['verdict', big.won && 'won']} role="status"><h2>{title}</h2>
+			<div class={['verdict', big.won && 'won']} role="status"><h2>{big.won ? t('You and Pip both won') : t('Beep won the round')}</h2>
 				{#if big.last}<p>{t('Your world is a continent now. Rounds won: {0} of {1}.', big.wins, STEPS.length)}</p>{/if}
 				{#if prize}<p class="prizes">{#each prize as u (u.name)}<Rows rows={u.rows} size={54} />{/each}</p><p>{t('New pattern: {0}', prize.map((u) => t(u.name)).join(', '))}</p>{/if}
 			</div>
