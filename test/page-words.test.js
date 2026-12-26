@@ -77,3 +77,14 @@ test('the Acorn pattern never carries a name that is also a rude word', async ()
     }
   }
 });
+
+test('the shared world on the garden and the workshop asks only for sentences these sites can say', () => {
+  const menu = read('playground/site-words.js');
+  for (const file of ['shared-world', 'board-tools', 'planet-map']) {
+    for (const [, raw] of read(`public/${file}.js`).matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) {
+      let n = 0;
+      const key = raw.replace(/\\'/g, "'").replace(/\{\w+\}/g, () => `{${n++}}`);
+      assert.ok(ENGLISH[key]?.some((page) => page.startsWith('playground/')) || menu.includes(`"${key}":`), `${file}: ${key}`);
+    }
+  }
+});

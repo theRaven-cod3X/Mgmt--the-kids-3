@@ -121,7 +121,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   const play = make('div', 'sw-play', [desk, side]);
   const sheet = /** @type {HTMLDialogElement} */ (make('dialog', 'sw-menu'));
 
-  const say = (/** @type {string} */ text) => { if (announce) announce(text); else news.textContent = text; };
+  const say = (/** @type {string[]} */ ...words) => { if (announce) announce(words.join(' ')); else news.replaceChildren(...words.flatMap((one, i) => (i ? [' ', one] : [one]))); };
   const num = (/** @type {number} */ n) => n.toLocaleString(document.documentElement.lang || 'en', { numberingSystem: 'latn' });
   const size = () => STEPS[w.step].size, total = () => STEPS[w.step].gens;
   const turnedRows = (/** @type {readonly string[]} */ rows) => { for (let k = 0; k < turns % 4; k++) rows = turned(rows); return rows; };
@@ -338,7 +338,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     w.half = w.board; w.extra = []; w.mode = 'half';
     show();
     chooseAgain();
-    say(`${t('Half-time')}. ${t('Add one pattern anywhere, or go on without.')}`);
+    say(t('Half-time'), t('Add one pattern anywhere, or go on without.'));
   }
   function goOn() {
     const b = withExtra();
@@ -356,7 +356,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     w.stars.push(starsOf(w.step, w.won, litNow(), held(w.mine, 1)));
     w.mode = 'result';
     show();
-    say([...side.querySelectorAll('h3, .sw-verdict')].map((n) => n.textContent).join('. '));
+    say(...[...side.querySelectorAll('h3, .sw-verdict')].map((n) => n.textContent || ''));
   }
   const wins = () => w.rounds.filter((r) => r === 'both').length;
   /** Pip draws, and then Beep. */
@@ -392,7 +392,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     world.run(LAMPS[w.step].wait);
     w.looks--; trail = { seen: world.seen(), met: world.met.map((m) => m.cell) };
     paint(); ready(); onState(w);
-    say(`${t('The small dots show where your drawing alone would go.')} ${t('Lanterns lit: {a} of {b}', { a: trail.met.filter(Boolean).length, b: lamps.length })}`);
+    say(t('The small dots show where your drawing alone would go.'), t('Lanterns lit: {a} of {b}', { a: trail.met.filter(Boolean).length, b: lamps.length }));
   }
   /** The next board, whoever won. Everything that lives moves on. */
   function bigger() {
@@ -441,7 +441,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     return b;
   };
   const row = (/** @type {Node[]} */ ...list) => make('div', 'sw-row', list);
-  const text = (/** @type {string} */ words, cls = '') => make('p', cls, [words]);
+  /** Each sentence is a text of its own, because the young pages look sentences up whole (playground/shell.js). */
+  const text = (/** @type {string | string[]} */ words, cls = '') => make('p', cls, [words].flat().flatMap((one, i) => (i ? [' ', one] : [one])));
   /** The way back and on. @returns {{ back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }} */
   function ways() {
     if (w.mode === 'draw') return { back: null, next: { label: t('Next'), ready: w.mine.some(Boolean) || w.land.some(Boolean), press: think } };
@@ -519,15 +520,15 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }, 'sw-keep');
     return { box, keep, turn: toolButton('turn', t('Turn the pieces'), () => { turns++; lay(); }) };
   }
-  const goalWords = () => t('Together you win with more living squares than Beep.') + (w.step < LAST_STEP ? ' ' + t('After this round the world grows to {n} × {n}.', { n: size() * 2 }) : '');
+  const goalWords = () => [t('Together you win with more living squares than Beep.'), ...(w.step < LAST_STEP ? [t('After this round the world grows to {n} × {n}.', { n: size() * 2 })] : [])];
   const lampWords = () => t('Lanterns lit: {a} of {b}', { a: litNow(), b: lamps.length });
-  const lampGoal = () => (kids ? t('Life must reach the lanterns within {n} days.', { n: num(LAMPS[w.step].wait) }) : t('Life must reach the lanterns within {n} generations.', { n: num(LAMPS[w.step].wait) }))
-    + (w.step ? ' ' + t('Nobody can draw inside the dashed lines.') : '');
+  const lampGoal = () => [kids ? t('Life must reach the lanterns within {n} days.', { n: num(LAMPS[w.step].wait) }) : t('Life must reach the lanterns within {n} generations.', { n: num(LAMPS[w.step].wait) }),
+    ...(w.step ? [t('Nobody can draw inside the dashed lines.')] : [])];
   const lookLabel = () => t('Look ahead ({n} left)', { n: w.looks });
   /** The three stars of the round that ended. */
   function starred() {
     const names = [t('Round won'), t('All lanterns lit'), t('Won with at least {n} squares left', { n: num(STEPS[w.step].ink - thriftOf(w.step)) })];
-    return make('ul', 'sw-stars', w.stars[w.step].map((has, i) => { const li = make('li', has ? 'has' : '', [make('i', '', [has ? '★' : '☆']), make('span', '', [names[i]])]); li.firstElementChild?.setAttribute('aria-hidden', 'true'); li.setAttribute('aria-label', `${names[i]}: ${has ? '★' : '☆'}`); return li; }));
+    return make('ul', 'sw-stars', w.stars[w.step].map((has, i) => make('li', has ? 'has' : '', [make('i', '', [has ? '★' : '☆']), make('span', '', [names[i]])])));
   }
   /** Who plays: the player's and Pip's faces, the words, and Beep's. */
   function sides() {
@@ -603,7 +604,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (w.mode === 'planet') return [make('h3', '', [t('Your planet')]), text(t('Your continent is the first land of a whole planet, {n} squares wide. The golden frame shows where it lies.', { n: num(PLANET) })), text(t('Tap the map to look closer.'), 'sw-small'), ...steps()];
     const won = wins(), prize = w.won && w.step < LAST_STEP ? PRIZES[won - 1] : null;
     const title = w.won ? t('You and Pip both won') : t('Beep won the round');
-    return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text(`${t('Land: {n}%', { n: landShare(floor) })}. ${t('Where life has been, the sea turns into land.')}`, 'sw-small'),
+    return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
       ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...steps()];
   }
@@ -611,7 +612,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   // ---------- the game menu ----------
   function week() {
     const now = weekWith(w.world, Date.now()) || thisWeek + 1; // a world of its own comes after all the weeks
-    const line = make('div', 'sw-week', [make('b', '', [(now > thisWeek ? codeOf(w.world) : t('World {n}', { n: now })) + ' · ' + t(animalIn(w.world).name)])]);
+    const line = make('div', 'sw-week', [make('b', '', [now > thisWeek ? codeOf(w.world) : t('World {n}', { n: now }), ' · ', t(animalIn(w.world).name)])]);
     if (thisWeek > 1 || now > thisWeek) {
       const turn = (/** @type {number} */ by, /** @type {string} */ sign, /** @type {string} */ label) => {
         const b = button(sign, () => { again(worldOfWeek(now + by)); fill(); }, 'sw-turn');
@@ -650,7 +651,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       text(t('Pip draws with you, and Beep draws against you both. The side with more living squares at the end wins.')),
       text(t('At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.')),
       text(t('Every round you win brings a new pattern.')),
-      text(`${kids ? lampGoal() : t('Every round has three stars: win it, light all its lanterns, and win with squares to spare.')} ${t('Where life has been, the sea turns into land.')}`),
+      text([...(kids ? lampGoal() : [t('Every round has three stars: win it, light all its lanterns, and win with squares to spare.')]), t('Where life has been, the sea turns into land.')]),
       text(t('A square lives on with two or three neighbours. An empty one with exactly three comes alive.')),
       text(kids ? t('Each step is twice as wide. The number says how many days a world can live there.') : t('Each step is twice as wide. The number says how many generations a world can live there.')),
       make('ul', '', STEPS.map((s) => make('li', '', [make('b', '', [t(s.name)]), make('span', '', [`${s.size} × ${s.size} · ${num(s.gens)}`])])))]);

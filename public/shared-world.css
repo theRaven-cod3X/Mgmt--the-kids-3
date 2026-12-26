@@ -56,6 +56,9 @@
 .sw-shape { display: block; width: auto; max-width: 72px; max-height: 38px; padding: 3px; box-sizing: content-box; background: var(--sw-well); }
 .sw-steps { display: flex; gap: 10px; }
 .sw-steps > .btn { flex: none; min-width: 92px; } .sw-steps > .sw-go { flex: 1; min-width: 0; }
+/* Side by side while both labels fit whole, else one under the other: some languages need long words here. */
+.sw-steps:has(> .sw-look) { flex-wrap: wrap; }
+.sw-steps > .sw-look, .sw-look + .sw-go { flex: 1 1 auto; min-width: 0; overflow-wrap: normal; }
 .sw-go:disabled { opacity: .5; }
 .sw-verdict { font-weight: 800; font-size: 1.12em; }
 /* Who plays: you and Pip, against Beep. */
@@ -120,7 +123,9 @@
 }
 @media (max-width: 520px) {
   .sw-key { gap: 2px 11px; font-size: .92em; } .sw-key span { gap: 5px; }
+  .shared-world .sw-steps { flex-wrap: nowrap; }
   .shared-world .sw-steps > .sw-look { flex: 0 1 45%; padding-inline: 8px; font-size: .95em; }
+  .shared-world .sw-look + .sw-go { flex: 1; }
   .sw-top { gap: 6px; } .sw-ladder { gap: 4px; } .sw-ladder .now { gap: 5px; } .sw-ladder .now b { font-size: .86rem; }
   .sw-ladder li:not(.now) i { width: 9px; } .sw-ladder .now i { width: 14px !important; }
   .sw-rounds { gap: 3px; font-size: .86rem; }

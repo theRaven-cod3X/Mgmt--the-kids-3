@@ -8043,10 +8043,6 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "You won the round": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Beacon": [
   "playground/kids.html",
   "playground/teens.html"
@@ -8258,30 +8254,6 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "With Pip": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Against Beep": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pip helps. You both win with {0} living squares at the end.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "You draw alone. You win with {0} living squares at the end.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Beep draws against you. Win with more living squares than Beep at the end.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Who do you play this round?": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Everything that lived moved here in its own colour. Draw around it.": [
   "playground/kids.html",
   "playground/teens.html"
@@ -8298,27 +8270,11 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "The world won the round": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Not enough life this time": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "New pattern: {0}": [
   "playground/kids.html",
   "playground/teens.html"
  ],
  "Your world is a continent now. Rounds won: {0} of {1}.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8331,10 +8287,6 @@
   "playground/teens.html"
  ],
  "Won {0} of {1}": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Beep is drawing…": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8384,5 +8336,106 @@
  ],
  "Only until we finish": [
   "crossroads/questions.js"
+ ],
+ "Nobody can draw inside the dashed lines.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You and Pip": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "lantern": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "inside a dashed line": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "The small dots show where your drawing alone would go.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Lanterns lit: {0} of {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Together you win with more living squares than Beep.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "After this round the world grows to {0} × {1}.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Life must reach the lanterns within {0} days.": [
+  "playground/kids.html"
+ ],
+ "Life must reach the lanterns within {0} generations.": [
+  "playground/teens.html"
+ ],
+ "Look ahead ({0} left)": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Round won": [
+  "playground/teens.html"
+ ],
+ "All lanterns lit": [
+  "playground/teens.html"
+ ],
+ "Won with at least {0} squares left": [
+  "playground/teens.html"
+ ],
+ "You and Pip against Beep": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "The same code gives everyone the same start, lanterns and ground. Your drawing makes the rest.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip and Beep are drawing…": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Land: {0}%": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Where life has been, the sea turns into land.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "World {0}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "World code": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "This code is not right. Check it and try again.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "A new world": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Draw with patterns or by hand. Every round has a set number of squares.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip draws with you, and Beep draws against you both. The side with more living squares at the end wins.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Every round has three stars: win it, light all its lanterns, and win with squares to spare.": [
+  "playground/teens.html"
+ ],
+ "Stars: {0} of {1}": [
+  "playground/teens.html"
  ]
 }
