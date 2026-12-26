@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ANIMALS } from '../playground/animals.js';
 import { pieceSquares, rowsOf, squaresBetween, stepsBack, turned } from '../public/board-tools.js';
-import { BEEP_CELL, OWN_UNITS, PIECES, PRIZES, RIVALS, STEPS, WEEK_ANIMALS, cellOf, costOf, dice, field, grownBoard, patternsOf, othersDraw, rivalAdds, rivalDraws, rivalSeed, sidesOf, unitOf, weekOf, weekStart } from '../public/world-rules.js';
+import { BEEP_CELL, OWN_UNITS, PIECES, PRIZES, RIVALS, STEPS, WEEK_ANIMALS, cellOf, costOf, dice, field, grownBoard, patternsOf, othersDraw, rivalAdds, rivalDraws, rivalSeed, sidesOf, unitOf, weekOf, weekStart, SETTLES, widerBoard } from '../public/world-rules.js';
+import { lampRule, lampsAmong } from '../public/world-seed.js';
 import { createWorld, step } from '../public/life.js';
 import { PIP_CELL, held, recordedStart } from '../public/duel.js';
 import { SHARED_FILES } from '../scripts/shared-world.mjs';
@@ -233,4 +234,36 @@ test('undo goes back one change at a time and never onto another board', () => {
   steps.remember(); board = new Uint8Array(16);
   assert.equal(steps.undo(), false);
   assert.equal(board.length, 16);
+});
+
+test('past 256 the world grows around the corner where it ended, and the new ground is shared out evenly', () => {
+  for (const was of [256, 512]) {
+    const old = crowd(was, dice(was)), next = widerBoard(old, 1, 9), fresh = [0, 0], from = was - 256;
+    assert.equal(next.length, 512 * 512);
+    for (let i = 0; i < next.length; i++) {
+      const x = i % 512, y = i >> 9;
+      if (x < 256 && y < 256) assert.equal(next[i], old[(from + y) * was + from + x]);
+      else if (next[i]) fresh[next[i] === BEEP_CELL ? 1 : 0]++;
+    }
+    const alive = (fresh[0] + fresh[1]) / (512 * 512 * 3 / 4);
+    assert.ok(alive > 0.36 && alive < 0.39, `three squares in eight live, not ${alive}`);
+    assert.ok(Math.abs(fresh[0] / fresh[1] - 1) < 0.05, `the two sides begin with ${fresh}`);
+    assert.deepEqual(widerBoard(old, 1, 9), next);
+  }
+});
+
+test('the ten lanterns of a wide board stand on empty ground, apart from one another', () => {
+  for (let round = 0; round < 4; round++) {
+    const life = field(widerBoard(crowd(256, dice(round)), 1, round), 1);
+    life.run(SETTLES);
+    const board = life.board(), lamps = lampsAmong(board, dice(round)), { many, near } = lampRule(6), n = 512;
+    assert.equal(lamps.length, many);
+    for (const [k, i] of lamps.entries()) {
+      for (let y = -near; y <= near; y++) for (let x = -near; x <= near; x++) assert.equal(board[(((i >> 9) + y + n) % n) * n + (i % n + x + n) % n], 0);
+      for (const j of lamps.slice(0, k)) {
+        const far = Math.max(...[i % n - j % n, (i >> 9) - (j >> 9)].map((d) => Math.min(Math.abs(d), n - Math.abs(d))));
+        assert.ok(far > 2 * near, `two lanterns are ${far} apart`);
+      }
+    }
+  }
 });

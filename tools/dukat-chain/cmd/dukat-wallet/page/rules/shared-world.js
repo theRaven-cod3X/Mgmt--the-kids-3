@@ -10,8 +10,8 @@ import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, t
 import { PIP_CELL, held } from './duel.js';
 import { shapedSeed } from './planet-map.js';
 import { planetRoom } from './planet-room.js';
-import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, WIDE_STEPS, animalOf, cellOf, costOf, field, grownBoard, othersDraw, patternsOf, rivalAdds, sidesOf, stepAt, unitOf, weekOf } from './world-rules.js';
-import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampRule, lampsIn, landShare, leaveMarks, liftIsland, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
+import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, WIDE_STEPS, animalOf, cellOf, costOf, field, grownBoard, SETTLES, dice, othersDraw, patternsOf, rivalAdds, sidesOf, stepAt, unitOf, weekOf, widerBoard } from './world-rules.js';
+import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampRule, lampsAmong, lampsIn, landShare, leaveMarks, liftIsland, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
 /** @typedef {'kids' | 'teens' | 'adults'} View */
 /** @typedef {import('./world-rules.js').Unit} Unit */
 /**
@@ -43,11 +43,13 @@ import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lamp
 /**
  * A round on 512 by 512 squares of a wide world, which has been there before. "step" is then above 5.
  * @typedef {object} Wide
- * @property {string} on which world
+ * @property {string} [on] which world of the practice chain
  * @property {number} east where in it the squares lie, in pieces of 256 by 256
  * @property {number} south
  * @property {number[]} lamps where its lanterns stand
  * @property {number} won how many rounds were won before this one
+ * @property {number} [stars] how many stars were won before it, where no chain counts them
+ * @property {{ board: Uint8Array, marks: Uint8Array }} [islands] the board of 256 by 256 as it ended, and the marks on its ground. Its planet comes from them
  * @property {Uint8Array} [first] the marks on the ground of its first 256 by 256 squares, if they are among these
  */
 /**
@@ -83,6 +85,7 @@ const english = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, key) => St
 const make = (tag, name, kids = []) => { const n = document.createElement(tag); if (name) n.className = name; n.append(...kids); return n; };
 
 const isEmpty = (/** @type {unknown} */ list) => Array.isArray(list) && !list.length; // an account's list comes later
+const BOARDS = STEPS.length + WIDE_STEPS.length;
 const LOOKS = 3; // how often a player may look ahead in a round
 /** The colours of the ground on a board, dark enough for every player's squares, and their places on a planet's map. */
 export const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'];
@@ -437,6 +440,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     show();
     say(...[...side.querySelectorAll('h3, .sw-verdict')].map((n) => n.textContent || ''));
   }
+  const starsNow = () => (w.wide?.stars ?? 0) + w.stars.flat().filter(Boolean).length;
   const wins = () => (w.wide?.won ?? 0) + w.rounds.filter((r) => r === 'both').length;
   /** Waits for the chain. It gives nothing when the chain said no, or when the game is gone. @template T @param {() => Promise<T>} move @returns {Promise<T | undefined>} */
   async function ask(move) {
@@ -493,14 +497,33 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   /** The next board, whoever won. Everything that lives moves on. */
   async function bigger() {
     if (moves && await ask(() => moves.grow(w.step).then(() => true)) === undefined) return;
+    if (w.step >= LAST_STEP) { await wider(); return; }
     w.land = grownBoard(/** @type {Uint8Array} */ (w.board));
     w.step++; place(); w.looks = LOOKS; w.mode = 'draw'; w.board = null; w.half = null; w.gen = 0;
     w.mine = new Uint8Array(size() ** 2); w.his = new Uint8Array(size() ** 2);
     at = (size() / 2) * size() + size() / 2; past.forget();
     show(); unfold();
   }
+  /** Past 256 the world goes on by the same rules, up to a planet. A round is played on 512 by 512 of its squares, around the
+   * corner where the old board ends. On the practice chain a computer has to find the new ground first, and here it is there at once. */
+  async function wider() {
+    const from = w, seed = rivalIn(w.world) + 7919 * (w.step + 1);
+    const land = await ask(async () => {
+      const life = field(widerBoard(/** @type {Uint8Array} */ (w.board), color, seed), color);
+      while (life.gen < SETTLES && !gone && w === from) { life.run(100); await new Promise((ok) => setTimeout(ok)); }
+      return life.board().slice();
+    });
+    if (!land || w !== from) return;
+    const { wide } = w, step = w.step + 1, corner = WIDE_STEPS[step - STEPS.length].side / 512 - 1, cells = land.length;
+    Object.assign(w, { step, land, mode: 'draw', board: null, half: null, first: null, gen: 0, looks: LOOKS, mine: new Uint8Array(cells), his: new Uint8Array(cells),
+      wide: { east: corner, south: corner, lamps: lampsAmong(land, dice(seed + 1)), won: wins(), stars: starsNow(), islands: wide?.islands ?? { board: /** @type {Uint8Array} */ (w.board), marks: w.marks }, ...(!wide && { first: w.marks }) },
+      rounds: [], past: [], stars: [], marks: new Uint8Array(GROUND * GROUND) });
+    ground = groundNow(); place();
+    at = cells / 2 + size() / 2; past.forget();
+    show(); unfold();
+  }
   const visit = (/** @type {SharedState['mode']} */ mode) => () => { w.mode = mode; show(); };
-  function again(/** @type {number} */ world) { away = false; pause(); stopThinking(); settle(); running = null; if (world !== w.world) ground = groundIn(world); w = freshWorld(world, w.units, world === w.world ? w.beep : undefined); place(); at = 0; past.forget(); show(); }
+  function again(/** @type {number} */ world) { away = false; pause(); stopThinking(); settle(); running = null; if (world !== w.world || w.wide) ground = groundIn(world); w = freshWorld(world, w.units, world === w.world ? w.beep : undefined); place(); at = 0; past.forget(); show(); }
 
   /** Puts a piece where it was dropped. @param {readonly string[]} rows @param {number} spot */
   function drop(rows, spot) {
@@ -550,7 +573,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (asking) return { back: null, next: { label: '…', ready: false, press: () => {} } };
     if (w.mode === 'draw') return { back: null, next: { label: t('Next'), ready: w.mine.some(Boolean) || w.land.some(Boolean), press: think } };
     if (w.mode === 'half') return { back: null, next: { label: t('Go on'), ready: true, press: goOn } };
-    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world') + (moves ? ' · ' + moves.price() : ''), ready: true, press: bigger } : { ready: true, ...(last() || { label: t('See its planet'), press: visit('planet') }) } };
+    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP || !ending() && w.step < BOARDS - 1 ? { label: t('Grow the world') + (moves ? ' · ' + moves.price() : ''), ready: true, press: bigger } : { ready: true, ...(last() || { label: t('See its planet'), press: visit('planet') }) } };
     if (w.mode === 'planet') return { back: visit('result'), next: { label: t('New game'), ready: true, press: () => again(w.world) } };
     return { back: null, next: null };
   }
@@ -623,7 +646,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }, 'sw-keep');
     return { box, keep, turn: toolButton('turn', t('Turn the pieces'), () => { turns++; lay(); }) };
   }
-  const goalWords = () => [t('Together you win with more living squares than Beep.'), ...((w.step !== LAST_STEP || moves) && whole() < WIDE_STEPS[WIDE_STEPS.length - 1].side ? [t('After this round the world grows to {n} × {n}.', { n: num(whole() * 2) })] : [])];
+  const goalWords = () => [t('Together you win with more living squares than Beep.'), ...((w.step !== LAST_STEP || !ending()) && whole() < WIDE_STEPS[WIDE_STEPS.length - 1].side ? [t('After this round the world grows to {n} × {n}.', { n: num(whole() * 2) })] : [])];
   const lampWords = () => t('Lanterns lit: {a} of {b}', { a: litNow(), b: lamps.length });
   const lampGoal = () => [kids ? t('Life must reach the lanterns within {n} days.', { n: num(rule().wait) }) : t('Life must reach the lanterns within {n} generations.', { n: num(rule().wait) }),
     ...(w.step ? [t('Nobody can draw inside the dashed lines.')] : [])];
@@ -710,7 +733,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? t('You and Pip both won') : t('Beep won the round');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step >= LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: w.step + 1 }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() && !asking && !w.wide ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
+      ...(w.step >= LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: w.step + 1 }), 'sw-verdict')] : []), ...replay(), ...after(w), ...((ending() || w.step >= LAST_STEP && w.step < BOARDS - 1) && !asking && !w.wide?.on ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -781,10 +804,11 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       if (i === w.step) li.setAttribute('aria-current', 'step');
       return li;
     }));
-    score.hidden = !w.rounds.length;
-    if (kids) score.textContent = t('Won {a} of {b}', { a: wins(), b: w.rounds.length }); // children see no points
-    const stars = w.stars.flat().filter(Boolean).length;
-    if (!kids) { score.textContent = `★ ${stars} / ${w.stars.length * STARS}`; score.setAttribute('role', 'img'); score.setAttribute('aria-label', t('Stars: {a} of {b}', { a: stars, b: w.stars.length * STARS })); }
+    const played = w.wide?.islands ? w.step + (w.mode === 'result' || w.mode === 'planet' ? 1 : 0) : w.rounds.length;
+    score.hidden = !played;
+    if (kids) score.textContent = t('Won {a} of {b}', { a: wins(), b: played }); // children see no points
+    const stars = starsNow();
+    if (!kids) { score.textContent = `★ ${stars} / ${played * STARS}`; score.setAttribute('role', 'img'); score.setAttribute('aria-label', t('Stars: {a} of {b}', { a: stars, b: played * STARS })); }
     canvas.setAttribute('aria-label', t('{n} by {n} drawing board', { n: size() }));
     canvas.classList.toggle('is-drawing', !asking && (w.mode === 'draw' || w.mode === 'half'));
     root.dataset.mode = away ? 'planet' : w.mode;
@@ -794,13 +818,14 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     settle(); hand.view.zoom = 1; hand.view.x = hand.view.y = 0; ghost = [];
     barred = '';
     globe?.stop(); globe = null;
-    const own = !away && w.mode === 'planet' && w.board ? { board: w.board, seed: shapedSeed(planetHeights(ground, w.marks, lamps), w.board),
+    const islands = w.wide?.islands ?? (w.board && { board: w.board, marks: w.marks });
+    const own = !away && w.mode === 'planet' && islands ? { board: islands.board, seed: shapedSeed(planetHeights(groundIn(w.world), islands.marks, lampsIn(w.world, LAST_STEP)), islands.board),
       ink: (/** @type {number} */ v) => getComputedStyle(root).getPropertyValue(v === PIP_CELL ? '--sw-pip' : v === BEEP_CELL ? '--sw-beep' : '--sw-you').trim() } : null;
     if (away || own) globe = planetRoom({ t, shelf, calm, button, own });
     play.replaceChildren(globe?.el || desk, side);
     side.replaceChildren(...panel());
     if (view === 'adults' && !globe) {
-      side.prepend(make('p', 'sw-stage', [`${t(stepAt(w.step).name)} · ${w.step + 1} / ${STEPS.length} · ${t(animalIn(w.world).name)}`]));
+      side.prepend(make('p', 'sw-stage', [`${t(stepAt(w.step).name)} · ${w.step + 1} / ${w.wide ? BOARDS : STEPS.length} · ${t(animalIn(w.world).name)}`]));
       if (!tools.el.hidden) side.querySelector('.sw-shapes')?.before(tools.el);
     }
     const head = /** @type {HTMLElement} */ (side.querySelector('h3'));
