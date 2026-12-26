@@ -35,6 +35,7 @@ type intent struct {
 	Signer    string    `json:"signer,omitempty"` // new_key, create_validator: the public half, as it stands on a card
 	From      string    `json:"from,omitempty"`   // move: the validator the stake leaves
 	Name      string    `json:"name,omitempty"`   // create_validator, ask_planet
+	Adult     bool      `json:"adult,omitempty"`  // join_map, ask_planet: the name is for adults
 	Keeps     string    `json:"keeps,omitempty"`  // create_validator: the commission, in percent
 
 	Jobs   []string `json:"jobs,omitempty"`   // offer_jobs. None ends the offer

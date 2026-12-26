@@ -316,6 +316,8 @@ message MsgAskPlanet {
   // A grown game of Life (mining/mining.proto) of 256 by 256 squares or more.
   string world = 2;
   string name = 3;
+  // Whether the name is for adults (Planet.adult_name).
+  bool adult = 4;
 }
 
 message MsgAskPlanetResponse {}
@@ -346,6 +348,8 @@ message MsgFindPlanetResponse {
 message Planet {
   // 0 is the one that came with the chain.
   uint32 id = 1;
+  // A name for everybody. If the owner's own name is for adults, this is a ready one, and theirs is adult_name. So whoever
+  // knows nothing of adult names shows none.
   string name = 2;
   // If it is a continent from a lantern game, the land of that game follows the seed proper after a "~" (realm/shape.go).
   string seed = 3;
@@ -374,6 +378,8 @@ message Planet {
   bool joined = 17;
   sint32 map_east = 18;
   sint32 map_south = 19;
+  // The owner's name for it, if they marked it as one for adults. Only somebody who switched on 18+ may see it.
+  string adult_name = 20;
 }
 
 // MsgJoinMap costs what the NFT of the planet's first land costs. Sent again, it changes the name. It also asks for other
@@ -385,6 +391,8 @@ message MsgJoinMap {
   // A game whose board is 16,384 squares wide.
   string world = 2;
   string name = 3;
+  // Whether the name is for adults (Planet.adult_name).
+  bool adult = 4;
 }
 
 message MsgJoinMapResponse {}
@@ -444,6 +452,7 @@ message Joining {
   repeated Offer offers = 7 [(gogoproto.nullable) = false];
   // When they came, in seconds since 1970.
   int64 drawn = 8;
+  bool adult = 9;
 }
 
 // Traveller is where a player stands on the map of all planets.
@@ -474,6 +483,7 @@ message PlanetAsk {
   // The hash of the board as it was then.
   string board = 5;
   int64 height = 6;
+  bool adult = 7;
 }
 
 message MsgTrip {
@@ -800,7 +810,7 @@ message Player {
 }
 
 message GenesisState {
-  // The whole world follows from these words.
+  // The first planet follows from these words. If there are none, the founder's first lantern game makes it.
   string seed = 1;
   // Micro-dukáty for each new NFT. Half is burned, and half goes to Pip's purse.
   string mint_fee = 2;
@@ -810,6 +820,12 @@ message GenesisState {
   int64 born = 4;
   // Micro-dukáty that the owner of a finished game pays for its planet. Half is burned, and half goes to Pip's purse.
   string planet_fee = 5;
+  // Who made the first planet, or is going to: the chain's first validator (realm/first.go).
+  string founder = 6;
+  // The game that made it, if that was on this chain, the block that recorded it, and its first land.
+  string world = 7;
+  int64 height = 8;
+  uint32 first = 9;
 }
 
 message QuerySpiritRequest {

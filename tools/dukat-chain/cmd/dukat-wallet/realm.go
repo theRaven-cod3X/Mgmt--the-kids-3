@@ -93,7 +93,7 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		if err != nil {
 			return nil, true, err
 		}
-		return &realm.MsgAskPlanet{Owner: from.String(), World: in.World, Name: name}, true, nil
+		return &realm.MsgAskPlanet{Owner: from.String(), World: in.World, Name: name, Adult: in.Adult}, true, nil
 	case "drop_planet":
 		return &realm.MsgDropPlanet{Owner: from.String(), World: in.World}, true, nil
 	case "find_planet":
@@ -244,6 +244,11 @@ type lairView struct {
 	Asleep bool `json:"asleep"` // the sea is there, and the monster is gone
 }
 
+// noLand says why nobody can walk on the first planet yet, and who can change that.
+func noLand(founder string) error {
+	return fmt.Errorf("%s has no land yet. The first six boards that this chain's first validator plays make it: %s", realm.FirstPlanet, founder)
+}
+
 // everything the chain keeps about the big world
 func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealmResponse, lands []realm.LandNFT, animals []realm.AnimalNFT, err error) {
 	q := realm.NewQueryClient(c)
@@ -252,6 +257,9 @@ func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealm
 			return nil, nil, nil, plain(err)
 		}
 		return nil, nil, nil, errors.New("this chain has no big world yet. It comes with a newer chain")
+	}
+	if now.Realm.Seed == "" {
+		return nil, nil, nil, noLand(now.Realm.Founder)
 	}
 	for from := uint32(0); ; {
 		res, err := q.Lands(ctx, &realm.QueryLandsRequest{Planet: planet, From: from})
@@ -331,8 +339,11 @@ func (c *chain) planets(ctx context.Context) (all []realm.Planet, asks []realm.P
 
 func planetName(p realm.Planet) string {
 	name := p.Name
+	if p.AdultName != "" && adultNames.Load() {
+		name = p.AdultName
+	}
 	if p.Root() == 0 {
-		name = "Slovjacko"
+		name = realm.FirstPlanet
 	}
 	return name + partName(p.East, p.South)
 }
@@ -365,6 +376,9 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
 	if err != nil {
 		return nil, plain(err)
+	}
+	if now.Realm.Seed == "" {
+		return nil, noLand(now.Realm.Founder)
 	}
 	status, err := c.Client.Status(ctx)
 	if err != nil {
@@ -401,7 +415,7 @@ type realmNow struct {
 // realmNow is nothing on a chain without the big world.
 func (c *chain) realmNow(ctx context.Context) *realmNow {
 	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
-	if err != nil {
+	if err != nil || now.Realm.Seed == "" {
 		return nil
 	}
 	status, err := c.Client.Status(ctx)

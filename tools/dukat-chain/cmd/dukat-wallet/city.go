@@ -66,6 +66,9 @@ func (c *chain) cities(ctx context.Context, who sdk.AccAddress, only func(planet
 	if err != nil {
 		return nil, errors.New("this chain has no big world yet. It comes with a newer chain")
 	}
+	if first.Realm.Seed == "" {
+		return nil, noLand(first.Realm.Founder)
+	}
 	status, err := c.Client.Status(ctx)
 	if err != nil {
 		return nil, err

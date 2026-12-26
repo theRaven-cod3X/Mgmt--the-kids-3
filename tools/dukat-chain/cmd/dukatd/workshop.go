@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -24,6 +25,7 @@ import (
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 var plainName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$`)
@@ -109,9 +111,9 @@ func identityCommand() *cobra.Command {
 }
 
 func genesisCommand(a *app.App) *cobra.Command {
-	var chainID, at, carryPath string
+	var chainID, at, carryPath, firstPath string
 	var extra []string
-	var quickDays bool
+	var quickDays, readyWorld bool
 	var foundingDays uint64
 	cmd := &cobra.Command{
 		Use:   "genesis CARD.json...",
@@ -141,15 +143,15 @@ func genesisCommand(a *app.App) *cobra.Command {
 				}
 				cards = append(cards, card)
 			}
-			with := app.Start{Members: extra}
-			if carryPath != "" {
-				data, err := os.ReadFile(carryPath)
-				if err != nil {
-					return err
-				}
-				if err := json.Unmarshal(data, &with.Carried); err != nil || with.Carried == nil {
-					return fmt.Errorf("%s was not written by \"workshop carry\"", carryPath)
-				}
+			if carryPath != "" && firstPath != "" || readyWorld && carryPath+firstPath != "" {
+				return errors.New("take only one of --carry, --first-from and --ready-world")
+			}
+			with := app.Start{Members: extra, FounderFirst: !readyWorld}
+			if with.Carried, err = carriedIn(carryPath); err != nil {
+				return err
+			}
+			if with.FirstFrom, err = carriedIn(firstPath); err != nil {
+				return err
 			}
 			var named, members []string
 			for _, c := range cards {
@@ -204,6 +206,13 @@ func genesisCommand(a *app.App) *cobra.Command {
 					cmd.Printf("and its Assembly: %d members, %d verdicts of juries, %d honours\n", len(moved.Members), len(moved.Facts), len(moved.Honours))
 				}
 			}
+			switch before := cmp.Or(with.Carried, with.FirstFrom); {
+			case readyWorld:
+			case before != nil && before.First != nil:
+				cmd.Printf("%s has the land that its founder made on %s\n", realm.FirstPlanet, before.ChainID)
+			default:
+				cmd.Printf("%s waits for its founder: the land of their first six boards becomes the first planet\n", realm.FirstPlanet)
+			}
 			cmd.Printf("sha256 %x\n", sha256.Sum256(data))
 			return nil
 		},
@@ -212,10 +221,27 @@ func genesisCommand(a *app.App) *cobra.Command {
 	cmd.Flags().BoolVar(&quickDays, "quick-days", false, "one of the Assembly's days lasts a minute, to practise votes")
 	cmd.Flags().Uint64Var(&foundingDays, "founding-days", 0, "with --quick-days: how many of these days pass before the first Senate sits down (130, or as on the chain before)")
 	cmd.Flags().StringVar(&carryPath, "carry", "", "what \"workshop carry\" wrote on the chain before")
+	cmd.Flags().StringVar(&firstPath, "first-from", "", "what \"workshop carry\" wrote, of which only the first planet moves and who has a world and a mined board")
+	cmd.Flags().BoolVar(&readyWorld, "ready-world", false, "for a rehearsal: the first planet is there from the first block, and validators earn at once")
 	cmd.Flags().StringSliceVar(&extra, "member", nil, "the public address of one more first member with 100 test dukáty; repeat it for more")
 	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")
 	_ = cmd.MarkFlagRequired("time")
 	return cmd
+}
+
+// carriedIn reads what an earlier chain hands over, or nothing without a file.
+func carriedIn(path string) (c *app.Carried, err error) {
+	if path == "" {
+		return nil, nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(data, &c); err != nil || c == nil {
+		return nil, fmt.Errorf("%s was not written by \"workshop carry\"", path)
+	}
+	return c, nil
 }
 
 func carryCommand() *cobra.Command {

@@ -29,7 +29,7 @@ How sure is this? Perun, Veles, Mokoš, Dažbog and Svarog are named in old chro
 
 ## The world
 
-Nobody stores the world. It follows from a seed, that of the first planet in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 squares to the whole part of 16,384, and then the other parts around it. These are steps of one zoom into the same world.
+Nobody stores the world. It follows from a seed, that of the [first planet](JOINED-MAP.md#the-first-planet), which the chain's founder makes, in whole numbers only, so every computer works out the same squares. The map shows from 32 squares to the whole part of 16,384, and then the other parts around it. These are steps of one zoom into the same world.
 
 The world has 64 × 64 lands of 256 × 256 squares. Three to eight continents grow around as many middles, which the seed places, and straits part them. The sea is a part of the world: in the first age of the world "Pip" about 1,800 of the 4,096 lands have dry ground, and about 1,500 have enough of it to be owned, which is a quarter.
 

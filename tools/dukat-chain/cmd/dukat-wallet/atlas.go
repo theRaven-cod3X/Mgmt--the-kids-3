@@ -78,6 +78,7 @@ type spotView struct {
 	Kind   string `json:"kind"` // player or common
 	Seed   string `json:"seed"`
 	Name   string `json:"name"`
+	Adult  bool   `json:"adult,omitempty"` // its owner gave it a name for adults
 	Mine   bool   `json:"mine,omitempty"`
 	Block  int64  `json:"block,omitempty"` // for a world's continent: the block that recorded the world
 	World  string `json:"world,omitempty"` // which world, if it is this wallet's own
@@ -85,7 +86,7 @@ type spotView struct {
 }
 
 func viewOfSpot(p realm.Planet, who sdk.AccAddress) spotView {
-	one := spotView{Planet: p.Id, East: p.MapEast, South: p.MapSouth, Kind: "common", Seed: p.Seed, Name: planetName(p),
+	one := spotView{Planet: p.Id, East: p.MapEast, South: p.MapSouth, Kind: "common", Seed: p.Seed, Name: planetName(p), Adult: p.AdultName != "",
 		Mine: who != nil && p.Founder == who.String(), Found: who != nil && p.Finder == who.String()}
 	if p.Founder != "" {
 		one.Kind = "player"
@@ -131,6 +132,8 @@ type offerView struct {
 type joiningView struct {
 	World  string      `json:"world"`
 	Name   string      `json:"name"`
+	Own    string      `json:"own"` // the name as its owner wrote it
+	Adult  bool        `json:"adult,omitempty"`
 	Seed   string      `json:"seed,omitempty"` // once the chain has found its land
 	Offers []offerView `json:"offers"`
 	Stale  int64       `json:"stale,omitempty"` // in how many seconds the owner may ask for other places
@@ -186,6 +189,9 @@ func (all *walks) atlas(ctx context.Context, c *chain, who sdk.AccAddress) (any,
 	if len(found) == 0 || !found[0].Joined {
 		return nil, errors.New("this chain has no map of all planets yet. It comes with a newer chain")
 	}
+	if found[0].Seed == "" {
+		return nil, noLand(found[0].Founder)
+	}
 	status, err := c.Client.Status(ctx)
 	if err != nil {
 		return nil, err
@@ -226,7 +232,7 @@ func (all *walks) atlas(ctx context.Context, c *chain, who sdk.AccAddress) (any,
 		v.Around = append(v.Around, one)
 	}
 	for _, j := range s.Joining {
-		one := joiningView{World: j.World, Name: j.Name, Seed: j.Seed, Offers: []offerView{}}
+		one := joiningView{World: j.World, Name: ownName(j.Name, j.World, j.Adult), Own: j.Name, Adult: j.Adult, Seed: j.Seed, Offers: []offerView{}}
 		joined[j.World] = true
 		for _, o := range j.Offers {
 			offer := offerView{o.Kind, viewOfPlace(o.Place), []spotView{}}
@@ -277,7 +283,7 @@ func atlasMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		if err != nil {
 			return nil, true, err
 		}
-		return &realm.MsgJoinMap{Owner: from.String(), World: in.World, Name: name}, true, nil
+		return &realm.MsgJoinMap{Owner: from.String(), World: in.World, Name: name, Adult: in.Adult}, true, nil
 	case "take_place":
 		return &realm.MsgTakePlace{Owner: from.String(), World: in.World, Offer: in.Offer, East: in.East, South: in.South}, true, nil
 	case "move_on":
@@ -289,7 +295,7 @@ func atlasMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 // whereOnMap names a place, as in "2 east and 1 north of Slovjacko".
 func whereOnMap(east, south int32) string {
 	if east == 0 && south == 0 {
-		return "Slovjacko"
+		return realm.FirstPlanet
 	}
 	return partName(east, south)[2:] + " of Slovjacko"
 }

@@ -229,13 +229,13 @@ func gameWords(msgs []sdk.Msg) string {
 		case *realm.MsgGiveShip:
 			return fmt.Sprintf("Give ship %d to %s", m.Id, m.To)
 		case *realm.MsgJoinMap:
-			return "Give world " + short(m.World) + " the name " + m.Name + " on the map of all planets, and a place there if it has none. Everybody can see the name, and it stays for good"
+			return "Give world " + short(m.World) + " the name " + m.Name + " on the map of all planets, and a place there if it has none. " + whoSees(m.Adult)
 		case *realm.MsgTakePlace:
 			return "Lay the planet of world " + short(m.World) + " " + whereOnMap(m.East, m.South) + ", for good"
 		case *realm.MsgMoveOn:
 			return "Move my base to " + whereOnMap(m.East, m.South)
 		case *realm.MsgAskPlanet:
-			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World)
+			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World) + ". " + whoSees(m.Adult)
 		case *realm.MsgDropPlanet:
 			return "Stop looking for the planet of world " + short(m.World) + " and take the fee back"
 		case *realm.MsgFindPlanet:
@@ -610,7 +610,7 @@ func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) e
 		w := &v.Worlds[i]
 		for _, p := range planets {
 			if p.World == w.ID && (w.Planet == nil || p.Joined) {
-				w.Planet = &planetView{ID: p.Id, Name: p.Name, Mine: who != nil && p.Founder == who.String(), Joined: p.Joined}
+				w.Planet = &planetView{ID: p.Id, Name: planetName(p), Mine: who != nil && p.Founder == who.String(), Joined: p.Joined}
 				if w.Planet.Mine && p.Continent() {
 					w.Map = nearby(p, planets, who)
 				}
@@ -618,7 +618,7 @@ func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) e
 		}
 		for _, a := range asks {
 			if a.World == w.ID {
-				w.Sought = &sought{a.Name, inWhole(a.Fee), who != nil && a.Owner == who.String()}
+				w.Sought = &sought{ownName(a.Name, a.World, a.Adult), inWhole(a.Fee), who != nil && a.Owner == who.String()}
 			}
 		}
 		if w.Side >= realm.Side && now.Planet.Joined {

@@ -30,8 +30,9 @@
     <form id="naming" class="step">
       <label for="name">Its name</label>
       <div class="row"><input id="name" maxlength="24" autocomplete="off" spellcheck="false"><button type="button" id="other-name">Another name</button></div>
+      <label class="tick"><input type="checkbox" id="adult"><span><b>Is this name for adults only?</b> Then tick this (18+). Everyone else sees <b id="instead"></b></span></label>
       <p class="wrong" id="wrong" role="alert" hidden></p>
-      <p data-real hidden><b>Everyone can see this name, and it stays for good. Don’t use a real name.</b> <span id="cost"></span></p>
+      <p data-real hidden><b>This name stays on the chain for good, where anyone can read it. Don’t use a real name.</b> <span id="cost"></span></p>
       <div class="row"><button class="go" id="give">Find its place</button><button type="button" id="other-planet" data-practice>Another planet</button><button type="button" id="later" data-real hidden>Later</button></div>
     </form>
     <div id="offers" class="step" hidden></div>
@@ -46,6 +47,7 @@
     <p id="news" role="status"></p>
     <p class="wrong" id="trouble" role="alert" hidden></p>
     <p class="quiet small" data-practice>Every other player here is made up. Your map is kept in this browser only, and nothing goes to the chain. <button id="anew" class="plain">Begin again</button></p>
+    <label class="tick quiet small"><input type="checkbox" id="adults"><span>Show me 18+ names of planets. Off, you see a ready name instead.</span></label>
     <div id="closed" class="step"><p class="quiet small">Connect your wallet to see your place on the real map.</p><button id="connect">Connect Keplr</button>
       <p class="quiet small" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p></div>
     <div class="row"><button id="switch" hidden>Practice map</button><a class="button" href="sail.html" data-real hidden>Harbour</a></div>

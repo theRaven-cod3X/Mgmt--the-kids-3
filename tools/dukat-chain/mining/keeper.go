@@ -54,6 +54,9 @@ type Recorder interface {
 	// Grew notes that somebody moved a world on by so many generations. Began notes a world that did not come through Record.
 	Grew(ctx context.Context, world, who string, generations uint64) error
 	Began(ctx context.Context, world, who string) error
+	// Recorded notes that an account has a world of its own, and Mined that it found a board: a validator needs both to earn.
+	Recorded(ctx context.Context, who sdk.AccAddress) error
+	Mined(ctx context.Context, who sdk.AccAddress) error
 	// BeepsPlans are what the validators' model chose for him yesterday, a letter for each animal, or nothing.
 	BeepsPlans(ctx context.Context) (string, error)
 }
@@ -331,6 +334,9 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	// The owner's own fee pays for the growth. No dukát is made, and no other player's stake is touched.
 	paid, err := k.shareFee(ctx, solver, fee)
 	if err != nil {
+		return nil, err
+	}
+	if err := k.games.Mined(ctx, solver); err != nil {
 		return nil, err
 	}
 	if open.wide() { // found. From the next block on the chain plays the wide board

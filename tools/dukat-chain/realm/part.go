@@ -128,7 +128,7 @@ func (k Keeper) beyond(ctx context.Context, from *site, edge uint32, finder stri
 	now := sdk.UnwrapSDKContext(ctx)
 	seed, tries := PartSeed(root.Seed, east, south)
 	now.GasMeter().ConsumeGas(uint64(tries)*partWork/workPerGas, "look past the edge")
-	to = &site{k, Planet{Name: root.Name, Seed: seed, Founder: root.Founder, Height: now.BlockHeight(), Born: now.BlockTime().Unix(),
+	to = &site{k, Planet{Name: root.Name, AdultName: root.AdultName, Seed: seed, Founder: root.Founder, Height: now.BlockHeight(), Born: now.BlockTime().Unix(),
 		Of: root.Id, East: east, South: south, Finder: finder}, root.rules}
 	to.rules.Seed, to.rules.Born = to.Seed, to.Born
 	return to, true, nil

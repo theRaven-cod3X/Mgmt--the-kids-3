@@ -23,7 +23,7 @@ The chain settles one new continent in each block, in the order in which the gam
 
 ## How an older board joins
 
-1. The owner of a [finished board](LIFE-MINING.md#on-to-the-size-of-a-planet) opens the map and gives the planet a **name**. Everyone can see it, and it stays for good. The page says so before anything is signed, refuses rude words and has names ready. Joining costs 0.01 dukát for the NFT of the first land.
+1. The owner of a [finished board](LIFE-MINING.md#on-to-the-size-of-a-planet) opens the map and gives the planet a **name**. It stays on the chain for good, and the page says so before anything is signed. *Another name* suggests a ready one. A name may be [for adults only](#names-for-adults). Joining costs 0.01 dukát for the NFT of the first land.
 2. The chain looks for the planet's land, at 40 seeds a block, until one has six continents with room for 150 lands each. The seed follows from the board, and what is alive on the board says who lives where, as on a [shared planet](PLANET.md#the-finished-board-makes-the-land).
 3. It draws three places. They stay the same for a week, so asking again changes nothing. If somebody else takes one of them, the owner may ask for new ones at once.
 4. The owner picks one. The planet lies there from that block on, and the owner has a camp on its first land. Common planets that this brings to life appear in the same block.
@@ -31,6 +31,20 @@ The chain settles one new continent in each block, in the order in which the gam
 A planet that was opened from a board of 256 × 256 stays as it is, outside the map. So does a chain's older planet. What captains had found around Slovjacko before the upgrade `joined-map` becomes common planets on the map.
 
 When a [shared planet](PLANET.md) is finished, it waits. The next common planet that comes to life or is found is that one.
+
+## The first planet
+
+Every chain's first planet is called **Slovjacko**, and its name never changes. The chain's founder, who runs its first validator, makes the land: the first world they record there, which is six boards of the [lantern game](LIFE-MINING.md), becomes Slovjacko, in the way in which any other world becomes a continent (`realm/first.go`). Until then nobody can walk there. Others can already play and record worlds, and these wait for their places on the map in the order in which they came.
+
+It is made once. `dukat-fresh.sh` takes the land along, so every later practice chain begins with it. `dukatd workshop genesis --ready-world` begins a chain with a built-in land instead, for rehearsals.
+
+## Names for adults
+
+An owner can mark a name as one for adults (18+) when they give it. The chain then keeps two names: a ready one, made from the world itself, which every page shows, and the owner's own. The own name appears only after somebody switches on *Show me 18+ names of planets* on the map. That is off at first, and holds for all pages of the wallet program on that computer.
+
+The page marks names with rude words by itself. It knows words and no meanings, so it asks the owner plainly. A rude name that somebody signed elsewhere without the mark shows as "Planet 27" on the map. The mark is no lock: the chain is public, so whoever asks a node directly can read both names.
+
+A name has 2 to 24 letters, digits, spaces, hyphens and apostrophes. Vowel signs, as in Hindi and Thai, count as part of their letter, up to three on each.
 
 ## Eight around you
 
@@ -65,4 +79,4 @@ A program let made-up players join who pick evenly among their three places. Wit
 
 ## Not there yet
 
-A way to hide a hurtful name that somebody signed without our page: the map then shows "Planet 27", but other pages still show the name. Nobody but its makers has tried the map, and no board has grown to the full size on a real chain, which takes about 25 hours of searching.
+A way to hide a hurtful name that somebody signed without our page and without the mark for adults: the map then shows "Planet 27", but other pages still show the name. Nobody but its makers has tried the map, and no board has grown to the full size on a real chain, which takes about 25 hours of searching.
