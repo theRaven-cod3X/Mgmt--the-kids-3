@@ -63,13 +63,15 @@ Every pool has its own address, and the community's money never shares a key wit
 
 The Founder's choice of 20 December 2026 (docs/REWARDS-PROPOSAL.md, option A):
 
-- **Validators earn 5% a year** on every bonded dukát. During the founding term the **validators' reserve** pays it: the Assembly moves dukáty there from the treasury once a year, at most 3% of the treasury a year. At 3 million bonded, 5% costs 150,000 dukáty a year, 1.6% of the treasury. What the reserve cannot pay yet stays owed.
+- **Validators earn 5% a year** on every bonded dukát, for the blocks that its validator signed. For a block it did not sign there is no pay, and that part stays in the reserve. During the founding term the **validators' reserve** pays it: the Assembly moves dukáty there from the treasury once a year, at most 3% of the treasury a year. At 3 million bonded, 5% costs at most 150,000 dukáty a year, 1.6% of the treasury. What the reserve cannot pay yet stays owed.
 - **No inflation until the handover** (25 April 2030). Then, or earlier if the reserve holds less than two years of pay, the Assembly sets one yearly rate between 0% and 5%. A fifth of the new dukáty goes to the **contributor pool**; the rest to those who stake.
 - **Fees like Ethereum's (EIP-1559).** On our own chain (`tools/dukat-chain`, on the Cosmos SDK), every transaction pays a base fee in DUKT that rises and falls with demand, at most 12.5% a block; the base fee is **burned** and a tip goes to the validator. A busy chain can burn more than inflation makes.
 - **Training work** for Pip's model is paid per task from the contributor pool, only when at least two independent trainers reach the same result and the auditor accepts it. Never for playing.
-- **Other jobs** (such as answering for Pip, watching over answers and keeping the chronicle) share a hundredth of the contributor pool a day in equal parts, among those whose answer to the day's question agreed with more than half. Before any public chain every paid job needs a second computer ([Charter, Part X](CHARTER.md#part-x-the-validators-and-the-three-proofs)).
-- **New ground for the planet** earns its finder a hundredth of what is free in the contributor pool.
-- On Neutron's testnet, `contracts/dukat-rewards` holds the reserve, the bonds, the 5% and the tasks.
+- **Other jobs** (such as answering for Pip, watching over answers and keeping the chronicle) share two thirds of the contributor pool's budget for the day in equal parts, among those whose answer to the day's question agreed with more than half. Before any public chain every paid job needs a second computer ([Charter, Part X](CHARTER.md#part-x-the-validators-and-the-three-proofs)).
+- **New ground for the planet** earns its finder a quarter of the other third of that budget, or what is left of it. What nobody earns can wait for later finders, up to two days' worth.
+- **The contributor pool's budget for a day** is a 365th of what was free in the pool when the year began and of everything that has come in since. What is not paid stays in the pool, and what is promised for training work is kept aside first.
+- **The fee for growing a world** comes from its owner and is shared in nine parts: six for the solver who found the bigger board, two for the validators by their stake, and one for the contributor pool.
+- On Neutron's testnet, `contracts/dukat-rewards` holds the reserve, the bonds, the 5% and the tasks. That contract pays every bonded dukát and does not look at signed blocks.
 
 ## What does not change
 
