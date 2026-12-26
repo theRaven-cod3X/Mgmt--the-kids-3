@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Mga board na nahanap sa chain na ito: {0}. Mga natanggap na bayad: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Hindi ito kailanman humihingi ng mas malaking board nang kusa. Sa sarili mong mga mundo, sarili mong bayad lang ang bumabalik, kaya huwag umasa ng kita. Walang halaga ang mga test coin.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Hinahanap ng awtomatikong pagmimina ang board at kusa nitong tinatapos ang paglaki.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Pumirma para magsimula. Ang transaksyong iyon at ang bloke nito ang pumipili ng hayop, mga parol, at kung paano gumuhit sina Pip at Beep.',
+	'Begin on the chain': 'Magsimula sa chain',
+	'Practise first': 'Magsanay muna',
+	'The chain chose this world.': 'Pinili ng chain ang mundong ito.',
+	'A practice game. It stays on this device.': 'Larong pagsasanay. Nananatili ito sa device na ito.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Sumusunod ang mga kulay sa tuntunin ng laro: kinukuha ng bagong parisukat ang kulay ng karamihan sa mga magulang nito.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Masyadong malaki ang file na ito para maging imbitasyon.',
 	'A part of the app is missing. Install it again.': 'May kulang na bahagi ang app. I-install ito ulit.',
 	'World {0}': 'Mundo {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Ilagay ang laro ko ng mga parol sa chain, kasama ang lahat ng anim na guhit, para makita ng lahat'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Ilagay ang laro ko ng mga parol sa chain, kasama ang lahat ng anim na guhit, para makita ng lahat',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Magsimula ng laro ng mga parol. Ang transaksyong ito at ang bloke nito ang pumipili ng mundo, mga parol nito, at kung paano maglaro sina Pip at Beep'
 };

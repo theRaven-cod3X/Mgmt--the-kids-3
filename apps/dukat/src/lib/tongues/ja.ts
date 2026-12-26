@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'このチェーンで見つけた盤：{0}。受け取った手数料：{1} DUKT。',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': '自分から大きな盤を求めることはありません。自分の世界では自分が払った手数料が戻るだけなので、利益は期待しないでください。テストコインに価値はありません。',
 	'Automatic mining looks for the board and finishes the growth by itself.': '自動マイニングが盤を探し、成長まで自動で終わらせます。',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': '署名して始めます。その取引とブロックが、動物とランタン、PipとBeepの描き方を決めます。',
+	'Begin on the chain': 'チェーンで始める',
+	'Practise first': 'まず練習する',
+	'The chain chose this world.': 'チェーンがこの世界を選びました。',
+	'A practice game. It stays on this device.': '練習ゲームです。この端末だけに残ります。',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '色はゲームの規則に従います。新しいマスは、親の多いほうの色になります。'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'このファイルは招待状にしては大きすぎます。',
 	'A part of the app is missing. Install it again.': 'アプリの一部がありません。もう一度インストールしてください。',
 	'World {0}': '世界 {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': '自分のランタンのゲームを、六つの絵すべてとともに、だれでも見られるようチェーンに載せる'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': '自分のランタンのゲームを、六つの絵すべてとともに、だれでも見られるようチェーンに載せる',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'ランタンのゲームを始める。この取引とブロックが、世界とランタン、PipとBeepの遊び方を決めます'
 };

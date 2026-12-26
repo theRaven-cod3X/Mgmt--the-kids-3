@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'صفحه‌های پیداشده در این زنجیره: {0}. کارمزد دریافتی: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'خودش هرگز صفحهٔ بزرگ‌تری نمی‌خواهد. برای جهان‌های خودت فقط کارمزد خودت برمی‌گردد، پس انتظار سود نداشته باش. سکه‌های آزمایشی هیچ ارزشی ندارند.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'استخراج خودکار دنبال صفحه می‌گردد و رشد را خودش تمام می‌کند.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'برای شروع امضا کن. آن تراکنش و بلوکش حیوان، فانوس‌ها و شیوهٔ کشیدن Pip و Beep را انتخاب می‌کنند.',
+	'Begin on the chain': 'شروع روی زنجیره',
+	'Practise first': 'اول تمرین کن',
+	'The chain chose this world.': 'زنجیره این دنیا را انتخاب کرد.',
+	'A practice game. It stays on this device.': 'یک بازی تمرینی. روی همین دستگاه می‌ماند.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'رنگ‌ها از قاعدهٔ بازی پیروی می‌کنند: خانهٔ تازه رنگ بیشترِ والدینش را می‌گیرد.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'این فایل برای یک دعوت‌نامه زیادی بزرگ است.',
 	'A part of the app is missing. Install it again.': 'بخشی از برنامه کم است. دوباره نصبش کن.',
 	'World {0}': 'جهان {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'گذاشتن بازی فانوس‌های من روی زنجیره، با هر شش نقاشی، تا همه ببینند'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'گذاشتن بازی فانوس‌های من روی زنجیره، با هر شش نقاشی، تا همه ببینند',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'شروع یک بازی فانوس. این تراکنش و بلوکش دنیا، فانوس‌هایش و شیوهٔ بازی Pip و Beep را انتخاب می‌کنند'
 };

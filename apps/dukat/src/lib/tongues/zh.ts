@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': '在这条链上找到的棋盘：{0}。收到的费用：{1} DUKT。',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': '它从不自己要求更大的棋盘。对于你自己的世界，回来的只是你自己付的费用，所以不要指望赚钱。测试币没有任何价值。',
 	'Automatic mining looks for the board and finishes the growth by itself.': '自动挖矿会寻找棋盘，并自动完成生长。',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': '签名即可开始。这笔交易和它所在的区块会选定动物、灯笼，以及 Pip 和 Beep 的画法。',
+	'Begin on the chain': '在链上开始',
+	'Practise first': '先练习',
+	'The chain chose this world.': '这个世界由链选定。',
+	'A practice game. It stays on this device.': '练习游戏，只留在这台设备上。',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '颜色按游戏规则来：新格子取多数父母的颜色。'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': '这个文件太大了，不可能是邀请。',
 	'A part of the app is missing. Install it again.': '应用缺了一部分。请重新安装。',
 	'World {0}': '世界 {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': '把我的灯笼游戏连同全部六幅画放到链上，让所有人都能看到'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': '把我的灯笼游戏连同全部六幅画放到链上，让所有人都能看到',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': '开始一局灯笼游戏。这笔交易和它所在的区块会选定世界、灯笼，以及 Pip 和 Beep 的玩法'
 };

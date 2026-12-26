@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Số bàn tìm được trên chuỗi này: {0}. Phí đã nhận: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Nó không bao giờ tự yêu cầu bàn lớn hơn. Với thế giới của chính bạn, chỉ có phí của bạn quay lại, nên đừng mong có lãi. Xu thử nghiệm không có giá trị gì.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Đào tự động tìm bàn và tự hoàn tất việc lớn lên.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Ký để bắt đầu. Giao dịch đó và khối của nó chọn con vật, các đèn lồng và cách Pip và Beep vẽ.',
+	'Begin on the chain': 'Bắt đầu trên chuỗi',
+	'Practise first': 'Luyện tập trước',
+	'The chain chose this world.': 'Chuỗi đã chọn thế giới này.',
+	'A practice game. It stays on this device.': 'Một ván luyện tập. Nó ở lại trên thiết bị này.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Màu sắc theo luật của trò chơi: ô mới lấy màu của phần lớn cha mẹ nó.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tệp này quá lớn để là một lời mời.',
 	'A part of the app is missing. Install it again.': 'Thiếu một phần của ứng dụng. Hãy cài lại.',
 	'World {0}': 'Thế giới {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Đưa trò đèn lồng của tôi lên chuỗi, với cả sáu bức vẽ, cho mọi người cùng xem'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Đưa trò đèn lồng của tôi lên chuỗi, với cả sáu bức vẽ, cho mọi người cùng xem',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Bắt đầu một ván đèn lồng. Giao dịch này và khối của nó chọn thế giới, các đèn lồng và cách Pip và Beep chơi'
 };

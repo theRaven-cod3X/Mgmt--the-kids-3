@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Dosky nájdené na tomto reťazci: {0}. Prijaté poplatky: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Sama o väčšiu dosku nikdy nežiada. Pri tvojich vlastných svetoch sa vracia iba tvoj vlastný poplatok, takže nečakaj zisk. Testovacie mince nemajú žiadnu hodnotu.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatická ťažba nájde dosku a rast dokončí sama.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Podpíš a začni. Táto transakcia a jej blok vyberú zviera, lampáše a to, ako budú Pip a Beep kresliť.',
+	'Begin on the chain': 'Začať na reťazci',
+	'Practise first': 'Najprv trénovať',
+	'The chain chose this world.': 'Tento svet vybral reťazec.',
+	'A practice game. It stays on this device.': 'Cvičná hra. Ostáva na tomto zariadení.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Farby sa riadia pravidlom hry: nové políčko má farbu väčšiny svojich rodičov.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tento súbor je na pozvánku priveľký.',
 	'A part of the app is missing. Install it again.': 'Časť aplikácie chýba. Nainštaluj ju znova.',
 	'World {0}': 'Svet {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Dať moju hru s lampášmi na reťazec, so všetkými šiestimi kresbami, aby ju každý videl'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Dať moju hru s lampášmi na reťazec, so všetkými šiestimi kresbami, aby ju každý videl',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Začať hru s lampášmi. Táto transakcia a jej blok vyberú svet, jeho lampáše a to, ako budú Pip a Beep hrať'
 };

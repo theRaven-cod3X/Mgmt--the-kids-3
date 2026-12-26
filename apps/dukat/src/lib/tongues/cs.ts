@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Desky nalezené na tomto řetězci: {0}. Přijaté poplatky: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Sama o větší desku nikdy nežádá. U tvých vlastních světů se vrací jen tvůj vlastní poplatek, takže nečekej zisk. Testovací mince nemají žádnou hodnotu.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatická těžba najde desku a růst dokončí sama.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Podepiš a začni. Ta transakce a její blok vyberou zvíře, lucerny a to, jak budou Pip a Beep kreslit.',
+	'Begin on the chain': 'Začít na řetězci',
+	'Practise first': 'Nejdřív trénovat',
+	'The chain chose this world.': 'Tento svět vybral řetězec.',
+	'A practice game. It stays on this device.': 'Cvičná hra. Zůstane na tomto zařízení.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Barvy se řídí pravidlem hry: nové políčko má barvu většiny svých rodičů.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tenhle soubor je na pozvánku moc velký.',
 	'A part of the app is missing. Install it again.': 'Část aplikace chybí. Nainstaluj ji znovu.',
 	'World {0}': 'Svět {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Dát mou hru s lucernami na řetězec, se všemi šesti kresbami, aby ji každý viděl'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Dát mou hru s lucernami na řetězec, se všemi šesti kresbami, aby ji každý viděl',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Začít hru s lucernami. Tato transakce a její blok vyberou svět, jeho lucerny a to, jak budou Pip a Beep hrát'
 };

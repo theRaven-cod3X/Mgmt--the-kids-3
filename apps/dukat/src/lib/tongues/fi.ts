@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Tältä ketjulta löydetyt laudat: {0}. Saadut maksut: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Se ei koskaan itse pyydä suurempaa lautaa. Omista maailmoistasi palaa vain oma maksusi, joten älä odota voittoa. Testikolikot eivät ole minkään arvoisia.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automaattinen louhinta etsii laudan ja saattaa kasvun valmiiksi itse.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Aloita allekirjoittamalla. Se tapahtuma ja sen lohko valitsevat eläimen, lyhdyt ja sen, miten Pip ja Beep piirtävät.',
+	'Begin on the chain': 'Aloita ketjussa',
+	'Practise first': 'Harjoittele ensin',
+	'The chain chose this world.': 'Ketju valitsi tämän maailman.',
+	'A practice game. It stays on this device.': 'Harjoituspeli. Se pysyy tällä laitteella.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Värit seuraavat pelin sääntöä: uusi ruutu saa useimpien vanhempiensa värin.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Tämä tiedosto on liian suuri kutsuksi.',
 	'A part of the app is missing. Install it again.': 'Sovelluksesta puuttuu osa. Asenna se uudelleen.',
 	'World {0}': 'Maailma {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Viedä lyhtypelini ketjuun, kaikki kuusi piirrosta mukana, kaikkien nähtäväksi'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Viedä lyhtypelini ketjuun, kaikki kuusi piirrosta mukana, kaikkien nähtäväksi',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Aloita lyhtypeli. Tämä tapahtuma ja sen lohko valitsevat maailman, sen lyhdyt ja sen, miten Pip ja Beep pelaavat'
 };

@@ -123,6 +123,13 @@
 	});
 
 	let film = $state<Film | null>(null);
+	/** Signs for a new lantern game, and gives the world that the chain chose. */
+	async function begin() {
+		wrong = '';
+		const landed = await app.sign({ do: 'begin_lanterns' }, t('The chain chose this world.'));
+		if (landed) await look();
+		return landed?.number;
+	}
 	/** Hands in a finished lantern game: what was drawn in it. The chain plays it again and keeps the world. */
 	async function finish(played: { number: number; drawings: { drawn: string; added: string }[] }) {
 		wrong = '';
@@ -351,7 +358,7 @@
 
 <div class="lantern-room" bind:this={room}>
 {#if view === 'play' && world && now}<Kept {world} {next} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
-{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}><Lanterns finish={me ? finish : undefined} /></div>{/if}
+{:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>{#key me}<Lanterns finish={me ? finish : undefined} begun={game?.begun} begin={me ? begin : undefined} />{/key}</div>{/if}
 <div class="below">
 <div class="head">
 	<h1>{t('Create the block world')}</h1>

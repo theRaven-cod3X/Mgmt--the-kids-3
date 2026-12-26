@@ -95,6 +95,8 @@ type Puzzle struct {
 	Board []byte
 	// Drawing is what the owner drew on the next board, or nothing (hand.go).
 	Drawing []byte
+	// Chance is what the transaction that asked for this board came to (chance.go).
+	Chance []byte
 	// Beep says that he plays on this world, as he does on every one from a lantern game.
 	Beep bool
 }
@@ -140,6 +142,9 @@ func (p Puzzle) seed(nonce uint64) [32]byte {
 	text := fmt.Appendf(nil, "pip-mining/1\n%s\n%s\n%s\n%s\n%d", p.Chain, p.World, p.Head, p.Solver, nonce)
 	if len(p.Drawing) > 0 {
 		text = fmt.Appendf(text, "\ndrawn %x", Drawn(p.Drawing))
+	}
+	if len(p.Chance) > 0 {
+		text = fmt.Appendf(text, "\nchance %x", p.Chance)
 	}
 	return sha256.Sum256(text)
 }

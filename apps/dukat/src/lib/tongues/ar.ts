@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'الألواح التي وُجدت على هذه السلسلة: {0}. الرسوم المستلمة: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'لا يطلب بنفسه لوحًا أكبر أبدًا. في عوالمك أنت يعود إليك رسمك فقط، فلا تتوقع ربحًا. عملات الاختبار لا قيمة لها.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'يبحث التعدين التلقائي عن اللوح ويُتم النمو من تلقاء نفسه.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'وقّع لتبدأ. تلك المعاملة وكتلتها تختاران الحيوان والفوانيس وكيف يرسم Pip وBeep.',
+	'Begin on the chain': 'ابدأ على السلسلة',
+	'Practise first': 'تدرّب أولًا',
+	'The chain chose this world.': 'اختارت السلسلة هذا العالم.',
+	'A practice game. It stays on this device.': 'لعبة تدريب. تبقى على هذا الجهاز.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'تتبع الألوان قاعدة اللعبة: يأخذ المربع الجديد لون معظم والديه.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'هذا الملف أكبر من أن يكون دعوة.',
 	'A part of the app is missing. Install it again.': 'ينقص جزء من التطبيق. ثبّته من جديد.',
 	'World {0}': 'العالم {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'وضع لعبة الفوانيس الخاصة بي على السلسلة، مع الرسوم الستة كلها، ليراها الجميع'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'وضع لعبة الفوانيس الخاصة بي على السلسلة، مع الرسوم الستة كلها، ليراها الجميع',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'بدء لعبة فوانيس. هذه المعاملة وكتلتها تختاران العالم وفوانيسه وكيف يلعب Pip وBeep'
 };

@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Plansze znalezione na tym łańcuchu: {0}. Otrzymane opłaty: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Samo nigdy nie prosi o większą planszę. Przy twoich własnych światach wraca tylko twoja własna opłata, więc nie licz na zysk. Monety testowe nie są nic warte.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatyczne kopanie szuka planszy i samo kończy wzrost.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Podpisz, aby zacząć. Ta transakcja i jej blok wybierają zwierzę, latarnie i to, jak rysują Pip i Beep.',
+	'Begin on the chain': 'Zacznij w łańcuchu',
+	'Practise first': 'Najpierw poćwicz',
+	'The chain chose this world.': 'Ten świat wybrał łańcuch.',
+	'A practice game. It stays on this device.': 'Gra ćwiczebna. Zostaje na tym urządzeniu.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Kolory idą za regułą gry: nowe pole przyjmuje kolor większości swoich rodziców.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Ten plik jest za duży na zaproszenie.',
 	'A part of the app is missing. Install it again.': 'Brakuje części aplikacji. Zainstaluj ją ponownie.',
 	'World {0}': 'Świat {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Umieścić moją grę z lampionami w łańcuchu, ze wszystkimi sześcioma rysunkami, żeby każdy ją widział'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Umieścić moją grę z lampionami w łańcuchu, ze wszystkimi sześcioma rysunkami, żeby każdy ją widział',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Rozpoczęcie gry z latarniami. Ta transakcja i jej blok wybierają świat, jego latarnie i to, jak grają Pip i Beep'
 };

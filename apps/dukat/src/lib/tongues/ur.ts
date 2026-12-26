@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'اس زنجیر پر ملے تختے: {0}۔ ملی ہوئی فیس: {1} DUKT۔',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'یہ خود کبھی بڑا تختہ نہیں مانگتا۔ آپ کی اپنی دنیاؤں میں صرف آپ کی اپنی فیس واپس آتی ہے، اس لیے منافع کی توقع نہ رکھیں۔ آزمائشی سکوں کی کوئی قیمت نہیں۔',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'خودکار مائننگ تختہ ڈھونڈتی ہے اور بڑھنے کا عمل خود مکمل کرتی ہے۔',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'شروع کرنے کے لیے دستخط کریں۔ وہ لین دین اور اس کا بلاک جانور، لالٹینیں اور Pip اور Beep کے بنانے کا طریقہ چنتے ہیں۔',
+	'Begin on the chain': 'زنجیر پر شروع کریں',
+	'Practise first': 'پہلے مشق کریں',
+	'The chain chose this world.': 'زنجیر نے یہ دنیا چنی۔',
+	'A practice game. It stays on this device.': 'مشق کا کھیل۔ یہ اسی آلے پر رہتا ہے۔',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'رنگ کھیل کے اصول پر چلتے ہیں: نیا خانہ اپنے زیادہ تر والدین کا رنگ لیتا ہے۔'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'یہ فائل دعوت نامے کے لیے بہت بڑی ہے۔',
 	'A part of the app is missing. Install it again.': 'ایپ کا ایک حصہ غائب ہے۔ اسے دوبارہ انسٹال کریں۔',
 	'World {0}': 'دنیا {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'میرا لالٹینوں والا کھیل چھ کی چھ تصویروں کے ساتھ چین پر رکھنا، تاکہ سب دیکھ سکیں'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'میرا لالٹینوں والا کھیل چھ کی چھ تصویروں کے ساتھ چین پر رکھنا، تاکہ سب دیکھ سکیں',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'لالٹین کا کھیل شروع کرنا۔ یہ لین دین اور اس کا بلاک دنیا، اس کی لالٹینیں اور Pip اور Beep کے کھیلنے کا طریقہ چنتے ہیں'
 };

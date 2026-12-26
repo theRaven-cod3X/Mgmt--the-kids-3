@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': '이 체인에서 찾은 판: {0}. 받은 수수료: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': '스스로 더 큰 판을 요청하는 일은 없어요. 내 세계에서는 내가 낸 수수료만 돌아오니 이익은 기대하지 마세요. 테스트 코인은 아무 가치가 없어요.',
 	'Automatic mining looks for the board and finishes the growth by itself.': '자동 채굴이 판을 찾고 성장까지 스스로 마쳐요.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': '서명하면 시작합니다. 그 거래와 블록이 동물과 등불, Pip과 Beep이 그리는 방식을 정합니다.',
+	'Begin on the chain': '체인에서 시작',
+	'Practise first': '먼저 연습하기',
+	'The chain chose this world.': '체인이 이 세계를 골랐습니다.',
+	'A practice game. It stays on this device.': '연습 게임입니다. 이 기기에만 남습니다.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': '색은 게임의 규칙을 따라요. 새 칸은 부모 중 더 많은 쪽의 색을 받아요.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': '이 파일은 초대장이라기엔 너무 커요.',
 	'A part of the app is missing. Install it again.': '앱의 일부가 빠졌어요. 다시 설치하세요.',
 	'World {0}': '세계 {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': '내 등불 게임을 그림 여섯 장과 함께 모두가 볼 수 있게 체인에 올리기'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': '내 등불 게임을 그림 여섯 장과 함께 모두가 볼 수 있게 체인에 올리기',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': '등불 게임 시작. 이 거래와 블록이 세계와 등불, Pip과 Beep이 노는 방식을 정합니다'
 };

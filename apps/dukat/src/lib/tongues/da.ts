@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Brætter fundet på denne kæde: {0}. Modtagne gebyrer: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Det beder aldrig selv om et større bræt. For dine egne verdener kommer kun dit eget gebyr tilbage, så forvent ingen gevinst. Testmønter er intet værd.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatisk mining finder brættet og gør væksten færdig af sig selv.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Skriv under for at begynde. Den transaktion og dens blok vælger dyret, lygterne og hvordan Pip og Beep tegner.',
+	'Begin on the chain': 'Begynd på kæden',
+	'Practise first': 'Øv først',
+	'The chain chose this world.': 'Kæden valgte denne verden.',
+	'A practice game. It stays on this device.': 'Et øvespil. Det bliver på denne enhed.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Farverne følger spillets egen regel: et nyt felt tager farven fra de fleste af sine forældre.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Denne fil er for stor til en invitation.',
 	'A part of the app is missing. Install it again.': 'En del af appen mangler. Installér den igen.',
 	'World {0}': 'Verden {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Sætte mit lanternespil på kæden, med alle seks tegninger, så alle kan se det'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Sætte mit lanternespil på kæden, med alle seks tegninger, så alle kan se det',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Begynd et lygtespil. Denne transaktion og dens blok vælger verdenen, dens lygter og hvordan Pip og Beep spiller'
 };

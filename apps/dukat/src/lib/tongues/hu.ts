@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Ezen a láncon talált táblák: {0}. Kapott díjak: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Magától soha nem kér nagyobb táblát. A saját világaidnál csak a saját díjad jön vissza, ezért ne várj nyereséget. A tesztérmék semmit sem érnek.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Az automatikus bányászat megkeresi a táblát, és magától befejezi a növekedést.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Írd alá a kezdéshez. Az a tranzakció és a blokkja választja ki az állatot, a lámpásokat és azt, hogyan rajzol Pip és Beep.',
+	'Begin on the chain': 'Kezdés a láncon',
+	'Practise first': 'Előbb gyakorlok',
+	'The chain chose this world.': 'Ezt a világot a lánc választotta.',
+	'A practice game. It stays on this device.': 'Gyakorló játék. Ezen az eszközön marad.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'A színek a játék szabályát követik: az új mező a legtöbb szülője színét kapja.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Ez a fájl túl nagy egy meghívóhoz.',
 	'A part of the app is missing. Install it again.': 'Az alkalmazás egy része hiányzik. Telepítsd újra.',
 	'World {0}': 'Világ: {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'A lámpásos játékom felvétele a láncra, mind a hat rajzzal, hogy mindenki lássa'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'A lámpásos játékom felvétele a láncra, mind a hat rajzzal, hogy mindenki lássa',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Lámpásos játék kezdése. Ez a tranzakció és a blokkja választja ki a világot, a lámpásait és azt, hogyan játszik Pip és Beep'
 };

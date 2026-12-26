@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Ubao zilizopatikana kwenye mnyororo huu: {0}. Ada zilizopokelewa: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Haiombi kamwe ubao mkubwa zaidi yenyewe. Kwa ulimwengu wako mwenyewe ada yako mwenyewe tu ndiyo inayorudi, kwa hiyo usitarajie faida. Sarafu za majaribio hazina thamani yoyote.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Uchimbaji wa kiotomatiki unatafuta ubao na kumaliza ukuaji wenyewe.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Saini ili uanze. Muamala huo na bloku yake huchagua mnyama, taa na jinsi Pip na Beep wanavyochora.',
+	'Begin on the chain': 'Anza kwenye mnyororo',
+	'Practise first': 'Fanya mazoezi kwanza',
+	'The chain chose this world.': 'Mnyororo ulichagua ulimwengu huu.',
+	'A practice game. It stays on this device.': 'Mchezo wa mazoezi. Unabaki kwenye kifaa hiki.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Rangi zake hufuata kanuni ya mchezo: mraba mpya huchukua rangi ya wazazi wake wengi.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Faili hii ni kubwa mno kuwa mwaliko.',
 	'A part of the app is missing. Install it again.': 'Sehemu ya programu inakosekana. Isakinishe tena.',
 	'World {0}': 'Ulimwengu {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Kuweka mchezo wangu wa taa kwenye mnyororo, pamoja na michoro yote sita, ili kila mtu auone'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Kuweka mchezo wangu wa taa kwenye mnyororo, pamoja na michoro yote sita, ili kila mtu auone',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Kuanza mchezo wa taa. Muamala huu na bloku yake huchagua ulimwengu, taa zake na jinsi Pip na Beep wanavyocheza'
 };

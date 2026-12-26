@@ -4,6 +4,7 @@
 // The page around it says what the chain does with the world, and signs. Here nothing is sent.
 import { CORNER, HAND, handText, onNew } from './hand.js';
 import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, toolRow, turned } from './rules/board-tools.js';
+import { sidesOf } from './lantern-land.js';
 import { PIP_CELL } from './rules/duel.js';
 import { BEEP_CELL, STEPS, costOf, patternsOf } from './rules/world-rules.js';
 import { GROUND, STARS, codeOf, groundIn, kindsOf, lampsIn } from './rules/world-seed.js';
@@ -22,6 +23,10 @@ import { lampOn, soilOn, squaresOn } from './rules/shared-world.js';
  * @property {number} side
  * @property {string} [now] whose each square is, one digit each
  * @property {string} [points] a wider board, as 512 by 512 points
+ * @property {string} [pips] the same for Pip's squares, and for Beep's
+ * @property {string} [beeps]
+ * @property {number[]} [held] how many squares of it the player, Pip and Beep hold
+ * @property {string} [corner] the last squares of a wider board, where the next drawing begins
  * @property {string} [land] where life has been in the game
  * @property {string} [lamps] whose life lit each lantern
  */
@@ -38,7 +43,7 @@ export function keptWorld({ you, t, calm = false, fresh }) {
   let looks = null;
   let drawing = false, said = ''; // on the drawing board, and what the panel says now
   let board = new Uint8Array(0), floor = new Uint8Array(0);
-  /** @type {Uint8Array | null} how much lives behind each point of a wide board */
+  /** @type {ReturnType<typeof sidesOf> | null} how much lives behind each point of a wide board, and whose it is */
   let points = null;
   let field = new Uint8Array(FIELD), fieldFloor = new Uint8Array(FIELD); // the corner where the old board ends
   let mine = new Uint8Array(FIELD), plot = ''; // the drawing, and which board it is for
@@ -177,13 +182,13 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     }
     counts();
   }
-  const held = (/** @type {number} */ who) => board.reduce((sum, v) => sum + (v === who ? 1 : 0), 0);
+  const held = (/** @type {number} */ who) => (points ? (looks?.held ?? [])[[1, PIP_CELL, BEEP_CELL].indexOf(who)] ?? 0 : board.reduce((sum, v) => sum + (v === who ? 1 : 0), 0));
   function counts() {
     const part = (/** @type {string} */ cls, /** @type {string} */ label, /** @type {number} */ n) => make('span', cls, [make('i', ''), make('span', '', [label]), make('b', '', [num(n)])]);
     const list = [];
     if (drawing) { ink.textContent = t('Squares left: {n}', { n: num(left()) }); list.push(part('sw-mine', t('You'), used()), ink); }
     else {
-      if (looks && !points) list.push(part('sw-mine', t('You'), held(1)), part('sw-his', 'Pip', held(PIP_CELL)), ...(kept?.lanterns ? [part('sw-beeps', 'Beep', held(BEEP_CELL))] : []));
+      if (looks && (!points || looks.held)) list.push(part('sw-mine', t('You'), held(1)), part('sw-his', 'Pip', held(PIP_CELL)), ...(kept?.lanterns ? [part('sw-beeps', 'Beep', held(BEEP_CELL))] : []));
       list.push(make('span', 'sw-when', [wide(looks?.side ?? kept?.side ?? 0)]));
       if (kept?.lanterns && looks?.lamps) {
         const lit = bytes(looks.lamps), ours = lit.filter((by) => by && by !== BEEP_CELL).length, lamp = make('span', 'sw-lamps', [make('i', ''), make('b', '', [`${ours} / ${lit.length}`])]);
@@ -193,7 +198,7 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     }
     key.replaceChildren(...list);
     const life = /** @type {HTMLElement | null} */ (side.querySelector('.sw-life'));
-    if (life && !points) {
+    if (life) {
       const [yours, pips, beeps] = [1, PIP_CELL, BEEP_CELL].map(held), two = yours + pips;
       life.style.setProperty('--sw-now', `${two + beeps ? (two / (two + beeps)) * 100 : 50}%`);
       life.style.setProperty('--sw-share', `${two ? (yours / two) * 100 : 50}%`);
@@ -201,6 +206,7 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     }
     for (const one of /** @type {NodeListOf<HTMLElement>} */ (side.querySelectorAll('.sw-shapes [data-cost]'))) one.classList.toggle('is-dear', Number(one.dataset.cost) > left());
   }
+  const cell = (/** @type {string | undefined} */ c) => { const v = Number(c || 0); return v && v < PIP_CELL ? 1 : v; };
   /** What lies under the board, and the corner of it where the next drawing goes. */
   function lay() {
     if (!kept || !looks) return;
@@ -210,18 +216,20 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     const kind = (/** @type {number} */ x, /** @type {number} */ y) => (land && x < GROUND && y < GROUND ? land[y * GROUND + x] : 0);
     floor = Uint8Array.from({ length: shown * shown }, (_, i) => kind(Math.floor((i % shown) * n / shown), Math.floor(Math.floor(i / shown) * n / shown)));
     soilOn(soil, floor);
-    points = looks.points ? bytes(looks.points) : null;
-    board = points || !looks.now ? new Uint8Array(shown * shown) : Uint8Array.from(looks.now, (c) => { const v = Number(c); return v && v < PIP_CELL ? 1 : v; });
+    points = looks.points ? sidesOf(looks) : null;
+    board = points || !looks.now ? new Uint8Array(shown * shown) : Uint8Array.from(looks.now, cell);
     if (points) tint();
     const from = n - CORNER, spot = (/** @type {number} */ i) => [from + i % HAND, from + Math.floor(i / HAND)];
     fieldFloor = Uint8Array.from({ length: FIELD }, (_, i) => { const [x, y] = spot(i); return kind(x, y); });
     soilOn(fieldSoil, fieldFloor);
-    field = Uint8Array.from({ length: FIELD }, (_, i) => { const [x, y] = spot(i); return points || onNew(i) ? 0 : board[y * n + x]; });
+    field = Uint8Array.from({ length: FIELD }, (_, i) => { const [x, y] = spot(i); return onNew(i) ? 0 : points ? cell(looks?.corner?.[Math.floor(i / HAND) * CORNER + i % HAND]) : board[y * n + x]; });
   }
-  /** A point of a wide board stands for up to 1,024 squares, and few of them live at once. The chain keeps which live, not whose they are. */
+  /** A point of a wide board stands for up to 1,024 squares, and few of them live at once. It takes the colour of whoever has the most there. */
   function tint() {
-    const colour = parseInt(css('--sw-you').slice(1), 16) || 0x7FE9D8, all = new ImageData(POINTS, POINTS);
-    points?.forEach((v, i) => { if (v) all.data.set([colour >> 16, (colour >> 8) & 255, colour & 255, Math.min(255, 38 + Math.sqrt(v / 100) * 255)], i * 4); });
+    if (!points) return;
+    const { lives, whose } = points, of = (/** @type {string} */ name) => parseInt(css(name).slice(1), 16), all = new ImageData(POINTS, POINTS);
+    const mine = of('--sw-you') || 0x7FE9D8, pips = of('--sw-pip'), beeps = of('--sw-beep');
+    lives.forEach((v, i) => { const colour = whose[i] === BEEP_CELL ? beeps : whose[i] === PIP_CELL ? pips : mine; if (v) all.data.set([colour >> 16, (colour >> 8) & 255, colour & 255, Math.min(255, 38 + Math.sqrt(v / 100) * 255)], i * 4); });
     dots.width = dots.height = POINTS;
     /** @type {CanvasRenderingContext2D} */ (dots.getContext('2d')).putImageData(all, 0, 0);
   }
@@ -249,9 +257,9 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     const bar = document.createElement('progress');
     if (now.progress) { bar.max = now.progress.of; bar.value = now.progress.done; bar.setAttribute('aria-label', now.title); }
     const press = next ? { label: t('Grow the world'), act: () => show(true) } : now.press && { label: now.press.label, act };
-    const beeps = held(BEEP_CELL), won = board.some(Boolean) ? held(1) + held(PIP_CELL) > beeps : null; // of a wide board the chain keeps only what lives
+    const beeps = held(BEEP_CELL), won = looks?.held || board.some(Boolean) ? held(1) + held(PIP_CELL) > beeps : null;
     const head = !game ? [] : won === null ? [sides()] : [make('h3', won ? 'sw-yes' : 'sw-no', [won ? t('You and Pip both won') : t('Beep won the round')])];
-    return [...head, ...(game && looks?.now ? [make('div', 'sw-life')] : []),
+    return [...head, ...(game && (looks?.now || looks?.held) ? [make('div', 'sw-life')] : []),
       game ? text([now.title], 'sw-verdict') : make('h3', '', [now.title]), ...(now.says ? [status] : []), ...(now.progress ? [bar] : []),
       ...(game ? [text([t('Your world is a continent now. Rounds won: {a} of {b}.', { a: game.won, b: game.rounds.length })]), text([t('Stars: {a} of {b}', { a: game.stars, b: game.rounds.length * STARS }) + ' · ' + t('Land: {n}%', { n: game.land }), t('Where life has been, the sea turns into land.')], 'sw-small'),
         text([t('World code') + ': ' + codeOf(game.number)], 'sw-small')] : []),

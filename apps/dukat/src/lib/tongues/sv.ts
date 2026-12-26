@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Bräden funna på den här kedjan: {0}. Mottagna avgifter: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Det ber aldrig själv om ett större bräde. För dina egna världar kommer bara din egen avgift tillbaka, så vänta dig ingen vinst. Testmynt är inte värda något.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Automatisk mining letar efter brädet och gör klart växandet av sig själv.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Signera för att börja. Den transaktionen och dess block väljer djuret, lyktorna och hur Pip och Beep ritar.',
+	'Begin on the chain': 'Börja på kedjan',
+	'Practise first': 'Öva först',
+	'The chain chose this world.': 'Kedjan valde den här världen.',
+	'A practice game. It stays on this device.': 'Ett övningsspel. Det stannar på den här enheten.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Färgerna följer spelets egen regel: en ny ruta tar färgen från de flesta av sina föräldrar.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Filen är för stor för att vara en inbjudan.',
 	'A part of the app is missing. Install it again.': 'En del av appen saknas. Installera den igen.',
 	'World {0}': 'Värld {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Lägga mitt lyktspel på kedjan, med alla sex teckningar, så att alla kan se det'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Lägga mitt lyktspel på kedjan, med alla sex teckningar, så att alla kan se det',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Börja ett lyktspel. Den här transaktionen och dess block väljer världen, dess lyktor och hur Pip och Beep spelar'
 };

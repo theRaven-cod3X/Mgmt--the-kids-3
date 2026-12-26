@@ -55,8 +55,7 @@ func (m miners) must(who *secp256k1.PrivKey, msg sdk.Msg) *abci.ExecTxResult {
 func (m miners) answers(id string, who sdk.AccAddress) (good, bad uint64) {
 	m.t.Helper()
 	w := m.world(id)
-	p := mining.Puzzle{Chain: "dukat-workshop-test", World: id, Head: w.World.Head, Solver: who.String(),
-		Revision: w.World.Round.Revision, Target: w.World.Round.Target, Board: w.Board, Drawing: w.World.Round.Drawing}
+	p := w.World.Puzzle("dukat-workshop-test", who.String(), w.Board)
 	var haveGood, haveBad bool
 	for n := uint64(0); n < 400 && !(haveGood && haveBad); n++ {
 		if p.Try(n) {
@@ -307,7 +306,21 @@ func TestAFinishedGameBecomesAnNFTOnce(t *testing.T) {
 	require.NotZero(t, m.send(who, forged).Code)
 }
 
-// grownWorld grows a world once for each answer. Nobody chooses anything about it, so its answers can be found once and written
+const unknown = ^uint64(0) // an answer that has to be found first
+
+// search looks for a number that solves a world's round, with FIND_ANSWERS=1, and writes it down.
+func (m miners) search(id, who string) uint64 {
+	m.t.Helper()
+	require.NotEmpty(m.t, os.Getenv("FIND_ANSWERS"), "an answer is missing")
+	w := m.world(id)
+	var tries atomic.Uint64
+	nonce, err := w.World.Puzzle("dukat-workshop-test", who, w.Board).Search(m.t.Context(), runtime.NumCPU(), &tries)
+	require.NoError(m.t, err)
+	m.t.Logf("the answer for %d by %d is %d, one of %d tries", w.World.Round.Side, w.World.Round.Side, nonce, tries.Load())
+	return nonce
+}
+
+// grownWorld grows a world once for each answer. Its squares follow the transactions, which are the same in every run, so its answers can be found once and written
 // down: the search takes minutes on the wide boards. FIND_ANSWERS=1 looks for them again after a change to the rules.
 func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.PrivKey, id string, first []byte) {
 	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
@@ -332,19 +345,15 @@ func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.Pri
 		before := m.world(game.ID)
 		m.must(owner, &mining.MsgOpenWorld{Owner: me, Id: game.ID, MaxFee: "20000000"})
 		round := m.world(game.ID).World.Round
-		if os.Getenv("FIND_ANSWERS") != "" && nonce == 0 {
-			p := mining.Puzzle{Chain: "dukat-workshop-test", World: game.ID, Head: before.World.Head, Solver: me, Revision: round.Revision, Side: round.Side, Target: round.Target, Board: before.Board}
-			var tries atomic.Uint64
-			nonce, err = p.Search(t.Context(), runtime.NumCPU(), &tries)
-			require.NoError(t, err)
-			t.Logf("answer %d is %d, one of %d tries", i+1, nonce, tries.Load())
+		if nonce == unknown {
+			nonce = m.search(game.ID, me)
 		}
 		var res mining.MsgSolveWorldResponse
 		tx := m.must(owner, &mining.MsgSolveWorld{Solver: me, Id: game.ID, Revision: round.Revision, Target: round.Target, Nonce: nonce})
 		var all sdk.TxMsgData
 		require.NoError(t, all.Unmarshal(tx.Data))
 		require.NoError(t, res.Unmarshal(all.MsgResponses[0].Value))
-		require.True(t, res.Accepted, "answer %d. If the rules have changed, make it 0 and run this test with FIND_ANSWERS=1 -v", i+1)
+		require.True(t, res.Accepted, "answer %d. If the rules have changed, make it unknown and run this test with FIND_ANSWERS=1 -v", i+1)
 		require.Less(t, tx.GasUsed, int64(round.ReplayGas()))
 		require.Equal(t, fees[i], round.Fee, "the fee follows what the validators play")
 		require.Equal(t, uint32(64<<i), round.Side)
@@ -374,12 +383,12 @@ func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.Pri
 }
 
 func TestAWorldOf512Lives(t *testing.T) {
-	m, owner, id, first := grownWorld(t, 3, 1, 1158, 732)
+	m, owner, id, first := grownWorld(t, 1, 3, 1480, 353)
 	carriesOnTheWidestBoard(t, m, owner, id, first)
 }
 
 func TestAWorldGetsWiderThan512(t *testing.T) {
-	m, owner, id, first := grownWorld(t, 3, 1, 1158, 732, 5192, 4051)
+	m, owner, id, first := grownWorld(t, 1, 3, 1480, 353, 689, 3786)
 	got := m.world(id)
 	require.EqualValues(t, 2048, got.World.Side)
 	require.EqualValues(t, 6, got.World.Revision)

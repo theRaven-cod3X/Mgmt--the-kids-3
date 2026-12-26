@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'Boards found on this chain: {0}. Fees received: {1} DUKT.': 'Найдено досок в этой цепи: {0}. Получено комиссий: {1} DUKT.',
 	'It never asks for a bigger board itself. For your own worlds only your own fee comes back, so do not expect a profit. Test coins are worth nothing.': 'Сам он никогда не просит доску побольше. Для твоих собственных миров возвращается лишь твоя же комиссия, так что не жди прибыли. Тестовые монеты ничего не стоят.',
 	'Automatic mining looks for the board and finishes the growth by itself.': 'Автоматический майнинг ищет доску и сам завершает рост.',
+	'Sign to begin. That transaction and its block choose the animal, the lanterns, and how Pip and Beep draw.': 'Подпиши, чтобы начать. Эта транзакция и её блок выбирают животное, фонари и то, как рисуют Пип и Бип.',
+	'Begin on the chain': 'Начать в цепи',
+	'Practise first': 'Сначала потренироваться',
+	'The chain chose this world.': 'Этот мир выбрала цепь.',
+	'A practice game. It stays on this device.': 'Тренировочная игра. Она остаётся на этом устройстве.',
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Цвета следуют правилу игры: новая клетка берёт цвет большинства своих родителей.'
 };
 
 export const chain: Book = {
@@ -2345,5 +2351,6 @@ export const chain: Book = {
 	'This file is too big for an invitation.': 'Этот файл слишком большой для приглашения.',
 	'A part of the app is missing. Install it again.': 'Не хватает части приложения. Установи его снова.',
 	'World {0}': 'Мир {0}',
-	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Поместить мою игру с фонарями в цепь, со всеми шестью рисунками, чтобы её видели все'
+	'Put my lantern game on the chain, with all six drawings, for everyone to see': 'Поместить мою игру с фонарями в цепь, со всеми шестью рисунками, чтобы её видели все',
+	'Begin a lantern game. This transaction and its block choose the world, its lanterns, and how Pip and Beep play': 'Начать игру с фонарями. Эта транзакция и её блок выбирают мир, его фонари и то, как играют Пип и Бип'
 };

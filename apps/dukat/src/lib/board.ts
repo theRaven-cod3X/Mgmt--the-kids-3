@@ -1,6 +1,7 @@
 // Drawing a board on a canvas, and the life of a world: every picture of it, any generation between two pictures, and
 // who held which square. It shows the same as the wallet's game page (tools/dukat-chain/cmd/dukat-wallet/page/game.js).
 import { landUnder, type Kept } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-land.js';
+export { sidesOf } from '../../../../tools/dukat-chain/cmd/dukat-wallet/page/lantern-land.js';
 import { field, PIP_CELL } from './rules.ts';
 import type { Film } from './types.ts';
 import { t } from './tongue.ts';

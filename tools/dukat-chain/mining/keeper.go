@@ -219,6 +219,9 @@ func grownHead(before string, r Revision) string {
 	if len(r.Drawing) > 0 {
 		text = fmt.Appendf(text, "\ndrawn %x", sha256.Sum256(r.Drawing))
 	}
+	if len(r.Chance) > 0 {
+		text = fmt.Appendf(text, "\nchance %x", r.Chance)
+	}
 	sum := sha256.Sum256(text)
 	return hex.EncodeToString(sum[:])
 }
@@ -256,7 +259,7 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	now := sdk.UnwrapSDKContext(ctx)
 	// Charged before the replay, so nobody can make the validators work for nothing.
 	now.GasMeter().ConsumeGas(open.Work/stepsPerGas, "replay a mined world")
-	puzzle := w.puzzle(now.ChainID(), solver.String(), packed)
+	puzzle := w.Puzzle(now.ChainID(), solver.String(), packed)
 	end, boardHash, alive, err := puzzle.Replay(msg.Nonce)
 	if err != nil {
 		return nil, err
@@ -290,12 +293,24 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		now.EventManager().EmitEvent(sdk.NewEvent("world_solved", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("paid", open.Fee)))
 		return &MsgSolveWorldResponse{Accepted: true, Paid: open.Fee}, k.save(ctx, key(worldPrefix, w.Id), &w)
 	}
-	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked, Drawing: open.Drawing}
+	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked, Drawing: open.Drawing, Chance: open.Chance}
 	r.Head = grownHead(w.Head, r)
 	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, r.Number)...), &r); err != nil {
 		return nil, err
 	}
-	if err := kv.Set(key(boardPrefix, w.Id), end); err != nil {
+	if w.tinted() {
+		sides, err := k.colours(ctx, w.Id, packed)
+		if err != nil {
+			return nil, err
+		}
+		played := puzzle.colored(msg.Nonce, sides, true)
+		for range open.Target {
+			played.step()
+		}
+		if err := k.keepColours(ctx, w.Id, played.now.packed(played.now.all.n)); err != nil {
+			return nil, err
+		}
+	} else if err := kv.Set(key(boardPrefix, w.Id), end); err != nil {
 		return nil, err
 	}
 	if open.Revision < topRevision {

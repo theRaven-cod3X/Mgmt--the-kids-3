@@ -202,12 +202,14 @@ export type World = {
 	sought?: { name: string; fee: string; mine: boolean };
 	planet?: { id: number; name: string };
 };
-export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string; /** Where life has been in its lantern game (lantern-land.js). */ land?: string; /** Whose life lit each lantern of its last board. */ lamps?: string };
+export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string; /** The same for Pip's squares and for Beep's, how many each side holds, and the corner where the next drawing begins. */ pips?: string; beeps?: string; held?: number[]; corner?: string; /** Where life has been in its lantern game (lantern-land.js). */ land?: string; /** Whose life lit each lantern of its last board. */ lamps?: string };
 /** A world's whole life: every generation of a match, or the six boards of a lantern game, then each time it grew (mining/film.go). */
 export type Film = OneWorld & { grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {
 	/** How many squares a player may draw on the next board at each growth, on a chain where Pip draws on the next board only. */
 	hand?: number;
+	/** The world that the chain chose for this wallet's next lantern game, until that game is handed in. */
+	begun?: number;
 	chainId: string;
 	height: number;
 	mintFee: string;
@@ -322,7 +324,7 @@ export type Intent = {
 	body?: string;
 };
 export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
-export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
+export type Landed = { height: number; hash: string; fee: string; world?: string; number?: number; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
 
 /** The practice members (src-tauri/src/practice.rs). */
 export type Crowd = { members: { name: string; character: string; address: string }[]; at_work: boolean; said: string[] };
