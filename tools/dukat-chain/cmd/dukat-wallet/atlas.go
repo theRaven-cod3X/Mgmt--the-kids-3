@@ -79,7 +79,39 @@ type spotView struct {
 	Seed   string `json:"seed"`
 	Name   string `json:"name"`
 	Mine   bool   `json:"mine,omitempty"`
+	Block  int64  `json:"block,omitempty"` // for a world's continent: the block that recorded the world
+	World  string `json:"world,omitempty"` // which world, if it is this wallet's own
 	Found  bool   `json:"found,omitempty"` // this wallet's ship found it
+}
+
+func viewOfSpot(p realm.Planet, who sdk.AccAddress) spotView {
+	one := spotView{Planet: p.Id, East: p.MapEast, South: p.MapSouth, Kind: "common", Seed: p.Seed, Name: planetName(p),
+		Mine: who != nil && p.Founder == who.String(), Found: who != nil && p.Finder == who.String()}
+	if p.Founder != "" {
+		one.Kind = "player"
+	}
+	if p.Continent() {
+		if one.Block = p.Height; one.Mine {
+			one.World = p.World
+		}
+	}
+	return one
+}
+
+// nearView is where a world lies on the map, with what lies around it.
+type nearView struct {
+	Here  placeView  `json:"here"`
+	Spots []spotView `json:"spots"`
+}
+
+func nearby(p realm.Planet, all []realm.Planet, who sdk.AccAddress) *nearView {
+	v := &nearView{Here: viewOfPlace(p.Spot()), Spots: []spotView{}}
+	for _, other := range all {
+		if other.Joined && other.Spot().Touches(p.Spot()) {
+			v.Spots = append(v.Spots, viewOfSpot(other, who))
+		}
+	}
+	return v
 }
 
 type placeView struct {
@@ -171,11 +203,7 @@ func (all *walks) atlas(ctx context.Context, c *chain, who sdk.AccAddress) (any,
 		}
 		v.Of++
 		joined[p.World] = true
-		one := spotView{Planet: p.Id, East: p.MapEast, South: p.MapSouth, Kind: "common", Seed: p.Seed, Name: planetName(p),
-			Mine: who != nil && p.Founder == who.String(), Found: who != nil && p.Finder == who.String()}
-		if p.Founder != "" {
-			one.Kind = "player"
-		}
+		one := viewOfSpot(p, who)
 		at[p.Spot()] = one
 		if s.sees(p) {
 			v.Spots = append(v.Spots, one)

@@ -6,15 +6,22 @@ The rule is written twice, in [`public/planet-atlas.js`](../public/planet-atlas.
 
 ## Who lies where
 
-- **A planet joins when its board is finished**, 16,384 squares each way. It keeps its place for good.
-- **Three places are offered, and its owner picks one.** *Home* lies beside a player's planet in the nearer half of the map, *Frontier* beside one in the farther half, and *Middle* beside a planet that nobody owns. If no such place is free, the middle one is a place that brings a common planet to life right beside it.
+- **A world from the lantern game joins at once.** When its six boards are recorded, it becomes a continent on the map, beside the world that was recorded before it. Which of the free sides, the hash of the transaction and of its block decide. If there is no free side, it is the nearest free place. So the worlds of blocks that follow each other lie near each other. The map shows the block of each.
+- **Its land is the land of the game**, 64 times as wide each way. The lanterns and the traces of life are its mountains, islands and coasts, and small Games of Life draw the rest ([`mining/shape.go`](../tools/dukat-chain/mining/shape.go), [`realm/shape.go`](../tools/dukat-chain/realm/shape.go), and the same in [`public/planet-map.js`](../public/planet-map.js)).
+- **Deep ocean lies along every edge**, at least 768 squares wide on each planet, so at least 1,536 between two. Nobody can walk or swim there, in any age. Lanterns stand so far from the edge of a board that no island is cut off.
+- **An older world joins when its board is finished**, 16,384 squares each way. It keeps its place for good.
+- **For such a world three places are offered, and its owner picks one.** *Home* lies beside a player's planet in the nearer half of the map, *Frontier* beside one in the farther half, and *Middle* beside a planet that nobody owns. If no such place is free, the middle one is a place that brings a common planet to life right beside it.
 - **Three planets around a gap** make a common planet there, which nobody owns.
 - **Another planet of the same owner** is offered up to three free sides of those they have.
 - **Only a ship crosses** from one planet to the next. If nobody has been where it goes, it finds a common planet there.
 
 For these rules a place has four sides, and corners don't count. The offer follows from the map and one line of text, in whole numbers. On the chain that line comes from the state of the block before, which nobody knows when they ask.
 
-## How a board joins
+## A continent from the lantern game
+
+The chain settles one new continent in each block, in the order in which the games were recorded. It gets a ready name, and its owner has a camp on its first land. On the map its owner may give it a name of their own, once, for the network's fee. The board behind it can go on growing: a continent keeps its place and its land.
+
+## How an older board joins
 
 1. The owner of a [finished board](LIFE-MINING.md#on-to-the-size-of-a-planet) opens the map and gives the planet a **name**. Everyone can see it, and it stays for good. The page says so before anything is signed, refuses rude words and has names ready. Joining costs 0.01 dukát for the NFT of the first land.
 2. The chain looks for the planet's land, at 40 seeds a block, until one has six continents with room for 150 lands each. The seed follows from the board, and what is alive on the board says who lives where, as on a [shared planet](PLANET.md#the-finished-board-makes-the-land).

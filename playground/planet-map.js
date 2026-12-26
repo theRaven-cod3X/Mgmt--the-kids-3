@@ -1,8 +1,9 @@
-// The planet that a finished shared world opens: its last board is one land of 256 squares, and everything around it,
-// 16,384 squares each way, grows from a seed made of that board. The same board always gives the same planet.
+// The planet that a finished shared world opens. Its land is the land of the game, 64 times as wide each way: the
+// lanterns and the traces of life are its mountains, islands and coasts (shapedSeed), and small Games of Life draw the
+// rest. The same game always gives the same planet. A planet from a bare seed has continents by chance.
 //
-// The ground follows the rules of the big world on the practice chain (tools/dukat-chain/realm/land.go, in its first
-// age), so both look alike. It is only a map here: nothing is kept, nothing is sent, and it has no part in any coins.
+// The ground follows the rules of the big world on the practice chain (tools/dukat-chain/realm/land.go and
+// shape.go, in the first age), so both look alike. It is only a map here: nothing is kept, nothing is sent, and it has no part in any coins.
 // Nobody stores a planet. Each piece of the map is worked out when it is looked at.
 //
 // The desktop app's world maker shows planets with it too, from any seed. Copied as it is into playground/ and
@@ -93,8 +94,42 @@ function* blend(seed, about, from, to, x0, y0, n, step) {
   return out;
 }
 
+// ---------- the shape that a game gives its planet ----------
+/** So many heights a shape has each way, 0 to 15 each. */
+const SHAPE = 64, FINE = LAND / SHAPE, FAR = PLANET / SHAPE;
+/** The seed of a planet with the shape of a game's ground. @param {ArrayLike<number>} heights of 256 by 256 squares, 0 to 255 as this file counts them @param {Uint8Array} board what lived at the end @returns {string} */
+export function shapedSeed(heights, board) {
+  let shape = '';
+  for (let i = 0; i < SHAPE * SHAPE; i++) {
+    let all = 0;
+    for (let k = 0; k < FINE * FINE; k++) all += heights[(Math.floor(i / SHAPE) * FINE + Math.floor(k / FINE)) * LAND + i % SHAPE * FINE + k % FINE];
+    shape += Math.min(15, Math.floor(all / (FINE * FINE * 16))).toString(16);
+  }
+  const lived = [...board].map((v) => (v ? 1 : 0)).join('');
+  return `${mix(chanceOf(shape + lived)).toString(16).padStart(16, '0')}~${packShape(shape)}`;
+}
+/** Two heights a letter pair would be long, so runs of one height are counted: "a5" is five times a. @param {string} shape */
+const packShape = (shape) => shape.replace(/(.)\1*/g, (run, one) => { let text = ''; for (let left = run.length; left > 0; left -= 20) { const n = Math.min(20, left); text += n > 1 ? one + String.fromCharCode(102 + n) : one; } return text; });
+/** The heights in a seed, or null for a planet by chance. @param {string} seed @returns {Uint8Array | null} */
+export function shapeIn(seed) {
+  const text = seed.split('~')[1];
+  if (!text) return null;
+  const all = text.replace(/([0-9a-f])([h-z])/g, (_, one, n) => one.repeat(n.charCodeAt(0) - 102));
+  return /^[0-9a-f]*$/.test(all) && all.length === SHAPE * SHAPE ? Uint8Array.from(all, (c) => parseInt(c, 16)) : null;
+}
+/** The height of the game's ground at a place of the planet, smooth between its squares, times 65,536 as on the chain. @param {Uint8Array} shape @param {number} x @param {number} y */
+function shapeAt(shape, x, y) {
+  const u = x + FAR / 2, v = y + FAR / 2, cx = Math.floor(u / FAR) - 1, cy = Math.floor(v / FAR) - 1, tx = u % FAR, ty = v % FAR;
+  const at = (/** @type {number} */ i, /** @type {number} */ k) => shape[Math.max(0, Math.min(SHAPE - 1, cy + k)) * SHAPE + Math.max(0, Math.min(SHAPE - 1, cx + i))];
+  return ((at(0, 0) * (FAR - tx) + at(1, 0) * tx) * (FAR - ty) + (at(0, 1) * (FAR - tx) + at(1, 1) * tx) * ty) * 16 + 8 * FAR * FAR;
+}
+
 // ---------- continents and oceans ----------
 const WIDE = 1500, DEEPEST = 230, LOWEST = 5400, HIGHEST = 12600;
+/** So many squares of deep ocean lie along every edge of a planet at least. Only a ship crosses them to the next one. */
+export const OCEAN = 768;
+/** How high the ground may lie so near to the edge. The rain bends the line where the deep ends. @param {number} x @param {number} y @param {number} rain */
+const shelf = (x, y, rain) => 20 + (Math.max(0, Math.min(x, y, PLANET - 1 - x, PLANET - 1 - y) - OCEAN - (Math.max(0, rain - LOWEST) >> 4)) >> 1);
 /** The middles of the continents. @param {string} seed @returns {[number, number][]} */
 export function continents(seed) {
   let dice = mix(chanceOf(`${seed}\0continents`) ^ down(0));
@@ -109,6 +144,8 @@ export function continents(seed) {
  * @returns {Generator<void, { tiles: Uint8Array, heights: Uint8Array }>}
  */
 export function* look(seed, x0, y0, n, step) {
+  const shape = shapeIn(seed);
+  if (shape) return yield* shaped(seed.split('~')[0], shape, x0, y0, n, step);
   const high = yield* blend(seed, 'height', 11, 2, x0, y0, n, step), rain = yield* blend(seed, 'rain', 9, 3, x0, y0, n, step), coast = yield* blend(seed, 'coast', 11, 7, x0, y0, n, step);
   const middles = continents(seed), tiles = new Uint8Array(n * n), heights = new Uint8Array(n * n);
   for (let i = 0; i < tiles.length; i++) {
@@ -118,9 +155,23 @@ export function* look(seed, x0, y0, n, step) {
     const gap = Math.floor(Math.sqrt(second)) - Math.floor(Math.sqrt(first)) + whole((coast[i] - USUAL * 256) / 4);
     let h = whole((high[i] - LOWEST) * 256 / (HIGHEST - LOWEST)) - Math.floor((dx ** 4 + dy ** 4) * 220 / 2 ** 28);
     if (gap < WIDE) h -= Math.floor(DEEPEST * (WIDE - Math.max(0, gap)) / WIDE); // the oceans between the continents
-    h = Math.max(0, Math.min(255, h));
+    h = Math.max(0, Math.min(255, shelf(x, y, rain[i]), h));
     heights[i] = h;
-    tiles[i] = h < WATER - 34 ? DEEP : h < WATER ? SEA : h >= 214 ? SNOW : h >= 190 ? ROCK : h < WATER + 7 ? SAND : h < WATER + 26 && rain[i] > 10200 ? SWAMP : rain[i] > 8900 ? FOREST : GRASS;
+    tiles[i] = tileOf(h, rain[i]);
+  }
+  return { tiles, heights };
+}
+const tileOf = (/** @type {number} */ h, /** @type {number} */ rain) => (h < WATER - 34 ? DEEP : h < WATER ? SEA : h >= 214 ? SNOW : h >= 190 ? ROCK : h < WATER + 7 ? SAND : h < WATER + 26 && rain > 10200 ? SWAMP : rain > 8900 ? FOREST : GRASS);
+/** The same for a planet with the shape of a game. Small worlds of Life up to 512 squares wide make its coasts and hills.
+ * @param {string} seed @param {Uint8Array} shape @param {number} x0 @param {number} y0 @param {number} n @param {number} step @returns {Generator<void, { tiles: Uint8Array, heights: Uint8Array }>} */
+function* shaped(seed, shape, x0, y0, n, step) {
+  const high = yield* blend(seed, 'height', 9, 2, x0, y0, n, step), rain = yield* blend(seed, 'rain', 9, 3, x0, y0, n, step);
+  const tiles = new Uint8Array(n * n), heights = new Uint8Array(n * n);
+  for (let i = 0; i < tiles.length; i++) {
+    const x = x0 + (i % n) * step, y = y0 + Math.floor(i / n) * step;
+    const h = Math.max(0, Math.min(255, shelf(x, y, rain[i]), Math.floor((shapeAt(shape, x, y) * 160 + (high[i] - USUAL * 256) * FAR * FAR) / (160 * FAR * FAR))));
+    heights[i] = h;
+    tiles[i] = tileOf(h, rain[i]);
   }
   return { tiles, heights };
 }
@@ -181,12 +232,12 @@ export function painted({ tiles, heights }) {
 /**
  * The map of a planet, of a finished board or of any seed. A tap comes closer, down to single squares. With a board, and
  * where there is no wish for less motion, it begins on that board and moves out until the whole planet is in view.
- * `cover` is the board's own ground, drawn over the planet's where the board lies.
- * @param {{ t: (text: string, values?: Record<string, string | number>) => string, board?: Uint8Array, cover?: CanvasImageSource, seed?: string, ink?: (cell: number) => string, calm: boolean, label: string, button: (sign: string, press: () => void) => HTMLButtonElement, onShow?: (shown: Shown) => void }} options
+ * A planet with the shape of a game is that board, 64 times as wide, so it begins as a whole with what lived there.
+ * @param {{ t: (text: string, values?: Record<string, string | number>) => string, board?: Uint8Array, seed?: string, ink?: (cell: number) => string, calm: boolean, label: string, button: (sign: string, press: () => void) => HTMLButtonElement, onShow?: (shown: Shown) => void }} options
  * @returns {{ el: HTMLElement, stop: () => void }}
  */
-export function planetView({ t, board = new Uint8Array(0), cover, seed = planetOf(board), ink = () => '', calm, label, button, onShow = () => {} }) {
-  const canvas = document.createElement('canvas'), pen = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), side = VIEW * 3;
+export function planetView({ t, board = new Uint8Array(0), seed = planetOf(board), ink = () => '', calm, label, button, onShow = () => {} }) {
+  const canvas = document.createElement('canvas'), pen = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), side = VIEW * 3, whole = !!shapeIn(seed);
   const last = ZOOMS.length - 1;
   /** @type {Map<string, { c: HTMLCanvasElement, tiles: Uint8Array, heights: Uint8Array }>} the pieces worked out so far */
   const pieces = new Map();
@@ -225,11 +276,12 @@ export function planetView({ t, board = new Uint8Array(0), cover, seed = planetO
       pen.imageSmoothingEnabled = false;
       pen.drawImage(c, 0, 0, side, side);
       const left = (land.x - at.x) * px, top = (land.y - at.y) * px;
-      if (cover) pen.drawImage(cover, left, top, LAND * px, LAND * px);
-      if (step <= 4) for (let i = 0; i < board.length; i++) if (board[i]) { pen.fillStyle = ink(board[i]); pen.fillRect(left + (i % LAND) * px, top + Math.floor(i / LAND) * px, Math.max(1, px), Math.max(1, px)); }
+      // Each square that lived at the end of the game stands for a land.
+      if (whole && step >= 16) board.forEach((cell, i) => { if (cell) { pen.fillStyle = ink(cell); pen.fillRect(((i % LAND) * PLANET / LAND - at.x) * px, (Math.floor(i / LAND) * PLANET / LAND - at.y) * px, PLANET / LAND * px, PLANET / LAND * px); } });
+      if (!whole && step <= 4) for (let i = 0; i < board.length; i++) if (board[i]) { pen.fillStyle = ink(board[i]); pen.fillRect(left + (i % LAND) * px, top + Math.floor(i / LAND) * px, Math.max(1, px), Math.max(1, px)); }
       // The frame is as thick on a phone as on a large screen.
       const thin = Math.max(1, side / (canvas.clientWidth || side)), room = LAND * px + thin * 5;
-      if (board.length) for (const [thick, colour] of /** @type {[number, string][]} */ ([[6, '#14173A'], [3, '#FFCC73']])) {
+      if (board.length && !whole) for (const [thick, colour] of /** @type {[number, string][]} */ ([[6, '#14173A'], [3, '#FFCC73']])) {
         pen.lineWidth = thick * thin; pen.strokeStyle = colour; pen.strokeRect(left - thin * 2.5, top - thin * 2.5, room, room);
       }
       closer.setAttribute('aria-disabled', String(level === last)); further.setAttribute('aria-disabled', String(!level)); // still there, so the focus stays on the key
@@ -254,7 +306,7 @@ export function planetView({ t, board = new Uint8Array(0), cover, seed = planetO
   // The whole planet comes first, because it says where the land lies.
   piece(ZOOMS[0], 0, 0, () => {
     const out = (/** @type {number} */ to) => show(to, home().x, home().y, () => { if (to) turn = window.setTimeout(() => out(to - 1), to === last ? 1600 : 900); });
-    out(calm || !board.length ? 0 : last);
+    out(calm || !board.length || whole ? 0 : last);
   });
   return { el, stop: () => { halt(); clearTimeout(clock); asked++; } };
 }

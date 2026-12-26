@@ -1,7 +1,9 @@
 // The one map on which all planets lie: squares side by side, each a planet of 16,384 squares, and Slovjacko in the middle.
-// Only a planet that somebody grew to its full width joins. The rule of who lies beside whom (docs/JOINED-MAP.md):
+// The rule of who lies beside whom (docs/JOINED-MAP.md):
 //
-// - Two and one. Whoever has a new planet is offered three places: two beside players' planets, one in the nearer half of
+// - Next in the chain. The world of a lantern game gets its place as soon as the chain has recorded it: beside the world
+//   recorded before it, on a side that the hashes of its transaction and block choose. Nobody picks it.
+// - Two and one. Whoever has a new planet of full width is offered three places: two beside players' planets, one in the nearer half of
 //   the map (home) and one in the farther half (frontier), and one beside a planet that nobody owns (middle). They pick one.
 //   Where no such place is free, the middle one is a place that brings a common planet to life right beside it.
 // - Birth. An empty place with planets on three of its sides becomes a common planet, which nobody owns.
@@ -88,6 +90,13 @@ export function nextDoor(map, own, chance) {
   const out = [];
   while (sides.length && out.length < 3) { const [p] = sides.splice(next(sides.length), 1); out.push({ kind: 'beside', place: { e: p.e, s: p.s } }); }
   return out;
+}
+
+/** The place for the continent of a new world: beside the one before it, on a side that a line of text chooses. If none of the four
+ * sides is free, it is one of the nearest free places. @param {readonly Spot[]} map @param {Place} before @param {string} chance @returns {Place} */
+export function nextTo(map, before, chance) {
+  const all = free(map), near = Math.min(...all.map((p) => crossings(p, before))), some = all.filter((p) => crossings(p, before) === near), { e, s } = some[dice(`pip-atlas/1 next to\0${chance}`)(some.length)];
+  return { e, s };
 }
 
 /** What a planet that nobody made grows from. @param {Place} place */

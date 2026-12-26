@@ -1,17 +1,17 @@
 // The one shared world on the page. Six rounds on one growing board, the player and Pip against Beep: draw with a
 // set number of squares, let Pip and Beep draw, and watch it run. Life has to reach the lanterns, and where it has been the sea turns
 // into land (world-seed.js). At half-time everybody may add one pattern. Then the board becomes twice as wide, from the
-// Seed to the Continent, and everything that lives moves on in its own colour. A round won brings a new pattern. At the end the world becomes the first land of a planet, to look at and to name (planet-room.js). The same tools draw on every size. Children, teenagers and adults all get this same game, with the
+// Seed to the Islands, and everything that lives moves on in its own colour. A round won brings a new pattern. At the end its land is that of a whole planet, to look at and to name (planet-room.js). The same tools draw on every size. Children, teenagers and adults all get this same game, with the
 // words and the pace that suit them. The rules are in world-rules.js and life.js.
 //
 // The page that shows it gives the words (`t`). Here nothing is kept and nothing is sent. Only a planet that the player names goes to the page's `shelf`. Copied as it is into
 // playground/ (scripts/shared-world.mjs).
 import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, toolRow, turned } from './board-tools.js';
 import { PIP_CELL, held } from './duel.js';
-import { LAND, PLANET, painted } from './planet-map.js';
+import { shapedSeed } from './planet-map.js';
 import { planetRoom } from './planet-room.js';
 import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, STEPS, animalOf, cellOf, costOf, field, grownBoard, othersDraw, patternsOf, rivalAdds, sidesOf, unitOf, weekOf } from './world-rules.js';
-import { GROUND, LAMPS, SEA, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
+import { GROUND, LAMPS, STARS, WORLDS, animalIn, codeOf, groundIn, kindsOf, lampsIn, landShare, leaveMarks, liftIsland, planetHeights, closedIn, rivalIn, startIn, starsOf, thriftOf, weekWith, worldOf, worldOfWeek } from './world-seed.js';
 /** @typedef {'kids' | 'teens' | 'adults'} View */
 /** @typedef {import('./world-rules.js').Unit} Unit */
 /**
@@ -65,7 +65,7 @@ const make = (tag, name, kids = []) => { const n = document.createElement(tag); 
 const isEmpty = (/** @type {unknown} */ list) => Array.isArray(list) && !list.length; // an account's list comes later
 const LOOKS = 3; // how often a player may look ahead in a round
 /** The colours of the ground on a board, dark enough for every player's squares, and their places on a planet's map. */
-export const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'], ON_PLANET = [0, 1, 2, 3, 4, 6, 7];
+export const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'];
 
 /**
  * Draws the ground and the living squares of a board. Large squares have lines and eyes, small ones lie on the ground's own picture.
@@ -649,7 +649,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? t('You and Pip both won') : t('Beep won the round');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line, kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
+      ...(w.step === LAST_STEP ? [text(t('Won {a} of {b}', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...(ending() ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -707,15 +707,6 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   opener.setAttribute('aria-haspopup', 'dialog');
   root.append(make('header', 'sw-top', [ladder, score, opener]), play, sheet);
 
-  /** The land that this world has made, as the planet's map shows it. Its sea thins out towards the edges. */
-  function covered() {
-    const c = document.createElement('canvas'), kinds = kindsOf(ground, w.marks, LAND), dots = painted({ tiles: kinds.map((v) => ON_PLANET[v]), heights: kinds.map((v, i) => (v <= SEA ? 40 : ground.high[i])) });
-    kinds.forEach((v, i) => { if (v <= SEA && Math.hypot(i % LAND - LAND / 2, Math.floor(i / LAND) - LAND / 2) > LAND * 0.36 + ground.high[i] * 0.1) dots.data[i * 4 + 3] = 0; });
-    c.width = c.height = LAND;
-    /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).putImageData(dots, 0, 0);
-    return c;
-  }
-
   function show() {
     cancelAnimationFrame(reviewing); reviewing = 0; preview = null;
     // The pressed button goes away with its step, so the keyboard goes to the new heading.
@@ -742,7 +733,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     settle(); hand.view.zoom = 1; hand.view.x = hand.view.y = 0; ghost = [];
     barred = '';
     globe?.stop(); globe = null;
-    const own = !away && w.mode === 'planet' && w.board ? { board: w.board, cover: covered(), intro: [text(t('Your continent is the first land of a whole planet, {n} squares wide. The golden frame shows where it lies.', { n: num(PLANET) }))],
+    const own = !away && w.mode === 'planet' && w.board ? { board: w.board, seed: shapedSeed(planetHeights(ground, w.marks, lamps), w.board),
       ink: (/** @type {number} */ v) => getComputedStyle(root).getPropertyValue(v === PIP_CELL ? '--sw-pip' : v === BEEP_CELL ? '--sw-beep' : '--sw-you').trim() } : null;
     if (away || own) globe = planetRoom({ t, shelf, calm, button, own });
     play.replaceChildren(globe?.el || desk, side);

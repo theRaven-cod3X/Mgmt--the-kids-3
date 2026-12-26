@@ -67,6 +67,8 @@ export const LAMPS = Object.freeze([
   { many: 2, near: 0, wait: 6 }, { many: 2, near: 1, wait: 12 }, { many: 3, near: 2, wait: 24 },
   { many: 4, near: 4, wait: 64 }, { many: 6, near: 7, wait: 128 }, { many: 8, near: 12, wait: 256 },
 ]);
+/** How far from the edge a lantern stands at least. Its island then lies whole inside the deep ocean around the board. */
+const SHELF = Object.freeze([0, 0, 0, 9, 17, 34]);
 /** How far two squares lie apart on a board without edges. @param {number} a @param {number} b @param {number} n */
 export const apartOn = (a, b, n) => { const x = Math.abs(a % n - b % n), y = Math.abs(Math.floor(a / n) - Math.floor(b / n)); return Math.max(Math.min(x, n - x), Math.min(y, n - y)); };
 /** The squares with a lantern on a board. On the first board they stand where the start alone does not come, so that
@@ -79,7 +81,7 @@ export function lampsIn(world, step) {
   for (let room = n >> 1; lamps.length < many; room = Math.max(1, room - 1)) { // as far from one another as they can be
     for (let look = 0; look < 40 && lamps.length < many; look++) {
       const i = Math.floor(roll() * n * n), x = i % n, y = Math.floor(i / n), low = n / 4 - near - 1, high = n * 3 / 4 + near;
-      if (step ? x >= low && x <= high && y >= low && y <= high : !free.includes(i)) continue;
+      if (step ? x >= low && x <= high && y >= low && y <= high || Math.min(x, y, n - 1 - x, n - 1 - y) < SHELF[step] : !free.includes(i)) continue;
       if (lamps.every((other) => apartOn(i, other, n) >= Math.max(room, 2 * near + 1))) lamps.push(i);
     }
   }
@@ -160,14 +162,40 @@ export function liftIsland(marks, lamp, step) {
     if ((x - x0) * (x - x0) + (y - y0) * (y - y0) <= wide * (wide + 1)) marks[y * GROUND + x] = Math.min(255, marks[y * GROUND + x] + 12);
   }
 }
+/** How high the ground may lie so near to the edge of a board. Deep ocean lies all around it, so no land is cut off, and
+ * only a ship comes to the next world. The ground's own hills bend the coast. @param {Uint8Array} high @param {number} k @param {number} n the board's width */
+function shelfAt(high, k, n) {
+  const off = (GROUND - n) / 2, x = k % GROUND - off, y = Math.floor(k / GROUND) - off;
+  return Math.max(0, Math.floor(Math.min(x, y, n - 1 - x, n - 1 - y) * GROUND / n) * 10 + (high[k] >> 2) - 20);
+}
+/** How high a square of the ground lies with the marks on it. Those around count too, so that a path of life has a coast.
+ * @param {Uint8Array} high @param {Uint8Array} marks @param {number} k @param {number} n the width of the board that is seen. Those under 64 are too small for an ocean */
+function heightAt(high, marks, k, n) {
+  const x = k % GROUND, y = Math.floor(k / GROUND);
+  let all = 0;
+  for (let v = Math.max(0, y - 1); v <= Math.min(GROUND - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(GROUND - 1, x + 1); u++) all += marks[v * GROUND + u];
+  return n < 64 ? high[k] + all * 2 : Math.min(high[k] + all * 2, shelfAt(high, k, n));
+}
+/** The whole ground as heights of a planet map (planet-map.js), where the sea ends at 74. Every lantern of the last
+ * board is dry ground there, also one that nobody lit. Those that the player's side lit are mountains already. The chain
+ * works out the same (tools/dukat-chain/mining/shape.go), so everything is a whole number.
+ * @param {{ high: Uint8Array }} ground @param {Uint8Array} marks @param {readonly number[]} lamps @returns {Uint8Array} */
+export function planetHeights({ high }, marks, lamps) {
+  const out = Uint8Array.from(high, (_, k) => {
+    const h = heightAt(high, marks, k, GROUND);
+    return Math.floor(h < 120 ? h / 3 : h < SHORE ? 40 + (h - 120) * 42 / 100 : h < 310 ? 78 + (h - SHORE) * 4 / 5 : Math.min(250, 166 + (h - 310) * 3 / 5));
+  });
+  for (const lamp of lamps) for (let k = 0; k < out.length; k++) {
+    const x = k % GROUND - lamp % GROUND, y = Math.floor(k / GROUND) - Math.floor(lamp / GROUND), far = x * x + y * y;
+    if (far < 14 * 14) out[k] = Math.max(out[k], 128 - Math.floor(Math.sqrt(16 * far)));
+  }
+  return out;
+}
 /** What the ground is made of in the middle `n` squares. @param {{ high: Uint8Array, woods: Uint8Array }} ground @param {Uint8Array} marks @param {number} n @returns {Uint8Array} */
 export function kindsOf({ high, woods }, marks, n) {
   const out = new Uint8Array(n * n);
   for (let i = 0; i < out.length; i++) {
-    const k = onGround(i, n), x = k % GROUND, y = Math.floor(k / GROUND);
-    let all = 0; // the marks around count too, so that a path of life has a coast
-    for (let v = Math.max(0, y - 1); v <= Math.min(GROUND - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(GROUND - 1, x + 1); u++) all += marks[v * GROUND + u];
-    const h = high[k] + all * 2;
+    const k = onGround(i, n), h = heightAt(high, marks, k, n);
     out[i] = h < 120 ? DEEP : h < SHORE ? SEA : h < SHORE + 14 ? SAND : h < 310 ? (woods[k] ? WOOD : GRASS) : h < 370 ? ROCK : SNOW;
   }
   return out;

@@ -1,5 +1,5 @@
 // The second half of the film: the finished board becomes the first land of its planet, and somebody goes to live there.
-// The planet is the one that "See its planet" shows (planet-map.js). The little pictures are those of the big world game
+// It is a planet by chance, drawn from the pattern of the board (planetOf in planet-map.js). The little pictures are those of the big world game
 // (tools/dukat-chain/cmd/dukat-wallet/page/art.js), and they stand where that game puts them.
 import { LAND, PLANET, VIEW, ZOOMS, firstLand, look, painted, planetOf } from './planet-map.js';
 

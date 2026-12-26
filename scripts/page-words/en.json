@@ -1738,7 +1738,8 @@
   "playground/shell.js"
  ],
  "Islands": [
-  "crossroads/map.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Where every flight starts": [
   "crossroads/map.html"
@@ -6923,10 +6924,6 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Continent": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Forest": [
   "playground/kids.html",
   "playground/teens.html"
@@ -8274,10 +8271,6 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Your world is a continent now. Rounds won: {0} of {1}.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": [
   "playground/kids.html",
   "playground/teens.html"
@@ -8299,10 +8292,6 @@
   "playground/teens.html"
  ],
  "Your planet": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": [
   "playground/kids.html",
   "playground/teens.html"
  ],

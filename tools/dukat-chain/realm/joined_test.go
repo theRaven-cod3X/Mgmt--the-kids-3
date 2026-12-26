@@ -13,6 +13,8 @@ import (
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	"github.com/cosmos/cosmos-sdk/testutil"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // finished is a mining module with nothing but one board as wide as a planet.
@@ -24,6 +26,10 @@ func (finished) SharedBoard(context.Context, uint32) (string, bool, error)     {
 func (finished) SharedPiece(context.Context, uint32, int, int) ([]byte, error) { panic("not here") }
 func (f finished) WholeBoard(context.Context, string) (string, string, error) {
 	return *f.owner, "board", nil
+}
+func (finished) Shape(context.Context, string) (string, error) { return "", nil }
+func (finished) Arrival(context.Context, uint32) (mining.Arrival, bool, error) {
+	return mining.Arrival{}, false, nil
 }
 func (finished) WholePiece(context.Context, string, int, int) ([]byte, error) { panic("not here") }
 

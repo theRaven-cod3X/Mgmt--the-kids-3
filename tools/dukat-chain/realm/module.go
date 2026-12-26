@@ -44,7 +44,7 @@ func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
 }
 
 func (am AppModule) BeginBlock(ctx context.Context) error {
-	return errors.Join(am.keeper.drawShared(ctx), am.keeper.drawJoining(ctx))
+	return errors.Join(am.keeper.drawShared(ctx), am.keeper.drawJoining(ctx), am.keeper.settleNext(ctx))
 }
 
 func (am AppModule) RegisterServices(cfg module.Configurator) {

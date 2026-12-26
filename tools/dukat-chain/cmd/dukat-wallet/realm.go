@@ -262,7 +262,7 @@ func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealm
 // worldOf is a planet as a trip needs it, with the finished board on its first land or on all of it.
 func (c *chain) worldOf(now *realm.QueryRealmResponse) realm.World {
 	w := realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
-	if p := now.Planet; p.Opened() {
+	if p := now.Planet; p.Opened() || p.Continent() {
 		w.Grown = &realm.Grown{Land: int(p.First), Board: now.Board}
 	} else if p.Shared > 0 || p.Whole() {
 		w.Herds = &board{c.NodeURI, c.ChainID, p.Shared, p.World}

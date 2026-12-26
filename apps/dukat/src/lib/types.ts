@@ -201,6 +201,8 @@ export type World = {
 	opens?: boolean;
 	sought?: { name: string; fee: string; mine: boolean };
 	planet?: { id: number; name: string };
+	/** Where an own world lies among the others, once the chain has given it its place. */
+	map?: { here: { e: number; s: number }; spots: { planet: number; e: number; s: number; kind: 'common' | 'player'; seed: string; name: string; block?: number }[] };
 };
 export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string; /** The same for Pip's squares and for Beep's, how many each side holds, and the corner where the next drawing begins. */ pips?: string; beeps?: string; held?: number[]; corner?: string; /** Where life has been in its lantern game (lantern-land.js). */ land?: string; /** Whose life lit each lantern of its last board. */ lamps?: string };
 /** A world's whole life: every generation of a match, or the six boards of a lantern game, then each time it grew (mining/film.go). */

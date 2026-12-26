@@ -15,12 +15,12 @@ import (
 // public/planet-atlas.js, and the chain's rule has to come to every offer and name on the way.
 func TestTheMapHasOneRule(t *testing.T) {
 	out, err := exec.Command("node", "--input-type=module", "-e", `
-		import { first, lay, nextDoor, offers, readyName, ring } from '../../../public/planet-atlas.js';
+		import { first, lay, nextDoor, nextTo, offers, readyName, ring } from '../../../public/planet-atlas.js';
 		const map = [first()], steps = [], own = [];
 		for (let n = 0; n < 150; n++) {
 			const line = 'block ' + n, before = map.map((p) => [p.e, p.s, p.kind === 'player' ? 1 : 0]);
 			const flat = (list) => list.map((o) => [o.kind, o.place.e, o.place.s]), three = offers(map, line);
-			steps.push({ line, before, three: flat(three), beside: flat(own.length ? nextDoor(map, own, line) : []), own: own.map((p) => [p.e, p.s]), name: readyName(line) });
+			steps.push({ line, before, three: flat(three), beside: flat(own.length ? nextDoor(map, own, line) : []), own: own.map((p) => [p.e, p.s]), next: Object.values(nextTo(map, map[(n * 31) % map.length], line)), from: map[(n * 31) % map.length], name: readyName(line) });
 			const pick = three[(n * 7919 + (n >> 2)) % 3].place;
 			lay(map, { ...pick, kind: 'player', seed: line, name: 'Xx' }, () => 'Xx');
 			if (n % 40 === 5) own.push(pick);
@@ -33,6 +33,8 @@ func TestTheMapHasOneRule(t *testing.T) {
 			Before        [][3]int32
 			Own           [][2]int32
 			Three, Beside [][3]any
+			Next          [2]int32
+			From          struct{ E, S int32 }
 		}
 		Ring [][2]int32
 	}
@@ -56,6 +58,8 @@ func TestTheMapHasOneRule(t *testing.T) {
 		if len(own) > 0 {
 			require.Equal(t, step.Beside, flat(realm.NextDoor(spots, own, step.Line)), step.Line)
 		}
+		next := realm.NextTo(spots, realm.Place{East: step.From.E, South: step.From.S}, step.Line)
+		require.Equal(t, step.Next, [2]int32{next.East, next.South}, step.Line)
 		require.Equal(t, step.Name, realm.ReadyName(step.Line))
 	}
 	for i, p := range (realm.Place{East: 3, South: -2}).Ring() {

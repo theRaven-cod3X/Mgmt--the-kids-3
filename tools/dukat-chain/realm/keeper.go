@@ -17,6 +17,7 @@ import (
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 const (
@@ -55,6 +56,10 @@ func numbered(prefix []byte, n uint32) []byte {
 type Games interface {
 	// Finished is a world's owner and the middle of its board, so many squares wide. A smaller one is an error.
 	Finished(ctx context.Context, id string, side int) (owner string, board []byte, err error)
+	// Shape is the land that a world's lantern game made (shape.go), or nothing.
+	Shape(ctx context.Context, id string) (string, error)
+	// Arrival is a world from a lantern game by its number from 1, in the order they came to the chain.
+	Arrival(ctx context.Context, number uint32) (mining.Arrival, bool, error)
 	// MayPlay is an error while the game's writes are paused.
 	MayPlay(ctx context.Context) error
 	// SharedBoard is the hash of a board that all validators have grown, by its number from 1, once it is ready. SharedPiece is one
@@ -210,7 +215,7 @@ func (p *site) world(ctx context.Context) World { return World{Seed: p.Seed, Tid
 
 // grown is that board, or nothing where no game of 256 by 256 squares opened the planet.
 func (p *site) grown(ctx context.Context) (*Grown, error) {
-	if !p.Opened() {
+	if !p.Opened() && !p.Continent() {
 		return nil, nil
 	}
 	board, err := p.store.OpenKVStore(ctx).Get(numbered(boardPrefix, p.Id))

@@ -240,6 +240,9 @@ func (w World) Sea() int {
 // Look works out n by n squares that lie step apart. With a step of 1 it is the world itself, and with a bigger one
 // the world from further away.
 func (w World) Look(x0, y0, n, step int) Ground {
+	if seed, shape := shapeIn(w.Seed); shape != nil {
+		return w.lookShaped(seed, shape, x0, y0, n, step)
+	}
 	high := blend(w.Seed, "height", coarsest, finest, x0, y0, n, step)
 	rain := blend(w.Seed, "rain", rainCoarsest, rainFinest, x0, y0, n, step)
 	coast := blend(w.Seed, "coast", coastCoarsest, coastFinest, x0, y0, n, step)
@@ -252,7 +255,7 @@ func (w World) Look(x0, y0, n, step int) Ground {
 		dx, dy := x>>6-Side>>7, y>>6-Side>>7
 		h -= (dx*dx*dx*dx + dy*dy*dy*dy) * 220 >> 28
 		h -= strait(middles, x, y, coast[i])
-		h = max(0, min(255, h))
+		h = max(0, min(255, shelf(x, y, rain[i]), h))
 		g.Heights[i], g.Tiles[i] = byte(h), w.tile(h, rain[i])
 	}
 	return g
@@ -310,6 +313,14 @@ const (
 	lowest, highest = 5400, 12600
 	rocks, snows    = 190, 214
 )
+
+// ocean is how many squares of deep ocean lie along every edge of a planet at least. Only a ship crosses them to the next one.
+const ocean = 768
+
+// shelf is how high the ground may lie so near to the edge. The rain bends the line where the deep ends.
+func shelf(x, y, rain int) int {
+	return 20 + max(0, min(x, y, Side-1-x, Side-1-y)-ocean-max(0, rain-lowest)/16)/2
+}
 
 func (w World) tile(h, rain int) byte {
 	sea := w.Sea()

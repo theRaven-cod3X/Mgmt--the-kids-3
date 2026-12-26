@@ -2,6 +2,8 @@ package rehearse
 
 import (
 	"encoding/json"
+	"fmt"
+	"math"
 	"os/exec"
 	"strconv"
 	"testing"
@@ -10,6 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // TestALanternGameBecomesAWorldAndGrows begins a game of the website, as the wallet's page and the app do, in the world
@@ -102,6 +106,44 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	}
 	require.Equal(t, one["board"], boards[5].(answers)["boards"].([]any)[len(boards[5].(answers)["boards"].([]any))-1])
 
+	// The world lies on the one map at once, beside Slovjacko, because it is the first. The next one lies beside it.
+	atlas := func(who string) (own answers) {
+		require.True(t, assertWithin(time.Minute, func() bool {
+			all, problem := visit(t, "/api/map?address="+who, nil)
+			require.Empty(t, problem)
+			for _, one := range all["spots"].([]any) {
+				if one := one.(answers); one["mine"] == true {
+					own = one
+				}
+			}
+			return own != nil
+		}), "no place on the map")
+		return own
+	}
+	apart := func(a, b answers) float64 {
+		return math.Abs(a["e"].(float64)-b["e"].(float64)) + math.Abs(a["s"].(float64)-b["s"].(float64))
+	}
+	place := atlas(mine)
+	require.EqualValues(t, 1, apart(place, answers{"e": 0.0, "s": 0.0}))
+	require.Equal(t, []any{id, realm.ReadyName(id), "player"}, []any{place["world"], place["name"], place["kind"]})
+	require.Contains(t, place["seed"], "~", "its land is the land of the game")
+	near := world()["map"].(answers)
+	require.Equal(t, answers{"e": place["e"], "s": place["s"]}, near["here"])
+	_, problem = carry(t, me, answers{"do": "join_map", "world": id, "name": "Borovo"})
+	require.Empty(t, problem)
+	require.Equal(t, "Borovo", atlas(mine)["name"])
+	_, problem = carry(t, me, answers{"do": "join_map", "world": id, "name": "Tarn"})
+	require.NotEmpty(t, problem, "a name is given once")
+
+	you := all[1].operator
+	yours := sdk.AccAddress(you.PubKey().Address()).String()
+	begins, problem := carry(t, you, answers{"do": "begin_lanterns"})
+	require.Empty(t, problem)
+	_, problem = carry(t, you, answers{"do": "lanterns", "number": begins["number"], "color": 3, "drawings": playedIn(t, int(begins["number"].(float64)), 3)})
+	require.Empty(t, problem)
+	require.EqualValues(t, 1, apart(place, atlas(yours)), "neighbours in the chain are neighbours on the map")
+	require.Greater(t, atlas(yours)["block"], place["block"])
+
 	// It grows on from there.
 	next := w["next"].(answers)
 	require.EqualValues(t, 512, next["side"])
@@ -130,4 +172,16 @@ func TestALanternGameBecomesAWorldAndGrows(t *testing.T) {
 	height := v.height()
 	all[1].reach(height)
 	require.Equal(t, v.run("query", "mining", "world", id, "--output", "json"), all[1].run("query", "mining", "world", id, "--output", "json"))
+	show(t, "lanterns", me.Bytes())
+}
+
+// playedIn is a whole game in a world, drawn by a program.
+func playedIn(t *testing.T, number, color int) (drawings []answers) {
+	play := exec.Command("node", "--input-type=module", "-e", fmt.Sprintf(`import { playLanterns } from './mining/testdata/lantern-game.js';
+		console.log(JSON.stringify(playLanterns(%d, %d, 5).drawings));`, number, color))
+	play.Dir = ".."
+	out, err := play.Output()
+	require.NoError(t, err, "Node.js plays the game")
+	require.NoError(t, json.Unmarshal(out, &drawings))
+	return drawings
 }

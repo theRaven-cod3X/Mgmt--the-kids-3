@@ -8,6 +8,10 @@ export const PLANET = 16384;
  * @typedef {{ world: string, found: boolean, planet?: boolean }} Search
  */
 
+/** How many of a step's three stages are done: opened by a transaction, mined by a computer, checked by all validators.
+ * @param {string} step @returns {number | undefined} */
+export const stageOf = (step) => /** @type {Record<string, number>} */ ({ grow: 0, stake: 1, look: 1, looking: 1, finish: 2, playing: 2 })[step];
+
 /**
  * The next step of the player's own world.
  * @param {World} w the world, as dukat-wallet shows it

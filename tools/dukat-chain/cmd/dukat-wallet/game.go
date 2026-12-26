@@ -220,7 +220,7 @@ func gameWords(msgs []sdk.Msg) string {
 		case *realm.MsgGiveShip:
 			return fmt.Sprintf("Give ship %d to %s", m.Id, m.To)
 		case *realm.MsgJoinMap:
-			return "Make world " + short(m.World) + " the planet " + m.Name + " and ask for a place on the map. Everybody can see the name, and it stays for good"
+			return "Give world " + short(m.World) + " the name " + m.Name + " on the map of all planets, and a place there if it has none. Everybody can see the name, and it stays for good"
 		case *realm.MsgTakePlace:
 			return "Lay the planet of world " + short(m.World) + " " + whereOnMap(m.East, m.South) + ", for good"
 		case *realm.MsgMoveOn:
@@ -288,6 +288,7 @@ type worldView struct {
 	Joins       bool          `json:"joins,omitempty"`  // it is as wide as a planet, and has no place on the map yet (atlas.go)
 	Sought      *sought       `json:"sought,omitempty"` // its owner asks for one now
 	Planet      *planetView   `json:"planet,omitempty"` // the one it has opened
+	Map         *nearView     `json:"map,omitempty"`    // where an own world lies among the others
 }
 
 // lanterns is what a lantern game came to, without its drawings.
@@ -579,6 +580,9 @@ func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) e
 		for _, p := range planets {
 			if p.World == w.ID && (w.Planet == nil || p.Joined) {
 				w.Planet = &planetView{ID: p.Id, Name: p.Name, Mine: who != nil && p.Founder == who.String(), Joined: p.Joined}
+				if w.Planet.Mine && p.Continent() {
+					w.Map = nearby(p, planets, who)
+				}
 			}
 		}
 		for _, a := range asks {

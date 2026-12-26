@@ -2,6 +2,7 @@
 // nothing else needs keeping. The same check serves the player's own device, the game account and the answers from it.
 import { planetName } from './planet-atlas.js';
 import { rudeText } from './nickname.js';
+import { shapeIn } from './planet-map.js';
 
 /** At most so many for one player, the newest first. */
 export const MOST_PLANETS = 24;
@@ -14,7 +15,7 @@ export const MOST_PLANETS = 24;
 export function readPlanet(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 2) return null;
   const { seed, name } = /** @type {Record<string, unknown>} */ (value);
-  if (typeof seed !== 'string' || !/^[0-9a-f]{16}-(?:\d|[1-5]\d|6[0-3])$/.test(seed)) return null; // as planetOf in planet-map.js gives it
+  if (typeof seed !== 'string' || !/^[0-9a-f]{16}-(?:\d|[1-5]\d|6[0-3])$/.test(seed) && !(/^[0-9a-f]{16}~[0-9a-z]{1,4096}$/.test(seed) && shapeIn(seed))) return null; // as shapedSeed in planet-map.js gives it, or planetOf before it
   return typeof name === 'string' && name.length < 100 && planetName(name) === name && !rudeText(name) ? { seed, name } : null;
 }
 /** A whole list, without what cannot be read. @param {unknown} value @returns {SavedPlanet[]} */

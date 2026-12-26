@@ -72,6 +72,8 @@ func (p *Pilot) toward(right func(x, y int) bool) (way []byte, ok bool) {
 	return nil, false
 }
 
+var errNoWay = errors.New("there is no way")
+
 // Go walks until a square is right, and fights whoever comes close.
 func (p *Pilot) Go(right func(x, y int) bool) error {
 	var way []byte
@@ -89,7 +91,7 @@ func (p *Pilot) Go(right func(x, y int) bool) error {
 		if len(way) == 0 || awake != len(p.Awake()) { // new land may lie differently than hoped
 			found, ok := p.toward(right)
 			if !ok {
-				return errors.New("there is no way")
+				return errNoWay
 			}
 			way, awake = found, len(p.Awake())
 		}

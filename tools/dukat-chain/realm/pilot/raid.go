@@ -81,10 +81,11 @@ func route(w realm.World, x, y int) (from realm.Gate, way []realm.Gate, ok bool)
 	return from, nil, false
 }
 
-// follow walks along a route.
+// follow walks along a route. The route looks at every eighth square only, so a square of it can lie on a rock in the sea.
+// The pilot then makes for the next one.
 func (p *Pilot) follow(way []realm.Gate) error {
 	for i := 0; i < len(way); i += 5 {
-		if err := p.Go(func(a, b int) bool { return far(a, b, way[i].X, way[i].Y) <= 5 }); err != nil {
+		if err := p.Go(func(a, b int) bool { return far(a, b, way[i].X, way[i].Y) <= 5 }); err != nil && (!errors.Is(err, errNoWay) || i+5 >= len(way)) {
 			return err
 		}
 	}

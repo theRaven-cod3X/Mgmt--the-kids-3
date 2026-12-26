@@ -1656,6 +1656,7 @@ type Planet struct {
 	// 0 is the one that came with the chain.
 	Id   uint32 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// If it is a continent from a lantern game, the land of that game follows the seed proper after a "~" (realm/shape.go).
 	Seed string `protobuf:"bytes,3,opt,name=seed,proto3" json:"seed,omitempty"`
 	// Who opened it, and with which game. The honour is theirs: the name, and the first land.
 	Founder string `protobuf:"bytes,4,opt,name=founder,proto3" json:"founder,omitempty"`
