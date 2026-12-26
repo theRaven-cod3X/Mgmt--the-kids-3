@@ -19,6 +19,7 @@ MACHINES="$HOME/.local/share/dukat-machines"
 BEGUN="$LAPTOP/fresh-from" # where the old chain lies while the new one does not stand yet
 LOG="$LAPTOP/fresh.log"
 NEEDED=2048 # MB of free memory
+DISK=21     # GB. dukat-laptop starts no node with less than 20, and the new chain takes a part of one
 MOST=50     # members without a validator in a first block
 
 say() { printf '%s\n' "$*"; }
@@ -32,6 +33,7 @@ laptop() { bash "$HERE/dukat-laptop.sh" "$@" 3>&- 4>&- 9>&-; }
 machines() { bash "$HERE/dukat-machines.sh" "$@" 3>&- 4>&- 9>&-; }
 have_machines() { compgen -G "$1/machine-*/card.json" > /dev/null; }
 field() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$1" "$2"; }
+gb_free() { printf %s $(($(df --output=avail -k "$HOME" | tail -n 1) / 1048576)); }
 mb_free() { printf %s $(($(awk '/^MemAvailable/ {print $2}' /proc/meminfo) / 1024)); }
 
 stop_all() {
@@ -132,6 +134,8 @@ begin() {
   while grep -qxF -- "$next" "$LAPTOP/used-names" 2> /dev/null; do next="${next%-*}-$((${next##*-} + 1))"; done
   for at in "$MACHINES"/machine-*/; do if [ -f "$at/card.json" ]; then count=$((count + 1)); fi; done
   if [ "$count" -gt 0 ] && ! podman info > /dev/null 2>&1; then die "Podman does not work for this user, and the machines need it. Nothing was changed."; fi
+  # Asked before anything stops: with less, neither the new chain nor the old one would start.
+  [ "$(gb_free)" -ge "$DISK" ] || die "Only $(gb_free) GB of disk are free, and a new chain needs $DISK. Chains that were put aside take $(du -csm "$LAPTOP/old" "$MACHINES/old" 2> /dev/null | tail -n 1 | cut -f 1) MB. Nothing was changed, and your chain goes on."
 
   say "This ends $id and begins $next, a new practice chain."
   say
