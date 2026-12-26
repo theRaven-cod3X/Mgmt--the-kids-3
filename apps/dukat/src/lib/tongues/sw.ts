@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Isiyo sahihi: {0}, wa mwisho kwenye sayari {1}',
 	'It has lost {0}.': 'Amepoteza {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Dhamana yake mwenyewe lazima irudi kuwa 1,000 DUKT kufikia {0}. La sivyo huenda akalazimika kupumzika.',
+	'Show me my world': 'Nionyeshe ulimwengu wangu',
+	'Show me the next one': 'Nionyeshe unaofuata',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Ulimwengu {0} ulipandwa hapa katika kizazi {1}. Tangu hapo unaishi na kubadilika pamoja na majirani zake.',
+	'None of your worlds lies on this planet.': 'Hakuna ulimwengu wako kwenye sayari hii.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Bado hakuna ulimwengu wako hapa. Mpya hupandwa sayari inapokua.',
 };
 
 export const chain: Book = {

@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'שגויים: {0}, האחרון בכוכב לכת {1}',
 	'It has lost {0}.': 'הוא הפסיד {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'ההפקדה שלו עצמו צריכה לחזור ל-1,000 DUKT עד {0}. אחרת ייתכן שיצטרך לנוח.',
+	'Show me my world': 'הראה לי את העולם שלי',
+	'Show me the next one': 'הראה לי את הבא',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'עולם {0} נשתל כאן בדור {1}. מאז הוא חי ומשתנה יחד עם שכניו.',
+	'None of your worlds lies on this planet.': 'אף אחד מהעולמות שלך לא נמצא על כוכב הלכת הזה.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'אף אחד מהעולמות שלך לא נמצא כאן עדיין. חדשים נשתלים כשכוכב הלכת גדל.',
 };
 
 export const chain: Book = {

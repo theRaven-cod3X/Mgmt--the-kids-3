@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': '{0} 次错误，最近一次在行星 {1}',
 	'It has lost {0}.': '它失去了 {0}。',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '它自己的质押必须在 {0} 之前回到 1,000 DUKT。否则它可能需要休息。',
+	'Show me my world': '让我看看我的世界',
+	'Show me the next one': '让我看看下一个',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': '世界 {0} 在第 {1} 代种在这里。从那以后，它和邻居们一起生活、一起变化。',
+	'None of your worlds lies on this planet.': '这颗行星上没有你的世界。',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': '这里还没有你的世界。行星变大时会种下新的世界。',
 };
 
 export const chain: Book = {

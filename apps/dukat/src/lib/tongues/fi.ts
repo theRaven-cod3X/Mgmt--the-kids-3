@@ -2122,6 +2122,11 @@ export const words: Book = {
 	'{0} false, the last one on planet {1}': 'Vääriä: {0}, viimeisin planeetalla {1}',
 	'It has lost {0}.': 'Se on menettänyt {0}.',
 	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Sen oman osuuden on oltava taas 1 000 DUKT viimeistään {0}. Muuten se voi joutua lepäämään.',
+	'Show me my world': 'Näytä oma maailmani',
+	'Show me the next one': 'Näytä seuraava',
+	'World {0} was planted here at generation {1}. Since then it lives and changes with its neighbours.': 'Maailma {0} istutettiin tähän sukupolvessa {1}. Siitä lähtien se on elänyt ja muuttunut naapuriensa kanssa.',
+	'None of your worlds lies on this planet.': 'Yksikään maailmoistasi ei ole tällä planeetalla.',
+	'None of your worlds lies here yet. New ones are planted when the planet grows.': 'Yksikään maailmoistasi ei ole vielä täällä. Uusia istutetaan, kun planeetta kasvaa.',
 };
 
 export const chain: Book = {
