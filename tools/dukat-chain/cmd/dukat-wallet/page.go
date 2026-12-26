@@ -191,7 +191,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	if at.frame != "" {
 		frame = at.frame
 	}
-	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, seals: map[string]sealed{}, heard: map[string]*echo{}, dir: dir}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -376,6 +376,8 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		switch in.Do {
 		case "trip":
 			in.trip, err = out.message(who.String(), c.ChainID)
+		case "set_out":
+			in.setOut, err = out.seal(r.Context(), c, who, in.Planet)
 		case "patron":
 			err = out.idle(who.String(), c.ChainID, in.Planet)
 		case "sail":

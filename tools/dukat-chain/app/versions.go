@@ -37,4 +37,7 @@ var versions = []step{
 	{name: "fair-penalties"},
 	{name: "cities"},         // the owner of a land builds a city on it, and every validator plays its moves again (../realm/town.go)
 	{name: "spirit-animals"}, // a wallet records its animal of the zodiac, which helps in its cities (../realm/spirit.go)
+	// Chance sets a player down at a place that only they know, and each camp costs twice as much as the one before
+	// (../realm/setout.go).
+	{name: "sealed-starts"},
 }

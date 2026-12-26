@@ -64,6 +64,11 @@ func (w World) Asleep(l LandNFT) bool {
 	return height < w.Sea()-dike*l.Built(Wall)
 }
 
+// Drowned says whether the camp's own square is under water. A wall can keep such a camp awake.
+func (w World) Drowned(l LandNFT) bool {
+	return !Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
+}
+
 // Cost is what the next size of a building takes. In the mountains everything takes three times as much.
 func (w World) Cost(l LandNFT, building int) (Goods, error) {
 	if building < 0 || building >= len(Buildings) {

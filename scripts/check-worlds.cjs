@@ -23,10 +23,17 @@ async function chain() {
   const span = { x: 13899, y: 9960, long: 100, east: true }, bridge = { age: 0, span, land: 2486, builders: [{ role: 2, name: 'Bohuš', mine: false }], stands: false }, cost = { wood: 200, ore: 100 };
   const role = (name, more) => ({ name, does: '', cost: {}, swap: {}, ...more });
   const helps = { votes: true, goods: { wood: 360, ore: 40, fish: 30 }, roles: [role('Mayor', { cost, swap: { wood: 320, ore: 40 } }), role('Ferryman', { cost: { fish: 120 }, swap: { wood: 180, fish: 30 } }), role('Puzzle master')] };
-  return { begun: () => begun, wet: ([x, y]) => tile(x, y) < 2, bridge, helps, answer(url, body) {
+  const chance = { state: 'none', again: 0, fee: '0.01 DUKT' }, prices = { campFees: ['0.2 DUKT', '0.4 DUKT', '0.8 DUKT', '1.6 DUKT'], room: 4 };
+  const shore = (x, y) => { // the way to the nearest land
+    for (let far = 1; far < 500; far++) for (const [n, [a, b]] of Object.entries(WAYS)) if (tile(x + a * far, y + b * far) > 1) return Number(n);
+    return 1;
+  };
+  return { shore, chance, begun: () => begun, wet: ([x, y]) => tile(x, y) < 2, bridge, helps, answer(url, body) {
     const q = url.searchParams, at = url.pathname.slice(4);
+    if (at === '/realm' && q.get('address') === 'dukat1chance') return { ...base, ...helps, ...prices, trip: trip?.sealed ? trip : null, setOut: chance, trips: 0 };
     if (at === '/realm') return { ...base, trip, bridge: 0, bridges: [bridge], ...helps, ...(q.get('address') === 'dukat1check' ? { trip: null, goods: { wood: 0, stone: 0 }, swears: true, trips: 1 } : {}) };
     if (at === '/realm/guest') return { address: 'dukat1guest' };
+    if (at === '/realm/begin' && body.sealed) return trip = { ...fresh(), x: chance.place.x, y: chance.place.y, land: 0, afloat: true, sealed: true, enemies: [] };
     if (at === '/realm/begin') { begun++; return trip = Object.assign(fresh(), bridge.stands && { x: span.x - 2, y: span.y, bridges: 1, enemies: [] }); }
     if (at === '/realm/map') { const g = land(Number(q.get('x')), Number(q.get('y')), Number(q.get('step'))), text = (a) => Buffer.from(a).toString('base64'); return { tiles: text(g.tiles), heights: text(g.heights) }; }
     if (at === '/realm/land') return { level: 1, habitats: [] };
@@ -36,8 +43,9 @@ async function chain() {
     if (at === '/chain') return { chainId: 'check' };
     if (at !== '/realm/do' || !trip) return {};
     const w = WAYS[body.act]; trip.tick += body.times || 1; trip.over = body.act === 13; if (trip.over) Object.assign(trip, { wood: 2, stone: 1 });
-    for (let i = 0; w && i < (body.times || 1); i++) if (tile(trip.x + w[0], trip.y + w[1]) > 1 || (trip.bridges && Math.abs(trip.y + w[1] - span.y) < 2 && trip.x + w[0] >= span.x && trip.x + w[0] < span.x + span.long)) { trip.x += w[0]; trip.y += w[1]; }
-    const now = structuredClone(trip); if (trip.over) trip = null; return now;
+    for (let i = 0; w && i < (body.times || 1); i++) if (trip.afloat || tile(trip.x + w[0], trip.y + w[1]) > 1 || (trip.bridges && Math.abs(trip.y + w[1] - span.y) < 2 && trip.x + w[0] >= span.x && trip.x + w[0] < span.x + span.long)) { trip.x += w[0]; trip.y += w[1]; }
+    const lands = trip.afloat && tile(trip.x, trip.y) > 1; if (lands) trip.afloat = false;
+    const now = structuredClone(trip); if (lands) now.said = ['ashore']; if (trip.over) trip = null; return now;
   } };
 }
 
@@ -121,6 +129,16 @@ async function check(browser, folder, size) {
   await page.addInitScript(() => { window.keplr = { experimentalSuggestChain: async () => {}, enable: async () => {}, getKey: async () => ({ bech32Address: 'dukat1check', pubKey: new Uint8Array(33), name: 'check' }) }; localStorage.setItem('dukat-practice-connected', '1'); });
   await page.goto(origin + '/realm.html'); await page.waitForSelector('#choose:not([hidden])', { state: 'attached' }); await page.locator('#gods h3').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await shot('patrons');
   assert.deepEqual(await page.locator('#gods h3').allTextContents(), ['Order', 'Chaos', 'The middle']); assert.equal(await page.locator('#gods input').count(), 8);
+  // Chance sets a new wallet down on a raft, and it steers to the shore.
+  await page.addInitScript(() => { window.keplr.getKey = async () => ({ bech32Address: 'dukat1chance', pubKey: new Uint8Array(33), name: 'chance' }); });
+  await page.reload(); await page.waitForSelector('#chance:not([hidden])'); const chances = async (name) => { await page.locator('#chance').evaluate((e) => e.scrollIntoView({ block: 'center' })); await shot(name); };
+  assert.match(await text('#chance-ask'), /1 groš \(0\.01\sDUKT\)/); assert.match(await text('#cost'), /next camp 20 groše \(0\.2\sDUKT\)/); await chances('chance');
+  stand.chance.state = 'waits'; await page.waitForFunction(() => /next block draws/.test(document.getElementById('chance-words').textContent)); assert.ok(await page.locator('#chance-ask').isHidden());
+  Object.assign(stand.chance, { state: 'ready', again: 86000, place: { x: 8523, y: 4987, raft: true } }); await page.waitForSelector('#chance-go:not([hidden])'); assert.match(await text('#chance-words'), /on a raft/); await chances('drawn');
+  assert.equal(await page.locator('#start').inputValue(), '-1', 'the new place is chosen at once');
+  await page.dblclick('#chance-go'); await page.waitForSelector('body.walks'); assert.match(await text('#news'), /drift on a raft/); await wait(1500); await shot('raft'); assert.match(await text('#goal-words'), /nearest shore is/);
+  for (let i = 0; i < 90 && !/step ashore/.test(await text('#news')); i++) { const [dx, dy] = await page.evaluate(async () => { const { trip } = await (await fetch('/api/realm')).json(); return [trip.x, trip.y]; }); const way = stand.shore(dx, dy); await page.evaluate((act) => fetch('/api/realm/do', { method: 'POST', body: JSON.stringify({ address: 'dukat1chance', act, times: 5 }) }), way); await page.keyboard.press('ArrowUp'); await wait(170); }
+  await wait(600); await shot('ashore'); for (let i = 0; i < 3; i++) await page.click('#further'); await wait(900); await shot('wide-sight');
   assert.deepEqual(errors, [], size); await context.close(); server.close(); console.log(`${size} is fine`);
 }
 

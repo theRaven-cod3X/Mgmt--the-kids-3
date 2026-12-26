@@ -81,10 +81,10 @@ func TestATripBringsALandAndAnAnimalHome(t *testing.T) {
 	require.Len(t, animals, 1)
 	require.Equal(t, begin.Player, lands[0].Owner)
 	require.Equal(t, begin.Player, animals[0].FoundBy)
-	// Two NFTs cost 0.02 dukát: half is burned, and half is Pip's.
-	require.Equal(t, int64(20_000+sendFee), had-w.balance(account(player)))
-	require.Equal(t, int64(10_000), purse()-saved)
-	require.LessOrEqual(t, w.supply(), supply-10_000)
+	// The first camp costs 20 groše and the animal one: half is burned, and half is Pip's.
+	require.Equal(t, int64(210_000+sendFee), had-w.balance(account(player)))
+	require.Equal(t, int64(105_000), purse()-saved)
+	require.LessOrEqual(t, w.supply(), supply-105_000)
 
 	require.NotZero(t, w.send(player, trip).Code, "a trip counts once")
 	// Nobody can hand in what somebody else did, and whoever comes second to a land finds it taken.
@@ -101,11 +101,8 @@ func TestATripBringsALandAndAnAnimalHome(t *testing.T) {
 	require.NoError(t, err)
 	land := next.MakeLand(next.X/realm.LandSide, next.Y/realm.LandSide)
 	require.NoError(t, q.Gather(land)) // nobody guards an own land
-	require.NoError(t, q.Go(func(x, y int) bool {
-		return max(x-next.X, next.X-x) == 5 && land.Tiles[y%realm.LandSide*realm.LandSide+x%realm.LandSide] == realm.Grass
-	}))
-	require.NoError(t, q.Act(realm.Camp))
-	require.True(t, q.Camps[0].Own)
+	require.Error(t, q.Act(realm.Camp), "a camp on dry ground never moves")
+	require.NoError(t, q.Go(func(x, y int) bool { return max(x-next.X, next.X-x, y-next.Y, next.Y-y) <= 3 }))
 	require.NoError(t, q.Act(realm.Home))
 	again := &realm.MsgTrip{Player: begin.Player, Number: 2, Start: lands[0].Number, Friend: animals[0].Id + 1, Log: q.Log}
 	stolen := *again
@@ -113,8 +110,7 @@ func TestATripBringsALandAndAnAnimalHome(t *testing.T) {
 	require.NotZero(t, w.send(rival, &stolen).Code, "somebody else's camp")
 	w.must(player, again)
 	require.Equal(t, uint64(1), w.lands()[0].Trips)
-	require.Equal(t, [2]int{q.Camps[0].X, q.Camps[0].Y}, [2]int{int(w.lands()[0].X), int(w.lands()[0].Y)}, "the camp has moved")
-	require.NotEqual(t, [2]uint32{lands[0].X, lands[0].Y}, [2]uint32{w.lands()[0].X, w.lands()[0].Y})
+	require.Equal(t, [2]uint32{lands[0].X, lands[0].Y}, [2]uint32{w.lands()[0].X, w.lands()[0].Y})
 	require.Equal(t, uint64(1), w.animals()[0].Trips)
 
 	// Both can be given away, by their owner only.

@@ -3,7 +3,7 @@
 import { $, el } from './keplr.js';
 import { figure, person } from './city-draw.js';
 import { faceOf, mayor } from './mayor.js';
-import { askSoul, soul } from './soul.js';
+import { askSoul, disguise, soul } from './soul.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { ROLES } from './roles.js';
 import { CAT, DOG } from './lines.js';
@@ -25,9 +25,9 @@ export function company(world) {
   addEventListener('storage', (e) => { if (e.key === LIFE) { life = readLife(e.newValue); roles(); world.changed(); } });
 
   // ---------- the figure and the dog ----------
-  const me = { way: [0, 1], x: 0, y: 0 }, dog = { x: null, y: null, way: [0, 1], trail: [], idle: 0 };
-  /** Lets the dog follow for a moment. It goes where the figure went, one and a half squares behind. */
-  function heel(seconds, moves) {
+  const me = { way: [0, 1], x: 0, y: 0 }, follower = () => ({ x: null, y: null, way: [0, 1], trail: [], idle: 0 }), dog = follower(), soulmate = follower();
+  /** Lets the dog follow for a moment, and the spirit animal behind the dog. Each goes where the one before went, one and a half squares behind. */
+  function heel(dog, me, seconds, moves) {
     const last = dog.trail.at(-1);
     if (dog.x === null || far(dog, me) > 9) { Object.assign(dog, { x: me.x - me.way[0], y: me.y - me.way[1] + (me.way[0] || me.way[1] ? 0 : 1), trail: [[me.x, me.y]], idle: 0 }); return; }
     if (!last || Math.hypot(me.x - last[0], me.y - last[1]) > 0.3) dog.trail.push([me.x, me.y]);
@@ -115,14 +115,16 @@ export function company(world) {
     hush, dress, roles, near,
     /** Everything of this file that belongs into the picture. */
     draw(at, way, seconds, time, moves, walks) {
-      now = time; if (at) { me.x = at.x + 0.5; me.y = at.y + 0.5; if (way) me.way = way; me.walks = walks; heel(seconds, moves); } else dog.x = null;
+      now = time; if (at) { me.x = at.x + 0.5; me.y = at.y + 0.5; if (way) me.way = way; me.walks = walks; me.high = 0; heel(dog, me, seconds, moves); heel(soulmate, dog, seconds, moves); } else dog.x = soulmate.x = null;
+      const afloat = at && world.trip()?.afloat, on = (a, dx, dy) => (afloat ? { x: me.x + dx, y: me.y + dy, high: 4, way: me.way } : { x: a.x, y: a.y, way: a.way }); if (afloat) me.high = 4; // on the raft nobody runs about
       const towns = world.towns(), t = at && townAt(towns, at.x, at.y); thief(t || null, seconds, moves);
       const strays = towns.flatMap((one) => pets(one, time)), marks = [];
       if (cat) { strays.push({ kind: 'cat', coat: 0, ...cat, fish: true, moves: cat.path.length > 0, runs: true, doing: 'sit' }); marks.push({ x: cat.x, y: cat.y, text: '!', high: 17 }); }
       for (const one of towns) { const gate = one.items.find((i) => i.kind === 'gate'); if (gate) marks.push({ x: gate.x + 1.5, y: gate.y + 1.5, text: 'K', high: 74, back: '#C8352F', ink: '#FFFFFF' }); if (court(one)) marks.push({ x: one.x + 0.5, y: one.y - 1.5, text: '?', high: 24 }); }
       const both = towns.flatMap((one) => { const q = court(one); return q ? [[-0.6, q.a], [1.6, q.b]].map(([dx, f], i) => ({ x: one.x + dx, y: one.y - 1.5, way: [i ? -1 : 1, 0], n: i, coat: f.look[1] })) : []; });
-      if (at) strays.push({ kind: 'dog', own: true, coat, x: dog.x, y: dog.y, way: dog.way, moves: dog.idle < 0.12 && moves, runs: true, doing: dog.idle > 14 ? 'sleep' : 'sit' });
-      return { me: at && { ...me, look, role: life.role }, strays, marks, folk: both };
+      if (at) strays.push({ kind: 'dog', own: true, coat, ...on(dog, -0.8, 0.8), moves: !afloat && dog.idle < 0.12 && moves, runs: true, doing: dog.idle > 14 ? 'sleep' : 'sit' });
+      const animal = at && disguise(), souls = animal ? [{ animal, ...on(soulmate, -0.8, -0.8), moves: !afloat && soulmate.idle < 0.12 && moves }] : [];
+      return { souls, rafts: afloat ? [{ x: me.x, y: me.y }] : [], me: at && { ...me, look, role: life.role }, strays, marks, folk: both };
     },
     /** After each step: a new town is greeted, and the button for what is near appears. */
     step() {
@@ -138,7 +140,7 @@ export function company(world) {
     home: (fell) => { here = null; hush(); $('end-pip').hidden = silent || fell; $('end-pip').replaceChildren(...said(luck(dayNumber(), life.towns.length, 5) < 0.5 ? DOG : CAT, 'home')); },
     /** The story is told once. */
     begins() { if (read(STORY)) { if (!soul) askSoul(); return; } if (!soul) $('story-box').addEventListener('close', () => askSoul(), { once: true }); write(STORY, 'told'); $('story-box').showModal(); for (const e of [$('story-box'), ...$('story-box').querySelectorAll('*')]) e.scrollTop = 0; }, // from the beginning, although the button below has the focus
-    reset() { dog.x = null; dog.trail = []; here = null; cat = null; },
+    reset() { dog.x = soulmate.x = null; dog.trail = []; soulmate.trail = []; here = null; cat = null; },
   };
 }
 

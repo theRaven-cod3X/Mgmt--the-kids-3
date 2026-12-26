@@ -53,6 +53,30 @@ service Msg {
   // KeepSpirit records the animal of the Chinese zodiac as which a wallet plays, or changes it. The first part of the
   // wallet's main profile.
   rpc KeepSpirit(MsgKeepSpirit) returns (MsgKeepSpiritResponse);
+  // SetOut asks for a place to begin at that only the player knows (realm/setout.go).
+  rpc SetOut(MsgSetOut) returns (MsgSetOutResponse);
+}
+
+message MsgSetOut {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/SetOut";
+  string player = 1;
+  uint32 planet = 2;
+  // The SHA-256 of a secret of 32 bytes. The trip from there brings the secret.
+  bytes seal = 3;
+}
+
+message MsgSetOutResponse {}
+
+// SettingOut is a wallet's sealed place on one planet.
+message SettingOut {
+  bytes seal = 1;
+  // When it was asked for, in seconds since 1970.
+  int64 asked = 2;
+  // What the block after it brought. Together with the secret it is the place. Nothing while that block is not there.
+  bytes chance = 3;
+  // A trip from there was handed in, so everyone can know the place, and no other trip begins at it.
+  bool used = 4;
 }
 
 message MsgSaveCity {
@@ -472,6 +496,8 @@ message MsgTrip {
   uint32 planet = 8;
   // Which bridges the trip knew: all that stood from ages before this number. 0 is none.
   uint32 bridges = 9;
+  // The secret of the sealed place it began at (MsgSetOut), and then "start" is the land there. None is a temple or an own camp.
+  bytes secret = 10;
 }
 
 // Raid is an attack on a camp, and who defended it (realm/raid.go).
@@ -497,6 +523,15 @@ message MsgTripResponse {
   // Whether the attack counted.
   bool conquered = 5;
   reserved 6, 7;
+  // The sealed place it began at.
+  SetDown began = 8;
+}
+
+// SetDown is where chance sets a player down: on dry ground, or on a raft near a coast.
+message SetDown {
+  uint32 x = 1;
+  uint32 y = 2;
+  bool raft = 3;
 }
 
 message MsgGiveLand {
@@ -694,6 +729,8 @@ message QueryPlayerRequest {
 
 message QueryPlayerResponse {
   Player player = 1 [(gogoproto.nullable) = false];
+  // The sealed place to begin at, if this player ever asked for one.
+  SettingOut setting_out = 2;
 }
 
 // LandNFT is 256 by 256 squares of the world that somebody freed.

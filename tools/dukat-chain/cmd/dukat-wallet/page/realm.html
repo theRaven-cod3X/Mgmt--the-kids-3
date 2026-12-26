@@ -71,6 +71,13 @@
     <div class="acts one"><a class="button go" id="over-go" href="sail.html">Go to the harbour</a></div>
   </div>
 
+  <section id="chance" class="block" aria-labelledby="chance-title" hidden>
+    <h2 id="chance-title">Let chance set you down</h2>
+    <p id="chance-words" role="status"></p>
+    <p class="quiet small" id="chance-who"></p>
+    <div class="acts one"><button type="button" class="go" id="chance-ask">Set me down</button><button type="button" class="go" id="chance-go">Begin there</button></div>
+  </section>
+
   <form id="begin" class="block" hidden>
     <h2>Begin a trip</h2>
     <ol class="first" id="first" hidden>
@@ -186,7 +193,8 @@
       <li class="block"><details><summary>Ships</summary>
         <p>One endless ocean lies between the planets. To walk on a planet that somebody else opened, sail there once from the <a href="sail.html">harbour</a>. A ship takes <span id="ship-cost"></span> from the store of one planet.</p></details></li>
       <li class="block"><details><summary>A trip</summary>
-        <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
+        <p>You walk in from a temple, from your own camp, or from where chance set you down. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began on foot, from any temple or from a camp you built.</p>
+        <p>Chance can set you down once a day on each planet. Your wallet seals a secret, the next block adds its part, and together they are the place: mostly on foot, about one time in eight on a raft. The raft crosses any water until you step ashore, and then it stays behind. Nobody else learns the place before you hand in the trip.</p>
         <p>Choose where the compass points before you set out. A golden arrow then shows the way, and once you were there it points home. The ∞ in the middle of the pad keeps you walking the same way until somebody notices you.</p>
         <p>A see-through walker is an echo: somebody’s earlier trip, played again from the chain. It cannot see, touch or help you, and it does not say whose trip it was.</p>
         <p>You can try a walk without a wallet too. It counts for nothing, and the chain never hears of it.</p>
@@ -215,6 +223,7 @@
         <p>The twelve labours follow Lomidrevo, the boy who pulled up trees, and each gives you a title. The chain writes them down for each planet. They are no coins and no NFTs, and only you see them on this page.</p></details></li>
       <li class="block"><details><summary>Your own land</summary>
         <p>A land is 256 × 256 squares. Beat all its guards and build a camp from 8 wood and 4 stone. On rock and snow a camp takes three times as much. Wood is in the forest, and stone on rock and sand or, slower, under grass.</p>
+        <p>Your first camp on a planet costs 20 groše when you hand in the trip, and each one after it twice as much as the one before: 40, 80 and 160. A groš is a hundredth of a DUKT. Choose the place well, because a camp can’t be moved.</p>
         <p>A wallet has at most <span id="lands-each">4</span> lands in a world, and land that is mostly water belongs to nobody. A temple’s land belongs to everyone.</p></details></li>
       <li class="block"><details><summary>Harvests and buildings</summary>
         <p>A land gives a harvest every day, by its ground: wood from forests, ore from rock, fish from shallow water and swamps, grain from grass. It waits for two weeks. After that no more comes in until you collect it, and nothing is lost.</p>
@@ -230,7 +239,7 @@
         <p>Until the bridge stands, everybody can leave it and gets the goods back, also after the age is over. A bridge that stands stays, and a trip that begins afterwards can cross the water there.</p></details></li>
       <li class="block"><details><summary>Why the sea rises</summary>
         <p>In the old story the great empire of Slovjacko lay here, until Perun called the rain. Two people landed on the last hill. They dived for a grain of sand, and new land grew from it. This world is flooding too. It goes through six ages, about three months each: <span id="ages"></span>. The mountains stay dry the longest and are the hardest place to settle.</p>
-        <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes. Collect the harvest before the sea comes, because a sleeping land gives none.</p></details></li>
+        <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build the camp again higher up on it, for free, and it wakes. Only a camp that the sea took can be built again. Collect the harvest before the sea comes, because a sleeping land gives none.</p></details></li>
     </ul>
   </section>
   <p class="stamp">These are test coins and test NFTs. They are worth nothing, and nobody can buy or sell them.</p>

@@ -48,7 +48,7 @@ Perun has called the rivers, as on the day when the old empire drowned. The grou
 
 The counts look at every 16th square. After the last age begins, the sea stands still.
 
-When the sea reaches a camp, the camp sleeps under water. The land stays with its owner. A new camp higher up on the same land wakes it.
+When the sea reaches a camp, the camp sleeps under water. The land stays with its owner. A camp built again higher up on the same land wakes it. This is the only way in which a camp ever moves.
 
 ## Planets
 
@@ -125,13 +125,27 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 
 ## A trip
 
-- It begins at one of the 16 temples or at an own camp, with at most one own animal.
+- It begins at one of the 16 temples, at an own camp or [where chance sets the player down](#set-down-by-chance), with at most one own animal.
 - It lasts up to 6,000 ticks, about a quarter of an hour, and wakes up to 24 lands.
 - You have five hearts. A strike reaches the squares around you. An enemy raises its arm for three ticks before it hits. A guard takes two strikes, a Poludnica one, and near the Lichos each takes one more.
 - A camp takes 8 wood and 4 stone, on rock and snow three times as much. All guards of the land have to be beaten first.
-- You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, the first animal you won over still finds the way home. What else this trip found is lost, and nothing that you had before.
+- The first camp of a wallet on a planet costs 20 groše when the trip is handed in, and each one after it twice as much as the one before: 40, 80 and 160. A groš is a hundredth of a dukát. A camp on dry ground can't be moved.
+- You go home from where you began, unless that was at sea, from any temple or from a camp you built. If you fall or the time is over, the first animal you won over still finds the way home. What else this trip found is lost, and nothing that you had before.
 
 **Before a wallet.** Somebody without Keplr can try a walk too. `dukat-wallet` gives them an address without a key, so nobody can hand that trip in and the chain never hears of it.
+
+### Set down by chance
+
+A wallet can ask chance for a place to begin that nobody else learns (`realm/setout.go`). It costs a groš, at most once a day on each planet.
+
+1. `dukat-wallet` makes a secret of 32 random bytes, keeps it in its own folder (`starts/`, readable for its user only) and signs `MsgSetOut` with the secret's SHA-256.
+2. When the next block begins, the chain adds its half: a SHA-256 over the chain's name, the wallet, the seal and that block's hash. The wallet could not know that block when it signed, so it cannot pick a place. The proposer of the block does not know the secret, so they cannot either.
+3. Secret and chance together are the place: a land at most five lands from a temple, with easy ground and a wood. One time in eight the player begins on a raft, near a coast. The raft crosses any water until the player steps ashore, and then it stays there.
+4. The trip brings the secret. The chain checks the seal, works the place out and plays the trip again from there. From then on everybody can know the place, and no other trip begins at it.
+
+If the sea reaches the place before the trip, the same secret leads to another one. When only peaks are left above the sea, chance finds no place, and the chain says so before it takes the groš. A secret that is lost, for example with the computer, costs a day and a new groš, and nothing else.
+
+What stays open to see: that a wallet asked, when, and whether it has begun. The walk itself is hidden only until it is handed in. SHA-256 is that of Go's standard library; this part has no cryptography of its own. The sealed places belong to the Groš room, the lands and camps to the Dukát room.
 
 **The compass.** Before a trip the player chooses where it points: a monster, the deer with golden antlers, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
 
@@ -459,10 +473,11 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 
 `dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
 
-`dukat-wallet` also writes each wallet's newest trip and voyage into its own folder (`trips/`, `voyages/`), at most two seconds behind. When it stops and starts again, it plays that log and the player goes on from there. The files hold no secret. A walk without a wallet is not written down.
+`dukat-wallet` also writes each wallet's newest trip and voyage into its own folder (`trips/`, `voyages/`), at most two seconds behind. When it stops and starts again, it plays that log and the player goes on from there. A trip from a sealed place holds that place's secret, and the files hold no other. A walk without a wallet is not written down.
 
 | Message | What it does |
 | --- | --- |
+| `MsgSetOut` | Seals a wish to be set down by chance. The next block draws the place |
 | `MsgTrip` | Plays a trip again and makes its NFTs |
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
@@ -486,7 +501,7 @@ While the Senate or the Assembly has paused the game, trips, harvests, buildings
 
 An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
 
-Walking is free. Each new NFT costs 0.01 dukát. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md). The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
+Walking is free. Each new NFT costs 0.01 dukát, and a camp from a trip 0.2, 0.4, 0.8 and 1.6. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md). The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
 
 **Never for coins.** Lands, animals and ships are never sold. The chain has no message for it, the pages show no price, and nothing is ranked by worth. Players give them to each other, and later swap one for another.
 
@@ -498,6 +513,7 @@ A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again
 cd tools/dukat-chain
 go test ./realm                          # the world, the ages, the puzzles, the monsters, false logs, a fall
 go test ./app -run 'ATrip|AHarvest|ARival|AGod' # NFTs, fees, limits, giving, a sea that rises, attacks, gods and labours
+go test ./app -run ChanceSets             # a sealed place, its secret, the first camp's price
 go test ./app -run ItsPlanet              # a finished game, the search, the first land, where the fee goes
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
 go test ./rehearse -run ItsPlanet        # the same, from a finished game to a trip on its planet

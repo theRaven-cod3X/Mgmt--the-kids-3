@@ -39,12 +39,12 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{}, &MsgHelpBridge{}, &MsgLeaveBridge{}, &MsgJoinMap{}, &MsgTakePlace{}, &MsgMoveOn{}, &MsgSaveCity{}, &MsgKeepSpirit{})
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{}, &MsgHelpBridge{}, &MsgLeaveBridge{}, &MsgJoinMap{}, &MsgTakePlace{}, &MsgMoveOn{}, &MsgSaveCity{}, &MsgKeepSpirit{}, &MsgSetOut{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 
 func (am AppModule) BeginBlock(ctx context.Context) error {
-	return errors.Join(am.keeper.drawShared(ctx), am.keeper.drawJoining(ctx), am.keeper.settleNext(ctx))
+	return errors.Join(am.keeper.drawShared(ctx), am.keeper.drawJoining(ctx), am.keeper.settleNext(ctx), am.keeper.drawStarts(ctx))
 }
 
 func (am AppModule) RegisterServices(cfg module.Configurator) {
