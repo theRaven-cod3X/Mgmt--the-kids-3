@@ -1,6 +1,5 @@
 <script lang="ts">
 	// Tells about quests that were done. It never takes the keyboard away, and it waits while something is being signed or the film for a return runs.
-	import { page } from '$app/state';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { LEVELS } from '#lib/quests.ts';
@@ -13,8 +12,6 @@
 
 	const now = $derived(app.signing || play.away ? null : (play.cheers[0] ?? null));
 	const id = $derived(now?.id);
-	/** The game has its buttons in the usual corner. */
-	const aside = $derived(page.url.pathname === '/worlds');
 	const fossil = $derived(SPECIES.find((s) => s.id === now?.fossil));
 	const at = $derived(now?.chapters ? '/node?view=cockpit' : fossil ? '/museum' : '/quests');
 	/** With others waiting, each one is shorter. */
@@ -69,9 +66,9 @@
 
 {#if now}
 	{#key now.id}
-		{#if play.kept.party}<canvas class={['burst', aside && 'aside']} {@attach burst} aria-hidden="true"></canvas>{/if}
+		{#if play.kept.party}<canvas class="burst" {@attach burst} aria-hidden="true"></canvas>{/if}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class={['cheer', now.level !== undefined && 'big', aside && 'aside']} onpointerenter={() => (held = true)} onpointerleave={() => (held = false)}>
+		<div class={['cheer', now.level !== undefined && 'big']} onpointerenter={() => (held = true)} onpointerleave={() => (held = false)}>
 			<div class="face">{#if now.level !== undefined}<Creature level={LEVELS[now.level]} size={72} />{:else if fossil}<Shape rows={fossil.rows} size={46} />{:else if now.chapters}<Pixels icon="tower" size={36} />{:else}<Pixels icon="star" size={34} />{/if}</div>
 			<div role="status">
 				{#if now.level !== undefined}<h3>{t('You are a {0} now', t(LEVELS[now.level].name))}</h3><p>{t('Level {0}', now.level + 1)}. {t(LEVELS[now.level].says)}</p>{/if}
