@@ -36,6 +36,7 @@
 # With CARRY=FILE in front, "install" begins the new chain with what "carry" wrote.
 # With MEMBERS="ADDRESS ADDRESS" in front, "install" and "renew" let more wallets vote from the first block, if this
 # version of the program can.
+# deploy/dukat-fresh.sh puts this chain and its machines aside and begins a new one with the same wallets, in one step.
 # ADDRESS is a public address (cosmos1... or dukat1...). No step here asks for recovery words or a wallet key.
 
 if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash." >&2; exit 1; fi
@@ -253,8 +254,31 @@ more_members() {
   for who in "${all[@]}"; do MORE+=(--member "$who"); done
 }
 
+# others prints the cards in CARDS, one file a line, without their addresses: the program takes no address inside this
+# computer. "meet" then tells this node where those machines are.
+others() {
+  python3 -I -c '
+import json, sys
+for n, path in enumerate(sys.argv[2:], 1):
+    card = json.load(open(path))
+    card.pop("address", None)
+    json.dump(card, open(f"{sys.argv[1]}/other-{n}.json", "w"), indent=2)
+    print(f"other-{n}.json")' "$NODE_HOME" "$@"
+}
+meet() {
+  local card
+  peers open 127.0.0.1:26656
+  for card in "$@"; do
+    peers add "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["node"])' "$card")" \
+      "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["address"])' "$card")"
+  done
+  touch "$NODE_HOME/$SHARED"
+}
+
+# With CARDS, a file name a line, the containers on this computer with these cards are validators from the first block.
 install_chain() {
-  local name="$1" address="$2" chain="${CHAIN_ID:-}" from=()
+  local name="$1" address="$2" chain="${CHAIN_ID:-}" from=() cards=() plain=()
+  if [ -n "${CARDS:-}" ]; then mapfile -t cards <<< "$CARDS"; fi
   [ -n "$chain" ] || chain="$(unused_from dukat-workshop-laptop- 1)"
   if used "$chain"; then die "There was already a chain named $chain on this computer. Choose a new name."; fi
   if [ -n "${CARRY:-}" ]; then from=(--carry "$(realpath "$CARRY")"); fi
@@ -267,11 +291,13 @@ install_chain() {
   if ! (
     cd "$NODE_HOME" &&
     node workshop identity "$name" "$address" > card.json &&
-    node workshop genesis card.json --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${from[@]}" "${MORE[@]}"
+    if [ "${#cards[@]}" -gt 0 ]; then others "${cards[@]}" > others && mapfile -t plain < others && rm others; fi &&
+    node workshop genesis card.json "${plain[@]}" --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${from[@]}" "${MORE[@]}"
   ); then
     rm -rf "$NODE_HOME" # made a moment ago, and never signed a block
     die "No chain was made. The line above says why."
   fi
+  if [ "${#cards[@]}" -gt 0 ]; then meet "${cards[@]}"; fi
   printf '%s\n' "$chain" >> "$USED"
   sum "$PROGRAM" > "$MADE_WITH"
   say
@@ -913,5 +939,5 @@ case "${1:-}:$#" in
   keep-version:1) keep_version ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,39p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,40p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -479,6 +479,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 
 - The pick of a colour (26 Dec 2026) is `page/day-pick.js`, for the page and the app. It must stay a file that asks nobody. `ask()` in `page/keplr.js` puts `/api/` in front by itself: `ask('/api/today')` got a 404, and the page hid the whole part without a word until then.
 
+- `deploy/dukat-fresh.sh` (26 Dec 2026) begins a new practice chain. The machines' cards go into the genesis without their addresses, because `workshop genesis` takes no loopback address, and `dukat-laptop.sh` writes the peers itself (`CARDS`). An ERR trap runs with the output of the step that failed, so the script keeps the window as 3 and 4. `~/.local/share/dukat-laptop/fresh-from` exists only while the old chain can still come back.
+
 ## A new version, from the proposal to the first block (25 Dec 2026)
 - `deploy/dukat-upgrade.sh` is the one command. It calls `dukat-wallet new-version` for the votes, then `dukat-laptop upgrade` and `dukat-machines.sh upgrade`. It keeps no state: every run asks the chain and the files where things stand.
 - `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.

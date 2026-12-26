@@ -214,7 +214,7 @@ make_card() { # MACHINE ADDRESS
   local ip dir="$BASE/$1"
   ip="$(ip_of "$1")"
   mkdir -p "$dir"
-  cp "$LAPTOP/chain/program.sha256" "$dir/program.sha256"
+  sum "$LAPTOP/bin/dukatd" > "$dir/program.sha256"
   if ! podman run --rm --network none --read-only --cap-drop all --security-opt no-new-privileges --volume "$dir:/home" \
     "$(image_for "$(cat "$dir/program.sha256")")" workshop identity "$1" "$2" --home /home > "$dir/card.part"; then
     rm -rf "$dir" # made a moment ago, and never signed a block
@@ -292,6 +292,21 @@ up() {
   else
     say "They still fetch blocks. That can take a while on an older chain. Look again with: bash $0 status"
   fi
+}
+
+# again makes a new machine for each one that was put aside in FOLDER, with a new signing key and the same wallet.
+# first_block gives all of them the first block of the chain that this computer's own node begins with them. Both are
+# for deploy/dukat-fresh.sh.
+again() { # FOLDER
+  local at
+  make_image "$LAPTOP/bin/dukatd"
+  for at in "$1"/machine-*/; do make_card "$(basename "$at")" "$(field "$at/card.json" operator)"; done
+}
+first_block() {
+  local name
+  python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["chain_id"])' "$LAPTOP/chain/config/genesis.json" > "$BASE/chain"
+  for name in $(machines); do cp "$LAPTOP/chain/config/genesis.json" "$BASE/$name/config/genesis.json"; done
+  wire > /dev/null
 }
 
 # stopped_for prints the checksum of the version a node has stopped for, and nothing if it has not.
@@ -577,6 +592,8 @@ case "${1:-}:$#" in
   stop:2) known "$2"; stop "$2" ;;
   logs:2) known "$2"; journal "$2" ;;
   upgrade:1) upgrade ;;
+  again:2) again "$2" ;;
+  first-block:1) first_block ;;
   remove:2) known "$2"; remove "$2" ;;
   *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

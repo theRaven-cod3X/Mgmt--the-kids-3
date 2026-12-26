@@ -99,7 +99,7 @@ An address that starts with `cosmos1` and one that starts with `dukat1` can name
 | --- | --- |
 | The service | `dukat-laptop.service`, a service of your own user |
 | The chain, with the key that signs blocks | `~/.local/share/dukat-laptop/chain` |
-| Old chains, after `renew` | `~/.local/share/dukat-laptop/old` |
+| Old chains, after `dukat-fresh.sh` or `renew` | `~/.local/share/dukat-laptop/old` |
 | Backups | `~/.local/share/dukat-laptop/backups` |
 
 The service sees only its own folder, not your other files. It may use one processor and 2 GB of memory. The chain takes about 60 MB of disk a day.
@@ -120,7 +120,17 @@ Everything after the backup is undone, payments included. The record of what the
 
 ## When the program changes
 
-A chain goes on only with the version it has, so `build` stops when the repository has another one, and your chain keeps running. There are two ways to a newer version.
+A chain goes on only with the version it has, so `build` stops when the repository has another one, and your chain keeps running. There are two ways to a newer version. While the chain is only for practice, the quick one is enough:
+
+**A new chain begins.** From the newer repository, or the `deploy` folder of the newer desktop app:
+
+```sh
+bash deploy/dukat-fresh.sh
+```
+
+It says what is lost and what stays, and begins when you type `new chain`. That takes about a minute if the finished program came with the script, as it does with the app. The same wallets are members, the practice members too, and each gets 100 test DUKT. This computer and its [machines in containers](MACHINES.md) sign from the first block, with new keys and without any vote. The chain's name gets the next number.
+
+**Coins, stake, votes, the Senate, honours, licences and everything in the worlds begin again**, also the worlds recorded with `MsgRecordWorld`. The old chain is put aside whole in `~/.local/share/dukat-laptop/old`. Nothing deletes it, so look at its size now and then. If the new chain makes no block, the old one comes back. Once the new one stands, the old keys are put away, so the old chain cannot sign again. If the window closes in the middle, run the same command again.
 
 **The same chain goes on.** Coins, stake, votes, worlds and lands stay as they are. The members decide it, and nobody can skip that, because every rule of the chain is in the program. New code takes **two votes, with two thirds of the votes each time**. From the newer repository, or the `deploy` folder of the newer desktop app:
 
@@ -136,7 +146,7 @@ The script calls `dukat-laptop upgrade`, which you can also run by itself. Befor
 
 If the new version cannot make its first block, the old program comes back by itself and the chain still waits. `dukat-laptop keep-version` then goes on without the new version. On a chain with several computers each of them runs these commands, and more than two thirds of the stake must do the same. A backup from before belongs to the older program, which is kept in `~/.local/share/dukat-laptop/old`.
 
-**A new chain begins.** This is the only way for a chain that began with a program from before upgrades existed. Then `upgrade` says that the version cannot take over, or the members' vote is refused:
+**A new chain that keeps more.** `renew` takes the licences, the recorded worlds, the Senate and the verdicts along. It does not know the machines in containers, which have to join again by a vote:
 
 ```sh
 bash deploy/dukat-laptop.sh renew
