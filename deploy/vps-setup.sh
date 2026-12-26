@@ -846,10 +846,10 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/og-kids.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /planet-map.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-kids.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/og-teens.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /planet-map.js /life.js /duel.js /teens-talk.html /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-teens.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /life.js /duel.js /teens-talk.html /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
       shop) names="${7:-}"; file=shop; extra="/og-shop.jpg" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi

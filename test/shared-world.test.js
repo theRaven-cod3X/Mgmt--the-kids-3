@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ANIMALS } from '../playground/animals.js';
 import { pieceSquares, rowsOf, squaresBetween, stepsBack, turned } from '../public/board-tools.js';
-import { BEEP_CELL, OWN_UNITS, PIECES, PRIZES, RIVALS, STEPS, WEEK_ANIMALS, cellOf, costOf, dice, field, grownBoard, patternsOf, rivalAdds, rivalDraws, rivalSeed, unitOf, weekOf, weekStart } from '../public/world-rules.js';
+import { BEEP_CELL, OWN_UNITS, PIECES, PRIZES, RIVALS, STEPS, WEEK_ANIMALS, cellOf, costOf, dice, field, grownBoard, patternsOf, othersDraw, rivalAdds, rivalDraws, rivalSeed, sidesOf, unitOf, weekOf, weekStart } from '../public/world-rules.js';
 import { createWorld, step } from '../public/life.js';
 import { PIP_CELL, held, recordedStart } from '../public/duel.js';
 import { SHARED_FILES } from '../scripts/shared-world.mjs';
@@ -110,7 +110,39 @@ test('at half-time Pip and Beep each add at most one unit, on free ground', () =
   }
 });
 
-test('every opponent can be beaten and can be lost to, by somebody who lays units without a plan', () => {
+test('in the shared world Pip helps, and Beep draws no more than the player and Pip together', () => {
+  const all = (/** @type {Generator<void, Uint8Array, void>} */ work) => { for (;;) { const now = work.next(); if (now.done) return now.value; } };
+  for (const size of [8, 32, 64]) {
+    const board = crowd(size, dice(size), 0.08), closed = new Uint8Array(size * size).fill(1, 0, size), used = Math.floor(size * size / 8);
+    const theirs = all(othersDraw(board, 2, used, 24, 5, closed)), pip = held(theirs, PIP_CELL), beep = held(theirs, BEEP_CELL);
+    assert.ok(pip > 0 && pip <= Math.round(used / 2), `${size} wide: Pip draws ${pip} of ${used}`);
+    assert.ok(beep > 0 && beep <= used + Math.round(used / 2), `${size} wide: Beep draws ${beep}`);
+    assert.ok(theirs.every((v, i) => !v || (!board[i] && !closed[i])), 'only on free ground outside the dashed lines');
+    assert.deepEqual(all(othersDraw(board, 2, used, 24, 5, closed)), theirs, 'the same board gets the same answer');
+  }
+  assert.deepEqual(sidesOf(Uint8Array.of(0, 2, PIP_CELL, BEEP_CELL, 1)), [3, 1]);
+});
+test('the player and Pip can beat Beep and can lose to him, when units are laid without a plan', () => {
+  const games = 16, steps = STEPS.slice(0, 4), won = steps.map(() => 0);
+  for (let k = 0; k < games; k++) {
+    const roll = dice(k + 1);
+    let land = new Uint8Array(64);
+    for (const [level, { gens, ink }] of steps.entries()) {
+      const mine = level ? laysUnits(land, ink, patternsOf(Math.ceil(level / 2)), roll) : weekStart(k + 1), board = land.map((v, i) => v || (mine[i] ? 2 : 0));
+      const work = othersDraw(board, 2, held(mine, 1), gens, rivalSeed(k + 1));
+      let now = work.next(); while (!now.done) now = work.next();
+      now.value.forEach((v, i) => { if (v) board[i] = v; });
+      const world = field(board, 2);
+      world.run(gens);
+      const end = world.board(), [two, beep] = sidesOf(end);
+      if (two > beep) won[level]++;
+      land = grownBoard(end);
+    }
+  }
+  const all = won.slice(1).reduce((a, b) => a + b, 0), played = games * (steps.length - 1);
+  assert.ok(all > played * 0.3 && all < played * 0.75, `${all} of ${played} rounds won: ${won}`);
+});
+test('in the desktop app every opponent can be beaten and can be lost to, by somebody who lays units without a plan', () => {
   const won = { pip: 0, world: 0, beep: 0 }, games = 24, steps = STEPS.slice(0, 4);
   for (let k = 0; k < games; k++) for (const who of RIVALS) {
     const roll = dice(k + 1);

@@ -4143,7 +4143,7 @@ function playShared() {
     after: (state) => [el('div', { class: 'sw-row' }, [button(t('Make a film'), async () => {
       const { filmDialog } = await import('./world-film.js');
       const colour = (/** @type {string} */ name) => getComputedStyle(shared.el).getPropertyValue('--sw-' + name).trim();
-      await filmDialog({ rounds: state.past, won: state.rounds.filter((r) => r === 'you' || r === 'both').length, color: colorOf(teamOf(me)),
+      await filmDialog({ rounds: state.past, won: state.rounds.filter((r) => r === 'both').length, color: colorOf(teamOf(me)),
         look: { you: colour('you'), pip: colour('pip'), beep: colour('beep'), soil: colour('soil'), well: colour('well') }, address: new URL(SITES.crossroads).host, calm, t });
     }, 'sw-film')])],
     bar: ({ back, next }) => {
