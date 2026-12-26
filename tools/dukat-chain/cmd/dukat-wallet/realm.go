@@ -419,19 +419,27 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 type realmNow struct {
 	Age     string `json:"age"`
 	NextAge int64  `json:"nextAge"` // in seconds, or 0 in the last one
+	// Waits is the wallet whose first six boards make the land. Until then there is no age, and nobody can walk there.
+	Waits string `json:"waits,omitempty"`
 }
 
 // realmNow is nothing on a chain without the big world.
 func (c *chain) realmNow(ctx context.Context) *realmNow {
 	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
-	if err != nil || now.Realm.Seed == "" {
+	if err != nil {
 		return nil
+	}
+	if now.Realm.Seed == "" {
+		if now.Realm.Founder == "" {
+			return nil
+		}
+		return &realmNow{Waits: now.Realm.Founder}
 	}
 	status, err := c.Client.Status(ctx)
 	if err != nil {
 		return nil
 	}
-	return &realmNow{realm.AgeNames[realm.World{Tide: int(now.Tide)}.Age()], nextAge(now, status.SyncInfo.LatestBlockTime)}
+	return &realmNow{Age: realm.AgeNames[realm.World{Tide: int(now.Tide)}.Age()], NextAge: nextAge(now, status.SyncInfo.LatestBlockTime)}
 }
 
 // nextAge is how many seconds the sea still takes, or 0 in the last age.

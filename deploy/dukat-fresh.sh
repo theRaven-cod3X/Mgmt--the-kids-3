@@ -1,7 +1,8 @@
 #!/bin/bash
 # Begins a new practice chain with the version that came with this script: test coins only, no administrator password.
-# The chain that runs now is put aside whole, with its machines. The same wallets are members of the new one, and this
-# computer and its machines sign from the first block, so nobody has to vote. It takes a few minutes.
+# The chain that runs now is put aside whole. The same wallets are members of the new one, and this computer's validator
+# signs from the first block, so nobody has to vote. It is the only one that signs: machines that signed the old chain
+# mine for the new one instead (dukat-miners.sh). It takes a few minutes.
 #
 #   bash dukat-fresh.sh            say what is lost and what stays, ask, and begin
 #
@@ -16,6 +17,7 @@ HERE="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 SOURCE="$HERE/../tools/dukat-chain"
 LAPTOP="$HOME/.local/share/dukat-laptop"
 MACHINES="$HOME/.local/share/dukat-machines"
+MINERS="$HOME/.local/share/dukat-miners"
 BEGUN="$LAPTOP/fresh-from" # where the old chain lies while the new one does not stand yet
 LOG="$LAPTOP/fresh.log"
 NEEDED=2048 # MB of free memory
@@ -31,6 +33,7 @@ exec 3>&1 4>&2 # the window, also where a step writes into the log
 # Neither keeps this script's lock (9) for something that it starts.
 laptop() { bash "$HERE/dukat-laptop.sh" "$@" 3>&- 4>&- 9>&-; }
 machines() { bash "$HERE/dukat-machines.sh" "$@" 3>&- 4>&- 9>&-; }
+miners() { bash "$HERE/dukat-miners.sh" "$@" 3>&- 4>&- 9>&-; }
 have_machines() { compgen -G "$1/machine-*/card.json" > /dev/null; }
 field() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$1" "$2"; }
 gb_free() { printf %s $(($(df --output=avail -k "$HOME" | tail -n 1) / 1048576)); }
@@ -106,11 +109,11 @@ failed() { # [closed]
 
 # members prints who was a member of the old chain and runs no validator on the new one.
 members() { # OLD
-  python3 -I - "$MOST" "$1/carried.json" "$1/chain/card.json" "$1"/machines/machine-*/card.json << 'PY'
-import json, os, sys
+  python3 -I - "$MOST" "$1/carried.json" "$1/chain/card.json" << 'PY'
+import json, sys
 key = lambda at: at.split("1", 1)[1][:-6]  # one wallet has two spellings, which differ in the rest
 most, carried, *cards = sys.argv[1:]
-taken = {key(json.load(open(p))["operator"]) for p in cards if os.path.exists(p)}
+taken = {key(json.load(open(p))["operator"]) for p in cards}
 moved = json.load(open(carried)).get("assembly") or {}
 more = [m["addr"] for m in moved.get("members") or [] if key(m["addr"]) not in taken]
 if len(more) > int(most):
@@ -125,7 +128,7 @@ retire() { # A CHAIN'S OR MACHINE'S FOLDER
 }
 
 begin() {
-  local id old next name operator who cards="" sure at free said=0 began now left="" count=0
+  local id old next name operator who sure at free said=0 began now count=0 mining
   id="$(field "$LAPTOP/chain/config/genesis.json" chain_id)"
   [[ "$id" =~ ^(dukat-workshop-.*-)([0-9]+)$ ]] || die "$id is not a practice chain with a number at its end."
   old="$LAPTOP/old/$id"
@@ -133,7 +136,8 @@ begin() {
   next="${BASH_REMATCH[1]}$((10#${BASH_REMATCH[2]} + 1))"
   while grep -qxF -- "$next" "$LAPTOP/used-names" 2> /dev/null; do next="${next%-*}-$((${next##*-} + 1))"; done
   for at in "$MACHINES"/machine-*/; do if [ -f "$at/card.json" ]; then count=$((count + 1)); fi; done
-  if [ "$count" -gt 0 ] && ! podman info > /dev/null 2>&1; then die "Podman does not work for this user, and the machines need it. Nothing was changed."; fi
+  mining="$(compgen -G "$MINERS/miner-*/owner" | wc -l || true)"
+  if [ "$((count + mining))" -gt 0 ] && ! podman info > /dev/null 2>&1; then die "Podman does not work for this user, and the machines need it. Nothing was changed."; fi
   # Asked before anything stops: with less, neither the new chain nor the old one would start.
   [ "$(gb_free)" -ge "$DISK" ] || die "Only $(gb_free) GB of disk are free, and a new chain needs $DISK. Chains that were put aside take $(du -csm "$LAPTOP/old" "$MACHINES/old" 2> /dev/null | tail -n 1 | cut -f 1) MB. Nothing was changed, and your chain goes on."
 
@@ -141,13 +145,18 @@ begin() {
   say
   say "What begins again:"
   say "  - every world, planet, animal, ship and licence, the big world and the days before"
-  say "  - test coins and stake. Every member gets 100 test DUKT, and each validator 1,000 at stake"
+  say "  - test coins and stake. Every member gets 100 test DUKT, and your validator 1,000 at stake"
   say "  - votes, the Senate, honours and juries. The founding term runs again, 2 hours and 10 minutes"
   say "What stays:"
   say "  - your wallets, their addresses and passphrases, and the practice members"
-  say "  - who is a member, and which wallet runs which validator"
+  say "  - who is a member, and which wallet runs this computer's validator"
   say "  - everything the app or the browser keeps by itself"
   say "  - the old chain, whole, in $old. It never signs again"
+  if [ "$count" -gt 0 ]; then
+    say "What changes:"
+    say "  - $count more validators in containers signed the old chain. They become machines that mine, and join your"
+    say "    validator's node. Then your validator alone signs, and the chain stands still while this computer sleeps"
+  fi
   say
   read -r -p "To begin, type new chain: " sure || true
   [ "$sure" = "new chain" ] || die "Nothing was changed."
@@ -178,12 +187,7 @@ begin() {
   say "Making the first block of $next."
   laptop build >> "$LOG" 2>&1
   who="$(members "$old" 2>> "$LOG")"
-  if [ "$count" -gt 0 ]; then
-    machines again "$old/machines" >> "$LOG" 2>&1
-    cards="$(printf '%s\n' "$MACHINES"/machine-*/card.json)"
-  fi
-  FIRST="$old/carried.json" CHAIN_ID="$next" MEMBERS="$who" CARDS="$cards" laptop install "$name" "$operator" >> "$LOG" 2>&1
-  if [ "$count" -gt 0 ]; then machines first-block >> "$LOG" 2>&1; fi
+  FIRST="$old/carried.json" CHAIN_ID="$next" MEMBERS="$who" laptop install "$name" "$operator" >> "$LOG" 2>&1
 
   say "Starting it."
   start_all
@@ -199,16 +203,24 @@ begin() {
   retire "$old/chain"
   for at in "$old"/machines/machine-*/; do if [ -d "$at" ]; then retire "$at"; fi; done
 
-  if [ "$count" -gt 0 ]; then
-    for _ in $(seq 1 18); do
-      left="$(machines status | grep -E "stops again|stands still|does not answer|still fetches|signs nothing|The chain waits until" || true)"
-      if [ -z "$left" ]; then break; fi
-      sleep 5
-    done
+  # The old machines' services ran a program and a key that are put aside now.
+  for at in "$old"/machines/machine-*/; do if [ -d "$at" ]; then rm -f "$HOME/.config/containers/systemd/dukat-$(basename "$at").container"; fi; done
+  systemctl --user daemon-reload
+  if [ "$((count + mining))" -gt 0 ]; then
+    said=""
+    if [ "$count" -gt "$mining" ]; then miners up "$count" >> "$LOG" 2>&1 || said=1; else miners start >> "$LOG" 2>&1 || said=1; fi
+    if [ -n "$said" ]; then
+      tail -n 5 "$LOG"
+      die "The new chain runs and your validator signs, but the machines that mine did not start. Try again: bash $HERE/dukat-miners.sh up $((count > mining ? count : mining))"
+    fi
   fi
   say
   laptop status
-  if [ "$count" -gt 0 ]; then machines status; fi
+  if [ "$((count + mining))" -gt 0 ]; then
+    say
+    miners status
+    say "Each machine that mines needs 2 test DUKT once. The app gives them to all with one signature: My validator, Machines and backups."
+  fi
   say
   say "The chain is called $next. In Keplr, connect to the page again so that it learns the new name."
   if grep -q '"first_planet"' "$old/carried.json"; then
@@ -218,12 +230,11 @@ begin() {
   fi
   say "A validator signs at once. It earns after its own wallet has recorded a world (six boards) and mined one board, once for all later chains."
   say "All chains that were put aside take $(du -sm "$LAPTOP/old" | cut -f 1) MB: $LAPTOP/old"
-  [ -z "$left" ] || die "The new chain runs, but not every machine is well yet. The lines above say which. Look again in a few minutes: bash $HERE/dukat-machines.sh status"
   say "The new practice chain runs. It took $(($(date +%s) - began)) seconds."
 }
 
-[ "$#" = 0 ] || { sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2; }
-[ -f "$SOURCE/dukatd.sha256" ] && [ -f "$HERE/dukat-laptop.sh" ] && [ -f "$HERE/dukat-machines.sh" ] || die "Some files are missing beside this script. Use the whole folder it came in."
+[ "$#" = 0 ] || { sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2; }
+[ -f "$SOURCE/dukatd.sha256" ] && [ -f "$HERE/dukat-laptop.sh" ] && [ -f "$HERE/dukat-machines.sh" ] && [ -f "$HERE/dukat-miners.sh" ] || die "Some files are missing beside this script. Use the whole folder it came in."
 [ -d "$LAPTOP" ] || die "There is no practice chain on this computer. To make the first one: docs/LAPTOP-CHAIN.md"
 # The same lock as dukat-upgrade.sh, because both take the program from under the other.
 exec 9> "$LAPTOP/upgrade.lock"

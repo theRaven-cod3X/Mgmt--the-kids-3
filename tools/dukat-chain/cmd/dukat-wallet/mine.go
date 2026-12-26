@@ -37,6 +37,8 @@ const (
 	leastSend  = 5_000       // less is not worth a payment
 )
 
+var errNothingInIt = errors.New("there is nothing in it that is worth the fee")
+
 // digging is what a restart must not forget. There is no secret in it.
 type digging struct {
 	On     bool   `json:"on"`
@@ -78,6 +80,7 @@ type digger struct {
 	purses  string // where the owner's wallets are
 	node    string
 	busy    func() bool // the owner's own search runs
+	alone   bool        // a machine of its own, without the app (miner_machine.go)
 	battery func() bool
 	looking *miner
 
@@ -367,6 +370,14 @@ func (d *digger) step(ctx context.Context) (state string, err error) {
 	if err != nil {
 		return "", err
 	}
+	if d.alone {
+		if err := c.sendsEarned(ctx, signs, who, s.Home, all, least); err != nil {
+			return "", err
+		}
+		if err := c.spare(ctx, all, slices.Collect(maps.Values(list))); err != nil {
+			return "", err
+		}
+	}
 	pick := choose(all, slices.Collect(maps.Values(list)), s.Others, d.looking.world())
 	// What stands behind another world comes back first: it may be the stake for this one.
 	for _, w := range all {
@@ -493,7 +504,7 @@ func (d *digger) empty(ctx context.Context) error {
 	}
 	sent, err := c.sendHome(ctx, signs, who, home, nil)
 	if err == nil && !sent && !owed.IsPositive() {
-		return errors.New("there is nothing in it that is worth the fee")
+		return errNothingInIt
 	}
 	return err
 }

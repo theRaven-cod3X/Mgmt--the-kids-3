@@ -55,6 +55,10 @@ pub enum Task {
     /// Lets one of the validators in a container of this computer go on, or stand still.
     MachineStart { name: String },
     MachineStop { name: String },
+    /// The same for a machine that only mines. Back sends all of its coins to the owner.
+    MinerStart { name: String },
+    MinerStop { name: String },
+    MinerBack { name: String },
 }
 
 /// The version that the members of this chain decided on.
@@ -107,6 +111,21 @@ pub struct Status {
     free_gb: Option<u64>,
     /// The validators in containers beside this one, which deploy/dukat-machines.sh made.
     machines: Vec<Machine>,
+    /// Those that only mine, which deploy/dukat-miners.sh made.
+    miners: Vec<Miner>,
+}
+
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct Miner {
+    /// miner-1 to miner-9, as the script calls it.
+    name: String,
+    running: bool,
+    /// Its service starts it again and again.
+    failing: bool,
+    /// It has written nothing down for a minute.
+    silent: bool,
+    /// What it wrote down last (tools/dukat-chain/cmd/dukat-wallet/miner_machine.go).
+    stand: Option<Value>,
 }
 
 #[derive(Debug, Default, PartialEq, Serialize)]
@@ -196,6 +215,7 @@ const LOOK_BACK: i64 = 1000;
 const BLOCKS: i64 = 20;
 /// It belongs beside dukat-laptop.sh.
 const MACHINES: &str = "dukat-machines.sh";
+const MINERS: &str = "dukat-miners.sh";
 /// Asks the chain which version comes next.
 const PLAN: &str = "abci_query?path=%22/cosmos.upgrade.v1beta1.Query/CurrentPlan%22";
 /// Asks it for the validators, in the order of their addresses and no more than a hundred.
@@ -255,10 +275,10 @@ impl Node {
                 if chain_id(&self.chain().join("config/genesis.json")).as_deref() != Some(chain.as_str()) {
                     return Err("this is not the name of your chain. Nothing was changed".into());
                 }
-                if self.machines().is_empty() {
+                if self.machines().is_empty() && self.miners().is_empty() {
                     return self.script(&["renew"], &[]).await;
                 }
-                // "renew" leaves the machines behind, and without them the new chain would lack its other validators.
+                // "renew" knows nothing of the machines.
                 self.told("dukat-fresh.sh", &[], &[], "new chain\n").await
             }
             Task::Upgrade => self.script(&["upgrade"], &[]).await,
@@ -266,6 +286,9 @@ impl Node {
             Task::Aside => self.script(&["aside"], &[]).await,
             Task::MachineStart { name } => self.told(MACHINES, &["start", self.machine(&name)?], &[], "").await,
             Task::MachineStop { name } => self.told(MACHINES, &["stop", self.machine(&name)?], &[], "").await,
+            Task::MinerStart { name } => self.told(MINERS, &["start", self.miner(&name)?], &[], "").await,
+            Task::MinerStop { name } => self.told(MINERS, &["stop", self.miner(&name)?], &[], "").await,
+            Task::MinerBack { name } => self.told(MINERS, &["back", self.miner(&name)?], &[], "").await,
             Task::Remove => self.script(&["remove"], &[]).await,
             Task::Open { address } => self.script(&["open", ip(&address)?], &[]).await,
             Task::Close => self.script(&["close"], &[]).await,
@@ -360,6 +383,15 @@ impl Node {
 
     fn machine<'a>(&self, name: &'a str) -> Result<&'a str, String> {
         self.machines().iter().any(|m| m == name).then_some(name).ok_or_else(|| "there is no such machine on this computer".into())
+    }
+
+    fn miners(&self) -> Vec<String> {
+        let at = self.base.with_file_name("dukat-miners");
+        (1..=9).map(|n| format!("miner-{n}")).filter(|name| at.join(name).join("owner").is_file()).collect()
+    }
+
+    fn miner<'a>(&self, name: &'a str) -> Result<&'a str, String> {
+        self.miners().iter().any(|m| m == name).then_some(name).ok_or_else(|| "there is no such machine on this computer".into())
     }
 
     pub async fn logs(&self) -> Result<String, String> {
@@ -468,6 +500,10 @@ impl Node {
             for look in looks {
                 s.machines.extend(look.await);
             }
+        }
+        let folder = self.base.with_file_name("dukat-miners");
+        for name in self.miners() {
+            s.miners.push(mines_at(&folder.join(&name), name).await);
         }
         s.running = run("systemctl", &["--user", "is-active", "--quiet", UNIT]).await.is_some();
         if !s.running {
@@ -833,6 +869,14 @@ async fn look_at(folder: PathBuf, name: String) -> Machine {
     m
 }
 
+async fn mines_at(folder: &Path, name: String) -> Miner {
+    let state = run("systemctl", &["--user", "show", "-p", "ActiveState", "--value", &format!("dukat-{name}.service")]).await.unwrap_or_default();
+    let stand = read_json(&folder.join("stand.json"));
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let at = stand.as_ref().and_then(|s| s["at"].as_u64()).unwrap_or_default();
+    Miner { name, running: state.trim() == "active", failing: ["activating", "failed"].contains(&state.trim()), silent: at + 60 < now, stand }
+}
+
 async fn rpc(what: impl Into<String>) -> Option<Value> {
     ask(format!("{RPC}/{}", what.into())).await
 }
@@ -959,6 +1003,18 @@ mod tests {
         }
         let seen = look_at(machine, "machine-2".into()).await;
         assert_eq!((seen.title.as_str(), seen.operator.as_str(), seen.running), ("Second", "cosmos1abc", false));
+
+        // The machines that only mine have a script of their own.
+        std::fs::write(dir.path().join("dukat-miners.sh"), "echo miners $*").unwrap();
+        let miner = dir.path().join(".local/share/dukat-miners/miner-3");
+        std::fs::create_dir_all(&miner).unwrap();
+        assert!(node.run(Task::MinerBack { name: "miner-3".into() }).await.is_err(), "it is only half made");
+        std::fs::write(miner.join("owner"), "dukat1abc").unwrap();
+        std::fs::write(miner.join("stand.json"), r#"{"state":"coins","at":1}"#).unwrap();
+        assert_eq!(node.run(Task::MinerBack { name: "miner-3".into() }).await.unwrap(), "miners back miner-3");
+        assert!(node.run(Task::MinerStop { name: "machine-2".into() }).await.is_err());
+        let seen = mines_at(&miner, "miner-3".into()).await;
+        assert_eq!((seen.running, seen.silent, seen.stand.unwrap()["state"].as_str()), (false, true, Some("coins")));
     }
 
     #[test]

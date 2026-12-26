@@ -3,6 +3,7 @@
 	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { dukaty } from '#lib/away.ts';
+	import BeforePay from '#lib/ui/BeforePay.svelte';
 	import Days from '#lib/ui/Days.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Parts from '#lib/ui/Parts.svelte';
@@ -40,6 +41,7 @@
 				</dl></div>
 		</div>
 		{#if !nothing(v.rewards)}<div class="block row"><div><p><Rich text={t('**{0} DUKT** in rewards wait at {1}.', nice(v.rewards), v.name)} /></p></div><button class="go" onclick={() => app.sign({ do: 'collect', validator: v.operator }, t('Collected'))}>{t('Collect')}</button></div>{/if}
+		<BeforePay />
 		<Days many={14} kinds={['stake']} title={t('Your pay')} />
 	</div>
 {/if}

@@ -1,7 +1,7 @@
 // What this computer and this wallet earned on each day. The chain only knows sums, so the app holds each sum against the
 // one before and writes down what came on top. It is kept on this computer and sent nowhere.
 export type Kind = 'mining' | 'jobs' | 'stake';
-/** Sums as the chain has them now. Stakes have one for each validator, named "stake:" and its address. */
+/** Sums as the chain has them now. Stakes have one for each validator, named "stake:" and its address. Machines that mine have one each, "mining:" and the name. */
 export type Sums = Record<string, number>;
 /** "at" is when the sums were last looked at, in milliseconds. */
 export type Diary = { since: string; at: number; seen: Sums; days: Record<string, Partial<Record<Kind, number>>> };

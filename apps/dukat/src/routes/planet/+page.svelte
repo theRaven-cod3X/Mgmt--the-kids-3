@@ -100,7 +100,7 @@
 		<h2>{t('Generation {0} of {1}', planet.generation, planet.readyAt)}</h2>
 		<div class="bar" style="margin:12px 0" aria-hidden="true"><i class="fill" style:--w="{Math.min(100, (100 * planet.generation) / (planet.readyAt || 1))}%"></i></div>
 		<p>{t('It has {0} squares now.', square(planet.side))} {planet.left ? t('Time until it is ready: about {0}.', until(planet.left * PACE, 0)) : t('It is ready and changes no more.')}</p>
-		<p class="quiet small" style="margin-top:8px">{planet.left ? t('The next planet begins by itself as soon as this one is ready.') : t('Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.')}</p>
+		<p class="quiet small" style="margin-top:8px">{planet.left ? t('The next planet begins by itself as soon as this one is ready.') : t('Within a few minutes its land becomes a part of Lanterntide. Everyone can walk on the first planet, and a ship goes to the later ones.')}</p>
 	</div>
 	{#if planet.left}
 		<div class="block" style="margin-top:14px">{#if race}<Banner is="race" />{/if}<h2>{race ? t('The race for new ground') : t('Nobody looks for new ground now')}</h2>

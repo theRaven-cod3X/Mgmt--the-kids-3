@@ -70,13 +70,13 @@
 
 <svelte:window onmessage={hear} />
 
-<section class="game" bind:this={whole} aria-label={t('The Block Worlds')}>
+<section class="game" bind:this={whole} aria-label={t('Lanterntide')}>
 	<div class="acts">
 		<button onclick={() => leave(onclose)}>{t('Leave the game')}</button>
 		<button onclick={() => (document.fullscreenElement ? document.exitFullscreen() : whole?.requestFullscreen())}>{t('Whole screen')}</button>
 		<button onclick={() => leave(onbrowser)}>{t('Open it in the browser')}</button>
 	</div>
-	<iframe bind:this={frame} name={before} src={at} title={t('The Block Worlds')} sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="fullscreen" onload={() => frame?.focus()}></iframe>
+	<iframe bind:this={frame} name={before} src={at} title={t('Lanterntide')} sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" allow="fullscreen" onload={() => frame?.focus()}></iframe>
 </section>
 
 <style>

@@ -27,6 +27,7 @@ class Pay {
 		this.jobs = jobs;
 		const sums: Sums = {};
 		if (mining) sums.mining = coins(mining.paid);
+		for (const m of app.node?.miners ?? []) if (m.stand) sums['mining:' + m.name] = coins(m.stand.paid);
 		if (jobs) sums.jobs = coins(jobs.mine?.earned);
 		for (const v of look.validators) if (v.mine) sums['stake:' + v.operator] = coins(v.rewards);
 		const keep = `dukat-pay-${look.chainId}-${me.address}`;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The Block Worlds (docs/REALM.md): the big world and the city. They run in this window (ui/Game.svelte), or in the browser with Keplr.
+	// Lanterntide (docs/REALM.md): the big world and the city. They run in this window (ui/Game.svelte), or in the browser with Keplr.
 	import { whyNot, worldDrawn, worldHere, worldOpen, type GameRoom } from '#lib/api.ts';
 	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
@@ -8,6 +8,7 @@
 	import { until } from '#lib/words.ts';
 	import blocks from '#lib/blocks.webp';
 	import Game from '#lib/ui/Game.svelte';
+	import NoLand from '#lib/ui/NoLand.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
 
@@ -16,7 +17,8 @@
 	let opening = $state(false);
 	let said = $state('');
 	let wrong = $state('');
-	const realm = $derived(play.game?.realm);
+	const waits = $derived(play.game?.realm?.waits);
+	const realm = $derived(waits ? undefined : play.game?.realm);
 	$effect(() => void play.readGame());
 
 	let drawn = $state(false);
@@ -45,7 +47,7 @@
 {#if game}
 	<Game at={game.at} onclose={() => (game = null)} onbrowser={() => game && open(game.room, true)} />
 {:else}
-<div class="head"><h1>{t('The Block Worlds')}</h1><p>{t('One game of small blocks and Slavic tales: a big world with a rising sea, and a city of your own.')}</p></div>
+<div class="head"><h1>{t('Lanterntide')}</h1><p>{t('One game of small blocks and Slavic tales: a big world with a rising sea, and a city of your own.')}</p></div>
 
 <section class="block">
 	<img class="view" src={blocks} alt="" width="1200" height="520" />
@@ -94,6 +96,7 @@
 			<div class="acts" style="margin-top:14px"><button disabled={opening} onclick={() => open('drawn', true)}>{t('Play it drawn with Godot')}</button></div>
 		</section>
 	{/if}
+{:else if waits}<NoLand {waits} />
 {:else if app.look && play.game}
 	<div class="block">
 		<h2>{t('Your chain has no big world')}</h2>

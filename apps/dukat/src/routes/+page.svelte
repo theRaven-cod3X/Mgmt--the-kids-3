@@ -71,7 +71,7 @@
 				<h2>{world ? t('World {0}', world.id.slice(0, 6)) : t('The main game')}</h2>
 				{#if world}<p class="quiet">{t('Board: {0}', square(world.side))} · {t('{0|generation|generations}', world.generations)}</p>
 				{:else}<p class="quiet">{t('Draw side by side with Pip, against Beep, and light the lanterns. After six boards the world is yours, and other computers can make it grow.')}</p>{/if}
-				<div class="acts"><a class="button go" href="/worlds">{world ? t('Go on playing') : t('Create the block world')}</a><a class="button" href="/world">{t('The Block Worlds')}</a></div>
+				<div class="acts"><a class="button go" href="/worlds">{world ? t('Go on playing') : t('Create the block world')}</a><a class="button" href="/world">{t('Lanterntide')}</a></div>
 			</div>
 		</div>
 	{:else}<NoChain />{/if}

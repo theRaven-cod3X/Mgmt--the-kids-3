@@ -29,7 +29,7 @@
 		<li class="block" onpointerenter={() => (on = i)} onpointerleave={() => (on = -1)}><Scene name={a} high={34} walks={on === i} /><h2>{TOLD[i][0]}</h2><p class="quiet">{TOLD[i][1]}</p></li>
 	{/each}
 </ul>
-<div class="block row" style="margin-top:14px"><div><p>{t('You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.')}</p></div><a class="button go" href="/world">{t('The Block Worlds')}</a></div>
+<div class="block row" style="margin-top:14px"><div><p>{t('You choose in Kocúrkovo, under your figure. The game asks for your birth date only to find your animal, and forgets it at once.')}</p></div><a class="button go" href="/world">{t('Lanterntide')}</a></div>
 
 <style>
 	.herd {

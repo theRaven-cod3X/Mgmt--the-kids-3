@@ -16,7 +16,7 @@ export function places(waits: Waits = {}, node = true): Place[] {
 		{ ...page('/', t('Home'), 'home'), pages: [] },
 		{ ...page('/worlds', t('Create the block world'), 'worlds'), main: true, pages: [] },
 		place(t('Worlds'), 'planet', [
-			page('/world', t('The Block Worlds'), 'city'),
+			page('/world', t('Lanterntide'), 'city'),
 			page('/world/ages', t('The rising sea'), 'land'),
 			page('/world/animals', t('Spirit animals'), 'star'),
 			page('/planet', t('Planet'), 'planet'),
