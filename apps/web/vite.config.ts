@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
 	// pip-core and the files it passes on live outside this folder.
-	server: { fs: { allow: ['../../packages', '../../public'] } },
+	server: { fs: { allow: ['../../packages', '../../public', '../../brand', '../../crossroads'] } },
 	plugins: [
 		wuchale(),
 		tailwindcss(),

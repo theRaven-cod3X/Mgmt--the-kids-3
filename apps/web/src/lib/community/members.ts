@@ -50,6 +50,18 @@ export function membersHere(changed: (mine: Mine | null) => void): Members {
 			if (mine) changed((mine = { ...mine, liked: on ? [...mine.liked, id] : mine.liked.filter((one) => one !== id) }));
 			return likes;
 		},
+		async share(game) {
+			const reply = await fetch(PLACE, { method: 'POST', cache: 'no-store', headers: { authorization: 'Bearer ' + session }, body: JSON.stringify({ adult: true, ...game }) });
+			if (reply.status === 401) {
+				session = null;
+				changed((mine = null));
+			}
+			if (reply.status === 409 || reply.status === 451) return false;
+			if (!reply.ok) throw new Error('Refused.');
+			const world: SharedWorld = await reply.json();
+			if (mine) changed((mine = { ...mine, worlds: [world, ...mine.worlds.filter((w) => w.id !== world.id)] }));
+			return true;
+		},
 		async rename(id, name, adultName) {
 			const world: SharedWorld = await ask('PUT', `/${id}/name`, session, { name, adultName });
 			if (mine) changed((mine = { ...mine, worlds: mine.worlds.map((w) => (w.id === id ? world : w)) }));

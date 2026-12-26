@@ -2,6 +2,7 @@
 	// The crypto community's page. The server answers for the chain; without a public node it says so.
 	import { onMount, untrack } from 'svelte';
 	import Community from '#lib/community/Community.svelte';
+	import { serverShelf } from '#lib/community/books.ts';
 	import { webWorlds, type ChainStatus, type Members, type Report, type SharedWorld } from '#lib/community/worlds.ts';
 	import type { PageProps } from './$types';
 
@@ -38,6 +39,11 @@
 		const count = (id: string, likes: number) => (w: SharedWorld) => (w.id === id ? { ...w, likes } : w);
 		members = {
 			...here,
+			async share(game) {
+				const done = await here.share(game);
+				if (done) void askWorlds();
+				return done;
+			},
 			async like(id, on) {
 				const likes = await here.like(id, on);
 				shared = shared.map(count(id, likes));
@@ -61,6 +67,16 @@
 		const timer = setInterval(ask, EVERY);
 		return () => clearInterval(timer);
 	});
+	/** The game's own words, one file a language. */
+	const files = import.meta.glob<{ words: Record<string, string> }>('../../../../../../public/words-*.js');
+	async function words() {
+		const speak = await import('../../../../../../public/speak.js');
+		const file = files[`../../../../../../public/words-${data.locale}.js`];
+		// A file that does not arrive leaves the game in English.
+		await file?.().then((it) => speak.knowWords(data.locale, it.words), () => undefined);
+		speak.setLanguage(data.locale);
+		return speak.t;
+	}
 	async function ownedBy(address: string): Promise<string[] | null> {
 		const reply = await fetch('/api/community/chain/worlds?owner=' + encodeURIComponent(address));
 		if (reply.status === 400) return null;
@@ -69,6 +85,6 @@
 	}
 </script>
 
-<svelte:head><title>gameoflife.digital</title></svelte:head>
+<svelte:head><title>Pip’s Lantern Worlds</title></svelte:head>
 
-<Community {chain} {web} {ownedBy} {members} {report} bind:sensitive name={mine ? mine.name : null} liked={mine?.liked} own={mine?.worlds.map((w) => w.id)} play="/{data.locale}/#play" player="/{data.locale}/#players" />
+<Community {chain} {web} {ownedBy} {members} {report} bind:sensitive name={mine ? mine.name : null} liked={mine?.liked} own={mine?.worlds.map((w) => w.id)} {words} shelf={serverShelf} player="/{data.locale}/#players" />

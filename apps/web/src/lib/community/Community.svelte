@@ -1,17 +1,21 @@
 <script lang="ts">
-	// The home of the crypto community on gameoflife.digital: how the chain and its validators are doing, which worlds
-	// there are, and the way into the free game in the browser. It only reads. It never asks for a wallet's words, and
-	// it shows numbers only when a node gave them.
-	import Action from '#lib/ui/Action.svelte';
-	import { codeOf, worldOf, worldOfWeek } from '#lib/game/world-seed.ts';
+	// The home of the crypto community on gameoflife.digital, built like Pip's workshop on malign.tech: his bars, his land
+	// and his tabs. Here are the world generator, the worlds, the big game, the chain and the bookshelf. The page never
+	// asks for a wallet's words, and it shows numbers only when a node gave them.
+	import { onMount, tick } from 'svelte';
+	import mint from '../../../../../brand/lands/mint-night.png';
+	import shelves from '../../../../../brand/lands/books-night.png';
+	import ring from '../../../../../crossroads/ring.svg';
+	import wolf from '../../../../../public/wolf.svg';
+	import Books from './Books.svelte';
+	import Chain from './Chain.svelte';
 	import Enter from './Enter.svelte';
-	import Flag from './Flag.svelte';
-	import Name from './Name.svelte';
-	import Ground, { type Board } from './Ground.svelte';
-	import {
-		chainWorlds, chosen, coins, inScope, QUIET,
-		type ChainStatus, type Members, type Order, type Report, type Scope, type World
-	} from './worlds.ts';
+	import Hello from './Hello.svelte';
+	import Make from './Make.svelte';
+	import Realm from './Realm.svelte';
+	import Worlds from './Worlds.svelte';
+	import type { Shelf } from './books.ts';
+	import type { ChainStatus, Members, Report, World } from './worlds.ts';
 
 	type Props = {
 		/** null while the page still asks. */
@@ -22,7 +26,7 @@
 		own?: string[];
 		/** Asks which worlds belong to a public address. null: this is not an address. */
 		ownedBy: (address: string) => Promise<string[] | null>;
-		play: string;
+		/** Where a player is opened or made. */
 		player: string;
 		/** Only where adults may share worlds. */
 		members?: Members;
@@ -32,378 +36,238 @@
 		report?: Report;
 		/** Did the visitor ask for sensitive content? The page then asks for the real names. */
 		sensitive?: boolean;
+		shelf: Shelf;
+		words?: () => Promise<(text: string, values?: Record<string, unknown>) => string>;
 	};
-	let { chain, web = [], own = [], ownedBy, play, player, members, name = null, liked = [], report, sensitive = $bindable(false) }: Props = $props();
+	let { chain, web = [], own = [], ownedBy, player, members, name = null, liked = [], report, sensitive = $bindable(false), shelf, words }: Props = $props();
 
-	const PAGE = 12;
-	const BOARDS: Board[] = [8, 16, 32, 64, 128, 256];
-	const WIDER = [512, 1024, 2048, 4096, 8192, 16384];
-	const weeks = Array.from({ length: 12 }, (_, i) => worldOfWeek(i + 1));
+	const VIEWS = ['play', 'worlds', 'lanterntide', 'chain', 'books'] as const;
+	type View = (typeof VIEWS)[number];
+	const MET = 'gol.introduced'; // the game's own list of places where Pip has said hello
 
-	let scope: Scope = $state('all');
-	let side = $state(0);
-	let code = $state('');
-	let order: Order = $state('widest');
-	let shown = $state(PAGE);
-	let address = $state('');
-	let found: string[] = $state([]);
-	let asked: 'no' | 'busy' | 'wrong' | 'failed' | 'yes' = $state('no');
-	/** Sensitive worlds this visitor chose to see. */
-	let looked: string[] = $state([]);
+	let view: View = $state('play');
 	let entering = $state(false);
-	let flagging: World | null = $state(null);
-	let naming: World | null = $state(null);
-	let busy = $state('');
-	let trouble = $state('');
+	let greeting = $state(false);
+	let menu: HTMLDialogElement | undefined = $state();
+	let title: HTMLElement | undefined = $state();
+	const next = $derived(VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]);
 
-	const running = $derived(chain?.state === 'running' ? chain : null);
-	const quiet = $derived(!!running && running.blockAge > QUIET);
-	const validators = $derived(running?.validators ?? []);
-	const working = $derived(validators.filter((v) => v.working).length);
-	const allStake = $derived(validators.reduce((sum, v) => sum + coins(v.stake), 0));
-	const worlds = $derived([...(chain ? chainWorlds(chain) : []), ...web]);
-	const mine = $derived(new Set([...own, ...found]));
-	const sides = $derived([...new Set(worlds.map((w) => w.side))].sort((a, b) => a - b));
-	const likes = $derived(worlds.some((w) => w.likes !== undefined));
-	const visible = $derived(chosen(worlds, { scope, mine, side, code, order, sensitive: true }));
-	const covered = $derived(visible.filter((w) => w.sensitive).length);
-	const listed = $derived(sensitive ? visible : visible.filter((w) => !w.sensitive));
-	const cards = $derived(
-		listed.slice(0, shown).map((world) => ({ world, number: world.code === null ? null : worldOf(world.code) }))
-	);
-	const callOf = (world: World) => ((sensitive || mine.has(world.id)) && world.ownName) || (world.name ?? world.code ?? world.id.slice(0, 8));
-	const many = (which: Scope) => worlds.filter((w) => inScope(w, which, mine)).length;
-
-	function show(which: Scope) {
-		scope = which;
-		shown = PAGE;
-	}
-	async function find(event: SubmitEvent) {
-		event.preventDefault();
-		asked = 'busy';
+	const met = (): string[] => {
 		try {
-			const ids = await ownedBy(address.trim());
-			found = ids ?? [];
-			asked = ids ? 'yes' : 'wrong';
+			const list: unknown = JSON.parse(localStorage.getItem(MET) || '[]');
+			return Array.isArray(list) ? list : [];
 		} catch {
-			asked = 'failed';
+			return [];
+		}
+	};
+	function goodbye() {
+		greeting = false;
+		try {
+			localStorage.setItem(MET, JSON.stringify([...new Set([...met(), 'crypto'])]));
+		} catch {
+			// Private mode: Pip says hello again next time.
 		}
 	}
-	/** One change of a world at a time. Without a player open, the way in comes first. */
-	async function change(world: World, work: (id: string) => Promise<unknown>) {
-		if (name === null) { entering = true; return; }
-		if (busy) return;
-		busy = world.id;
-		trouble = '';
-		try {
-			await work(world.id);
-		} catch {
-			trouble = world.id;
-		}
-		busy = '';
+	async function turn() {
+		const asked = VIEWS.find((one) => '#' + one === location.hash);
+		if (!asked || asked === view) return;
+		view = asked;
+		menu?.close();
+		await tick();
+		scrollTo(0, 0);
+		title?.focus({ preventScroll: true });
 	}
+	onMount(() => {
+		greeting = !met().includes('crypto');
+		void turn();
+	});
 </script>
 
+<svelte:window onhashchange={turn} />
+
+{#snippet symbol(path: string)}
+	<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+{/snippet}
+{#snippet called(which: View)}
+	{#if which === 'play'}<span aria-hidden="true">🎲</span> Make a world{:else if which === 'worlds'}<span aria-hidden="true">🌍</span> Worlds{:else if which === 'lanterntide'}<span aria-hidden="true">🏰</span> Lanterntide{:else if which === 'chain'}<span aria-hidden="true">⛓️</span> The chain{:else}<span aria-hidden="true">📚</span> Books{/if}
+{/snippet}
+{#snippet land()}
+	<div class={['land', view !== 'play' && 'short']} style:background-image="url({view === 'books' ? shelves : mint})" aria-hidden="true"></div>
+{/snippet}
+{#snippet tabs()}
+	<nav class="tabs" aria-label="On this page">
+		{#each VIEWS as one (one)}<a href="#{one}" aria-current={view === one ? 'page' : undefined}>{@render called(one)}</a>{/each}
+	</nav>
+{/snippet}
+
 <div class="page">
-	<header class="band top">
-		<a class="brand" href="#start">gameoflife.digital</a>
-		<nav aria-label="On this page">
-			<a href="#nodes">Validators</a>
-			<a href="#worlds">Worlds</a>
-			<a href="#practise">Practise</a>
-		</nav>
+	<!-- Where the links to the five views lead: the top of the page, and turn() shows the view. -->
+	{#each VIEWS as one (one)}<span class="spot" id={one}></span>{/each}
+	<header class="top">
+		<div class="in">
+			<a class="brand" href="#play"><img src={ring} width="48" height="48" alt="" /><span><b>PIP the Bot LLM</b><small>Crypto community</small></span></a>
+			<nav class="dock" aria-label="Pip’s places">
+				<a href="https://malign.io" rel="external">{@render symbol('M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M6 8Q0 11 2 14c3 3 23-5 20-8l-3-1')}Mars</a>
+				<a href="#play" aria-current={view !== 'books' ? 'true' : undefined}>{@render symbol('M6 4v16l13-8z')}Play</a>
+				<a href="https://shop.gameoflife.digital/" rel="external">{@render symbol('M4 9h16l-1.2 11H5.2zM8 9V7a4 4 0 0 1 8 0v2')}Shop</a>
+				<a href="#books" aria-current={view === 'books' ? 'true' : undefined}>{@render symbol('M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15')}Books</a>
+				<a class="wide" href="https://malign.io/music.html" rel="external">{@render symbol('M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0')}Music</a>
+				<button type="button" onclick={() => menu?.showModal()}>{@render symbol('M4 6h16M4 12h16M4 18h16')}Menu</button>
+			</nav>
+			<span class="age">18+</span>
+		</div>
 	</header>
 
-	<main id="start">
-		<section class="hero">
-			<div class="map" aria-hidden="true">
-				{#each weeks as world (world)}<Ground {world} />{/each}
+	<main>
+		<div class="in" hidden={view !== 'play'}>
+			{#if greeting}<Hello close={goodbye} />{/if}
+			<Make {members} {name} {words} enter={() => (entering = true)} />
+			{#if view === 'play'}{@render tabs()}{/if}
+		</div>
+		{#if view === 'play'}
+			<div class="title in">
+				<h1 bind:this={title} tabindex="-1">Pip’s Lantern Worlds</h1>
+				<p>Pip the Bot is here to help.</p>
 			</div>
-			<div class="band words">
-				<h1>Grow a world, block by block</h1>
-				<p>Draw living patterns, light the lanterns and turn the sea into land. Play free in your browser, or keep your world on the Dukát practice chain.</p>
-				<div class="row">
-					<Action kind="go" href={play} plain>Play in the browser</Action>
-					<Action href="#worlds">See the worlds</Action>
-				</div>
+			{@render land()}
+		{:else}
+			{@render land()}
+			<div class="in view" bind:this={title} tabindex="-1">
+				{@render tabs()}
+				{#if view === 'worlds'}
+					<Worlds {chain} {web} {own} {ownedBy} {player} {members} {name} {liked} {report} bind:sensitive enter={() => (entering = true)} />
+				{:else if view === 'lanterntide'}<Realm />
+				{:else if view === 'chain'}<Chain {chain} />
+				{:else}<Books {shelf} />{/if}
 			</div>
-		</section>
-
-		<section class="band chain" id="nodes" aria-labelledby="nodes-title">
-			<h2 id="nodes-title">The chain now</h2>
-			{#if !chain}
-				<p role="status">Asking the chain…</p>
-			{:else if chain.state === 'none'}
-				<div class="note">
-					<h3>No public node is running yet</h3>
-					<p>The practice chain is being tested in private. Its blocks and validators will show here as soon as a public node is running. The game in your browser works without it.</p>
-				</div>
-			{:else if chain.state === 'silent'}
-				<div class="note">
-					<h3>The node does not answer</h3>
-					<p>There are no fresh numbers, so none are shown. The game in your browser works without the chain.</p>
-				</div>
-			{:else if running}
-				<dl class="figures">
-					<div><dt>Newest block</dt><dd>{Number(running.height).toLocaleString('en')}</dd><dd class={['small', quiet && 'bad']}>{quiet ? 'No new block for more than a minute' : 'Blocks are arriving'}</dd></div>
-					<div><dt>Validators signing</dt><dd>{working} of {validators.length}</dd><dd class={['small', !running.isNetwork && 'bad']}>{running.isNetwork ? 'Enough for a network' : 'A network needs at least four'}</dd></div>
-					<div><dt>Worlds on the chain</dt><dd>{running.worlds.length}{running.more ? '+' : ''}</dd><dd class="small">{running.worlds.filter((w) => w.growing).length} growing now</dd></div>
-				</dl>
-				<ul class="nodes">
-					{#each validators as v, i (i)}
-						<li>
-							<span class={['light', v.working && 'on', v.jailed && 'off']} aria-hidden="true"></span>
-							<b>{v.name}</b>
-							<span class="state">{v.jailed ? 'Jailed, signs nothing' : !v.licensed ? 'No valid licence' : v.working ? 'Signing blocks' : 'Not signing'}</span>
-							<span class="bar" aria-hidden="true"><i style:width="{allStake ? (coins(v.stake) / allStake) * 100 : 0}%"></i></span>
-							<span class="stake">{coins(v.stake).toLocaleString('en')} DUKT staked</span>
-						</li>
-					{/each}
-				</ul>
-				<p class="small">{running.chainId}. A practice chain with test coins that are worth nothing.</p>
-			{/if}
-		</section>
-
-		<section class="band list" id="worlds" aria-labelledby="worlds-title">
-			<h2 id="worlds-title">Worlds</h2>
-			<div class="tabs" role="group" aria-label="Which worlds">
-				{#snippet tab(which: Scope, label: string)}
-					<button type="button" aria-pressed={scope === which} onclick={() => show(which)}>{label} <span>{many(which)}</span></button>
-				{/snippet}
-				{@render tab('all', 'All')}
-				{@render tab('chain', 'On the chain')}
-				{@render tab('web', 'Off the chain')}
-				{@render tab('mine', 'Yours')}
-			</div>
-
-			{#if scope === 'mine'}
-				<form onsubmit={find}>
-					<label for="address">Your public wallet address</label>
-					<div class="row">
-						<input id="address" bind:value={address} placeholder="dukat1…" autocomplete="off" spellcheck="false" dir="ltr" />
-						<Action type="submit">Find my worlds</Action>
-					</div>
-					<p class="small">Only the public address. Never type your secret words here or anywhere else.</p>
-					<p role="status">
-						{#if asked === 'busy'}Asking the chain…{:else if asked === 'wrong'}This is not a dukát address. It begins with dukat1.{:else if asked === 'failed'}The chain could not be asked. Try again in a minute.{:else if asked === 'yes' && !found.length}No worlds belong to this address.{/if}
-					</p>
-					{#if !members}<p>Planets you named in the browser game are kept with your player. <a href={player} rel="external">Open your player</a></p>{/if}
-				</form>
-				{#if members}
-					<div class="door">
-						{#if name === null}
-							<p>Worlds you shared from the browser game are kept with your game account.</p>
-							<Action onclick={() => (entering = true)}>Open your player</Action>
-						{:else}
-							<p>{name || 'Player'} is signed in. Worlds you share after the last round of a game show here.</p>
-						{/if}
-					</div>
-				{/if}
-			{/if}
-
-			{#if worlds.length}
-				<div class="filters">
-					<label><span>Size</span>
-						<select bind:value={side} onchange={() => (shown = PAGE)}>
-							<option value={0}>Every size</option>
-							{#each sides as wide (wide)}<option value={wide}>{wide} × {wide}</option>{/each}
-						</select>
-					</label>
-					<label><span>Sort by</span>
-						<select bind:value={order}>
-							<option value="widest">Widest</option>
-							<option value="oldest">Most generations</option>
-							<option value="stars">Most stars</option>
-							<option value="land">Most land</option>
-							{#if likes}<option value="likes">Most liked</option>{/if}
-						</select>
-					</label>
-					<label><span>Name or code</span>
-						<input type="search" bind:value={code} placeholder={codeOf(weeks[0])} autocomplete="off" spellcheck="false" dir="ltr" />
-					</label>
-					{#if worlds.some((w) => w.sensitive || w.adultName)}
-						<button type="button" class="hush" aria-pressed={sensitive} onclick={() => (sensitive = !sensitive)}>
-							{@render eye()}Show sensitive
-						</button>
-					{/if}
-				</div>
-				{#if covered && !sensitive}<p class="small" role="status">Sensitive worlds left out: {covered}</p>{/if}
-			{/if}
-
-			<ul class="cards">
-				{#each cards as { world, number } (world.id)}
-					<li>
-						<div class="picture">
-							{#if world.sensitive && !looked.includes(world.id)}
-								<div class="cover">
-									{@render eye()}
-									<p><b>Sensitive</b> People reported this world. Look only if you want to.</p>
-									<Action onclick={() => looked.push(world.id)}>Show it</Action>
-								</div>
-							{:else if number !== null}<Ground world={number} picture={world.picture} />{:else}<span class="blank">{world.side}</span>{/if}
-							{#if world.growing}<span class="growing">Growing now</span>{/if}
-						</div>
-						<div class="about">
-							<h3 dir={world.name ? 'auto' : 'ltr'}>{callOf(world)}{#if world.adultName && (sensitive || mine.has(world.id))}{' '}<b class="adult">18+</b>{/if}</h3>
-							<p class="small">{#if world.name && world.code}<bdi dir="ltr">{world.code}</bdi>{', '}{/if}{world.where === 'chain' ? 'On the chain' : 'Off the chain'}{mine.has(world.id) ? ', yours' : ''}{world.sensitive ? ', sensitive' : ''}</p>
-							{#if world.removed}<p class="bad">Removed after reports. Only you see it here.</p>{/if}
-							<dl>
-								<div><dt>Size</dt><dd>{world.side} × {world.side}</dd></div>
-								<div><dt>Generations</dt><dd>{world.generations.toLocaleString('en')}</dd></div>
-								{#if number !== null}
-									<div><dt>Stars</dt><dd>{world.stars} of 18</dd></div>
-									<div><dt>Land</dt><dd>{world.land}%</dd></div>
-								{/if}
-							</dl>
-							{#if world.likes !== undefined && !world.removed}
-								<div class="acts">
-									<button type="button" class="like" aria-pressed={liked.includes(world.id)} disabled={!members} onclick={() => members && change(world, (id) => members.like(id, !liked.includes(id)))} aria-label="Like world {callOf(world)}: {world.likes}">
-										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" /></svg>{world.likes}
-									</button>
-									{#if mine.has(world.id) && members}
-										<button type="button" onclick={() => (naming = world)} aria-label="Name world {callOf(world)}">Name it</button>
-										<button type="button" onclick={() => change(world, members.takeBack)} aria-label="Take back world {callOf(world)}">Take back</button>
-									{:else if report}
-										<button type="button" onclick={() => (flagging = world)} aria-label="Report world {callOf(world)}">
-											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6" /></svg>Report
-										</button>
-									{/if}
-								</div>
-								{#if trouble === world.id}<p class="bad" role="alert">That did not work. Try again.</p>{/if}
-							{/if}
-						</div>
-					</li>
-				{/each}
-			</ul>
-			{#if !listed.length && chain}
-				<p class="note">{worlds.length ? 'No worlds match. Try another size or code.' : members ? 'No worlds yet. Finish a game in the browser and share the first one.' : 'No worlds to show yet. The first ones come with the public node.'}</p>
-			{/if}
-			{#if listed.length > shown}<div class="row"><Action onclick={() => (shown += PAGE)}>Show more</Action></div>{/if}
-			{#if listed.length}<p class="small">A shared world shows the land its player made. A world on the chain shows the ground it began with. The same code gives everybody the same ground and lanterns.</p>{/if}
-		</section>
-
-		<section class="band practise" id="practise" aria-labelledby="practise-title">
-			<h2 id="practise-title">Practise before you sign</h2>
-			<p>The browser game has the same boards, lanterns and rules of life as the one on the chain, where Beep also changes his plan. Everything is worked out on your own device. No wallet, no coins and no account.</p>
-			<ol class="boards">
-				{#each BOARDS as board (board)}
-					<li><Ground world={weeks[1]} side={board} /><b>{board} × {board}</b></li>
-				{/each}
-			</ol>
-			<p>You and Pip draw against Beep, and the board doubles after every round. On the chain a finished world can go on growing, from {WIDER[0]} up to a planet {WIDER.at(-1)?.toLocaleString('en')} squares wide.</p>
-			<Action kind="go" href={play} plain>Play in the browser</Action>
-		</section>
+		{/if}
+		<div class="in on"><a class="next" href="#{next}">{@render called(next)}{@render symbol('M4 12h16m-7-7 7 7-7 7')}</a></div>
 	</main>
 
-	<footer class="band">
-		<p>For adults of 18 and over. Test coins only: nothing here can be bought or sold, and playing never pays coins.</p>
-		<p><a href="/dao.html" rel="external">The DAO</a> <a href="/tokenomics.html" rel="external">The dukát</a> <a href="/#about" rel="external">About and privacy</a></p>
+	<footer class="in">
+		<p class="note">For adults of 18 and over. Test coins only: nothing here can be bought or sold, and playing never pays coins.</p>
+		<p class="sign"><img src={wolf} width="40" height="40" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark" /> R.P.T.P 🙏❤️</p>
 	</footer>
-</div>
 
-{#snippet eye()}
-	<svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4 20 20 4" /></svg>
-{/snippet}
+	<dialog bind:this={menu} aria-labelledby="menu-title">
+		<h2 id="menu-title">Menu</h2>
+		<h3>On this page</h3>
+		<ul>{#each VIEWS as one (one)}<li><a href="#{one}" onclick={() => menu?.close()}>{@render called(one)}</a></li>{/each}</ul>
+		<h3>The dukát</h3>
+		<ul>
+			<li><a href="/dao.html" rel="external">The DAO</a></li>
+			<li><a href="/tokenomics.html" rel="external">How the dukát works</a></li>
+			<li><a href="/books.html" rel="external">Book page and NFTs</a></li>
+		</ul>
+		<h3>More</h3>
+		<ul>
+			<li><a href={player} rel="external">Your player</a></li>
+			<li><a href="https://malign.io/music.html" rel="external">Music</a></li>
+			<li><a href="/#about" rel="external">About and privacy</a></li>
+		</ul>
+		<button type="button" onclick={() => menu?.close()}>Close</button>
+	</dialog>
+</div>
 {#if members && entering}<Enter {members} {player} close={() => (entering = false)} />{/if}
-{#if members && naming}<Name world={naming} {members} close={() => (naming = null)} />{/if}
-{#if report && flagging}<Flag world={flagging} {report} close={() => (flagging = null)} />{/if}
 
 <style>
-	@font-face { font-family: Fredoka; src: url('../../../../../public/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+	@font-face { font-family: 'Berkshire Swash'; src: url('../../../../../public/berkshire.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 	@font-face { font-family: Nunito; src: url('../../../../../public/nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
-	.page { --deep: #0a1f38; --sea: #12385c; --line: #2f5a84; --lamp: #ffe08a; --pale: #bcd0e6; background: var(--deep); color: #f4f1ff; font: 1.0625rem/1.55 Nunito, system-ui, sans-serif; color-scheme: dark; }
-	.band { padding-block: clamp(2rem, 5vw, 4rem); padding-inline: max(1rem, calc((100% - 75rem) / 2)); }
-	h1, h2, h3, .brand { font-family: Fredoka, Nunito, system-ui, sans-serif; font-weight: 600; line-height: 1.1; }
-	h1 { font-size: clamp(2.1rem, 5vw, 3.25rem); max-width: 14ch; }
-	h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin-bottom: 1.25rem; }
-	h3 { font-size: 1.2rem; }
-	p { max-width: 65ch; }
-	a { color: inherit; text-underline-offset: 0.2em; }
-	:is(a, button, input, select):focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
-	section { scroll-margin-top: 1rem; }
-	.small { font-size: 0.9rem; color: var(--pale); }
-	.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-	.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1.5rem; padding-block: 0.5rem; }
-	.brand { font-size: 1.25rem; text-decoration: none; }
-	nav { display: flex; gap: 1.25rem; }
-	nav a, .brand { display: inline-flex; align-items: center; min-height: 2.75rem; }
-
-	.hero { position: relative; background: var(--deep); }
-	.map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: hidden; max-height: 34rem; }
-	.words { display: grid; gap: 1.1rem; padding-block: 1.75rem 2.5rem; }
-	@media (max-width: 45rem) { .map { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 66vw; } }
-
-	.chain { background: var(--sea); }
-	.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
-	.figures dt { font-weight: 700; }
-	.figures dd:not(.small) { font: 600 clamp(2rem, 4.5vw, 3rem) / 1.15 Fredoka, Nunito, sans-serif; font-variant-numeric: tabular-nums; }
-	.bad { color: var(--lamp); font-weight: 700; }
-	.nodes { border-top: 1px solid var(--line); margin-bottom: 1rem; }
-	.nodes li { display: grid; grid-template-columns: 1rem minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 1.2fr); gap: 0.25rem 1rem; align-items: center; padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
-	.nodes b { overflow-wrap: anywhere; }
-	.light { width: 0.8rem; height: 0.8rem; border: 2px solid var(--pale); }
-	.light.on { background: #7fe9a8; border-color: #7fe9a8; }
-	.light.off { background: #ff9db4; border-color: #ff9db4; }
-	.bar { height: 0.6rem; background: var(--deep); }
-	.bar i { display: block; height: 100%; background: var(--pale); }
-	.stake { text-align: end; font-variant-numeric: tabular-nums; }
-	@media (max-width: 45rem) {
-		.nodes li { grid-template-columns: 1rem minmax(0, 1fr); }
-		.nodes :is(.state, .bar, .stake) { grid-column: 2; text-align: start; }
+	/* The colours of Pip's workshop at night (playground/night.css). */
+	.page {
+		--pl-word: #fff8ef; --pl-raise: #20365e; --pl-rule: #4f6997; --pl-here: #ffd888; --pl-go: #82eac3; --pl-hue: #81eced; --pl-deep: #14173a; --pl-ground: #0d1738;
+		--deep: #0a1531; --sea: #20365e; --line: #4f6997; --lamp: #ffd888; --pale: #c9dafa;
+		--vn-top: 72px; --vn-hud: 0px;
+		--pl-steps: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+		min-height: 100dvh; padding-top: var(--vn-top); overflow-x: clip; background: linear-gradient(#0a1231, #101e41 60rem); color: var(--pl-word); font: 1.0625rem/1.5 Nunito, system-ui, sans-serif; color-scheme: dark;
 	}
-	.note { border: 2px dashed var(--line); padding: 1.25rem; max-width: 46rem; }
-	.note p { margin-top: 0.5rem; }
+	:global(html:has(.page)) { background: #0a1231; scroll-padding-top: 80px; }
+	.spot { position: absolute; top: 0; }
+	.in { box-sizing: border-box; width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 1.75rem); }
+	.page :global(:is(h1, h2, h3)) { font-weight: 850; line-height: 1.15; text-wrap: balance; }
+	.page :global(.view h2) { margin-bottom: 1.25rem; font-size: clamp(1.7rem, 3.4vw, 2.25rem); color: var(--pl-here); }
+	.page :global(.view h3) { font-size: 1.25rem; }
+	:global(:where(.page) p) { max-width: 65ch; }
+	.page :global(a) { color: inherit; text-underline-offset: 0.2em; }
+	.page :global(:is(a, button, input, select):focus-visible) { outline: 3px solid var(--pl-here); outline-offset: 2px; }
+	.page :global(.small) { font-size: 0.9rem; color: var(--pale); }
+	.page :global(.row) { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+	.page :global(.note) { padding: 1rem 1.25rem; background: var(--pl-raise); clip-path: var(--pl-steps); }
+	.page :global(.note p) { margin-top: 0.5rem; }
+	/* The app's buttons in the colours of this place. */
+	.page :global(.bg-wait) { background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 0 0 1px var(--pl-rule); }
+	.page :global(.bg-go) { border: 0; padding: 0.7rem 1.4rem 0.9rem; background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -3px 0 #03452744; }
 
-	.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
-	.tabs button { min-height: 2.75rem; padding-inline: 1rem; border: 2px solid var(--line); border-radius: 0.75rem; font-weight: 700; cursor: pointer; }
-	.tabs button[aria-pressed='true'] { background: #f4f1ff; color: var(--deep); border-color: #f4f1ff; }
-	.tabs span { opacity: 0.75; font-variant-numeric: tabular-nums; }
-	form { background: var(--sea); padding: 1.25rem; margin-bottom: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
-	form label { font-weight: 700; }
-	form input { flex: 1 1 min(16rem, 100%); }
-	.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-	.filters label { display: grid; gap: 0.3rem; font-weight: 700; }
-	input, select { min-height: 2.75rem; min-width: 0; padding-inline: 0.75rem; border: 2px solid var(--line); border-radius: 0.6rem; background: var(--deep); color: inherit; font-size: 1rem; }
-	input::placeholder { color: var(--pale); opacity: 0.8; }
-	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
-	.cards li { background: var(--sea); display: flex; flex-direction: column; }
-	.picture { position: relative; }
-	.blank { display: grid; place-items: center; aspect-ratio: 1; font: 600 2.5rem Fredoka, sans-serif; color: var(--pale); background: #0d2948; }
-	.growing { position: absolute; inset-block-end: 0; inset-inline-start: 0; background: var(--lamp); color: #14173a; font-weight: 800; font-size: 0.9rem; padding: 0.15rem 0.6rem; }
-	.about { padding: 1rem; display: grid; gap: 0.6rem; }
-	.about h3 { font-size: 1.35rem; text-align: start; }
-	.adult { margin-inline-start: 0.5rem; padding: 0.1rem 0.4rem; border: 2px solid var(--lamp); color: var(--lamp); font: 800 0.8rem Nunito, sans-serif; vertical-align: middle; }
-	.about h3 { overflow-wrap: anywhere; }
-	.about dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
-	.about dt { font-size: 0.85rem; color: var(--pale); }
-	.about dd { font-weight: 700; font-variant-numeric: tabular-nums; }
-	.door { background: var(--sea); padding: 1.25rem; margin-bottom: 1.25rem; display: grid; gap: 0.75rem; justify-items: start; }
-	.acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
-	.acts button, .hush { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
-	.acts .like { min-width: 4rem; font-weight: 800; }
-	.acts .like:disabled { cursor: default; }
-	.acts svg, .eye { width: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-	.hush { align-self: end; justify-content: center; padding-inline: 1rem; border: 2px solid var(--line); border-radius: 0.6rem; }
-	.hush[aria-pressed='true'] { background: #f4f1ff; color: var(--deep); border-color: #f4f1ff; }
-	.cover { aspect-ratio: 1; grid-template-columns: minmax(0, 1fr); display: grid; gap: 0.6rem; align-content: center; justify-items: center; text-align: center; padding: 1rem; background: repeating-linear-gradient(45deg, #0d2948 0 0.75rem, #14365c 0.75rem 1.5rem); }
-	.cover .eye { width: 2.25rem; color: var(--lamp); }
-	.cover b { display: block; font-size: 1.15rem; }
-	.like[aria-pressed='true'] svg { fill: #ff9db4; stroke: #ff9db4; }
+	.top { position: fixed; z-index: 30; inset: 0 0 auto; background: #09172b; border-bottom: 1px solid #ffffff14; }
+	.top .in { display: flex; align-items: center; gap: 1rem 2rem; height: 71px; }
+	.brand { display: flex; align-items: center; gap: 0.75rem; min-width: 0; text-decoration: none; line-height: 1.15; }
+	.brand b { display: block; font: 400 1.5rem/1.1 'Berkshire Swash', Nunito, serif; white-space: nowrap; }
+	.brand small { font-size: 0.9rem; font-weight: 700; }
+	.brand img { flex: none; width: 48px; height: 48px; }
+	.dock { display: flex; gap: 0.15rem; }
+	.dock > * { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 44px; padding-inline: 0.85rem; border-radius: 12px; font-weight: 800; font-size: 1rem; text-decoration: none; cursor: pointer; }
+	.dock > :hover { background: var(--pl-raise); }
+	.dock > [aria-current] { background: var(--pl-here); color: var(--pl-deep); }
+	.symbol { flex: none; width: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+	.age { margin-inline-start: auto; padding: 0.35rem 0.7rem; border-radius: 10px; background: var(--pl-raise); font-weight: 850; }
 
-	@media (max-width: 45rem) {
-		.cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0.75rem; }
-		.about { padding: 0.75rem; }
-		.about h3 { font-size: 1.15rem; }
-		.about dl { grid-template-columns: 1fr; }
-		.about dl div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5rem; }
-		.filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+	.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-block: 1rem 1.75rem; }
+	.tabs a { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 48px; padding: 0.35rem 0.5rem; border-radius: 12px; background: var(--pl-raise); box-shadow: inset 0 0 0 1px var(--pl-rule); font-weight: 800; line-height: 1.15; text-align: center; text-decoration: none; }
+	.tabs a:hover { background: #2b4676; }
+	.tabs a[aria-current] { background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -3px 0 #0003; }
+	.title { text-align: center; }
+	.title h1 { font-size: clamp(2.2rem, 8vw, 3.375rem); }
+	.title p { margin: 0.75rem auto 0; color: var(--pale); font-size: 1.1rem; font-weight: 800; }
+	:is(.title h1, .view):focus { outline: none; }
+	.land { height: 150px; background: center bottom -28px / auto 448px repeat-x; border-bottom: 3px solid #4a5470; image-rendering: pixelated; -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }
+	.land.short { height: 92px; -webkit-mask: none; mask: none; }
+	.view { min-height: 55vh; }
+	.on { padding-block: 2rem 2.5rem; }
+	.next { display: flex; align-items: center; justify-content: center; gap: 0.75rem; max-width: 32.5rem; min-height: 52px; margin-inline: auto; border-radius: 12px; background: var(--pl-raise); box-shadow: inset 0 0 0 1px var(--pl-rule); font-weight: 850; font-size: 1.1rem; text-decoration: none; }
+	.next:hover { background: #2b4676; }
+	.next:dir(rtl) .symbol { transform: scaleX(-1); }
+	footer { padding-bottom: 2.5rem; }
+	footer .note { max-width: none; }
+	.sign { display: flex; align-items: center; gap: 0.75rem; max-width: none; margin-top: 2rem; padding-top: 1rem; background: repeating-linear-gradient(90deg, var(--pl-rule) 0 5px, transparent 5px 12px) top / 100% 4px no-repeat; font-weight: 800; }
+
+	dialog { margin: auto; width: min(34rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.5rem; border: 1px solid var(--pl-rule); border-radius: 14px; background: #101e41; color: inherit; }
+	dialog::backdrop { background: #050a1cdd; }
+	dialog h2 { font-size: 1.75rem; }
+	dialog h3 { margin-block: 1.1rem 0.6rem; color: var(--pl-hue); font: 400 1.25rem/1.2 'Berkshire Swash', Nunito, serif; }
+	dialog ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; }
+	dialog li a { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.35rem 0.8rem; border-radius: 12px; background: var(--pl-raise); font-weight: 750; text-decoration: none; }
+	dialog > button { margin-top: 1.25rem; min-height: 48px; padding-inline: 1.5rem; border-radius: 12px; background: var(--pl-raise); font-weight: 800; cursor: pointer; }
+
+	@media (max-width: 62rem) {
+		/* On a phone the places are a bar at the bottom, as on every page of Pip's. */
+		.page { --vn-top: 64px; --vn-hud: 74px; padding-bottom: var(--vn-hud); }
+		.top .in { height: 63px; }
+		.brand b { font-size: min(1.3rem, 5.4vw); }
+		.brand small { font-size: min(0.9rem, 4vw); }
+		.brand img { width: 40px; height: 40px; }
+		.dock { position: fixed; z-index: 30; inset: auto 8px max(6px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; border: 1px solid #ffffff2e; border-radius: 18px; background: #09172b; }
+		.dock > * { flex-direction: column; gap: 1px; min-height: 54px; padding: 0; font-size: clamp(12px, 3.6vw, 15px); }
+		.dock .wide { display: none; }
 	}
-	.practise { background: var(--sea); display: grid; gap: 1.5rem; justify-items: start; }
-	.practise h2 { margin: 0; }
-	.boards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; width: 100%; }
-	.boards :global(canvas) { outline: 2px solid var(--line); }
-	.boards b { display: block; margin-top: 0.4rem; font-size: 0.95rem; }
-	@media (max-width: 45rem) { .boards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-	footer { display: grid; gap: 0.75rem; }
-	footer a { display: inline-flex; min-height: 2.75rem; align-items: center; margin-inline-end: 1.25rem; }
+	@media (max-width: 45rem) {
+		.tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+		.tabs a { grid-column: span 2; flex-wrap: wrap; column-gap: 0.4rem; font-size: 0.95rem; }
+		.tabs a:nth-child(-n + 2) { grid-column: span 3; }
+		.land { background: center bottom -16px / auto 256px repeat-x; height: 110px; }
+		.land.short { height: 64px; }
+	}
+	@media (max-width: 23rem) {
+		.tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.tabs a:nth-child(n) { grid-column: auto; }
+		.tabs a:first-child { grid-column: 1 / -1; }
+	}
+	@media (max-height: 30rem) {
+		.page { --vn-top: 52px; }
+		.top .in { height: 51px; }
+		.brand img { width: 34px; height: 34px; }
+	}
+	@media (max-height: 30rem) and (max-width: 62rem) {
+		.page { --vn-hud: 58px; }
+		.dock > * { flex-direction: row; gap: 0.4rem; min-height: 44px; }
+	}
 </style>

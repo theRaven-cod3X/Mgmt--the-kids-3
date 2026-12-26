@@ -91,6 +91,8 @@ export type Members = {
 	/** The new number of likes. */
 	like: (id: string, on: boolean) => Promise<number>;
 	takeBack: (id: string) => Promise<void>;
+	/** Sends a finished game (gameAsText in public/world-seed.js). false: this world cannot be shared. */
+	share: (game: object) => Promise<boolean>;
 	/** An empty name gives the made-up one back. */
 	rename: (id: string, name: string, adultName: boolean) => Promise<void>;
 };

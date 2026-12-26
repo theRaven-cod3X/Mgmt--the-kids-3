@@ -20,10 +20,12 @@ msgstr "Pip Boten"
 msgid "Generation {0}: {1} cells alive."
 msgstr "Generasjon {0}: {1} levende celler."
 
+#: src/lib/community/Hello.svelte
 #: src/routes/[lang]/+page.svelte
 msgid "Next"
 msgstr "Neste"
 
+#: src/lib/community/Books.svelte
 #: src/routes/[lang]/+page.svelte
 msgid "Language"
 msgstr "Språk"
@@ -44,3 +46,764 @@ msgstr "Hjem"
 #: src/routes/+error.svelte
 msgid "Try again"
 msgstr "Prøv igjen"
+
+#: src/lib/community/Books.svelte
+msgid "Crypto and Covenant"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Technical Companion"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Book III Handbook"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Opens with its own code"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Maya, the reason"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Tayo, the vision"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Pip’s own books"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Stories about feelings, fears and robots, in many languages. No code needed."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Open Pip’s books"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The bookshelf"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The project’s idea and its cryptography, told by two voices. Each book has a code of its own, which its author gives you."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The book could not be loaded. Try again in a minute."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The book is open."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Get the book (PDF)"
+msgstr ""
+
+#. 0: book.pages
+#: src/lib/community/Books.svelte
+msgid "{0} pages, for readers of 18 and over."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "For readers of 18 and over."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "I am 18 or older"
+msgstr "Jeg har fylt 18 år"
+
+#: src/lib/community/Books.svelte
+msgid "This code does not open this book."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "This book is not here to read yet."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Too many tries. Wait a minute."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The server does not answer. Try again in a minute."
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The code of this book"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "Open the book"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+#: src/lib/community/Worlds.svelte
+msgid "Asking the chain…"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "No public node is running yet"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "The practice chain is being tested in private. Its blocks and validators will show here as soon as a public node is running. The game in your browser works without it."
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "The node does not answer"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "There are no fresh numbers, so none are shown. The game in your browser works without the chain."
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "No new block for more than a minute"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Blocks are arriving"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Newest block"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Enough for a network"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "A network needs at least four"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Validators signing"
+msgstr ""
+
+#. 0: working; 1: validators.length
+#: src/lib/community/Chain.svelte
+msgid "{0} of {1}"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Worlds on the chain"
+msgstr ""
+
+#. 0: running.worlds.filter((w) => w.growing).length
+#: src/lib/community/Chain.svelte
+msgid "{0} growing now"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Jailed, signs nothing"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "No valid licence"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Signing blocks"
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "Not signing"
+msgstr ""
+
+#. 0: coins(v.stake).toLocaleString('en')
+#: src/lib/community/Chain.svelte
+msgid "{0} DUKT staked"
+msgstr ""
+
+#. 0: running.chainId
+#: src/lib/community/Chain.svelte
+msgid "{0}. A practice chain with test coins that are worth nothing."
+msgstr ""
+
+#: src/lib/community/Chain.svelte
+msgid "The chain now"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/> Make a world"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/> Worlds"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/> Lanterntide"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/> The chain"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/> Books"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+#: src/lib/community/Community.svelte
+msgid "On this page"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "PIP the Bot LLM"
+msgstr "PIP the Bot LLM"
+
+#: src/lib/community/Community.svelte
+msgid "Crypto community"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Pip’s places"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M6 8Q0 11 2 14c3 3 23-5 20-8l-3-1"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M6 4v16l13-8z"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M4 9h16l-1.2 11H5.2zM8 9V7a4 4 0 0 1 8 0v2"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M4 6h16M4 12h16M4 18h16"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/>Mars"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/>Play"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/>Shop"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/>Books"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/>Music"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/>Menu"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+#: src/routes/[lang]/community/+page.svelte
+msgid "Pip’s Lantern Worlds"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Pip the Bot is here to help."
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "M4 12h16m-7-7 7 7-7 7"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "A wolf’s head drawn in square cells, R.P.T.P’s mark"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "For adults of 18 and over. Test coins only: nothing here can be bought or sold, and playing never pays coins."
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "<0/> R.P.T.P 🙏❤️"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "The DAO"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "How the dukát works"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Book page and NFTs"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Your player"
+msgstr "Spilleren din"
+
+#: src/lib/community/Community.svelte
+msgid "Music"
+msgstr "Musikk"
+
+#: src/lib/community/Community.svelte
+msgid "About and privacy"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Menu"
+msgstr "Meny"
+
+#: src/lib/community/Community.svelte
+msgid "The dukát"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "More"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+#: src/lib/community/Dialog.svelte
+msgid "Close"
+msgstr "Lukk"
+
+#: src/lib/community/Enter.svelte
+#: src/lib/community/Worlds.svelte
+msgid "Open your player"
+msgstr ""
+
+#: src/lib/community/Enter.svelte
+msgid "Sign in to the game"
+msgstr ""
+
+#: src/lib/community/Enter.svelte
+msgid "Liking and sharing need a game account. Sign in to the game first, then come back."
+msgstr ""
+
+#: src/lib/community/Enter.svelte
+#: src/lib/community/Enter.svelte
+#: src/lib/community/Worlds.svelte
+msgid "Player"
+msgstr "Spiller"
+
+#: src/lib/community/Enter.svelte
+msgid "Who are you?"
+msgstr "Hvem er du?"
+
+#: src/lib/community/Enter.svelte
+msgid "That is not the PIN."
+msgstr ""
+
+#: src/lib/community/Enter.svelte
+msgid "Your account could not be opened. Try again."
+msgstr ""
+
+#. 0: answer
+#: src/lib/community/Enter.svelte
+msgid "Too many wrong tries. Try again in {0} seconds."
+msgstr "For mange feil forsøk. Prøv igjen om {0} sekunder."
+
+#. 0: players[which]?.name || 'Player'
+#: src/lib/community/Enter.svelte
+msgid "PIN of {0}"
+msgstr ""
+
+#: src/lib/community/Enter.svelte
+msgid "Open"
+msgstr "Åpne"
+
+#: src/lib/community/Flag.svelte
+msgid "Report this world"
+msgstr ""
+
+#. 0: receipt
+#: src/lib/community/Flag.svelte
+msgid "Thank you. Your report {0} has arrived."
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "When three different people report a world, it is flagged as sensitive and shown only after a warning. What the law forbids is removed."
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "It breaks the law"
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "It is hateful"
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "It is sexual"
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "It shows personal data"
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "It is spam"
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "Something else"
+msgstr "Noe annet"
+
+#: src/lib/community/Flag.svelte
+msgid "Why?"
+msgstr "Hvorfor?"
+
+#: src/lib/community/Flag.svelte
+msgid "The report could not be sent. Try again later."
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "In your own words, if you like"
+msgstr "Med dine egne ord, hvis du vil"
+
+#: src/lib/community/Flag.svelte
+msgid "<0/>I report this in good faith: as far as I know, what I say is true."
+msgstr ""
+
+#: src/lib/community/Flag.svelte
+msgid "Send the report"
+msgstr "Send rapporten"
+
+#: src/lib/community/Hello.svelte
+msgid "Pip introduces himself"
+msgstr ""
+
+#: src/lib/community/Hello.svelte
+msgid "Hello, I’m Pip. I flew here from Mars, my home, and I am new on Earth."
+msgstr ""
+
+#: src/lib/community/Hello.svelte
+msgid "Here we make worlds. You draw, I draw with you, and Beep draws against us."
+msgstr ""
+
+#: src/lib/community/Hello.svelte
+msgid "A world can also grow on the chain. There the validators play every game again before it counts."
+msgstr ""
+
+#: src/lib/community/Hello.svelte
+msgid "The coins here are for testing only. Never tell anybody your secret words, not even me."
+msgstr ""
+
+#: src/lib/community/Hello.svelte
+msgid "Skip"
+msgstr "Hopp over"
+
+#: src/lib/community/Hello.svelte
+msgid "Play"
+msgstr "Spill"
+
+#: src/lib/community/Make.svelte
+msgid "Your world is shared. You find it under Worlds."
+msgstr ""
+
+#: src/lib/community/Make.svelte
+msgid "Sending…"
+msgstr "Sender…"
+
+#: src/lib/community/Make.svelte
+msgid "This world cannot be shared."
+msgstr ""
+
+#: src/lib/community/Make.svelte
+msgid "That did not work. Try again in a minute."
+msgstr ""
+
+#: src/lib/community/Make.svelte
+msgid "Your world is finished. Others will see its land, its stars and its name, never who made it."
+msgstr ""
+
+#: src/lib/community/Make.svelte
+msgid "Share this world"
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "Name your world"
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "This name could not be saved. Use letters, digits, spaces and hyphens."
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "Its name"
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "2 to 24 letters or digits. Leave it empty for a made-up name."
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "<0/>This name is for adults (18+)"
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "Whoever has not switched on “Show sensitive” sees a made-up name instead."
+msgstr ""
+
+#: src/lib/community/Name.svelte
+msgid "Save the name"
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "A town of wooden houses around a temple, with a market, a grain field and people in the streets"
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "An old empire lies under the sea, and the sea is still rising. Walk with your dog through a world of Slavic tales, win animals over, free a land and build your own city before the water comes."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "The world you make here is where it begins. On the chain a finished world can go on growing until it is a planet, and others can sail to it."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "Make a world"
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "<0>Make a world</0> Draw with Pip against Beep on six boards. Your lanterns decide which land rises from the sea."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "<0>Let it grow</0> From 256 squares wide it can double on the chain up to 16,384. That is a planet."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "<0>Walk into it</0> Explore the lands, meet the animals and take a place of your own."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "<0>Build your city</0> Grain, timber and stone, a market, an academy, and neighbours who quarrel."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "A small new settlement: a market square with two stalls, three houses, trees and a figure with a dog"
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "Where you can play it"
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "Lanterntide runs in the Dukát app on the practice chain, for adults and with test coins only. It is still being tested, so the app is not public yet. The world generator on this page is open to you today."
+msgstr ""
+
+#: src/lib/community/Realm.svelte
+msgid "Lanterntide"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Which worlds"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "All"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+#: src/lib/community/Worlds.svelte
+msgid "On the chain"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+#: src/lib/community/Worlds.svelte
+msgid "Off the chain"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Yours"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Find my worlds"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "This is not a dukát address. It begins with dukat1."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "The chain could not be asked. Try again in a minute."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "No worlds belong to this address."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Planets you named in the browser game are kept with your player. <0>Open your player</0>"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Your public wallet address"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Only the public address. Never type your secret words here or anywhere else."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Worlds you shared from the browser game are kept with your game account."
+msgstr ""
+
+#. 0: name || 'Player'
+#: src/lib/community/Worlds.svelte
+msgid "{0} is signed in. Worlds you share after the last round of a game show here."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Every size"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+#: src/lib/community/Worlds.svelte
+msgid "Size"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Most liked"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Widest"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Most generations"
+msgstr "Flest generasjoner"
+
+#: src/lib/community/Worlds.svelte
+msgid "Most stars"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Most land"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Sort by"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Name or code"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "<0/>Show sensitive"
+msgstr ""
+
+#. 0: covered
+#: src/lib/community/Worlds.svelte
+msgid "Sensitive worlds left out: {0}"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "<0>Sensitive</0> People reported this world. Look only if you want to."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Show it"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Growing now"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Removed after reports. Only you see it here."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Generations"
+msgstr "Generasjoner"
+
+#: src/lib/community/Worlds.svelte
+msgid "Stars"
+msgstr ""
+
+#. 0: world.stars
+#: src/lib/community/Worlds.svelte
+msgid "{0} of 18"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Land"
+msgstr ""
+
+#. 0: callOf(world); 1: world.likes
+#: src/lib/community/Worlds.svelte
+msgid "Like world {0}: {1}"
+msgstr ""
+
+#. 0: callOf(world)
+#: src/lib/community/Worlds.svelte
+msgid "Name world {0}"
+msgstr ""
+
+#. 0: callOf(world)
+#: src/lib/community/Worlds.svelte
+msgid "Take back world {0}"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Name it"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Take back"
+msgstr ""
+
+#. 0: callOf(world)
+#: src/lib/community/Worlds.svelte
+msgid "Report world {0}"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "<0/>Report"
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "That did not work. Try again."
+msgstr "Det gikk ikke. Prøv igjen."
+
+#: src/lib/community/Worlds.svelte
+msgid "No worlds match. Try another size or code."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "No worlds yet. Finish a game in the browser and share the first one."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "No worlds to show yet. The first ones come with the public node."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Show more"
+msgstr "Vis mer"
+
+#: src/lib/community/Worlds.svelte
+msgid "A shared world shows the land its player made. A world on the chain shows the ground it began with. The same code gives everybody the same ground and lanterns."
+msgstr ""
+
+#: src/lib/community/Worlds.svelte
+msgid "Worlds of the community"
+msgstr ""

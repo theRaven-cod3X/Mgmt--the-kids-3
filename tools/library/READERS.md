@@ -116,6 +116,19 @@ Never transfer the source ZIP, original PDFs, owner approval file, private signi
   Keep the code, wallet and identity out of URLs and logs. Verify a wrong answer and withdrawn approval.
   Recheck every public download on both children’s hosts. No numbered file belongs at a static URL.
 
+## The owner's own code for a book
+
+The owner may choose one code for each of the three protected books. On his own computer he runs
+`node scripts/book-pass.mjs --book maya --own` (then `maya-2` and `tayo`), types the code, and adds the
+printed line to the list on the server. The line ends in `own` and holds only a hash. A short code's hash
+can be guessed by whoever reads the list, so neither goes into the repository, a log or a chat.
+
+- The code opens its own book for reading, after the reader says to be 18 or older. It never asks an NFT.
+- Each book needs another code, and the answer to a public quiz is refused.
+- After 100 wrong codes in an hour, own codes are refused until the next hour. Invitations still work.
+  Two digits have only a hundred combinations: use longer codes for books that matter.
+- It opens nothing until the approved PDF and `book-editions.json` are on the server.
+
 ## Wallet requests
 
 Only an adult can sign. Signing makes a public book record and saves the address in the back office.
