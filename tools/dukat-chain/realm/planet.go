@@ -86,8 +86,13 @@ func (w World) ContinentSizes() (sizes []int) {
 	return sizes
 }
 
-// Good says whether a seed gives a planet with enough continents, and with a place for its first land.
+// Good says whether a seed gives a planet with enough continents, and with a place for its first land. A planet with the land
+// of a game has the continents that the game made, so there it only needs a few temples.
 func Good(seed string) bool {
+	if _, shape := shapeIn(seed); shape != nil {
+		_, ok := FirstLand(seed)
+		return ok && len(Gates(seed)) >= shapeGates
+	}
 	sizes := World{Seed: seed}.ContinentSizes()
 	if len(sizes) < Continents || sizes[Continents-1] < ContinentLands {
 		return false

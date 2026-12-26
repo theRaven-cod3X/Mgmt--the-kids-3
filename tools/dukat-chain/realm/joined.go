@@ -19,7 +19,9 @@ import (
 // shared planets, and the board says who lives where. Then it offers three places, and the owner takes one. A planet that
 // a ship finds in an empty place, or that comes to life between three others, belongs to nobody.
 //
-// The planets that a board of 256 squares opened (found.go) are not on this map. They have parts of their own.
+// A world from a lantern game has its place as soon as it is recorded (arrive.go).
+//
+// The planets that another board of 256 squares opened (found.go) are not on this map. They have parts of their own.
 
 const (
 	// OfferStands is how long the three places stay the same, unless somebody takes one of them.
@@ -36,11 +38,16 @@ var (
 	placedKey       = []byte{0x13} // how many shared planets have come to the map
 )
 
+var (
+	errOnMap      = sdkerrors.ErrInvalidRequest.Wrap("this game lies on the map already")
+	errNotFounder = sdkerrors.ErrUnauthorized.Wrap("only the owner of a game makes a planet of it")
+)
+
 // Spot is where a planet lies on the map.
 func (p Planet) Spot() Place { return Place{East: p.MapEast, South: p.MapSouth} }
 
 // Whole says whether all of a planet grew from one game's board.
-func (p Planet) Whole() bool { return p.Joined && p.World != "" }
+func (p Planet) Whole() bool { return p.Joined && p.World != "" && p.Board != "" }
 
 // Crossing is what a voyage between two planets depends on: the names of both coasts, and how long the sea is. On the map
 // the sea belongs to the places, so that a voyage counts even if a planet came to life there meanwhile.
@@ -261,18 +268,18 @@ func (s server) JoinMap(ctx context.Context, msg *MsgJoinMap) (*MsgJoinMapRespon
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
+	kv := s.store.OpenKVStore(ctx)
+	if joined, err := kv.Get(named(joinedPrefix, msg.World)); err != nil {
+		return nil, err
+	} else if joined != nil {
+		return &MsgJoinMapResponse{}, s.rename(ctx, msg, binary.BigEndian.Uint32(joined), name)
+	}
 	owner, board, err := s.games.WholeBoard(ctx, msg.World)
 	if err != nil {
 		return nil, err
 	}
 	if owner != msg.Owner {
-		return nil, sdkerrors.ErrUnauthorized.Wrap("only the owner of a game makes a planet of it")
-	}
-	kv := s.store.OpenKVStore(ctx)
-	if joined, err := kv.Has(named(joinedPrefix, msg.World)); err != nil {
-		return nil, err
-	} else if joined {
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("this game lies on the map already")
+		return nil, errNotFounder
 	}
 	j, found, err := s.joining(ctx, msg.World)
 	if err != nil {
@@ -406,23 +413,10 @@ func (s server) TakePlace(ctx context.Context, msg *MsgTakePlace) (*MsgTakePlace
 	if err := kv.Delete(named(joiningPrefix, msg.World)); err != nil {
 		return nil, err
 	}
-	here, err := s.on(ctx, p.Id)
-	if err != nil {
+	if err := s.camp(ctx, *p, who, first, true); err != nil {
 		return nil, err
 	}
-	if err := here.saveLand(ctx, &LandNFT{Number: p.First, Owner: msg.Owner, FreedBy: msg.Owner, Height: p.Height, X: uint32(first.X), Y: uint32(first.Y),
-		Collected: at, PeaceUntil: at + NewPeaceDays*Day}); err != nil {
-		return nil, err
-	}
-	if err := here.savePlayer(ctx, who, &Player{Freed: 1, Lands: 1, Landed: true}); err != nil {
-		return nil, err
-	}
-	t, err := s.traveller(ctx, who)
-	if err != nil {
-		return nil, err
-	}
-	t.Own = append(t.Own, place)
-	return &MsgTakePlaceResponse{Planet: p.Id, Born: born}, s.stand(ctx, who, &t, place)
+	return &MsgTakePlaceResponse{Planet: p.Id, Born: born}, nil
 }
 
 // ---------- Getting around ----------

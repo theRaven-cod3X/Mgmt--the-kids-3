@@ -1,8 +1,8 @@
 // The planet of a finished shared world, and the ones this player has named before. From far away it is a cube with the
 // sea all around (planet-cube.js), and on the map one can look closer (planet-map.js). A planet gets a name and is kept
 // where the page says (`shelf`): on this device, or on the game account of an adult who has signed in. On the blockchain a
-// planet is named in the wallet's own pages (docs/JOINED-MAP.md). This file sends nothing itself.
-import { PLANET, VIEW, look, painted, planetOf, planetView } from './planet-map.js';
+// world is named in the wallet's own pages (docs/JOINED-MAP.md). This file sends nothing itself.
+import { PLANET, VIEW, look, painted, planetView } from './planet-map.js';
 import { planetName, readyName } from './planet-atlas.js';
 import { planetCube } from './planet-cube.js';
 import { rudeText } from './nickname.js';
@@ -15,11 +15,11 @@ import { MOST_PLANETS, readPlanets } from './saved-planets.js';
  * @param {PlanetShelf | null} options.shelf without one a planet can only be looked at
  * @param {boolean} options.calm
  * @param {(label: string, press: () => void, cls?: string) => HTMLButtonElement} options.button
- * @param {{ board: Uint8Array, cover: CanvasImageSource, ink: (cell: number) => string, intro: Node[] } | null} options.own the finished world, or null to look at the planets kept so far
+ * @param {{ board: Uint8Array, seed: string, ink: (cell: number) => string } | null} options.own the finished world and the seed of its planet, or null to look at the planets kept so far
  * @returns {{ el: HTMLElement, side: Node[], stop: () => void }}
  */
 export function planetRoom({ t, shelf, calm, button, own }) {
-  const seed = own ? planetOf(own.board) : '';
+  const seed = own ? own.seed : '';
   let shown = seed, flat = false, over = false, listed = false;
   /** @type {import('./saved-planets.js').SavedPlanet[]} */
   let list = [];
@@ -58,13 +58,12 @@ export function planetRoom({ t, shelf, calm, button, own }) {
   function show() {
     map?.stop(); map = null;
     if (flat && shown) {
-      map = planetView({ t, calm, label: nameOf(shown) || t('Your planet'), button: (label, press) => button(label, press), ...(own && shown === seed ? { board: own.board, cover: own.cover, ink: own.ink } : { seed: shown }) });
+      map = planetView({ t, calm, label: nameOf(shown) || t('Your planet'), button: (label, press) => button(label, press), ...(own && shown === seed ? { board: own.board, ink: own.ink } : {}), seed: shown });
       el.replaceChildren(map.el);
     } else { el.replaceChildren(desk); turnTo(); }
     /** @type {HTMLElement} */ (turn.firstElementChild || turn).textContent = flat ? t('See it from far away') : t('See the map');
     hint.textContent = flat ? t('Tap the map to look closer.') : t('Drag to turn it.');
-    for (const n of own?.intro || []) if (n instanceof HTMLElement) n.hidden = !flat || shown !== seed;
-    hello.hidden = !own || flat || shown !== seed;
+    hello.hidden = !own || shown !== seed;
     turn.hidden = hint.hidden = !shown;
   }
   const turn = button('', () => { flat = !flat; show(); }), hint = p(''), hello = p(t('Your world is a planet now, with the sea all around.'));
@@ -133,5 +132,5 @@ export function planetRoom({ t, shelf, calm, button, own }) {
   title.tabIndex = -1;
   write(); show();
   if (shelf) ask(() => shelf.list()).then(() => { if (over) return; const name = nameOf(seed); if (name) field.value = name; if (!own) show(); });
-  return { el, side: [title, hello, ...(own?.intro || []), hint, turn, form, said, kept], stop: () => { over = true; clearTimeout(clock); map?.stop(); } };
+  return { el, side: [title, hello, hint, turn, form, said, kept], stop: () => { over = true; clearTimeout(clock); map?.stop(); } };
 }

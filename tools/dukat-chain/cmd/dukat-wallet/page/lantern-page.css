@@ -28,3 +28,7 @@
 .sw-board:not(.is-drawing) { touch-action: auto; }
 /* Upright, its board takes the width before the words. */
 @media (max-width: 799px), (max-aspect-ratio: 1/1) { .is-kept[data-mode="result"] .sw-frame.sw-frame { min-height: min(100vw - 32px, 46dvh); } }
+.sw-map { display: block; inline-size: min(100%, max(280px, var(--sw-room) - 60px)); aspect-ratio: 1; margin-inline: auto; border-radius: 8px; }
+.sw-stages { display: grid; gap: 4px; margin: 4px 0 10px; padding: 0; list-style: none; font-size: .92rem; opacity: .95; }
+.sw-stages .done { color: var(--sw-you); }
+.sw-stages [aria-current] { font-weight: 800; }

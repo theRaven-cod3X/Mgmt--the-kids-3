@@ -8,7 +8,7 @@
 	import { keptPage, look, say, type Kept } from '#lib/lanterns.ts';
 	import type { OneWorld, World } from '#lib/types.ts';
 
-	let { world, now, next, fresh }: { world: World; now: Kept['now']; next: Kept['next']; fresh: () => void } = $props();
+	let { world, now, next, stage, go, fresh }: { world: World; now: Kept['now']; next: Kept['next']; stage?: number; go: NonNullable<Kept['map']>['go']; fresh: () => void } = $props();
 
 	let place: HTMLElement;
 	let screen = $state.raw<ReturnType<typeof keptPage>>();
@@ -27,9 +27,9 @@
 		};
 	});
 	$effect(() => screen?.recolour(hand.ink));
-	const { id, side, generations, walked, settled, lanterns } = $derived(world);
+	const { id, side, generations, walked, settled, lanterns, map } = $derived(world);
 	const done = $derived(world.playing?.done);
-	$effect(() => screen?.tell({ id, side, lanterns, now, next }));
+	$effect(() => screen?.tell({ id, side, lanterns, now, next, stage, map: map && { ...map, go } }));
 	const looks = $derived(JSON.stringify([id, side, generations, walked, done]));
 	$effect(() => {
 		if (!settled || !screen) return;

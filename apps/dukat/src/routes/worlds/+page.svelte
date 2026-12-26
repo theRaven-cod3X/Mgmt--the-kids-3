@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { wallet, whyNot, worldDrawn, worldOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import { BEEP_FROM, first, met, nextStep } from '#lib/beep.ts';
+	import { BEEP_FROM, first, met, nextStep, stageOf } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
 	import { hand, onChain } from '#lib/hand.svelte.ts';
 	import { cameTo, codeWords, say } from '#lib/lanterns.ts';
@@ -357,7 +357,7 @@
 {/snippet}
 
 <div class="lantern-room" bind:this={room}>
-{#if view === 'play' && world && now}<Kept {world} {next} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
+{#if view === 'play' && world && now}<Kept {world} {next} stage={step && stageOf(step)} go={world.planet ? { label: t('Go there'), act: () => visit(world.planet!.id) } : null} now={{ title: now.title, says: now.says, progress: world.playing, press: now.press && now.act ? { label: now.press, act: now.act } : null }} fresh={() => choose('new')} />
 {:else if drawing}<div {@attach stopAt(t('Draw your squares'), t('Tap the board, or a pattern first. You and Pip win a round with more living squares than Beep, and life lights the lanterns on its way.'))}>{#key me}<Lanterns finish={me ? finish : undefined} begun={game?.begun} begin={me ? begin : undefined} />{/key}</div>{/if}
 <div class="below">
 <div class="head">

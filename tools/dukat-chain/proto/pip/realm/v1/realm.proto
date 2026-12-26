@@ -263,6 +263,7 @@ message Planet {
   // 0 is the one that came with the chain.
   uint32 id = 1;
   string name = 2;
+  // If it is a continent from a lantern game, the land of that game follows the seed proper after a "~" (realm/shape.go).
   string seed = 3;
   // Who opened it, and with which game. The honour is theirs: the name, and the first land.
   string founder = 4;

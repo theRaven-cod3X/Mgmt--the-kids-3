@@ -47,7 +47,7 @@ test('a world never changes: its start, its lanterns and its ground', () => {
     for (let s = 0; s < STEPS.length; s++) hash.update(lampsIn(world, s).join());
   }
   // A change here gives every code that somebody wrote down another world. Change it only on purpose.
-  assert.equal(hash.digest('hex').slice(0, 16), 'c032c87322b92078');
+  assert.equal(hash.digest('hex').slice(0, 16), '0136d2333ae685b0');
 });
 
 test('lanterns stand on new ground, apart from one another, and never on something alive', () => {

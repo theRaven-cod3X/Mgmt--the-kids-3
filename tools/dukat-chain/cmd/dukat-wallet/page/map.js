@@ -29,6 +29,8 @@ function kept() {
   return fresh();
 }
 const same = (a, b) => a.e === b.e && a.s === b.s, among = (list, p) => list.some((q) => same(p, q));
+/** Own worlds from the lantern game that still have the name the chain gave them. Their owner may name each once. */
+const nameless = (got) => got.spots.filter((p) => p.mine && p.world && p.name === readyName(p.world)).map((p) => p.world);
 /** What the chain says about this wallet's map, or null on the practice map. @type {any} */
 let real = null;
 const linked = new URLSearchParams(location.hash.slice(1)).get('world'); // from the game's page
@@ -187,8 +189,11 @@ function write(focus = false) {
     $('says').textContent = 'The chain looks for good land and for three free places. That takes a minute or two.';
     $('where').textContent = '';
   } else if (stage === 'new') {
-    $('title').textContent = state.own.length ? 'Another planet of your own' : 'A planet of your own';
-    $('says').textContent = `Your board has grown to ${num(PLANET)} squares each way. Now it is a planet. Give it a name.`;
+    const lies = real && real.spots.find((q) => q.mine && q.world === state.world);
+    $('title').textContent = lies ? lies.name : state.own.length ? 'Another planet of your own' : 'A planet of your own';
+    $('says').textContent = lies ? `Block ${num(lies.block)} recorded this world, and the transaction chose its place on the map. You can give it a name of your own, once.` : `Your board has grown to ${num(PLANET)} squares each way. Now it is a planet. Give it a name.`;
+    $('give').textContent = lies ? 'Give it this name' : 'Find its place';
+    $('cost').textContent = lies ? 'It costs the network’s fee.' : 'It costs a hundredth of a test dukát for the first land, and the network’s fee.';
     $('where').textContent = 'Drag to turn it';
   } else if (stage === 'place') {
     $('title').textContent = `Where should ${state.asked.name} lie?`;
@@ -205,7 +210,7 @@ function write(focus = false) {
   } else {
     const p = at(state.map, state.here), todo = left([...state.own, ...state.flags], state.base), done = 8 - todo.length, on = !todo.length;
     $('title').textContent = p.name;
-    $('says').textContent = `${whose(p)}, ${far(p)}.${among(state.flags, p) ? ' Your flag stands here.' : ''}`;
+    $('says').textContent = `${whose(p)}, ${far(p)}.${p.block ? ` Recorded in block ${num(p.block)}.` : ''}${among(state.flags, p) ? ' Your flag stands here.' : ''}`;
     $('where').textContent = wide ? '' : 'Tap a neighbour to sail there';
     $('view').textContent = wide ? 'See this planet' : 'See the map';
     $('back').hidden = Boolean(real) || same(state.here, state.base);
@@ -239,7 +244,7 @@ $('naming').addEventListener('submit', (e) => {
   const name = planetName($('name').value), rude = Boolean(name) && rudeText(name);
   $('wrong').hidden = Boolean(name) && !rude;
   if (!name || rude) { $('wrong').textContent = rude ? 'This name could hurt somebody. Please choose another one.' : 'A name has 2 to 24 letters or digits. Spaces, hyphens and apostrophes are fine too.'; $('name').focus(); return; }
-  if (real) { sign($('naming').querySelector('.go'), { do: 'join_map', world: state.world, name }, () => { naming = false; told(name + ' has its name', 'Now the chain looks for good land and three free places.'); }); return; }
+  if (real) { sign($('naming').querySelector('.go'), { do: 'join_map', world: state.world, name }, () => { const lies = nameless(real).includes(state.world); naming = false; if (lies) { cubed = ''; told(name + ' has its name', 'Everyone sees it on the map from now on.'); } else told(name + ' has its name', 'Now the chain looks for good land and three free places.'); }); return; }
   if (state.map.length === 1) join(14); // so that there is somebody to live beside
   const draw = chance();
   state.asked = { name, ways: state.own.length ? nextDoor(state.map, state.own, draw) : offers(state.map, draw) };
@@ -335,12 +340,13 @@ const again = () => {
 /** The other places where this player may stand, and boards that could join. */
 function bases() {
   const list = [...real.own, ...real.seen].filter((p, i, all) => !same(p, state.base) && all.findIndex((q) => same(p, q)) === i);
-  const key = JSON.stringify([list, state.base, real.ready, real.joining.map((j) => j.name)]);
+  const key = JSON.stringify([list, state.base, real.ready, nameless(real), real.joining.map((j) => j.name)]);
   if ($('bases').dataset.key === key) return;
   $('bases').dataset.key = key;
   const button = (text, act) => { const b = document.createElement('button'); b.textContent = text; b.addEventListener('click', () => act(b)); return b; };
   $('bases').replaceChildren(...real.joining.slice(0, 1).map((j) => button('Find a place for ' + j.name, () => { later = false; follow(real); write(true); })),
     ...(real.ready.length ? [button('Name a finished world', () => { naming = true; follow(real); write(true); })] : []),
+    ...nameless(real).map((world) => button('Name ' + readyName(world), () => { naming = world; follow(real); write(true); })),
     ...list.map((p) => button('Back to ' + (at(state.map, p)?.name || 'an earlier base'), (b) => baseAt(p, b))));
 }
 /** A voyage begins in the harbour. */
@@ -362,8 +368,8 @@ function follow(got) {
   const ship = got.ships.map((s) => map.find((p) => p.planet === s.planet)).find((p) => p && Math.abs(p.e - got.base.e) <= 1 && Math.abs(p.s - got.base.s) <= 1);
   const asked = waits?.offers.length ? { name: waits.name, ways: waits.offers.map((o) => ({ ...o, beside: o.beside.map(whose) })) } : null;
   if (asked) for (const p of asked.ways.flatMap((o) => o.beside)) if (!at(map, p)) map.push(p); // the neighbours of an offered place can be seen
-  const own = got.own, flags = got.around.filter((p) => p.conquered), world = naming ? (got.ready.includes(linked) ? linked : got.ready[0]) : null;
-  state = { v: 1, map, own, flags, seen: [...got.seen, ...own].flatMap((p) => [p, ...ring(p)]), base: got.base, here: ship ? { e: ship.e, s: ship.s } : got.base, asked, waits, world, seed: waits?.seed || 'a world of ' + (world || waits?.world || '') };
+  const own = got.own, flags = got.around.filter((p) => p.conquered), may = [...got.ready, ...nameless(got)], world = naming ? [naming, linked].find((w) => may.includes(w)) || got.ready[0] || null : null;
+  state = { v: 1, map, own, flags, seen: [...got.seen, ...own].flatMap((p) => [p, ...ring(p)]), base: got.base, here: ship ? { e: ship.e, s: ship.s } : got.base, asked, waits, world, seed: waits?.seed || got.spots.find((p) => p.mine && p.world === world)?.seed || 'a world of ' + (world || waits?.world || '') };
   stage = world ? 'new' : asked ? 'place' : waits ? 'wait' : 'home';
   if (JSON.stringify([stage, state.base, state.here, state.waits?.world]) !== was) {
     cubed = '';
@@ -390,7 +396,7 @@ async function read() {
   const now = got && who && !practising ? JSON.stringify([who, { ...got, height: 0, joining: got.joining.map((j) => ({ ...j, stale: Boolean(j.stale) })) }, later, naming]) : 'practice' + who;
   if (now === shown) return;
   shown = now;
-  if (got && who && !practising) { later &&= got.joining.length > 0; if (naming && !got.ready.length) naming = false; follow(got); } else if (real) practise();
+  if (got && who && !practising) { later &&= got.joining.length > 0; if (naming && !got.ready.length && !nameless(got).some((w) => w === naming || w === linked)) naming = false; follow(got); } else if (real) practise();
   write();
 }
 

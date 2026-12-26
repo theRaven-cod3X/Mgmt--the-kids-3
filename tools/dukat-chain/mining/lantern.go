@@ -32,12 +32,14 @@ const (
 
 	beepCell   = 5
 	groundSide = 256
-	pipTries   = 5
-	pipSpots   = 12
-	mostAhead  = 24
+	// groundShore is the height where dry land begins.
+	groundShore = 200
+	pipTries    = 5
+	pipSpots    = 12
+	mostAhead   = 24
 
-	// LanternGas pays for the replay: six boards, what Pip and Beep try on each, and the ground.
-	LanternGas = 6_000_000
+	// LanternGas pays for the replay: six boards, what Pip and Beep try on each, the ground, and the continent that comes of it.
+	LanternGas = 6_600_000
 )
 
 // lanternStep is one board of the game.
@@ -263,6 +265,10 @@ func lanternStart(world uint32) []byte {
 	return cells
 }
 
+// lanternShelf is how far from the edge a lantern stands at least, so that its island lies whole inside the deep ocean around
+// the board.
+var lanternShelf = [lanternBoards]int{0, 0, 0, 9, 17, 34}
+
 // lanternsOn says where the lanterns of a board stand.
 func lanternsOn(world uint32, step int) []int {
 	s := lanternSteps[step]
@@ -279,7 +285,8 @@ func lanternsOn(world uint32, step int) []int {
 		for look := 0; look < 40 && len(lamps) < s.many; look++ {
 			i := int(float64(roll.roll()*float64(n)) * float64(n))
 			x, y, low, high := i%n, i/n, n/4-s.near-1, n*3/4+s.near
-			if step == 0 && !slices.Contains(free, i) || step > 0 && x >= low && x <= high && y >= low && y <= high {
+			if step == 0 && !slices.Contains(free, i) || step > 0 && x >= low && x <= high && y >= low && y <= high ||
+				min(x, y, n-1-x, n-1-y) < lanternShelf[step] {
 				continue
 			}
 			if !slices.ContainsFunc(lamps, func(other int) bool { return apart(i, other) < max(room, 2*s.near+1) }) {
@@ -495,13 +502,12 @@ func groundHeights(world uint32) []int {
 		order[i] = i
 	}
 	slices.SortFunc(order, func(a, b int) int { return cmp.Or(cmp.Compare(rough[a], rough[b]), a-b) })
-	const shore = 200
 	high, sea := make([]int, len(rough)), int(math.Floor(float64(len(order))*(1-0.2)))
 	for rank, i := range order {
 		if rank < sea {
-			high[i] = int(math.Floor(float64(float64(rank)/float64(sea)) * shore))
+			high[i] = int(math.Floor(float64(float64(rank)/float64(sea)) * groundShore))
 		} else {
-			high[i] = shore + int(math.Floor(float64(float64(rank-sea)/float64(len(order)-sea))*(256-shore)))
+			high[i] = groundShore + int(math.Floor(float64(float64(rank-sea)/float64(len(order)-sea))*(256-groundShore)))
 		}
 	}
 	return high
@@ -510,14 +516,8 @@ func groundHeights(world uint32) []int {
 // landShare is how much of the ground is dry after all the marks that life left, in percent.
 func landShare(world uint32, marks []int) uint32 {
 	dry := 0
-	for i, high := range groundHeights(world) {
-		x, y, all := i%groundSide, i/groundSide, 0
-		for v := max(0, y-1); v <= min(groundSide-1, y+1); v++ {
-			for u := max(0, x-1); u <= min(groundSide-1, x+1); u++ {
-				all += marks[v*groundSide+u]
-			}
-		}
-		if high+all*2 >= 200 {
+	for _, high := range markedHeights(world, marks) {
+		if high >= groundShore {
 			dry++
 		}
 	}
@@ -739,7 +739,7 @@ func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPla
 	}
 	// Charged before the replay, so nobody can make the validators work for nothing.
 	now.GasMeter().ConsumeGas(LanternGas, "replay a lantern game")
-	end, _, err := g.Play()
+	end, _, marks, err := g.play()
 	if err != nil {
 		return nil, err
 	}
@@ -756,6 +756,13 @@ func (s server) PlayLanterns(ctx context.Context, msg *MsgPlayLanterns) (*MsgPla
 	}
 	w := World{Id: id, Owner: g.Player, Revision: lanternRevision, Generations: uint64(lanternSteps[lanternBoards-1].generations), Head: lanternHead(id, packed), Lanterns: &g}
 	if err := s.save(ctx, key(worldPrefix, id), &w); err != nil {
+		return nil, err
+	}
+	// Its land becomes a continent beside the world that came before it.
+	if err := kv.Set(key(shapePrefix, id), []byte(shapeOf(g.World, marks))); err != nil {
+		return nil, err
+	}
+	if err := s.arrive(ctx, id); err != nil {
 		return nil, err
 	}
 	if err := s.games.Began(ctx, id, g.Player); err != nil {

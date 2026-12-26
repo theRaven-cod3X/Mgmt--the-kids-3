@@ -14,7 +14,7 @@ A game of the six boards, or a game against Pip, can become an NFT. Its owner ca
 
 **The chain plays it again.** Every validator replays the six rounds from those drawings, with Pip's and Beep's answers, and writes down the board that comes out, the rounds won and the lanterns lit ([lantern.go](../tools/dukat-chain/mining/lantern.go)). So nobody can claim a round they did not win. A game is taken only in the world that the chain chose for this player, and only once. One with a round missing, too many squares, a square inside the dashed lines or a pattern that was not yet earned is refused. A [test](../tools/dukat-chain/mining/lantern_test.go) plays games on the website's rules and on the chain's, and compares every square.
 
-**What you win.** A world of 256 × 256 as an NFT, with your rounds and lanterns written on it, and no coins. It costs the Charter's fee of 0.01 dukát, which is burned. The same game cannot be put on the chain twice. The next bigger board, 512 × 512, has to be found by a search, as below.
+**What you win.** A world of 256 × 256 as an NFT, with your rounds and lanterns written on it, and no coins. It costs the Charter's fee of 0.01 dukát, which is burned. The same game cannot be put on the chain twice. The world also becomes a continent on the [map of all planets](JOINED-MAP.md), with the land that you made, beside the world recorded before it. The next bigger board, 512 × 512, has to be found by a search, as below.
 
 **What chance does not do.** Once the world is chosen, the same drawings always give the same game, so a program can work out what Pip and Beep will do. A player can also begin again and again, for the network fee each time, until a world suits them. Whoever makes a block has a little choice in its hash. With only points to win, none of that is worth much. It would not be good enough for coins.
 
@@ -69,9 +69,9 @@ A world from the six boards goes on as it was played: you and Pip against Beep. 
 
 ### On to the size of a planet
 
-A world of 256 × 256 can also [open a planet](REALM.md#planets) of 16,384 × 16,384 squares in the big world. That is another search with its own fee, and changes nothing here.
+A world of 256 × 256 from before the lantern game can also [open a planet](REALM.md#planets) of 16,384 × 16,384 squares in the big world. That is another search with its own fee, and changes nothing here.
 
-After 256 × 256 comes 512 × 512, where life has to go on developing for 18,000 **more** generations. From there on the board keeps doubling until it is 16,384 × 16,384, as wide as a planet. Each step begins only when the owner presses *Grow it*:
+After 256 × 256 comes 512 × 512, where life has to go on developing for 18,000 **more** generations. From there on the board keeps doubling until it is 16,384 × 16,384, as wide as a planet. Each step has a name: Islands (256), Continent (512), Continents (1,024), Pangea (2,048), Ocean (4,096), Half a planet (8,192) and Planet (16,384). Each is **opened** by the owner's transaction, **mined** by a computer that searches for squares that live long enough, and **checked by the validators**, who all play the board themselves before it counts. There is no vote on it. A step begins only when the owner presses *Grow the world*:
 
 | Board | An answer develops for | Tries, estimated | Search on three processors | The chain then plays | In blocks | Fee |
 |---|---:|---:|---:|---:|---:|---:|
@@ -90,7 +90,7 @@ After 256 × 256 comes 512 × 512, where life has to go on developing for 18,000
 
 Which 512 × 512 squares of a wide board are searched follows from the world's history. Several boards wait for one another: the chain plays one at a time.
 
-**At 16,384 × 16,384 the board is finished.** It stays as it is, it stays its owner's, and nobody can ask for more of it. The owner gives it a name and a place on the [map of all planets](JOINED-MAP.md), and can begin another world with a new game.
+**At 16,384 × 16,384 the board is finished.** It stays as it is, it stays its owner's, and nobody can ask for more of it. A world from the lantern game has been on the [map of all planets](JOINED-MAP.md) since its game was recorded. The owner of an older one gives it a name and a place there now. Both can begin another world with a new game.
 
 **It is not the shared planet.** All validators grow [one planet together](PLANET.md), and no player's own board becomes a second one. A world is planted there with its first 512 × 512 squares at most, so that everybody finds room.
 
@@ -175,7 +175,7 @@ dukatd query mining world ID                    # its owner, its history and its
 ## Known limits
 
 - **Wide boards come by vote.** A running chain takes them with the program version `boards-to-planets` ([how](../tools/dukat-chain/README.md#a-new-version-of-a-running-chain)). Before that its worlds stop at 512 × 512 on the game page.
-- **One planet's ground is not another's.** The planet a world opens in the [big world](REALM.md#planets) is still drawn from its first 256 × 256 board. The wide board described here does not change its lands yet.
+- **The land does not grow with the board.** A world's continent on the [map](JOINED-MAP.md) has the land of its six boards. The wider boards described here do not change it yet.
 - **A node that starts again** while a wide board is played works it out again from what the chain keeps. The chain writes it down every 400 generations, so that is never more than those.
 - **A new chain.** A chain that already runs does not have this part, or has the older rules that ended at 256 × 256. If its program knows no upgrades, it has to start again from a new genesis, and its worlds, coins and stakes are then gone. Until then, keep the `dukatd` and the `dukat-wallet` that belong to it.
 - **Moving.** `workshop carry` does not take these NFTs or stakes to a new chain yet. Take stakes back first.

@@ -54,6 +54,11 @@ func (s server) AskPlanet(ctx context.Context, msg *MsgAskPlanet) (*MsgAskPlanet
 	} else if opened {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this game has its planet already")
 	}
+	if joined, err := kv.Has(named(joinedPrefix, msg.World)); err != nil {
+		return nil, err
+	} else if joined {
+		return nil, errOnMap
+	}
 	g, err := s.genesis(ctx)
 	if err != nil {
 		return nil, err

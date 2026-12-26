@@ -3,6 +3,7 @@ package realm
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"slices"
 )
 
@@ -167,6 +168,19 @@ func NextDoor(spots []Spot, own []Place, line string) (out []Offer) {
 		sides = slices.Delete(sides, i, i+1)
 	}
 	return out
+}
+
+// NextTo is the place for the continent of a new world: beside the one before it, on a side that a line of text chooses. If none of
+// the four sides is free, it is one of the nearest free places.
+func NextTo(spots []Spot, before Place, line string) Place {
+	all := FreePlaces(spots)
+	near := math.MaxInt
+	for _, f := range all {
+		near = min(near, f.Crossings(before))
+	}
+	all = where(all, func(f Free) bool { return f.Crossings(before) == near })
+	dice := chanceOf("pip-atlas/1 next to", line)
+	return all[dice.next(len(all))].Place
 }
 
 var nameFront = [...]string{"Bor", "Jas", "Lip", "Vel", "Mor", "Kal", "Zor", "Dub", "Hav", "Sit", "Ruž", "Bre", "Čer", "Lub", "Mod", "Tis"}

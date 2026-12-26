@@ -5,6 +5,7 @@
 import { CORNER, HAND, handText, onNew } from './hand.js';
 import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, toolRow, turned } from './rules/board-tools.js';
 import { sidesOf } from './lantern-land.js';
+import { worldMap } from './world-map.js';
 import { PIP_CELL } from './rules/duel.js';
 import { BEEP_CELL, STEPS, costOf, patternsOf } from './rules/world-rules.js';
 import { GROUND, STARS, codeOf, groundIn, kindsOf, lampsIn } from './rules/world-seed.js';
@@ -18,6 +19,8 @@ import { lampOn, soilOn, squaresOn } from './rules/shared-world.js';
  * @property {number} side
  * @property {Lanterns} [lanterns] the game it began with
  * @property {Now} now
+ * @property {number} [stage] while the world grows: how many of STAGES are done
+ * @property {import('./world-map.js').WorldMap | null} [map] where the world lies, once the chain has given it its place
  * @property {{ side: number, squares: number, grow: (drawing: string) => unknown } | null} [next] the wider board to draw on, how many squares there are for it, and what to do with the drawing
  * @typedef {object} Looks how the board looks now, as the wallet's program tells it
  * @property {number} side
@@ -30,6 +33,10 @@ import { lampOn, soilOn, squaresOn } from './rules/shared-world.js';
  * @property {string} [land] where life has been in the game
  * @property {string} [lamps] whose life lit each lantern
  */
+/** What the boards after the game are called, by their side. Each step is opened by a transaction, mined by a computer and checked by all
+ * validators. */
+export const WIDE = Object.freeze(/** @type {[number, string][]} */ ([[256, 'Islands'], [512, 'Continent'], [1024, 'Continents'], [2048, 'Pangea'], [4096, 'Ocean'], [8192, 'Half a planet'], [16384, 'Planet']]));
+const STAGES = ['Opened', 'Mined', 'Checked by the validators'];
 const POINTS = 512, FIELD = HAND * HAND;
 /** @param {string} tag @param {string} name @param {(Node | string)[]} [kids] */
 const make = (tag, name, kids = []) => { const n = document.createElement(tag); if (name) n.className = name; n.append(...kids); return n; };
@@ -41,7 +48,7 @@ export function keptWorld({ you, t, calm = false, fresh }) {
   let kept = null;
   /** @type {Looks | null} */
   let looks = null;
-  let drawing = false, said = ''; // on the drawing board, and what the panel says now
+  let drawing = false, mapped = false, said = ''; // on the drawing board, and what the panel says now
   let board = new Uint8Array(0), floor = new Uint8Array(0);
   /** @type {ReturnType<typeof sidesOf> | null} how much lives behind each point of a wide board, and whose it is */
   let points = null;
@@ -240,8 +247,31 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     return make('h3', 'sw-sides', [make('span', 'sw-team', [face('you'), face('pip')]), make('span', '', [t('You and Pip against Beep')]), face('beep')]);
   }
   function ready() { const go = /** @type {HTMLButtonElement | null} */ (side.querySelector('.sw-go')); if (go && drawing) go.disabled = !mine.some(Boolean); }
+  /** The next step by its name, and how far it has come. */
+  function stages() {
+    const next = kept?.stage === undefined ? undefined : WIDE.find(([n]) => n > (kept?.side ?? 0)), done = kept?.stage ?? 0;
+    if (!next) return [];
+    return [make('p', 'sw-small', [make('b', '', [t(next[1])]), ' ' + wide(next[0])]), make('ol', 'sw-stages', STAGES.map((name, i) => {
+      const li = make('li', i < done ? 'done' : '', [(i < done ? '✓ ' : `${i + 1}. `) + t(name)]);
+      if (i === done) li.setAttribute('aria-current', 'step');
+      return li;
+    }))];
+  }
+  /** Changes between the board and the map. @param {boolean} on */
+  function turn(on) {
+    mapped = on && !!kept?.map;
+    if (mapped && kept?.map) { chart ??= worldMap({ t }); chart.show(kept.map); }
+    desk.replaceChildren(...(mapped && chart ? [chart.el] : [frame, key, tools.el, square]));
+    fill();
+    if (!mapped) paint();
+  }
   function panel() {
     if (!kept) return [];
+    if (mapped && kept.map) {
+      const { here, spots, go } = kept.map, own = spots.find((p) => p.e === here.e && p.s === here.s);
+      return [make('h3', '', [own?.name ?? t('See the map')]), ...(own?.block ? [text([t('Block {n}', { n: own.block })], 'sw-verdict')] : []), text([t('The transaction that recorded your world chose its place on the map. Its neighbours were recorded before and after it.')]),
+        make('div', 'sw-steps', [button(t('Back'), () => turn(false)), ...(go ? [button(go.label, go.act, 'go primary sw-go')] : [])])];
+    }
     const { now, next, lanterns: game } = kept;
     const act = (/** @type {Event} */ e) => kept?.now.press?.act(e), grow = () => kept?.next?.grow(handText(mine)); // as the world is when somebody presses
     if (drawing && next) {
@@ -260,19 +290,19 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     const beeps = held(BEEP_CELL), won = looks?.held || board.some(Boolean) ? held(1) + held(PIP_CELL) > beeps : null;
     const head = !game ? [] : won === null ? [sides()] : [make('h3', won ? 'sw-yes' : 'sw-no', [won ? t('You and Pip both won') : t('Beep won the round')])];
     return [...head, ...(game && (looks?.now || looks?.held) ? [make('div', 'sw-life')] : []),
-      game ? text([now.title], 'sw-verdict') : make('h3', '', [now.title]), ...(now.says ? [status] : []), ...(now.progress ? [bar] : []),
-      ...(game ? [text([t('Your world is a continent now. Rounds won: {a} of {b}.', { a: game.won, b: game.rounds.length })]), text([t('Stars: {a} of {b}', { a: game.stars, b: game.rounds.length * STARS }) + ' · ' + t('Land: {n}%', { n: game.land }), t('Where life has been, the sea turns into land.')], 'sw-small'),
+      game ? text([now.title], 'sw-verdict') : make('h3', '', [now.title]), ...(now.says ? [status] : []), ...(now.progress ? [bar] : []), ...stages(),
+      ...(game ? [text([t('Won {a} of {b}', { a: game.won, b: game.rounds.length })]), text([t('Stars: {a} of {b}', { a: game.stars, b: game.rounds.length * STARS }) + ' · ' + t('Land: {n}%', { n: game.land }), t('Where life has been, the sea turns into land.')], 'sw-small'),
         text([t('World code') + ': ' + codeOf(game.number)], 'sw-small')] : []),
-      ...(press ? [make('div', 'sw-steps', [button(press.label, press.act, 'go primary sw-go')])] : [])];
+      ...(press || kept.map ? [make('div', 'sw-steps', [...(kept.map ? [button(t('See the map'), () => turn(true))] : []), ...(press ? [button(press.label, press.act, 'go primary sw-go')] : [])])] : [])];
   }
   function top() {
     if (!kept) return;
-    const game = kept.lanterns, wider = !game || kept.side > GROUND, all = game ? STEPS.map((s, i) => ({ name: t(s.name), won: game.rounds[i]?.won ? 'both' : 'beep', now: !wider && i === STEPS.length - 1 })) : [];
+    const game = kept.lanterns, all = WIDE.map(([n, name]) => ({ name: t(name), step: Math.sign(n - (kept?.side ?? 0)) }));
     ladder.setAttribute('aria-label', t('One shared world'));
-    ladder.replaceChildren(...[...all, ...(wider ? [{ name: wide(kept.side), won: '', now: true }] : [])].map(({ name, won, now }) => {
-      const li = make('li', now ? 'now' : 'past', [make('i', ''), make('b', '', [name])]);
-      if (won) li.dataset.won = won;
-      if (now) li.setAttribute('aria-current', 'step');
+    if (kept.side < GROUND) all.unshift({ name: wide(kept.side), step: 0 }); // a world from before the lantern game
+    ladder.replaceChildren(...all.map(({ name, step }) => {
+      const li = make('li', step < 0 ? 'past' : step ? '' : 'now', [make('i', ''), make('b', '', [name])]);
+      if (!step) li.setAttribute('aria-current', 'step');
       return li;
     }));
     score.hidden = !game;
@@ -280,7 +310,7 @@ export function keptWorld({ you, t, calm = false, fresh }) {
   }
   /** Fills the panel, when it would say something else. */
   function fill() {
-    const next = panel(), words = JSON.stringify([kept?.id, drawing, next.map((n) => /** @type {HTMLElement} */ (n).outerHTML)]);
+    const next = panel(), words = JSON.stringify([kept?.id, drawing, mapped, next.map((n) => /** @type {HTMLElement} */ (n).outerHTML)]);
     if (words === said) { counts(); return; }
     const had = side.contains(/** @type {Document | ShadowRoot} */ (root.getRootNode()).activeElement), bar = side.querySelector('progress');
     // The chain counts along in every block: only the words and the bar change then, and the keys stay.
@@ -302,7 +332,9 @@ export function keptWorld({ you, t, calm = false, fresh }) {
     top(); fill(); ready(); paint();
     if (moves) root.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   }
-  const desk = make('div', 'sw-desk', [make('div', 'sw-frame', [canvas, warning]), key, tools.el, square]);
+  const frame = make('div', 'sw-frame', [canvas, warning]), desk = make('div', 'sw-desk', [frame, key, tools.el, square]);
+  /** @type {ReturnType<typeof worldMap> | null} */
+  let chart = null;
   root.append(make('header', 'sw-top', [ladder, score, button(t('New game'), fresh, 'sw-menu-key')]), make('div', 'sw-play', [desk, side]));
 
   return {
@@ -315,11 +347,12 @@ export function keptWorld({ you, t, calm = false, fresh }) {
       if (other) { looks = null; said = ''; g.clearRect(0, 0, canvas.width, canvas.height); }
       if (other || (drawing && !next.next)) show(false, false);
       else { top(); fill(); ready(); }
+      if (mapped) { if (next.map && !other) chart?.show(next.map); else turn(false); }
     },
     /** How its board looks. @param {string} id @param {Looks} next */
     picture(id, next) { if (kept?.id !== id) return; looks = next; lay(); fill(); paint(); },
     /** @param {string} colour */
     recolour(colour) { root.style.setProperty('--sw-you', colour); if (points) tint(); paint(); },
-    stop() { resized.disconnect(); clearTimeout(short); },
+    stop() { chart?.stop(); resized.disconnect(); clearTimeout(short); },
   };
 }

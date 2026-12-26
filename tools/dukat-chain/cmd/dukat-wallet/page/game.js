@@ -6,7 +6,7 @@ import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press
 import { isOpen, isOver, lastPicked, midnight, most as mostOf, noon, pick, picks, stands } from './day-pick.js';
 import { onChain } from './palette.js';
 import { colours, ink } from './shape-menu.js';
-import { first, nextStep, PLANET } from './steps.js';
+import { first, nextStep, PLANET, stageOf } from './steps.js';
 import { codeOf } from './rules/world-seed.js';
 import { keptPage, lanternPage } from './lantern-page.js';
 import { landUnder, sidesOf } from './lantern-land.js';
@@ -614,6 +614,7 @@ function stand(w) {
   const [title, says, label, act] = STEPS[step](w, s);
   const button = (words, act, className = '', title = '') => el('button', { type: 'button', textContent: words, className, title, onclick: act });
   kept.tell({ id: w.id, side: w.side, lanterns: w.lanterns, now: { title, says, progress: w.playing, press: label && { label, act } },
+    stage: stageOf(step), map: w.map && { ...w.map, go: { label: 'Go there by ship', act: () => { location.href = 'map.html'; } } },
     next: step === 'grow' && draws(w) ? { side: w.next.side, squares: seen.hand, grow: (drawing) => askToGrow(w, drawing) } : null });
   if (w.settled) withBoard(w, (got) => { if (got) kept.picture(w.id, got); });
 
