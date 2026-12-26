@@ -32,7 +32,7 @@
 			<section class="block">
 				<h2>{t('Your time')}</h2>
 				<p>{t('Let your computer help the chain, or do some work for everyone, such as a translation, a lesson or music.')}</p>
-				<div class="acts"><a class="button go" href="/wallet/ways">{t('Take part')}</a><a class="button" href="/common">{t('Grants')}</a></div>
+				<div class="acts"><a class="button go" href="/work">{t('Take part')}</a><a class="button" href="/common">{t('Grants')}</a></div>
 			</section>
 			<form class="block" onsubmit={give}>
 				<h2>{t('Test coins')}</h2>

@@ -20,8 +20,8 @@ test('a closed place counts what waits inside, and a device without a node has n
 	assert.equal(placeOf(all, '/senate').pages.find((p) => p.at === '/juries').n, 1);
 	assert.equal(placeOf(all, '/wallet').n, 0);
 	const phone = places({}, false);
-	assert.ok(!listed(phone).includes('/node'));
-	assert.equal(phone.at(-1).at, '/network');
+	assert.ok(!listed(phone).some((at) => at.startsWith('/node') || at === '/work/mining'));
+	assert.deepEqual(phone.slice(-2).map((p) => p.at), ['/work', '/network']);
 });
 
 test('Ctrl and a digit open a place, and then its next page, once round', () => {

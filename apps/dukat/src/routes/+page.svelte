@@ -41,7 +41,7 @@
 				waits.opens && { text: t('Sealed answers you can open now: {0}', waits.opens), at: '/juries', go: t('To the jury') },
 				waits.ballots && { text: t('Senate ballots that wait for you: {0}', waits.ballots), at: '/senate', go: t('Have a look') },
 				waits.honours && { text: t('Honours you can take: {0}', waits.honours), at: '/common', go: t('Have a look') },
-				play.facts.signs && play.backups?.length === 0 && !app.node?.shared && { text: t('Your validator has no backup yet.'), at: '/node?view=details', go: t('Make one') }
+				play.facts.signs && play.backups?.length === 0 && !app.node?.shared && { text: t('Your validator has no backup yet.'), at: '/node/machines', go: t('Make one') }
 			] as (Todo | false | 0 | null)[]
 		).filter((x): x is Todo => Boolean(x))
 	);

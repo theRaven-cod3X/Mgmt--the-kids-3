@@ -12,6 +12,7 @@
 	.first{grid-template-columns:minmax(0,1fr)}.first :is(canvas,.empty){width:min(100%,260px);margin-inline:auto}.foot{margin-top:0}
 	.room{padding:20px 16px calc(90px + env(safe-area-inset-bottom));scrollbar-gutter:auto}
 	.season{inset:0;width:100%}
+	.facts.wide div{grid-template-columns:minmax(0,1fr)}
 	.cols,.doors3{grid-template-columns:minmax(0,1fr)}
 	.boards,.life,.world,.dig,.table,.player{grid-template-columns:minmax(0,1fr)}
 	.cases{grid-template-columns:repeat(2,minmax(0,1fr))}

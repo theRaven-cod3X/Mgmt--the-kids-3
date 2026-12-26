@@ -37,4 +37,6 @@ export function gone(seconds: number) {
 	const hours = Math.round(seconds / 3600);
 	return hours < 36 ? t('{0|hour|hours}', hours) : t('{0|day|days}', Math.round(hours / 24));
 }
+/** A number of dukáty as the chain writes it, without needless zeros. */
+export const dukaty = (n: number) => String(Number(n.toFixed(n < 0.01 ? 6 : 4)));
 export const coins = (text?: string) => Number(number(text)) || 0;

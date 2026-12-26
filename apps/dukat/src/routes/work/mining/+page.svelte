@@ -2,12 +2,17 @@
 	// Mining by itself (tools/dukat-chain/cmd/dukat-wallet/mine.go): the switch, the wallet it signs with, and what it does.
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { dukaty } from '#lib/away.ts';
+	import { play } from '#lib/play.svelte.ts';
 	import Copy from '#lib/ui/Copy.svelte';
+	import Proof from '#lib/ui/Proof.svelte';
+	import Parts from '#lib/ui/Parts.svelte';
+	import { growing } from '#lib/shares.ts';
 	import Form from '#lib/ui/Form.svelte';
 	import Welcome from '#lib/ui/Welcome.svelte';
-	import { purse, t } from '#lib/tongue.ts';
+	import { coins, purse, t } from '#lib/tongue.ts';
 	import type { Mining } from '#lib/types.ts';
-	import { count, day, nice, nothing } from '#lib/words.ts';
+	import { count, day, nice, nothing, number, square } from '#lib/words.ts';
 
 	let is = $state<Mining | null>(null);
 	let wrong = $state('');
@@ -30,6 +35,13 @@
 		const every = setInterval(() => !busy && !document.hidden && void ask('mining'), 3000);
 		return () => clearInterval(every);
 	});
+
+	/** The worlds that ask for a bigger board now, the best paid first. */
+	const block = $derived(app.look?.height);
+	$effect(() => {
+		if (block) void play.readGame();
+	});
+	const asks = $derived((play.game?.worlds ?? []).filter((w) => w.asked).toSorted((a, b) => Number(number(b.asked!.fee)) - Number(number(a.asked!.fee))).slice(0, 8));
 
 	const home = $derived(app.purses.wallets.find((w) => w.address === is?.home));
 	/** The coins go back to the wallet that is open now, unless an earlier one is still here. */
@@ -55,8 +67,14 @@
 </script>
 
 {#if !app.me}<Welcome />{:else}
-	<div class="head"><h1>{t('Automatic mining')}</h1><p>{t('While Dukát runs, also in the background, this computer looks for the bigger boards that world owners ask for and hands them in by itself.')}</p></div>
+	<div class="head"><h1>{t('Mining')}</h1><Proof is="PoW" long /><p>{t('While Dukát runs, also in the background, this computer looks for the bigger boards that world owners ask for and hands them in by itself.')}</p></div>
 	{#if is}
+		<div class="gauges four" style="margin-bottom:14px">
+			<div class="block"><p class="quiet">{t('Boards found')}</p><p class="big">{count(is.found)}</p></div>
+			<div class="block"><p class="quiet">{t('Fees received')}</p><p class="big">{purse(is.paid)[0]} <small>{purse(is.paid)[1]}</small></p></div>
+			<div class="block"><p class="quiet">{t('Tries')}</p><p class="big">{count(is.tries ?? 0)}</p>{#if is.tries && is.seconds}<p class="quiet small">{count(Math.round(is.tries / is.seconds))}/s</p>{/if}</div>
+			<div class="block"><p class="quiet">{t('Deposit')}</p><p class="big">{purse(is.stake)[0]} <small>{purse(is.stake)[1]}</small></p><p class="quiet small">{t('A stake that leaves a world arrives in your wallet 7 days later.')}</p></div>
+		</div>
 		<div class="set">
 			<div class="block">
 				<div class="mood">
@@ -64,9 +82,8 @@
 					<label class="tick"><input type="checkbox" checked={is.half} disabled={busy} onchange={(e) => set({ half: e.currentTarget.checked })} /><span>{t('Use half of the processors, not just one')}</span></label>
 					<label class="tick"><input type="checkbox" checked={is.others} disabled={busy} onchange={(e) => set({ others: e.currentTarget.checked })} /><span>{t('Also for the worlds of other people')}</span></label>
 				</div>
-				<p class="note" role="status" style="margin-top:14px">{now}</p>
+				<p class="note" role="status" style="margin-block:14px 10px">{now}</p>
 				{#if is.trouble}<p class="quiet small">{is.trouble}</p>{/if}
-				<p style="margin-top:12px">{t('Boards found on this chain: {0}. Fees received: {1} DUKT.', count(is.found), nice(is.paid))}</p>
 				<p class="quiet small">{t('It never asks for a bigger board itself. For your own worlds only two thirds of your own fee come back, so do not expect a profit. Test coins are worth nothing.')}</p>
 			</div>
 			<div class="block">
@@ -85,6 +102,14 @@
 					{/if}
 				{/if}
 			</div>
+			<div class="block">
+				<h2>{t('Help others grow')}</h2>
+				{#if asks.length}<div class="scroll" style="margin-top:10px"><table class="sheetlike">
+					<thead><tr><th>{t('Worlds')}</th><th>{t('Board')}</th><th class="n">{t('Whole fee')}</th><th class="n">{t('Yours, two thirds')}</th></tr></thead>
+					<tbody>{#each asks as w (w.id)}<tr><td><b>{w.id.slice(0, 6)}</b></td><td>{square(w.asked!.side)}</td><td class="n">{coins(w.asked!.fee)}</td><td class="n"><b>{coins(dukaty((Number(number(w.asked!.fee)) * 2) / 3))}</b></td></tr>{/each}</tbody>
+				</table></div>{:else}<p class="quiet" style="margin-top:8px">{t('Nobody is asking for a bigger board now. It keeps looking around.')}</p>{/if}
+			</div>
+			<div class="block"><h2>{t('Who gets the fee')}</h2><Parts parts={growing()} /><p class="quiet small" style="margin-top:10px">{t('After three false answers within 30 days you rest for 30 days.')}</p></div>
 		</div>
 	{/if}
 	{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}

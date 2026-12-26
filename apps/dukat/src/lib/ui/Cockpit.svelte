@@ -90,6 +90,8 @@
 	{#if node?.answers && node.since}<p class="quiet small" style="margin-top:14px">{t('It has run without a break since {0}, and it goes on when you close this app.', moment(node.since))}</p>{/if}
 </div>
 
+<a class="block health" href="/node/health"><span aria-hidden="true">{#each play.hearts as h (h.id)}<i class={{ full: h.full }}><Pixels icon="heart" size={26} /></i>{/each}</span><b>{full === 5 ? t('It is in full health') : t('{0} of 5 hearts', full)}</b></a>
+
 <div class="block"><Lighthouse /></div>
 
 <div class="block">
@@ -125,9 +127,23 @@
 
 <Story />
 
-<section>
-	<div class="between"><h2>{full === 5 ? t('It is in full health') : t('{0} of 5 hearts', full)}</h2></div>
-	<ul class="hearts">
-		{#each play.hearts as h (h.id)}<li class={['block', h.full && 'full']}><Pixels icon="heart" size={38} /><div><h3>{h.name}<span class="hush">, {h.full ? t('good') : t('needs you')}</span></h3><p class="quiet small">{h.says}</p></div></li>{/each}
-	</ul>
-</section>
+<style>
+	.health {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 18px;
+		padding-block: 14px 16px;
+		color: inherit;
+	}
+	.health span {
+		display: flex;
+		gap: 6px;
+	}
+	.health i {
+		color: color-mix(in srgb, var(--rule) 45%, transparent);
+	}
+	.health .full {
+		color: #e8506a;
+	}
+</style>
