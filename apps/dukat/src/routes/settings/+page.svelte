@@ -43,6 +43,7 @@
 	<div class="mood">
 		<label class="tick"><input type="checkbox" checked={back.stay} onchange={(e) => hold({ stay: e.currentTarget.checked })} /><span>{t('When I close the window, Dukát goes on in the background, with its messages, searches and practice members')}</span></label>
 		<label class="tick"><input type="checkbox" checked={back.login} onchange={(e) => hold({ login: e.currentTarget.checked })} /><span>{t('Start Dukát by itself in the background after I log in')}</span></label>
+		{#if app.net?.node !== false}<a class="more" href="/wallet/mining">{t('Automatic mining')}</a>{/if}
 		<p class="quiet small">{t('To bring the window back, open Dukát from your list of programs.')}{#if back.symbol}{' '}{t('Its symbol in the bar of your desktop does it too.')}{/if}</p>
 		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 		<div class="acts"><button onclick={() => quit().catch((e) => (wrong = whyNot(e)))}>{t('Quit Dukát')}</button></div>

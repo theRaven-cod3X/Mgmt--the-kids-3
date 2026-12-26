@@ -42,7 +42,7 @@ func TestSearchStandsBehindEverythingElse(t *testing.T) {
 	m.end()
 	<-s.done
 	require.Eventually(t, func() bool { return ranks(t) == 0 }, 10*time.Second, 5*time.Millisecond)
-	_, err := seekCalmly(context.Background(), mining.Puzzle{Target: 1}, &s.tries)
+	_, err := seekCalmly(context.Background(), mining.Puzzle{Target: 1}, 1, &s.tries)
 	require.Error(t, err)
 	require.NotErrorIs(t, err, context.Canceled, "a wrong question is no search that was stopped")
 }

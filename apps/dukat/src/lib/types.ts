@@ -264,6 +264,24 @@ export type Made = { to: number; more: boolean; blocks: { height: number; hash: 
 export type Backup = { file: string; mb: number; made: number };
 
 export type Drafted = { kind: string; title: string; summary: string; link?: string; action?: string; who?: string; amount?: string; fact?: Fact; verdict?: string; seat?: number; days?: number; grants?: { to: string; amount: string; purpose: string }[]; text?: string };
+/** What the mining by itself is at (mine.go). `address` is missing until the first switch makes its wallet. */
+export type Mining = {
+	address?: string;
+	balance?: string;
+	stake: string;
+	on: boolean;
+	half: boolean;
+	others: boolean;
+	home?: string;
+	found: number;
+	paid: string;
+	state: 'off' | 'battery' | 'yours' | 'coins' | 'nothing' | 'looking' | 'handing' | 'trouble';
+	trouble?: string;
+	world?: string;
+	tries?: number;
+	seconds?: number;
+};
+
 export type Intent = {
 	do: string;
 	to?: string;

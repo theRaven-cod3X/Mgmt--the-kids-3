@@ -298,6 +298,7 @@ a.xp{min-width:58px;padding:7px 10px 9px;background:var(--well);clip-path:var(--
 
 .burst{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;background:none;pointer-events:none;z-index:9}
 .cheer{position:fixed;inset-inline-end:22px;bottom:22px;z-index:10;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;width:min(400px,60vw);padding:18px 20px 20px;background:var(--here);color:var(--ink);clip-path:var(--steps);line-height:1.35}
+.cheer.aside{inset-inline:12px auto;bottom:12px;width:206px;grid-template-columns:minmax(0,1fr);padding:14px 14px 16px}.cheer.aside .acts{flex-wrap:wrap}.burst.aside{transform:scaleX(-1)}
 .cheer .face{display:grid;place-items:center;width:62px;height:62px;background:var(--ink);color:var(--here);clip-path:var(--steps)}
 .cheer.big .face{width:92px;height:92px;color:#79E8BE}.cheer .xp{color:inherit}
 .cheer .acts{grid-column:1/-1;justify-content:flex-end}.cheer :is(a,button){min-height:38px;padding:5px 14px 8px;background:var(--ink);color:#FFF4DC;clip-path:var(--steps);font-weight:800;text-decoration:none}

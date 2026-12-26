@@ -53,6 +53,7 @@ var (
 type desk struct {
 	dir, node string
 	looking   *miner
+	mines     *digger
 	wait      time.Duration // instead of idle, in tests
 
 	mutex  sync.Mutex // guards everything below
@@ -97,6 +98,7 @@ type ask struct {
 	Day        uint32   `json:"day"`    // today: an earlier one
 	Film       bool     `json:"film"`   // today: its pictures up to now too
 	Planet     bool     `json:"planet"` // search: for this game's planet, not for a bigger board
+	Mining     digSet   `json:"mining"` // mining_set
 	Number     uint32   `json:"number"` // planet, planet_picture: which one, 0 for the one that grows
 }
 
@@ -109,8 +111,10 @@ func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Wr
 		os.Stderr = null
 	}
 	d := &desk{dir: dir, node: node, looking: newMiner(dir)}
+	d.mines = newDigger(dir, node, d.looking.runs)
 	ctx, stop := context.WithCancel(ctx)
 	defer d.looking.whileOpen(ctx, node)()
+	defer d.mines.whileOpen(ctx)()
 	defer stop() // the app is gone, so nothing goes on
 	var writing sync.Mutex
 	lines := bufio.NewScanner(in)
@@ -174,6 +178,18 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	case "search_end":
 		d.looking.end()
 		return object{}, nil
+	case "mining":
+		return d.mines.view(ctx)
+	case "mining_set":
+		if err := d.mines.set(a.Mining); err != nil {
+			return nil, err
+		}
+		return d.mines.view(ctx)
+	case "mining_empty":
+		if err := d.mines.empty(ctx); err != nil {
+			return nil, err
+		}
+		return d.mines.view(ctx)
 	}
 	c, err := dial(ctx, d.node)
 	if err != nil {

@@ -1279,7 +1279,7 @@ func (p *program) mine(ctx context.Context, g *gameView, w worldView, a []string
 	fmt.Printf("Looking for %s. Ctrl+C stops it.\n", w.Asked.task())
 	var tries atomic.Uint64
 	began := time.Now()
-	nonce, err := seekCalmly(ctx, question, &tries)
+	nonce, err := seekCalmly(ctx, question, processors(), &tries)
 	if err != nil {
 		return err
 	}
