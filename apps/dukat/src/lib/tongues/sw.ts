@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Fanya mazoezi kwanza',
 	'The chain chose this world.': 'Mnyororo ulichagua ulimwengu huu.',
 	'A practice game. It stays on this device.': 'Mchezo wa mazoezi. Unabaki kwenye kifaa hiki.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Rangi zake hufuata kanuni ya mchezo: mraba mpya huchukua rangi ya wazazi wake wengi.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Rangi zake hufuata kanuni ya mchezo: mraba mpya huchukua rangi ya wazazi wake wengi.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT ni groš 100. Ni sarafu moja yenye majina mawili, na kiasi kidogo huonyeshwa kwa groš.',
 };
 
 export const chain: Book = {

@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Πρώτα εξάσκηση',
 	'The chain chose this world.': 'Η αλυσίδα διάλεξε αυτόν τον κόσμο.',
 	'A practice game. It stays on this device.': 'Παιχνίδι εξάσκησης. Μένει σε αυτή τη συσκευή.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Τα χρώματα ακολουθούν τον κανόνα του παιχνιδιού: ένα νέο τετράγωνο παίρνει το χρώμα των περισσότερων γονιών του.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Τα χρώματα ακολουθούν τον κανόνα του παιχνιδιού: ένα νέο τετράγωνο παίρνει το χρώμα των περισσότερων γονιών του.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT είναι 100 groš. Είναι ένα νόμισμα με δύο ονόματα, και τα μικρά ποσά φαίνονται σε groš.',
 };
 
 export const chain: Book = {

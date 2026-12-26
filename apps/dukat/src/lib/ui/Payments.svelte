@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What the worlds of the chain carry, and by which rules (docs/PAYMENTS-IN-WORLDS.md).
-	import { t } from '#lib/tongue.ts';
+	import { coins, purse, t } from '#lib/tongue.ts';
 	import type { Mail } from '#lib/types.ts';
 	import { count, nice, square } from '#lib/words.ts';
 	let { mail }: { mail?: Mail } = $props();
@@ -19,12 +19,12 @@
 	<div class="post">
 		<div class="block"><p class="quiet">{t('Carried by somebody’s world')}</p><p class="big">{count(mail.carried)}</p><p class="quiet small">{t('That is {0}%. All payments: {1}. The common world, which nobody owns, carried the rest.', all ? Math.round((100 * mail.carried) / all) : 0, all)}</p></div>
 		<div class="block"><p class="quiet">{t('Fees that wait')}</p><p class="big">{count(mail.waiting)}</p><p class="quiet small">{t('They are paid out when their world grows.')}</p></div>
-		<div class="block"><p class="quiet">{t('Pip’s purse')}</p><p class="big">{nice(mail.purse)} <small>DUKT</small></p><p class="quiet small">{t('Nobody has a key to it. It only helps worlds to grow.')}</p></div>
+		<div class="block"><p class="quiet">{t('Pip’s purse')}</p><p class="big">{purse(mail.purse)[0]} <small>{purse(mail.purse)[1]}</small></p><p class="quiet small">{t('Nobody has a key to it. It only helps worlds to grow.')}</p></div>
 	</div>
 	<section class="cols">
 		<table class="fees"><caption>{t('What a payment needs')}</caption>
 			<thead><tr><th scope="col">{t('Payments')}</th><th scope="col">{t('Smallest board')}</th><th scope="col">{t('Carrying fee')}</th></tr></thead>
-			<tbody>{#each mail.groups as g, i (i)}<tr><td>{g.upTo ? t('up to {0} DUKT', nice(g.upTo)) : t('more')}</td><td>{i === last ? t('{0} or more', square(g.side)) : square(g.side)}</td><td>{nice(g.fee)} DUKT</td></tr>{/each}</tbody>
+			<tbody>{#each mail.groups as g, i (i)}<tr><td>{g.upTo ? t('up to {0} DUKT', nice(g.upTo)) : t('more')}</td><td>{i === last ? t('{0} or more', square(g.side)) : square(g.side)}</td><td>{coins(g.fee)}</td></tr>{/each}</tbody>
 		</table>
 		<table class="fees"><caption>{t('The owner’s part of the fee')}</caption>
 			<thead><tr><th scope="col">{t('Payments the world has carried')}</th><th scope="col">{t('The owner gets')}</th></tr></thead>

@@ -2143,7 +2143,8 @@ export const words: Book = {
 	'Practise first': 'Nejdřív trénovat',
 	'The chain chose this world.': 'Tento svět vybral řetězec.',
 	'A practice game. It stays on this device.': 'Cvičná hra. Zůstane na tomto zařízení.',
-	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Barvy se řídí pravidlem hry: nové políčko má barvu většiny svých rodičů.'
+	'Their colours follow the game’s own rule: a new square takes the colour of most of its parents.': 'Barvy se řídí pravidlem hry: nové políčko má barvu většiny svých rodičů.',
+	'1 DUKT is 100 groš. It is one coin with two names, and small amounts are shown in groš.': '1 DUKT je 100 grošů. Je to jedna mince se dvěma jmény a malé částky se ukazují v groších.',
 };
 
 export const chain: Book = {
