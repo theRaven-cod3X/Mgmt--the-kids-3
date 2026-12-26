@@ -1,7 +1,7 @@
 // The one map of all planets: three offers, common planets, and the same answer everywhere.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BIRTH, around, at, crossings, first, free, lay, nextDoor, offers, planetName, readyName } from '../public/planet-atlas.js';
+import { BIRTH, around, at, crossings, first, free, lay, left, nextDoor, offers, planetName, readyName, ring } from '../public/planet-atlas.js';
 
 const named = (/** @type {{ e: number, s: number }} */ p) => readyName(`${p.e} ${p.s}`);
 /** Lets so many players join. Each picks one of the three by `pick`. @param {number} players @param {(n: number) => number} pick */
@@ -71,4 +71,13 @@ test('a name follows the rule of the chain', () => {
   assert.equal(planetName('  Nová   Zem '), 'Nová Zem');
   for (const bad of ['', 'x', 'a'.repeat(25), '<b>', 'a@b.sk', 'www.a']) assert.equal(planetName(bad), null, bad);
   for (let n = 0; n < 200; n++) assert.ok(planetName(readyName(`${n}`)));
+});
+
+test('all eight around a planet come first, and the next base needs three or five more', () => {
+  const base = { e: 4, s: -2 }, flags = [base, ...ring(base)];
+  assert.equal(ring(base).length, 8);
+  assert.equal(left([base], base).length, 8);
+  assert.equal(left(flags.slice(0, -1), base).length, 1);
+  assert.deepEqual(left(flags, base), []);
+  for (const next of ring(base)) assert.equal(left(flags, next).length, crossings(next, base) === 1 ? 3 : 5);
 });

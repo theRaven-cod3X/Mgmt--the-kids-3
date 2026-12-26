@@ -34,9 +34,11 @@
     </form>
     <div id="offers" class="step" hidden></div>
     <div id="home" class="step" hidden>
-      <ul id="sides"></ul>
-      <div class="row"><button class="go" id="view">See the whole map</button><button id="back" hidden>Back to your planet</button></div>
-      <div class="row"><button id="one">A player joins</button><button id="ten">Ten players join</button><button id="second">Grow another planet</button></div>
+      <p id="count"></p>
+      <div id="eight" role="group" aria-label="The eight places around your base"></div>
+      <button class="go" id="fight" hidden>Free a land here</button>
+      <div class="row"><button id="view">See the map</button><button id="back" hidden>Back to your base</button></div>
+      <details><summary>Try more</summary><div class="row"><button id="one">A player joins</button><button id="ten">Ten players join</button><button id="second">Grow another planet</button><button id="skip">Conquer all eight at once</button></div></details>
     </div>
     <p id="news" role="status"></p>
     <p class="quiet small">Every other player here is made up. Your map is kept in this browser only, and nothing goes to the chain. <button id="anew" class="plain">Begin again</button></p>

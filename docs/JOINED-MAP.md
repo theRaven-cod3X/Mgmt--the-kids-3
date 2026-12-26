@@ -10,7 +10,15 @@ Every planet lies on one map of squares, side by side, with Slovjacko in the mid
 - **Another planet of the same owner** is offered up to three free sides of those they have.
 - **Only a ship crosses** from one planet to the next. If nobody has been where it goes, it finds a common planet there.
 
-A place has four sides, and corners don't count. The offer follows from the map and one line of text, in whole numbers. On the chain that will be the hash of the block after the request.
+For these rules a place has four sides, and corners don't count. The offer follows from the map and one line of text, in whole numbers. On the chain that will be the hash of the block after the request.
+
+## Eight around you
+
+A player stands on a base, at first their own planet, and sees only the eight places around it, corners too. Everything else is dark.
+
+- **Conquering a place** means to sail there, beat the guards of one land and build a camp. Then the player's flag stands there. The planet stays with its owner, and nothing is taken from anybody. On the practice map one press does it.
+- **Open sea** has to be sailed first, and then there is a common planet to conquer. A corner is two crossings away.
+- **With all eight conquered** the player may move on to one of them. It becomes the base, and the places around it come out of the dark. Three of them are new if it lies to the side, and five at a corner. What was seen before stays on the map.
 
 ## The cube
 

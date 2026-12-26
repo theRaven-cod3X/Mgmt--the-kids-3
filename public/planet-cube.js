@@ -135,6 +135,8 @@ export function planetCube(canvas, { calm, onTap }) {
     show(front, neighbours) { faces = [front, ...neighbours, null].map((p) => (p ? face(p) : open)); soon(); },
     /** Brings a neighbour to the front, as a ship does. Then show() puts it there. @param {number} to its number in SIDES */
     toSide: (to) => turn(TURNS[to % SIDES.length][0], TURNS[to % SIDES.length][1], 900),
+    /** Straight ahead at once, for the next crossing of a longer way. */
+    ahead() { right = down = 0; draw(); return new Promise((done) => { setTimeout(done, calm() ? 0 : 120); }); },
     /** Back to where three sides can be seen. @param {boolean} [atOnce] straight ahead first, after a ship has arrived */
     rest(atOnce = false) { if (atOnce) right = down = 0; return turn(REST[0], REST[1], 700); },
   };

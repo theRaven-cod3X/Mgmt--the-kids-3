@@ -6,6 +6,8 @@
 //   Where no such place is free, the middle one is a place that brings a common planet to life right beside it.
 // - Birth. An empty place with planets on three of its sides becomes a common planet, which nobody owns.
 // - Next door. Who grows a second planet is offered the free sides of their own.
+// - Eight around you. A player sees the planet they stand for and the eight places around it, corners too. When their flag
+//   stands on all eight, they may move on to one of them and see the next places. Nobody loses a planet by it.
 // - The edge. A ship that sails to an empty place finds a common planet there.
 //
 // Everything follows from the planets that are there and one line of text, in whole numbers. So every computer comes to the
@@ -33,6 +35,12 @@ export const crossings = (a, b = { e: 0, s: 0 }) => Math.abs(a.e - b.e) + Math.a
 export const at = (map, place) => map.find((p) => p.e === place.e && p.s === place.s);
 /** What lies on the four sides of a place, in the order of SIDES. @param {readonly Spot[]} map @param {Place} place */
 export const around = (map, place) => SIDES.map(([e, s]) => at(map, { e: place.e + e, s: place.s + s }));
+
+/** The eight places around one, from the north-west, row by row. @param {Place} place @returns {Place[]} */
+export const ring = ({ e, s }) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => ({ e: e + x, s: s + y }))).filter((p) => p.e !== e || p.s !== s);
+/** The places around a player where their flag does not stand yet. When there are none, they may move on to one of the eight.
+ * @param {readonly Place[]} flags their own planets count too @param {Place} base */
+export const left = (flags, base) => ring(base).filter((p) => !flags.some((f) => f.e === p.e && f.s === p.s));
 
 /** @typedef {Place & { beside: Spot[] }} Free */
 /** All empty places beside a planet, the nearest to the middle first. @param {readonly Spot[]} map @returns {Free[]} */
