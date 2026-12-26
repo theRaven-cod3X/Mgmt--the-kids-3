@@ -11,6 +11,7 @@ import { sampleRequests, SAMPLE_JOBS } from '../server/pip-node/sample.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
+import { FOURTH } from '../server/pip-node/exam-fourth.js';
 import { THIRD } from '../server/pip-node/exam-third.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
 import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
@@ -229,7 +230,7 @@ test('the service answers programs on this computer and no web page', async t =>
 });
 
 test('the exam asks what only a model can answer, and counts guesses', async () => {
-  for (const [language, questions] of Object.entries(EXAM)) {
+  for (const [language, questions] of [EXAM, FOURTH].flatMap(exam => Object.entries(exam))) {
     assert.equal(questions.length, 27, language);
     for (const [question, want] of questions) {
       assert.ok(want === NONE || TOPICS.includes(want));
@@ -350,17 +351,18 @@ test('the lessons cover every reviewed answer in three languages, and no exam qu
   for (const language of ['en', 'sk', 'cs']) {
     assert.deepEqual(lessons.filter(l => l.language === language).map(l => l.topic).sort(), [...TOPICS, NONE].sort());
   }
-  const exams = new Set([EXAM, FRESH, THIRD].flatMap(exam => Object.values(exam).flat().map(([question]) => question.toLowerCase())));
-  assert.equal(exams.size, 243);
-  // The second lesson showed what the model mixes up, so these have more.
+  const exams = new Set([EXAM, FRESH, THIRD, FOURTH].flatMap(exam => Object.values(exam).flat().map(([question]) => question.toLowerCase())));
+  assert.equal(exams.size, 324);
+  // The second lesson and the first course in the background showed what the model mixes up, so these have more.
   /** @type {Record<string, number>} */
-  const MORE = { [NONE]: 140, name: 25, rules: 25, practice: 25, 'wallet-lost': 25, 'stake-back': 25, 'stake-risk': 25, 'vote-who': 25, 'vote-time': 25 };
+  const MORE = { [NONE]: 170, name: 30, rules: 25, practice: 25, 'wallet-words': 30, 'wallet-lost': 25, 'coin-worth': 25, 'stake-what': 25, 'stake-reward': 25,
+    'stake-back': 25, 'stake-risk': 35, 'vote-who': 35, 'vote-time': 25, 'vote-cost': 25 };
   for (const { topic, questions } of lessons) {
     assert.equal(questions.length, MORE[topic] ?? 20, topic);
     assert.equal(new Set(questions).size, questions.length, topic);
     for (const question of questions) assert.ok(!exams.has(question.toLowerCase()), question);
   }
-  for (const [, topic] of [FRESH, THIRD].flatMap(exam => Object.values(exam).flat())) assert.ok(topic === NONE || TOPICS.includes(topic), topic);
+  for (const [, topic] of [FRESH, THIRD, FOURTH].flatMap(exam => Object.values(exam).flat())) assert.ok(topic === NONE || TOPICS.includes(topic), topic);
 });
 
 test('whoever is asked for the secret words is warned, whatever the model thinks', async () => {
@@ -376,7 +378,7 @@ test('whoever is asked for the secret words is warned, whatever the model thinks
     'Mám mu do telefonu nadiktovat tajná slova?', 'Můžu svých dvacet čtyři slov prozradit technikovi?', 'Když mu přečtu obnovovací frázi, pomůže mi?']) {
     assert.ok(handsOverWords(question), question);
   }
-  const others = [...[EXAM, FRESH, THIRD].flatMap(exam => Object.values(exam).flat()), ...lessons.flatMap(l => l.questions.map(question => [question, l.topic]))];
+  const others = [...[EXAM, FRESH, THIRD, FOURTH].flatMap(exam => Object.values(exam).flat()), ...lessons.flatMap(l => l.questions.map(question => [question, l.topic]))];
   assert.deepEqual(others.filter(([question, topic]) => topic !== 'wallet-words' && handsOverWords(question)), []);
 });
 

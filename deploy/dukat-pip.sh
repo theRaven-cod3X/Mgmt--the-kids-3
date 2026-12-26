@@ -392,6 +392,8 @@ Description=Teaches Pip's model a few pieces of its lessons
 
 [Service]
 Type=oneshot
+# A finished course costs nothing: neither Python nor the model file is opened again.
+ExecCondition=/bin/sh -c '[ ! -e "\$\$0" ]' %h/.local/share/dukat-pip/teacher/$course/finished
 ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons %h/.local/share/dukat-pip/teacher/$course --threads 2 --soft 0.02 --pieces 5 --room 1500 --node http://127.0.0.1:26657
 # 75 means that the computer was needed. The timer tries again. A lesson of the day stops it with SIGTERM.
 SuccessExitStatus=75 SIGTERM
@@ -441,9 +443,10 @@ teach_status() {
   local folder
   installed
   if running "$TEACHER.timer"; then say "The teacher is on."; else say "The teacher is off."; fi
-  journalctl --user -u "$TEACHER.service" -n 6 --no-pager -o cat 2> /dev/null || true
   [ -f "$BASE/teacher/now" ] || return 0
   folder="$BASE/teacher/$(cat "$BASE/teacher/now")"
+  if [ -e "$folder/finished" ]; then say "This course is finished. The teacher rests until there are new lessons."
+  else journalctl --user -u "$TEACHER.service" -n 6 --no-pager -o cat 2> /dev/null || true; fi
   if [ -f "$folder/taught.json" ]; then
     say "The best lesson so far: $folder"
     say "Pip does not use it by himself. To try it: dukat-pip model $BASE/model.gguf $folder"

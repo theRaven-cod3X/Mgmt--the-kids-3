@@ -5,8 +5,8 @@ The learning program of a learning phase. A small model learns which reviewed an
 | Part | What it is |
 | --- | --- |
 | `learn.py` | The learning program |
-| `../../server/pip-node/lessons/` | The lessons: 26 choices, 20 or 25 ways to ask for each answer and 140 questions that Pip should not answer, in each language |
-| `../../server/pip-node/exam.js`, `exam-fresh.js`, `exam-third.js` | Three exams of 81 questions. None of them is a lesson |
+| `../../server/pip-node/lessons/` | The lessons: 26 choices, 20 to 35 ways to ask for each answer and 170 questions that Pip should not answer, in each language |
+| `../../server/pip-node/exam.js`, `exam-fresh.js`, `exam-third.js`, `exam-fourth.js` | Four exams of 81 questions. None of them is a lesson. Only the fourth is still new to the lessons of 26 December |
 
 The lessons are ours and hold nobody's conversation. The Slovak and Czech ones wait for a native speaker's look.
 
@@ -43,7 +43,7 @@ dukat-pip teach status
 dukat-pip teach off
 ```
 
-Every few minutes the teacher does up to five pieces and leaves. It has the lowest priority, two threads and at most 2 GB of memory. It begins only with 2.7 GB of free memory and stops at once when less than 1.5 GB is left, when the computer runs on battery, or when the validator's newest block is more than 20 seconds old. It learns only the reviewed lessons and sees nobody's question. When the course is done, it rests until there are new lessons.
+Every few minutes the teacher does up to five pieces and leaves. It has the lowest priority, two threads and at most 2 GB of memory. It begins only with 2.7 GB of free memory and stops at once when less than 1.5 GB is left, when the computer runs on battery, or when the validator's newest block is more than 20 seconds old. It learns only the reviewed lessons and sees nobody's question. When the course is done, it rests until there are new lessons and uses no processor time.
 
 What it has learned changes nothing by itself. The members decide in a second vote whether a newly taught Pip takes over.
 
@@ -68,3 +68,5 @@ The third lesson, on the same day, knew 168 of 186 check questions. On an exam i
 Learning in pieces took 2.6 GB with a model of the same size, and 3.1 GB at most, measured on four cloud cores without the file of the model, which other programs can share. On a laptop with other programs open that was too much. Since one layer at a time is in memory, it takes 0.8 GB, and 0.9 GB at most. With a tiny model the result was the same to the last bit, and the learning took about a third longer.
 
 The background teacher first ran on 26 December 2026, on the same laptop, beside four validators: about 6 minutes for a piece of 32 steps, 1.0 GB of its own memory at most, and Pip answered as fast as before. No validator missed a block. The first five diaries went from a loss of 3.9 to 1.2. A lesson of the day took under 7 minutes. The same number gave the same diary twice. The diary of another number had only 2 of 32 signs in the same places, and the best single sign got 10, while the chain asks for 28. So guessing does not pay. All that was one processor. Two different ones have not been compared with the real model.
+
+The whole course was done after about four hours. It knew 175 of 192 check questions. In three exams its first choice was right 216 of 243 times, and 39 times it was sure enough to answer. The second lesson had 214 and 45. Neither gave a wrong answer. So the second lesson stayed. Its last two rounds were nearly equal, which is why the next course has 85 more ways to ask in each language where both were unsure, and an exam of its own.

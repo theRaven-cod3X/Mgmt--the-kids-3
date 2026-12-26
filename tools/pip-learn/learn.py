@@ -194,7 +194,7 @@ old = np.load(kept, allow_pickle=False) if kept.exists() and not args.lesson els
 if old:
     now = json.loads(str(old['now']))
     if now['course'] != course: sys.exit(f'{folder} holds another course, with another model, other lessons or settings. Choose a new folder.')
-    if now['piece'] == now['pieces']: say(f'This course is finished. Result {now["best"][2]} of round {now["best"][1]}, {now["best"][0]} check questions right.'); sys.exit(0)
+    if now['piece'] == now['pieces']: (folder / 'finished').touch(); say(f'This course is finished. Result {now["best"][2]} of round {now["best"][1]}, {now["best"][0]} check questions right.'); sys.exit(0)
 learn, check = read_lessons(args.lessons)
 topics = sorted({topic for _, topic in learn} - {NONE}) + [NONE]
 if len(topics) > len(LETTERS): sys.exit('There are more reviewed answers than letters.')
@@ -367,4 +367,5 @@ for row in rows:
 limit = json.loads((folder / 'taught.json').read_text())['sure']
 firm = [row['got'] == row['want'] for row in rows if row['sure'] >= limit and row['got'] != NONE]
 say(f'sure from {limit}: {sum(firm)} right answers given, {len(firm) - sum(firm)} wrong ones')
+(folder / 'finished').touch()  # the background teacher rests until there is another course
 say(f'result {now["best"][2]} of round {now["best"][1]}, {time.time() - began:.0f} s in all')

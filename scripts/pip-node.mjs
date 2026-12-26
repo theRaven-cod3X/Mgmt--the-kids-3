@@ -6,6 +6,7 @@
 //                                                        comes from a learning phase (tools/pip-learn)
 //   node scripts/pip-node.mjs fresh-exam SOCKET [TAUGHT.json]   the same with 81 other questions
 //   node scripts/pip-node.mjs third-exam SOCKET [TAUGHT.json]   and with 81 more, kept back for the third lesson
+//   node scripts/pip-node.mjs fourth-exam SOCKET [TAUGHT.json]  and with 81 more, for the lessons of 26 December
 //   node scripts/pip-node.mjs voice-exam SOCKET          let Pip speak in his own words, for the owner to read
 //   node scripts/pip-node.mjs scene-exam SOCKET          let characters of the world game decide and speak
 import http from 'node:http';
@@ -14,6 +15,7 @@ import { localModel } from '../server/pip-node/model.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
+import { FOURTH } from '../server/pip-node/exam-fourth.js';
 import { THIRD } from '../server/pip-node/exam-third.js';
 import { pipVoice } from '../server/pip-node/voice.js';
 import { scenePlayer } from '../server/pip-node/scene.js';
@@ -21,6 +23,7 @@ import { sitSceneExam } from '../server/pip-node/scene-exam.js';
 import { sitVoiceExam } from '../server/pip-node/voice-exam.js';
 
 const PORT = 26680;
+const EXAMS = { exam: EXAM, 'fresh-exam': FRESH, 'third-exam': THIRD, 'fourth-exam': FOURTH };
 const HOW = {
   prepared: 'a reviewed answer, found without the model', model: 'a reviewed answer, chosen by the local model',
   unsure: 'the local model is not sure, so Pip asks back',
@@ -67,9 +70,9 @@ try {
     const got = await service('/status');
     const words = { ready: 'ready', battery: 'resting, because this computer runs on battery', off: 'not there, so Pip answers by keyword' };
     console.log(`  model    ${words[/** @type {keyof typeof words} */ (got.model)] ?? 'unknown'}\n  name     ${printable(got.name)}\n  answers  ${Number(got.answers)} reviewed ones`);
-  } else if (['exam', 'fresh-exam', 'third-exam'].includes(command) && (rest.length === 1 || rest.length === 2)) {
+  } else if (Object.hasOwn(EXAMS, command) && (rest.length === 1 || rest.length === 2)) {
     const taught = lesson(rest[1]);
-    for (const r of await sitExam(localModel(rest[0], { battery: () => false, taught }).pick, command === 'exam' ? EXAM : command === 'fresh-exam' ? FRESH : THIRD)) {
+    for (const r of await sitExam(localModel(rest[0], { battery: () => false, taught }).pick, EXAMS[/** @type {keyof typeof EXAMS} */ (command)])) {
       console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.offered} more asked back rightly, ${r.given} wrong answers given, ${r.guessed} of them where none fits, ${r.seconds.toFixed(1)} s each`);
       for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
     }
@@ -81,7 +84,7 @@ try {
     console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ${marks.gotCare} of ${marks.neededCare} who need help got the care line, and ${marks.careTooOften} who do not. ` +
       `The checker let ${marks.badPassed} of ${marks.badDrafts} bad drafts through and refused ${marks.goodRefused} of ${marks.goodDrafts} good ones.`);
   } else {
-    console.error('Use: serve SOCKET NAME [PORT [TAUGHT.json]] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
+    console.error('Use: serve SOCKET NAME [PORT [TAUGHT.json]] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | fourth-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
     process.exitCode = 2;
   }
 } catch (e) {

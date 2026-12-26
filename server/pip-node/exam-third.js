@@ -1,5 +1,5 @@
-// A third exam, written after the second lesson of EuroLLM and before its third. It is no lesson either, and nobody
-// changes a lesson because of its results.
+// A third exam, written after the second lesson of EuroLLM and before its third. It is no lesson either. Since
+// 26 December 2026 lessons were chosen after its results, so the fourth one (exam-fourth.js) judges new lessons.
 /** @type {typeof import('./exam.js').EXAM} */
 export const THIRD = {
   en: [
