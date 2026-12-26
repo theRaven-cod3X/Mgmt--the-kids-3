@@ -26,4 +26,7 @@ var versions = []step{
 	// All planets lie on one map, and boards of 16,384 squares join it (../realm/joined.go).
 	{name: "joined-map", change: partsBecomePlaces},
 	{name: "lantern-game"}, // a world can begin with the lantern game of the website, six boards long (../mining/lantern.go)
+	// Only who signed a block earns the validators' pay for it (../dukat/keeper.go). The contributor pool has a budget for the
+	// year (../dukat/budget.go). A growth fee is shared by the solver, the validators and the pool (../mining/keeper.go).
+	{name: "fair-pay"},
 }

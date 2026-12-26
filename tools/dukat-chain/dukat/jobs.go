@@ -23,9 +23,6 @@ import (
 // the results agree (training.go). The others share a small part of the pool each day, in equal parts. No new dukáty are
 // made for it.
 
-// dayPart is the part of the free pool that a day's jobs share: a hundredth, so the pool never runs dry.
-const dayPart = 100
-
 // mostReached is how many doors one report may name.
 const mostReached = 200
 
@@ -259,23 +256,23 @@ func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]
 			worked = append(worked, w)
 		}
 	}
-	if len(worked) == 0 {
-		return nil
-	}
-	promised, err := k.promised(ctx) // kept aside for the trainers
+	jobs, b, err := k.newDay(ctx)
 	if err != nil {
 		return err
 	}
-	share := k.contributors(ctx).Sub(promised).QuoRaw(dayPart).QuoRaw(int64(len(worked)))
-	if !share.IsPositive() {
-		return nil
+	share := math.ZeroInt() // with nobody at work, the day's part stays in the pool
+	if len(worked) > 0 {
+		share = jobs.QuoRaw(int64(len(worked)))
 	}
 	for _, w := range worked {
+		if !share.IsPositive() {
+			break
+		}
 		operator, err := sdk.ValAddressFromBech32(w.Operator)
 		if err != nil {
 			return err
 		}
-		if err := k.bank.SendCoinsFromModuleToAccount(ctx, ContributorsName, sdk.AccAddress(operator), sdk.NewCoins(sdk.NewCoin(Denom, share))); err != nil {
+		if err := k.spend(ctx, &b, sdk.AccAddress(operator), share); err != nil {
 			return err
 		}
 		earned, ok := math.NewIntFromString(w.Earned)
@@ -284,7 +281,7 @@ func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]
 		}
 		w.Earned = earned.Add(share).String()
 	}
-	return nil
+	return k.setBudget(ctx, b)
 }
 
 // openTasks are the training tasks that still wait for a result, in the order of their names.

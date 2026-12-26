@@ -43,7 +43,7 @@ When the board doubles, the old one stays as the top left quarter. The other thr
 1. The race opens when the stage begins. Its seed follows the block before, so nobody can look in advance.
 2. Each validator's computer looks for a number. The number, the seed and the validator's own address make a drawing of 256 by 256 squares, which is played alone on 512 by 512. It has to be still developing after the generations in the table. The search takes a quarter of one processor.
 3. Who has found one puts it into the next block that it proposes. The others play it as well, in less than a fifth of a second. The first true one wins. It lies in the bottom right quarter, and all other new ground follows from it.
-4. The finder gets a hundredth of what is free in the contributor pool. No new dukáty are made, and an empty pool pays nothing.
+4. The finder is paid from the contributor pool. A third of the pool's day is for new ground, and a find takes a quarter of that third: about a 4,380th of the year's pool. If more than four are found on one day, the later ones take what is left of two days' thirds. No new dukáty are made, and an empty pool pays nothing.
 5. If nobody finds one in time, the chain draws the ground itself and pays nobody. The planet never waits.
 
 ## False answers and silence

@@ -14,6 +14,7 @@ import (
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
@@ -231,6 +232,33 @@ func (r Round) ReplayGas() uint64 {
 	return r.Work/stepsPerGas + 600_000 + uint64(min(r.Side, testSide))*uint64(min(r.Side, testSide))*5
 }
 
+// A growth fee has nine parts (the owner's choice of 26 December 2026): six for the solver who found the board, two for
+// the validators, who replay the answer and play the wide board, and one for the contributor pool, which pays Pip's jobs
+// and the planet's new ground.
+const (
+	feeParts       = 9
+	validatorParts = 2
+	poolParts      = 1
+)
+
+// shareFee shares out a growth fee that lies in this module's account, and answers the solver's part. x/distribution
+// shares the validators' part by stake in the next block, as it does with tips. What does not divide stays the solver's.
+func (k Keeper) shareFee(ctx context.Context, solver sdk.AccAddress, fee math.Int) (math.Int, error) {
+	if !fee.IsPositive() {
+		return math.ZeroInt(), nil
+	}
+	validators, pool := fee.MulRaw(validatorParts).QuoRaw(feeParts), fee.MulRaw(poolParts).QuoRaw(feeParts)
+	for to, part := range map[string]math.Int{authtypes.FeeCollectorName: validators, dukat.ContributorsName: pool} {
+		if part.IsPositive() {
+			if err := k.bank.SendCoinsFromModuleToModule(ctx, ModuleName, to, coins(part)); err != nil {
+				return math.ZeroInt(), err
+			}
+		}
+	}
+	found := fee.Sub(validators).Sub(pool)
+	return found, k.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, solver, coins(found))
+}
+
 func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAddress) (*MsgSolveWorldResponse, error) {
 	w, err := k.world(ctx, msg.Id)
 	if err != nil {
@@ -279,19 +307,18 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	if !ok {
 		return nil, sdkerrors.ErrLogic.Wrap("fee")
 	}
-	// The owner's own fee pays the solver. No dukát is made, and no other player's stake is touched.
-	if fee.IsPositive() {
-		if err := k.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, solver, coins(fee)); err != nil {
-			return nil, err
-		}
+	// The owner's own fee pays for the growth. No dukát is made, and no other player's stake is touched.
+	paid, err := k.shareFee(ctx, solver, fee)
+	if err != nil {
+		return nil, err
 	}
 	if open.wide() { // found. From the next block on the chain plays the wide board
 		open.Solver, open.Nonce = solver.String(), msg.Nonce
 		if err := kv.Set(playKey(now.BlockHeight(), w.Id), []byte{1}); err != nil {
 			return nil, err
 		}
-		now.EventManager().EmitEvent(sdk.NewEvent("world_solved", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("paid", open.Fee)))
-		return &MsgSolveWorldResponse{Accepted: true, Paid: open.Fee}, k.save(ctx, key(worldPrefix, w.Id), &w)
+		now.EventManager().EmitEvent(sdk.NewEvent("world_solved", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("paid", paid.String())))
+		return &MsgSolveWorldResponse{Accepted: true, Paid: paid.String()}, k.save(ctx, key(worldPrefix, w.Id), &w)
 	}
 	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked, Drawing: open.Drawing, Chance: open.Chance}
 	r.Head = grownHead(w.Head, r)
@@ -318,14 +345,14 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	}
 	w.Revision, w.Generations, w.Head, w.Round, w.Walked = r.Number, w.Generations+r.Generations, r.Head, nil, 0
 	now.EventManager().EmitEvent(sdk.NewEvent("world_grew", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver),
-		sdk.NewAttribute("generations", fmt.Sprint(w.Generations)), sdk.NewAttribute("paid", open.Fee)))
+		sdk.NewAttribute("generations", fmt.Sprint(w.Generations)), sdk.NewAttribute("paid", paid.String())))
 	if err := k.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
 		return nil, err
 	}
 	if err := k.games.Grew(ctx, w.Id, r.Solver, r.Generations); err != nil {
 		return nil, err
 	}
-	return &MsgSolveWorldResponse{Accepted: true, Paid: open.Fee}, k.carrier.Checked(ctx, w, open.Target)
+	return &MsgSolveWorldResponse{Accepted: true, Paid: paid.String()}, k.carrier.Checked(ctx, w, open.Target)
 }
 
 // MayPlay is an error while the game's writes are paused.

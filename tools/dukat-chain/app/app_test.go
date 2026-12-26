@@ -295,6 +295,41 @@ func TestPayIsFivePercentAYear(t *testing.T) {
 	require.InDelta(t, 50*udukat, rewards.Rewards.AmountOf(dukat.Denom).TruncateInt64(), 2, "and it reaches the validator")
 }
 
+// A validator that did not sign a block earns nothing for it, and its part stays in the reserve.
+func TestOnlyWhoSignedIsPaid(t *testing.T) {
+	c := newChain(t, 4, nil)
+	reserve := func() math.Int {
+		return c.Bank.GetBalance(c.ctx(), authtypes.NewModuleAddress(dukat.ReserveName), dukat.Denom).Amount
+	}
+	rewards := func(i int) int64 {
+		all, err := c.Distr.GetValidatorOutstandingRewards(c.ctx(), sdk.ValAddress(account(c.operators[i])))
+		require.NoError(t, err)
+		return all.Rewards.AmountOf(dukat.Denom).TruncateInt64()
+	}
+	c.block(time.Second, nil)
+	before := reserve()
+	c.block(24*time.Hour, nil)
+	day := before.Sub(reserve()).Int64()
+	require.InDelta(t, 4*1000*udukat*5/100/365, day, 1, "four times 1,000 dukáty for a day")
+	had := []int64{rewards(0), rewards(1), rewards(2), rewards(3)}
+
+	c.away = c.signers[3].PubKey().Address()
+	c.block(time.Second, nil) // its last signature is still in this one
+	before = reserve()
+	had = []int64{rewards(0), rewards(1), rewards(2), rewards(3)}
+	c.block(24*time.Hour, nil)
+	require.InDelta(t, day*3/4, before.Sub(reserve()).Int64(), 1, "the reserve keeps the part of the one that was away")
+	absent := 0
+	for i := range had {
+		if earned := rewards(i) - had[i]; earned == 0 {
+			absent++
+		} else {
+			require.InDelta(t, day/4, earned, 1)
+		}
+	}
+	require.Equal(t, 1, absent, "only the one that was away earned nothing")
+}
+
 func TestReserveNeverPaysMoreThanItHolds(t *testing.T) {
 	// Four validators earn 200 a year, so the 10,000 in the reserve last 50 years.
 	c := newChain(t, 4, nil)

@@ -176,10 +176,22 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	require.Equal(t, fee+2_000_000, m.held())
 	require.Equal(t, uint32(2), m.world(id).World.Players)
 
-	// The solver is paid what the owner set aside, and nobody's stake moves.
+	// What the owner set aside is shared in nine parts: six for the solver, two for the validators and one for the
+	// contributor pool. Nobody's stake moves.
 	before, supply = m.balance(account(solver)), m.supply()
+	pool := m.Bank.GetBalance(m.ctx(), authtypes.NewModuleAddress(dukat.ContributorsName), dukat.Denom).Amount.Int64()
+	rewards := func() int64 {
+		all, err := m.Distr.GetValidatorOutstandingRewards(m.ctx(), sdk.ValAddress(account(m.operators[0])))
+		require.NoError(t, err)
+		return all.Rewards.AmountOf(dukat.Denom).TruncateInt64()
+	}
+	m.block(time.Second, nil)
+	earned := rewards()
 	m.must(solver, solve)
-	require.Equal(t, before-sendFee+fee, m.balance(account(solver)))
+	require.Equal(t, before-sendFee+fee-fee*2/9-fee/9, m.balance(account(solver)))
+	require.Equal(t, pool+fee/9, m.Bank.GetBalance(m.ctx(), authtypes.NewModuleAddress(dukat.ContributorsName), dukat.Denom).Amount.Int64())
+	m.block(time.Second, nil)
+	require.GreaterOrEqual(t, rewards()-earned, fee*2/9, "the validators' part goes out with their pay")
 	require.GreaterOrEqual(t, supply, m.supply(), "no new coins")
 	require.Equal(t, int64(2_000_000), m.held())
 	got := m.world(id)

@@ -162,14 +162,14 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 		had = append(had, c.balance(account(k)))
 	}
 	c.block(24*time.Hour, nil)
-	require.Equal(t, []string{"100000", "100000", "100000", "100000", ""}, c.earned(), "a hundredth of the 40 dukáty that no task was promised")
-	require.Equal(t, "49600000", pool())
+	require.Equal(t, []string{"18265", "18265", "18265", "18265", ""}, c.earned(), "two thirds of a 365th of the 40 dukáty that no task was promised")
+	require.Equal(t, "49926940", pool())
 	for i, k := range c.operators[:4] {
-		require.Equal(t, had[i]+100_000, c.balance(account(k)))
+		require.Equal(t, had[i]+18_265, c.balance(account(k)))
 	}
 	c.block(time.Hour, nil)
 	c.block(24*time.Hour, nil)
-	require.Equal(t, "49600000", pool(), "a day without reports pays nobody")
+	require.Equal(t, "49926940", pool(), "a day without reports pays nobody")
 
 	// Offering something else keeps what was earned, and whoever offers nothing any more earns nothing.
 	first := c.operators[0]
@@ -177,8 +177,8 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 	report(first, 0)
 	require.Zero(t, c.send(first, offer(first, "")).Code)
 	c.block(24*time.Hour, nil)
-	require.Equal(t, "49600000", pool())
-	require.Equal(t, "100000", c.earned()[0])
+	require.Equal(t, "49926940", pool())
+	require.Equal(t, "18265", c.earned()[0])
 }
 
 func TestAnAwayValidatorGetsNoJob(t *testing.T) {
