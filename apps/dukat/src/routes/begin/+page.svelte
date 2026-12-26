@@ -252,7 +252,7 @@
 	.speak{width:min(220px,46vw)}
 	.card{align-self:center;justify-self:center;width:min(860px,100% - 32px);margin:18px 0 30px;padding:26px 34px 34px;background:var(--ground);clip-path:var(--steps);--step:5px}
 	.way{list-style:none;padding:0;display:flex;gap:6px;margin-bottom:26px}
-	.way li{flex:1;height:10px;background:var(--well)}.way .done{background:var(--go-edge)}.way .now{background:var(--here)}
+	.way li{flex:1;height:10px;background:var(--well)}.way .done{background:var(--ok-edge)}.way .now{background:var(--here)}
 	.screen{display:grid;gap:18px;animation:in .22s ease-out}
 	.screen form{display:grid;gap:16px}
 	h1{font-size:clamp(2rem,5vw,2.9rem)}h1:focus{outline:none}

@@ -7,6 +7,7 @@
 	import { alarm, background, versionOpen, watch } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { crowd } from '#lib/crowd.svelte.ts';
+	import { pay } from '#lib/pay.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { LEVELS } from '#lib/quests.ts';
 	import { onward, type Page, placeOf, places, yours } from '#lib/rooms.ts';
@@ -18,6 +19,7 @@
 	import Form from '#lib/ui/Form.svelte';
 	import Guide from '#lib/ui/Guide.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
+	import Proof from '#lib/ui/Proof.svelte';
 	import Season from '#lib/ui/Season.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
@@ -71,6 +73,12 @@
 	const who = $derived(app.me?.address);
 	$effect(() => {
 		if (read && who) untrack(() => play.readGame());
+	});
+	// What came in is written down once a minute, and at once when another wallet or chain is open.
+	$effect(() => pay.begin());
+	const purse = $derived(app.look && who ? app.look.chainId + who : '');
+	$effect(() => {
+		if (purse) untrack(() => pay.look());
 	});
 	$effect(() => {
 		void play.facts;
@@ -140,7 +148,7 @@
 	{#if app.ready}{@render children()}{/if}
 {:else}
 {#snippet inside(pages: Page[])}
-	<ul>{#each pages as r (r.at)}<li><a href={r.at} aria-current={here(r.at)}><Pixels icon={r.icon} size={18} />{r.name}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a></li>{/each}</ul>
+	<ul>{#each pages as r (r.at)}<li><a href={r.at} aria-current={here(r.at)}><Pixels icon={r.icon} size={18} />{r.name}{#if r.proof}<Proof is={r.proof} />{/if}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a></li>{/each}</ul>
 {/snippet}
 <div class="app">
 	<div class={['side', menu && 'open']}>

@@ -3,13 +3,13 @@ import type { Icon } from './icons.ts';
 import { t } from './tongue.ts';
 
 /** `n` counts what waits there for the person. */
-export type Page = { at: string; name: string; icon: Icon; n?: number };
+export type Page = { at: string; name: string; icon: Icon; n?: number; /** The kind of proof behind this work. */ proof?: 'PoS' | 'PoW' | 'PoG' | 'ZK' };
 export type Place = Page & { /** The game this app is about. */ main?: true; pages: Page[] };
 /** What waits, by the page that has it. */
 export type Waits = Record<string, number | undefined>;
 
 export function places(waits: Waits = {}, node = true): Place[] {
-	const page = (at: string, name: string, icon: Icon): Page => ({ at, name, icon, n: waits[at] });
+	const page = (at: string, name: string, icon: Icon, proof?: Page['proof']): Page => ({ at, name, icon, proof, n: waits[at] });
 	/** A closed place counts what waits on all its pages. */
 	const place = (name: string, icon: Icon, pages: Page[]): Place => ({ at: pages[0].at, name, icon, pages, n: pages.reduce((n, p) => n + (p.n ?? 0), 0) });
 	return [
@@ -23,11 +23,10 @@ export function places(waits: Waits = {}, node = true): Place[] {
 		]),
 		place(t('Wallet'), 'wallet', [
 			page('/wallet', t('Overview'), 'wallet'),
-			page('/wallet/ways', t('Take part'), 'quests'),
+			page('/wallet/prices', t('Coins and prices'), 'price'),
 			page('/stake', t('Staking'), 'stake'),
-			...(node ? [page('/wallet/mining', t('Automatic mining'), 'pick')] : []),
-			page('/wallet/donate', t('Donate'), 'heart'),
 			page('/wallet/history', t('What happened'), 'history'),
+			page('/wallet/donate', t('Donate'), 'heart'),
 			page('/wallet/keys', t('Your wallets'), 'key')
 		]),
 		place(t('Assembly'), 'assembly', [
@@ -36,9 +35,26 @@ export function places(waits: Waits = {}, node = true): Place[] {
 			page('/senate', t('Senate'), 'senate'),
 			page('/common', t('Common life'), 'common')
 		]),
-		place(t('Validator'), 'node', [
-			...(node ? [page('/node', t('My validator'), 'node')] : []),
-			page('/network', t('Network'), 'network'),
+		place(t('Mining and jobs'), 'pick', [
+			page('/work', t('All work'), 'quests'),
+			...(node ? [page('/work/mining', t('Mining'), 'pick', 'PoW')] : []),
+			page('/work/pip', t('Pip and Beep'), 'robot', 'PoG'),
+			page('/work/proofs', t('Proofs'), 'proof', 'ZK')
+		]),
+		...(node
+			? [
+					place(t('Validator'), 'node', [
+						page('/node', t('My validator'), 'node'),
+						page('/node/stake', t('Stake and pay'), 'stake', 'PoS'),
+						page('/node/health', t('Health'), 'health'),
+						page('/node/machines', t('Machines and backups'), 'machine'),
+						page('/node/learn', t('How it works'), 'star')
+					])
+				]
+			: []),
+		place(t('Network'), 'network', [
+			page('/network', t('The chain'), 'cubes'),
+			page('/network/validators', t('Validators'), 'node'),
 			page('/invite', t('Invitations'), 'heart')
 		])
 	];

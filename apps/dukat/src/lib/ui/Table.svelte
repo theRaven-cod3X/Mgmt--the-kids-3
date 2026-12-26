@@ -24,7 +24,7 @@
 			return part;
 		});
 	});
-	const colour = (c: Chair) => (!c.awake ? 'var(--stop)' : c.mark === 'makes' ? 'var(--here)' : c.mark === 'votes' ? 'var(--go-edge)' : 'var(--go)');
+	const colour = (c: Chair) => (!c.awake ? 'var(--stop)' : c.mark === 'makes' ? 'var(--here)' : c.mark === 'votes' ? 'var(--ok-edge)' : 'var(--ok)');
 </script>
 
 <div class="table">
@@ -35,7 +35,7 @@
 				<circle cx="110" cy="110" r={R} stroke={colour(c)} stroke-width="26" stroke-dasharray="{Math.max(0.5, c.size * ROUND - gap)} {ROUND}" stroke-dashoffset={-c.from * ROUND} />
 			{/each}
 			<circle cx="110" cy="110" r="62" stroke="var(--well)" stroke-width="8" />
-			<circle cx="110" cy="110" r="62" stroke={enough(chairs) ? 'var(--go)' : 'var(--stop)'} stroke-width="8" stroke-dasharray="{(awake / all) * 2 * Math.PI * 62} 400" />
+			<circle cx="110" cy="110" r="62" stroke={enough(chairs) ? 'var(--ok)' : 'var(--stop)'} stroke-width="8" stroke-dasharray="{(awake / all) * 2 * Math.PI * 62} 400" />
 			<line x1={110 + 56 * Math.cos((4 * Math.PI) / 3)} y1={110 + 56 * Math.sin((4 * Math.PI) / 3)} x2={110 + 69 * Math.cos((4 * Math.PI) / 3)} y2={110 + 69 * Math.sin((4 * Math.PI) / 3)} stroke="var(--word)" stroke-width="3" />
 		</g>
 		<text x="110" y="108" text-anchor="middle" class="middle">{middle}</text>
