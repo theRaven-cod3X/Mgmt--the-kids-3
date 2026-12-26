@@ -35,7 +35,6 @@ var versions = []step{
 	// Staying away costs stake again, more each time in a year (../dukat/ground.go). A solver rests after three false
 	// answers, the Assembly can ban one, and a stake waits seven days after its player left (../mining/standing.go).
 	{name: "fair-penalties"},
-	{name: "cities"}, // the owner of a land builds a city on it, and every validator plays its moves again (../realm/town.go)
 	{name: "cities"},         // the owner of a land builds a city on it, and every validator plays its moves again (../realm/town.go)
 	{name: "spirit-animals"}, // a wallet records its animal of the zodiac, which helps in its cities (../realm/spirit.go)
 }

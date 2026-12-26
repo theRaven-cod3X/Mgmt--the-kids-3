@@ -133,7 +133,7 @@ function chainPart() {
       const go = button(spirit?.animal ? 'Change it on the chain' : 'Sign the record', async () => {
         for (const b of acts.children) b.disabled = true;
         say('Your wallet asks you to sign. Then a block has to take it in.');
-        try { const { result } = await sign(me, { do: 'spirit', spirit: record }); if (result.code) throw new Error(result.error || 'The chain did not take it.'); say(`Recorded in block ${result.height}. In a city on the chain your animal joins you with the next save.`); first(); } catch (e) { say(`${e.message} Nothing was recorded that you can’t try again.`); first(); acts.querySelector('button').textContent = 'Try again'; }
+        try { const { result } = await sign(me, { do: 'spirit', spirit: record }); if (result.code) throw new Error(result.error || 'The chain did not take it.'); say(`Recorded in block ${result.height}. In a city on the chain your animal joins you with the next save.`); first(); } catch (e) { say(`${e.message} “Try again” first looks whether the chain has it.`); first(); acts.querySelector('button').textContent = 'Try again'; }
         if (now === turn) acts.querySelector('button').focus();
       }, true);
       acts.replaceChildren(go, button('Not now', () => { turn++; word.textContent = ''; first(); acts.querySelector('button').focus(); })); go.focus();

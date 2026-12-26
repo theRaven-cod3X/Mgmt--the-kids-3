@@ -479,6 +479,8 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | `MsgJoinMap` | Names a finished board's planet and asks for three places on the [map](JOINED-MAP.md) |
 | `MsgTakePlace` | Takes one of the three |
 | `MsgMoveOn` | Makes a planet the player's base, once all eight around the last one are conquered |
+| `MsgSaveCity` | Plays the moves in a land's [city](CITY-ON-CHAIN.md) again and keeps what comes out |
+| `MsgKeepSpirit` | Records the wallet's spirit animal in its [main profile](PLAYER-PROFILE.md) |
 
 While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills, banners, challenges, planets and help for a bridge wait. Giving an NFT away, leaving a bridge and taking a planet's fee back still work.
 
