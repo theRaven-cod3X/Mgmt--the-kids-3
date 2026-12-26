@@ -10,6 +10,7 @@ import { WANTED } from './council.js';
 import { giftOf } from './fair.js';
 import { daylight } from './city-view.js';
 import { mayor } from './mayor.js';
+import { mark } from './mosaic.js';
 import { keepsake } from './visit.js';
 import { litter, poseOf, stray } from './strays.js';
 import { ZODIAC, ring as statues } from './zodiac.js';
@@ -65,7 +66,7 @@ const CRAFTS = ['lodge', 'mill', 'bakehouse', 'smokehouse', 'sawmill', 'smithy',
 function model(city, i, stage) {
   const some = variant(city, i), kind = i.kind;
   if (kind === 'home') { const word = city.party || !i.id ? 'thrives' : doing(city, i).word; return [`home ${word} ${some}`, () => S.home(word, some)]; }
-  if (kind === 'market') return [`market ${stage}`, () => S.market(stage)];
+  if (kind === 'market') return [`market ${stage} ${mark(city.mosaic)}`, () => S.market(stage, city.mosaic?.tiles)];
   if (JOIN[kind]) { const j = joinsOf(city, i) || (i.id ? 0 : 5); return [`${kind} ${j}`, () => (kind === 'spikes' ? W : S)[kind](j)]; }
   if (GATES.includes(kind)) { const way = along(city, i); return [`${kind} ${way} ${!!i.shut}`, () => (kind === 'toll' ? W.toll(way) : S.tower(i.shut, way))]; }
   if (kind === 'farm' || kind === 'flax') { const ripe = i.id ? Math.min(3, Math.floor((i.pile || 0) / 6)) : 3; return [`${kind} ${ripe} ${some & 3}`, () => W.field(kind === 'farm' ? 'grain' : 'flax', ripe, some & 3)]; }

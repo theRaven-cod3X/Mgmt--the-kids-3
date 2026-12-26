@@ -41,6 +41,7 @@ progress::-moz-progress-bar{background:var(--go-edge)}
 .town .calls{pointer-events:auto;display:flex;gap:9px;align-items:center;min-height:46px;padding:4px 14px 5px 5px;background:var(--here);color:var(--ink);clip-path:var(--steps);text-align:left;line-height:1.2}
 .calls[hidden]{display:none!important}.calls canvas{width:38px;height:38px;border-radius:6px;flex:none}
 .folk,.tales{list-style:none;padding:0;margin-top:12px;display:grid;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0;margin:0;list-style:none}.tiles li{display:grid;gap:8px;align-content:space-between;padding:10px;background:var(--raise);clip-path:var(--steps)}.tiles canvas{width:100%;height:auto}
 .folk li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px;background:var(--raise);clip-path:var(--steps)}
 .folk canvas{width:64px;height:64px;border-radius:8px}.folk h3{margin:0;font-size:1.3rem}.folk p{margin-top:2px}
 .folk h3:focus{outline:0}.folk li:has(h3:focus-visible){outline:3px solid var(--word);outline-offset:-5px}

@@ -779,6 +779,19 @@ A rollback changes the code, not the data. Games played in the meantime stay.
   the games and accounts to `/var/backups/game/life-YEAR-MONTH-DAY.db.gz`, and the back office (the
   name-and-password sign-ins, book NFT requests, the month's ChatGPT spending) to
   `/var/backups/game/office-YEAR-MONTH-DAY.db.gz`. Only root can read these files. Kids' postcards are never copied.
+  The installed service sets `PIP_REQUIRE_DATABASES=1`. Use the same setting for a manual production check.
+  A successful SQLite run reports both archives with one UTC date. It checks the table and integrity
+  of each snapshot and restores its compressed bytes for comparison before publishing either.
+  Under the writer lock the next run removes marked private staging files left by an interrupted
+  copy. Expiry still runs when a source file is missing. A retention error fails the job.
+  A pair is two online backups taken in sequence. Inspect both after any interruption.
+  The service writes a private daily checksum manifest last. The transfer holds a shared lock
+  and checks that the exact latest archives match the completed manifest. Older copies without a
+  manifest need manual recovery review. An interrupted replacement fails the transfer until the
+  next successful run. This does not make the two snapshots simultaneous.
+  The transfer script requires both files with a matching date. Only with a separately verified
+  Firestore deployment, set `PIP_FETCH_STORAGE=firestore` for an office-only transfer.
+  Firestore itself needs its own recovery process.
 - **Before every deploy and every rollback**, one more copy of each is saved to `/var/lib/game-deploy/`.
 - **Copies older than 14 days are deleted, on purpose.** A player who erased their games must be gone from
   the copies too.

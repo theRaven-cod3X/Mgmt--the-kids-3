@@ -59,7 +59,7 @@
     <section class="card" id="card" aria-label="Chosen place" hidden>
       <canvas id="face" width="160" height="160" aria-hidden="true"></canvas>
       <div><h2 id="card-name"></h2><p id="here" aria-live="polite"></p>
-        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" class="go" id="go-on" hidden></button><button type="button" class="go" id="research" hidden>Research</button><button type="button" class="go" id="set-out" data-open="trip-box" hidden>Expeditions</button><button type="button" id="bake" hidden></button><button type="button" id="gate" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
+        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="tiles" data-open="mosaic-box" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" class="go" id="go-on" hidden></button><button type="button" class="go" id="research" hidden>Research</button><button type="button" class="go" id="set-out" data-open="trip-box" hidden>Expeditions</button><button type="button" id="bake" hidden></button><button type="button" id="gate" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
     <section class="card" id="talk" aria-label="Pip in costume" hidden>
@@ -109,7 +109,7 @@
     <a class="button go" href="realm.html">Save, and out into the world</a>
     <nav aria-label="Pages"><a class="button" href="game.html">Create the block world</a><a class="button" href="realm.html">Block Worlds</a><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="life.html">Testing grounds</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="guests-box">Twelve guests</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="mosaic-box">Mosaic of your world</button><button type="button" data-open="guests-box">Twelve guests</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -215,6 +215,15 @@
   </section>
   <p class="quiet small">Once they have left, they follow their own program. Nobody can steer them or call them back. Nobody dies, and no animal is killed. Everything a place holds is written here before you decide.</p>
 </dialog>
+<dialog id="mosaic-box" aria-labelledby="mosaic-title">
+  <header><h2 id="mosaic-title" tabindex="-1">A mosaic for the market square</h2><button type="button" data-close>Done</button></header>
+  <p class="quiet">Lay one of the worlds you grew in “Create the block world” in stone. It is there to be looked at, and it changes nothing else.</p>
+  <p id="mosaic-now"></p>
+  <div class="acts"><button type="button" class="go" id="mosaic-find">Show my worlds</button><button type="button" id="mosaic-try">Show an example</button><button type="button" id="mosaic-off" hidden>Take the mosaic away</button></div>
+  <p class="quiet small" id="mosaic-word" role="status"></p>
+  <ul class="tiles" id="mosaic-list" aria-label="Worlds to lay"></ul>
+  <p class="quiet small">Blue squares are yours, gold ones are Pip’s, red ones belong to the people who grew the world. A wide world is shown from far away.</p>
+</dialog>
 <dialog id="visit-box" aria-labelledby="visit-title">
   <header><h2 id="visit-title" tabindex="-1">Visits</h2><button type="button" data-close>Done</button></header>
   <h3>Show your city</h3>
@@ -264,6 +273,7 @@
     <p class="quiet" id="law-word"></p>
     <ul class="tales" id="law-list"></ul>
     <div class="acts" id="laws" role="group" aria-label="The law"></div>
+    <div id="deed" hidden><h3 id="deed-title" tabindex="-1">What only this law can do</h3><p id="deed-word"></p><div class="acts"><button type="button" class="go" id="deed-do"></button></div><p class="quiet small" id="deed-why"></p></div>
   </section>
   <section id="border" hidden>
     <h3>Borders</h3>
@@ -330,6 +340,7 @@
   <h3>The world map</h3><p>Press “World map” beside the small map. Fog lies over all that nobody from your cities has seen. Press a field and send somebody: volunteers go from ten people on, trained units go farther and hold against raiders. You choose the goal and who goes, and after that they decide by themselves. An outpost pushes your border, sees far and sends goods home every morning. A watchtower, a yard or a shrine beside it makes it stronger.</p>
   <p>The golden line is your border. Where it meets the ground of a town, the stronger side has the field, and nobody fights for it. Your city grows stronger with its size, its towers, the moot, the shrine, the academy and the temple. A town that your people have visited makes room. Close to raiders your area is smaller.</p>
   <h3>Expeditions</h3><p>After “The watch” an armoury makes arms, a provisions house packs travel food, and a training yard turns people of your city into scouts, spear guards or riders. Each unit has five people, and their work rests while they are away. Choose a place, who goes, how much spare food, and one order for the whole trip. Then they follow their own program, and you read their story when they are back. Scouts find the way in storms, spear guards hold against wolves and raiders. Hurt people rest at home for two days. Spare grain, which is all above half of your store, goes along first, three for one travel food. Who goes on boldly brings a third more if all goes well, and may lose a unit that stays in a village if it does not. Food that was not needed comes home.</p>
+  <h3>A mosaic</h3><p>One of the worlds you grew in “Create the block world” can lie on the market square in stone. Press “Mosaic of your world” in the menu. It is there to be looked at.</p>
   <h3>Market day</h3><p>Once a week neighbours take the grain that a village can spare and leave a decoration on the market square. It is there to be looked at.</p>
   <h3>Twelve guests</h3><p>The twelve animals of the Chinese zodiac come to a town by themselves, one after another, once the place they like is there. Press one, and it tells you something useful. Each year of the city has 28 days and belongs to one of them, with a small gift. The birth date you type shows your soul animal. While you play as it, its gift counts in every year.</p>
   <h3>The trouble of the week</h3><p>Once a week something comes, and you hear of it a day before: high water, wolves, raiders, a dry wind or a quarrel. You can prepare for it, or let it come and make the best of it. Both are good answers. Works may rest for a day and people may be sad for a while. Nothing is destroyed, nobody dies, and nothing happens while you are away.</p>

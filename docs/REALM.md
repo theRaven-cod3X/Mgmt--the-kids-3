@@ -185,6 +185,8 @@ Each lair lies on ground that stays dry for long, but the sea takes one after an
 
 After the first trip on a planet a player chooses one god as patron there. When a new age of the sea begins, they may choose again, once in each age. It costs the network's fee.
 
+The page shows the eight in three groups: order (Mokoš, Svarog, Bohyňa), chaos (Veles, Vodník, Leší) and the middle (Devana, Živa). The groups are made up for this game, only help to choose, and change nothing on the chain.
+
 | God | Gift on this planet |
 | --- | --- |
 | Mokoš | The arm rests one tick less after a strike |
@@ -370,6 +372,10 @@ Spare grain goes along first: what lies above half of the store, three pieces fo
 | Of the light bag (Cynic) | People use up a quarter less, building is faster, and a home that is taken away gives everything back | Smaller stores, a little less work done |
 | Of the middle way | A little of both, and the next law can come after a week | Nothing very much |
 
+Each law also has one deed that only it can do, once a week (`page/deeds.js`, the button is under **The law**). The Stoic opens the store to a neighbour in need: it takes 40 grain, homes are proud of it for two days, and the nearest town that nobody has visited yet comes onto the map and makes room at the border. The Cynic holds a feast for a day without goods. The middle law invites both advisers, and people work a tenth more for two days. A player who does only what Pip says has the great temple, on average over the four lands, after 28 to 30 days under each of the three laws, so none of them is clearly best.
+
+**A mosaic of your own world.** In the menu, or on the card of the market square, one of the player's grown worlds can be laid in stone there (`page/mosaic.js`). Its 26 by 26 stones are the liveliest part of a small board, or a wide board seen from far away: blue for the owner's squares, gold for Pip's, red for those of the people who grew it. The page asks the chain for the worlds of the connected wallet and offers only those, also from “Lay it in your city” on the page of the game. The city keeps the stones, so the mosaic stays without the chain. It is there to be looked at and changes no rule and nothing on the chain. An example is there for a city without a wallet. A code for a visit does not carry the mosaic.
+
 Two people give advice at a few moments: Dobrava, who thinks like a Stoic, and Kubo, who thinks like a Cynic. Each says one sentence, once. Neither is right or wrong, and nothing is scored. Once per size of the city the people say what they think of their mayor, praise and what they miss. A sign over the map waits until the player looks. It costs nothing, and the book of the city keeps it.
 
 **Citizens with a name.** From ten people on, somebody with a name moves in now and then: Bohuš, Milka, Radim, ten in all, in an order that differs from city to city. Each has a character, a wish that suits them, friends, and others they don't get on with. About every ten hours of the city one of them decides what to do next: ask for something, remind, thank, bring friends along, lend a hand, hold a small feast, make a friend, quarrel, make peace, speak up for somebody, grumble, leave or come back. Only moves that make sense at that moment are on the menu, and nobody does the same thing again and again. The player answers in a few words. A wish that comes true brings a small gift or new neighbours, and somebody glad to live here helps more. A promise makes the wish count double. Silence costs nothing, and only unhappy people leave.
@@ -474,7 +480,7 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 - A program also fights better than a person. The tests beat a middling defence with one. The peace and the limit of one conquest hold it back.
 - One person with two wallets can challenge themselves. It moves goods from one wallet to the other, a week's harvest at most each time.
 - The live game is on the player's own node. Players do not see each other yet, and nobody knows that a land is taken until the trip is handed in or the page is loaded again.
-- A trip lives in the memory of `dukat-wallet`. If that program stops, the trip is gone.
+- A trip goes on after `dukat-wallet` was stopped and started again, but the last two seconds before the stop can be lost. A walk without a wallet is not written down, so that one is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
 - The first trip on a planet after a node starts takes up to a second longer, because the node looks for the lairs once.
 - The monsters were beaten by a program. Nobody knows yet how hard they are for a person.

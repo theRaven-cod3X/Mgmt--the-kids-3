@@ -8,6 +8,8 @@ import { asked, councilOf } from './council.js';
 import { TOOLED, closed, heardOf, open, recipe, schooled, serve, spare, uses } from './craft.js';
 import { march, missing, packed } from './journey.js';
 import { carts, prank } from './mischief.js';
+import { lasting } from './deeds.js';
+import { tiled } from './mosaic.js';
 import { hour, lawOf, sound, today } from './polis.js';
 import { mapped, roam } from './world.js';
 
@@ -217,6 +219,7 @@ export function feels(city, home) {
   for (const [kind, far, much] of [['well', NEAR.well, 6], ['shrine', NEAR.shrine, 6], ['masks', NEAR.masks, 6]]) if (city.items.some((i) => i.kind === kind && !i.left && close(i, home, far))) out.push([KINDS[kind].name.toLowerCase(), much]);
   if (bored(city)) out.push(['idle hands', -bored(city)]);
   if (city.polis?.proud > city.minutes) out.push(['a trouble well met', 10]);
+  { const { felt } = lasting(city) || {}; if (felt) out.push([...felt]); }
   if (stands(city, 'moot')) out.push(['the moot', 4]);
   if (city.items.some((i) => i.kind === 'sports' && i.open && close(i, home, NEAR.sports))) out.push(['the sports hall', 8]);
   if (prank(city)?.on) out.push(prank(city).on);
@@ -238,7 +241,7 @@ export const plenty = (city, i) => { const k = recipe(city, i); return Boolean(k
 /** What a work has ready for a carrier, and what it still has to work with. */
 export const pile = (i) => i.pile || 0;
 export const stock = (i, g) => i.stock?.[g] || 0;
-const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'), fat = gift(city, 'ox'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest || !recipe(city, i) || plenty(city, i) ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (fat && ['farm', 'flax'].includes(i.kind) ? 1.1 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.tools > 0 && TOOLED.includes(i.kind) ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1) * lavish(city, i) * (city.polis?.shabby ? 1 - REPAIRS.worn : 1)); };
+const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works * (lasting(city)?.works || 1), blessed = stands(city, 'temple'), fat = gift(city, 'ox'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest || !recipe(city, i) || plenty(city, i) ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (fat && ['farm', 'flax'].includes(i.kind) ? 1.1 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.tools > 0 && TOOLED.includes(i.kind) ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1) * lavish(city, i) * (city.polis?.shabby ? 1 - REPAIRS.worn : 1)); };
 /** How much a work gives on this land, against elsewhere. */
 export const lavish = (city, i) => { const k = KINDS[i.kind]; return k.takes ? 1 : YIELDS[LANDS[landIn(city)].name]?.[Object.keys(k.gives || {})[0]] ?? 1; };
 /** What all repairs of a day cost. */
@@ -566,7 +569,7 @@ export function read(text) {
       && GOODS.slice(0, FIRST).every((g) => Object.hasOwn(c.goods, g)) && Object.entries(c.goods).every(([g, n]) => GOODS.includes(g) && number(n) && n >= 0) && c.items.length <= SIZE * SIZE
       && c.items.filter((i) => i.kind === 'market').length === 1 && new Set(c.items.map((i) => i.id)).size === c.items.length
       && c.items.every((i) => (i.kind === 'market' || Object.hasOwn(KINDS, i.kind)) && place([i.x, i.y]) && [i.id, i.left].every(number) && (i.paid === undefined || (i.kind === 'temple' && [1, 2, 3].includes(i.paid))) && [i.pile ?? 0, i.hurt ?? 0, i.used ?? 0, i.leg ?? 0, i.sad ?? 0].every(number) && Object.values(i.stock ?? {}).every(number) && (i.over ?? []).every((o) => place(o) && UNDER.includes(o[2])) && ['string', 'undefined'].includes(typeof i.why) && (i.kind !== 'home' || [i.mood, i.people].every((n) => number(n) && n >= 0)))
-      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && schooled(c) && packed(c) && mapped(c);
+      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && tiled(c.mosaic) && schooled(c) && packed(c) && mapped(c);
     if (!fine) return null;
     for (const g of GOODS) c.goods[g] ??= 0; // a city from before a good was there
     return c;

@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -37,7 +38,7 @@ const GIT_ENV = { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_
 // Settings from outside that would change what the scripts do.
 const cleanEnv = () => {
   const env = { ...process.env };
-  for (const name of ['REPO_URL', 'BRANCH', 'KEEP_RELEASES', 'RUN_TESTS', 'HEALTH_URL', 'RUN_AS_TEST_USER', 'GAME_DEPLOY_LOCKED', 'SERVICE', 'TIMER', 'KEEP_BACKUPS', 'MAX_AGE_DAYS']) delete env[name];
+  for (const name of ['REPO_URL', 'BRANCH', 'KEEP_RELEASES', 'RUN_TESTS', 'HEALTH_URL', 'RUN_AS_TEST_USER', 'GAME_DEPLOY_LOCKED', 'SERVICE', 'TIMER', 'PIP_REQUIRE_DATABASES', 'PIP_FETCH_STORAGE', 'KEEP_BACKUPS', 'MAX_AGE_DAYS']) delete env[name];
   return env;
 };
 
@@ -768,6 +769,97 @@ describe('game-backup.sh', { skip: noBash }, () => {
     assert.equal(readdirSync(backups).length, 12); // the same day's copy was replaced, not added
   });
 
+  test('production refuses a missing or misidentified database and unknown storage', () => {
+    const { data, backups, envFile, backup } = setup();
+    const env = { PIP_REQUIRE_DATABASES: '1' };
+    writeFileSync(envFile, 'STORAGE=sqlite\n');
+    writeFileSync(path.join(data, 'life.db'), 'fixture');
+    assert.match(backup({ PIP_REQUIRE_DATABASES: 'bad' }).out, /Invalid PIP_REQUIRE_DATABASES/);
+    const missing = backup(env);
+    assert.equal(missing.code, 1);
+    assert.match(missing.out, /Required office database/);
+    writeFileSync(envFile, 'OFFICE_DB_PATH=' + path.join(data, 'life.db') + '\n');
+    assert.match(backup(env).out, /Required games database/);
+    writeFileSync(path.join(data, 'office.db'), 'fixture');
+    writeFileSync(envFile, 'STORAGE=typo\n');
+    assert.match(backup(env).out, /Unknown storage/);
+    writeFileSync(envFile, 'STORAGE=firestore\n');
+    assert.equal(backup(env).code, 1); // The fake CLI cannot prove integrity.
+    assert.deepEqual(readdirSync(backups), []);
+  });
+
+  test('retention and interrupted staging cleanup still run without the next database', {
+    skip: !has('flock') && 'needs flock',
+  }, () => {
+    const { data, backups, envFile, state, backup } = setup();
+    chmodSync(backups, 0o700);
+    writeFileSync(envFile, 'STORAGE=sqlite\n');
+    const stage = path.join(backups, '.pair.ABcd1234'), other = path.join(backups, '.pair.unmarked');
+    for (const dir of [stage, other, data]) {
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      chmodSync(dir, 0o700);
+      writeFileSync(path.join(dir, 'office.db'), 'fixture');
+      if (dir !== other) writeFileSync(path.join(dir, 'in-progress'), 'pip-sqlite-stage-v1\n');
+    }
+    writeFileSync(path.join(stage, 'life.db.gz'), 'unfinished');
+    writeFileSync(path.join(stage, 'office.db-wal'), 'partial');
+    const link = path.join(backups, '.pair.abcdefgh');
+    symlinkSync(data, link);
+    const expired = [path.join(backups, 'office-2001-01-03.db.gz'), path.join(backups, 'pair-2001-01-03.sha256'),
+      path.join(state, 'pre-deploy-20010103T000000Z-aaa.db')];
+    for (const f of expired) { writeFileSync(f, 'expired'); utimesSync(f, days(20), days(20)); }
+    const good = path.join(backups, 'office-2001-01-04.db.gz');
+    writeFileSync(good, 'previous');
+    const run = backup({ PIP_REQUIRE_DATABASES: '1' });
+    assert.equal(run.code, 1, run.out);
+    assert.match(run.out, /Required games database/);
+    assert.ok(!existsSync(stage));
+    assert.ok(expired.every(f => !existsSync(f)));
+    assert.equal(readFileSync(good, 'utf8'), 'previous');
+    assert.equal(readFileSync(path.join(other, 'office.db'), 'utf8'), 'fixture');
+    assert.equal(readFileSync(path.join(data, 'office.db'), 'utf8'), 'fixture');
+    assert.equal(readlinkSync(link), data);
+  });
+
+  test('production validates the entire pair before publishing and retains good archives on a bad input', {
+    skip: !['sqlite3', 'gzip', 'cmp', 'flock', 'sha256sum'].every(has) && 'needs sqlite3, gzip, cmp and flock',
+  }, () => {
+    const { data, backups, envFile, backup } = setup();
+    writeFileSync(envFile, 'STORAGE=sqlite\n');
+    const sql = (name, query) => {
+      const result = spawnSync('sqlite3', [path.join(data, name + '.db'), query], { encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+    };
+    sql('office', 'CREATE TABLE ai_calls(n); INSERT INTO ai_calls VALUES(7);');
+    sql('life', 'CREATE TABLE mosaics(n); INSERT INTO mosaics VALUES(3);');
+    const strict = { PIP_REQUIRE_DATABASES: '1', SQLITE3: 'sqlite3' };
+    chmodSync(backups, 0o770);
+    assert.match(backup(strict).out, /writable by other users/);
+    chmodSync(backups, 0o700);
+    const made = backup(strict);
+    assert.equal(made.code, 0, made.out);
+    assert.match(made.out, /Verified archives.*office life/);
+    const all = readdirSync(backups).sort();
+    const names = all.filter(t => t.endsWith('.db.gz'));
+    assert.equal(names.length, 2);
+    const marker = path.join(backups, 'pair-' + DAY + '.sha256');
+    const before = readFileSync(marker, 'utf8');
+    assert.equal(before, names.slice().reverse().map(name => createHash('sha256').update(readFileSync(path.join(backups, name))).digest('hex') + '  ' + name + '\n').join(''));
+    const saved = () => names.map(name => gunzipSync(readFileSync(path.join(backups, name))));
+    const original = saved();
+    sql('office', 'INSERT INTO ai_calls VALUES(8);');
+    sql('life', 'DROP TABLE mosaics;');
+    assert.equal(backup(strict).code, 1);
+    assert.deepEqual(readdirSync(backups).sort(), all);
+    assert.equal(readFileSync(marker, 'utf8'), before);
+    assert.deepEqual(saved(), original);
+    writeFileSync(envFile, 'STORAGE=firestore\n');
+    assert.match(backup(strict).out, /Verified archives.*office\./);
+    assert.deepEqual(saved()[0], original[0]);
+    assert.notDeepEqual(saved()[1], original[1]);
+    assert.ok(!readFileSync(marker, 'utf8').includes('life-'));
+  });
+
   test('does nothing when there is no database, or when games are kept in Firestore', () => {
     const { data, backups, envFile, backup } = setup();
     const none = backup();
@@ -1138,7 +1230,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
 // A last safety net: whatever happened above, leave no directory behind.
 process.on('exit', () => { for (const dir of sandboxes) rmSync(dir, { recursive: true, force: true }); });
 
-describe('fetch-backup.sh, with stand-ins for ssh and gpg', { skip: noBash || (['tar', 'gzip'].every(has) ? false : 'needs tar and gzip') }, () => {
+describe('fetch-backup.sh, with stand-ins for ssh and gpg', { skip: noBash || (['tar', 'gzip', 'flock', 'sha256sum'].every(has) ? false : 'needs tar and gzip') }, () => {
   const setup = () => {
     const dir = newSandbox('fetch');
     const server = path.join(dir, 'server');
@@ -1158,13 +1250,21 @@ describe('fetch-backup.sh, with stand-ins for ssh and gpg', { skip: noBash || ([
       return { code: done.status, out: done.stdout + done.stderr };
     };
     const put = (name) => writeFileSync(path.join(server, name), gzipSync(name));
-    return { dir, dest, fetchIt, put };
+    const complete = (stamp, names = ['office', 'life']) => {
+      const inventory = names.map(name => {
+        const f = name + '-' + stamp + '.db.gz';
+        return createHash('sha256').update(readFileSync(path.join(server, f))).digest('hex') + '  ' + f + '\n';
+      }).join('');
+      writeFileSync(path.join(server, 'pair-' + stamp + '.sha256'), inventory);
+    };
+    return { dir, dest, fetchIt, put, complete };
   };
   const day = (n) => days(n).toISOString().slice(0, 10);
 
   test('saves one encrypted file with the newest copy of each database, and forgets copies older than two weeks', () => {
-    const { dir, dest, fetchIt, put } = setup();
+    const { dir, dest, fetchIt, put, complete } = setup();
     for (const n of [0, 1]) { put(`life-${day(n)}.db.gz`); put(`office-${day(n)}.db.gz`); }
+    complete(day(0));
     mkdirSync(dest);
     const old = path.join(dest, 'game-2020-01-01.tar.gpg');
     writeFileSync(old, 'old');
@@ -1174,6 +1274,35 @@ describe('fetch-backup.sh, with stand-ins for ssh and gpg', { skip: noBash || ([
     assert.deepEqual(readdirSync(dest), [`game-${day(0)}.tar.gpg`]);
     assert.match(done.out, new RegExp(`life-${day(0)}.*office-${day(0)}`));
     assert.deepEqual(readdirSync(dir).filter((name) => name.startsWith('game-backup.')), []); // no open copy stays behind
+  });
+
+  test('fetch requires one current pair unless the operator chose Firestore explicitly', () => {
+    const { dest, fetchIt, put } = setup();
+    put(`life-${day(0)}.db.gz`);
+    assert.match(fetchIt().out, /Required office backup/);
+    put(`office-${day(1)}.db.gz`);
+    assert.match(fetchIt().out, /dates differ/);
+    assert.deepEqual(readdirSync(dest), []);
+    const office = setup();
+    office.put(`office-${day(0)}.db.gz`);
+    assert.match(office.fetchIt().out, /Required games backup/);
+    office.complete(day(0), ['office']);
+    assert.equal(office.fetchIt({ PIP_FETCH_STORAGE: 'firestore' }).code, 0);
+    const future = setup();
+    future.put(`life-${day(-2)}.db.gz`);
+    assert.match(future.fetchIt().out, /Invalid backup date/);
+  });
+
+  test('transfer rejects an interrupted same-day replacement and a missing manifest', () => {
+    const { dir, dest, fetchIt, put, complete } = setup();
+    const office = 'office-' + day(0) + '.db.gz';
+    put(office);
+    put('life-' + day(0) + '.db.gz');
+    assert.match(fetchIt().out, /Missing completed backup manifest/);
+    complete(day(0));
+    writeFileSync(path.join(dir, 'server', office), gzipSync('same date, different run'));
+    assert.match(fetchIt().out, /manifest mismatch/);
+    assert.deepEqual(readdirSync(dest), []);
   });
 
   test('fails when the nightly backup has stopped, is damaged or is missing', () => {

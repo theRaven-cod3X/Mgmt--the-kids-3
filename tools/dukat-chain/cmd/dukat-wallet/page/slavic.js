@@ -1,4 +1,5 @@
 // The buildings of the city, cube by cube. The front of a building looks at y = deep, its gable at x = wide.
+import { ACROSS, STONES } from './mosaic.js';
 import { Blocks, luck, mixed } from './blocks.js';
 
 export const FINE = 9; // fine squares along a plot
@@ -138,14 +139,15 @@ export function tower(shut = false, along = 'x') {
   for (const y of [7, 19]) for (let z = 3; z < 15; z++) m.set(23, y, z, z % 2 ? '#5D6068' : '#8D919A'); // the chains
   return along === 'x' ? m : m.turned(1);
 }
-/** The market square, 6 by 6 plots: beaten earth, a linden with a bench, a carved post and three tables. */
-export function market(stage = 0) {
+/** The market square, 6 by 6 plots: beaten earth, a linden with a bench, a carved post and three tables. `tiles` are the stones of a mosaic (mosaic.js). */
+export function market(stage = 0, tiles = '') {
   const m = new Blocks(54, 54, 34), ground = stage > 1 ? mixed('#CFC4B0', '#C2B7A3', '#D8CEBC') : CLAY;
-  for (let y = 1; y < 53; y++) for (let x = 1; x < 53; x++) if (Math.min(x, 53 - x) + Math.min(y, 53 - y) > 5) m.set(x, y, 0, stage > 1 && (x % 9 === 0 || y % 9 === 0) ? '#B3A790' : ground);
+  for (let y = 1; y < 53; y++) for (let x = 1; x < 53; x++) if (Math.min(x, 53 - x) + Math.min(y, 53 - y) > 5) m.set(x, y, 0, tiles ? STONES[tiles[((y - 1) >> 1) * ACROSS + ((x - 1) >> 1)]] : stage > 1 && (x % 9 === 0 || y % 9 === 0) ? '#B3A790' : ground);
   m.disc(15, 15, 1, 6, ROCK); m.disc(15, 15, 2, 5, GRASS); tree(m, 14, 14, 3, 10, 6);
   const table = (x, y, cloth, goods) => { for (const [a, b] of [[0, 0], [11, 0], [0, 7], [11, 7]]) m.box(x + a, y + b, 1, 1, 1, 11, WOOD); m.box(x + 1, y + 2, 1, 10, 4, 4, PALE); for (let k = 0; k < 8; k++) m.box(x + 2 + (k % 4) * 2, y + 3 + (k >> 2), 5, 1, 1, 1 + (k % 2), goods[k % goods.length]); for (let v = -1; v < 9; v++) for (let u = -1; u < 13; u++) m.set(x + u, y + v, 12 + (v > 0 && v < 7 ? 1 : 0) + (v > 2 && v < 5 ? 1 : 0), (u + 1) % 4 < 2 ? cloth : '#FFF6E2'); };
-  table(33, 8, RED, [GOLD, '#D98E4A']); table(33, 24, BLUE, [GREEN, RED]); if (stage) table(9, 36, GREEN, ['#8FB9CE', '#C7D8E2']);
-  m.box(27, 38, 1, 5, 5, 2, ROCK); m.box(28, 39, 3, 3, 3, 16, PALE); for (let z = 6; z < 18; z += 3) m.box(28, 39, z, 3, 3, 1, RED); m.box(27, 38, 19, 5, 5, 2, SHINGLE); m.box(28, 39, 21, 3, 3, 1, GOLD);
+  table(33, tiles ? 3 : 8, RED, [GOLD, '#D98E4A']); if (!tiles) table(33, 24, BLUE, [GREEN, RED]); if (stage && !tiles) table(9, 36, GREEN, ['#8FB9CE', '#C7D8E2']); // the middle stays free for a mosaic
+  const [a, b] = tiles ? [5, 43] : [27, 38]; // the carved post
+  m.box(a, b, 1, 5, 5, 2, ROCK); m.box(a + 1, b + 1, 3, 3, 3, 16, PALE); for (let z = 6; z < 18; z += 3) m.box(a + 1, b + 1, z, 3, 3, 1, RED); m.box(a, b, 19, 5, 5, 2, SHINGLE); m.box(a + 1, b + 1, 21, 3, 3, 1, GOLD);
   if (stage > 1) { m.disc(44, 45, 1, 5, ROCK); m.disc(44, 45, 2, 5, ROCK); m.disc(44, 45, 2, 3, '#3F86B5'); m.box(43, 44, 1, 2, 2, 8, PALE); }
   return m;
 }

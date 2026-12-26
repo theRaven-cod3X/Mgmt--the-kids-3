@@ -26,6 +26,8 @@ export const WISHES = {
 };
 
 /** The gods in the order of the chain (realm/labour.go), with the names of names.js. "{deed}" is what the player has just done. */
+/** What a god stands for in this game, by the place in GODS. The old tales know no such groups. */
+export const SIDES = [['Order', 'They weave, forge and mend.', [0, 6, 4]], ['Chaos', 'They live in water, in the woods and between the worlds.', [2, 5, 7]], ['The middle', 'They hunt and grow, and let the others argue.', [1, 3]]];
 export const GODS = [
   {
     name: 'Mokoš', art: 'Athena', rival: 'Vodník', wishes: ['unhurt', 'riddle', 'three'],
