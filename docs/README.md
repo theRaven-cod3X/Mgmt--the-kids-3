@@ -38,7 +38,7 @@ For a wording change, check the [public answer sequence](PIP-LLM.md) before tryi
 - **Follow Pip’s story.** The [Raven site guide](../deploy/HOSTINGER.md#raven-project-map-and-author) lists each audience, its project map, the twelve stops and the author’s letter. Use only public copy on these sites.
 - **Review a game result.** Start with [world measurements](../server/WORLD-MEASUREMENTS.md), then read [the manual](MANUAL.md) before publishing anything. A public result must never imply consent to share a profile.
 - **Review a book.** Check [library provenance](../tools/library/README.md), then [the NFT edition checklist](../contracts/book-nft/README.md). A new edition cannot replace a historical fingerprint.
-- **Review artwork.** Use the [Raven](../brand/raven/README.md), [wolf](../brand/wolf/README.md) and [dukát](../brand/dukat/README.md) references. Preserve the existing dedications and attribution.
+- **Review artwork.** Use the [Raven](../brand/raven/README.md), [wolf](../brand/wolf/README.md), [dukát](../brand/dukat/README.md) and [groš](../brand/gros/README.md) references. Preserve the existing dedications and attribution.
 - **Review a release.** Start with [identity and privacy](IDENTITY.md), [security](../SECURITY.md), [trusted hosting](../deploy/HOSTINGER.md) and the [operating brief](../meta/hosting/BRIEF.md). A forum preview, a passing test or an unsigned transaction cannot authorize a release.
 
 ## What counts as evidence
