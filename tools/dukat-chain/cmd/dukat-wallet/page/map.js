@@ -1,24 +1,30 @@
 // The map of all planets, to practise on: your planet as a cube, the three offered places, and players who are made up.
 // Nothing here goes to the chain. The rule is in rules/planet-atlas.js, the same file as on the website.
 import { VIEW, PLANET, look, painted } from './rules/planet-map.js';
-import { SIDES, around, at, commonSeed, crossings, first, lay, nextDoor, offers, planetName, readyName } from './rules/planet-atlas.js';
+import { SIDES, around, at, commonSeed, crossings, first, lay, left, nextDoor, offers, planetName, readyName, ring } from './rules/planet-atlas.js';
 import { planetCube } from './rules/planet-cube.js';
 
-const $ = (id) => document.getElementById(id), STORE = 'pip.practice-map', WAYS = ['North', 'East', 'South', 'West'], num = (n) => n.toLocaleString('en');
+const $ = (id) => document.getElementById(id), STORE = 'pip.practice-map', WAYS = ['North-west', 'North', 'North-east', 'West', 'East', 'South-west', 'South', 'South-east'], num = (n) => n.toLocaleString('en');
 const still = matchMedia('(prefers-reduced-motion: reduce)'), chance = () => crypto.getRandomValues(new Uint32Array(2)).join('-');
 const named = (p) => { for (let n = 0; ; n++) { const name = readyName(`${p.e} ${p.s} ${n}`); if (n > 40 || !state.map.some((q) => q.name === name)) return name; } };
 
 // ---------- what is kept ----------
-/** `own` are the places of your planets, and `here` is where your ship lies. */
-const fresh = () => ({ v: 1, map: [first()], own: [], here: null, asked: null, seed: chance(), joined: 0 });
+/** `own` are the places of your planets, `flags` those you conquered, `base` is where you stand for now, and `here` is where your ship lies. */
+const fresh = () => ({ v: 1, map: [first()], own: [], flags: [], seen: [], base: null, here: null, asked: null, seed: chance(), joined: 0 });
 function kept() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE)), whole = Number.isInteger, place = (p) => p && whole(p.e) && whole(p.s);
     if (s?.v === 1 && Array.isArray(s.map) && s.map.length && s.map.every((p) => place(p) && planetName(p.name) && typeof p.seed === 'string' && ['common', 'player'].includes(p.kind))
-      && Array.isArray(s.own) && s.own.every((p) => place(p) && at(s.map, p)) && (s.here === null || place(s.here) && at(s.map, s.here)) && typeof s.seed === 'string' && whole(s.joined)) return { ...fresh(), ...s };
+      && Array.isArray(s.own) && s.own.every((p) => place(p) && at(s.map, p)) && (s.here === null || place(s.here) && at(s.map, s.here)) && typeof s.seed === 'string' && whole(s.joined)) {
+      const all = { ...fresh(), ...s }, known = (list) => Array.isArray(list) && list.every(place);
+      if (!known(all.flags) || !known(all.seen)) return fresh();
+      if (!place(all.base)) { all.base = all.own.at(-1) || null; all.here = all.base; } // kept before there were bases
+      return all;
+    }
   } catch { /* nothing kept, or nothing that can be read */ }
   return fresh();
 }
+const same = (a, b) => a.e === b.e && a.s === b.s, among = (list, p) => list.some((q) => same(p, q));
 let state = kept(), stage = state.asked ? 'place' : state.own.length ? 'home' : 'new', wide = false, busy = false;
 const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* then it lasts until the page closes */ } };
 
@@ -47,10 +53,10 @@ function picture(seed) {
 }
 
 // ---------- the cube ----------
-const cube = planetCube($('cube'), { calm: () => still.matches, onTap: (side) => { if (side !== null && stage === 'home') sail(side); } });
+const cube = planetCube($('cube'), { calm: () => still.matches, onTap: (side) => { if (side !== null && stage === 'home') { const to = { e: state.here.e + SIDES[side][0], s: state.here.s + SIDES[side][1] }; if (reach(to)) sail(to); else tell('That place is still hidden. Conquer the eight around your base first.'); } } });
 let cubed = '';
 function showCube() {
-  const all = stage === 'new' ? [state.seed] : [at(state.map, state.here)?.seed, ...around(state.map, state.here).map((p) => p?.seed)];
+  const all = stage === 'new' ? [state.seed] : [at(state.map, state.here)?.seed, ...around(state.map, state.here).map((p) => (p && visible(p) ? p.seed : undefined))];
   const drawn = all.map((seed) => (seed ? picture(seed) : null)), now = all.map((seed, i) => `${seed}${Boolean(drawn[i])}`).join();
   if (now === cubed || busy) return;
   cubed = now;
@@ -59,6 +65,9 @@ function showCube() {
 
 // ---------- the flat map ----------
 const chart = $('chart'), pen = chart.getContext('2d'), view = { e: 0.5, s: 0.5, size: 110 };
+/** Only the places around the base, and those around earlier ones, can be seen. */
+const reach = (p) => Math.abs(p.e - state.base.e) <= 1 && Math.abs(p.s - state.base.s) <= 1;
+const visible = (p) => stage !== 'home' || reach(p) || among(state.seen, p) || among(state.own, p);
 let ways = []; // the offered places while one is chosen
 function showChart() {
   const ratio = Math.min(2, devicePixelRatio || 1), w = chart.clientWidth, h = chart.clientHeight, size = view.size;
@@ -70,13 +79,26 @@ function showChart() {
   const X = (e) => w / 2 + (e - view.e) * size, Y = (s) => h / 2 + (s - view.s) * size, seen = (p) => X(p.e) < w && Y(p.s) < h && X(p.e + 1) > 0 && Y(p.s + 1) > 0;
   pen.textAlign = 'center'; pen.textBaseline = 'alphabetic';
   const label = (text, x, y, big) => { pen.font = `800 ${big}px Nunito,sans-serif`; pen.lineWidth = 4; pen.strokeStyle = '#0B1730'; pen.lineJoin = 'round'; pen.strokeText(text, x, y); pen.fillText(text, x, y); };
-  const shown = state.map.filter(seen);
+  if (stage === 'home') { // the fog, and the nine places that can be reached
+    pen.fillStyle = '#0A1226'; pen.fillRect(0, 0, w, h);
+    pen.fillStyle = '#142B50';
+    for (const p of [state.base, ...ring(state.base), ...state.seen, ...state.own]) pen.fillRect(X(p.e), Y(p.s), size + 0.5, size + 0.5);
+  }
+  const shown = state.map.filter((p) => seen(p) && visible(p));
   for (const p of shown) { const c = picture(p.seed)?.c; if (c) pen.drawImage(c, X(p.e), Y(p.s), size + 0.5, size + 0.5); }
   pen.strokeStyle = '#5E7FB0'; pen.lineWidth = 1; pen.setLineDash([2, 4]); // where one planet ends and the next begins
   for (const p of shown) pen.strokeRect(X(p.e), Y(p.s), size, size);
   pen.setLineDash([]);
   for (const p of state.own.filter(seen)) { pen.lineWidth = 3; pen.strokeStyle = '#FFC857'; pen.strokeRect(X(p.e) + 2, Y(p.s) + 2, size - 4, size - 4); }
   for (const p of shown) if (size >= 74) { pen.fillStyle = p.kind === 'common' ? '#9BE8E0' : '#FBF6FF'; label(p.name, X(p.e + 0.5), Y(p.s + 1) - 9, Math.min(16, size / 6)); }
+  if (stage === 'home') {
+    pen.lineWidth = 4; pen.strokeStyle = '#79E8BE'; pen.strokeRect(X(state.base.e - 1), Y(state.base.s - 1), size * 3, size * 3);
+    for (const p of state.flags.filter(seen)) { // a flag
+      const x = X(p.e) + size * 0.14, y = Y(p.s) + size * 0.12, k = Math.max(7, size * 0.17);
+      pen.fillStyle = '#FBF6FF'; pen.fillRect(x, y, Math.max(2, k / 7), k * 1.6); pen.fillStyle = '#79E8BE'; pen.fillRect(x + Math.max(2, k / 7), y, k, k * 0.7);
+    }
+    for (const p of ring(state.base)) if (size >= 60 && !at(state.map, p)) { pen.fillStyle = '#9FC3E8'; label('?', X(p.e + 0.5), Y(p.s + 0.62), size * 0.3); }
+  }
   if (state.here && stage === 'home' && seen(state.here)) { // the ship
     const x = X(state.here.e + 0.5), y = Y(state.here.s) + size * 0.16, k = Math.max(5, size * 0.07);
     pen.fillStyle = '#FBF6FF'; pen.strokeStyle = '#24130A'; pen.lineWidth = 2;
@@ -122,7 +144,8 @@ chart.addEventListener('pointerup', (e) => {
   const box = chart.getBoundingClientRect(), place = { e: Math.floor(view.e + (e.clientX - box.left - box.width / 2) / view.size), s: Math.floor(view.s + (e.clientY - box.top - box.height / 2) / view.size) };
   const way = ways.findIndex((o) => o.place.e === place.e && o.place.s === place.s), planet = at(state.map, place);
   if (way >= 0) settle(way);
-  else if (planet) $('where').textContent = `${planet.name}. ${whose(planet)}, ${far(planet)}.`;
+  else if (stage === 'home' && reach(place) && !same(place, state.here)) sail(place);
+  else if (planet && visible(planet)) $('where').textContent = `${planet.name}. ${whose(planet)}, ${far(planet)}.`;
 });
 new ResizeObserver(() => show()).observe($('sight'));
 
@@ -161,19 +184,26 @@ function write(focus = false) {
       return b;
     }));
   } else {
-    const p = at(state.map, state.here), away = !mine(p);
+    const p = at(state.map, state.here), todo = left([...state.own, ...state.flags], state.base), done = 8 - todo.length, on = !todo.length;
     $('title').textContent = p.name;
-    $('says').textContent = `${whose(p)}, ${far(p)}. ${state.map.length} planets lie on the map.`;
+    $('says').textContent = `${whose(p)}, ${far(p)}.${among(state.flags, p) ? ' Your flag stands here.' : ''}`;
     $('where').textContent = wide ? '' : 'Tap a neighbour to sail there';
-    $('view').textContent = wide ? 'See this planet' : 'See the whole map';
-    $('back').hidden = !away;
-    $('sides').replaceChildren(...around(state.map, p).map((q, i) => {
-      const li = document.createElement('li'), way = document.createElement('span'), name = document.createElement('b'), about = document.createElement('small'), go = document.createElement('button');
-      way.textContent = WAYS[i]; name.textContent = q ? q.name : 'Open sea'; about.textContent = q ? whose(q) : 'Nobody has been there'; name.append(about);
-      go.textContent = 'Sail'; go.setAttribute('aria-label', `Sail ${WAYS[i].toLowerCase()}${q ? ` to ${q.name}` : ''}`); go.addEventListener('click', () => sail(i));
-      li.append(way, name, go);
-      return li;
-    }));
+    $('view').textContent = wide ? 'See this planet' : 'See the map';
+    $('back').hidden = same(state.here, state.base);
+    $('fight').hidden = !todo.some((q) => same(q, state.here));
+    $('count').textContent = on ? 'All eight are conquered. Choose where to move on to.' : `${done} of 8 conquered around ${at(state.map, state.base).name}. With all 8 you can move on.`;
+    const cell = (q, i) => {
+      const known = at(state.map, q), won = !among(todo, q), box = document.createElement(q === state.base ? 'div' : 'button'), name = document.createElement('b'), about = document.createElement('small');
+      name.textContent = known ? known.name : '?';
+      about.textContent = q === state.base ? 'Your base' : on ? 'Move here' : mine(q) ? 'Yours' : won ? 'Conquered' : known ? 'Guarded' : 'Open sea';
+      box.className = q === state.base ? 'base' : won ? 'won' : '';
+      if (same(q, state.here)) box.setAttribute('aria-current', 'location');
+      if (q !== state.base) { box.setAttribute('aria-label', `${WAYS[i]}: ${known ? known.name : 'open sea'}, ${about.textContent}`); box.addEventListener('click', () => (on ? move(q) : same(q, state.here) ? null : sail(q))); }
+      box.append(name, about);
+      return box;
+    };
+    const eight = ring(state.base).map(cell);
+    $('eight').replaceChildren(...eight.slice(0, 4), cell(state.base), ...eight.slice(4));
   }
   show();
   if (focus) $('title').focus({ preventScroll: true });
@@ -198,7 +228,7 @@ $('naming').addEventListener('submit', (e) => {
 });
 function settle(i) {
   const { place } = state.asked.ways[i], name = state.asked.name, more = lay(state.map, { ...place, kind: 'player', seed: state.seed, name }, named);
-  state.own.push(place); state.here = place; state.asked = null;
+  state.own.push(place); state.here = state.base = place; state.asked = null;
   stage = 'home'; wide = false; cubed = '';
   tell(`${name} has its place.${born(more)}`);
   keep(); write(true); cube.rest();
@@ -219,25 +249,52 @@ function others(many) {
 }
 $('one').addEventListener('click', () => others(1)); $('ten').addEventListener('click', () => others(10));
 $('second').addEventListener('click', () => { begin(); tell(''); write(true); $('sight').scrollIntoView({ block: 'nearest' }); });
-$('view').addEventListener('click', () => { wide = !wide; if (wide) { show(); frame(state.map.filter((p) => crossings(p, state.here) < 4)); } else cubed = ''; write(); });
-$('back').addEventListener('click', () => { state.here = state.own.at(-1); tell(''); cubed = ''; keep(); write(true); });
-/** A ship crosses to the next planet. On the chain this is a voyage through storms. */
-async function sail(side) {
+$('view').addEventListener('click', () => { wide = !wide; if (wide) { show(); frame(ring(state.base)); } else cubed = ''; write(); });
+$('back').addEventListener('click', () => { state.here = state.base; tell(''); cubed = ''; keep(); write(true); });
+/** A ship finds a common planet where nobody has been. Returns what was born beside it. */
+const find = (p) => lay(state.map, { ...p, kind: 'common', seed: commonSeed(p), name: named(p) }, named);
+/** A ship crosses to a place around the base, one planet at a time. On the chain each crossing is a voyage through storms. */
+async function sail(to) {
   if (busy) return;
-  const from = state.here, to = { e: from.e + SIDES[side][0], s: from.s + SIDES[side][1] }, known = at(state.map, to);
-  let more = [];
-  if (!known) more = lay(state.map, { ...to, kind: 'common', seed: commonSeed(to), name: named(to) }, named);
-  if (!wide) { showCube(); busy = true; await cube.toSide(side); busy = false; }
-  state.here = to; cubed = '';
+  const known = at(state.map, to), more = [];
+  while (!same(state.here, to)) {
+    const e = Math.sign(to.e - state.here.e), s = Math.sign(to.s - state.here.s), byWater = e && s && !at(state.map, { e: state.here.e + e, s: state.here.s }) && at(state.map, { e: state.here.e, s: state.here.s + s });
+    const [x, y] = e && !byWater ? [e, 0] : [0, s], next = { e: state.here.e + x, s: state.here.s + y }; // to a corner by way of a planet, if there is one
+    if (!at(state.map, next)) more.push(...find(next));
+    if (!wide) { showCube(); busy = true; await cube.toSide(SIDES.findIndex(([u, v]) => u === x && v === y)); busy = false; }
+    state.here = next; cubed = '';
+    if (!wide && !same(next, to)) { showCube(); busy = true; await cube.ahead(); busy = false; }
+  }
   const p = at(state.map, to);
   tell(known ? `Your ship reached ${p.name}.` : `Your ship found ${p.name}. Nobody owns it, and you are its finder.${born(more)}`);
-  keep(); write(wide);
-  if (wide) { view.e = to.e + 0.5; view.s = to.s + 0.5; showChart(); } else cube.rest(true);
+  keep(); write();
+  if (!wide) cube.rest(true);
+}
+$('fight').addEventListener('click', () => {
+  const p = at(state.map, state.here);
+  state.flags.push({ ...state.here });
+  tell(`You beat the guards, and one land on ${p.name} is free. Your flag stands there.${p.kind === 'player' ? ' It still belongs to its owner.' : ''}`);
+  keep(); write(true);
+});
+$('skip').addEventListener('click', () => {
+  for (const p of left([...state.own, ...state.flags], state.base).sort((a, b) => crossings(a, state.base) - crossings(b, state.base))) { // corners last, by way of the sides
+    if (!at(state.map, p)) find(p);
+    state.flags.push(p);
+  }
+  tell('Your flag stands on all eight.'); cubed = ''; keep(); write();
+});
+/** On to the next base. What was seen stays on the map. */
+function move(to) {
+  const met = [state.base, ...ring(state.base)];
+  state.seen.push(...met.filter((p) => !among(state.seen, p)));
+  state.base = { e: to.e, s: to.s }; state.here = state.base; cubed = '';
+  const todo = left([...state.own, ...state.flags], state.base).length;
+  tell(`You moved on to ${at(state.map, to).name}.${todo ? ` ${todo} new places lie around it.` : ''}`);
+  keep(); if (wide) frame(ring(state.base)); write(true); cube.rest(true);
 }
 $('anew').addEventListener('click', () => { state = fresh(); try { localStorage.removeItem(STORE); } catch { /* nothing kept */ } begin(); tell(''); write(true); cube.rest(); });
 
 if (stage === 'new') $('name').value = readyName(state.seed);
-if (stage === 'home' && !state.here) state.here = state.own.at(-1);
 write();
 if (stage === 'place') { frame([...ways.map((o) => o.place), ...state.map.filter((p) => crossings(p) < 3)]); show(); }
 document.fonts?.ready.then(() => show());
