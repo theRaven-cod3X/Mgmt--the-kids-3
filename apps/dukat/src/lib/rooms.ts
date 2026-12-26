@@ -56,7 +56,15 @@ export function places(waits: Waits = {}, node = true): Place[] {
 			page('/network', t('The chain'), 'cubes'),
 			page('/network/validators', t('Validators'), 'node'),
 			page('/invite', t('Invitations'), 'heart')
-		])
+		]),
+		node
+			? place(t('Settings'), 'gear', [
+					page('/settings', t('Look and messages'), 'star'),
+					page('/settings/nodes', t('Set up nodes'), 'network'),
+					page('/settings/home', t('At home'), 'home'),
+					page('/settings/vps', t('A server (VPS)'), 'machine')
+				])
+			: { ...page('/settings', t('Settings'), 'gear'), pages: [] }
 	];
 }
 /** The pages that unfold below the creature. */

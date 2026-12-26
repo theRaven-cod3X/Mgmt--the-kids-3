@@ -14,7 +14,7 @@
 	const now = seasonOf(new Date());
 </script>
 
-<div class="head"><h1>{t('Settings')}</h1></div>
+<div class="head"><h1>{t('Look and messages')}</h1></div>
 <div class="set">
 	<div class="block">
 		<h2>{tongue === 'en' ? 'Language' : `${t('Language')} · Language`}</h2>

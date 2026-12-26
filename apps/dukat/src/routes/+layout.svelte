@@ -170,7 +170,7 @@
 		<div class="foot">
 			<p class="beat {beat.look}"><i></i>{beat.says}</p>
 			{#if app.node?.chainId}<p>{app.node.chainId}</p>{/if}
-			<p>{#if app.version.is}{t('Version {0}', app.version.is)} ·{' '}{/if}<a href="/settings" aria-current={here('/settings')}>{t('Settings')}</a></p>
+			{#if app.version.is}<p>{t('Version {0}', app.version.is)}</p>{/if}
 			<p>{t('Test coins. They are worth nothing, and nobody can buy or sell them.')}</p>
 		</div>
 	</div>
