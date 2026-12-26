@@ -408,7 +408,8 @@ func TestHowHardItIs(t *testing.T) {
 	}
 }
 
-func TestPipPlaysAsInTheGame(t *testing.T) {
+// A match from before the version "fairer-pip" is still worth what the game said then.
+func TestOldMatchesKeepTheirPoints(t *testing.T) {
 	t.Parallel()
 	r := rand.New(rand.NewSource(5))
 	var in []Match
@@ -423,7 +424,7 @@ func TestPipPlaysAsInTheGame(t *testing.T) {
 		return string(s)
 	}
 	for i := range 400 {
-		guess := "lives" // a match from before the version "fairer-pip" is still worth what the game says
+		guess := "lives"
 		if i%3 == 0 {
 			guess = "dies"
 		}
@@ -469,4 +470,61 @@ func TestPipPlaysAsInTheGame(t *testing.T) {
 	t.Log("winners", winners)
 	require.NotZero(t, winners["player"])
 	require.NotZero(t, winners["pip"])
+}
+
+// Pip's squares, his prophecy, every point and the end are those of public/duel.js.
+func TestPipPlaysAsInTheGame(t *testing.T) {
+	t.Parallel()
+	r := rand.New(rand.NewSource(6))
+	var in []Match
+	for i := range 400 {
+		s := anything(r)
+		if i%4 == 0 {
+			s = beginner(r)
+		}
+		in = append(in, Match{Small: string(s.small), Big: string(s.big), Color: uint32(1 + i%3), Guess: guesses[i%3], Seed: r.Uint32()})
+	}
+	type result struct {
+		Big, Guess, Truth, End string
+		You, Pip               uint32
+		Won                    *bool
+		Gen                    uint64
+	}
+	var want []result
+	js(t, `import { fromDigits, createWorld, population } from './life.js';
+		import { pipAnswers, placeMatch, matchResult } from './duel.js';
+		console.log(JSON.stringify(input.map((m) => {
+			const small = fromDigits(m.small), big = fromDigits(m.big), pip = pipAnswers(small, big, m.seed ?? 0);
+			const run = createWorld(placeMatch(small, big, { small: new Uint8Array(64), big: pip.big }, m.color)).finish();
+			const r = matchResult(run.board, m.guess, pip.guess, m.color, population(small) + population(big), population(pip.big));
+			return { Big: pip.big.join(''), Guess: pip.guess, Truth: r.truth, End: Array.from(run.board).join(''), You: r.you.points, Pip: r.pip.points, Won: r.won, Gen: run.gen };
+		})));`, in, &want)
+	winners := map[string]int{}
+	for i, m := range in {
+		board, generations := m.settle(m.Seed)
+		start := m.opening()
+		yours, his := lastSquares(m.Small, m.Big, m.PipBig)
+		require.Equal(t, []int{held(board, byte(m.Color)), held(board, pipCell)}, []int{yours, his}, "the fast way ends alike")
+		require.NotContains(t, m.PipSmall, "1", "the first board is the player's alone")
+		truth := ending(len(start)-held(start, 0), yours+his)
+		for j := range board {
+			board[j] += '0'
+		}
+		got := result{m.PipBig, m.PipGuess, truth, string(board), m.Points, m.PipPoints, nil, generations}
+		if m.Winner != "draw" {
+			won := m.Winner == "player"
+			got.Won = &won
+		}
+		require.Equal(t, want[i], got, i)
+		winners[m.Winner]++
+	}
+	t.Log("winners", winners)
+}
+
+func BenchmarkSettle(b *testing.B) {
+	s := beginner(rand.New(rand.NewSource(1)))
+	for b.Loop() {
+		m := Match{Small: string(s.small), Big: string(s.big), Color: 1, Guess: "same"}
+		m.settle(uint32(b.N))
+	}
 }

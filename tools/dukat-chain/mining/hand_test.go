@@ -1,6 +1,8 @@
 package mining
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"math/rand"
 	"testing"
 
@@ -142,4 +144,16 @@ func TestTheHeadHoldsTheDrawing(t *testing.T) {
 	require.NotEqual(t, first, grownHead("a", r))
 	require.Empty(t, Drawn(nil))
 	require.Len(t, Drawn(r.Drawing), 8)
+}
+
+// What Pip draws at a growth is part of the search for the next board. A change to it needs a version of its own, and a
+// growth somebody asked for before that would not be found any more.
+func TestPipDrawsAtAGrowthAsHeAlwaysDid(t *testing.T) {
+	all := sha256.New()
+	p := puzzle(2, 1)
+	p.Drawing = onField([][2]int{{40, 8}, {10, 45}, {50, 50}, {2, 60}}, pipShapes[2])
+	for nonce := range uint64(200) {
+		all.Write(p.answers(nonce))
+	}
+	require.Equal(t, "2b1dd22b02e2c717", hex.EncodeToString(all.Sum(nil)[:8]))
 }

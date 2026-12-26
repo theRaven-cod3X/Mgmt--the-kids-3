@@ -20,4 +20,6 @@ var versions = []step{
 	{name: "fairer-pip"},
 	// A member drawn by lot writes the case against each proposal (contracts/dao-jury).
 	{name: "the-lantern"},
+	// Pip looks for a close match, so that no drawing beats him nearly every time (../mining/pip.go).
+	{name: "close-matches"},
 }
