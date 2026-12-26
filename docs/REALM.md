@@ -160,7 +160,15 @@ A proof is bound to the chain, the wallet, the planet and the number of the walk
 
 **The map.** The chain keeps two hashes of a planet's map, one of its ground and one of the 4,096 starts. To work them out a computer has to look at every one of the 268 million squares, which is too slow for a block. So it is a job of the day that validators can choose, `maps` ([all jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)). What more than half of them agree on counts from the next day. Until a chain has its first map, nobody can walk unseen, and the page offers only the ordinary start.
 
-**What was measured** on a computer with four processor cores: the map 17 seconds, the first proof 18 to 31 seconds (it makes its keys and reads the map once), each later proof 2 to 5 seconds, checking 1.3 to 1.4 thousandths of a second. A proof has 584 bytes.
+**A helper.** A player with a slow computer can pick a validator whose computer makes the proof (`realm/helper.go`). Validators offer that with the job `proofs`, and the page lists them by name.
+
+1. The player's program seals the walk for this one computer and signs `MsgAskProof` with the sealed end. Two groše leave the wallet: the groš for the walk, and one for the helper. Both wait in the module's account.
+2. The helper's computer opens the walk, makes the proof and hands it in with `MsgHandProof`. When the chain accepts it, the validator gets its groš, and the player stands at the new place.
+3. If no proof comes for ten minutes, `MsgDropProof` gives the player both groše back. Until then the player begins no trip and no other walk there.
+
+**The helper learns the whole walk**: where it began, every step and where it ended. The page says so before the player signs, and afterwards it names the helper beside each place that it knows. The helper cannot lead the player elsewhere, because the end is settled first, and no other computer can take its groš. It could tell others what it learned, and nothing on the chain can stop that. So the player's own computer is the first choice on the page. The program that validators run keeps nothing of a walk and does not write it in its log. The treasury pays the network's fee for a helper's messages, at most 100 a day for each computer.
+
+**What was measured** on a computer with four processor cores: the map 17 seconds, the first proof 18 to 31 seconds (it makes its keys and reads the map once), each later proof 2 to 5 seconds, checking 1.3 to 1.4 thousandths of a second. A proof has 584 bytes. In a rehearsal the chain had a helper's first proof 22 seconds after the player asked. A sealed walk has 1,317 bytes, however far it goes.
 
 **What it rests on.** No part of the cryptography is our own.
 
@@ -168,6 +176,7 @@ A proof is bound to the chain, the wallet, the planet and the number of the walk
 | --- | --- | --- | --- | --- |
 | [gnark](https://github.com/Consensys/gnark) | 0.16.5 | Apache 2.0 | The proofs: PLONK over the curve BN254 | [Nine audits](https://github.com/Consensys/gnark/blob/v0.16.5/README.md#audits) from 2022 to 2024. One of June 2024, by OpenZeppelin, is about the PLONK prover and verifier. All are older than this version |
 | [gnark-crypto](https://github.com/Consensys/gnark-crypto) | the commit that gnark 0.16.5 names | Apache 2.0 | The curve, and the hash Poseidon2 | BN254 by Kudelski in 2022, its commitments (KZG) by Sigma Prime in 2024. Its makers call it “not fully audited” |
+| [Go's own `crypto/hpke`](https://pkg.go.dev/crypto/hpke) | the one of the Go version that builds the program, 1.26 or newer | BSD, 3 clauses | Seals a walk for a helper, by the public standard [RFC 9180](https://www.rfc-editor.org/rfc/rfc9180.html). Its key is a pair, X25519 and ML-KEM-768, because the chain keeps letters for good and a quantum computer may one day break the first | The parts below it (both kinds of keys, AES-GCM and HKDF) were in [the audit by Trail of Bits](https://go.dev/blog/tob-crypto-audit) in 2025. We know of none of this package itself, which is younger |
 | [gnark-ignition-verifier](https://github.com/Consensys/gnark-ignition-verifier) | 0.1.0 | Apache 2.0 | Checks the public numbers below, once, on a developer's computer | None that we know of |
 
 PLONK needs public numbers that somebody once made with a secret. They come from Aztec's Ignition ceremony of 2019 with 176 participants. They are safe if one of these threw their secret away. `realm/hidden/ceremony` downloads the first file, checks its checksum, that all points are on the curve and that they are the powers of one number. We did not check the whole chain of participants, 1.1 terabytes.
@@ -180,7 +189,7 @@ PLONK needs public numbers that somebody once made with a secret. They come from
 - The makers of gnark do not promise that a program beside it on the same computer learns nothing from how long it works.
 - The secrets lie in the wallet's own folder (`starts/`). Without them the way is lost, and nothing else.
 
-The proofs and hidden walks belong to the Groš room, the map of the planet to the Dukát room.
+The proofs, the hidden walks and the wishes for a helper belong to the Groš room, which jobs a validator offers to the main room, the map of the planet to the Dukát room.
 
 **The compass.** Before a trip the player chooses where it points: a monster, the deer with golden antlers, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
 
@@ -514,6 +523,9 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 | --- | --- |
 | `MsgSetOut` | Seals a wish to be set down by chance. The next block draws the place |
 | `MsgWalkHidden` | Goes on from a hidden start with a proof that shows neither the way nor its end |
+| `MsgAskProof` | Asks the computer of a validator for the proof of such a walk, sealed for it |
+| `MsgDropProof` | Takes that wish and its price back when no proof came for ten minutes |
+| `MsgOfferProofs`, `MsgHandProof` | A validator's computer gives its key for sealed walks, and hands in a proof |
 | `MsgTrip` | Plays a trip again and makes its NFTs |
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |

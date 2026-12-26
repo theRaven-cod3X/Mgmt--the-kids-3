@@ -296,7 +296,7 @@ func TestTheRegisterIsOneList(t *testing.T) {
 	for _, job := range []string{"train", "answer", "characters", "teach", "beep", "watch", "chronicle", "worlds", "gate", "maps", "weather", "story", "post"} {
 		require.Zero(t, c.send(k, offer(k, "", job)).Code, job)
 	}
-	require.Contains(t, c.send(k, offer(k, "", "mint")).Log, "the jobs are train, answer")
+	require.Contains(t, c.send(k, offer(k, "", "mint")).Log, "the jobs are train, proofs, answer")
 	// A watchdog alone has nothing to watch.
 	require.Zero(t, c.send(k, offer(k, "", "watch", "answer")).Code)
 	c.hour(1)

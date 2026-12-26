@@ -78,6 +78,7 @@ type Keeper struct {
 	// votes says whether somebody is a member of the Assembly with a vote. It lets each person in once.
 	votes func(ctx context.Context, who sdk.AccAddress) (bool, error)
 	maps  Agreements // unseen.go
+	help  Provers    // helper.go
 }
 
 func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Games, votes func(context.Context, sdk.AccAddress) (bool, error)) Keeper {
@@ -677,6 +678,13 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 		return nil, err
 	} else if found {
 		res.SettingOut = &out
+	}
+	wish, found, err := p.wish(ctx, who)
+	if err != nil {
+		return nil, err
+	}
+	if found {
+		res.Wish = &wish
 	}
 	res.Maps, err = p.groundMaps(ctx)
 	return res, err

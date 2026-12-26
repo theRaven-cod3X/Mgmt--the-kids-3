@@ -16,7 +16,8 @@ import (
 )
 
 // TestAWalletGoesOnUnseen lets a validator's computer map the planet as its job of a short day. Then a wallet is set down
-// on the page, goes on twice with proofs, and begins a trip where its way ended.
+// on the page, goes on twice with proofs, a third time with one that the validator's computer makes, and begins a trip where
+// its way ended.
 func TestAWalletGoesOnUnseen(t *testing.T) {
 	const day = 150
 	shortDays(t, "dukat/register.go", day)
@@ -38,7 +39,7 @@ func TestAWalletGoesOnUnseen(t *testing.T) {
 	home, operator := filepath.Join(t.TempDir(), "wallet"), sdk.ValAddress(key.PubKey().Address()).String()
 	helper, err := exec.Command(wallet, "helper", operator, "--home", home).Output()
 	require.NoError(t, err)
-	require.Empty(t, signAndSend(t, key, answers{"do": "offer_jobs", "jobs": []string{"maps"}, "to": string(bytes.TrimSpace(helper))}))
+	require.Empty(t, signAndSend(t, key, answers{"do": "offer_jobs", "jobs": []string{"maps", "proofs"}, "to": string(bytes.TrimSpace(helper))}))
 	said := &bytes.Buffer{}
 	work := exec.Command(wallet, "work", "--node", "http://"+v.rpc, "--home", home)
 	work.Stdout, work.Stderr = said, said
@@ -68,11 +69,18 @@ func TestAWalletGoesOnUnseen(t *testing.T) {
 	_, problem = visit(t, "/api/realm/unseen", answers{"address": me, "x": x + 400, "y": y})
 	require.Contains(t, problem, "cannot reach")
 
-	for i := range 2 {
+	for i := range 3 {
+		by := ""
+		if i == 2 {
+			helpers := look()["unseen"].(answers)["helpers"].([]any)
+			require.Len(t, helpers, 1)
+			by = helpers[0].(answers)["operator"].(string)
+			require.Equal(t, operator, by)
+		}
 		var made answers
 		steps := 0
 		for _, way := range [][2]int{{80, 0}, {0, 80}, {-80, 0}, {0, -80}, {30, 0}, {0, 30}, {-30, 0}, {0, -30}} {
-			ask := answers{"address": me, "x": x + way[0], "y": y + way[1]}
+			ask := answers{"address": me, "x": x + way[0], "y": y + way[1], "helper": by}
 			if made, problem = visit(t, "/api/realm/unseen", ask); problem != "" {
 				continue // water or snow
 			}
@@ -89,6 +97,14 @@ func TestAWalletGoesOnUnseen(t *testing.T) {
 		}
 		require.NotZero(t, steps)
 		require.Empty(t, signAndSend(t, key, answers{"do": "walk_hidden"}))
+		if by != "" {
+			began := time.Now()
+			require.True(t, assertWithin(3*time.Minute, func() bool {
+				time.Sleep(time.Second)
+				return look()["unseen"].(answers)["wish"] == nil
+			}), "the validator's computer hands in the proof")
+			t.Logf("the validator's computer took %s", time.Since(began))
+		}
 		nx, ny := at()
 		require.NotEqual(t, [2]int{x, y}, [2]int{nx, ny})
 		x, y = nx, ny

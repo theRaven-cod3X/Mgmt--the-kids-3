@@ -7,7 +7,8 @@ import "slices"
 //
 // Keeping blocks and growing the planet are not here, because every validator does both. Neither is the search for new
 // ground, a race which each of them can win (../mining/race.go). Training for a
-// task of the Assembly is paid by the task (training.go).
+// task of the Assembly is paid by the task (training.go), and proofs of hidden walks by the players who ask for them
+// (../realm/helper.go).
 
 // Day is how long a day of the jobs lasts, in seconds. A rehearsal is built with a shorter one.
 const Day = 86_400
@@ -26,6 +27,7 @@ const (
 	jobPost       = "post"
 	jobBeep       = "beep"
 	jobMaps       = "maps"
+	jobProofs     = "proofs"
 )
 
 // loose is how many places of a model's answer may differ from another computer's. Two processors now and then disagree
@@ -69,7 +71,7 @@ func dailyNamed(name string) (dailyJob, bool) {
 }
 
 func jobNames() []string {
-	names := []string{jobTrain}
+	names := []string{jobTrain, jobProofs}
 	for _, j := range daily {
 		names = append(names, j.name)
 	}

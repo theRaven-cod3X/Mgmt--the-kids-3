@@ -53,4 +53,6 @@ var versions = []step{
 	// The same game goes on up to a planet: every board from 512 by 512 on has its lanterns, its drawing and its answers, and
 	// the next one can be asked for when they are played (../mining/rounds.go).
 	{name: "wide-rounds"},
+	// A validator's computer that the player picks makes such a proof, for a groš once the chain accepts it (../realm/helper.go).
+	{name: "proof-helpers"},
 }

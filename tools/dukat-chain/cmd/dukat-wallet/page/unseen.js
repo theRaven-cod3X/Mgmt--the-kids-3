@@ -1,6 +1,7 @@
 // A hidden way on the page of the world: a small map to choose the end of the next walk on. dukat-wallet makes the proof on
-// this computer, and the chain learns only that somebody walked over open ground.
-import { $, ask, carry, page, tell, whyNot } from './keplr.js';
+// this computer, or the player picks a validator whose computer makes it and so learns the walk. The chain learns only that
+// somebody walked over open ground.
+import { $, ask, carry, el, page, press, tell, whyNot } from './keplr.js';
 
 export const FAR = 224; // so many steps has a walk at most
 const WIDE = 2 * FAR + 1, SEA = 1, SNOW = 7;
@@ -15,13 +16,35 @@ export function beside(dx, dy) {
 /** What keeps a player from walking to a square, or nothing. */
 export const barred = (tile) => (tile === undefined ? 'The map is still coming.' : tile <= SEA ? 'That is water. Nobody can walk there.' : tile === SNOW ? 'That is snow. Nobody can walk there.' : '');
 
+/** A helper's name. One that helps no longer has none. */
+export const named = (operator, helpers) => helpers?.find((h) => h.operator === operator)?.name || 'the validator you asked';
+
 /** Within the reach of one walk. */
 export const reach = (n) => Math.max(-FAR, Math.min(FAR, n));
 
 /** "with" gives the page's own things: the view of the world, the planet, a piece of the map, and prices in words. */
 export function hiding({ seen, planet, piece, land, price }) {
   const box = $('unseen'), map = $('unseen-map'), pen = map.getContext('2d'), go = $('unseen-go'), wrong = $('unseen-wrong');
+  const by = $('unseen-who'), learns = $('unseen-learns');
   let goal = [0, 0], at = null, busy = false;
+  const pay = (amount) => price((parseFloat(amount) || 0) + ' DUKT');
+
+  /** The choice of who makes the proof, and what a helper learns. */
+  function helped() {
+    const { helpers = [], fee, helpFee } = seen().setOut.unseen, was = by.value;
+    const items = [['', 'This computer'], ...helpers.map((h) => [h.operator, h.name])];
+    if (by.options.length !== items.length || items.some(([v, n], i) => by.options[i].value !== v || by.options[i].text !== n)) {
+      by.replaceChildren(...items.map(([value, n]) => Object.assign(el('option', {}, n), { value })));
+      by.value = helpers.some((h) => h.operator === was) ? was : '';
+    }
+    $('unseen-by').hidden = !helpers.length;
+    learns.hidden = !by.value;
+    const words = by.value ? 'The computer of ' + named(by.value, helpers) + ' learns where you walk, from the first step to the last. Nobody else does. It gets ' + pay(helpFee) + ' once the network has accepted its proof. If none comes for ten minutes, you can take everything back.' : '';
+    if (learns.textContent !== words) learns.textContent = words;
+    go.textContent = by.value ? 'Ask for the proof, ' + pay(parseFloat(fee) + parseFloat(helpFee)) : 'Go there unseen for ' + price(fee);
+  }
+  by.onchange = () => { wrong.hidden = true; helped(); };
+  $('wish-drop').onclick = (event) => press({ do: 'drop_proof', planet: planet() }, (_, fee) => tell('Your wish is back', 'So is what waited for the proof. The network’s fee was at most ' + fee + '.'))(event);
   const tile = (x, y) => piece(Math.floor(x / land) * land, Math.floor(y / land) * land, 1)?.tiles[(y % land) * land + (x % land)];
 
   function draw() {
@@ -53,13 +76,13 @@ export function hiding({ seen, planet, piece, land, price }) {
     if (busy) return;
     busy = go.disabled = true;
     wrong.hidden = true;
-    const wish = { address: page.me, planet: planet(), x: at.x + goal[0], y: at.y + goal[1] };
+    const wish = { address: page.me, planet: planet(), x: at.x + goal[0], y: at.y + goal[1], helper: by.value }, helper = by.value && named(by.value, seen().setOut.unseen.helpers);
     try {
-      $('unseen-words').textContent = 'This computer works out your proof. The first one can take a minute, later ones a few seconds.';
+      $('unseen-words').textContent = helper ? 'Your walk is being sealed for ' + helper + '.' : 'This computer works out your proof. The first one can take a minute, later ones a few seconds.';
       let got;
       while ((got = await ask('realm/unseen', wish)).making) await pause(1500);
-      $('unseen-words').textContent = 'The proof is ready. Your wallet asks you to sign.';
-      await carry({ do: 'walk_hidden', planet: wish.planet }, (_, fee) => { goal = [0, 0]; tell('You went on unseen', 'You walked ' + got.steps + ' steps. The network’s fee was at most ' + fee + '.'); });
+      $('unseen-words').textContent = (helper ? 'Your walk is sealed.' : 'The proof is ready.') + ' Your wallet asks you to sign.';
+      await carry({ do: 'walk_hidden', planet: wish.planet }, (_, fee) => { goal = [0, 0]; if (helper) tell('Your walk is with ' + helper, 'You go on as soon as its proof is there. The network’s fee was at most ' + fee + '.'); else tell('You went on unseen', 'You walked ' + got.steps + ' steps. The network’s fee was at most ' + fee + '.'); });
     } catch (e) {
       wrong.textContent = whyNot(e);
       wrong.hidden = false;
@@ -69,11 +92,18 @@ export function hiding({ seen, planet, piece, land, price }) {
   /** Shows the way, if one is under way. */
   return () => {
     const { unseen, place, state } = seen().setOut || {};
-    box.hidden = !unseen || state !== 'ready' || !place || $('chance').hidden || !unseen.left;
+    const wish = !$('chance').hidden && unseen?.wish;
+    $('wish').hidden = !wish;
+    if (wish) {
+      const words = 'The computer of ' + named(wish.operator, unseen.helpers) + ' works out the proof of your walk. That can take a few minutes.' + (wish.again ? ' If it doesn’t come, you can take your wish back in ' + Math.ceil(wish.again / 60) + (wish.again > 60 ? ' minutes.' : ' minute.') : ' You can wait on, or take your wish back with all you paid for it.');
+      if ($('wish-words').textContent !== words) $('wish-words').textContent = words;
+      $('wish-drop').hidden = wish.again > 0;
+    }
+    box.hidden = !unseen || Boolean(wish) || state !== 'ready' || !place || $('chance').hidden || !unseen.left;
     if (box.hidden) { at = null; return; }
     if (at?.x !== place.x || at?.y !== place.y) { goal = [0, 0]; at = place; }
     $('unseen-left').textContent = (unseen.walks ? 'You have gone on ' + unseen.walks + (unseen.walks === 1 ? ' time. ' : ' times. ') : '') + 'You can go on ' + unseen.left + (unseen.left === 1 ? ' more time.' : unseen.walks ? ' more times.' : ' times.');
-    go.textContent = 'Go there unseen for ' + price(unseen.fee);
+    helped();
     draw();
   };
 }

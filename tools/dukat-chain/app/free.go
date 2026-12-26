@@ -17,6 +17,7 @@ import (
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // Democracy is free (the Charter, Part I): voting, proposing, endorsing and serving cost a member nothing.
@@ -41,7 +42,7 @@ func (t treasuryPays) UseGrantedFees(ctx context.Context, granter, grantee sdk.A
 		return t.FeegrantKeeper.UseGrantedFees(ctx, granter, grantee, fee, msgs)
 	}
 	for _, msg := range msgs {
-		if operator, ok := dukat.DaysWork(msg); ok && len(msgs) == 1 && t.app.Dukat.MayReport(ctx, grantee, operator) == nil {
+		if operator, ok := computersWork(msg); ok && len(msgs) == 1 && t.app.Dukat.MayReport(ctx, grantee, operator) == nil {
 			return t.app.Dukat.CountFree(ctx, grantee)
 		}
 		if !decides(msg, grantee) {
@@ -56,6 +57,14 @@ func (t treasuryPays) UseGrantedFees(ctx context.Context, granter, grantee sdk.A
 		return sdkerrors.ErrUnauthorized.Wrap("the treasury pays the fees of members")
 	}
 	return t.app.Dukat.CountFree(ctx, grantee)
+}
+
+// computersWork names the validator whose computer sends a message, if it is one that such a computer sends for free.
+func computersWork(msg sdk.Msg) (operator string, ok bool) {
+	if operator, ok = dukat.DaysWork(msg); ok {
+		return operator, ok
+	}
+	return realm.ProofWork(msg)
 }
 
 // decides tells whether a message only speaks to the six contracts, and brings no coins.

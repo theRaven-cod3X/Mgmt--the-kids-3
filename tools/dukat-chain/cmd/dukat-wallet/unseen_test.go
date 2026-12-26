@@ -47,6 +47,13 @@ func TestAHiddenWayIsKept(t *testing.T) {
 	if v := keeping(dir).settingOut(w, "c", who, 0, p, now); v.State != "ready" || *v.Place != (realm.SetDown{X: 700, Y: 800}) {
 		t.Fatal(v)
 	}
+	have.Told = []told{{note[:], "op"}}
+	if err := all.keepSealed(who, have); err != nil {
+		t.Fatal(err)
+	}
+	if v := keeping(dir).settingOut(w, "c", who, 0, p, now); v.Unseen.Told != "op" {
+		t.Fatal("a helper knows this place", v.Unseen)
+	}
 	p.SettingOut.Note = secret[:]
 	if v := keeping(dir).settingOut(w, "c", who, 0, p, now); v.State != "lost" || v.Place != nil {
 		t.Fatal(v)

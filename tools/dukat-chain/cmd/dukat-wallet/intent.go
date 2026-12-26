@@ -82,8 +82,8 @@ type intent struct {
 	trip      *realm.MsgTrip   // trip: written by this program, never by the page
 	setOut    *realm.MsgSetOut // set_out: written by this program, which keeps the secret
 
-	unseen *realm.MsgWalkHidden // walk_hidden: the proof that this program made
-	Unseen bool                 `json:"unseen"` // set_out: for a hidden way
+	unseen sdk.Msg // walk_hidden: with the proof that this program made, or asking a helper for one
+	Unseen bool    `json:"unseen"` // set_out: for a hidden way
 
 	Ship   uint32         `json:"ship,omitempty"` // give_ship: its number
 	sail   *realm.MsgSail // sail: written by this program too

@@ -161,6 +161,55 @@ func (out *SettingOut) drawHidden(text []byte) error {
 	return err
 }
 
+// onWay is where a wallet is on its hidden way, if it can go on from there.
+func (p *site) onWay(ctx context.Context, who sdk.AccAddress) (out SettingOut, err error) {
+	found, err := p.load(ctx, p.settingOut(who), &out)
+	switch {
+	case err != nil:
+		return out, err
+	case !found || !out.Hidden || out.Used:
+		return out, sdkerrors.ErrInvalidRequest.Wrap("a hidden walk begins where chance set you down for one")
+	case len(out.Note) == 0:
+		return out, sdkerrors.ErrInvalidRequest.Wrap("the next block has to draw this place first")
+	case out.Walks >= WalksEach:
+		return out, sdkerrors.ErrInvalidRequest.Wrapf("a hidden way has %d walks at most. Begin your trip where you are", WalksEach)
+	}
+	return out, p.noWish(ctx, who)
+}
+
+// mapAt is the map for one height of the sea.
+func (p *site) mapAt(ctx context.Context, tide uint32) (GroundMap, error) {
+	maps, err := p.groundMaps(ctx)
+	if err != nil {
+		return GroundMap{}, err
+	}
+	i := slices.IndexFunc(maps, func(m GroundMap) bool { return m.Tide == tide })
+	if i < 0 {
+		return GroundMap{}, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen, and this proof used an old map")
+	}
+	return maps[i], nil
+}
+
+// goOn checks the proof of the next walk and writes down where it ended.
+func (p *site) goOn(ctx context.Context, who sdk.AccAddress, out SettingOut, to []byte, tide uint32, proof []byte) error {
+	if len(to) != len(hidden.Number{}) || len(proof) != hidden.ProofSize {
+		return sdkerrors.ErrInvalidRequest.Wrap("this is no proof of a walk")
+	}
+	m, err := p.mapAt(ctx, tide)
+	if err != nil {
+		return err
+	}
+	now := sdk.UnwrapSDKContext(ctx)
+	now.GasMeter().ConsumeGas(proofWork, "check a proof")
+	if err := hidden.Verify(hidden.Public{Map: hidden.Number(m.Ground), Starts: hidden.Number(m.Starts), From: hidden.Number(out.Note), To: hidden.Number(to),
+		First: out.Walks == 0, Bound: hidden.Bind(now.ChainID(), who.String(), p.Id, out.Walks+1)}, proof); err != nil {
+		return sdkerrors.ErrUnauthorized.Wrap(err.Error())
+	}
+	out.Note = to
+	out.Walks++
+	return p.save(ctx, p.settingOut(who), &out)
+}
+
 func (srv server) WalkHidden(ctx context.Context, msg *MsgWalkHidden) (*MsgWalkHiddenResponse, error) {
 	who, err := address("player", msg.Player)
 	if err != nil {
@@ -170,44 +219,18 @@ func (srv server) WalkHidden(ctx context.Context, msg *MsgWalkHidden) (*MsgWalkH
 	if err != nil {
 		return nil, err
 	}
-	var out SettingOut
-	found, err := srv.load(ctx, p.settingOut(who), &out)
-	switch {
-	case err != nil:
-		return nil, err
-	case !found || !out.Hidden || out.Used:
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("a hidden walk begins where chance set you down for one")
-	case len(out.Note) == 0:
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("the next block has to draw this place first")
-	case out.Walks >= WalksEach:
-		return nil, sdkerrors.ErrInvalidRequest.Wrapf("a hidden way has %d walks at most. Begin your trip where you are", WalksEach)
-	case len(msg.To) != len(hidden.Number{}) || len(msg.Proof) != hidden.ProofSize:
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("this is no proof of a walk")
-	}
-	maps, err := p.groundMaps(ctx)
+	out, err := p.onWay(ctx, who)
 	if err != nil {
 		return nil, err
 	}
-	i := slices.IndexFunc(maps, func(m GroundMap) bool { return m.Tide == msg.Tide })
-	if i < 0 {
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen, and this proof used an old map")
-	}
-	now := sdk.UnwrapSDKContext(ctx)
-	now.GasMeter().ConsumeGas(proofWork, "check a proof")
-	if err := hidden.Verify(hidden.Public{Map: hidden.Number(maps[i].Ground), Starts: hidden.Number(maps[i].Starts), From: hidden.Number(out.Note), To: hidden.Number(msg.To),
-		First: out.Walks == 0, Bound: hidden.Bind(now.ChainID(), who.String(), p.Id, out.Walks+1)}, msg.Proof); err != nil {
-		return nil, sdkerrors.ErrUnauthorized.Wrap(err.Error())
+	if err := p.goOn(ctx, who, out, msg.To, msg.Tide, msg.Proof); err != nil {
+		return nil, err
 	}
 	fee := math.NewInt(WalkFee)
 	if err := srv.bank.SendCoinsFromAccountToModule(ctx, who, ModuleName, coins(fee)); err != nil {
 		return nil, err
 	}
-	if err := srv.share(ctx, fee); err != nil {
-		return nil, err
-	}
-	out.Note = msg.To
-	out.Walks++
-	return &MsgWalkHiddenResponse{}, srv.save(ctx, p.settingOut(who), &out)
+	return &MsgWalkHiddenResponse{}, srv.share(ctx, fee)
 }
 
 // unveil checks where a hidden way ended.

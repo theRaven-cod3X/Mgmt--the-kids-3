@@ -15,7 +15,7 @@ import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles,
 import { chart, FIELD, forget, known, recall, SEED, uncover, uncovered, written } from './world.js';
 import { beside, bridging, covers, middleOf, present, standing, stoneOf } from './bridge.js';
 import { WILD } from './wild.js';
-import { hiding } from './unseen.js';
+import { hiding, named } from './unseen.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
@@ -1376,14 +1376,14 @@ function chance() {
   $('chance-words').textContent = {
     none: 'Chance picks a place in this world, on foot or, more rarely, on a raft near a coast. Find land, build your camp and come home.',
     waits: 'The next block draws your place. That takes a few seconds.',
-    ready: place && (at.unseen ? 'You stand on ' + landName(landOf(place)) + (at.unseen.walks ? ', and nobody else knows it.' : '. Go on unseen once, and then you can begin a trip.') : place.raft ? 'You are on a raft near ' + landName(landOf(place)) + '. Steer it to land and build your camp.' : 'You stand on ' + landName(landOf(place)) + ', with your animals at your side.'),
+    ready: place && (at.unseen ? 'You stand on ' + landName(landOf(place)) + (at.unseen.told ? '. Besides you, only the computer of ' + named(at.unseen.told, at.unseen.helpers) + ' knows it.' : at.unseen.walks ? ', and nobody else knows it.' : '. Go on unseen once, and then you can begin a trip.') : place.raft ? 'You are on a raft near ' + landName(landOf(place)) + '. Steer it to land and build your camp.' : 'You stand on ' + landName(landOf(place)) + ', with your animals at your side.'),
     lost: 'The secret of your place lies on another computer, so only that one can begin there.' + waits,
     used: at.again ? 'You have been there and back.' + waits : 'Chance can set you down somewhere new.',
   }[state];
   $('chance-who').textContent = at.unseen ? 'The chain knows only that you walk over open ground. Everybody learns the end of your way when you hand in a trip from there, and never the way.' : state === 'ready' ? 'Only you and this computer know where. Everybody learns it when you hand in the trip.' : 'Your wallet signs a sealed secret, and the next block adds its own part. So nobody can pick the place, and nobody else sees it.';
   $('chance-ask').hidden = state === 'ready' || state === 'waits' || at.again > 0;
   $('chance-ask').textContent = 'Set me down for ' + inGros(at.fee);
-  $('chance-go').hidden = state !== 'ready' || at.unseen?.walks === 0;
+  $('chance-go').hidden = state !== 'ready' || at.unseen?.walks === 0 || Boolean(at.unseen?.wish);
   $('chance-go').textContent = at.unseen ? 'Begin my trip here' : 'Begin there';
   $('hide').hidden = $('chance-ask').hidden || !at.mayHide;
   $('hide-ask').textContent = 'Set me down unseen for ' + inGros(at.fee);
@@ -1401,7 +1401,7 @@ $('chance-go').onclick = () => { if (settled()) $('start').value = SEALED; targe
 function steps() {
   const mine = seen.lands.filter((l) => l.mine), awake = mine.filter((l) => !l.asleep);
   const able = (cost, have) => cost && GOODS.every((k) => Number(have[k] || 0) >= Number(cost[k] || 0));
-  const step = page.me && seen.reached && !mine.length && ['ready', 'none'].includes(seen.setOut?.state) ? (settled() ? (seen.setOut.unseen ? 'Go on unseen, or begin your trip where you are.' : 'Chance has set you down. Begin your trip there.') : 'Let chance set you down somewhere that only you know.')
+  const step = page.me && seen.reached && !mine.length && ['ready', 'none'].includes(seen.setOut?.state) ? (settled() ? (seen.setOut.unseen?.wish ? 'A validator’s computer proves your walk. Wait for it.' : seen.setOut.unseen ? 'Go on unseen, or begin your trip where you are.' : 'Chance has set you down. Begin your trip there.') : 'Let chance set you down somewhere that only you know.')
     : !page.me || !Number(seen.trips) ? ''
     : !seen.patron ? 'Choose a god as your patron.'
       : answers(talk(mineHere()) || newTalk()).length ? patronHere().name + ' has something to tell you. Touch “Patron”.'

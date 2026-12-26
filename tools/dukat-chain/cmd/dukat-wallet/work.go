@@ -36,6 +36,7 @@ var jobs = []job{
 	{"chronicle", "keep every block since the first"},
 	{"story", "tell the day's news"},
 	{"maps", "map the first planet for hidden ways"},
+	{"proofs", "prove hidden walks for players who pick this computer, for a groš each"},
 	{"beep", "choose Beep's plans for tomorrow's lantern games"},
 	{"teach", "teach Pip's model in the background"},
 	{"train", "teach Pip's model when the Assembly posts a task"},

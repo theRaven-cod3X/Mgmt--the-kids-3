@@ -23,7 +23,7 @@ import (
 )
 
 // Hidden ways (../../realm/unseen.go). This program works out the map and makes the proofs on this computer. Where the
-// player is never leaves it.
+// player is never leaves it, unless the player asks a validator's computer for the proof (prover.go).
 
 // terrain is a planet as a proof needs it.
 type terrain struct {
@@ -133,11 +133,13 @@ const keptStops = 8
 
 // unseen is one wallet's hidden way, as this program sees it.
 type unseen struct {
+	planet uint32
 	number uint32 // of the walk that a proof is for
+	helper string // the validator whose computer is asked, or nobody
 	from   hidden.Place
 	tide   uint32
 	goal   hidden.Place // where the page wants to go
-	made   *realm.MsgWalkHidden
+	made   sdk.Msg
 	steps  int
 	err    error
 	done   chan struct{}
@@ -191,6 +193,11 @@ type unseenView struct {
 	Left  uint32 `json:"left"`
 	Steps int    `json:"steps"` // at most, of one walk
 	Fee   string `json:"fee"`
+	// Helpers can make the proof instead, for HelpFee more. Wish is the proof that one of them works on.
+	Helpers []helperView `json:"helpers,omitempty"`
+	HelpFee string       `json:"helpFee"`
+	Wish    *wishView    `json:"wish,omitempty"`
+	Told    string       `json:"told,omitempty"` // the helper that knows this place too
 }
 
 // goUnseen makes the proof of a walk towards a place. The page asks again until it is there, because that takes a while.
@@ -200,6 +207,7 @@ func (all *walks) goUnseen(r *http.Request, c *chain) (any, error) {
 		Planet  uint32 `json:"planet"`
 		X       int    `json:"x"`
 		Y       int    `json:"y"`
+		Helper  string `json:"helper"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 		return nil, errors.New("this request cannot be read")
@@ -223,6 +231,15 @@ func (all *walks) goUnseen(r *http.Request, c *chain) (any, error) {
 	if out.Walks >= realm.WalksEach {
 		return nil, errors.New("your hidden way is over. Begin your trip where you are")
 	}
+	if p.Wish != nil {
+		return nil, errors.New("a validator's computer is still making your last proof")
+	}
+	var helper *realm.ProofHelper
+	if ask.Helper != "" {
+		if helper, err = c.helper(r.Context(), ask.Helper); err != nil {
+			return nil, err
+		}
+	}
 	w := c.worldOf(now)
 	m, ok := mapFor(p.Maps, w.Tide)
 	if !ok {
@@ -238,7 +255,7 @@ func (all *walks) goUnseen(r *http.Request, c *chain) (any, error) {
 	}
 	from, goal := hidden.Place{X: int(at.X), Y: int(at.Y)}, hidden.Place{X: ask.X, Y: ask.Y}
 	u := all.unseen[who.String()]
-	if u == nil || u.goal != goal || u.number != out.Walks+1 || u.from != from || u.tide != m.Tide {
+	if u == nil || u.goal != goal || u.helper != ask.Helper || u.planet != ask.Planet || u.number != out.Walks+1 || u.from != from || u.tide != m.Tide {
 		if u != nil {
 			select {
 			case <-u.done:
@@ -256,9 +273,29 @@ func (all *walks) goUnseen(r *http.Request, c *chain) (any, error) {
 		if salt == nil {
 			walk.Secret, walk.Chance = all.secret(who.String(), c.ChainID, ask.Planet, out), out.Chance
 		}
-		u = &unseen{number: out.Walks + 1, from: from, tide: m.Tide, goal: goal, steps: len(way) - 1, done: make(chan struct{})}
+		u = &unseen{planet: ask.Planet, helper: ask.Helper, number: out.Walks + 1, from: from, tide: m.Tide, goal: goal, steps: len(way) - 1, done: make(chan struct{})}
+		if helper != nil {
+			msg, err := asked(walk, c.ChainID, who, u, helper)
+			if err != nil {
+				return nil, err
+			}
+			if err := all.keepStop(who.String(), c.ChainID, ask.Planet, walk, msg.To); err != nil {
+				return nil, err
+			}
+			have := all.sealed(who.String(), c.ChainID)
+			for _, note := range [][]byte{out.Note, msg.To} {
+				have.Told = append(have.Told, told{note, helper.Operator})
+			}
+			have.Told = have.Told[max(0, len(have.Told)-2*realm.WalksEach):]
+			if err := all.keepSealed(who.String(), have); err != nil {
+				return nil, err
+			}
+			u.made = msg
+			close(u.done)
+		} else {
+			go all.prove(u, w, m, walk, c.ChainID, who)
+		}
 		all.unseen[who.String()] = u
-		go all.prove(u, w, m, walk, c.ChainID, who, ask.Planet)
 	}
 	select {
 	case <-u.done:
@@ -272,43 +309,47 @@ func (all *walks) goUnseen(r *http.Request, c *chain) (any, error) {
 	return object{"making": false, "steps": u.steps}, nil
 }
 
-func (all *walks) prove(u *unseen, w realm.World, m realm.GroundMap, walk hidden.Walk, chain string, who sdk.AccAddress, planet uint32) {
+func (all *walks) prove(u *unseen, w realm.World, m realm.GroundMap, walk hidden.Walk, chain string, who sdk.AccAddress) {
 	defer close(u.done)
 	t := terrainOf(all.dir, w)
 	if u.err = t.err; u.err != nil {
 		return
 	}
-	ground, starts := t.ground.Root(), t.starts.Root()
-	if !bytes.Equal(ground[:], m.Ground) || !bytes.Equal(starts[:], m.Starts) {
-		u.err = errors.New("the validators agreed on another map than this computer sees. Nothing was signed. Try again tomorrow")
+	if !t.is(m) {
+		u.err = errors.New(errOtherMap.Error() + ". Nothing was signed. Try again tomorrow")
 		return
 	}
-	proof, public, err := prove.Prove(t.ground, t.starts, walk, hidden.Bind(chain, who.String(), planet, u.number))
+	proof, public, err := prove.Prove(t.ground, t.starts, walk, hidden.Bind(chain, who.String(), u.planet, u.number))
 	if u.err = err; err != nil {
 		return
 	}
-	end := walk.Path[len(walk.Path)-1]
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
-	have, key := all.sealed(who.String(), chain), planetKey(planet)
-	stops := append(slices.Clone(have.Stops[key]), stop{end.X, end.Y, public.To[:], walk.NewSalt})
+	if u.err = all.keepStop(who.String(), chain, u.planet, walk, public.To[:]); u.err == nil {
+		u.made = &realm.MsgWalkHidden{Player: who.String(), Planet: u.planet, To: public.To[:], Tide: m.Tide, Proof: proof}
+	}
+}
+
+// keepStop writes down where a walk ends, before anybody signs it. The caller holds the lock.
+func (all *walks) keepStop(address, chain string, planet uint32, walk hidden.Walk, note []byte) error {
+	end := walk.Path[len(walk.Path)-1]
+	have, key := all.sealed(address, chain), planetKey(planet)
+	stops := append(slices.Clone(have.Stops[key]), stop{end.X, end.Y, note, walk.NewSalt})
 	if have.Stops == nil {
 		have.Stops = map[string][]stop{}
 	}
 	have.Stops[key] = stops[max(0, len(stops)-keptStops):]
-	if u.err = all.keepSealed(who.String(), have); u.err == nil {
-		u.made = &realm.MsgWalkHidden{Player: who.String(), Planet: planet, To: public.To[:], Tide: m.Tide, Proof: proof}
-	}
+	return all.keepSealed(address, have)
 }
 
-// walked is the message of the proof that was made last.
-func (all *walks) walked(address string, planet uint32) (*realm.MsgWalkHidden, error) {
+// walked is the message with the proof that was made last, or the one that asks a helper for it.
+func (all *walks) walked(address string, planet uint32) (sdk.Msg, error) {
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	if u := all.unseen[address]; u != nil {
 		select {
 		case <-u.done:
-			if u.made != nil && u.made.Planet == planet {
+			if u.made != nil && u.planet == planet {
 				return u.made, nil
 			}
 		default:

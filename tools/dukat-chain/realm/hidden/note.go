@@ -89,3 +89,16 @@ func Note(p Place, salt []byte) (Number, error) {
 	}
 	return pair(p.number(), s), nil
 }
+
+// IsNumber tells whether these bytes are one.
+func IsNumber(b []byte) bool {
+	_, err := read(b)
+	return err == nil
+}
+
+const (
+	// LetterKey is how long the key is with which a walk is sealed for a helper (prove/letter.go), and LetterSize how
+	// long every such letter is, so that it does not tell how far the walk goes.
+	LetterKey  = 1184 + 32
+	LetterSize = 1088 + 32 + 16 + 1 + 2*32 + 4 + Steps/2
+)
