@@ -192,7 +192,7 @@
 {/if}
 <Sign />
 {#if renewing}
-	<Form title={t('Open the new version?')} go={t('Open it')} act={versionOpen} onclose={() => (renewing = false)}>
+	<Form is="grows" title={t('Open the new version?')} go={t('Open it')} act={versionOpen} onclose={() => (renewing = false)}>
 		<p>{t('Another version of this app was installed while this window was open. This window closes, and the new one opens.')}</p>
 		<p class="quiet">{t('Your node goes on, and your wallets stay as they are. If you are on a trip in the big world, hand it in first, because it ends with this window.')}</p>
 	</Form>

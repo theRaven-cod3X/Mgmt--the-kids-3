@@ -26,6 +26,7 @@
 
 {#if s}
 	<Dialog
+		is={s.stage === 'landed' ? 'stands' : s.stage === 'failed' ? 'nope' : s.stage === 'locked' ? 'unlock' : s.stage === 'sending' ? 'letter' : s.stage === 'writing' ? 'time' : 'paper'}
 		title={s.stage === 'landed' ? s.title : s.stage === 'failed' ? t('Not done') : s.stage === 'locked' ? t('Unlock your wallets') : s.stage === 'sending' ? t('On its way') : s.stage === 'writing' ? t('One moment') : t('Sign this?')}
 		stay={s.stage === 'sending'}
 		onclose={() => app.endSigning()}

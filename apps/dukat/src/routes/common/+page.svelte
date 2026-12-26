@@ -4,6 +4,7 @@
 	import type { Games, Grant, Honour, Matter, Senate } from '#lib/types.ts';
 	import { day, moment, short, until } from '#lib/words.ts';
 	import { heard, nice, t } from '#lib/tongue.ts';
+	import Banner from '#lib/ui/Banner.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import Mosaic from '#lib/ui/Mosaic.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
@@ -62,25 +63,25 @@
 {#snippet games(g: Games, now: boolean)}
 	{const over = $derived(g.closes <= app.now)}
 	<div class="block">
-		<h2>{now ? t('The Games of Life') : t('The Games before')}</h2>
+		<Banner is="wreath" /><h2>{now ? t('The Games of Life') : t('The Games before')}</h2>
 		<p class="quiet">{t('These belong to {0}.', terms(g.term))} {g.on ? t('They are open for {0} more.', until(g.closes, app.now)) : over ? t('They closed on {0}.', time(g.closes)) : t('They open in {0}, on {1}, and last {2} days.', until(g.opens, app.now), time(g.opens), civic?.rules.games_days ?? 0)} {t('Three contests, a wreath for each, and never a coin.')}</p>
 	</div>
 	<div class="cols contests">
 		<div class="block">
-			<h3>{t('The long life')}</h3>
+			<Banner is="time" /><h3>{t('The long life')}</h3>
 			<p class="quiet">{t('Whose world lives through the most generations before it settles?')}</p>
 			<ol class="ranks">{#each g.long_life.slice(0, 5) as x (x.world)}<li><b>{who(x.by, senate)}</b> {t('{0|generation|generations}', x.generations)}</li>{:else}<li class="quiet none">{t('No entry yet.')}</li>{/each}</ol>
 			{#if g.on && me && look?.member}<div class="acts"><button class="go" onclick={() => (entering = { event: 'long_life' })}>{t('Enter a world')}</button></div>{/if}
 		</div>
 		<div class="block">
-			<h3>{t('The shared world')}</h3>
+			<Banner is="grows" /><h3>{t('The shared world')}</h3>
 			<p class="quiet">{t('Which world do the most members grow together?')}</p>
 			<ol class="ranks">{#each g.shared_world.slice(0, 5) as x (x.world)}<li><b>{t('{0|member|members}', x.members.length)}</b> {x.world.slice(0, 6)}, {t('{0|generation|generations}', x.generations)}</li>{:else}<li class="quiet none">{t('No entry yet.')}</li>{/each}</ol>
 			{#if g.on && me && look?.member}<div class="acts"><button class="go" onclick={() => (entering = { event: 'shared_world' })}>{t('Enter a world')}</button></div>{/if}
 		</div>
 	</div>
 	<div class="block">
-		<div class="between">
+		<Banner is="mosaic" /><div class="between">
 			<h3>{t('The mosaics')}</h3>
 			{#if g.on && me && look?.member && !g.mosaics.some((m) => m.by === me)}<button class="go" onclick={() => (drawing = true)}>{t('Make a mosaic')}</button>{/if}
 		</div>
@@ -119,6 +120,7 @@
 		{#each civic.games.slice(1).filter((g) => g.long_life.length + g.shared_world.length + g.mosaics.length) as g (g.term)}<details><summary>{t('The Games of {0}', terms(g.term))}</summary><div class="stack" style="margin-top:12px">{@render games(g, false)}</div></details>{/each}
 	</div>
 {:else if view === 'grants'}
+	<Banner is="pay" />
 	<p class="quiet" style="margin-bottom:14px">{t('Each of the 27 fields has the same small part of the treasury for a year. The Assembly passes a programme of grants. Half is paid at once, and half when the work is published for everyone.')}</p>
 	<ul class="list">
 		{#each civic.grants as g (g.id)}
@@ -147,7 +149,7 @@
 			<ul class="honours">{#each civic.earned as h (h.honour + h.fact)}<li class="block"><span class="medal"><Pixels icon={icon(h)} size={30} /></span><div><h3>{heard(h.name)}</h3><p class="quiet">{heard(h.for)}</p></div><button class="go" onclick={() => app.sign({ do: 'claim', honour: h.honour, fact: h.fact }, t('{0} is yours', heard(h.name)))}>{t('Take it')}</button></li>{/each}</ul>
 		{/if}
 		<section style={civic.earned.length ? '' : 'margin-top:0'}>
-			<h2>{t('Your honours')}</h2>
+			<Banner is="medal" /><h2>{t('Your honours')}</h2>
 			<ul class="honours">
 				{#each civic.honours as h (h.honour + h.fact)}
 					<li class={h.ended ? 'block' : 'block done'}><span class="medal"><Pixels icon={icon(h)} size={30} /></span><div><h3>{heard(h.name)}</h3><p class="quiet">{heard(h.for)} · {time(h.at)}{h.ended === 'renounced' ? '. ' + t('You gave it back') : h.ended ? '. ' + t('A jury struck it') : ''}</p></div>{#if !h.ended}<button onclick={() => (giving = h)}>{t('Give back')}</button>{/if}</li>
@@ -159,14 +161,14 @@
 {/if}
 
 {#if entering}
-	<Form title={entering.event === 'long_life' ? t('Enter the long life') : t('Enter the shared world')} go={t('Go on')} act={enter} onclose={() => (entering = null)}>
+	<Form is={entering.event === 'long_life' ? 'wreath' : 'grows'} title={entering.event === 'long_life' ? t('Enter the long life') : t('Enter the shared world')} go={t('Go on')} act={enter} onclose={() => (entering = null)}>
 		<p class="quiet">{entering.event === 'long_life' ? t('A world that you brought to the chain while the Games are on, and that settled. Your best one counts.') : t('A world that you helped to grow while the Games are on. Everyone who grew it shares the wreath.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('Which world?')}<small>{t('Its ID on this chain, 64 letters and digits. “Your worlds” has a button that copies it')}</small><input bind:value={world} required autocomplete="off" spellcheck="false" autocapitalize="none" autofocus /></label>
 	</Form>
 {/if}
 {#if drawing}
-	<Form title={t('Your mosaic')} go={t('Go on')} disabled={!squares.some(Boolean)} act={hang} onclose={() => (drawing = false)}>
+	<Form is="mosaic" title={t('Your mosaic')} go={t('Go on')} disabled={!squares.some(Boolean)} act={hang} onclose={() => (drawing = false)}>
 		<div class="inks" role="radiogroup" aria-label={t('Colour')}>{#each INKS as c, i (c)}<label title={t(COLOURS[i])}><input type="radio" name="ink" value={i + 1} bind:group={ink} aria-label={t(COLOURS[i])} /><span style:background={c}></span></label>{/each}</div>
 		<Mosaic bind:squares draw {ink} label={t('Your mosaic, sixteen by sixteen squares')} />
 		<label>{t('Its title')}<input bind:value={title} required maxlength="60" autocomplete="off" /></label>
@@ -174,15 +176,15 @@
 	</Form>
 {/if}
 {#if delivering}
-	<Form title={t('Publish the work')} go={t('Go on')} act={deliver} onclose={() => (delivering = null)}>
+	<Form is="letter" title={t('Publish the work')} go={t('Go on')} act={deliver} onclose={() => (delivering = null)}>
 		<p class="quiet">{delivering.purpose}. {t('Members have a week to look at it and to object. Then the second half follows.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('Where can everyone find it?')}<input bind:value={link} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="https://" autofocus /></label>
 	</Form>
 {/if}
-{#if objecting}<Form title={objecting.title} go={t('Go on')} act={object} onclose={() => (objecting = null)}><p>{objecting.asks}</p></Form>{/if}
+{#if objecting}<Form is="exam" title={objecting.title} go={t('Go on')} act={object} onclose={() => (objecting = null)}><p>{objecting.asks}</p></Form>{/if}
 {#if giving}
-	<Form title={t('Give it back?')} go={t('Go on')} danger onclose={() => (giving = null)} act={async () => { const h = giving!; giving = null; await app.sign({ do: 'renounce', honour: h.honour, fact: h.fact }, t('Given back')); }}>
+	<Form is="medal" title={t('Give it back?')} go={t('Go on')} danger onclose={() => (giving = null)} act={async () => { const h = giving!; giving = null; await app.sign({ do: 'renounce', honour: h.honour, fact: h.fact }, t('Given back')); }}>
 		<p>{t('“{0}” ends for good. The record keeps that you had it and gave it back.', heard(giving.name))}</p>
 	</Form>
 {/if}

@@ -12,18 +12,19 @@
 		dot?: number;
 		/** The step or the age that it shows. The clock begins anew with each. */
 		at?: number;
+		of?: number;
 		walks?: boolean;
 		/** Lies over something else, so that it has no edge of its own. */
 		over?: boolean;
 	};
-	let { name, high = 40, dot = 3, at = 0, walks = false, over = false }: Props = $props();
+	let { name, high = 40, dot = 3, at = 0, of, walks = false, over = false }: Props = $props();
 
 	const EACH = 90;
 	/** How many squares a picture needs from side to side. On a phone its squares are smaller instead. */
 	const wide = $derived(name === 'journey' ? 190 : 108);
 	/** A moment in which every picture has something to show. */
 	const STILL = 2300;
-	const draw = (b: Brush) => (name === 'parade' ? parade(b) : name === 'stroll' ? stroll(b) : name in SCENES ? SCENES[name as SceneName](b, at) : alone(b, name as Animal, walks));
+	const draw = (b: Brush) => (name === 'parade' ? parade(b) : name === 'stroll' ? stroll(b) : name in SCENES ? SCENES[name as SceneName](b, at, of) : alone(b, name as Animal, walks));
 
 	function scene(canvas: HTMLCanvasElement) {
 		const ctx = canvas.getContext('2d')!;

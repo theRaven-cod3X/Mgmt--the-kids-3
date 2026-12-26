@@ -32,7 +32,7 @@
 	}
 </script>
 
-<Form title={open ? t('The same paper again') : e.vote === 2 ? t('Your ballot for the runoff') : t('Your ballot')} go={t('Go on')} disabled={!paper} {act} {onclose}>
+<Form is="ballot" title={open ? t('The same paper again') : e.vote === 2 ? t('Your ballot for the runoff') : t('Your ballot')} go={t('Go on')} disabled={!paper} {act} {onclose}>
 	{#if open}<p class="quiet">{t('Tick what you ticked then. The chain compares it with your sealed ballot, and a wrong paper changes nothing.')}</p>
 	{:else}<p class="quiet">{e.vote === 2 ? t('One of the two for each seat.') : t('Tick everyone you find fit, as many as you like.')} {t('It goes out sealed. Until the vote closes you can hand in another one, and the last one counts.')}</p>{/if}
 	{#each seats as s (s)}

@@ -2,11 +2,14 @@
 	// A form in a dialog: its fields, what went wrong, and the two buttons.
 	import type { Snippet } from 'svelte';
 	import { whyNot } from '#lib/api.ts';
+	import type { SceneName } from '#lib/scenes.ts';
 	import Dialog from './Dialog.svelte';
 	import { t } from '#lib/tongue.ts';
 
 	type Props = {
 		title: string;
+		/** The picture above the title. */
+		is?: SceneName;
 		go: string;
 		wait?: string;
 		danger?: boolean;
@@ -16,7 +19,7 @@
 		act: () => Promise<unknown>;
 		children?: Snippet;
 	};
-	let { title, go, wait = t('One moment'), danger = false, disabled = false, onclose, act, children }: Props = $props();
+	let { title, is, go, wait = t('One moment'), danger = false, disabled = false, onclose, act, children }: Props = $props();
 	let wrong = $state('');
 	let busy = $state(false);
 
@@ -35,7 +38,7 @@
 	}
 </script>
 
-<Dialog {title} {onclose} stay={busy}>
+<Dialog {title} {is} {onclose} stay={busy}>
 	<form onsubmit={submit} oninput={() => (wrong = '')}>
 		{@render children?.()}
 		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}

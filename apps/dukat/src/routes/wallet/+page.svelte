@@ -77,7 +77,7 @@
 
 {#if open === 'stake'}<StakeForm how="stake" onclose={close} />{/if}
 {#if open === 'send'}
-	<Form title={t('Send')} go={t('Go on')} act={send} onclose={close}>
+	<Form is="pay" title={t('Send')} go={t('Go on')} act={send} onclose={close}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('To')}<small>{t('An address that starts with dukat1 or cosmos1')}</small><input bind:value={to} required autofocus autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 		{#if known.length}<label>{t('Or somebody this app knows')}<select value={known.some((k) => k.address === to) ? to : ''} onchange={(e) => (to = e.currentTarget.value)}><option value="">{t('Choose')}</option>{#each known as k (k.address)}<option value={k.address}>{k.name}</option>{/each}</select></label>{/if}
@@ -86,7 +86,7 @@
 	</Form>
 {/if}
 {#if open === 'receive' && app.me}
-	<Form title={t('Receive')} go={t('Done')} act={async () => {}} onclose={close}>
+	<Form is="pay" title={t('Receive')} go={t('Done')} act={async () => {}} onclose={close}>
 		<p class="quiet">{t('Give this address to whoever sends you test coins. It is no secret.')}</p>
 		<div class="address"><code>{app.me.address}</code><Copy text={app.me.address} /></div>
 		<p class="quiet small">{t('The same wallet, as programs show it that know only Cosmos addresses:')}</p>

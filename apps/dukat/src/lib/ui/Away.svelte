@@ -15,7 +15,7 @@
 	const close = () => (play.away = null);
 </script>
 
-<Dialog title={t('While you were away')} onclose={close}>
+<Dialog is="sleeps" title={t('While you were away')} onclose={close}>
 	<p class="quiet">{t('You were gone for {0}.', away.gone)}</p>
 	<Lighthouse />
 	<ol class="film-lines" aria-live="polite">{#each away.news.slice(0, shown) as n (n.text)}<li class={{ care: n.care }}>{n.text}</li>{/each}</ol>

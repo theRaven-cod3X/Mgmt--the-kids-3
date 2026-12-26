@@ -27,7 +27,7 @@
 	}
 </script>
 
-<Form {title} go={t('Go on')} {act} {onclose} disabled={how === 'move' && !targets.length}>
+<Form is={how === 'stake' ? 'lay' : how === 'move' ? 'moves' : 'time'} {title} go={t('Go on')} {act} {onclose} disabled={how === 'move' && !targets.length}>
 	<p class="quiet">
 		{#if how === 'stake'}{t('A stake helps a validator and earns a part of its pay. If the validator signs two different blocks, 5% of your stake is lost. You can take it back at any time, and it is free 21 days later.')} {t('If the validator stays away for too long, you lose 0.1% of your stake. The second time within one year it is 1%, and after that 5%.')}
 		{:else if how === 'unstake'}{t('It earns nothing from now on, and it is free after 21 days.')}

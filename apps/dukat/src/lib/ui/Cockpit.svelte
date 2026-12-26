@@ -6,6 +6,7 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { path } from '#lib/tiny.ts';
 	import { count, moment, square, until } from '#lib/words.ts';
+	import Banner from './Banner.svelte';
 	import Fossil from './Fossil.svelte';
 	import Lighthouse from './Lighthouse.svelte';
 	import Pixels from './Pixels.svelte';
@@ -95,7 +96,7 @@
 <div class="block"><Lighthouse /></div>
 
 <div class="block">
-	<div class="between"><h2>{t('Finished blocks')}</h2><a class="more" href="/museum">{t('{0} of {1} kinds found', play.facts.kinds, SPECIES.length)}</a></div>
+	<Banner is="stands" /><div class="between"><h2>{t('Finished blocks')}</h2><a class="more" href="/museum">{t('{0} of {1} kinds found', play.facts.kinds, SPECIES.length)}</a></div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<ol class="train" style="margin-top:14px" aria-label={t('The newest blocks, the last one at the end')}>
 		{#each blocks as b (b.height)}<li class={b.ours ? 'ours' : b.signed ? 'signed' : ''} title={what(b)}><span class="hush">{what(b)}</span>{#if b.txs}<i aria-hidden="true">{b.txs}</i>{/if}</li>{:else}<li class="none">{node?.running ? t('The blocks come here.') : t('Start the node, and the blocks come here.')}</li>{/each}
@@ -108,7 +109,7 @@
 </div>
 
 <div class="block">
-	<h2>{t('The search for your world')}</h2>
+	<Banner is="mining" /><h2>{t('The search for your world')}</h2>
 	<p class="quiet" style="margin-top:6px">{t('A validator signs blocks and does not solve them. What your computer can solve is a bigger board for a world.')}</p>
 	{#if search}
 		<h3 style="margin-top:14px">{t('World {0}', search.world.slice(0, 6))}</h3>

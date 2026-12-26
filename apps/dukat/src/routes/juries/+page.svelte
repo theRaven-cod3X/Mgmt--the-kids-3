@@ -94,7 +94,7 @@
 {/if}
 
 {#if bringing && juries}
-	<Form title={t('Bring a case')} go={t('Go on')} act={bring} onclose={() => (bringing = false)}>
+	<Form is="exam" title={t('Bring a case')} go={t('Go on')} act={bring} onclose={() => (bringing = false)}>
 		<p class="quiet">{t('You can have one open case at a time, and you do not sit on its jury. To stop a proposal, use the button on it.')}</p>
 		<fieldset class="pick"><legend>{t('What is it about?')}</legend>
 			<label><input type="radio" name="about" value="fact" bind:group={f.about} /><span>{t('A fact about a world')}</span></label>
@@ -111,7 +111,7 @@
 	</Form>
 {/if}
 {#if advising}
-	<Form title={t('Your advice')} go={t('Go on')} act={advise} onclose={() => (advising = null)}>
+	<Form is="letter" title={t('Your advice')} go={t('Go on')} act={advise} onclose={() => (advising = null)}>
 		<p class="quiet">{heard(advising.question)}</p>
 		<fieldset class="pick three"><legend>{t('What do you advise the Assembly?')}</legend>
 			{#each [['true', t('For it')], ['false', t('Against it')], ['between', t('In between')]] as [is, says] (is)}<label><input type="radio" name="advice" value={is} bind:group={advice} /><span>{says}</span></label>{/each}
@@ -120,7 +120,7 @@
 	</Form>
 {/if}
 {#if appealing}
-	<Form title={t('Appeal')} go={t('Go on')} act={appeal} onclose={() => (appealing = null)}>
+	<Form is="roads" title={t('Appeal')} go={t('Go on')} act={appeal} onclose={() => (appealing = null)}>
 		<p class="quiet">{t('{0}: {1}. The jury’s verdict stays in the record, and the Assembly’s goes on top.', appealing.matter.fact?.kind ?? '', appealing.matter.fact?.value ?? '')}</p>
 		<label>{t('Title')}<input bind:value={a.title} required maxlength="140" autocomplete="off" /></label>
 		<label>{t('What and why')}<textarea bind:value={a.summary} maxlength="2000"></textarea></label>
