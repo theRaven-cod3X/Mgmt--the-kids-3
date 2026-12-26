@@ -2371,6 +2371,7 @@ export const words: Book = {
 	'Map the first planet for hidden walks': 'Kartlägga den första planeten för dolda vandringar',
 	'Prove hidden walks for players who choose this computer': 'Bevisa dolda vandringar för spelare som väljer den här datorn',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Dolda vandringar: Spelaren betalar 1 groš för varje bevis, inte potten. Din dator får veta var spelaren går, så behåll det för dig själv.',
+	'Make the weather over the first planet': 'Göra vädret över den första planeten',
 };
 
 export const chain: Book = {

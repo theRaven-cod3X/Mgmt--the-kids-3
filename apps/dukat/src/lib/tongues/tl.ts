@@ -2371,6 +2371,7 @@ export const words: Book = {
 	'Map the first planet for hidden walks': 'Imapa ang unang planeta para sa mga nakatagong lakad',
 	'Prove hidden walks for players who choose this computer': 'Patunayan ang mga nakatagong lakad para sa mga manlalarong pumili sa computer na ito',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Mga nakatagong lakad: ang manlalaro ang nagbabayad ng 1 groš sa bawat patunay, hindi ang pondo. Malalaman ng computer mo kung saan naglalakad ang manlalaro, kaya huwag mo itong ipagsabi.',
+	'Make the weather over the first planet': 'Gawin ang panahon sa ibabaw ng unang planeta',
 };
 
 export const chain: Book = {

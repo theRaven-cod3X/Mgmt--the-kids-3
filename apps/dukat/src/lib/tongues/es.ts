@@ -2371,6 +2371,7 @@ export const words: Book = {
 	'Map the first planet for hidden walks': 'Trazar el mapa del primer planeta para caminatas ocultas',
 	'Prove hidden walks for players who choose this computer': 'Demostrar caminatas ocultas para jugadores que elijan este ordenador',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Caminatas ocultas: el jugador paga 1 groš por cada prueba, no el fondo. Tu ordenador sabe por dónde camina ese jugador, así que guárdatelo para ti.',
+	'Make the weather over the first planet': 'Crear el tiempo sobre el primer planeta',
 };
 
 export const chain: Book = {
