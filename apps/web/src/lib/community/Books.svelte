@@ -1,11 +1,12 @@
 <script lang="ts">
-	// Maya's and Tayo's books. Each has a code of its own, and Pip's books are open to everybody.
+	// The bookshelf: Pip's books, then Maya's and Tayo's, each with a code of its own.
 	import Action from '#lib/ui/Action.svelte';
 	import { languageName, type Locale } from '#lib/i18n/languages.ts';
 	import Dialog from './Dialog.svelte';
+	import PipBooks from './PipBooks.svelte';
 	import type { Book, Opened, Shelf } from './books.ts';
 
-	let { shelf }: { shelf: Shelf } = $props();
+	let { shelf, locale }: { shelf: Shelf; locale: string } = $props();
 
 	const MAYA: Book[] = [
 		{ key: 'maya', title: 'Crypto and Covenant', pages: 259, colour: '#b0413e', cells: ['.........', '..#...#..', '.###.###.', '.#######.', '.#######.', '..#####..', '...###...', '....#....', '.........'] },
@@ -76,22 +77,18 @@
 	</button>
 {/snippet}
 
-<section aria-labelledby="books-title">
-	<h2 id="books-title">The bookshelf</h2>
+<PipBooks {locale} />
+<section class="project" aria-labelledby="books-title">
+	<h2 id="books-title">The books of the dukát</h2>
 	<p>The project’s idea and its cryptography, told by two voices. Each book has a code of its own, which its author gives you.</p>
 	<div class="shelves">
-		<div class="maya">
+		<div>
 			<h3>Maya, the reason</h3>
 			<div class="books">{#each MAYA as one (one.key)}{@render cover(one)}{/each}</div>
 		</div>
 		<div>
 			<h3>Tayo, the vision</h3>
 			<div class="books">{#each TAYO as one (one.key)}{@render cover(one)}{/each}</div>
-		</div>
-		<div>
-			<h3>Pip’s own books</h3>
-			<p>Stories about feelings, fears and robots, in many languages. No code needed.</p>
-			<Action href="https://malign.me/pip-books.html" plain>Open Pip’s books</Action>
 		</div>
 	</div>
 </section>
@@ -128,7 +125,8 @@
 {/if}
 
 <style>
-	.shelves { display: grid; grid-template-columns: 2fr 1fr 1.2fr; gap: 2rem; margin-top: 1.75rem; }
+	.project { margin-top: 3.5rem; }
+	.shelves { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 1.75rem; }
 	.shelves > div { display: grid; gap: 1rem; align-content: start; justify-items: start; }
 	.shelves h3 { color: var(--pl-here); }
 	.books { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 13rem)); gap: 1.25rem; width: 100%; align-items: start; }
@@ -140,6 +138,5 @@
 	.lock svg { width: 1.35rem; fill: none; stroke: #ffd888; stroke-width: 2; stroke-linejoin: round; }
 	.book:hover .front { translate: 0 -4px; }
 	@media (prefers-reduced-motion: no-preference) { .front { transition: translate 0.15s; } }
-	@media (max-width: 60rem) { .shelves { grid-template-columns: 1fr 1fr; } .maya { grid-column: 1 / -1; } }
 	@media (max-width: 45rem) { .shelves { grid-template-columns: minmax(0, 1fr); } .books { grid-template-columns: repeat(2, minmax(0, 11rem)); gap: 1rem; } }
 </style>

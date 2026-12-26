@@ -72,22 +72,6 @@ msgid "Tayo, the vision"
 msgstr ""
 
 #: src/lib/community/Books.svelte
-msgid "Pip’s own books"
-msgstr ""
-
-#: src/lib/community/Books.svelte
-msgid "Stories about feelings, fears and robots, in many languages. No code needed."
-msgstr ""
-
-#: src/lib/community/Books.svelte
-msgid "Open Pip’s books"
-msgstr ""
-
-#: src/lib/community/Books.svelte
-msgid "The bookshelf"
-msgstr ""
-
-#: src/lib/community/Books.svelte
 msgid "The project’s idea and its cryptography, told by two voices. Each book has a code of its own, which its author gives you."
 msgstr ""
 
@@ -315,7 +299,6 @@ msgid "<0/>Menu"
 msgstr ""
 
 #: src/lib/community/Community.svelte
-#: src/routes/[lang]/community/+page.svelte
 msgid "Pip’s Lantern Worlds"
 msgstr ""
 
@@ -377,6 +360,7 @@ msgstr ""
 
 #: src/lib/community/Community.svelte
 #: src/lib/community/Dialog.svelte
+#: src/lib/community/Hello.svelte
 msgid "Close"
 msgstr "Lukk"
 
@@ -562,51 +546,32 @@ msgstr ""
 msgid "Save the name"
 msgstr ""
 
-#: src/lib/community/Realm.svelte
-msgid "A town of wooden houses around a temple, with a market, a grain field and people in the streets"
-msgstr ""
-
-#: src/lib/community/Realm.svelte
-msgid "An old empire lies under the sea, and the sea is still rising. Walk with your dog through a world of Slavic tales, win animals over, free a land and build your own city before the water comes."
-msgstr ""
-
-#: src/lib/community/Realm.svelte
-msgid "The world you make here is where it begins. On the chain a finished world can go on growing until it is a planet, and others can sail to it."
-msgstr ""
-
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Home.svelte
 msgid "Make a world"
 msgstr ""
 
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Home.svelte
 msgid "<0>Make a world</0> Draw with Pip against Beep on six boards. Your lanterns decide which land rises from the sea."
 msgstr ""
 
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Home.svelte
 msgid "<0>Let it grow</0> From 256 squares wide it can double on the chain up to 16,384. That is a planet."
 msgstr ""
 
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Home.svelte
 msgid "<0>Walk into it</0> Explore the lands, meet the animals and take a place of your own."
 msgstr ""
 
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Home.svelte
 msgid "<0>Build your city</0> Grain, timber and stone, a market, an academy, and neighbours who quarrel."
 msgstr ""
 
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Home.svelte
 msgid "A small new settlement: a market square with two stalls, three houses, trees and a figure with a dog"
 msgstr ""
 
-#: src/lib/community/Realm.svelte
-msgid "Where you can play it"
-msgstr ""
-
-#: src/lib/community/Realm.svelte
-msgid "Lanterntide runs in the Dukát app on the practice chain, for adults and with test coins only. It is still being tested, so the app is not public yet. The world generator on this page is open to you today."
-msgstr ""
-
-#: src/lib/community/Realm.svelte
+#: src/lib/community/Community.svelte
+#: src/routes/[lang]/community/+page.svelte
 msgid "Lanterntide"
 msgstr ""
 
@@ -806,4 +771,237 @@ msgstr ""
 
 #: src/lib/community/Worlds.svelte
 msgid "Worlds of the community"
+msgstr ""
+
+#: src/lib/community/Books.svelte
+msgid "The books of the dukát"
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Pip’s bookshelf"
+msgstr "Pips bokhylle"
+
+#: src/lib/community/Community.svelte
+msgid "Stories for you, stories for a child, and the books of the dukát."
+msgstr ""
+
+#: src/lib/community/Community.svelte
+msgid "Light the lanterns. Raise the land. Pip the Bot is here to help."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "A town of wooden houses around a temple, with a market, wooden gods and people in the streets"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "An old empire lies under the sea"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "The sea is rising again. You light lanterns, and land comes up out of the water. Then you walk into your own world with your dog, win animals over and build a city before the tide returns."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Its towns, gods and monsters come from Slavic tales. The first land is called Slovjacko."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "This is Pip"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Pip is a little ghost from Mars. On his way he passed twelve stations, one for each animal of the zodiac. Now he has landed on Earth, where everything is new to him."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "He has a big heart and big moods. He loves the Game of Life, because a few simple rules make whole worlds. In every game he draws beside you, never against you."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Beep takes the other side. He is quick, he likes trouble, and he wants the lanterns for himself."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Pip and Beep are made-up characters, played by a computer."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "From eight squares to a planet"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Why it runs on a chain"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Nobody has to believe that you played fair. The validators play your game again by the same rules, and only then is the world yours, as an NFT in your own wallet."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "It is a practice chain with test coins, for adults. Lanterntide itself runs in the Dukát app, which is still being tested and not public yet. The world generator on this page is open to you today."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Look at the chain"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+#: src/lib/community/PipBooks.svelte
+msgid "Pip’s little books"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "They are about dreams, storms inside, and small brave steps, for grown-ups and for children. Beside them stand Maya’s and Tayo’s books, which tell the idea and the cryptography of the dukát."
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Open the bookshelf"
+msgstr ""
+
+#: src/lib/community/Home.svelte
+msgid "Pip writes books too"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip on the Rooftop"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip for Grown-ups"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip for Kids at Heart"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "The Little Book of Pip"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip Dreams"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip and the Weather Inside"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip’s Map of Brave"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Still Dreaming"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip and the Not-So-Scary AI"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pip for Cats and Dogs"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Ages 18 to 24"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Grown-ups"
+msgstr "Voksne"
+
+#: src/lib/community/PipBooks.svelte
+msgid "Kids at heart"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Ages 3 to 5"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Ages 6 to 8"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Ages 9 to 12"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Ages 13 to 17"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Every age"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Who is reading?"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "<0/>For you, 18+"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "<0/>To read with a child"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "First times: a room, a job, a vote, a broken heart. With numbers to call. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "How to read with a child, and gentle pages for a goodbye. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "The whole first book. It also talks about death, so read it together. 66 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "The weather inside, four ways to cool down, and brave steps. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "A Christmas picture book: an AI is nothing to be afraid of. 19 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "A joke book to read to your pet in a silly voice. 65 pages."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Sign in and read"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "These books speak openly about loss, worry and hard days. They are free, and nobody keeps a list of who reads what."
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Pick a language"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Get PDF"
+msgstr ""
+
+#: src/lib/community/PipBooks.svelte
+msgid "Free, 1 to 3 MB. If a book doesn’t open, it is still on its way."
 msgstr ""

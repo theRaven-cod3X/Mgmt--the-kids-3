@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The home of the crypto community on gameoflife.digital, built like Pip's workshop on malign.tech: his bars, his land
-	// and his tabs. Here are the world generator, the worlds, the big game, the chain and the bookshelf. The page never
+	// and his tabs. It opens with the story of the game world and of Pip; then come the world generator, the worlds, the
+	// chain and the bookshelf. The page never
 	// asks for a wallet's words, and it shows numbers only when a node gave them.
 	import { onMount, tick } from 'svelte';
 	import mint from '../../../../../brand/lands/mint-night.png';
@@ -11,8 +12,8 @@
 	import Chain from './Chain.svelte';
 	import Enter from './Enter.svelte';
 	import Hello from './Hello.svelte';
+	import Home from './Home.svelte';
 	import Make from './Make.svelte';
-	import Realm from './Realm.svelte';
 	import Worlds from './Worlds.svelte';
 	import type { Shelf } from './books.ts';
 	import type { ChainStatus, Members, Report, World } from './worlds.ts';
@@ -37,15 +38,17 @@
 		/** Did the visitor ask for sensitive content? The page then asks for the real names. */
 		sensitive?: boolean;
 		shelf: Shelf;
+		/** The language of the page. */
+		locale: string;
 		words?: () => Promise<(text: string, values?: Record<string, unknown>) => string>;
 	};
-	let { chain, web = [], own = [], ownedBy, player, members, name = null, liked = [], report, sensitive = $bindable(false), shelf, words }: Props = $props();
+	let { chain, web = [], own = [], ownedBy, player, members, name = null, liked = [], report, sensitive = $bindable(false), shelf, locale, words }: Props = $props();
 
-	const VIEWS = ['play', 'worlds', 'lanterntide', 'chain', 'books'] as const;
+	const VIEWS = ['lanterntide', 'play', 'worlds', 'chain', 'books'] as const;
 	type View = (typeof VIEWS)[number];
 	const MET = 'gol.introduced'; // the game's own list of places where Pip has said hello
 
-	let view: View = $state('play');
+	let view: View = $state('lanterntide');
 	let entering = $state(false);
 	let greeting = $state(false);
 	let menu: HTMLDialogElement | undefined = $state();
@@ -92,7 +95,7 @@
 	{#if which === 'play'}<span aria-hidden="true">🎲</span> Make a world{:else if which === 'worlds'}<span aria-hidden="true">🌍</span> Worlds{:else if which === 'lanterntide'}<span aria-hidden="true">🏰</span> Lanterntide{:else if which === 'chain'}<span aria-hidden="true">⛓️</span> The chain{:else}<span aria-hidden="true">📚</span> Books{/if}
 {/snippet}
 {#snippet land()}
-	<div class={['land', view !== 'play' && 'short']} style:background-image="url({view === 'books' ? shelves : mint})" aria-hidden="true"></div>
+	<div class={['land', (view === 'worlds' || view === 'chain') && 'short', view === 'books' && 'shelves']} style:background-image="url({view === 'books' ? shelves : mint})" aria-hidden="true"></div>
 {/snippet}
 {#snippet tabs()}
 	<nav class="tabs" aria-label="On this page">
@@ -105,10 +108,10 @@
 	{#each VIEWS as one (one)}<span class="spot" id={one}></span>{/each}
 	<header class="top">
 		<div class="in">
-			<a class="brand" href="#play"><img src={ring} width="48" height="48" alt="" /><span><b>PIP the Bot LLM</b><small>Crypto community</small></span></a>
+			<a class="brand" href="#lanterntide"><img src={ring} width="48" height="48" alt="" /><span><b>PIP the Bot LLM</b><small>Crypto community</small></span></a>
 			<nav class="dock" aria-label="Pip’s places">
 				<a href="https://malign.io" rel="external">{@render symbol('M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M6 8Q0 11 2 14c3 3 23-5 20-8l-3-1')}Mars</a>
-				<a href="#play" aria-current={view !== 'books' ? 'true' : undefined}>{@render symbol('M6 4v16l13-8z')}Play</a>
+				<a href="#play" aria-current={view === 'play' ? 'true' : undefined}>{@render symbol('M6 4v16l13-8z')}Play</a>
 				<a href="https://shop.gameoflife.digital/" rel="external">{@render symbol('M4 9h16l-1.2 11H5.2zM8 9V7a4 4 0 0 1 8 0v2')}Shop</a>
 				<a href="#books" aria-current={view === 'books' ? 'true' : undefined}>{@render symbol('M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15')}Books</a>
 				<a class="wide" href="https://malign.io/music.html" rel="external">{@render symbol('M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0')}Music</a>
@@ -120,7 +123,6 @@
 
 	<main>
 		<div class="in" hidden={view !== 'play'}>
-			{#if greeting}<Hello close={goodbye} />{/if}
 			<Make {members} {name} {words} enter={() => (entering = true)} />
 			{#if view === 'play'}{@render tabs()}{/if}
 		</div>
@@ -131,14 +133,21 @@
 			</div>
 			{@render land()}
 		{:else}
-			{@render land()}
+			{#if greeting && view === 'lanterntide'}<div class="in"><Hello close={goodbye} /></div>{/if}
+			{#if view === 'lanterntide' || view === 'books'}
+				<div class="title in front">
+					<h1>{#if view === 'books'}Pip’s bookshelf{:else}Lanterntide{/if}</h1>
+				</div>
+				{@render land()}
+				<div class="title in"><p>{#if view === 'books'}Stories for you, stories for a child, and the books of the dukát.{:else}Light the lanterns. Raise the land. Pip the Bot is here to help.{/if}</p></div>
+			{:else}{@render land()}{/if}
 			<div class="in view" bind:this={title} tabindex="-1">
 				{@render tabs()}
 				{#if view === 'worlds'}
 					<Worlds {chain} {web} {own} {ownedBy} {player} {members} {name} {liked} {report} bind:sensitive enter={() => (entering = true)} />
-				{:else if view === 'lanterntide'}<Realm />
+				{:else if view === 'lanterntide'}<Home />
 				{:else if view === 'chain'}<Chain {chain} />
-				{:else}<Books {shelf} />{/if}
+				{:else}<Books {shelf} {locale} />{/if}
 			</div>
 		{/if}
 		<div class="in on"><a class="next" href="#{next}">{@render called(next)}{@render symbol('M4 12h16m-7-7 7 7-7 7')}</a></div>
@@ -185,7 +194,7 @@
 	.spot { position: absolute; top: 0; }
 	.in { box-sizing: border-box; width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 1.75rem); }
 	.page :global(:is(h1, h2, h3)) { font-weight: 850; line-height: 1.15; text-wrap: balance; }
-	.page :global(.view h2) { margin-bottom: 1.25rem; font-size: clamp(1.7rem, 3.4vw, 2.25rem); color: var(--pl-here); }
+	:global(:where(.page .view) h2) { margin-bottom: 1.25rem; font-size: clamp(1.7rem, 3.4vw, 2.25rem); color: var(--pl-here); }
 	.page :global(.view h3) { font-size: 1.25rem; }
 	:global(:where(.page) p) { max-width: 65ch; }
 	.page :global(a) { color: inherit; text-underline-offset: 0.2em; }
@@ -218,9 +227,11 @@
 	.title { text-align: center; }
 	.title h1 { font-size: clamp(2.2rem, 8vw, 3.375rem); }
 	.title p { margin: 0.75rem auto 0; color: var(--pale); font-size: 1.1rem; font-weight: 800; }
+	.front { padding-top: 1.25rem; }
 	:is(.title h1, .view):focus { outline: none; }
 	.land { height: 150px; background: center bottom -28px / auto 448px repeat-x; border-bottom: 3px solid #4a5470; image-rendering: pixelated; -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }
 	.land.short { height: 92px; -webkit-mask: none; mask: none; }
+	.land.shelves { height: 190px; background-size: auto 288px; background-position: center bottom -8px; -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); }
 	.view { min-height: 55vh; }
 	.on { padding-block: 2rem 2.5rem; }
 	.next { display: flex; align-items: center; justify-content: center; gap: 0.75rem; max-width: 32.5rem; min-height: 52px; margin-inline: auto; border-radius: 12px; background: var(--pl-raise); box-shadow: inset 0 0 0 1px var(--pl-rule); font-weight: 850; font-size: 1.1rem; text-decoration: none; }

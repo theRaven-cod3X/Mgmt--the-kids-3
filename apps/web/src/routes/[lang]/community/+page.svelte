@@ -85,6 +85,6 @@
 	}
 </script>
 
-<svelte:head><title>Pip’s Lantern Worlds</title></svelte:head>
+<svelte:head><title>Lanterntide</title></svelte:head>
 
-<Community {chain} {web} {ownedBy} {members} {report} bind:sensitive name={mine ? mine.name : null} liked={mine?.liked} own={mine?.worlds.map((w) => w.id)} {words} shelf={serverShelf} player="/{data.locale}/#players" />
+<Community {chain} {web} {ownedBy} {members} {report} bind:sensitive name={mine ? mine.name : null} liked={mine?.liked} own={mine?.worlds.map((w) => w.id)} {words} locale={data.locale} shelf={serverShelf} player="/{data.locale}/#players" />
