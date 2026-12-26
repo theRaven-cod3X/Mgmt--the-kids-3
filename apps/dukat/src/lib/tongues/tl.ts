@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'Pagkatapos ng round na ito, lalaki ang mundo sa {0} × {0}.',
 	'You and Pip against Beep': 'Ikaw at si Pip laban kay Beep',
 	'Pip and Beep are drawing…': 'Gumuguhit sina Pip at Beep…',
+	'In the background': 'Sa background',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'Kapag isinara ko ang window, tuloy ang Dukát sa background, kasama ang mga mensahe, paghahanap at mga kasaping pang-ensayo',
+	'Start Dukát by itself in the background after I log in': 'Kusang simulan ang Dukát sa background pagka-log in ko',
+	'To bring the window back, open Dukát from your list of programs.': 'Para maibalik ang window, buksan ang Dukát mula sa listahan ng mga programa mo.',
+	'Its symbol in the bar of your desktop does it too.': 'Magagawa rin ito ng simbolo nito sa bar ng desktop.',
+	'Quit Dukát': 'Isara ang Dukát',
 };
 
 export const chain: Book = {

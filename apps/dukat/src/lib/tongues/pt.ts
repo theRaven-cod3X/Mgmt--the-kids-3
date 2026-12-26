@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'Depois desta ronda o mundo cresce para {0} × {0}.',
 	'You and Pip against Beep': 'Tu e o Pip contra o Beep',
 	'Pip and Beep are drawing…': 'O Pip e o Beep estão a desenhar…',
+	'In the background': 'Em segundo plano',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'Quando fecho a janela, o Dukát continua em segundo plano, com mensagens, buscas e membros de treino',
+	'Start Dukát by itself in the background after I log in': 'Iniciar o Dukát sozinho em segundo plano depois de eu entrar na sessão',
+	'To bring the window back, open Dukát from your list of programs.': 'Para trazer a janela de volta, abre o Dukát na tua lista de programas.',
+	'Its symbol in the bar of your desktop does it too.': 'O símbolo na barra do ambiente de trabalho também o faz.',
+	'Quit Dukát': 'Sair do Dukát',
 };
 
 export const chain: Book = {

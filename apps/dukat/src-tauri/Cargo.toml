@@ -23,6 +23,10 @@ tauri = { version = "2", features = [] }
 tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
 ureq = { version = "3", default-features = false }
 
+# The symbol on the desktop's bar (stay.rs).
+[target.'cfg(target_os = "linux")'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+
 [dev-dependencies]
 tempfile = "3"
 

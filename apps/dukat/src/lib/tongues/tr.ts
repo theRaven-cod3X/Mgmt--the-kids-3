@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': 'Bu turdan sonra dünya {0} × {0} boyutuna büyür.',
 	'You and Pip against Beep': 'Sen ve Pip, Beep’e karşı',
 	'Pip and Beep are drawing…': 'Pip ve Beep çiziyor…',
+	'In the background': 'Arka planda',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': 'Pencereyi kapattığımda Dukát arka planda çalışmayı sürdürsün; mesajlar, aramalar ve alıştırma üyeleri de sürer',
+	'Start Dukát by itself in the background after I log in': 'Oturum açtıktan sonra Dukát kendiliğinden arka planda başlasın',
+	'To bring the window back, open Dukát from your list of programs.': 'Pencereyi geri getirmek için program listenden Dukát’ı aç.',
+	'Its symbol in the bar of your desktop does it too.': 'Masaüstü çubuğundaki simgesi de bunu yapar.',
+	'Quit Dukát': 'Dukát’tan çık',
 };
 
 export const chain: Book = {

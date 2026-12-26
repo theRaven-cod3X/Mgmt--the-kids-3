@@ -4,6 +4,7 @@
 	import { seasonOf } from '#lib/season.ts';
 	import { count } from '#lib/words.ts';
 	import { goto } from '$app/navigation';
+	import { type Background, background, quit, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import Creature from '#lib/ui/Creature.svelte';
 	import Next from '#lib/ui/Next.svelte';
@@ -12,6 +13,11 @@
 	import Views from '#lib/ui/Views.svelte';
 	import { change, t, tongue, TONGUES, type Tongue, units } from '#lib/tongue.ts';
 
+	/** What Dukát does in the background. Null where it cannot. */
+	let back = $state<Background | null>(null);
+	let wrong = $state('');
+	const hold = (set: Parameters<typeof background>[0]) => background(set).then((is) => ((back = is), (wrong = '')), (e) => (wrong = whyNot(e)));
+	void hold({});
 	const now = seasonOf(new Date());
 	const f = $derived(play.facts);
 	const done = $derived(QUESTS.filter((q) => q.id in play.kept.done).length);
@@ -85,4 +91,12 @@
 	<label class="tick"><input type="checkbox" checked={play.kept.seasons} onchange={(e) => play.set('seasons', e.currentTarget.checked)} /><span>{t('The seasons are here too. Now it is {0}', tongue === 'en' && !['birthday', 'christmas'].includes(now.id) ? now.name.toLowerCase() : now.name)}</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.set('party', e.currentTarget.checked)} /><span>{t('Squares fly when a quest is done')}</span></label>
 	</div>
+	{#if back}<h3>{t('In the background')}</h3>
+	<div class="mood">
+		<label class="tick"><input type="checkbox" checked={back.stay} onchange={(e) => hold({ stay: e.currentTarget.checked })} /><span>{t('When I close the window, Dukát goes on in the background, with its messages, searches and practice members')}</span></label>
+		<label class="tick"><input type="checkbox" checked={back.login} onchange={(e) => hold({ login: e.currentTarget.checked })} /><span>{t('Start Dukát by itself in the background after I log in')}</span></label>
+		<p class="quiet small">{t('To bring the window back, open Dukát from your list of programs.')}{#if back.symbol}{' '}{t('Its symbol in the bar of your desktop does it too.')}{/if}</p>
+		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
+		<div class="acts"><button onclick={() => quit().catch((e) => (wrong = whyNot(e)))}>{t('Quit Dukát')}</button></div>
+	</div>{/if}
 </section>

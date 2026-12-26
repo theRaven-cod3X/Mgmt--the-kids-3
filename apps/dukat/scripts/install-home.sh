@@ -8,6 +8,13 @@ set -euo pipefail
 here="$(dirname "$(realpath "$0")")"
 app="$HOME/.local/opt/dukat-desktop"
 entry="$HOME/.local/share/applications/dukat-desktop.desktop"
+# One that only stays in the background ends for this. One whose window is open does not.
+hidden=
+for door in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/dukat-desktop.sock" "$HOME/.local/share/digital.gameoflife.dukat/dukat-desktop.sock"; do
+  if [ -S "$door" ] && [ -x "$app/bin/dukat-desktop" ] && [ -z "$hidden" ]; then
+    if pgrep -u "$(id -u)" -x dukat-desktop > /dev/null && "$app/bin/dukat-desktop" --leave; then hidden=yes; sleep 1; else hidden=no; fi
+  fi
+done
 for p in $(pgrep -u "$(id -u)" -x dukat-desktop || true); do
   # The minute's look at the validator is over in a moment, and no window.
   if ! tr '\0' '\n' < "/proc/$p/cmdline" 2> /dev/null | grep -qx -- --watch && [ -e "/proc/$p" ]; then echo "Close the app first." >&2; exit 1; fi
@@ -17,6 +24,7 @@ case "${1:-install}" in
   remove)
     systemctl --user disable --quiet --now dukat-watch.timer 2> /dev/null || true
     rm -f "$HOME/.config/systemd/user/dukat-watch.timer" "$HOME/.config/systemd/user/dukat-watch.service"
+    rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/dukat-desktop.desktop"
     rm -rf "$app" "$entry"; echo "The app is gone. Your wallets and your chain are still here."; exit ;;
   *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
@@ -43,3 +51,7 @@ Terminal=false
 StartupWMClass=dukat-desktop
 ENTRY
 echo "Installed. Open “Dukát” from your list of programs, or run: $app/bin/dukat-desktop"
+if [ "$hidden" = yes ]; then
+  setsid "$app/bin/dukat-desktop" --hidden > /dev/null 2>&1 < /dev/null &
+  echo "It was in the background, and the new version is there again now."
+fi

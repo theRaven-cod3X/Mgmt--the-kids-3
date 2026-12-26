@@ -2138,6 +2138,12 @@ export const words: Book = {
 	'After this round the world grows to {0} × {0}.': '이 라운드가 끝나면 세계가 {0} × {0}(으)로 커져요.',
 	'You and Pip against Beep': '너와 Pip 대 Beep',
 	'Pip and Beep are drawing…': 'Pip과 Beep이 그리는 중…',
+	'In the background': '백그라운드에서',
+	'When I close the window, Dukát goes on in the background, with its messages, searches and practice members': '창을 닫아도 Dukát은 백그라운드에서 계속 돌아가요. 알림, 탐색, 연습 회원도 이어져요',
+	'Start Dukát by itself in the background after I log in': '로그인하면 Dukát을 백그라운드에서 자동으로 시작하기',
+	'To bring the window back, open Dukát from your list of programs.': '창을 다시 열려면 프로그램 목록에서 Dukát을 여세요.',
+	'Its symbol in the bar of your desktop does it too.': '바탕 화면 막대의 아이콘으로도 열 수 있어요.',
+	'Quit Dukát': 'Dukát 끝내기',
 };
 
 export const chain: Book = {
