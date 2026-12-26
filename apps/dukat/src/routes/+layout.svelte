@@ -7,10 +7,10 @@
 	import { alarm, background, versionOpen, watch } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { crowd } from '#lib/crowd.svelte.ts';
-	import type { Icon } from '#lib/icons.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import { onPaper } from '#lib/senate.ts';
 	import { LEVELS } from '#lib/quests.ts';
+	import { onward, type Page, placeOf, places, yours } from '#lib/rooms.ts';
+	import { waits } from '#lib/waits.svelte.ts';
 	import { count } from '#lib/words.ts';
 	import Away from '#lib/ui/Away.svelte';
 	import Cheer from '#lib/ui/Cheer.svelte';
@@ -50,37 +50,11 @@
 		else if (room && from?.url.pathname !== to?.url.pathname) room.scrollTop = 0;
 	});
 
-	/** What waits for this wallet's word. */
-	const toVote = $derived(app.look?.votes ? app.look.proposals.filter((p) => p.secret ? (p.state === 'voting' && !p.handed) || (p.state === 'opening' && p.handed && !p.mine) : p.state === 'voting' && !p.mine).length : 0);
-	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine && !x.handed).length ?? 0);
-	const toOpen = $derived(app.look?.juries?.cases.filter((x) => x.state === 'opening' && x.handed).length ?? 0);
-	const toBallot = $derived(app.look?.senate?.elections.filter((e) => (e.state === 'voting' && e.may && !e.handed && e.seats.some((s) => onPaper(e, s).length)) || (e.state === 'opening' && e.handed && !e.shown)).length ?? 0);
-	type Room = { at: string; name: string; icon: Icon; n?: number; /** The game this app is about. */ main?: true };
-	const groups = $derived<Room[][]>([
-		[
-			{ at: '/worlds', name: 'Create the block world', icon: 'worlds', main: true },
-			{ at: '/world', name: 'The Block Worlds', icon: 'city' },
-			{ at: '/planet', name: 'Planet', icon: 'planet' }
-		],
-		[
-			{ at: '/', name: 'Wallet', icon: 'wallet' },
-			{ at: '/stake', name: 'Staking', icon: 'stake' },
-			{ at: '/assembly', name: 'Assembly', icon: 'assembly', n: toVote },
-			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer + toOpen },
-			{ at: '/senate', name: 'Senate', icon: 'senate', n: toBallot },
-			{ at: '/common', name: 'Common life', icon: 'common', n: app.look?.civic?.earned.length }
-		],
-		[
-			{ at: '/life', name: 'Testing grounds', icon: 'life' },
-			{ at: '/land', name: 'World maker', icon: 'land' }
-		],
-		[
-			...(app.net?.node === false ? [] : [{ at: '/node', name: 'My validator', icon: 'node' } as const]),
-			{ at: '/network', name: 'Network', icon: 'network' },
-			{ at: '/invite', name: 'Invitations', icon: 'heart' }
-		]
-	]);
-	const rooms = $derived(groups.flat());
+	const all = $derived(places(waits.at, app.net?.node !== false));
+	const path = $derived(page.url.pathname);
+	const open = $derived(placeOf(all, path));
+	const own = $derived(yours());
+	const atHome = $derived(own.some((p) => p.at === path));
 
 	// ---------- the quests ----------
 	/** What a transaction is counted as. Most quests look at the chain itself instead. */
@@ -135,15 +109,15 @@
 	const level = $derived(LEVELS[play.level]);
 	const share = $derived(play.next ? (100 * (play.xp - level.from)) / (play.next.from - level.from) : 100);
 
-	/** Ctrl and a digit open a room, in the order of the list. 0 opens the quests. */
+	/** Ctrl and a digit open a place, in the order of the list, and once more its next page. 0 opens the quests. */
 	function keys(e: KeyboardEvent) {
 		if (!e.ctrlKey || e.altKey || e.shiftKey || !/^[0-9]$/.test(e.key) || document.querySelector('dialog[open]')) return;
 		e.preventDefault();
-		const at = e.key === '0' ? '/quests' : rooms[Number(e.key) - 1]?.at;
-		if (at) void goto(at);
+		const place = all[Number(e.key) - 1];
+		if (e.key === '0') void goto('/quests');
+		else if (place) void goto(onward(place, path));
 	}
-	/** The rooms that speak the window's language. The others say that they do not yet. */
-	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
+	const here = (at: string) => (path === at ? 'page' : undefined);
 	const beat = $derived(
 		app.node?.next?.waits
 			? { look: 'off', says: t('It waits for a new version') }
@@ -165,27 +139,30 @@
 {#if intro}
 	{#if app.ready}{@render children()}{/if}
 {:else}
+{#snippet inside(pages: Page[])}
+	<ul>{#each pages as r (r.at)}<li><a href={r.at} aria-current={here(r.at)}><Pixels icon={r.icon} size={18} />{r.name}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a></li>{/each}</ul>
+{/snippet}
 <div class="app">
 	<div class={['side', menu && 'open']}>
 		<div class="brand"><img src={coin} alt="" />Dukát</div>
 		<button class="menu" aria-expanded={menu} onclick={() => (menu = !menu)}>{menu ? t('Close') : t('Rooms')}</button>
 		{#if app.version.replaced}<button class="go" onclick={() => (renewing = true)}>{t('Open the new version')}</button>{/if}
-		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="{t('Your quests')} (Ctrl+0)">
-			<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
-			<span><b>{t(level.name)}</b><small>{t('Level {0}', play.level + 1)} · {units(count(play.xp) + ' XP')}</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
-		</a>
 		<nav class="rooms" aria-label={t('Rooms')}>
-			{#each groups as g, i (i)}
-				{#if i}<hr />{/if}
-				{#each g as r (r.at)}
-					<a href={r.at} class={{ main: r.main }} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{t(r.name)}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a>
-				{/each}
+			<a class={['me', atHome && 'open']} href="/quests" title="{t('Your quests')} (Ctrl+0)">
+				<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
+				<span><strong>{t(level.name)}</strong><small>{t('Level {0}', play.level + 1)} · {units(count(play.xp) + ' XP')}</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
+			</a>
+			{#if atHome}{@render inside(own)}{/if}
+			{#each all as p, i (p.name)}
+				{const is = $derived(p === open)}
+				<a href={p.at} class={{ main: p.main, open: is && p.pages.length }} aria-current={p.pages.length ? undefined : here(p.at)} title={`Ctrl+${i + 1}`}><Pixels icon={p.icon} />{p.name}{#if p.n && !(is && p.pages.length)}<b aria-label={t('{0} waiting for you', p.n)}>{p.n}</b>{/if}</a>
+				{#if is && p.pages.length}{@render inside(p.pages)}{/if}
 			{/each}
 		</nav>
 		<div class="foot">
 			<p class="beat {beat.look}"><i></i>{beat.says}</p>
 			{#if app.node?.chainId}<p>{app.node.chainId}</p>{/if}
-			<p>{#if app.version.is}{t('Version {0}', app.version.is)} ·{' '}{/if}<a href="/quests#settings">{t('Settings')}</a></p>
+			<p>{#if app.version.is}{t('Version {0}', app.version.is)} ·{' '}{/if}<a href="/settings" aria-current={here('/settings')}>{t('Settings')}</a></p>
 			<p>{t('Test coins. They are worth nothing, and nobody can buy or sell them.')}</p>
 		</div>
 	</div>
@@ -212,5 +189,5 @@
 {#if !intro}
 	{#if play.away && !app.signing}<Away />{/if}
 	<Cheer />
-	{#if !app.playing}<Guide {toVote} {toAnswer} {toOpen} />{/if}
+	{#if !app.playing}<Guide toVote={waits.votes} toAnswer={waits.answers} toOpen={waits.opens} />{/if}
 {/if}

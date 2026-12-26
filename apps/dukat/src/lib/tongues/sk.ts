@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Okno vrátiš tak, že otvoríš Dukát zo zoznamu programov.',
 	'Its symbol in the bar of your desktop does it too.': 'Vie to aj jeho symbol v lište plochy.',
 	'Quit Dukát': 'Ukončiť Dukát',
+	'Go on playing': 'Hrať ďalej',
+	'Home': 'Domov',
+	'Honours you can take: {0}': 'Vyznamenania, ktoré si môžeš vziať: {0}',
+	'Juries that wait for your answer: {0}': 'Poroty, ktoré čakajú na tvoju odpoveď: {0}',
+	'Look and helpers': 'Vzhľad a pomocníci',
+	'Messages': 'Správy',
+	'Nothing waits for you now.': 'Teraz na teba nič nečaká.',
+	'Overview': 'Prehľad',
+	'Proposals': 'Návrhy',
+	'Proposals open for your vote: {0}': 'Návrhy, o ktorých môžeš hlasovať: {0}',
+	'Sealed answers you can open now: {0}': 'Zapečatené odpovede, ktoré teraz môžeš otvoriť: {0}',
+	'See all': 'Zobraziť všetko',
+	'Senate ballots that wait for you: {0}': 'Senátne lístky, ktoré na teba čakajú: {0}',
+	'Waiting for you': 'Čaká na teba',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Čo „{0}“ podpísala a dostala, najnovšie navrchu. Zoznam sa končí po {1}.',
+	'Your validator has no backup yet.': 'Tvoj validátor ešte nemá zálohu.'
 };
 
 export const chain: Book = {

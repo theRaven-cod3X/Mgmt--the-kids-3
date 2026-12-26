@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': '想找回窗口，请从程序列表打开 Dukát。',
 	'Its symbol in the bar of your desktop does it too.': '桌面栏上的图标也可以。',
 	'Quit Dukát': '退出 Dukát',
+	'Go on playing': '继续玩',
+	'Home': '首页',
+	'Honours you can take: {0}': '你可以领取的荣誉：{0}',
+	'Juries that wait for your answer: {0}': '等你回答的陪审团：{0}',
+	'Look and helpers': '外观和帮手',
+	'Messages': '消息',
+	'Nothing waits for you now.': '现在没有事在等你。',
+	'Overview': '概览',
+	'Proposals': '提案',
+	'Proposals open for your vote: {0}': '等你投票的提案：{0}',
+	'Sealed answers you can open now: {0}': '现在可以打开的密封回答：{0}',
+	'See all': '查看全部',
+	'Senate ballots that wait for you: {0}': '等你填写的参议院选票：{0}',
+	'Waiting for you': '在等你',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': '“{0}”签署和收到的内容，最新的在前。列表到 {1} 条为止。',
+	'Your validator has no backup yet.': '你的验证者还没有备份。'
 };
 
 export const chain: Book = {

@@ -228,7 +228,7 @@
 						<button class="door" onclick={() => leave('/land')}><Pixels icon="land" size={48} /><span><b>{t('World maker')}</b><small>{t('Grow a land or a whole planet from a word.')}</small></span></button>
 						<button class="door" onclick={() => go('way')}><Pixels icon="wallet" size={48} /><span><b>{t('Make a wallet after all')}</b><small>{t('Whenever you like.')}</small></span></button>
 					{:else}
-						<button class="door" onclick={() => leave('/')}><Pixels icon="wallet" size={48} /><span><b>{t('My wallet')}</b><small>{t('See your coins, send and receive.')}</small></span></button>
+						<button class="door" onclick={() => leave('/wallet')}><Pixels icon="wallet" size={48} /><span><b>{t('My wallet')}</b><small>{t('See your coins, send and receive.')}</small></span></button>
 						<button class="door" onclick={() => leave('/quests')}><Pixels icon="quests" size={48} /><span><b>{t('What to try next')}</b><small>{t('Small quests, from your first stake to your first world.')}</small></span></button>
 						{#if here?.node}<button class="door" onclick={() => leave('/node')}><Pixels icon="node" size={48} /><span><b>{way === 'own' ? t('My validator') : t('Help to run the chain')}</b><small>{way === 'own' ? t('See how your computer keeps the chain.') : t('Your computer can become a node of its own.')}</small></span></button>{/if}
 					{/if}

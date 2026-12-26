@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Ca să readuci fereastra, deschide Dukát din lista ta de programe.',
 	'Its symbol in the bar of your desktop does it too.': 'Și simbolul lui din bara desktopului face asta.',
 	'Quit Dukát': 'Închide Dukát',
+	'Go on playing': 'Joacă mai departe',
+	'Home': 'Acasă',
+	'Honours you can take: {0}': 'Onoruri pe care le poți lua: {0}',
+	'Juries that wait for your answer: {0}': 'Jurii care așteaptă răspunsul tău: {0}',
+	'Look and helpers': 'Aspect și ajutoare',
+	'Messages': 'Mesaje',
+	'Nothing waits for you now.': 'Nimic nu te așteaptă acum.',
+	'Overview': 'Privire de ansamblu',
+	'Proposals': 'Propuneri',
+	'Proposals open for your vote: {0}': 'Propuneri deschise votului tău: {0}',
+	'Sealed answers you can open now: {0}': 'Răspunsuri sigilate pe care le poți deschide acum: {0}',
+	'See all': 'Vezi tot',
+	'Senate ballots that wait for you: {0}': 'Buletine pentru Senat care te așteaptă: {0}',
+	'Waiting for you': 'Te așteaptă',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Ce a semnat și a primit „{0}”, cele mai noi primele. Lista se oprește după {1}.',
+	'Your validator has no backup yet.': 'Validatorul tău nu are încă o copie de rezervă.'
 };
 
 export const chain: Book = {

@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Kurudisha dirisha, fungua Dukát kutoka orodha ya programu zako.',
 	'Its symbol in the bar of your desktop does it too.': 'Alama yake kwenye upau wa eneo-kazi pia hufanya hivyo.',
 	'Quit Dukát': 'Funga Dukát kabisa',
+	'Go on playing': 'Endelea kucheza',
+	'Home': 'Mwanzo',
+	'Honours you can take: {0}': 'Heshima unazoweza kuchukua: {0}',
+	'Juries that wait for your answer: {0}': 'Majopo yanayosubiri jibu lako: {0}',
+	'Look and helpers': 'Mwonekano na wasaidizi',
+	'Messages': 'Ujumbe',
+	'Nothing waits for you now.': 'Hakuna kinachokusubiri sasa.',
+	'Overview': 'Muhtasari',
+	'Proposals': 'Mapendekezo',
+	'Proposals open for your vote: {0}': 'Mapendekezo yaliyo wazi kwa kura yako: {0}',
+	'Sealed answers you can open now: {0}': 'Majibu yaliyofungwa kwa muhuri unayoweza kufungua sasa: {0}',
+	'See all': 'Ona yote',
+	'Senate ballots that wait for you: {0}': 'Karatasi za kura za Seneti zinazokusubiri: {0}',
+	'Waiting for you': 'Vinakusubiri',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Kilichosainiwa na kupokelewa na “{0}”, kipya zaidi kwanza. Orodha inaishia baada ya {1}.',
+	'Your validator has no backup yet.': 'Mthibitishaji wako bado hana nakala rudufu.'
 };
 
 export const chain: Book = {

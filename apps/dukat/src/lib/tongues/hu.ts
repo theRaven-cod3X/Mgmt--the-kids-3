@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Az ablakot úgy hozhatod vissza, hogy megnyitod a Dukátot a programjaid listájából.',
 	'Its symbol in the bar of your desktop does it too.': 'Az asztal sávjában lévő jele is visszahozza.',
 	'Quit Dukát': 'Kilépés a Dukátból',
+	'Go on playing': 'Játssz tovább',
+	'Home': 'Kezdőlap',
+	'Honours you can take: {0}': 'Kitüntetések, amelyeket átvehetsz: {0}',
+	'Juries that wait for your answer: {0}': 'Esküdtszékek, amelyek a válaszodra várnak: {0}',
+	'Look and helpers': 'Megjelenés és segítők',
+	'Messages': 'Üzenetek',
+	'Nothing waits for you now.': 'Most semmi sem vár rád.',
+	'Overview': 'Áttekintés',
+	'Proposals': 'Javaslatok',
+	'Proposals open for your vote: {0}': 'Javaslatok, amelyekről szavazhatsz: {0}',
+	'Sealed answers you can open now: {0}': 'Lepecsételt válaszok, amelyeket most kinyithatsz: {0}',
+	'See all': 'Összes megtekintése',
+	'Senate ballots that wait for you: {0}': 'Szenátusi szavazólapok, amelyek rád várnak: {0}',
+	'Waiting for you': 'Rád vár',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Amit a(z) „{0}” aláírt és kapott, a legújabb elöl. A lista {1} után véget ér.',
+	'Your validator has no backup yet.': 'A validátorodnak még nincs biztonsági mentése.'
 };
 
 export const chain: Book = {

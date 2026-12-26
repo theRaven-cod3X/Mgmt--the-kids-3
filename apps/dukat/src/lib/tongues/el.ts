@@ -2144,6 +2144,22 @@ export const words: Book = {
 	'To bring the window back, open Dukát from your list of programs.': 'Για να επιστρέψει το παράθυρο, άνοιξε το Dukát από τη λίστα προγραμμάτων σου.',
 	'Its symbol in the bar of your desktop does it too.': 'Το κάνει και το σύμβολό του στη γραμμή της επιφάνειας εργασίας.',
 	'Quit Dukát': 'Τερματισμός του Dukát',
+	'Go on playing': 'Συνέχισε το παιχνίδι',
+	'Home': 'Αρχική',
+	'Honours you can take: {0}': 'Τιμές που μπορείς να πάρεις: {0}',
+	'Juries that wait for your answer: {0}': 'Ένορκοι που περιμένουν την απάντησή σου: {0}',
+	'Look and helpers': 'Εμφάνιση και βοηθοί',
+	'Messages': 'Μηνύματα',
+	'Nothing waits for you now.': 'Τίποτα δεν σε περιμένει τώρα.',
+	'Overview': 'Επισκόπηση',
+	'Proposals': 'Προτάσεις',
+	'Proposals open for your vote: {0}': 'Προτάσεις ανοιχτές για την ψήφο σου: {0}',
+	'Sealed answers you can open now: {0}': 'Σφραγισμένες απαντήσεις που μπορείς να ανοίξεις τώρα: {0}',
+	'See all': 'Δες τα όλα',
+	'Senate ballots that wait for you: {0}': 'Ψηφοδέλτια της Γερουσίας που σε περιμένουν: {0}',
+	'Waiting for you': 'Σε περιμένουν',
+	'What “{0}” signed and was sent, the newest first. The list ends after {1}.': 'Τι υπέγραψε και τι έλαβε το «{0}», τα νεότερα πρώτα. Η λίστα τελειώνει μετά από {1}.',
+	'Your validator has no backup yet.': 'Ο επικυρωτής σου δεν έχει ακόμα αντίγραφο ασφαλείας.'
 };
 
 export const chain: Book = {

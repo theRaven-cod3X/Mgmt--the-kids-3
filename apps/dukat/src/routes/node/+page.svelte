@@ -137,7 +137,7 @@
 {#if view === 'learn'}
 	<div class="list"><HowValidator /></div>
 {:else if !me}
-	<p class="block">{t('A validator belongs to a wallet.')} <a href="/" style="color:var(--hue);font-weight:800">{t('Make one first')}</a>.</p>
+	<p class="block">{t('A validator belongs to a wallet.')} <a href="/wallet" style="color:var(--hue);font-weight:800">{t('Make one first')}</a>.</p>
 {:else if !node?.chain}
 	{#if node?.card}
 		<div class="block">
