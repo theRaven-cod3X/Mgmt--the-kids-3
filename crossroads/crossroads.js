@@ -81,7 +81,7 @@ const icons = [
   '<path fill="#FFD27A" d="M41 6a9 9 0 1 0 10 13A11 11 0 0 1 41 6Z"/><path fill="#B9C6FF" d="M7 54V27H24V54M24 54V16H37V54M37 54V33H53V54"/><path d="M3 54H57"/><path d="M13 35H18M13 44H18M30 25V26M30 35V36M30 45V46M43 41H47" stroke-width="4"/>',
   '<path d="M22 15Q8 10 5 35Q0 60 22 43H38Q60 60 55 35Q52 10 38 15Z" fill="#F9F4DB"/><path d="M13 29H25M19 23V35" stroke-width="4"/><circle cx="38" cy="32" r="3.8" fill="#FD976A"/><circle cx="46" cy="25" r="3.8" fill="#75DEAD"/>',
 ];
-let current=-1, waiting=-1, built=false, offered=false, frame=0, timer=0, generation=0;
+let current=-1, waiting=-1, built=false, offered=false, dated=false, frame=0, timer=0, generation=0;
 /** @type {(() => void) | undefined} */
 let stopRound;
 /** Quiets Pip's greeting. @type {(() => void) | undefined} */
@@ -113,8 +113,14 @@ function stage(/** @type {number} */ n) {
   document.body.classList.toggle('at-home',n===0);
   if (n) closeDoor?.();
   $('workshop').hidden=n!==1;
-  $('crew-panel').hidden=n!==2;
-  $('passport-panel').hidden=true;
+  // A pilot Pip does not know is asked the birth date in place of "How old are you?" (passport-steps.js): it gives
+  // the age group and the star animal on this device and is forgotten. Skipping it shows the four ages to pick from.
+  const born=n===2 && !dated && !offered && !keptPassport() && !keptAge(), panel=$('passport-panel');
+  $('crew-panel').hidden=n!==2 || born;
+  if (born && panel.hidden) passportSteps(panel,null,{
+    done:(age)=>{ dated=offered=true; panel.hidden=true; fly(Math.max(0,PATHS.findIndex((p)=>p.key===age))); },
+    back:()=>{ dated=true; stage(2); ask.focus(); }, rebuild:()=>$('rebuild').click() });
+  panel.hidden=!born;
   landing.hidden=n!==3;
   markStage(n);
 }
@@ -194,8 +200,7 @@ function fly(index) {
     const panel=$('passport-panel');
     $('crew-panel').hidden=true;
     panel.hidden=false;
-    passportSteps(panel,p.key,{ done:()=>{ offered=true; panel.hidden=true; fly(index); }, back:()=>{ reset(); ask.focus(); },
-      again:()=>{ location.hash='crew'; location.reload(); } });
+    passportSteps(panel,p.key,{ done:()=>{ offered=true; panel.hidden=true; fly(index); }, back:()=>{ reset(); ask.focus(); } });
     scrollTo({top:0,behavior:'instant'});
     return;
   }
