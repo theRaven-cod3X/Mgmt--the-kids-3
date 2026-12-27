@@ -135,6 +135,32 @@ function album(passport) {
   return ANIMALS.every((_, animal) => animal === passport.animal || passport.met.includes(animal)) ? [title, list] : [title, list, way];
 }
 
+/** Pip's short story of each animal in the old race across the river, Rat to Pig. The owner approved every line (27 Dec 2026). */
+const STORY = [
+  'The Rat rode across on the Ox and jumped off first. I like a clever shortcut.',
+  'The Ox carried a friend across and still came second. Steady gets far.',
+  'The Tiger swam against the river and came out roaring. Brave and wet.',
+  'The Rabbit hopped over on stones and a floating log. I like a plan with hops in it.',
+  'The Dragon could fly, but stopped to bring rain to a village. That is a good reason to be late.',
+  'The Snake hid by the Horse’s hoof and surprised everyone. Quiet ones notice a lot.',
+  'The Horse galloped the whole way and got a small fright at the end. Even fast friends jump sometimes.',
+  'The Goat shared a raft with the Monkey and the Rooster. Three friends, one raft, no arguing.',
+  'The Monkey cleared the weeds so the raft could move. Busy hands, good crew.',
+  'The Rooster found the raft in the first place. Good eyes start good trips.',
+  'The Dog was the best swimmer and stopped to play in the water. I would have too.',
+  'The Pig stopped for a snack and a nap and still arrived. There is always room for the last one.',
+];
+
+/** Pip tells how the pilot's animal crossed the river. It is about the animal, and says so first.
+ * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+function story(passport) {
+  if (passport.animal === null) return [];
+  const box = make('div', '', 'pp-story'), sign = make('span', ANIMALS[passport.animal][0]);
+  sign.setAttribute('aria-hidden', 'true');
+  box.append(sign, make('p', 'This is an old story about a race across a river. It is about the animals, not about you.', 'note'), make('p', STORY[passport.animal]));
+  return [box];
+}
+
 /** What the star animal beside Pip on Mars wears. Only a pilot with an animal is asked.
  * @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
 function wears(passport, kept) {
@@ -267,7 +293,7 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    ...album(passport),
+    ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...corner(), ...ledger(passport));

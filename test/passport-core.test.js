@@ -554,3 +554,11 @@ test('the grown-ups’ corner says what the device keeps, and every field of a p
   // A new field in the passport must be one the corner's first sentence covers: change both together.
   assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'stamps', 'v', 'wear']);
 });
+
+test('Pip tells one approved story for each of the twelve animals, and says first that it is not about the child', () => {
+  const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), list = page.split('const STORY = [')[1].split('];')[0];
+  assert.equal(list.trim().split('\n').length, 12);
+  for (const animal of ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']) assert.match(list, new RegExp(`The ${animal} `));
+  assert.match(page, /This is an old story about a race across a river\. It is about the animals, not about you\./);
+  assert.doesNotMatch(list, /\byou are\b|\byou will\b|lucky|unlucky|destiny|fortune/i);
+});
