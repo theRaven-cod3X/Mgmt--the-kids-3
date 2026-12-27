@@ -40,26 +40,44 @@ function svg(tag, attrs) {
   return one;
 }
 
+/** One animal in cells, with what it wears above its head: the middle of the drawing's first row for ten of the twelve.
+ * @param {number} animal 0 to 11 @param {string} wear @param {string} colour */
+function figure(animal, wear, colour) {
+  const rows = STAR_ANIMALS[animal], one = svg('g', {}), d = cells(rows), worn = wear in WEAR_ART ? WEAR_ART[/** @type {keyof typeof WEAR_ART} */ (wear)] : null;
+  one.append(svg('path', { d, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d, fill: colour }));
+  if (worn) {
+    const [hue, art] = worn, top = [...rows[0]].map((cell, x) => cell === '#' ? x : -1).filter((x) => x >= 0);
+    const head = HEADS[animal] ?? (top[0] + top[top.length - 1] + 1) / 2;
+    const on = cells(art, Math.round(head - art[0].length / 2), -art.length);
+    one.append(svg('path', { d: on, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d: on, fill: hue }));
+  }
+  return one;
+}
+
 /** Draw, or redraw, the animal beside Pip and its stars in the sky. Without an animal both are removed.
  * @param {number | null} animal the passport's animal, 0 to 11 @param {[number, number][]} stars its seven stars in a 300 by 200 sky
- * @param {string} [wear] one of the passport's WEARS */
-export function showStarAnimal(animal, stars, wear = 'none') {
+ * @param {string} [wear] one of the passport's WEARS
+ * @param {{ animal: number | null, wear: string }[]} [crew] the other pilots of this device: their animals stand in a row in front, smaller and paler */
+export function showStarAnimal(animal, stars, wear = 'none', crew = []) {
   document.getElementById('companion')?.remove();
+  document.getElementById('crew')?.remove();
   document.getElementById('my-stars')?.remove();
   const pip = document.getElementById('builder'), sky = document.getElementById('stars'), rows = animal === null ? null : STAR_ANIMALS[animal];
-  if (!pip || !sky || !rows) return;
-  const d = cells(rows);
-  const friend = svg('g', { id: 'companion', transform: `translate(-34 ${86 - rows.length * CELL})` });
-  friend.append(svg('path', { d, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d, fill: '#FFCE63' }));
-  const worn = wear in WEAR_ART ? WEAR_ART[/** @type {keyof typeof WEAR_ART} */ (wear)] : null;
-  if (worn) {
-    // Above the middle of the drawing's first row, which is the head or the ears of ten of the twelve.
-    const [colour, art] = worn, top = [...rows[0]].map((cell, x) => cell === '#' ? x : -1).filter((x) => x >= 0);
-    const head = HEADS[/** @type {number} */ (animal)] ?? (top[0] + top[top.length - 1] + 1) / 2;
-    const on = cells(art, Math.round(head - art[0].length / 2), -art.length);
-    friend.append(svg('path', { d: on, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d: on, fill: colour }));
-  }
+  if (!pip || !sky || !rows || animal === null) return;
+  const friend = figure(animal, wear, '#FFCE63');
+  friend.id = 'companion';
+  friend.setAttribute('transform', `translate(-34 ${86 - rows.length * CELL})`);
   pip.append(friend);
+  const others = crew.filter((one) => one.animal !== null && STAR_ANIMALS[one.animal]);
+  if (others.length) {
+    const row = svg('g', { id: 'crew' });
+    others.forEach((one, i) => {
+      const art = STAR_ANIMALS[/** @type {number} */ (one.animal)], mate = figure(/** @type {number} */ (one.animal), one.wear, '#FFE9A7');
+      mate.setAttribute('transform', `translate(${-8 + i * 30} ${104 - art.length * CELL * .62}) scale(.62)`);
+      row.append(mate);
+    });
+    pip.append(row);
+  }
   const mine = svg('g', { id: 'my-stars', transform: 'translate(10 14) scale(.4)', color: '#FFE9A7' });
   mine.append(svg('path', { d: stars.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + 'Z', fill: 'none', stroke: '#FFCE63', 'stroke-width': '2.5', 'stroke-dasharray': '2 9', 'stroke-linecap': 'round', opacity: '.7' }),
     ...stars.map(([x, y]) => svg('use', { href: '#glint', class: 'spark', transform: `translate(${x} ${y}) scale(1.3)` })));

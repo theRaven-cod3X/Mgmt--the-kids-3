@@ -5,7 +5,7 @@ import { playRound } from './arcade.js';
 import { MATCH, largerLink, marsTopic, viewFor } from './navigation.js';
 import { addressLanguage, inLanguage } from './flags.js';
 import { doorstep } from './doorstep.js';
-import { keepAge, keptAge, keptPassport } from './passport-store.js';
+import { keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 import { passportSteps, starsOf } from './passport-steps.js';
 import { showStarAnimal } from './star-animal.js';
 
@@ -102,8 +102,9 @@ function prompt() {
 // The flying pilot's star animal stands beside Pip, with its stars in the sky (star-animal.js). It comes with the
 // passport, hops when a stamp is earned, and changes when another pilot of the family takes the seat.
 function friend(hop=false) {
-  const passport=keptPassport()?.passport, animal=passport?.animal ?? null;
-  showStarAnimal(animal, animal===null ? [] : starsOf(animal), passport?.wear);
+  const passport=keptPassport()?.passport, animal=passport?.animal ?? null, { pilots, flying }=keptPilots();
+  // The crew picture: the family's other animals stand in front. Only animals, as the passport menu shows them without a PIN.
+  showStarAnimal(animal, animal===null ? [] : starsOf(animal), passport?.wear, pilots.filter((_, i) => i!==flying).map((one) => ({ animal: one.passport.animal, wear: one.passport.wear })));
   if (hop) document.getElementById('companion')?.classList.add('hop');
 }
 friend();
