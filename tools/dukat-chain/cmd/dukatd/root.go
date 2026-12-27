@@ -116,8 +116,9 @@ func appConfig() any {
 	c.MinGasPrices = "0" + dukat.Denom
 	// About an hour and a half of old states. Every block and transaction is still kept.
 	c.Pruning, c.PruningKeepRecent, c.PruningInterval = pruningtypes.PruningOptionCustom, "2500", "10"
-	// Only what dukat-wallet searches for goes into the index. With every event in it, it takes more room than the blocks.
-	c.IndexEvents = []string{"message.sender", "transfer.recipient", "trip.player"}
+	// Only what dukat-wallet and the website (server/pip-grant.js) search for goes into the index. With every event in it, it takes more
+	// room than the blocks.
+	c.IndexEvents = []string{"message.sender", "transfer.sender", "transfer.recipient", "trip.player"}
 	c.API.Enable = false
 	c.GRPC.Enable = false
 	c.GRPCWeb.Enable = false
