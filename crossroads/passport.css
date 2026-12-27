@@ -60,7 +60,7 @@ body.rv.rv[data-page] .pp-covers .pp-cover[aria-pressed="true"] { outline: 4px s
 @media print {
   body * { visibility: hidden; }
   .pp-card, .pp-card * { visibility: visible; }
-  html, body, body::before, body::after { background: none !important; } /* the night sky stays off the paper, also when backgrounds are printed */
+  html, body, body::before, body::after { background: none !important; color-scheme: light !important; } /* the night sky stays off the paper, also when backgrounds are printed */
   .pp-card { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 100%; box-sizing: border-box; box-shadow: none; animation: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .pp-card .vn-pp-stamps li { opacity: 1; break-inside: avoid; }
 }
