@@ -46,9 +46,9 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'element', 'lang', 'look', 'name', 'stamps', 'v']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'lang', 'look', 'name', 'stamps', 'v']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -424,4 +424,23 @@ test('an earned stamp can be tapped to thump, a full book turns gold, and the el
   // The menu opens without the PIN, and animal with element tells the birth year.
   assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8'), /dataset\.element|\.element\b/);
   assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /box\.dataset\.element = passport\.element/);
+});
+
+import { COVERS, withCover, ledgerRecord as recordFor } from '../crossroads/passport-core.js';
+import { coverKept, keepPassport as keepOne, keptPassport as keptOne } from '../crossroads/passport-store.js';
+
+test('a passport has one of five covers, kept on the device under the same lock, and the cover goes nowhere else', () => {
+  const passport = newPassport({ lang: 'en', age: 'adults', name: [0, 0] });
+  assert.equal(passport.cover, 'blue');
+  assert.equal(safePassport({ ...passport, cover: 'tartan' })?.cover, 'blue'); // an older or a broken record gets the first cover
+  assert.throws(() => withCover(passport, /** @type {any} */ ('tartan')), RangeError);
+  /** @type {Map<string, string>} */
+  const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
+  assert.equal(coverKept('red', box), false); // no passport, no cover
+  keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
+  for (const cover of COVERS) { assert.equal(coverKept(cover, box), true); assert.equal(keptOne(box)?.passport.cover, cover); }
+  assert.equal(keptOne(box)?.lock, 'bb');
+  assert.ok(!('cover' in /** @type {object} */ (recordFor(withCover(passport, 'red')))));
+  const page = readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8');
+  assert.match(page, /@media print \{\s+body \* \{ visibility: hidden; \}\s+\.pp-card, \.pp-card \* \{ visibility: visible; \}/);
 });

@@ -78,6 +78,7 @@ export function openPassportMenu(button) {
   dialog.append(head);
   if (kept) {
     const { passport } = kept, card = make('div', 'vn-pp-card'), sign = make('span', 'vn-pp-animal', avatar()), words = make('div'), called = make('b', '', nameWords(passport.name)), line = make('small');
+    card.dataset.cover = passport.cover;
     sign.setAttribute('aria-hidden', 'true');
     called.translate = false;
     // The element stays behind the PIN, on the passport page: together with the animal it tells the birth year.
