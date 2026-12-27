@@ -205,8 +205,8 @@ test('a page for adults asks once a day, keeps a young answer and sends a young 
   assert.equal(ageHop({ hash: '#pip-age-kids<script>', kept: null, asked: true, here }).keep, null);
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
-    assert.match(shell, /if \(bookshop\) \{\n  const today = /, site);
-    assert.match(shell, /if \(hop\.go\) location\.replace\(hop\.go\);/, site);
+    assert.match(shell, /if \(bookshop \|\| \(location\.protocol === 'https:' && PROFILE_HOSTS\.includes\(location\.hostname\)\)\) \{\n  const today = /, site);
+    assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) location\.replace\(hop\.go\);/, site);
   }
 });
 
@@ -232,4 +232,42 @@ test('the hop keeps the place on the page, and the game’s front page follows t
   assert.match(boot, /if \(location\.hostname !== 'gameoflife\.digital' \|\| location\.protocol !== 'https:' \|\| !navigator\.onLine \|\| location\.hash === '#pip'\) return false;/, 'the desktop app, a local copy and the offline game never hop');
   assert.match(boot, /hop\(\)\.then\(\(leaving\) => \{ if \(!leaving\) start\(\); \}\)/);
   assert.match(boot, /here: location\.origin \+ location\.pathname \}/, 'an invitation in the address is never sent to malign.io');
+});
+
+// ---------- the profile is made on malign.io (owner, 27 Dec 2026) ----------
+import { profileHop } from '../crossroads/navigation.js';
+
+test('Pip’s other sites send a device without a profile to malign.io, once a day, and never in a loop', () => {
+  const here = 'https://malign.tech/#landed-0', ask = AGE_ANSWER + '?to=' + encodeURIComponent(here), mars = 'https://malign.io/';
+  const at = (/** @type {string} */ hash, /** @type {string | null} */ kept, asked = true, adults = false) => profileHop({ hash, kept, asked, here, adults });
+  assert.deepEqual(at('', null, false), { keep: null, clean: false, back: '', go: ask }, 'nothing known here: ask malign.io');
+  assert.deepEqual(at('', null, true), { keep: null, clean: false, back: '', go: ask }, 'still nothing known: ask again');
+  assert.deepEqual(at('', 'teens', true), { keep: null, clean: false, back: '', go: '' }, 'known and asked today: stay');
+  assert.deepEqual(at('', 'teens', false), { keep: null, clean: false, back: '', go: ask }, 'a new day: malign.io decides again');
+  assert.deepEqual(at('#pip-age-none', 'teens'), { keep: '', clean: true, back: '', go: mars }, 'no profile on malign.io: finish it there');
+  for (const age of ['kids', 'teens', 'youngadults', 'adults']) {
+    assert.deepEqual(at('#pip-age-' + age + '~landed-0', null), { keep: age, clean: true, back: '#landed-0', go: '' }, 'an answer always stays: no loop');
+    assert.equal(at('#pip-age-' + age, null, true, true).go, age === 'kids' || age === 'teens' ? mars : '', 'a page for adults sends the young back to Mars');
+  }
+  assert.deepEqual(at('#pip-age-kids<script>', null), { keep: null, clean: false, back: '', go: ask });
+  for (const age of ['kids', 'teens']) assert.equal(at('', age, true, true).go, ask, 'a young age kept on a page for adults never opens it');
+  assert.equal(at('', 'adults', true, true).go, '');
+  for (const site of ['crossroads', 'playground']) {
+    const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
+    assert.match(shell, /const PROFILE_HOSTS = \['malign\.me', 'malign\.tech', 'malign\.shop', 'shop\.malign\.me', 'shop\.malign\.tech'\];/, 'malign.io itself never hops');
+    assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) location\.replace\(hop\.go\);/, 'offline, or in a browser that keeps nothing, nobody is sent anywhere');
+  }
+});
+
+test('the passport is offered inside the introduction: after Pip’s questions, before the countdown, once per device', () => {
+  const quiz = readFileSync(new URL('../crossroads/alignment.js', import.meta.url), 'utf8');
+  assert.match(quiz, /askAll\(box, sixFor\(age, flights\+\+\), \{ last: 'Go on', done: \(\) => passportSteps\(box, age, \{ done: fly,/);
+  assert.match(quiz, /document\.getElementById\('skip-check'\)\?\.addEventListener\('click', fly,/, 'Skip flies past the questions and the passport');
+  const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
+  assert.match(steps, /if \(!path \|\| keptPassport\(\)\) \{ done\(\); return; \}/, 'a device with a passport is not asked again');
+  assert.match(steps, /press\('Just visiting', done\)/, 'nobody has to make a passport');
+  assert.match(steps, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
+  assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
+  const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
+  assert.match(home, /done:\(\)=>\{ asking=undefined; keepAge\(p\.key\); launch\(index\); \}/, 'the device learns its age group at lift-off, with or without a passport');
 });

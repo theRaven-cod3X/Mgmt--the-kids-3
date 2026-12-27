@@ -5,7 +5,7 @@ import { playRound } from './arcade.js';
 import { MATCH, largerLink, marsTopic, viewFor } from './navigation.js';
 import { addressLanguage, inLanguage } from './flags.js';
 import { doorstep } from './doorstep.js';
-import { keptAge } from './passport-store.js';
+import { keepAge, keptAge } from './passport-store.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
@@ -184,7 +184,9 @@ function fly(index) {
   landing.style.setProperty('--route-tint',p.colour);
   $('message').replaceChildren('Flying to ',aim[p.key][1]);
   asking=new AbortController();
-  beforeFlight(p.key,{signal:asking.signal, back:cancel, done:()=>{ asking=undefined; launch(index); }});
+  // Lift-off is when the device learns its age group (passport-store.js): with or without a passport, Pip's other
+  // sites then know which places fit this device. A younger group always stays.
+  beforeFlight(p.key,{signal:asking.signal, back:cancel, done:()=>{ asking=undefined; keepAge(p.key); launch(index); }});
 }
 /** @param {number} index */
 function launch(index) {
