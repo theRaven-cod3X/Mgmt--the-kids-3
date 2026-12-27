@@ -2,12 +2,12 @@
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
 import { AGE_GROUPS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
-import { forget, keepAge, keepPassport, keptAge, keptPassport } from './passport-store.js';
+import { MOST_PILOTS, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-import { STAMP_ART, stampsFor } from './passport-badges.js';
+import { stampBook } from './passport-badges.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -42,7 +42,7 @@ let draft = { age: null, animal: null, element: null, name: null };
 
 /** @param {import('./passport-core.js').Passport} passport */
 function card(passport) {
-  const box = make('div', '', 'pp-card'), words = make('div'), stamps = make('ul', '', 'pp-stamps');
+  const box = make('div', '', 'pp-card'), words = make('div'), stamps = make('div', '', 'pp-book');
   const [icon, animal] = passport.animal === null ? ['🛸', ''] : ANIMALS[passport.animal];
   const sign = make('span', icon, 'animal');
   sign.setAttribute('aria-hidden', 'true');
@@ -51,7 +51,7 @@ function card(passport) {
   if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
   words.append(line);
-  for (const stamp of stampsFor(passport.age)) stamps.append(make('li', STAMP_ART[stamp][1], passport.stamps.includes(stamp) ? '' : 'open'));
+  stamps.append(...stampBook(passport));
   box.append(sign, words, stamps);
   return box;
 }
@@ -154,7 +154,8 @@ function askPin() {
       if (!draft.age || !draft.name) return hello();
       let passport = newPassport({ lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(), age: draft.age, name: draft.name, animal: draft.animal, element: draft.element });
       if (passport.animal !== null) passport = addStamp(passport, 'animal');
-      const kept = keepPassport(passport, await lockFor(first.value));
+      const kept = keepPassport(passport, await lockFor(first.value), undefined, { add: true });
+      document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'made' }));
       first.value = again.value = '';
       draft = { age: null, animal: null, element: null, name: null };
       open(passport, kept);
@@ -165,7 +166,7 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    press('Lock', start), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
+    press('Lock', () => { lockToYoungest(); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
 }
 
 /** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.
@@ -178,10 +179,12 @@ function ledger(passport) {
 /** @param {import('./passport-core.js').Passport | null} passport the open passport to go back to, or none from the PIN screen */
 function sure(passport) {
   show(0, 'Forget your passport?', 'Your name, your animal and your stamps are removed from this device. This cannot be undone.',
-    press('Keep my passport', () => passport ? open(passport) : start(), 'go'), press('Yes, forget me', () => { forget(); hello(); }, 'leave'));
+    press('Keep my passport', () => passport ? open(passport) : start(), 'go'), press('Yes, forget me', () => { forget(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'forgotten' })); start(); }, 'leave'));
 }
 
 function start() {
+  // Another pilot of the family: the passport button's "Make a passport" comes here to add one beside the others.
+  if (location.hash === '#new') { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length < MOST_PILOTS) return askDate(); }
   const kept = keptPassport();
   if (!kept) return hello();
   const row = make('div', '', 'pp-row'), said = make('p', '', 'said'), label = make('label', 'PIN'), input = make('input', '', 'pin');

@@ -1,7 +1,7 @@
 // Where Pip's passport is kept: this browser's localStorage on malign.io, and nowhere else. Two things are kept.
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
-// sites is never shown a page meant for adults. `pip.passport` is the passport with the PIN's salted lock, kept only
-// after the visitor chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
+// sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
+// after a pilot chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
 import { addStamp, ageToTrust, safePassport } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport';
@@ -22,19 +22,64 @@ export function keepAge(age, { unlocked = false, box = own() } = {}) {
   return now;
 }
 
-/** @param {Box | null} [box] @returns {{ passport: import('./passport-core.js').Passport, salt: string, lock: string } | null} */
-export function keptPassport(box = own()) {
+/** @typedef {{ passport: import('./passport-core.js').Passport, salt: string, lock: string }} Kept */
+/** A family shares a device: up to six pilots keep a passport here, each behind its own PIN, and one of them is flying. */
+export const MOST_PILOTS = 6;
+/** @param {unknown} one @returns {Kept | null} */
+function safeKept(one) {
+  const kept = /** @type {Record<string, unknown> | null} */ (one && typeof one === 'object' ? one : null), passport = safePassport(kept?.passport);
+  return kept && passport && typeof kept.salt === 'string' && typeof kept.lock === 'string' ? { passport, salt: kept.salt, lock: kept.lock } : null;
+}
+/** Every passport kept on this device and which of them is flying. A device from before keeps one passport: it is the crew of one.
+ * @param {Box | null} [box] @returns {{ pilots: Kept[], flying: number }} */
+export function keptPilots(box = own()) {
   try {
-    const kept = JSON.parse(box?.getItem(PASSPORT) || 'null'), passport = safePassport(kept?.passport);
-    return passport && typeof kept.salt === 'string' && typeof kept.lock === 'string' ? { passport, salt: kept.salt, lock: kept.lock } : null;
-  } catch { return null; }
+    const kept = JSON.parse(box?.getItem(PASSPORT) || 'null');
+    const pilots = /** @type {unknown[]} */ (Array.isArray(kept?.pilots) ? kept.pilots : [kept]).flatMap((one) => { const safe = safeKept(one); return safe ? [safe] : []; }).slice(0, MOST_PILOTS);
+    return { pilots, flying: Number.isInteger(kept?.flying) && kept.flying >= 0 && kept.flying < pilots.length ? kept.flying : 0 };
+  } catch { return { pilots: [], flying: 0 }; }
+}
+/** @param {Box} box @param {Kept[]} pilots @param {number} flying */
+function keepPilots(box, pilots, flying) {
+  if (!pilots.length) { box.removeItem(PASSPORT); return; }
+  box.setItem(PASSPORT, JSON.stringify({ pilots, flying }));
 }
 
-/** @param {import('./passport-core.js').Passport} passport @param {{ salt: string, lock: string }} lock from lockFor @param {Box | null} [box] @returns {boolean} whether it was kept */
-export function keepPassport(passport, { salt, lock }, box = own()) {
+/** The passport of the pilot who is flying. @param {Box | null} [box] @returns {Kept | null} */
+export function keptPassport(box = own()) {
+  const { pilots, flying } = keptPilots(box);
+  return pilots[flying] || null;
+}
+
+/** Keep a passport: the flying pilot's own, or with `add` a new pilot's, who then flies.
+ * @param {import('./passport-core.js').Passport} passport @param {{ salt: string, lock: string }} lock from lockFor @param {Box | null} [box]
+ * @param {{ add?: boolean }} [how] @returns {boolean} whether it was kept */
+export function keepPassport(passport, { salt, lock }, box = own(), { add = false } = {}) {
   const safe = safePassport(passport);
   if (!safe || !box) return false;
-  try { box.setItem(PASSPORT, JSON.stringify({ passport: safe, salt, lock })); return true; } catch { return false; }
+  try {
+    const { pilots, flying } = keptPilots(box), one = { passport: safe, salt, lock };
+    if (!add && pilots.length) { pilots[flying] = one; keepPilots(box, pilots, flying); return true; }
+    if (pilots.length >= MOST_PILOTS) return false;
+    keepPilots(box, [...pilots, one], pilots.length);
+    return true;
+  } catch { return false; }
+}
+
+/** Another pilot takes the seat. The page that calls this has checked that pilot's PIN. @param {number} pilot @param {Box | null} [box] */
+export function flyAs(pilot, box = own()) {
+  try {
+    const { pilots } = keptPilots(box);
+    if (!box || !pilots[pilot]) return false;
+    keepPilots(box, pilots, pilot);
+    return true;
+  } catch { return false; }
+}
+
+/** Lock the device: it flies as its youngest pilot again, whoever opened a passport before. @param {Box | null} [box] */
+export function lockToYoungest(box = own()) {
+  for (const { passport } of keptPilots(box).pilots) keepAge(passport.age, { box });
+  return keptAge(box);
 }
 
 /** Add a stamp to the kept passport, under the same lock. @param {import('./passport-core.js').Stamp} stamp @param {Box | null} [box]
@@ -45,7 +90,14 @@ export function stampKept(stamp, box = own()) {
   return keepPassport(addStamp(kept.passport, stamp), kept, box);
 }
 
-/** Forget me: the passport and the age group both go. @param {Box | null} [box] */
+/** Forget me: the flying pilot's passport goes. While other pilots stay, the age group stays as it is, so that forgetting
+ * a child's passport never opens a grown-up's door; with the last passport, or with none, the age group goes too.
+ * @param {Box | null} [box] */
 export function forget(box = own()) {
-  try { box?.removeItem(PASSPORT); box?.removeItem(AGE); } catch { /* nothing was kept */ }
+  try {
+    const { pilots, flying } = keptPilots(box);
+    pilots.splice(flying, 1);
+    if (box && pilots.length) { keepPilots(box, pilots, 0); return; }
+    box?.removeItem(PASSPORT); box?.removeItem(AGE);
+  } catch { /* nothing was kept */ }
 }

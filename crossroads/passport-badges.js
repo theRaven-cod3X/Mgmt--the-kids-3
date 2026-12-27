@@ -29,6 +29,25 @@ export function stampRow(got, list = STAMPS) {
   return row;
 }
 
+/** Where the game of a stamp is played in full; the others are on Mars and in the landing tour. */
+export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html', journey: 'roadmap.html', heroes: 'heroes.html' }));
+
+/** The badge book: a count and every stamp this pilot can earn. An earned one is in colour; one still to earn leads to its game.
+ * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+export function stampBook(passport) {
+  const list = stampsFor(passport.age), got = list.filter((stamp) => passport.stamps.includes(stamp)), tally = make('p', 'vn-pp-tally', `${got.length} / ${list.length}`), row = make('ul', 'vn-pp-stamps');
+  tally.translate = false;
+  tally.dir = 'ltr';
+  for (const stamp of list) {
+    const [icon, word] = STAMP_ART[stamp], earned = got.includes(stamp), one = make('li', earned ? 'got' : ''), mark = make('span', '', icon), inner = earned ? one : make('a');
+    mark.setAttribute('aria-hidden', 'true');
+    inner.append(mark, make('span', '', word));
+    if (inner instanceof HTMLAnchorElement) { inner.href = STAMP_WAY[stamp] || 'index.html#build'; one.append(inner); }
+    row.append(one);
+  }
+  return [tally, row];
+}
+
 /** The passport as a small card: the made-up name and the stamps. Nothing when this device has no passport. */
 export function passportCard() {
   const kept = keptPassport();

@@ -168,6 +168,7 @@ function answer(picked, button) {
     return;
   }
   button.classList.add('is-yes');
+  document.dispatchEvent(new CustomEvent('pip-played', { detail: 'journey' })); // a stamp for the passport, if there is one (passport-menu.js)
   for (const b of choices.querySelectorAll('button')) /** @type {HTMLButtonElement} */ (b).disabled = true;
   /** @type {HTMLElement} */ (row.lastElementChild).textContent = picked.emoji;
   parade[animals.indexOf(picked)].classList.add('is-found');
