@@ -2261,5 +2261,8 @@
  "Nothing": "Ingenting",
  "Hat": "Hat",
  "Crown": "Krone",
- "Treasure map": "Skattekort"
+ "Treasure map": "Skattekort",
+ "Hidden stars": "Skjulte stjerner",
+ "Hidden star": "Skjult stjerne",
+ "You found a hidden star!": "Du fandt en skjult stjerne!"
 }

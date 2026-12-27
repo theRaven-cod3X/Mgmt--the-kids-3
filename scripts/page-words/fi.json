@@ -2261,5 +2261,8 @@
  "Nothing": "Ei mitään",
  "Hat": "Hattu",
  "Crown": "Kruunu",
- "Treasure map": "Aarrekartta"
+ "Treasure map": "Aarrekartta",
+ "Hidden stars": "Piilotetut tähdet",
+ "Hidden star": "Piilotettu tähti",
+ "You found a hidden star!": "Löysit piilotetun tähden!"
 }

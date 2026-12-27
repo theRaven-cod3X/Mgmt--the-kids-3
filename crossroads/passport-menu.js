@@ -3,7 +3,7 @@
 // kept on this device and sends nothing. Without a passport it says so and offers to make one.
 import { nameWords, opens } from './passport-core.js';
 import { MOST_PILOTS, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
-import { ANIMAL_ART, earn, isStamp, stampBook } from './passport-badges.js';
+import { ANIMAL_ART, earn, hideStar, isStamp, stampBook } from './passport-badges.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
 const AGE = { kids: 'Kids', teens: 'Teenagers', youngadults: 'Young adults', adults: 'Adults' };
@@ -130,3 +130,6 @@ document.addEventListener('pip-played', (event) => {
 });
 // The music page already says when a tune starts (music.js): that is its game.
 document.addEventListener('pip-tune-start', () => { if (location.pathname.endsWith('/music.html')) earn('music'); });
+// One small star hides on some pages for a pilot to find (passport-badges.js).
+hideStar(location.pathname);
+document.addEventListener('pip-passport', (event) => { if (/** @type {CustomEvent<unknown>} */ (event).detail === 'made') hideStar(location.pathname); });

@@ -20,7 +20,7 @@ export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', '
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], found: typeof HIDDEN[number][], stamps: Stamp[] }} Passport */
 /** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
 
 // Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
@@ -34,6 +34,8 @@ const isLang = (/** @type {unknown} */ value) => typeof value === 'string' && /^
 /** What the star animal beside Pip wears. A choice for fun; it says nothing about its pilot. */
 export const WEARS = /** @type {const} */ (['none', 'hat', 'crown', 'star', 'heart']);
 const isWear = (/** @type {unknown} */ value) => WEARS.includes(/** @type {typeof WEARS[number]} */ (value));
+/** The pages of malign.io that hide one small star each. A found star is kept as the page's name, nothing else. */
+export const HIDDEN = /** @type {const} */ (['index', 'map', 'music', 'roadmap', 'heroes']);
 const isCover = (/** @type {unknown} */ value) => COVERS.includes(/** @type {typeof COVERS[number]} */ (value));
 const isLook = (/** @type {unknown} */ value) => LOOKS.includes(/** @type {typeof LOOKS[number]} */ (value));
 /** @param {unknown} value @returns {value is Name} */
@@ -97,6 +99,7 @@ export function safePassport(value) {
     name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
     cover: isCover(one.cover) ? /** @type {typeof COVERS[number]} */ (one.cover) : 'blue',
     wear: isWear(one.wear) ? /** @type {typeof WEARS[number]} */ (one.wear) : 'none',
+    found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
     stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
   };
 }
@@ -105,6 +108,13 @@ export function safePassport(value) {
 export function withCover(passport, cover) {
   if (!isCover(cover)) throw new RangeError('No such cover.');
   return { ...passport, cover };
+}
+
+/** A hidden star is found once. @param {Passport} passport @param {string} page @returns {Passport} */
+export function withFound(passport, page) {
+  const known = HIDDEN.find((one) => one === page);
+  if (!known) throw new RangeError('No star is hidden there.');
+  return passport.found.includes(known) ? passport : { ...passport, found: HIDDEN.filter((one) => one === known || passport.found.includes(one)) };
 }
 
 /** @param {Passport} passport @param {typeof WEARS[number]} wear @returns {Passport} */

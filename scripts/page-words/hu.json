@@ -2261,5 +2261,8 @@
  "Nothing": "Semmi",
  "Hat": "Kalap",
  "Crown": "Korona",
- "Treasure map": "Kincses térkép"
+ "Treasure map": "Kincses térkép",
+ "Hidden stars": "Rejtett csillagok",
+ "Hidden star": "Rejtett csillag",
+ "You found a hidden star!": "Találtál egy rejtett csillagot!"
 }
