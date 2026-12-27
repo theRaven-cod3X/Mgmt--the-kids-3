@@ -101,4 +101,34 @@ function start() {
   });
 }
 
-if (typeof document !== 'undefined') start();
+// ---------- the age hop ----------
+// The game is for adults. Once a day its front page asks malign.io which age group this device keeps: the visitor is
+// sent to malign.io/age-answer.html and straight back, with the answer after the # (the age group alone, or "none").
+// A child's or a teenager's device goes back to Mars before the game loads. The same rule as ageHop in
+// crossroads/navigation.js, which test/passport-core.test.js compares with this one. Only on gameoflife.digital itself
+// and only online: the desktop app, a local copy and the offline game never hop.
+/** @param {{ hash: string, kept: string | null, asked: boolean, here: string }} now
+ * @returns {{ keep: string | null, clean: boolean, back: string, go: string }} */
+export function ageHop({ hash, kept, asked, here }) {
+  const found = /^#pip-age-(kids|teens|youngadults|adults|none)(?:~([\w-]{1,60}))?$/.exec(hash), answer = found?.[1] || '', back = found?.[2] ? '#' + found[2] : '';
+  const young = (/** @type {string | null} */ age) => age === 'kids' || age === 'teens';
+  if (young(answer)) return { keep: answer, clean: true, back, go: 'https://malign.io/' };
+  if (answer) return { keep: young(kept) ? '' : null, clean: true, back, go: '' };
+  return { keep: null, clean: false, back: '', go: asked && !young(kept) ? '' : 'https://malign.io/age-answer.html?to=' + encodeURIComponent(here) };
+}
+
+/** @returns {boolean} whether the visitor is leaving, so the game does not start */
+function hop() {
+  if (location.hostname !== 'gameoflife.digital' || location.protocol !== 'https:' || !navigator.onLine || location.hash === '#pip') return false;
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const next = ageHop({ hash: location.hash, kept: localStorage.getItem('pip.age'), asked: localStorage.getItem('pip.asked') === today, here: location.href });
+    localStorage.setItem('pip.asked', today);
+    if (next.keep) localStorage.setItem('pip.age', next.keep); else if (next.keep === '') localStorage.removeItem('pip.age');
+    if (next.clean) history.replaceState(null, '', location.pathname + location.search + next.back);
+    if (next.go) location.replace(next.go);
+    return !!next.go;
+  } catch { return false; } // a browser that keeps nothing plays without the hop
+}
+
+if (typeof document !== 'undefined' && !hop()) start();
