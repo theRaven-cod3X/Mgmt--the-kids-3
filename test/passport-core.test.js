@@ -513,6 +513,7 @@ test('a pilot’s own badge is 64 cells kept with the passport, and it never lea
   assert.equal(cells.length, 64);
   assert.deepEqual([cells[0], cells[1], cells[63]], [true, false, true]);
   assert.equal(markOf(cells), '8000000000000001');
+  assert.match(readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8'), /\.pp-mark\[hidden\] \{ display: none; \}/, 'an empty badge leaves no empty frame on the card');
   /** @type {Map<string, string>} */
   const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
   keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
