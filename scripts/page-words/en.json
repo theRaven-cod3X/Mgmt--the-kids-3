@@ -3091,10 +3091,13 @@
   "crossroads/muses.html",
   "crossroads/muses.js",
   "crossroads/navigation.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
   "crossroads/season.js",
   "crossroads/shell.js",
+  "crossroads/tour-toys.js",
   "playground/index.html",
   "playground/kids-talk.html",
   "playground/kids.html",
@@ -3107,8 +3110,7 @@
   "playground/teens-talk.html",
   "playground/teens.html",
   "playground/teens.js",
-  "playground/youth-arcade.js",
-  "crossroads/tour-toys.js"
+  "playground/youth-arcade.js"
  ],
  "01 Rat: verified. Identify the opportunity and define the problem.": [
   "crossroads/roadmap.html"
@@ -3350,48 +3352,60 @@
   "playground/pip-help.js"
  ],
  "Rat": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
-  "playground/ideas.html",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/ideas.html"
  ],
  "Ox": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
-  "playground/ideas.html",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/ideas.html"
  ],
  "Tiger": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Rabbit": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Dragon": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Snake": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "crossroads/season.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  ": Pip is here": [
   "crossroads/journey.js",
@@ -3399,56 +3413,68 @@
  ],
  "Horse": [
   "crossroads/journey.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "crossroads/season.js",
   "crossroads/shell.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/season.js",
   "playground/shell.js",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Goat": [
   "crossroads/journey.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "crossroads/season.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Monkey": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "crossroads/season.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Rooster": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "crossroads/season.js",
+  "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/tour-toys.js"
+  "playground/stations.js"
  ],
  "Dog": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
-  "playground/ideas.html",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/ideas.html"
  ],
  "Pig": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
-  "playground/ideas.html",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/ideas.html"
  ],
  "Which zodiac animal are you?": [
   "crossroads/roadmap.html",
@@ -4540,6 +4566,8 @@
  ],
  "Year": [
   "crossroads/journey.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "crossroads/season.js",
@@ -4554,6 +4582,8 @@
  ],
  "Month": [
   "crossroads/journey.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/season.js",
   "crossroads/shell.js",
   "crossroads/zodiac-calendar.js",
@@ -4562,6 +4592,8 @@
   "playground/shell.js"
  ],
  "Day": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "crossroads/zodiac-game.js"
  ],
  "Choose a year from 1900 to {0}.": [
@@ -7649,7 +7681,8 @@
   "crossroads/alignment.js"
  ],
  "Start the countdown": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/passport-steps.js"
  ],
  "Back to the chapters": [
   "crossroads/alignment.js"
@@ -8268,6 +8301,9 @@
   "playground/teens.html"
  ],
  "Go on": [
+  "crossroads/alignment.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8536,5 +8572,111 @@
  ],
  "New machine group": [
   "crossroads/family.js"
+ ],
+ "Shall I remember you?": [
+  "crossroads/passport-steps.js"
+ ],
+ "I can make you a passport: your animal, a made-up name and a PIN. It stays on this device and is never sent.": [
+  "crossroads/passport-steps.js"
+ ],
+ "An account online, for grown-ups only, comes later. It will be your own choice.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Make my passport": [
+  "crossroads/passport-steps.js"
+ ],
+ "Just visiting": [
+  "crossroads/passport-steps.js"
+ ],
+ "When were you born?": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "I look up the animal of your year. Then I forget the date.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Find my animal": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "No animal for me": [
+  "crossroads/passport-steps.js"
+ ],
+ "I cannot find that date. Please choose a day, a month and a year.": [
+  "crossroads/passport-steps.js"
+ ],
+ "This is your animal": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "I have forgotten the date.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Choose a name": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "I cannot say real names, so I made some up. Nothing is typed.": [
+  "crossroads/passport-steps.js"
+ ],
+ "This is my name": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Other names": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Once more": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Lock your passport": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Choose four digits. They open your passport on this device. A PIN is a curtain, not a safe.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Lock my passport": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "A PIN is four digits.": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "The two PINs are not the same.": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Your passport is ready": [
+  "crossroads/passport-steps.js"
+ ],
+ "It is kept in this browser only. You find it under Passport.": [
+  "crossroads/passport-steps.js"
+ ],
+ "This browser would not keep it, so it lasts until you close this page.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Wood": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Fire": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Metal": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "Water": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
+ ],
+ "PIN": [
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ]
 }
