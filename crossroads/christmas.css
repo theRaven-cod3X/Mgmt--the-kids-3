@@ -49,6 +49,33 @@ body.vn-xmas .universe section { border: 1.5px solid #3C6A4E; background: #1E402
 body.vn-xmas .universe a { color: #E8F6EE; }
 body.vn-xmas .universe .family-link { color: #FFB3C1; }
 body.vn-xmas .universe a::after { color: #DAEFE2; }
+body.vn-xmas .pass-cards button, body.vn-xmas .pass-keys button { border: 2px solid #A9D9BC; box-shadow: 0 4px #548D6B, inset 0 3px #FFFFFF1F; background: linear-gradient(125deg,#407856,#2D573E); }
+body.vn-xmas .pass-cards button:hover, body.vn-xmas .pass-keys button:hover { background: #FFE18A; border-color: #FFF1BB; box-shadow: 0 4px #C58D39; }
+body.vn-xmas .pass-cards button[aria-pressed="true"] { background: #224B32; border-color: #7BE6C0; color: #A0FFDF; box-shadow: 0 4px #267276; }
+body.vn-xmas .pass-cards button[aria-pressed="true"]::after { background: #82EFBA; color: #1D402B; }
+body.vn-xmas .pass-icon { filter: drop-shadow(0 3px 1px #10241866); }
+body.vn-xmas .pass-go { border: 2px solid #FFF1BB; background: #FFCE63; box-shadow: 0 4px #C58D39; }
+body.vn-xmas .pass-go:disabled { background: #426F54; border-color: #90AF9C; color: #D2E5DA; box-shadow: 0 4px #2E513C; }
+body.vn-xmas .passport .pass-row select { border-color: #A9D9BC; background: #2D573E; }
+body.vn-xmas .pass-sky { border: 2px solid #A9D9BC; background: radial-gradient(circle at 20% 30%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 45% 85%,#ffffff22 0 1px,transparent 2px),#1D3C29; box-shadow: 0 4px #548D6B; }
+body.vn-xmas .pass-sky path { stroke: #FFCE63; }
+body.vn-xmas .pass-sky.drawn path { fill: #FFCE6322; }
+body.vn-xmas .pass-star { color: #fff; }
+body.vn-xmas .pass-star::before { background: #426F54; border: 2px solid #90AF9C; }
+body.vn-xmas .pass-star.next::before { background: #2D573E; border-color: #FFEAB0; box-shadow: 0 0 14px #FFC549aa; }
+body.vn-xmas .pass-star.lit { color: #20422E; }
+body.vn-xmas .pass-star.lit::before { background: #FFCE63; border-color: #FFEAB0; box-shadow: 0 0 12px #FFC54966; }
+body.vn-xmas .pass-beast { filter: drop-shadow(0 4px 2px #10241888); }
+body.vn-xmas .pass-lamps i { background: #426F54; border: 2px solid #90AF9C; }
+body.vn-xmas .pass-lamps i.on { background: #85f5c2; border-color: #cbffdd; box-shadow: 0 0 10px #85f5c288; }
+body.vn-xmas .pass-book { border: 2px solid #7BE6C0; background: linear-gradient(125deg,#2A5C3E,#224B32); box-shadow: 0 4px #267276; }
+body.vn-xmas .pass-stamps { border-top: 2px dashed #8CAD99; }
+body.vn-xmas .pass-stamps li span:first-child { border: 2px dashed #90AF9C; }
+body.vn-xmas .pass-stamps li.got { color: #8BF1C7; }
+body.vn-xmas .pass-stamps li.got span:first-child { border: 2px solid #8BF1C7; background: #10514D; }
+body.vn-xmas .tour-passport .pass-book { color: #fff; }
+body.vn-xmas .pass-earned { border: 2px solid #cbffdd; background: #10514D; color: #fff; box-shadow: 0 4px #0a332f; }
+body.vn-xmas .pass-earned b { color: #8BF1C7; }
 
 /* from journey.css */
 body.vn-xmas { --sky: #1D3C29; --sky-mid: #224430; --sky-low: #274D36; --ink: #F4FCF7; --soft: #D1E6D9; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }

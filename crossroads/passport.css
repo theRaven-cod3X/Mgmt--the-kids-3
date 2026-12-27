@@ -24,3 +24,6 @@
 .pp-stamps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
 .pp-stamps li { padding: 3px 9px; border: 2px dashed #8A2F5C; border-radius: 99px; color: #8A2F5C; font-size: .8rem; font-weight: 800; }
 .pp-stamps li.open { border-color: #c9b8a8; color: #8a7a6a; }
+/* Grown-ups only: the note about the public ledger, set apart below the passport. */
+.pp h3.pp-ledger { margin: 1.6rem 0 .3rem; padding-top: 1rem; border-top: 2px dashed rgba(255, 255, 255, .25); font: 600 1.1rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.pp p.pp-ledger { margin: 0; font-size: .95rem; opacity: .9; }

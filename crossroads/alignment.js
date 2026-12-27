@@ -1,6 +1,5 @@
 import { CHAPTERS, chapterQuestions, sixFor } from './questions.js';
 import { cheer, make, rocket, SCALE, tone } from './tour-kit.js';
-import { passportSteps } from './passport-steps.js';
 
 /** @typedef {import('./questions.js').Question} Question */
 
@@ -75,8 +74,7 @@ export function beforeFlight(age, { signal, back, done }) {
   arcade.classList.remove('landed', 'homing');
   panel.hidden = false;
   arcade.showModal();
-  // After the six questions Pip offers the passport (passport-steps.js), once per device. Skip flies past both.
-  askAll(box, sixFor(age, flights++), { last: 'Go on', done: () => passportSteps(box, age, { done: fly, again: () => { back(); location.hash = 'crew'; location.reload(); } }) });
+  askAll(box, sixFor(age, flights++), { last: 'Start the countdown', done: fly });
   /** @type {HTMLElement | null} */ (box.querySelector('.quiz-question'))?.focus();
 }
 

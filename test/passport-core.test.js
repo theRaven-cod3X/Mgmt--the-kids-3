@@ -261,17 +261,31 @@ test('Pip’s other sites send a device without a profile to malign.io, once a d
   }
 });
 
-test('the passport is offered inside the introduction: after Pip’s questions, before the countdown, once per device', () => {
-  const quiz = readFileSync(new URL('../crossroads/alignment.js', import.meta.url), 'utf8');
-  assert.match(quiz, /askAll\(box, sixFor\(age, flights\+\+\), \{ last: 'Go on', done: \(\) => passportSteps\(box, age, \{ done: fly,/);
-  assert.match(quiz, /document\.getElementById\('skip-check'\)\?\.addEventListener\('click', fly,/, 'Skip flies past the questions and the passport');
-  const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
-  assert.match(steps, /if \(!path \|\| keptPassport\(\)\) \{ done\(\); return; \}/, 'a device with a passport is not asked again');
-  assert.match(steps, /press\('Just visiting', done\)/, 'nobody has to make a passport');
-  assert.match(steps, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
-  assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
+test('the passport is offered inside the introduction: on Mars after the age, before Pip’s questions, once per device', () => {
   const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
+  assert.match(home, /if \(!offered && !keptPassport\(\) && !keptAge\(\)\) \{[\s\S]{0,260}passportSteps\(panel,p\.key,\{ done:\(\)=>\{ offered=true; panel\.hidden=true; fly\(index\); \}/, 'a device Pip knows is not asked again');
   assert.match(home, /done:\(\)=>\{ asking=undefined; keepAge\(p\.key\); launch\(index\); \}/, 'the device learns its age group at lift-off, with or without a passport');
+  const page = readFileSync(new URL('../crossroads/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<section class="workshop passport[^"]*" id="passport-panel" aria-label="Passport" hidden><\/section>/, 'the games sit in the page, under the same sky as the rocket');
+  const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
+  assert.match(steps, /card\('👋', 'Just visiting', done\)/, 'nobody has to make a passport');
+  assert.match(steps, /press\('Draw it for me'/, 'the star game can be finished without playing');
+  assert.match(steps, /press\('No passport after all', done, 'text-action'\)/, 'and the lock can be left');
+  assert.match(steps, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
+  assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest|setInterval|score/, 'nothing kept or sent here, no clock and no score');
+});
+
+test('the seven stars of an animal are always the same seven, and all inside the sky', () => {
+  const source = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
+  const body = /export function starsOf\(animal\) \{([\s\S]*?)\n\}\n/.exec(source);
+  assert.ok(body);
+  const starsOf = new Function('animal', 'const STARS = 7;' + body[1]);
+  for (let animal = 0; animal < 12; animal++) {
+    const stars = starsOf(animal);
+    assert.equal(stars.length, 7);
+    assert.deepEqual(stars, starsOf(animal));
+    for (const [x, y] of stars) assert.ok(x >= 24 && x <= 276 && y >= 24 && y <= 176, `animal ${animal}: ${x}, ${y}`);
+  }
 });
 
 test('Mars tells a young device which age group it keeps and where to change it, and a search engine’s reader never hops', () => {
@@ -285,4 +299,44 @@ test('Mars tells a young device which age group it keeps and where to change it,
     for (const agent of ['Mozilla/5.0 (compatible; Googlebot/2.1)', 'Mozilla/5.0 (compatible; bingbot/2.0)', 'Baiduspider/2.0', 'bot']) assert.match(agent, reader);
     for (const agent of ['Mozilla/5.0 (Linux; Android 13; CUBOT NOTE 30) Chrome/140.0 Mobile Safari/537.36', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1']) assert.doesNotMatch(agent, reader, 'a phone always hops');
   }
+});
+
+import { stampKept } from '../crossroads/passport-store.js';
+import { STAMPS } from '../crossroads/passport-core.js';
+
+test('a stamp earned on malign.io goes into the kept passport once, under the same lock, and never without a passport', async () => {
+  const b = box();
+  assert.equal(stampKept('landed', b), false);
+  assert.equal(b.data.size, 0);
+  keepPassport(newPassport({ lang: 'en', age: 'kids', name: [1, 2], animal: 0, element: 'wood' }), await lockFor('1357'), b);
+  assert.equal(stampKept('landed', b), true);
+  assert.equal(stampKept('landed', b), false);
+  const kept = keptPassport(b);
+  assert.deepEqual(kept?.passport.stamps, ['landed']);
+  assert.equal(await opens('1357', kept), true);
+});
+
+test('badges are stamps on the device only: every tour screen gives a known stamp, and nothing is sent, counted or timed', () => {
+  const code = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  const stamps = /** @type {string[]} */ ([...STAMPS]);
+  const art = code.match(/STAMP_ART = Object\.freeze\(\{([^}]+)\}/)?.[1] ?? '';
+  assert.deepEqual([...art.matchAll(/(\w+): \[/g)].map((m) => m[1]), stamps);
+  const tour = code.match(/\(\{ (life: [^}]+) \}\)/)?.[1] ?? '';
+  const given = [...tour.matchAll(/(\w+): '(\w+)'/g)];
+  assert.equal(given.length, 10);
+  for (const [, , stamp] of given) assert.ok(stamps.includes(stamp), stamp);
+  assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|Date\.now|new Date|localStorage|sessionStorage|cookie|streak|score/i);
+});
+
+import { LEDGER_OPEN, ledgerRecord } from '../crossroads/passport-core.js';
+
+test('the public ledger is for grown-ups only, holds nothing that names a device or a person, and is not open', () => {
+  const young = newPassport({ lang: 'sk', age: 'teens', name: [3, 14], animal: 4, element: 'water' });
+  assert.equal(ledgerRecord(young), null);
+  assert.equal(ledgerRecord({ ...young, age: 'kids' }), null);
+  const grown = addStamp(newPassport({ lang: 'sk', age: 'adults', name: [3, 14], animal: 4, element: 'water' }), 'landed');
+  assert.deepEqual(ledgerRecord(grown), { name: nameWords([3, 14]), animal: 4, age: 'adults', stamps: ['landed'] });
+  assert.equal(LEDGER_OPEN, false);
+  for (const file of ['passport.js', 'passport-badges.js', 'passport-steps.js', 'passport-store.js', 'passport-core.js'])
+    assert.doesNotMatch(readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, file);
 });

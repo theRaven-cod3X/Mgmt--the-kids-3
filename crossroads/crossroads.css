@@ -436,3 +436,72 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 }
 /* The swash under the P needs room above the greeting. */
 @media (min-width: 961px) { body.rv.rv[data-page="io"] .hello { margin-top: 1.3rem; } }
+/* Pip's passport on Mars (passport-steps.js): the rocket workshop's heading, dashes and cards, for three small games. */
+.passport { padding-bottom:.72rem; }
+.passport .ask { scroll-margin-top:7.6rem; }
+.passport .pass-status { margin:0 auto; max-width:34rem; min-height:1.3em; color:var(--soft); font-size:clamp(.94rem,1.4vw,1.14rem); text-wrap:balance; }
+.pass-play { display:grid; justify-items:center; gap:.7rem; margin-top:clamp(.7rem,1.8dvh,1.3rem); }
+.pass-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; width:min(45rem,100%); }
+.pass-cards[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); width:min(30rem,100%); }
+.pass-cards button, .pass-keys button {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.25rem; min-width:0; min-height:48px; color:inherit; cursor:pointer;
+  padding:clamp(.5em,1.5dvh,.75em); border:2px solid #91BDF1; border-radius:21px; box-shadow:0 4px #424E9F, inset 0 3px #FFFFFF1F;
+  background:linear-gradient(125deg,#2F3B89,#202964); font:550 clamp(1.05rem,1.68vw,1.42rem)/1.14 var(--display);
+}
+.pass-cards button:hover, .pass-keys button:hover { background:#FFE18A; border-color:#FFF1BB; color:var(--deep); box-shadow:0 4px #C58D39; }
+.pass-cards button[aria-pressed="true"] { background:#151E58; border-color:#7BE6C0; color:#A0FFDF; box-shadow:0 4px #267276; }
+.pass-cards button[aria-pressed="true"]::after { content:'✓' / ''; position:absolute; inset:-7px 3px auto auto; width:24px; height:24px; border-radius:50%; background:#82EFBA; color:#121A4B; font:bold 1rem/24px system-ui; }
+.pass-icon { font-size:clamp(2rem,4.6vw,3rem); line-height:1.1; filter:drop-shadow(0 3px 1px #0A0E2A66); }
+.pass-first { font-size:.82em; font-weight:400; opacity:.85; }
+.pass-note { margin:0; max-width:32rem; color:var(--soft); font-size:.94rem; text-wrap:balance; }
+.pass-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; }
+.pass-go { min-height:48px; min-width:min(18rem,100%); padding:.55em 1.4em; border:2px solid #FFF1BB; border-radius:21px; background:#FFCE63; color:var(--deep); box-shadow:0 4px #C58D39; font:600 clamp(1.1rem,1.6vw,1.35rem)/1.14 var(--display); cursor:pointer; }
+.pass-go:disabled { background:#353E7C; border-color:#8094be; color:#c9d4ee; box-shadow:0 4px #232a5c; cursor:default; }
+.passport .pass-row { width:min(26rem,100%); text-align:start; }
+.passport .pass-row select { border-radius:14px; border-color:#91BDF1; background:#202964; }
+.pass-sky { position:relative; width:min(24rem,100%); aspect-ratio:3/2; border:2px solid #91BDF1; border-radius:21px; background:radial-gradient(circle at 20% 30%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 45% 85%,#ffffff22 0 1px,transparent 2px),#131A45; box-shadow:0 4px #424E9F; }
+.pass-sky svg { position:absolute; inset:0; width:100%; height:100%; }
+.pass-sky path { fill:none; stroke:#FFCE63; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.pass-sky.drawn path { fill:#FFCE6322; }
+.pass-star { position:absolute; z-index:0; width:44px; height:44px; margin:-22px 0 0 -22px; padding:0; border:0; background:none; color:#fff; font:700 .8rem var(--display); cursor:pointer; }
+.pass-star::before { content:''; position:absolute; inset:9px; z-index:-1; border-radius:50%; background:#353E7C; border:2px solid #8094be; }
+.pass-star.next::before { background:#202964; border-color:#FFEAB0; box-shadow:0 0 14px #FFC549aa; }
+.pass-star.lit { color:#161D4C; }
+.pass-star.lit::before { background:#FFCE63; border-color:#FFEAB0; box-shadow:0 0 12px #FFC54966; }
+.pass-beast { position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(4rem,18vw,5.5rem); filter:drop-shadow(0 4px 2px #0A0E2A88); }
+.pass-lamps { display:flex; gap:.7rem; }
+.pass-lamps i { width:22px; height:22px; border-radius:50%; background:#353E7C; border:2px solid #8094be; }
+.pass-lamps i.on { background:#85f5c2; border-color:#cbffdd; box-shadow:0 0 10px #85f5c288; }
+.pass-keys { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; width:min(17rem,100%); }
+.pass-keys button { padding:.3em; border-radius:16px; }
+.pass-keys .pass-wide { grid-column:span 2; font-size:1rem; }
+.passport .pass-said { min-height:0; }
+.pass-book { display:grid; gap:.6rem; width:min(24rem,100%); padding:.9rem 1rem; border:2px solid #7BE6C0; border-radius:21px; background:linear-gradient(125deg,#1b2a6b,#151E58); box-shadow:0 4px #267276; }
+.pass-who { display:flex; align-items:center; justify-content:center; gap:.7rem; margin:0; font:600 clamp(1.25rem,2vw,1.6rem) var(--display); }
+.pass-stamps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem .4rem; margin:0; padding:.6rem 0 0; list-style:none; border-top:2px dashed #7B94BD; }
+.pass-stamps li { display:grid; justify-items:center; gap:2px; font-size:.8rem; color:var(--soft); opacity:.45; }
+.pass-stamps li span:first-child { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:2px dashed #8094be; font-size:1.3rem; filter:grayscale(1); }
+.pass-stamps li.got { opacity:1; color:#8BF1C7; }
+.pass-stamps li.got span:first-child { border:2px solid #8BF1C7; background:#10514D; filter:none; rotate:-8deg; }
+.pass-who span:first-child:not(.pass-icon) { font:500 .9rem var(--body, inherit); color:var(--soft); }
+.pass-tally { margin:0; font:600 1rem var(--display); color:var(--gold); }
+.tour-passport { display:grid; justify-items:center; margin:0 auto 1rem; padding-inline:1rem; }
+.tour-passport .pass-book { color:#fff; }
+.pass-earned { position:fixed; z-index:50; inset:auto 12px calc(96px + env(safe-area-inset-bottom)) 12px; margin:0 auto; max-width:24rem; display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.7rem 1rem; border:2px solid #cbffdd; border-radius:18px; background:#10514D; color:#fff; box-shadow:0 4px #0a332f; font:500 1rem Nunito, ui-rounded, system-ui, sans-serif; }
+.pass-earned span:first-child { font-size:1.5rem; }
+.pass-earned b { color:#8BF1C7; }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.vn-larger) .pass-earned { animation:pass-rise .35s ease-out; }
+  body:not(.vn-larger) .pass-star.wink { animation:pass-wink .3s; }
+  body:not(.vn-larger) .pass-star.next::before { animation:pass-glow 1.4s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .pass-beast { animation:pass-pop .45s ease-out; }
+  body:not(.vn-larger) .pass-stamps li.got span:first-child { animation:pass-thump .4s ease-out backwards; }
+  body:not(.vn-larger) .pass-stamps li.got:nth-child(2) span:first-child { animation-delay:.15s; }
+  body:not(.vn-larger) .pass-stamps li.got:nth-child(3) span:first-child { animation-delay:.3s; }
+}
+@keyframes pass-wink { 30% { translate:-4px 0; } 70% { translate:4px 0; } }
+@keyframes pass-glow { from { box-shadow:0 0 4px #FFC54955; } }
+@keyframes pass-pop { from { scale:.2; opacity:0; } 70% { scale:1.12; } }
+@keyframes pass-rise { from { translate:0 20px; opacity:0; } }
+@keyframes pass-thump { from { scale:2.2; opacity:0; } }
+@media (max-height:520px) and (orientation:landscape) { .pass-sky { width:min(15rem,100%); } .pass-keys button { min-height:44px; } }
