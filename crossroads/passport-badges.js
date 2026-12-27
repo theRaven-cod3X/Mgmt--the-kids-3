@@ -98,8 +98,12 @@ export function passportCard() {
   return book;
 }
 
-/** Five short notes, made on the device. Nothing is fetched. A browser plays them only after a tap on the page. */
-export function badgeSound() { [0, 2, 4, 7, 8].forEach((note, i) => setTimeout(() => tone(SCALE[note], .18), i * 110)); }
+/** Five short notes, made on the device. Nothing is fetched. A browser plays them only after a tap on the page: before the
+ * first tap they are left out, or it would hold them back and play all five at once with the next sound. */
+export function badgeSound() {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  [0, 2, 4, 7, 8].forEach((note, i) => setTimeout(() => tone(SCALE[note], .18), i * 110));
+}
 
 /** Earn a stamp. Says so once, in a small note that leaves by itself, inside the open dialog if there is one, and
  * tells the bar at the top, whose passport button hops.

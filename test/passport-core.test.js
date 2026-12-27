@@ -577,4 +577,5 @@ test('a word traveller flies in another language than the passport was made in, 
   assert.equal('sound' in core.ledgerRecord(core.withSound({ ...passport, age: 'adults' }, true)), false);
   const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
   assert.doesNotMatch(badges, /new Audio\(|fetch\(|\.mp3|\.ogg|\.wav/);
+  assert.match(badges, /!navigator\.userActivation\.hasBeenActive\) return;/, 'no note waits for a later tap');
 });
