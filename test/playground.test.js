@@ -66,6 +66,7 @@ const mapLinks = {
   'crossroads/index.html': [sharedRoad, 'https://raven.malign.io/author.html', 'https://raven.malign.io/'],
   'crossroads/community.html': [sharedRoad],
   'crossroads/family.html': [sharedRoad],
+  'crossroads/passport.html': [sharedRoad],
   'playground/index.html': [sharedRoad],
   'playground/community.html': [sharedRoad],
   'playground/ideas.html': [sharedRoad],
@@ -99,9 +100,10 @@ test('the playground and static catalogues have a single safe roadmap before any
 
 test('these pages keep nothing and send nothing', () => {
   for (const [name, text] of [...files('playground'), ...files('shop-adults'), ...files('crossroads')]) {
-    // two exceptions, both in this browser only: the garden keeps a world when the child taps "Keep this world"
-    // (garden-saves.js), and the shell keeps the word night or cream after a tap on its moon and sun button
-    const words = name === 'playground/garden-saves.js' || /^(crossroads|playground)\/shell\.js$/.test(name) ? [] : ['localStorage'];
+    // three exceptions, all in this browser only: the garden keeps a world when the child taps "Keep this world"
+    // (garden-saves.js), the shell keeps the word night or cream after a tap on its moon and sun button, and Pip's
+    // passport keeps the age group and, after the visitor chose a PIN, the passport (passport-store.js; owner, 27 Dec 2026)
+    const words = name === 'playground/garden-saves.js' || name === 'crossroads/passport-store.js' || /^(crossroads|playground)\/shell\.js$/.test(name) ? [] : ['localStorage'];
     for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import(']) {
       // a type in a /** comment */ names another file with import('…') and loads nothing
       const code = word === 'import(' ? text.replace(/\/\*\*[\s\S]*?\*\//g, '') : text;
