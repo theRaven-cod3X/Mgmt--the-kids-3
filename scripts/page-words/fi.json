@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Tilaa on {0} planeetalle. Poista ensin yksi.",
  "A name has 2 to 24 letters or numbers.": "Nimessä on 2–24 kirjainta tai numeroa.",
  "This name could hurt somebody. Please choose another one.": "Tämä nimi voi loukata jotakuta. Valitse toinen.",
- "Your planet from far away. The arrow keys turn it.": "Planeettasi kaukaa nähtynä. Nuolinäppäimet kääntävät sitä."
+ "Your planet from far away. The arrow keys turn it.": "Planeettasi kaukaa nähtynä. Nuolinäppäimet kääntävät sitä.",
+ "Person": "Ihminen",
+ "AI": "Tekoäly",
+ "Robot": "Robotti",
+ "Charge my battery": "Lataa akkuni",
+ "Show me how": "Näytä, miten se tehdään",
+ "Carry this for me": "Kanna tämä puolestani",
+ "Check my sums": "Tarkista laskuni",
+ "Ask me before you decide": "Kysy minulta ennen kuin päätät",
+ "Explain your answer": "Selitä vastauksesi",
+ "New machine group": "Uusi koneryhmä"
 }

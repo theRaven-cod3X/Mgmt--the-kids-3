@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Ada tempat untuk {0} planet. Hapus satu dulu.",
  "A name has 2 to 24 letters or numbers.": "Nama terdiri dari 2 sampai 24 huruf atau angka.",
  "This name could hurt somebody. Please choose another one.": "Nama ini bisa menyakiti seseorang. Pilih nama lain, ya.",
- "Your planet from far away. The arrow keys turn it.": "Planetmu dari jauh. Tombol panah memutarnya."
+ "Your planet from far away. The arrow keys turn it.": "Planetmu dari jauh. Tombol panah memutarnya.",
+ "Person": "Manusia",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "Isi bateraiku",
+ "Show me how": "Tunjukkan caranya",
+ "Carry this for me": "Bawakan ini untukku",
+ "Check my sums": "Periksa hitunganku",
+ "Ask me before you decide": "Tanya aku sebelum memutuskan",
+ "Explain your answer": "Jelaskan jawabanmu",
+ "New machine group": "Kelompok mesin baru"
 }

@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "มีที่สำหรับดาวเคราะห์ {0} ดวง ลบออกหนึ่งดวงก่อนนะ",
  "A name has 2 to 24 letters or numbers.": "ชื่อมีตัวอักษรหรือตัวเลข 2 ถึง 24 ตัว",
  "This name could hurt somebody. Please choose another one.": "ชื่อนี้อาจทำให้ใครเสียใจ เลือกชื่ออื่นนะ",
- "Your planet from far away. The arrow keys turn it.": "ดาวเคราะห์ของเธอจากที่ไกล ใช้ปุ่มลูกศรหมุนได้"
+ "Your planet from far away. The arrow keys turn it.": "ดาวเคราะห์ของเธอจากที่ไกล ใช้ปุ่มลูกศรหมุนได้",
+ "Person": "คน",
+ "AI": "AI",
+ "Robot": "หุ่นยนต์",
+ "Charge my battery": "ชาร์จแบตเตอรี่ให้ฉันหน่อย",
+ "Show me how": "ทำให้ฉันดูหน่อย",
+ "Carry this for me": "ช่วยถือสิ่งนี้ให้ฉัน",
+ "Check my sums": "ช่วยตรวจการคำนวณของฉัน",
+ "Ask me before you decide": "ถามฉันก่อนตัดสินใจ",
+ "Explain your answer": "อธิบายคำตอบของเธอ",
+ "New machine group": "กลุ่มเครื่องจักรใหม่"
 }

@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Det finns plats för {0} planeter. Ta bort en först.",
  "A name has 2 to 24 letters or numbers.": "Ett namn har 2 till 24 bokstäver eller siffror.",
  "This name could hurt somebody. Please choose another one.": "Det namnet kan såra någon. Välj ett annat.",
- "Your planet from far away. The arrow keys turn it.": "Din planet långt bortifrån. Piltangenterna vrider den."
+ "Your planet from far away. The arrow keys turn it.": "Din planet långt bortifrån. Piltangenterna vrider den.",
+ "Person": "Människa",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "Ladda mitt batteri",
+ "Show me how": "Visa mig hur man gör",
+ "Carry this for me": "Bär det här åt mig",
+ "Check my sums": "Kolla mina uträkningar",
+ "Ask me before you decide": "Fråga mig innan du bestämmer",
+ "Explain your answer": "Förklara ditt svar",
+ "New machine group": "Ny maskingrupp"
 }

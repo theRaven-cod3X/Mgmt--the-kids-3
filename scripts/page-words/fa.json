@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "برای {0} سیاره جا هست. اول یکی را حذف کن.",
  "A name has 2 to 24 letters or numbers.": "نام ۲ تا ۲۴ حرف یا رقم دارد.",
  "This name could hurt somebody. Please choose another one.": "این نام ممکن است کسی را برنجاند. لطفاً نام دیگری انتخاب کن.",
- "Your planet from far away. The arrow keys turn it.": "سیاره‌ات از دور. کلیدهای جهت‌دار آن را می‌چرخانند."
+ "Your planet from far away. The arrow keys turn it.": "سیاره‌ات از دور. کلیدهای جهت‌دار آن را می‌چرخانند.",
+ "Person": "انسان",
+ "AI": "هوش مصنوعی",
+ "Robot": "ربات",
+ "Charge my battery": "باتری‌ام را شارژ کن",
+ "Show me how": "نشانم بده چطور انجامش بدهم",
+ "Carry this for me": "این را برایم ببر",
+ "Check my sums": "حساب‌هایم را بررسی کن",
+ "Ask me before you decide": "پیش از تصمیم‌گرفتن از من بپرس",
+ "Explain your answer": "پاسخت را توضیح بده",
+ "New machine group": "گروه تازهٔ ماشین‌ها"
 }

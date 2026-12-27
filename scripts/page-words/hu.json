@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "{0} bolygónak van hely. Előbb távolíts el egyet.",
  "A name has 2 to 24 letters or numbers.": "Egy név 2–24 betűből vagy számból áll.",
  "This name could hurt somebody. Please choose another one.": "Ez a név megbánthat valakit. Válassz egy másikat, kérlek.",
- "Your planet from far away. The arrow keys turn it.": "A bolygód messziről. A nyílbillentyűk forgatják."
+ "Your planet from far away. The arrow keys turn it.": "A bolygód messziről. A nyílbillentyűk forgatják.",
+ "Person": "Ember",
+ "AI": "MI",
+ "Robot": "Robot",
+ "Charge my battery": "Töltsd fel az akkumulátoromat",
+ "Show me how": "Mutasd meg, hogyan kell",
+ "Carry this for me": "Vidd ezt helyettem",
+ "Check my sums": "Ellenőrizd a számításaimat",
+ "Ask me before you decide": "Kérdezz meg, mielőtt döntesz",
+ "Explain your answer": "Magyarázd el a válaszodat",
+ "New machine group": "Új gépes csoport"
 }

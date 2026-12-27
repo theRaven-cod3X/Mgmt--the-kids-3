@@ -1,4 +1,4 @@
-import { ROUNDS, answers, balance, doWish, giveHeart, newRound, wishesFor } from './family-balance.js';
+import { COMPANIONS, ROUNDS, answers, balance, doWish, giveHeart, newRound, wishesFor } from './family-balance.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const button = (/** @type {string} */ id) => /** @type {HTMLButtonElement} */ (byId(id));
@@ -13,6 +13,9 @@ const WISHES = {
   story: ['📖', 'Read me a story'], play: ['🎲', 'Play with me'],
   ball: ['🎾', 'Bring me the ball'], paw: ['🐾', 'Give me your paw'],
   throw: ['🎾', 'Throw the ball for me'], ears: ['🐶', 'Scratch my ears'],
+  charge: ['🔋', 'Charge my battery'], teach: ['🧩', 'Show me how'],
+  carry: ['📦', 'Carry this for me'], check: ['🔍', 'Check my sums'],
+  ask: ['✋', 'Ask me before you decide'], explain: ['💡', 'Explain your answer'],
   back: ['❤️', 'A heart back'],
 };
 const heart = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#red-heart"/></svg>';
@@ -23,7 +26,10 @@ let before = [];
 let note = '';
 /** What the player has picked. @type {{ from: number, to: number, wish: number }} */
 const pick = { from: 0, to: 2, wish: 0 };
-const names = () => ['Dad', 'Mom', round.companion === 'pet' ? 'Pet' : 'Child'];
+const names = () => round.companion === 'machine' ? ['Person', 'AI', 'Robot'] : ['Dad', 'Mom', round.companion === 'pet' ? 'Pet' : 'Child'];
+/** The group after this one: child, pet, machine, and round again. */
+const nextGroup = () => COMPANIONS[(COMPANIONS.indexOf(round.companion) + 1) % COMPANIONS.length];
+const GROUPS = { child: 'New child group', pet: 'New pet group', machine: 'New machine group' };
 
 /** A row of buttons that the arrow keys walk through. @param {string} id @param {(place: number) => void} choose */
 function choices(id, choose) {
@@ -108,6 +114,7 @@ function passHeart(from, to) {
 function showRound() {
   const label = names(), { lean, balanced, next } = balance(round), pet = round.companion === 'pet';
   board.classList.toggle('has-pet', pet);
+  board.classList.toggle('has-machine', round.companion === 'machine');
   board.classList.toggle('balanced', balanced);
   // More hearts are heavier: that end goes down, and the little one slides towards it.
   swing.style.setProperty('--tilt', Math.max(-9, Math.min(9, lean * -3)) + 'deg');
@@ -152,7 +159,7 @@ function showRound() {
   button('give-heart').hidden = balanced;
   button('next-round').hidden = !balanced;
   button('undo-heart').disabled = !before.length;
-  button('switch-group').textContent = pet ? 'New child group' : 'New pet group';
+  button('switch-group').textContent = GROUPS[nextGroup()];
 
   // Pip picks a pair to begin with. The player can always choose another.
   if (next && 'from' in next) Object.assign(pick, next);
@@ -205,7 +212,7 @@ button('undo-heart').addEventListener('click', () => {
   if (!before.length) button('give-heart').focus({ preventScroll: true });
 });
 button('start-again').addEventListener('click', () => { stop(); turn(newRound(round.companion, round.level)); });
-button('switch-group').addEventListener('click', () => { stop(); turn(newRound(round.companion === 'pet' ? 'child' : 'pet', round.level)); });
+button('switch-group').addEventListener('click', () => { stop(); turn(newRound(nextGroup(), round.level)); });
 // Nothing stays for the next family on this device.
 addEventListener('pagehide', () => {
   stop();

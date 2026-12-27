@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Hay sitio para {0} planetas. Quita uno primero.",
  "A name has 2 to 24 letters or numbers.": "Un nombre tiene de 2 a 24 letras o números.",
  "This name could hurt somebody. Please choose another one.": "Este nombre podría herir a alguien. Elige otro, por favor.",
- "Your planet from far away. The arrow keys turn it.": "Tu planeta desde lejos. Las flechas del teclado lo giran."
+ "Your planet from far away. The arrow keys turn it.": "Tu planeta desde lejos. Las flechas del teclado lo giran.",
+ "Person": "Persona",
+ "AI": "IA",
+ "Robot": "Robot",
+ "Charge my battery": "Carga mi batería",
+ "Show me how": "Enséñame cómo se hace",
+ "Carry this for me": "Lleva esto por mí",
+ "Check my sums": "Revisa mis cuentas",
+ "Ask me before you decide": "Pregúntame antes de decidir",
+ "Explain your answer": "Explica tu respuesta",
+ "New machine group": "Nuevo grupo con máquina"
 }

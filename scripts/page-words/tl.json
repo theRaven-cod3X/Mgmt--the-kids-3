@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "May lugar para sa {0} planeta. Mag-alis muna ng isa.",
  "A name has 2 to 24 letters or numbers.": "May 2 hanggang 24 na titik o numero ang pangalan.",
  "This name could hurt somebody. Please choose another one.": "Maaaring makasakit ang pangalang ito. Pumili ng iba.",
- "Your planet from far away. The arrow keys turn it.": "Ang planeta mo mula sa malayo. Pinapaikot ito ng mga arrow key."
+ "Your planet from far away. The arrow keys turn it.": "Ang planeta mo mula sa malayo. Pinapaikot ito ng mga arrow key.",
+ "Person": "Tao",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "I-charge ang baterya ko",
+ "Show me how": "Ipakita mo kung paano",
+ "Carry this for me": "Buhatin mo ito para sa akin",
+ "Check my sums": "Suriin ang kuwenta ko",
+ "Ask me before you decide": "Tanungin mo ako bago ka magpasya",
+ "Explain your answer": "Ipaliwanag ang sagot mo",
+ "New machine group": "Bagong grupo ng makina"
 }

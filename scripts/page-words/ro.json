@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Este loc pentru {0} planete. Elimină mai întâi una.",
  "A name has 2 to 24 letters or numbers.": "Un nume are între 2 și 24 de litere sau cifre.",
  "This name could hurt somebody. Please choose another one.": "Numele acesta ar putea răni pe cineva. Alege altul, te rog.",
- "Your planet from far away. The arrow keys turn it.": "Planeta ta de departe. Tastele săgeți o rotesc."
+ "Your planet from far away. The arrow keys turn it.": "Planeta ta de departe. Tastele săgeți o rotesc.",
+ "Person": "Om",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "Încarcă-mi bateria",
+ "Show me how": "Arată-mi cum se face",
+ "Carry this for me": "Cară asta pentru mine",
+ "Check my sums": "Verifică-mi socotelile",
+ "Ask me before you decide": "Întreabă-mă înainte să hotărăști",
+ "Explain your answer": "Explică-ți răspunsul",
+ "New machine group": "Grup nou cu mașină"
 }

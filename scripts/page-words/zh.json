@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "最多能放 {0} 颗行星。请先移除一颗。",
  "A name has 2 to 24 letters or numbers.": "名字要有 2 到 24 个字母、汉字或数字。",
  "This name could hurt somebody. Please choose another one.": "这个名字可能会伤害别人。请换一个。",
- "Your planet from far away. The arrow keys turn it.": "从远处看你的行星。用方向键转动它。"
+ "Your planet from far away. The arrow keys turn it.": "从远处看你的行星。用方向键转动它。",
+ "Person": "人",
+ "AI": "AI",
+ "Robot": "机器人",
+ "Charge my battery": "给我的电池充电",
+ "Show me how": "教我怎么做",
+ "Carry this for me": "帮我搬这个",
+ "Check my sums": "检查我的计算",
+ "Ask me before you decide": "决定之前先问我",
+ "Explain your answer": "解释你的答案",
+ "New machine group": "新的机器组"
 }
