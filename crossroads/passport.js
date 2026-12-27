@@ -2,14 +2,14 @@
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
 import { AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
-import { MOST_PILOTS, coverKept, markKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { MOST_PILOTS, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-import { stampBook, treasureMap } from './passport-badges.js';
+import { badgeSound, stampBook, treasureMap } from './passport-badges.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -183,6 +183,26 @@ function wears(passport, kept) {
   return [title, row];
 }
 
+/** Five notes for a new stamp, off until its pilot turns them on. Turning them on plays them once.
+ * @param {import('./passport-core.js').Passport} passport @param {unknown} kept @returns {HTMLElement[]} */
+function sounds(passport, kept) {
+  if (!kept) return [];
+  const title = make('h3', 'Badge sound', 'pp-cover-title'), row = make('div', '', 'pp-wears pp-sounds');
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Badge sound');
+  for (const on of [true, false]) {
+    const one = press(on ? 'Sound on' : 'Sound off', () => {
+      if (!soundKept(on)) return;
+      passport.sound = on;
+      for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
+      if (on) badgeSound();
+    }, 'pp-wear');
+    one.setAttribute('aria-pressed', String(on === passport.sound));
+    row.append(one);
+  }
+  return [title, row];
+}
+
 function hello() {
   show(0, 'Make a passport', 'I can make you a passport: your animal, a made-up name and a PIN. It stays on this device and is never sent.',
     make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', askDate, 'go'), ...flying());
@@ -295,7 +315,7 @@ function open(passport, kept = true) {
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), press('Print my passport', () => print(), 'plain'),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...corner(), ...ledger(passport));
 }
 
