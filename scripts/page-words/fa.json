@@ -2231,8 +2231,6 @@
  "My animal": "حیوان من",
  "Pilot": "خلبان",
  "Landed": "فرود",
- "Player": "بازیکن",
- "Reader": "خواننده",
  "Pip’s passport": "گذرنامهٔ پیپ",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "حیوان تو، یک نام ساختگی و یک پین. روی همین دستگاه می‌ماند و هرگز فرستاده نمی‌شود.",
  "The passport is kept in this browser only. Your birth date is never kept.": "گذرنامه فقط در همین مرورگر نگه داشته می‌شود. تاریخ تولدت هرگز نگه داشته نمی‌شود.",
@@ -2255,5 +2253,7 @@
  "Music": "موسیقی",
  "New stamp in your passport:": "مُهر تازه در گذرنامه‌ات:",
  "The public ledger": "دفتر عمومی",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "بزرگسالان روزی می‌توانند نام ساختگی، حیوان و مُهرهای خود را به دفتر عمومی ما اضافه کنند. هنوز باز نشده است، پس چیزی فرستاده نمی‌شود."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "بزرگسالان روزی می‌توانند نام ساختگی، حیوان و مُهرهای خود را به دفتر عمومی ما اضافه کنند. هنوز باز نشده است، پس چیزی فرستاده نمی‌شود.",
+ "Thinker": "اندیشمند",
+ "Flyer": "پروازگر"
 }

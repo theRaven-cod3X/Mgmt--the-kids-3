@@ -83,6 +83,12 @@ body.vn-cream .pass-tally { color: #8A5000; }
 body.vn-cream .tour-passport .pass-book { color: #35173F; }
 body.vn-cream .pass-earned { border: 2px solid #DDB78D; background: #FFFCF4; color: #35173F; box-shadow: 0 4px #35173FE6; }
 body.vn-cream .pass-earned b { color: #11714A; }
+body.vn-cream .pass-star::before { background: #8FA3D6; }
+body.vn-cream .pass-star.next::before { background: #FFF4CF; }
+body.vn-cream .pass-star.lit::before { background: #FFCE63; }
+body.vn-cream .pass-star { text-shadow: 0 0 3px #35173FE6,0 0 3px #35173FE6; }
+body.vn-cream .pass-star.lit { color: #564102; }
+body.vn-cream .pass-star.next { filter: drop-shadow(0 0 7px #FFC549); }
 
 /* from journey.css */
 body.vn-cream { --sky: #FFF6E6; --sky-mid: #FFFCF4; --sky-low: #FFFCF4; --ink: #35173F; --soft: #35173F; --line: #6B5ABA47; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #2E43C9; --leaf: #AADDBC; --lantern: #D7263D; --go: #F5E7D6; --go-edge: #FFFCF4; }

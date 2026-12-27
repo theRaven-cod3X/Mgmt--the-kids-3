@@ -2231,8 +2231,6 @@
  "My animal": "Con vật của mình",
  "Pilot": "Phi công",
  "Landed": "Hạ cánh",
- "Player": "Người chơi",
- "Reader": "Người đọc",
  "Pip’s passport": "Hộ chiếu của Pip",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Con vật của bạn, một cái tên tự nghĩ ra và một mã PIN. Nó nằm trên thiết bị này và không bao giờ được gửi đi.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Hộ chiếu chỉ được giữ trong trình duyệt này. Ngày sinh của bạn không bao giờ được lưu.",
@@ -2255,5 +2253,7 @@
  "Music": "Âm nhạc",
  "New stamp in your passport:": "Con dấu mới trong hộ chiếu của bạn:",
  "The public ledger": "Sổ cái công khai",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Một ngày nào đó người lớn có thể thêm tên tự đặt, con vật và các con dấu của mình vào sổ cái công khai của chúng tôi. Sổ chưa mở, nên không có gì được gửi đi."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Một ngày nào đó người lớn có thể thêm tên tự đặt, con vật và các con dấu của mình vào sổ cái công khai của chúng tôi. Sổ chưa mở, nên không có gì được gửi đi.",
+ "Thinker": "Người suy nghĩ",
+ "Flyer": "Người bay"
 }

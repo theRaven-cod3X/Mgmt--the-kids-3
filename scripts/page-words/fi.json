@@ -2231,8 +2231,6 @@
  "My animal": "Eläimeni",
  "Pilot": "Lentäjä",
  "Landed": "Laskeutuminen",
- "Player": "Pelaaja",
- "Reader": "Lukija",
  "Pip’s passport": "Pipin passi",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Eläimesi, keksitty nimi ja PIN-koodi. Se pysyy tässä laitteessa eikä sitä koskaan lähetetä.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Passi on tallessa vain tässä selaimessa. Syntymäpäivääsi ei koskaan tallenneta.",
@@ -2255,5 +2253,7 @@
  "Music": "Musiikki",
  "New stamp in your passport:": "Uusi leima passissasi:",
  "The public ledger": "Julkinen rekisteri",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Aikuiset voivat jonain päivänä lisätä keksityn nimensä, eläimensä ja leimansa julkiseen rekisteriimme. Se ei ole vielä auki, joten mitään ei lähetetä."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Aikuiset voivat jonain päivänä lisätä keksityn nimensä, eläimensä ja leimansa julkiseen rekisteriimme. Se ei ole vielä auki, joten mitään ei lähetetä.",
+ "Thinker": "Ajattelija",
+ "Flyer": "Lentäjä"
 }

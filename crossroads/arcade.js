@@ -50,7 +50,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
   const art=new Map();
   /** @type {{el: SVGElement, x: number, y: number, at: number}[]} */
   let puffs=[];
-  let run=createRun(index,width), frame=0, last=0, assisted=still, clock=0, won=false;
+  let run=createRun(index,width), frame=0, last=0, assisted=still, clock=0, won=false, skipped=false;
   /** @type {'ready' | 'paused' | 'running' | 'ending' | 'done'} */
   let mode='ready';
 
@@ -109,6 +109,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     box.classList.add('landed');
     openDoors(doors,place,age,topic);
     again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
+    if (!skipped) earn('flyer'); // the flight was flown to its end, bumpy or not
     earn('landed'); // before the tour, whose last screen shows the stamps
     tour?.stop();
     tour=openTour($('tour'),box,{age,still,larger,doors,stops,signal:controls.signal,leave:back,menu});
@@ -158,6 +159,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     cancelAnimationFrame(frame);
     pause.hidden=steady.hidden=flap.hidden=lanes.hidden=callout.hidden=true;
     won=false;
+    skipped=true;
     touchdown();
   }
   // The rocket slides in from the launch and hovers until the pilot's first tap.
@@ -243,6 +245,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     cancelAnimationFrame(frame);
     mode='ready';
     won=false;
+    skipped=false;
     markStage(3);
     box.classList.toggle('flight-still',assisted);
     box.classList.remove('landed','homing');

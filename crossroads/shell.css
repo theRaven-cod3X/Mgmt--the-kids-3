@@ -1121,3 +1121,23 @@ body.rv.rv[data-place] :is(.btn.go, .btn.primary, .go-on, .entrance-go) {
 @media (max-width: 400px) { body.rv.rv .vn-hud .vn-stopbar :is(a, button) { padding-inline: 1px; font-size: .78rem; letter-spacing: -.01em; overflow-wrap: normal; word-break: normal; } }
 /* A device that keeps the age group kids or teenagers: the two grown-up ages and the grown-ups' doors are not there. */
 body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-grown-door], #vn-view-why) { display: none !important; }
+
+/* The passport button in the bar and the menu it opens (passport-menu.js): the pilot's card and every stamp to earn. */
+.vn-avatar { border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) { .vn-avatar-hop { animation: vn-avatar-hop .6s ease-out; } }
+@keyframes vn-avatar-hop { 30% { translate: 0 -7px; scale: 1.15; } 60% { translate: 0 2px; scale: .96; } }
+.vn-passport-dialog { width: min(30rem, calc(100vw - 20px)); }
+.vn-pp-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; padding: 14px 16px; border: 2px solid #91BDF1; border-radius: 21px; background: #202964; color: #fff; }
+.vn-pp-animal { font-size: 2.8rem; line-height: 1; }
+.vn-pp-card b { display: block; font: 600 1.4rem/1.15 'Fredoka', 'Nunito', ui-rounded, sans-serif; color: #FFCE63; overflow-wrap: anywhere; }
+.vn-pp-card small { display: block; margin-top: 2px; font-weight: 700; opacity: .9; }
+.vn-pp-tally { margin: 12px 0 6px; text-align: center; font: 700 1.05rem/1 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.vn-pp-stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 12px 6px; margin: 0; padding: 0; list-style: none; }
+.vn-pp-stamps li { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; font-size: .78rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; opacity: .5; }
+.vn-pp-stamps li > span:first-child { display: grid; place-items: center; width: 46px; height: 46px; border: 2px dashed currentColor; border-radius: 50%; font-size: 1.35rem; filter: grayscale(1); }
+.vn-pp-stamps li.got { opacity: 1; }
+.vn-pp-stamps li.got > span:first-child { border: 2px solid #86EFC6; background: #14503F; filter: none; box-shadow: 0 0 0 3px #86EFC633; }
+.vn-pp-go { display: block; width: fit-content; margin: 18px auto 4px; padding: 12px 26px; border: 2px solid #7A4A00; border-radius: 999px; background: #FFC549; color: #33210A; box-shadow: 0 4px 0 #B77A12; font: 700 1.05rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; text-decoration: none; }
+.vn-pp-go:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.vn-pp-none { margin: 14px 0 0; text-align: center; }
+.vn-avatar { text-decoration: none; }

@@ -2231,8 +2231,6 @@
  "My animal": "สัตว์ของฉัน",
  "Pilot": "นักบิน",
  "Landed": "ลงจอดแล้ว",
- "Player": "ผู้เล่น",
- "Reader": "นักอ่าน",
  "Pip’s passport": "หนังสือเดินทางของปิ๊ป",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "สัตว์ของเธอ ชื่อที่แต่งขึ้น และรหัส PIN มันอยู่ในอุปกรณ์เครื่องนี้และไม่ถูกส่งไปที่ไหนเลย",
  "The passport is kept in this browser only. Your birth date is never kept.": "หนังสือเดินทางเก็บไว้ในเบราว์เซอร์นี้เท่านั้น วันเกิดของเธอไม่เคยถูกเก็บไว้",
@@ -2255,5 +2253,7 @@
  "Music": "ดนตรี",
  "New stamp in your passport:": "ตราประทับใหม่ในหนังสือเดินทางของเธอ:",
  "The public ledger": "สมุดบันทึกสาธารณะ",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "วันหนึ่งผู้ใหญ่จะเพิ่มชื่อที่แต่งขึ้น สัตว์ และตราประทับของตนลงในสมุดบันทึกสาธารณะของเราได้ ตอนนี้ยังไม่เปิด จึงไม่มีอะไรถูกส่งออกไป"
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "วันหนึ่งผู้ใหญ่จะเพิ่มชื่อที่แต่งขึ้น สัตว์ และตราประทับของตนลงในสมุดบันทึกสาธารณะของเราได้ ตอนนี้ยังไม่เปิด จึงไม่มีอะไรถูกส่งออกไป",
+ "Thinker": "นักคิด",
+ "Flyer": "นักบิน"
 }

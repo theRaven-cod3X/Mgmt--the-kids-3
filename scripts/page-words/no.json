@@ -2231,8 +2231,6 @@
  "My animal": "Dyret mitt",
  "Pilot": "Pilot",
  "Landed": "Landet",
- "Player": "Spiller",
- "Reader": "Leser",
  "Pip’s passport": "Pips pass",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Dyret ditt, et oppdiktet navn og en PIN-kode. Det blir på denne enheten og sendes aldri.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Passet lagres bare i denne nettleseren. Fødselsdatoen din lagres aldri.",
@@ -2255,5 +2253,7 @@
  "Music": "Musikk",
  "New stamp in your passport:": "Nytt stempel i passet ditt:",
  "The public ledger": "Det offentlige registeret",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Voksne kan en dag legge til det oppdiktede navnet, dyret og stemplene sine i det offentlige registeret vårt. Det er ikke åpent ennå, så ingenting sendes."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Voksne kan en dag legge til det oppdiktede navnet, dyret og stemplene sine i det offentlige registeret vårt. Det er ikke åpent ennå, så ingenting sendes.",
+ "Thinker": "Tenker",
+ "Flyer": "Flyger"
 }

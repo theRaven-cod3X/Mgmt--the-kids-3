@@ -2231,8 +2231,6 @@
  "My animal": "Moje zwierzę",
  "Pilot": "Pilot",
  "Landed": "Lądowanie",
- "Player": "Gracz",
- "Reader": "Czytelnik",
  "Pip’s passport": "Paszport Pipa",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Twoje zwierzę, wymyślone imię i PIN. Zostaje na tym urządzeniu i nigdy nie jest nigdzie wysyłany.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Paszport jest zapisany tylko w tej przeglądarce. Twoja data urodzenia nigdy nie jest zapisywana.",
@@ -2255,5 +2253,7 @@
  "Music": "Muzyka",
  "New stamp in your passport:": "Nowa pieczątka w twoim paszporcie:",
  "The public ledger": "Publiczny rejestr",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Dorośli będą mogli kiedyś dodać swoje wymyślone imię, zwierzę i pieczątki do naszego publicznego rejestru. Nie jest jeszcze otwarty, więc nic nie jest wysyłane."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Dorośli będą mogli kiedyś dodać swoje wymyślone imię, zwierzę i pieczątki do naszego publicznego rejestru. Nie jest jeszcze otwarty, więc nic nie jest wysyłane.",
+ "Thinker": "Myśliciel",
+ "Flyer": "Lotnik"
 }

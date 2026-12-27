@@ -1,13 +1,13 @@
 // Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
-import { AGE_GROUPS, STAMPS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
 import { forget, keepAge, keepPassport, keptAge, keptPassport } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-const STAMP = { builder: 'Builder', animal: 'My animal', pilot: 'Pilot', landed: 'Landed', player: 'Player', reader: 'Reader', together: 'Together', music: 'Music' };
+import { STAMP_ART, stampsFor } from './passport-badges.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -51,7 +51,7 @@ function card(passport) {
   if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
   words.append(line);
-  for (const stamp of STAMPS) stamps.append(make('li', STAMP[stamp], passport.stamps.includes(stamp) ? '' : 'open'));
+  for (const stamp of stampsFor(passport.age)) stamps.append(make('li', STAMP_ART[stamp][1], passport.stamps.includes(stamp) ? '' : 'open'));
   box.append(sign, words, stamps);
   return box;
 }

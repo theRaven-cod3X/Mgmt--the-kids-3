@@ -2231,8 +2231,6 @@
  "My animal": "我的动物",
  "Pilot": "飞行员",
  "Landed": "已着陆",
- "Player": "玩家",
- "Reader": "读者",
  "Pip’s passport": "皮普的护照",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "你的动物、一个编出来的名字和一个 PIN 码。它只留在这台设备上，永远不会发送出去。",
  "The passport is kept in this browser only. Your birth date is never kept.": "护照只保存在这个浏览器里。你的出生日期从不保存。",
@@ -2255,5 +2253,7 @@
  "Music": "音乐",
  "New stamp in your passport:": "护照里的新印章：",
  "The public ledger": "公开账本",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "成年人将来可以把自己编的名字、动物和印章加到我们的公开账本上。它还没有开放，所以什么都不会发送。"
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "成年人将来可以把自己编的名字、动物和印章加到我们的公开账本上。它还没有开放，所以什么都不会发送。",
+ "Thinker": "思考者",
+ "Flyer": "飞行者"
 }

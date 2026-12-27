@@ -2231,8 +2231,6 @@
  "My animal": "मेरा जानवर",
  "Pilot": "पायलट",
  "Landed": "उतर गए",
- "Player": "खिलाड़ी",
- "Reader": "पाठक",
  "Pip’s passport": "पिप का पासपोर्ट",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "आपका जानवर, एक गढ़ा हुआ नाम और एक पिन। यह इसी डिवाइस पर रहता है और कभी कहीं नहीं भेजा जाता।",
  "The passport is kept in this browser only. Your birth date is never kept.": "पासपोर्ट केवल इसी ब्राउज़र में रखा है। आपकी जन्मतिथि कभी नहीं रखी जाती।",
@@ -2255,5 +2253,7 @@
  "Music": "संगीत",
  "New stamp in your passport:": "आपके पासपोर्ट में नई मुहर:",
  "The public ledger": "सार्वजनिक बहीखाता",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "वयस्क किसी दिन अपना गढ़ा हुआ नाम, जानवर और मुहरें हमारे सार्वजनिक बहीखाते में जोड़ सकेंगे। यह अभी खुला नहीं है, इसलिए कुछ भी नहीं भेजा जाता।"
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "वयस्क किसी दिन अपना गढ़ा हुआ नाम, जानवर और मुहरें हमारे सार्वजनिक बहीखाते में जोड़ सकेंगे। यह अभी खुला नहीं है, इसलिए कुछ भी नहीं भेजा जाता।",
+ "Thinker": "विचारक",
+ "Flyer": "उड़ाका"
 }

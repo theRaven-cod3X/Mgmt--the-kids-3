@@ -2231,8 +2231,6 @@
  "My animal": "החיה שלי",
  "Pilot": "טייס",
  "Landed": "נחיתה",
- "Player": "שחקן",
- "Reader": "קורא",
  "Pip’s passport": "הדרכון של פיפ",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "החיה שלך, שם מומצא וקוד PIN. הוא נשאר במכשיר הזה ולא נשלח לעולם.",
  "The passport is kept in this browser only. Your birth date is never kept.": "הדרכון נשמר רק בדפדפן הזה. תאריך הלידה שלך לא נשמר לעולם.",
@@ -2255,5 +2253,7 @@
  "Music": "מוזיקה",
  "New stamp in your passport:": "חותמת חדשה בדרכון שלך:",
  "The public ledger": "הרישום הציבורי",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "מבוגרים יוכלו יום אחד להוסיף את השם המומצא, החיה והחותמות שלהם לרישום הציבורי שלנו. הוא עדיין לא פתוח, ולכן שום דבר לא נשלח."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "מבוגרים יוכלו יום אחד להוסיף את השם המומצא, החיה והחותמות שלהם לרישום הציבורי שלנו. הוא עדיין לא פתוח, ולכן שום דבר לא נשלח.",
+ "Thinker": "חושב",
+ "Flyer": "טייס"
 }

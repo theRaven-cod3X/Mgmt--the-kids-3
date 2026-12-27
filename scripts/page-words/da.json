@@ -2231,8 +2231,6 @@
  "My animal": "Mit dyr",
  "Pilot": "Pilot",
  "Landed": "Landet",
- "Player": "Spiller",
- "Reader": "Læser",
  "Pip’s passport": "Pips pas",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Dit dyr, et opdigtet navn og en pinkode. Det bliver på denne enhed og bliver aldrig sendt.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Passet gemmes kun i denne browser. Din fødselsdato gemmes aldrig.",
@@ -2255,5 +2253,7 @@
  "Music": "Musik",
  "New stamp in your passport:": "Nyt stempel i dit pas:",
  "The public ledger": "Det offentlige register",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Voksne kan en dag føje deres opdigtede navn, dyr og stempler til vores offentlige register. Det er ikke åbent endnu, så intet bliver sendt."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Voksne kan en dag føje deres opdigtede navn, dyr og stempler til vores offentlige register. Det er ikke åbent endnu, så intet bliver sendt.",
+ "Thinker": "Tænker",
+ "Flyer": "Flyver"
 }

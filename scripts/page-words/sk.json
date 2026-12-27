@@ -2231,8 +2231,6 @@
  "My animal": "Moje zviera",
  "Pilot": "Pilot",
  "Landed": "Pristátie",
- "Player": "Hráč",
- "Reader": "Čitateľ",
  "Pip’s passport": "Pipov pas",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Tvoje zviera, vymyslené meno a PIN. Zostane v tomto zariadení a nikdy sa nikam neposiela.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Pas je uložený len v tomto prehliadači. Tvoj dátum narodenia sa nikdy neukladá.",
@@ -2255,5 +2253,7 @@
  "Music": "Hudba",
  "New stamp in your passport:": "Nová pečiatka v tvojom pase:",
  "The public ledger": "Verejná kniha záznamov",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Dospelí raz budú môcť pridať svoje vymyslené meno, zviera a pečiatky do našej verejnej knihy záznamov. Zatiaľ nie je otvorená, takže sa nič neposiela."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Dospelí raz budú môcť pridať svoje vymyslené meno, zviera a pečiatky do našej verejnej knihy záznamov. Zatiaľ nie je otvorená, takže sa nič neposiela.",
+ "Thinker": "Mysliteľ",
+ "Flyer": "Letec"
 }

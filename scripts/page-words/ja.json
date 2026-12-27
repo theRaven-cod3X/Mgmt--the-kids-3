@@ -2231,8 +2231,6 @@
  "My animal": "わたしのどうぶつ",
  "Pilot": "パイロット",
  "Landed": "ちゃくりく",
- "Player": "プレイヤー",
- "Reader": "読書家",
  "Pip’s passport": "ピップのパスポート",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "きみのどうぶつ、つくった名前、それに暗証番号。このデバイスの中だけにあって、どこにも送られないよ。",
  "The passport is kept in this browser only. Your birth date is never kept.": "パスポートはこのブラウザーの中だけにあるよ。たんじょうびは保存しないよ。",
@@ -2255,5 +2253,7 @@
  "Music": "音楽",
  "New stamp in your passport:": "パスポートに新しいスタンプ：",
  "The public ledger": "公開台帳",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "大人はいつか、作った名前と動物とスタンプを公開台帳に載せられるようになります。まだ開いていないので、何も送られません。"
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "大人はいつか、作った名前と動物とスタンプを公開台帳に載せられるようになります。まだ開いていないので、何も送られません。",
+ "Thinker": "考える人",
+ "Flyer": "飛ぶ人"
 }

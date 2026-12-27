@@ -2231,8 +2231,6 @@
  "My animal": "Моя тварина",
  "Pilot": "Пілот",
  "Landed": "Посадка",
- "Player": "Гравець",
- "Reader": "Читач",
  "Pip’s passport": "Паспорт Піпа",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Твоя тварина, вигадане ім’я та PIN. Він залишається на цьому пристрої й ніколи нікуди не надсилається.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Паспорт зберігається лише в цьому браузері. Твоя дата народження ніколи не зберігається.",
@@ -2255,5 +2253,7 @@
  "Music": "Музика",
  "New stamp in your passport:": "Новий штамп у твоєму паспорті:",
  "The public ledger": "Відкритий реєстр",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Дорослі колись зможуть додати своє вигадане ім’я, тварину та штампи до нашого відкритого реєстру. Він ще не відкритий, тому нічого не надсилається."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Дорослі колись зможуть додати своє вигадане ім’я, тварину та штампи до нашого відкритого реєстру. Він ще не відкритий, тому нічого не надсилається.",
+ "Thinker": "Мислитель",
+ "Flyer": "Льотчик"
 }

@@ -1,3 +1,4 @@
+import { earn } from './passport-badges.js';
 import { CHAPTERS, chapterQuestions, sixFor } from './questions.js';
 import { cheer, make, rocket, SCALE, tone } from './tour-kit.js';
 
@@ -74,7 +75,7 @@ export function beforeFlight(age, { signal, back, done }) {
   arcade.classList.remove('landed', 'homing');
   panel.hidden = false;
   arcade.showModal();
-  askAll(box, sixFor(age, flights++), { last: 'Start the countdown', done: fly });
+  askAll(box, sixFor(age, flights++), { last: 'Start the countdown', done: () => { earn('thinker'); fly(); } });
   /** @type {HTMLElement | null} */ (box.querySelector('.quiz-question'))?.focus();
 }
 

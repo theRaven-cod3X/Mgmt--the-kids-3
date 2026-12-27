@@ -2231,8 +2231,6 @@
  "My animal": "내 동물",
  "Pilot": "조종사",
  "Landed": "착륙",
- "Player": "플레이어",
- "Reader": "독서가",
  "Pip’s passport": "핍의 여권",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "너의 동물, 지어낸 이름, 그리고 PIN이야. 이 기기에만 남고 어디로도 보내지 않아.",
  "The passport is kept in this browser only. Your birth date is never kept.": "여권은 이 브라우저에만 보관돼. 생일은 절대 저장하지 않아.",
@@ -2255,5 +2253,7 @@
  "Music": "음악",
  "New stamp in your passport:": "여권에 새 도장:",
  "The public ledger": "공개 장부",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "어른은 언젠가 지어낸 이름과 동물, 도장을 공개 장부에 올릴 수 있어요. 아직 열리지 않아서 아무것도 보내지 않아요."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "어른은 언젠가 지어낸 이름과 동물, 도장을 공개 장부에 올릴 수 있어요. 아직 열리지 않아서 아무것도 보내지 않아요.",
+ "Thinker": "생각하는 사람",
+ "Flyer": "비행사"
 }

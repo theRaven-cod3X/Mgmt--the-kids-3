@@ -302,7 +302,7 @@ test('Mars tells a young device which age group it keeps and where to change it,
 });
 
 import { stampKept } from '../crossroads/passport-store.js';
-import { STAMPS } from '../crossroads/passport-core.js';
+import { INTRO_STAMPS, STAMPS, YOUNG_STAMPS } from '../crossroads/passport-core.js';
 
 test('a stamp earned on malign.io goes into the kept passport once, under the same lock, and never without a passport', async () => {
   const b = box();
@@ -316,16 +316,19 @@ test('a stamp earned on malign.io goes into the kept passport once, under the sa
   assert.equal(await opens('1357', kept), true);
 });
 
-test('badges are stamps on the device only: every tour screen gives a known stamp, and nothing is sent, counted or timed', () => {
+test('badges are stamps on the device only: one for each small game, the Senate’s never for the young, and nothing is sent or timed', () => {
   const code = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
   const stamps = /** @type {string[]} */ ([...STAMPS]);
-  const art = code.match(/STAMP_ART = Object\.freeze\(\{([^}]+)\}/)?.[1] ?? '';
+  const art = code.match(/STAMP_ART = Object\.freeze\(\{(.+?)\}\);/)?.[1] ?? '';
   assert.deepEqual([...art.matchAll(/(\w+): \[/g)].map((m) => m[1]), stamps);
-  const tour = code.match(/\(\{ (life: [^}]+) \}\)/)?.[1] ?? '';
-  const given = [...tour.matchAll(/(\w+): '(\w+)'/g)];
-  assert.equal(given.length, 10);
-  for (const [, , stamp] of given) assert.ok(stamps.includes(stamp), stamp);
-  assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|Date\.now|new Date|localStorage|sessionStorage|cookie|streak|score/i);
+  const tour = readFileSync(new URL('../crossroads/tour.js', import.meta.url), 'utf8');
+  const screens = [...tour.matchAll(/\{ id: '(\w+)', name:/g)].map((m) => m[1]);
+  assert.equal(screens.length, 11);
+  for (const id of screens) assert.ok(stamps.includes(id), id);
+  assert.ok(!YOUNG_STAMPS.some((stamp) => stamp === 'dao') && stamps.includes('dao'));
+  assert.deepEqual([...INTRO_STAMPS], ['builder', 'animal', 'pilot', 'thinker', 'flyer', 'landed']);
+  for (const file of ['passport-badges.js', 'passport-menu.js'])
+    assert.doesNotMatch(readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|Date\.now|new Date|localStorage|sessionStorage|cookie|streak|score/i, file);
 });
 
 import { LEDGER_OPEN, ledgerRecord } from '../crossroads/passport-core.js';
