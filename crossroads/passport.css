@@ -94,3 +94,11 @@ a.pp-stop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 body.rv.rv[data-page] .pp-draw .pp-cell { aspect-ratio: 1; min-height: 0; padding: 0; border: 2px solid rgba(255, 255, 255, .4); border-radius: 5px; clip-path: none; background: #17204F; cursor: pointer; }
 body.rv.rv[data-page] .pp-draw .pp-cell[aria-pressed="true"] { border-color: #FFCE63; background: #FFCE63; }
 body.rv.rv[data-page] .pp-draw .pp-cell:focus-visible { position: relative; z-index: 1; outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 7px #17204F; }
+/* The sticker album: twelve animals, the met ones in colour. */
+.pp-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: 10px 6px; margin: 0 0 .5rem; padding: 0; list-style: none; }
+.pp-album li { display: grid; justify-items: center; gap: 2px; min-width: 0; text-align: center; font-size: .8rem; font-weight: 700; overflow-wrap: anywhere; opacity: .45; }
+.pp-album li > span:first-child { display: grid; place-items: center; width: 48px; height: 48px; border: 2px dashed currentColor; border-radius: 12px; font-size: 1.6rem; filter: grayscale(1); }
+.pp-album li.got { opacity: 1; }
+.pp-album li.got > span:first-child { border: 2px solid #FFCE63; background: #2A2F6E; filter: none; }
+.pp-album-way { display: inline-block; margin-bottom: 1rem; }
+@media print { .pp-album, .pp-album-way { display: none; } }

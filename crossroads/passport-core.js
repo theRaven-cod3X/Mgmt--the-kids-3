@@ -20,7 +20,7 @@ export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', '
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], found: typeof HIDDEN[number][], mark: string, stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], found: typeof HIDDEN[number][], mark: string, met: number[], stamps: Stamp[] }} Passport */
 /** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
 
 // Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
@@ -106,6 +106,7 @@ export function safePassport(value) {
     name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
     cover: isCover(one.cover) ? /** @type {typeof COVERS[number]} */ (one.cover) : 'blue',
     wear: isWear(one.wear) ? /** @type {typeof WEARS[number]} */ (one.wear) : 'none',
+    met: Array.from({ length: 12 }, (_, animal) => animal).filter((animal) => Array.isArray(one.met) && one.met.includes(animal)),
     mark: isMark(one.mark) ? /** @type {string} */ (one.mark) : NO_MARK,
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
     stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
@@ -123,6 +124,12 @@ export function withFound(passport, page) {
   const known = HIDDEN.find((one) => one === page);
   if (!known) throw new RangeError('No star is hidden there.');
   return passport.found.includes(known) ? passport : { ...passport, found: HIDDEN.filter((one) => one === known || passport.found.includes(one)) };
+}
+
+/** The sticker album: an animal met in the zodiac game is kept once, as its number 0 to 11. @param {Passport} passport @param {number} animal @returns {Passport} */
+export function withMet(passport, animal) {
+  if (!Number.isInteger(animal) || animal < 0 || animal > 11) throw new RangeError('No such animal.');
+  return passport.met.includes(animal) ? passport : { ...passport, met: [...passport.met, animal].sort((a, b) => a - b) };
 }
 
 /** @param {Passport} passport @param {string} mark @returns {Passport} */

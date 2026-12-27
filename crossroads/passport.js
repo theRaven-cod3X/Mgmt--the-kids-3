@@ -120,6 +120,21 @@ function drawing(passport, kept) {
   return [title, board, clear];
 }
 
+/** The sticker album: the twelve animals. A pilot's own animal is in it from the start; the others come from the
+ * zodiac game on the journey page, which leads there while any is missing. @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+function album(passport) {
+  const title = make('h3', 'Sticker album', 'pp-cover-title'), list = make('ul', '', 'pp-album');
+  ANIMALS.forEach(([icon, name], animal) => {
+    const got = animal === passport.animal || passport.met.includes(animal), one = make('li', '', got ? 'got' : ''), sign = make('span', icon);
+    sign.setAttribute('aria-hidden', 'true');
+    one.append(sign, make('span', name));
+    list.append(one);
+  });
+  const way = make('a', 'Pip’s zodiac game', 'pp-album-way');
+  way.href = 'roadmap.html';
+  return ANIMALS.every((_, animal) => animal === passport.animal || passport.met.includes(animal)) ? [title, list] : [title, list, way];
+}
+
 /** What the star animal beside Pip on Mars wears. Only a pilot with an animal is asked.
  * @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
 function wears(passport, kept) {
@@ -252,6 +267,7 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
+    ...album(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
