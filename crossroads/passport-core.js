@@ -113,6 +113,10 @@ export function withWear(passport, wear) {
   return { ...passport, wear };
 }
 
+/** A medal for a third, two thirds and all of the stamps a pilot can earn. It is never taken back and nothing is timed.
+ * @param {number} got @param {number} all @returns {'bronze' | 'silver' | 'gold' | null} */
+export const medalFor = (got, all) => got >= all ? 'gold' : got >= Math.ceil(all * 2 / 3) ? 'silver' : got >= Math.ceil(all / 3) ? 'bronze' : null;
+
 /** A stamp is given once. @param {Passport} passport @param {Stamp} stamp @returns {Passport} */
 export function addStamp(passport, stamp) {
   if (!STAMPS.includes(stamp)) throw new RangeError('No such stamp.');

@@ -9,7 +9,7 @@ const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', wa
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-import { stampBook } from './passport-badges.js';
+import { stampBook, treasureMap } from './passport-badges.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -214,6 +214,7 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
+    make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
 }

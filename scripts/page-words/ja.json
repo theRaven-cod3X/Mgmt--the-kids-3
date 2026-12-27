@@ -1556,8 +1556,8 @@
  "How the Game of Life DAO works. A free download for everyone, with no account or wallet.": "ライフゲーム DAO のしくみ。アカウントもウォレットもなしで、だれでも無料でダウンロードできます。",
  "The Little Book of Pip": "The Little Book of Pip",
  "Pip’s story for children, read aloud with a grown-up. 65 pages.": "子どものための Pip の物語。大人といっしょに読み聞かせを。65 ページ。",
- "Bronze": "ブロンズ",
- "Silver": "シルバー",
+ "Bronze": "銅",
+ "Silver": "銀",
  "Gold": "ゴールド",
  "PDF, {0} pages · printed copies in three qualities": "PDF、{0} ページ · 3 つの品質の印刷版",
  "{0} EUR": "{0} EUR",
@@ -2260,5 +2260,6 @@
  "Dress your animal": "どうぶつをきがえさせよう",
  "Nothing": "なにもなし",
  "Hat": "ぼうし",
- "Crown": "かんむり"
+ "Crown": "かんむり",
+ "Treasure map": "たからの地図"
 }

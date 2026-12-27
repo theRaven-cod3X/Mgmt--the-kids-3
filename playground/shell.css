@@ -1186,3 +1186,8 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 .vn-pp-card[data-cover="purple"] { background: #3D2470; }
 .vn-pp-card[data-cover="red"] { background: #6A1F1F; }
 .vn-pp-card[data-cover="orange"] { background: #6B3A12; }
+/* A medal under the count: bronze, silver, gold. */
+.vn-pp-medal { margin: 0 0 8px; text-align: center; font: 600 1rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.vn-pp-medal.bronze { color: #E0A06A; }
+.vn-pp-medal.silver { color: #D5DEEA; }
+.vn-pp-medal.gold { color: #FFCE63; }

@@ -6418,14 +6418,13 @@
   "shop-adults/catalogue.js"
  ],
  "Bronze": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
+  "crossroads/passport-badges.js"
  ],
  "Silver": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
+  "crossroads/passport-badges.js"
  ],
  "Gold": [
+  "crossroads/passport-badges.js",
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js"
  ],
@@ -8867,6 +8866,9 @@
   "crossroads/passport.js"
  ],
  "Crown": [
+  "crossroads/passport.js"
+ ],
+ "Treasure map": [
   "crossroads/passport.js"
  ]
 }

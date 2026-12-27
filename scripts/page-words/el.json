@@ -1556,8 +1556,8 @@
  "How the Game of Life DAO works. A free download for everyone, with no account or wallet.": "Πώς λειτουργεί το Game of Life DAO. Δωρεάν λήψη για όλους, χωρίς λογαριασμό ή πορτοφόλι.",
  "The Little Book of Pip": "The Little Book of Pip",
  "Pip’s story for children, read aloud with a grown-up. 65 pages.": "Η ιστορία του Pip για παιδιά, για ανάγνωση φωναχτά με έναν μεγάλο. 65 σελίδες.",
- "Bronze": "Χάλκινη",
- "Silver": "Ασημένια",
+ "Bronze": "Χάλκινο",
+ "Silver": "Ασημένιο",
  "Gold": "Χρυσή",
  "PDF, {0} pages · printed copies in three qualities": "PDF, {0} σελίδες · έντυπα αντίτυπα σε τρεις ποιότητες",
  "{0} EUR": "{0} EUR",
@@ -2260,5 +2260,6 @@
  "Dress your animal": "Ντύσε το ζώο σου",
  "Nothing": "Τίποτα",
  "Hat": "Καπέλο",
- "Crown": "Στέμμα"
+ "Crown": "Στέμμα",
+ "Treasure map": "Χάρτης θησαυρού"
 }

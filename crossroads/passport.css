@@ -68,3 +68,21 @@ body.rv.rv[data-page] .pp-covers .pp-cover[aria-pressed="true"] { outline: 4px s
 .pp-wears { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
 body.rv.rv[data-page] .pp-wears .pp-wear { min-height: 48px; padding: 8px 14px; border: 2px solid rgba(255, 255, 255, .55); border-radius: 14px; clip-path: none; background: #202964; color: #fff; font-weight: 800; cursor: pointer; }
 body.rv.rv[data-page] .pp-wears .pp-wear[aria-pressed="true"] { border-color: #FFCE63; background: #FFCE63; color: #2A1638; }
+/* The treasure map: the stamps as stops on a trail across Mars. */
+.pp-book .vn-pp-medal.bronze { color: #8A5320; }
+.pp-book .vn-pp-medal.silver { color: #55606E; }
+.pp-book .vn-pp-medal.gold { color: #9A6A00; }
+.pp-trail { display: block; width: 100%; max-width: 30rem; margin-bottom: 1rem; border: 3px solid #FFCE63; border-radius: 18px; background: linear-gradient(#7A2E1E, #3A1420); }
+.pp-trail-way { stroke: #FFCE63; stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; }
+.pp-stop circle { fill: #2A1020; stroke: #C9A08A; stroke-width: 2; stroke-dasharray: 5 5; }
+.pp-stop text { opacity: .45; filter: grayscale(1); }
+.pp-stop.got circle { fill: #14503F; stroke: #86EFC6; stroke-dasharray: none; }
+.pp-stop.got text, .pp-stop.next text { opacity: 1; filter: none; }
+.pp-stop.next circle { fill: #5A2415; stroke: #FFCE63; stroke-width: 3; stroke-dasharray: none; }
+.pp-cross { stroke: #FF5A5A; stroke-width: 5; stroke-linecap: round; }
+a.pp-stop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .pp-stop.next circle { animation: pp-next 1.6s ease-in-out infinite alternate; }
+}
+@keyframes pp-next { to { stroke-width: 6; } }
+@media print { .pp-trail { display: none; } }

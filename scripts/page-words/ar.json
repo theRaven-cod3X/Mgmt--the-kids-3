@@ -1556,8 +1556,8 @@
  "How the Game of Life DAO works. A free download for everyone, with no account or wallet.": "كيف تعمل DAO لعبة الحياة. تنزيل مجاني للجميع، بلا حساب ولا محفظة.",
  "The Little Book of Pip": "The Little Book of Pip",
  "Pip’s story for children, read aloud with a grown-up. 65 pages.": "قصة Pip للأطفال، تُقرأ بصوت عالٍ مع شخص بالغ. 65 صفحة.",
- "Bronze": "برونزي",
- "Silver": "فضي",
+ "Bronze": "برونز",
+ "Silver": "فضة",
  "Gold": "ذهبي",
  "PDF, {0} pages · printed copies in three qualities": "PDF، {0} صفحة · نسخ مطبوعة بثلاث جودات",
  "{0} EUR": "{0} EUR",
@@ -2260,5 +2260,6 @@
  "Dress your animal": "ألبِس حيوانك",
  "Nothing": "لا شيء",
  "Hat": "قبعة",
- "Crown": "تاج"
+ "Crown": "تاج",
+ "Treasure map": "خريطة الكنز"
 }
