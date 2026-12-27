@@ -41,3 +41,25 @@
 .pp-card .vn-pp-tally.full { color: #9A6A00; }
 /* The page cuts stepped corners into its buttons; a stamp is round and its name must stay whole. */
 body.rv.rv[data-page] .vn-pp-stamps li.got > button { clip-path: none; border-radius: 12px; }
+/* The cover: a coloured spine down the card's side, chosen from five round swatches. */
+.pp-card[data-cover] { --pp-cover: #2F4BA8; padding-inline-start: 30px; background-image: linear-gradient(var(--pp-cover), var(--pp-cover)); background-size: 16px 100%; background-repeat: no-repeat; background-position: left; }
+[dir="rtl"] .pp-card[data-cover] { background-position: right; }
+.pp-card[data-cover="green"], .pp-cover[data-cover="green"] { --pp-cover: #1F8A5B; }
+.pp-card[data-cover="purple"], .pp-cover[data-cover="purple"] { --pp-cover: #6B3FB5; }
+.pp-card[data-cover="red"], .pp-cover[data-cover="red"] { --pp-cover: #C23B3B; }
+.pp-card[data-cover="orange"], .pp-cover[data-cover="orange"] { --pp-cover: #D9791C; }
+.pp h3.pp-cover-title { margin: 1rem 0 .4rem; font: 600 1.05rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.pp-covers { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; }
+body.rv.rv[data-page] .pp-covers .pp-cover { --pp-cover: #2F4BA8; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 3px solid #fff; border-radius: 50%; clip-path: none; background: var(--pp-cover); cursor: pointer; }
+body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="green"] { --pp-cover: #1F8A5B; }
+body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="purple"] { --pp-cover: #6B3FB5; }
+body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="red"] { --pp-cover: #C23B3B; }
+body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="orange"] { --pp-cover: #D9791C; }
+body.rv.rv[data-page] .pp-covers .pp-cover[aria-pressed="true"] { outline: 4px solid #FFCE63; outline-offset: 3px; }
+/* On paper only the passport itself, in its colours. */
+@media print {
+  body * { visibility: hidden; }
+  .pp-card, .pp-card * { visibility: visible; }
+  .pp-card { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 100%; box-sizing: border-box; box-shadow: none; animation: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pp-card .vn-pp-stamps li { opacity: 1; break-inside: avoid; }
+}

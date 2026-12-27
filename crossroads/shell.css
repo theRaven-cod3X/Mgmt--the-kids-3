@@ -1181,3 +1181,8 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 }
 @keyframes vn-stamp-thump { from { scale: 1.9; rotate: -14deg; opacity: .3; } 60% { scale: .92; rotate: 3deg; } }
 @keyframes vn-gold { to { box-shadow: 0 0 0 3px #FFCE6388, 0 0 34px #FFC549aa; } }
+/* The pilot's own cover colours the card in the passport menu. */
+.vn-pp-card[data-cover="green"] { background: #134A3C; }
+.vn-pp-card[data-cover="purple"] { background: #3D2470; }
+.vn-pp-card[data-cover="red"] { background: #6A1F1F; }
+.vn-pp-card[data-cover="orange"] { background: #6B3A12; }
