@@ -88,7 +88,7 @@ func (k Keeper) workers(ctx context.Context) ([]Worker, error) {
 }
 
 // offerJobs keeps what an operator takes. It begins with the next day's sharing, and what is no longer offered ends now.
-func (k Keeper) offerJobs(ctx context.Context, operator sdk.ValAddress, jobs []string, helper string) error {
+func (k Keeper) offerJobs(ctx context.Context, operator sdk.ValAddress, jobs []string, helper, door string) error {
 	if _, err := k.staking.GetValidator(ctx, operator); errors.Is(err, stakingtypes.ErrNoValidatorFound) {
 		return sdkerrors.ErrUnauthorized.Wrap("only a validator's operator offers jobs")
 	} else if err != nil {
@@ -101,6 +101,13 @@ func (k Keeper) offerJobs(ctx context.Context, operator sdk.ValAddress, jobs []s
 		if slices.Contains(jobs[:i], job) {
 			return sdkerrors.ErrInvalidRequest.Wrap("name each job once")
 		}
+	}
+	all, err := k.workers(ctx)
+	if err != nil {
+		return err
+	}
+	if err := fits(all, operator.String(), jobs, door); err != nil {
+		return err
 	}
 	w, _, err := k.worker(ctx, operator)
 	if err != nil {
@@ -117,7 +124,7 @@ func (k Keeper) offerJobs(ctx context.Context, operator sdk.ValAddress, jobs []s
 		}
 	}
 	// The record stays after the last job, so nobody loses a count of training days by offering anew.
-	w.Operator, w.Jobs, w.Helper = operator.String(), jobs, helper
+	w.Operator, w.Jobs, w.Helper, w.Door = operator.String(), jobs, helper, door
 	if !w.takes(w.Duty) {
 		w.Duty, w.Task = "", ""
 	}

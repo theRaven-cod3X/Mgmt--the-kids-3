@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'พร้อม',
 	'It is behind the others': 'ช้ากว่าประตูอื่น',
 	'Its blocks differ from yours, so this app does not use it': 'บล็อกของประตูนี้ต่างจากของคุณ แอปนี้จึงไม่ใช้',
-	'It does not answer now': 'ตอนนี้ไม่ตอบ'
+	'It does not answer now': 'ตอนนี้ไม่ตอบ',
+	'Play the world game for members without a node': 'เล่นเกมโลกให้สมาชิกที่ไม่มีโหนด',
+	'Let the other computers in': 'เปิดให้คอมพิวเตอร์เครื่องอื่นเข้ามา',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'การเปิดให้เครื่องอื่นเข้ามา: โหนดของคุณต้องเปิดอยู่ในเครือข่าย Tailscale ของคุณ ที่อยู่ของโหนดในเครือข่ายนั้นจะถูกบันทึกบนเชน ซึ่งทุกคนอ่านได้ สำหรับคนแปลกหน้ามันไม่พาไปไหน'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'จบเกมโคมไฟที่เปิดอยู่ของฉัน และรับส่วนที่ไม่ได้ใช้คืน',
 	'This wallet has no open game on the chain.': 'กระเป๋านี้ไม่มีเกมที่เปิดอยู่บนเชน',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'ไม่มีบล็อกใหม่มาทันเวลา เกมของคุณรออยู่บนเชน ลองอีกครั้งในอีกสักครู่',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'เล่นโคมไฟของโลก {0} กระดาน {1} คูณ {2} ราคา {3} DUKT และกันไว้ {4} DUKT สำหรับกระดานและค่าธรรมเนียม ส่วนที่ไม่ได้ใช้จะคืนกลับมา'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'เล่นโคมไฟของโลก {0} กระดาน {1} คูณ {2} ราคา {3} DUKT และกันไว้ {4} DUKT สำหรับกระดานและค่าธรรมเนียม ส่วนที่ไม่ได้ใช้จะคืนกลับมา',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'โหนดของคุณยังไม่เปิดให้เครื่องอื่น เปิดในเครือข่าย Tailscale ของคุณก่อน'
 };

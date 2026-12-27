@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'तैयार',
 	'It is behind the others': 'बाकी से पीछे है',
 	'Its blocks differ from yours, so this app does not use it': 'इसके ब्लॉक आपके ब्लॉक से अलग हैं, इसलिए यह ऐप इसका इस्तेमाल नहीं करता',
-	'It does not answer now': 'अभी जवाब नहीं दे रहा'
+	'It does not answer now': 'अभी जवाब नहीं दे रहा',
+	'Play the world game for members without a node': 'बिना नोड वाले सदस्यों के लिए दुनिया का खेल खेलना',
+	'Let the other computers in': 'दूसरे कंप्यूटरों को अंदर आने देना',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'दूसरों को अंदर आने देना: आपका नोड आपके Tailscale नेटवर्क में खुला होना चाहिए। वहाँ का उसका पता चेन पर लिखा जाता है, जहाँ सब उसे पढ़ सकते हैं। अजनबियों को वह कहीं नहीं ले जाता।'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'मेरा खुला लालटेन का खेल खत्म करना और जो उसने खर्च नहीं किया वह वापस लेना',
 	'This wallet has no open game on the chain.': 'इस वॉलेट का चेन पर कोई खुला खेल नहीं है।',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'नया ब्लॉक समय पर नहीं आया। तुम्हारा खेल चेन पर इंतज़ार कर रहा है। थोड़ी देर में फिर कोशिश करो।',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'दुनिया {0} की लालटेनें खेलो। उसके {1} गुणा {2} बोर्ड की कीमत {3} DUKT है, और उसके तथा शुल्क के लिए {4} DUKT अलग रखे जाते हैं। जो उपयोग नहीं होता वह लौट आता है'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'दुनिया {0} की लालटेनें खेलो। उसके {1} गुणा {2} बोर्ड की कीमत {3} DUKT है, और उसके तथा शुल्क के लिए {4} DUKT अलग रखे जाते हैं। जो उपयोग नहीं होता वह लौट आता है',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'आपका नोड अभी दूसरों के लिए खुला नहीं है। पहले उसे अपने Tailscale नेटवर्क में खोलें।'
 };

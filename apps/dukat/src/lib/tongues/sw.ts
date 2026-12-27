@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Tayari',
 	'It is behind the others': 'Uko nyuma ya mingine',
 	'Its blocks differ from yours, so this app does not use it': 'Bloku zake ni tofauti na zako, kwa hiyo programu hii haiutumii',
-	'It does not answer now': 'Haujibu sasa'
+	'It does not answer now': 'Haujibu sasa',
+	'Play the world game for members without a node': 'Kucheza mchezo wa dunia kwa wanachama wasio na nodi',
+	'Let the other computers in': 'Kuruhusu kompyuta nyingine kuingia',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Kuruhusu wengine kuingia: nodi yako lazima iwe wazi katika mtandao wako wa Tailscale. Anwani yake huko huandikwa kwenye mnyororo, ambapo kila mtu anaweza kuisoma. Kwa wageni wasiojulikana haielekei popote.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Maliza mchezo wangu wa taa ulio wazi na urudishe ambacho haukutumia',
 	'This wallet has no open game on the chain.': 'Pochi hii haina mchezo ulio wazi kwenye mnyororo.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Hakuna bloku mpya iliyofika kwa wakati. Mchezo wako unasubiri kwenye mnyororo. Jaribu tena baada ya muda mfupi.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Cheza taa za ulimwengu {0}. Ubao wake wa {1} kwa {2} unagharimu {3} DUKT, na {4} DUKT zinawekwa kando kwa ajili yake na kwa ada. Kisichotumika hurudi'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Cheza taa za ulimwengu {0}. Ubao wake wa {1} kwa {2} unagharimu {3} DUKT, na {4} DUKT zinawekwa kando kwa ajili yake na kwa ada. Kisichotumika hurudi',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nodi yako bado haiko wazi kwa wengine. Ifungue kwanza katika mtandao wako wa Tailscale.'
 };

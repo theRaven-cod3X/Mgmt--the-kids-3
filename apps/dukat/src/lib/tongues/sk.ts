@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Pripravené',
 	'It is behind the others': 'Sú pozadu za ostatnými',
 	'Its blocks differ from yours, so this app does not use it': 'Ich bloky sa líšia od tvojich, preto ich táto aplikácia nepoužíva',
-	'It does not answer now': 'Teraz neodpovedajú'
+	'It does not answer now': 'Teraz neodpovedajú',
+	'Play the world game for members without a node': 'Hrať hru o svete pre členov bez vlastného uzla',
+	'Let the other computers in': 'Púšťať dnu ostatné počítače',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Púšťanie ostatných: tvoj uzol musí byť otvorený v tvojej sieti Tailscale. Jeho adresa v nej sa zapíše na reťaz, kde si ju môže prečítať každý. Cudzích nikam nedovedie.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Ukončiť moju otvorenú hru s lampášmi a vziať si späť, čo nepoužila',
 	'This wallet has no open game on the chain.': 'Táto peňaženka nemá na reťazci otvorenú hru.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok neprišiel včas. Tvoja hra čaká na reťazci. O chvíľu to skús znova.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrať lampáše sveta {0}. Jeho doska {1} krát {2} stojí {3} DUKT a na ňu a na poplatky sa odloží {4} DUKT. Čo sa nepoužije, vráti sa'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrať lampáše sveta {0}. Jeho doska {1} krát {2} stojí {3} DUKT a na ňu a na poplatky sa odloží {4} DUKT. Čo sa nepoužije, vráti sa',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tvoj uzol ešte nie je otvorený ostatným. Najprv ho otvor vo svojej sieti Tailscale.'
 };

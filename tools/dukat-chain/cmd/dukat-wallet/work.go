@@ -38,6 +38,8 @@ var jobs = []job{
 	{"maps", "map the first planet for hidden ways"},
 	{"proofs", "prove hidden walks for players who pick this computer, for a groš each"},
 	{"weather", "make the weather over the first planet"},
+	{"worlds", "play the world game for members without a node"},
+	{"gate", "let the other computers in"},
 	{"beep", "choose Beep's plans for tomorrow's lantern games"},
 	{"teach", "teach Pip's model in the background"},
 	{"train", "teach Pip's model when the Assembly posts a task"},
@@ -72,7 +74,7 @@ func offerJobs(from sdk.AccAddress, in intent) (sdk.Msg, error) {
 			return nil, errors.New("the helper needs an address of its own")
 		}
 	}
-	return &dukat.MsgOfferJobs{Sender: from.String(), Jobs: in.Jobs, Helper: in.To}, nil
+	return &dukat.MsgOfferJobs{Sender: from.String(), Jobs: in.Jobs, Helper: in.To, Door: in.door}, nil
 }
 
 // waited is what Pip on this computer counted today: the seconds that all requests of a job waited, added up. He never
@@ -132,6 +134,9 @@ func jobWords(msg sdk.Msg) string {
 		words := "Your computer offers to " + strings.Join(does, ", to ") + ". The chain gives it one job at midnight UTC"
 		if m.Helper != "" {
 			words += ". " + m.Helper + " may report for it"
+		}
+		if m.Door != "" {
+			words += ". The others find your node at " + m.Door + ", and everybody can read that"
 		}
 		return words
 	case *dukat.MsgReportWaiting:

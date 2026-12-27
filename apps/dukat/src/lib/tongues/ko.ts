@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': '준비됨',
 	'It is behind the others': '다른 문보다 뒤처져 있어요',
 	'Its blocks differ from yours, so this app does not use it': '블록이 내 것과 달라서 이 앱은 사용하지 않아요',
-	'It does not answer now': '지금은 응답이 없어요'
+	'It does not answer now': '지금은 응답이 없어요',
+	'Play the world game for members without a node': '노드가 없는 회원을 위해 세계 게임을 실행하기',
+	'Let the other computers in': '다른 컴퓨터를 들여보내기',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': '다른 컴퓨터 들여보내기: 내 Tailscale 네트워크에서 노드가 열려 있어야 해요. 그곳의 주소는 체인에 기록되고 누구나 읽을 수 있어요. 낯선 사람에게는 아무 데로도 이어지지 않아요.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': '열려 있는 내 등불 게임을 끝내고 쓰지 않은 것을 돌려받기',
 	'This wallet has no open game on the chain.': '이 지갑은 체인에 열린 게임이 없습니다.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '새 블록이 제때 오지 않았습니다. 게임은 체인에서 기다립니다. 잠시 후 다시 시도하세요.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '세계 {0}의 등불 플레이. {1} 곱하기 {2} 보드의 비용은 {3} DUKT이고, 보드와 수수료를 위해 {4} DUKT를 따로 둡니다. 쓰지 않은 것은 돌아옵니다'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '세계 {0}의 등불 플레이. {1} 곱하기 {2} 보드의 비용은 {3} DUKT이고, 보드와 수수료를 위해 {4} DUKT를 따로 둡니다. 쓰지 않은 것은 돌아옵니다',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': '내 노드는 아직 다른 사람에게 열려 있지 않아요. 먼저 내 Tailscale 네트워크에서 열어 주세요.'
 };

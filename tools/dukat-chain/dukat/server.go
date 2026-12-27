@@ -168,7 +168,7 @@ func (s server) OfferJobs(ctx context.Context, msg *MsgOfferJobs) (*MsgOfferJobs
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidAddress.Wrap("sender")
 	}
-	return &MsgOfferJobsResponse{}, s.offerJobs(ctx, sdk.ValAddress(sender), msg.Jobs, msg.Helper)
+	return &MsgOfferJobsResponse{}, s.offerJobs(ctx, sdk.ValAddress(sender), msg.Jobs, msg.Helper, msg.Door)
 }
 
 func (s server) ReportWaiting(ctx context.Context, msg *MsgReportWaiting) (*MsgReportWaitingResponse, error) {

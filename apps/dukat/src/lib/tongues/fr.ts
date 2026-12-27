@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Prête',
 	'It is behind the others': 'En retard sur les autres',
 	'Its blocks differ from yours, so this app does not use it': 'Ses blocs sont différents des tiens, donc cette appli ne l’utilise pas',
-	'It does not answer now': 'Ne répond pas pour l’instant'
+	'It does not answer now': 'Ne répond pas pour l’instant',
+	'Play the world game for members without a node': 'Jouer au jeu du monde pour les membres sans nœud',
+	'Let the other computers in': 'Laisser entrer les autres ordinateurs',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Laisser entrer les autres : ton nœud doit être ouvert dans ton réseau Tailscale. Son adresse y est inscrite sur la chaîne, où tout le monde peut la lire. Elle ne mène nulle part pour les inconnus.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Terminer ma partie de lanternes ouverte et reprendre ce qu’elle n’a pas utilisé',
 	'This wallet has no open game on the chain.': 'Ce portefeuille n’a pas de partie ouverte sur la chaîne.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Aucun nouveau bloc n’est arrivé à temps. Ta partie attend sur la chaîne. Réessaie dans un instant.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jouer les lanternes du monde {0}. Son plateau de {1} sur {2} coûte {3} DUKT, et {4} DUKT sont mis de côté pour lui et pour les frais. Ce qui ne sert pas revient'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jouer les lanternes du monde {0}. Son plateau de {1} sur {2} coûte {3} DUKT, et {4} DUKT sont mis de côté pour lui et pour les frais. Ce qui ne sert pas revient',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Ton nœud n’est pas encore ouvert aux autres. Ouvre-le d’abord dans ton réseau Tailscale.'
 };

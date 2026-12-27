@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Hazır',
 	'It is behind the others': 'Diğerlerinin gerisinde',
 	'Its blocks differ from yours, so this app does not use it': 'Blokları seninkilerden farklı, bu yüzden uygulama onu kullanmıyor',
-	'It does not answer now': 'Şu anda yanıt vermiyor'
+	'It does not answer now': 'Şu anda yanıt vermiyor',
+	'Play the world game for members without a node': 'Düğümü olmayan üyeler için dünya oyununu oynatmak',
+	'Let the other computers in': 'Öteki bilgisayarları içeri almak',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Başkalarını içeri almak: Düğümün Tailscale ağında açık olmalı. Oradaki adresi zincire yazılır ve herkes okuyabilir. Yabancıları hiçbir yere götürmez.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Açık fener oyunumu bitir ve kullanmadığını geri al',
 	'This wallet has no open game on the chain.': 'Bu cüzdanın zincirde açık oyunu yok.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Zamanında yeni blok gelmedi. Oyunun zincirde bekliyor. Birazdan yeniden dene.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '{0} dünyasının fenerlerini oyna. {1} çarpı {2} tahtası {3} DUKT tutar; onun ve ücretler için {4} DUKT ayrılır. Kullanılmayan geri döner'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '{0} dünyasının fenerlerini oyna. {1} çarpı {2} tahtası {3} DUKT tutar; onun ve ücretler için {4} DUKT ayrılır. Kullanılmayan geri döner',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Düğümün henüz başkalarına açık değil. Önce Tailscale ağında aç.'
 };

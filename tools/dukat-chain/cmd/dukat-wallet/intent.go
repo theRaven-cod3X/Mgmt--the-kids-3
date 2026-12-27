@@ -40,7 +40,8 @@ type intent struct {
 	Adult     bool      `json:"adult,omitempty"`  // join_map, ask_planet: the name is for adults
 	Keeps     string    `json:"keeps,omitempty"`  // create_validator: the commission, in percent
 
-	Jobs   []string `json:"jobs,omitempty"`   // offer_jobs. None ends the offer
+	Jobs   []string `json:"jobs,omitempty"` // offer_jobs. None ends the offer
+	door   string   // offer_jobs: where the node can be reached (knock.go). This program looks it up
 	Waited *waited  `json:"waited,omitempty"` // report_day: what Pip counted today
 
 	// In the Senate and the common life (senate.go), where ID is an election's, a proposal's, a petition's or a grant's.
@@ -238,6 +239,12 @@ func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([
 		}
 		stake, err := c.gameMessage(ctx, from, join)
 		return []sdk.Msg{open, stake}, err
+	}
+	if in.Do == "offer_jobs" && slices.ContainsFunc(in.Jobs, dukat.HasDoor) {
+		var err error
+		if in.door, err = c.ownDoor(ctx); err != nil {
+			return nil, err
+		}
 	}
 	msg, err := c.message(ctx, from, in)
 	if err == nil && in.Do == "save_city" && in.gameKey != "" {

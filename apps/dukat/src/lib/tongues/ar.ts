@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'جاهز',
 	'It is behind the others': 'متأخر عن الآخرين',
 	'Its blocks differ from yours, so this app does not use it': 'كتله تختلف عن كتلك، لذلك لا يستخدمه هذا التطبيق',
-	'It does not answer now': 'لا يجيب الآن'
+	'It does not answer now': 'لا يجيب الآن',
+	'Play the world game for members without a node': 'لعب لعبة العالم من أجل الأعضاء الذين لا عقدة لديهم',
+	'Let the other computers in': 'إدخال الحواسيب الأخرى',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'إدخال الآخرين: يجب أن تكون عقدتك مفتوحة في شبكة Tailscale الخاصة بك. يُكتب عنوانها هناك على السلسلة، حيث يمكن للجميع قراءته. أما الغرباء فلا يوصلهم إلى أي مكان.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'إنهاء لعبة الفوانيس المفتوحة لدي واسترداد ما لم تستخدمه',
 	'This wallet has no open game on the chain.': 'ليس لهذه المحفظة لعبة مفتوحة على السلسلة.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'لم تصل كتلة جديدة في الوقت المناسب. لعبتك تنتظر على السلسلة. حاول مرة أخرى بعد لحظة.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'العب فوانيس العالم {0}. لوحته {1} في {2} ثمنها {3} DUKT، ويوضع جانبًا {4} DUKT لها وللرسوم. وما لا يُستخدم يعود'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'العب فوانيس العالم {0}. لوحته {1} في {2} ثمنها {3} DUKT، ويوضع جانبًا {4} DUKT لها وللرسوم. وما لا يُستخدم يعود',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'عقدتك ليست مفتوحة للآخرين بعد. افتحها أولًا في شبكة Tailscale الخاصة بك.'
 };

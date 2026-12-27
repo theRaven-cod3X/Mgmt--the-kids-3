@@ -74,4 +74,6 @@ var versions = []step{
 	// A block comes every two seconds instead of five, and what counted blocks counts more of them. The planet takes its time as
 	// before (../mining/planet.go).
 	{name: "two-second-blocks", change: countMoreBlocks},
+	// A validator whose job is to let others in says where, and the others knock there (../dukat/door.go).
+	{name: "doors-to-knock-at"},
 }

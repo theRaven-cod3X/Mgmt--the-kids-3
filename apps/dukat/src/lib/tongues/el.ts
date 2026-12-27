@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Έτοιμη',
 	'It is behind the others': 'Είναι πίσω από τις άλλες',
 	'Its blocks differ from yours, so this app does not use it': 'Τα μπλοκ της διαφέρουν από τα δικά σου, γι’ αυτό η εφαρμογή δεν τη χρησιμοποιεί',
-	'It does not answer now': 'Δεν απαντά τώρα'
+	'It does not answer now': 'Δεν απαντά τώρα',
+	'Play the world game for members without a node': 'Να παίζει το παιχνίδι του κόσμου για μέλη χωρίς κόμβο',
+	'Let the other computers in': 'Να αφήνει τους άλλους υπολογιστές να μπουν',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Για να μπαίνουν οι άλλοι: ο κόμβος σου πρέπει να είναι ανοιχτός στο δίκτυό σου Tailscale. Η διεύθυνσή του εκεί γράφεται στην αλυσίδα, όπου όλοι μπορούν να τη διαβάσουν. Για ξένους δεν οδηγεί πουθενά.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Τέλος του ανοιχτού παιχνιδιού μου με φανάρια και επιστροφή όσων δεν χρησιμοποίησε',
 	'This wallet has no open game on the chain.': 'Αυτό το πορτοφόλι δεν έχει ανοιχτό παιχνίδι στην αλυσίδα.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Δεν ήρθε εγκαίρως νέο μπλοκ. Το παιχνίδι σου περιμένει στην αλυσίδα. Δοκίμασε ξανά σε λίγο.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Παίξε τα φανάρια του κόσμου {0}. Το ταμπλό του {1} επί {2} κοστίζει {3} DUKT, και {4} DUKT μπαίνουν στην άκρη για αυτό και για τα τέλη. Ό,τι δεν χρησιμοποιηθεί επιστρέφει'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Παίξε τα φανάρια του κόσμου {0}. Το ταμπλό του {1} επί {2} κοστίζει {3} DUKT, και {4} DUKT μπαίνουν στην άκρη για αυτό και για τα τέλη. Ό,τι δεν χρησιμοποιηθεί επιστρέφει',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Ο κόμβος σου δεν είναι ακόμη ανοιχτός στους άλλους. Άνοιξέ τον πρώτα στο δίκτυό σου Tailscale.'
 };

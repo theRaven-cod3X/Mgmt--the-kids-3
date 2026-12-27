@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Valmis',
 	'It is behind the others': 'On muita jäljessä',
 	'Its blocks differ from yours, so this app does not use it': 'Sen lohkot eroavat omistasi, joten sovellus ei käytä sitä',
-	'It does not answer now': 'Ei vastaa juuri nyt'
+	'It does not answer now': 'Ei vastaa juuri nyt',
+	'Play the world game for members without a node': 'Pelata maailmapeliä jäsenille, joilla ei ole solmua',
+	'Let the other computers in': 'Päästää muut tietokoneet sisään',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Muiden päästäminen sisään: solmusi on oltava auki Tailscale-verkossasi. Sen osoite siellä kirjataan ketjuun, jossa kaikki voivat lukea sen. Vieraita se ei vie minnekään.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Lopeta avoin lyhtypelini ja ota takaisin se, mitä se ei käyttänyt',
 	'This wallet has no open game on the chain.': 'Tällä lompakolla ei ole avointa peliä ketjussa.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Uusi lohko ei tullut ajoissa. Pelisi odottaa ketjussa. Yritä hetken päästä uudelleen.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Pelaa maailman {0} lyhdyt. Sen lauta {1} kertaa {2} maksaa {3} DUKT, ja {4} DUKT varataan sille ja maksuille. Käyttämättä jäävä palaa'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Pelaa maailman {0} lyhdyt. Sen lauta {1} kertaa {2} maksaa {3} DUKT, ja {4} DUKT varataan sille ja maksuille. Käyttämättä jäävä palaa',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Solmusi ei ole vielä auki muille. Avaa se ensin Tailscale-verkossasi.'
 };

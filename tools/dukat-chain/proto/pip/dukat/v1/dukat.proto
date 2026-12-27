@@ -64,6 +64,9 @@ message MsgOfferJobs {
   repeated string jobs = 2;
   // An account that may only report for this validator, so the operator's key stays off that computer. May be empty.
   string helper = 3;
+  // For the jobs that let others in ("gate", "post"), and only for them: the node's ID and its address in the private
+  // network, as in ID@100.64.0.7:26656 (dukat/door.go).
+  string door = 4;
 }
 
 message MsgOfferJobsResponse {}
@@ -394,6 +397,8 @@ message Worker {
   // The rest of its last report.
   repeated JobWait others = 12 [(gogoproto.nullable) = false];
   repeated string reached = 13;
+  // Where others knock, if a job of this validator is to let them in.
+  string door = 14;
 }
 
 message QueryTaskRequest {

@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Gata',
 	'It is behind the others': 'E în urma celorlalte',
 	'Its blocks differ from yours, so this app does not use it': 'Blocurile ei diferă de ale tale, așa că aplicația nu o folosește',
-	'It does not answer now': 'Acum nu răspunde'
+	'It does not answer now': 'Acum nu răspunde',
+	'Play the world game for members without a node': 'Să joace jocul lumii pentru membrii fără nod',
+	'Let the other computers in': 'Să lase înăuntru celelalte calculatoare',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Ca să intre ceilalți, nodul tău trebuie să fie deschis în rețeaua ta Tailscale. Adresa lui de acolo ajunge pe lanț, unde o poate citi oricine. Pe străini nu îi duce nicăieri.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Încheie jocul meu deschis cu felinare și ia înapoi ce nu a folosit',
 	'This wallet has no open game on the chain.': 'Acest portofel nu are niciun joc deschis pe lanț.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nu a venit la timp niciun bloc nou. Jocul tău așteaptă pe lanț. Încearcă din nou peste o clipă.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Joacă felinarele lumii {0}. Tabla ei de {1} pe {2} costă {3} DUKT, iar {4} DUKT se pun deoparte pentru ea și pentru taxe. Ce nu se folosește se întoarce'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Joacă felinarele lumii {0}. Tabla ei de {1} pe {2} costă {3} DUKT, iar {4} DUKT se pun deoparte pentru ea și pentru taxe. Ce nu se folosește se întoarce',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nodul tău nu e încă deschis pentru ceilalți. Deschide-l întâi în rețeaua ta Tailscale.'
 };

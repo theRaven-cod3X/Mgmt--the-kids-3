@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': '準備完了',
 	'It is behind the others': 'ほかより遅れています',
 	'Its blocks differ from yours, so this app does not use it': 'ブロックがあなたのものと違うため、このアプリは使いません',
-	'It does not answer now': 'いまは応答がありません'
+	'It does not answer now': 'いまは応答がありません',
+	'Play the world game for members without a node': 'ノードを持たないメンバーのために世界のゲームを動かす',
+	'Let the other computers in': 'ほかのコンピューターを中に入れる',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'ほかの人を中に入れるには、あなたの Tailscale ネットワークでノードを開いておく必要があります。そこでのアドレスはチェーンに書かれ、だれでも読めます。知らない人がたどっても、どこにもつながりません。'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': '開いているランタンゲームを終えて、使わなかった分を受け取る',
 	'This wallet has no open game on the chain.': 'このウォレットには、チェーン上で開いているゲームがありません。',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新しいブロックが間に合いませんでした。ゲームはチェーンで待っています。少し後でもう一度試してください。',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '世界 {0} のランタンで遊ぶ。{1} かける {2} のボードの料金は {3} DUKT で、その分と手数料に {4} DUKT を取り分けます。使わなかった分は戻ります'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '世界 {0} のランタンで遊ぶ。{1} かける {2} のボードの料金は {3} DUKT で、その分と手数料に {4} DUKT を取り分けます。使わなかった分は戻ります',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'あなたのノードはまだほかの人に開いていません。先にあなたの Tailscale ネットワークで開いてください。'
 };
