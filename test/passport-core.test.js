@@ -46,9 +46,9 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', found: [], stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', found: [], mark: '0000000000000000', stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'name', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'name', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -499,4 +499,26 @@ test('a hidden star is found once per page, kept as the page’s name with the p
   const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
   assert.match(badges, /const star = make\('button', 'vn-hidden-star'\)/);
   assert.match(badges, /new ResizeObserver\(\(\) => clearOfLinks\(star, home\)\)/, 'the star never lies on a link or a button');
+});
+
+import { NO_MARK, markCells, markOf, withMark } from '../crossroads/passport-core.js';
+import { markKept } from '../crossroads/passport-store.js';
+
+test('a pilot’s own badge is 64 cells kept with the passport, and it never leaves the device', () => {
+  const passport = newPassport({ lang: 'en', age: 'kids', name: [0, 0] });
+  assert.equal(passport.mark, NO_MARK);
+  assert.equal(safePassport({ ...passport, mark: 'hello' })?.mark, NO_MARK);
+  assert.throws(() => withMark(passport, 'zz'), RangeError);
+  const cells = markCells('8000000000000001');
+  assert.equal(cells.length, 64);
+  assert.deepEqual([cells[0], cells[1], cells[63]], [true, false, true]);
+  assert.equal(markOf(cells), '8000000000000001');
+  /** @type {Map<string, string>} */
+  const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
+  keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
+  assert.equal(markKept('ff000000000000ff', box), true);
+  assert.equal(keptOne(box)?.passport.mark, 'ff000000000000ff');
+  assert.equal(recordFor(withMark(newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), 'ff000000000000ff'))?.name, 'Comet Otter');
+  assert.ok(!('mark' in /** @type {object} */ (recordFor(withMark(newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), 'ff000000000000ff')))));
+  assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-core.js', import.meta.url), 'utf8').split('export function packPass')[1].split('export function readPass')[0], /mark/);
 });

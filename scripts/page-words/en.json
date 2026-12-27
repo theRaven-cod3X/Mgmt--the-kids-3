@@ -6025,11 +6025,12 @@
   "crossroads/family.html",
   "crossroads/family.js",
   "crossroads/music.js",
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js",
+  "crossroads/tour-toys.js",
   "playground/ideas.html",
   "playground/kids.html",
-  "playground/teens.html",
-  "crossroads/tour-toys.js",
-  "crossroads/passport-steps.js"
+  "playground/teens.html"
  ],
  "Speed": [
   "playground/teens.html"
@@ -8879,5 +8880,8 @@
  ],
  "You found a hidden star!": [
   "crossroads/passport-badges.js"
+ ],
+ "Draw your own badge": [
+  "crossroads/passport.js"
  ]
 }
