@@ -111,3 +111,18 @@ body.rv.rv[data-page] .pp-draw .pp-cell:focus-visible { position: relative; z-in
 .pp-story p.note { font-size: .9rem; opacity: .85; }
 body.vn-cream .pp-story { border-color: rgba(53, 23, 63, .35); background: rgba(255, 246, 230, .8); }
 @media print { .pp-story { display: none; } }
+/* The visitors' board, prepared for grown-ups: nothing here is kept or sent. */
+.pp label.pp-board-name { display: grid; gap: 4px; margin-top: .8rem; font-weight: 800; }
+.pp label.pp-board-name input { box-sizing: border-box; width: 100%; max-width: 20rem; min-height: 48px; padding: 8px 12px; border: 2px solid rgba(255, 255, 255, .55); border-radius: 12px; background: #0B1730; color: #fff; font: inherit; }
+.pp label.pp-board-name input[aria-invalid="true"] { border-color: #FFCE63; }
+.pp p.pp-board-hint { margin-top: 4px; }
+.pp-board-picks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: .8rem 0; }
+.pp-board-picks label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
+.pp-board-picks input { width: 22px; height: 22px; accent-color: #FFCE63; }
+.pp p.pp-board-card { margin: 0 0 .8rem; padding: 12px 14px; border: 2px solid #FFCE63; border-radius: 14px; background: rgba(32, 41, 100, .7); font-weight: 800; overflow-wrap: anywhere; }
+.pp p.pp-board-card[hidden] { display: none; }
+body.rv.rv[data-page] .pp button.pp-board:disabled { opacity: .55; cursor: not-allowed; }
+.pp button.pp-board { margin-top: .8rem; }
+body.vn-cream .pp label.pp-board-name input { border-color: rgba(53, 23, 63, .5); background: #FFF6E6; color: #2A1638; }
+body.vn-cream .pp p.pp-board-card { border-color: #8A5A00; background: rgba(255, 246, 230, .9); color: #2A1638; }
+@media print { .pp-board { display: none; } }

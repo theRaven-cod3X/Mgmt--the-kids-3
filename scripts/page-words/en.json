@@ -8877,7 +8877,8 @@
   "crossroads/passport.js"
  ],
  "Hidden stars": [
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/passport.js"
  ],
  "Hidden star": [
   "crossroads/passport-badges.js"
@@ -8952,6 +8953,27 @@
   "crossroads/passport-badges.js"
  ],
  "Badge sound": [
+  "crossroads/passport.js"
+ ],
+ "The visitors’ board": [
+  "crossroads/passport.js"
+ ],
+ "Grown-ups may one day sign in and put a card on our visitors’ board. Choose a username and what the card shows.": [
+  "crossroads/passport.js"
+ ],
+ "Username": [
+  "crossroads/passport.js"
+ ],
+ "Use 3 to 16 letters or numbers, and not your real name.": [
+  "crossroads/passport.js"
+ ],
+ "The board is not open yet, so nothing is sent or kept. Your number comes when you publish.": [
+  "crossroads/passport.js"
+ ],
+ "Sign in and publish": [
+  "crossroads/passport.js"
+ ],
+ "My stamps": [
   "crossroads/passport.js"
  ]
 }

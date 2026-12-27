@@ -1,7 +1,7 @@
 // Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
-import { AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { BOARD_OPEN, boardCard, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
 import { MOST_PILOTS, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
@@ -9,7 +9,7 @@ const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', wa
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-import { badgeSound, stampBook, treasureMap } from './passport-badges.js';
+import { STAMP_ART, badgeSound, stampBook, treasureMap } from './passport-badges.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -316,7 +316,7 @@ function open(passport, kept = true) {
     ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
-    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...corner(), ...ledger(passport));
+    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...corner(), ...ledger(passport), ...board(passport));
 }
 
 /** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */
@@ -329,6 +329,41 @@ function corner() {
 function ledger(passport) {
   if (!ledgerRecord(passport)) return [];
   return [make('h3', 'The public ledger', 'pp-ledger'), make('p', 'Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.', 'pp-ledger')];
+}
+
+/** The visitors' board, prepared for grown-ups: a username, a choice of what the card shows, and the card as it would
+ * look. Nothing typed here is kept or sent; the board is not open. @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+function board(passport) {
+  if (isYoung(passport.age)) return [];
+  const label = make('label', 'Username', 'pp-board-name'), input = make('input'), hint = make('p', 'Use 3 to 16 letters or numbers, and not your real name.', 'pp-ledger pp-board-hint'), picks = make('div', '', 'pp-board-picks'), view = make('p', '', 'pp-board-card'), go = press('Sign in and publish', () => {}, 'go');
+  Object.assign(input, { type: 'text', maxLength: 16, autocomplete: 'off', spellcheck: false });
+  input.setAttribute('autocapitalize', 'off');
+  hint.id = 'pp-board-hint';
+  input.setAttribute('aria-describedby', hint.id);
+  label.append(input);
+  /** @type {Record<'animal' | 'stamps' | 'stars', HTMLInputElement>} */
+  const ticks = { animal: make('input'), stamps: make('input'), stars: make('input') };
+  for (const [key, words] of /** @type {const} */ ([['animal', 'My animal'], ['stamps', 'My stamps'], ['stars', 'Hidden stars']])) {
+    const one = make('label'), tick = ticks[key];
+    tick.type = 'checkbox';
+    one.append(tick, ' ', make('span', words));
+    picks.append(one);
+    tick.addEventListener('change', draw);
+  }
+  view.translate = false;
+  view.setAttribute('aria-live', 'polite');
+  go.disabled = !BOARD_OPEN; // no sign-in and no board yet: the button shows where publishing will be
+  function draw() {
+    const card = boardCard(passport, input.value, { animal: ticks.animal.checked, stamps: ticks.stamps.checked, stars: ticks.stars.checked });
+    view.hidden = !card;
+    input.setAttribute('aria-invalid', String(!card && input.value.trim() !== ''));
+    if (!card) return;
+    view.textContent = [card.name + '#····', card.animal === undefined ? '' : ANIMALS[card.animal][0], card.stamps ? card.stamps.map((stamp) => STAMP_ART[stamp][0]).join('') : '', card.stars === undefined ? '' : '★ ' + card.stars].filter(Boolean).join('  ');
+  }
+  input.addEventListener('input', draw);
+  draw();
+  return [make('h3', 'The visitors’ board', 'pp-ledger'), make('p', 'Grown-ups may one day sign in and put a card on our visitors’ board. Choose a username and what the card shows.', 'pp-ledger'), label, hint, picks, view,
+    make('p', 'The board is not open yet, so nothing is sent or kept. Your number comes when you publish.', 'pp-ledger'), go].map((one) => { one.classList.add('pp-board'); return one; });
 }
 
 /** @param {import('./passport-core.js').Passport | null} passport the open passport to go back to, or none from the PIN screen */

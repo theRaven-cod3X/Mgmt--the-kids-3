@@ -579,3 +579,19 @@ test('a word traveller flies in another language than the passport was made in, 
   assert.doesNotMatch(badges, /new Audio\(|fetch\(|\.mp3|\.ogg|\.wav/);
   assert.match(badges, /!navigator\.userActivation\.hasBeenActive\) return;/, 'no note waits for a later tap');
 });
+
+test('the visitors’ board is for grown-ups only, shows only what was ticked, and is not open', async () => {
+  const core = await import('../crossroads/passport-core.js');
+  const grown = { ...core.newPassport({ lang: 'en', age: 'adults', name: [3, 14], animal: 4, element: 'water' }), stamps: /** @type {import('../crossroads/passport-core.js').Stamp[]} */ (['landed']) };
+  assert.equal(core.BOARD_OPEN, false);
+  for (const age of /** @type {const} */ (['kids', 'teens'])) assert.equal(core.boardCard({ ...grown, age }, 'Raven', { animal: true, stamps: true, stars: true }), null);
+  assert.deepEqual(core.boardCard(grown, ' Raven7 '), { name: 'Raven7' });
+  assert.deepEqual(core.boardCard({ ...grown, age: 'youngadults' }, 'Havran', { animal: true, stamps: true, stars: true }), { name: 'Havran', animal: 4, stamps: ['landed'], stars: 0 });
+  for (const bad of ['ab', 'a'.repeat(17), 'two words', 'me@home.io', 'first.last', '', null, 12345]) assert.equal(core.boardName(bad), null);
+  assert.equal(core.boardName('Ľubica'), 'Ľubica');
+  const all = JSON.stringify(core.boardCard(grown, 'Raven', { animal: true, stamps: true, stars: true }));
+  for (const never of ['water', 'adults', core.nameWords([3, 14]), 'lang', 'mark', 'cover']) assert.equal(all.includes(never), false);
+  const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), part = page.split('function board(')[1].split('\nfunction ')[0];
+  assert.doesNotMatch(part, /fetch\(|sendBeacon|XMLHttpRequest|localStorage|Kept\(|keepPassport/);
+  assert.match(part, /go\.disabled = !BOARD_OPEN/);
+});

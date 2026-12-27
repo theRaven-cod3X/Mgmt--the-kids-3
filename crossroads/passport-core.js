@@ -176,6 +176,32 @@ export function ledgerRecord(passport) {
   return { name: nameWords(passport.name), animal: passport.animal, age: passport.age, stamps: [...passport.stamps] };
 }
 
+/** The visitors' board is not open: nothing can be sent. The owner opens it, once the sign-in is on (owner, 27 Dec 2026). */
+export const BOARD_OPEN = false;
+/** A username for the visitors' board: 3 to 16 letters or digits of any script, nothing that looks like an address or a
+ * full name (no spaces, dots or at signs). The board adds # and a number of its own when a card is published.
+ * @param {unknown} text @returns {string | null} the username, or null when it will not do */
+export function boardName(text) {
+  if (typeof text !== 'string') return null;
+  const name = text.normalize('NFC').trim();
+  return /^[\p{L}\p{N}]{3,16}$/u.test(name) && [...name].length >= 3 ? name : null;
+}
+/** What a grown-up could put on the visitors' board, by their own choice: the chosen username and, each only if ticked,
+ * the animal, the stamps and how many hidden stars were found. Never the element, the age group, the made-up name,
+ * the drawing, the language or anything of the device. Nothing for kids and teenagers, ever (owner's card, 27 Dec 2026).
+ * @param {Passport} passport @param {unknown} name @param {{ animal?: boolean, stamps?: boolean, stars?: boolean }} [show]
+ * @returns {{ name: string, animal?: number, stamps?: Stamp[], stars?: number } | null} */
+export function boardCard(passport, name, show = {}) {
+  const called = boardName(name);
+  if (isYoung(passport.age) || !AGE_GROUPS.includes(passport.age) || !called) return null;
+  /** @type {{ name: string, animal?: number, stamps?: Stamp[], stars?: number }} */
+  const card = { name: called };
+  if (show.animal && passport.animal !== null) card.animal = passport.animal;
+  if (show.stamps) card.stamps = [...passport.stamps];
+  if (show.stars) card.stars = passport.found.length;
+  return card;
+}
+
 /** The age group a site goes by when it already holds one and a link brings another: always the younger. A device
  * that was a child's stays a child's until a passport is opened with its PIN on malign.io (`unlocked`).
  * @param {unknown} held @param {unknown} arriving @param {boolean} [unlocked] @returns {AgeGroup | null} */
