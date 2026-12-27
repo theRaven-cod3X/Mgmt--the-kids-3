@@ -6,7 +6,8 @@ import { MATCH, largerLink, marsTopic, viewFor } from './navigation.js';
 import { addressLanguage, inLanguage } from './flags.js';
 import { doorstep } from './doorstep.js';
 import { keepAge, keptAge, keptPassport } from './passport-store.js';
-import { passportSteps } from './passport-steps.js';
+import { passportSteps, starsOf } from './passport-steps.js';
+import { showStarAnimal } from './star-animal.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
@@ -100,6 +101,15 @@ function prompt() {
 
 // The workshop and crew picker are real steps. Only a presentation marker goes in history.
 // Returning to a particular topic preserves that destination even when rebuilding the ship.
+// The flying pilot's star animal stands beside Pip, with its stars in the sky (star-animal.js). It comes with the
+// passport, hops when a stamp is earned, and changes when another pilot of the family takes the seat.
+function friend(hop=false) {
+  const animal=keptPassport()?.passport.animal ?? null;
+  showStarAnimal(animal, animal===null ? [] : starsOf(animal));
+  if (hop) document.getElementById('companion')?.classList.add('hop');
+}
+friend();
+document.addEventListener('pip-passport',()=>friend(true));
 function markStage(/** @type {number} */ n) {
   document.querySelectorAll('.journey li').forEach((el,i)=>{
     el.classList.toggle('completed',i+1<n);
