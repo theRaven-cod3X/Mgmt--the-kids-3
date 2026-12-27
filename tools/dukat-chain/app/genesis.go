@@ -66,6 +66,11 @@ const (
 	// A block holds at most this much, so a small server always keeps up.
 	maxBlockBytes = 1 << 20
 	maxBlockGas   = 40_000_000
+
+	// BlockEvery is about how long a block takes. ../cmd/dukatd sets the validators' pause between two.
+	BlockEvery = 2 * time.Second
+	// signedWindow is how many of the last blocks count when a validator was away: about 14 hours.
+	signedWindow = 25_000
 )
 
 // Start is what a workshop may begin with, beside its validators.
@@ -271,7 +276,7 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	stakingParams.BondDenom = dukat.Denom
 	stakingParams.MaxValidators = dukat.MaxValidators
 	stakingParams.KeyRotationFee.Denom = dukat.Denom
-	slashingParams := slashingtypes.NewParams(10_000, math.LegacyNewDecWithPrec(5, 2), 10*time.Minute,
+	slashingParams := slashingtypes.NewParams(signedWindow, math.LegacyNewDecWithPrec(5, 2), 10*time.Minute,
 		math.LegacyNewDecWithPrec(5, 2), math.LegacyZeroDec())
 	distrState := distrtypes.DefaultGenesisState()
 	distrState.Params.CommunityTax = math.LegacyZeroDec()
@@ -318,7 +323,7 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	params.Block.MaxGas = maxBlockGas
 	// Old lies can still be punished for as long as a leaving validator's stake is held.
 	params.Evidence.MaxAgeDuration = stakingParams.UnbondingTime
-	params.Evidence.MaxAgeNumBlocks = int64(stakingParams.UnbondingTime / (5 * time.Second))
+	params.Evidence.MaxAgeNumBlocks = int64(stakingParams.UnbondingTime / BlockEvery)
 	genesis := &genutiltypes.AppGenesis{
 		AppName: Name, ChainID: chainID, GenesisTime: at.UTC(), InitialHeight: 1, AppState: data,
 		Consensus: &genutiltypes.ConsensusGenesis{Params: params},

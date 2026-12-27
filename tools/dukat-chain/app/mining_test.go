@@ -418,7 +418,7 @@ func grownWorld(t *testing.T, answers ...uint64) (m miners, owner *secp256k1.Pri
 			if round.Side > 1024 { // one block is enough for a smaller one
 				require.Contains(t, m.send(owner, &mining.MsgCloseWorld{Owner: me, Id: game.ID}).Log, "playing this board")
 			}
-			for range 8 {
+			for range 18 {
 				m.block(5*time.Second, nil)
 			}
 			after = m.world(game.ID).World

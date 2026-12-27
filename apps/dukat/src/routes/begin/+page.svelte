@@ -111,7 +111,7 @@
 		way: t('You can change your mind later. All three ways stay open.'),
 		invitation: t('An invitation is a letter for you alone. It opens the door once, and then it is only paper.'),
 		wallet: t('Take a pen and paper now. A photo is not a good hiding place.'),
-		chain: t('Your computer will write a new page about every five seconds.'),
+		chain: t('Your computer will write a new page about every two seconds.'),
 		coins: rich ? t('They are here! Practice coins, but they are yours.') : t('Your address is like a letter box. Everybody may know it, and only you can open it.'),
 		first: t('Read what you sign, always. I do it too.'),
 		end: t('Well done. You find me in the corner of every room.')

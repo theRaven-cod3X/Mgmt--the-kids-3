@@ -47,7 +47,7 @@ export async function carry(intent, done) {
   try {
     const { result, fee: most, free } = await sign(page.me, intent, () => {
       for (const d of document.querySelectorAll('dialog[open]')) d.close();
-      tell('On its way', 'The next block takes about five seconds.', true);
+      tell('On its way', 'The next block takes about two seconds.', true);
     });
     const fee = most + (free ? ', and the treasury pays it' : '');
     await page.look();

@@ -132,16 +132,17 @@ type App struct {
 	txConfig   client.TxConfig
 	interfaces types.InterfaceRegistry
 
-	Accounts authkeeper.AccountKeeper
-	Bank     bankkeeper.BaseKeeper
-	Staking  *stakingkeeper.Keeper
-	Slashing slashingkeeper.Keeper
-	Distr    distrkeeper.Keeper
-	Dukat    dukat.Keeper
-	Mining   mining.Keeper
-	Realm    realm.Keeper
-	Envelope envelope.Keeper
-	Upgrade  *upgradekeeper.Keeper
+	Accounts  authkeeper.AccountKeeper
+	Bank      bankkeeper.BaseKeeper
+	Staking   *stakingkeeper.Keeper
+	Slashing  slashingkeeper.Keeper
+	Consensus consensuskeeper.Keeper
+	Distr     distrkeeper.Keeper
+	Dukat     dukat.Keeper
+	Mining    mining.Keeper
+	Realm     realm.Keeper
+	Envelope  envelope.Keeper
+	Upgrade   *upgradekeeper.Keeper
 
 	assembly dukat.Assembly
 	contracts
@@ -196,6 +197,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 
 	consensusParams := consensuskeeper.NewKeeper(cdc, service(keys[consensustypes.StoreKey]), authority, runtime.EventService{})
 	b.SetParamStore(consensusParams.ParamsStore)
+	a.Consensus = consensusParams
 
 	a.Accounts = authkeeper.NewAccountKeeper(cdc, service(keys[authtypes.StoreKey]), authtypes.ProtoBaseAccount,
 		modulePermissions, accountCodec, cfg.GetBech32AccountAddrPrefix(), authority)

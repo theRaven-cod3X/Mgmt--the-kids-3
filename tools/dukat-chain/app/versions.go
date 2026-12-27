@@ -71,4 +71,7 @@ var versions = []step{
 	{name: "cities-play-on"},
 	// Miners search for a fair puzzle each day, and players prove that they solved it (../puzzle/keeper.go).
 	{name: "puzzle-of-the-day", stores: []string{puzzle.StoreKey}},
+	// A block comes every two seconds instead of five, and what counted blocks counts more of them. The planet takes its time as
+	// before (../mining/planet.go).
+	{name: "two-second-blocks", change: countMoreBlocks},
 }

@@ -2,7 +2,7 @@
 
 **For adults with a wallet, on a practice chain with test coins.** The rules are in [`mining/planet.go`](../tools/dukat-chain/mining/planet.go), [`mining/race.go`](../tools/dukat-chain/mining/race.go) [`dukat/ground.go`](../tools/dukat-chain/dukat/ground.go) and [`realm/shared.go`](../tools/dukat-chain/realm/shared.go).
 
-The planet is one board of Conway's Game of Life. Nobody owns it, and no player's computer grows it: the validators do, **one generation in each block**. After 16,000 generations it is 16,384 squares wide and ready to be played on. From then on it is solid ground and changes no more, and the next planet begins. With a block about every five seconds that takes about 22 hours.
+The planet is one board of Conway's Game of Life. Nobody owns it, and no player's computer grows it: the validators do, **one generation every five seconds**. After 16,000 generations it is 16,384 squares wide and ready to be played on. From then on it is solid ground and changes no more, and the next planet begins. That takes about 22 hours. A block comes about every two seconds, and the first one after a generation is due plays it.
 
 A new version of the chain brings it, so the members vote on it first. The planet begins in the first block of that version.
 
@@ -62,7 +62,7 @@ When the board doubles, the old one stays as the top left quarter. The other thr
 - **The first false drawing** is a warning. It earns nothing, and the validator is out of that race.
 - **Each one after it** costs 5% of the stake. The licence stays.
 - **Below 1,000 dukáty** of its own through that penalty, the operator has 30 days to add what is missing. After that the validator rests until it has them, and keeps its licence. It does not have to rest while fewer than four others would stay at work.
-- **Silence** costs a part of the stake, and more each time. A validator that misses more than 9,500 of the last 10,000 blocks rests until its operator brings it back, and loses 0.1% of its stake the first time in a year, 1% the second and 5% from the third on. Nobody comes back with less than 1,000 dukáty of their own, so the operator stakes what is missing first. Three times in a year put its recall to the vote.
+- **Silence** costs a part of the stake, and more each time. A validator that misses more than 23,750 of the last 25,000 blocks rests until its operator brings it back, and loses 0.1% of its stake the first time in a year, 1% the second and 5% from the third on. Nobody comes back with less than 1,000 dukáty of their own, so the operator stakes what is missing first. Three times in a year put its recall to the vote.
 
 The program checks its own drawing before it sends it. So an honest validator never sends a false one, unless its computer is broken or its program was changed.
 
@@ -91,7 +91,7 @@ Events: `planet_began`, `world_planted`, `ground_found`, `false_ground`, `planet
 
 ## What was measured
 
-On a cloud computer with four processors, 25 December 2026:
+On a cloud computer with four processors, 25 December 2026, when a block still came every five seconds:
 
 - Four validators, one processor each, on a planet of 16,384 squares: a block every 5.0 to 5.3 seconds, also when it doubled. Each took about 0.1 seconds of processor time for a block and at most 700 MB of memory.
 - All 16,000 generations with this timetable, one after another without waiting for blocks: about three minutes.
@@ -101,5 +101,11 @@ On a cloud computer with four processors, 25 December 2026:
 - So planets without end take about 30 MB for each validator every 22 hours, or about 12 GB in a year. Four validators on one laptop take four times that. The blocks themselves come on top.
 - The land of one full planet: eight continents, the biggest with 344 lands, and 40 animals in a land on average.
 - The upgrade from the version before, with four validators: coins, stakes, worlds and licences stayed as they were.
+
+With a block every two seconds, 26 December 2026, on the same kind of computer:
+
+- Four validators and a planet of 16,384 squares: a block every 1.9 seconds, and 10 generations in 47 seconds.
+- A game's board of 16,384 squares beside it, with its colours: at most 0.8 seconds of one processor for a block, or 0.3 seconds on four.
+- An empty block takes about 2 to 2.5 KB on the disk, so a day of them about 100 MB. Estimated from 6,600 blocks of one validator and 170 of four.
 
 Not tried: the real 22 hours, a real search for the last three steps, and four separate computers. The tries for those steps are estimates.

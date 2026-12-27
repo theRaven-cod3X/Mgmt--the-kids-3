@@ -52,7 +52,8 @@ func TestAnOwnBoardGrowsAsWideAsAPlanet(t *testing.T) {
 		[3]string{"../mining/life.go", "roundTarget = 18_000", "roundTarget = 300"},
 		[3]string{"../mining/life.go", "roundHarder = 1_200", "roundHarder = 10"},
 		[3]string{"../mining/wide.go", "stepPlays = 2_000", "stepPlays = 300"},
-		[3]string{"../mining/wide.go", "keepPlays = 400", "keepPlays = 60"})
+		[3]string{"../mining/wide.go", "keepPlays = 400", "keepPlays = 60"},
+		[3]string{"../mining/planet.go", "step: 5_000", "step: 300"})
 	before := program
 	t.Cleanup(func() { program = before })
 	program = quick
@@ -101,7 +102,11 @@ func TestAnOwnBoardGrowsAsWideAsAPlanet(t *testing.T) {
 			nodes[0].reachWithin(time.Minute, nodes[0].lastSigned()+1)
 			require.NotNil(t, nodes[0].wide(id).World.Round, "it is played on")
 		}
+		from := nodes[0].height()
 		require.True(t, assertWithin(8*time.Minute, func() bool { return nodes[0].wide(id).World.Round == nil }), "%+v", nodes[0].wide(id).World)
+		if to := nodes[0].height(); to > from {
+			t.Logf("%d: a block every %.2f seconds", side, nodes[0].blockTime(to).Sub(nodes[0].blockTime(from)).Seconds()/float64(to-from))
+		}
 	}
 
 	at := nodes[0].height()

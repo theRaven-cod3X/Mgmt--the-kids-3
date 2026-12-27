@@ -230,5 +230,24 @@ func silenceIsFree(ctx context.Context, a *App) error {
 	return a.Slashing.SetParams(ctx, params)
 }
 
+// countMoreBlocks keeps the time in which a validator may be away, and in which an old lie can be punished, now that blocks
+// come faster.
+func countMoreBlocks(ctx context.Context, a *App) error {
+	away, err := a.Slashing.GetParams(ctx)
+	if err != nil {
+		return err
+	}
+	away.SignedBlocksWindow = signedWindow
+	if err := a.Slashing.SetParams(ctx, away); err != nil {
+		return err
+	}
+	rules, err := a.Consensus.ParamsStore.Get(ctx)
+	if err != nil {
+		return err
+	}
+	rules.Evidence.MaxAgeNumBlocks = int64(rules.Evidence.MaxAgeDuration / BlockEvery)
+	return a.Consensus.ParamsStore.Set(ctx, rules)
+}
+
 // partsBecomePlaces moves the parts of the first planet that ships had found to the map of all planets.
 func partsBecomePlaces(ctx context.Context, a *App) error { return a.Realm.PartsBecomePlaces(ctx) }

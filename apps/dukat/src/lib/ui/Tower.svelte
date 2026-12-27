@@ -90,8 +90,8 @@
 	const asking = $derived(
 		app.look?.proposals.find((p) => !['rejected', 'stopped'].includes(p.state) && !p.wait?.done && p.actions.some((a) => (a as { upgrade?: { program: string } }).upgrade?.program === node?.offer?.program))
 	);
-	/** A block takes about five seconds. */
-	const wait = $derived(next && node ? until((next.height - node.height) * 5, 0) : '');
+	/** A block takes about two seconds. */
+	const wait = $derived(next && node ? until((next.height - node.height) * 2, 0) : '');
 	let why = $state('');
 	async function propose() {
 		close();

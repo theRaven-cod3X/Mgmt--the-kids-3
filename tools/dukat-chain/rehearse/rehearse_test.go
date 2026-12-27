@@ -209,18 +209,29 @@ func assertWithin(limit time.Duration, done func() bool) bool {
 }
 
 func (v *node) appHash(height int64) string {
-	var b struct {
-		Header struct {
-			AppHash string `json:"app_hash"`
-		} `json:"header"`
-	}
+	v.t.Helper()
+	b := v.block(height)
+	require.NotEmpty(v.t, b.Header.AppHash)
+	return b.Header.AppHash
+}
+
+func (v *node) blockTime(height int64) time.Time { return v.block(height).Header.Time }
+
+type block struct {
+	Header struct {
+		AppHash string    `json:"app_hash"`
+		Time    time.Time `json:"time"`
+	} `json:"header"`
+}
+
+func (v *node) block(height int64) (b block) {
+	v.t.Helper()
 	out := v.run("query", "block", "--type=height", strconv.FormatInt(height, 10), "--output", "json")
 	if i := strings.Index(out, "{"); i > 0 {
 		out = out[i:]
 	}
 	require.NoError(v.t, json.Unmarshal([]byte(out), &b), out)
-	require.NotEmpty(v.t, b.Header.AppHash)
-	return b.Header.AppHash
+	return b
 }
 
 func TestOneValidator(t *testing.T) {

@@ -33,10 +33,9 @@ const (
 	// writes down meanwhile. A node that starts again plays no more than those.
 	stepPlays = 2_000
 	keepPlays = 400
-	// blockWork is how many cells the chain plays in one block: 4 generations of the widest board. The shared planet plays
-	// one in the same block. With a board whose colours the chain keeps, a node computes for up to about 1.2 seconds of
-	// one processor for both, or half a second on four. A block comes every five seconds.
-	blockWork = 1 << 30
+	// blockWork is how many cells the chain plays in one block: 2 generations of the widest board. The shared planet plays
+	// one in some of these blocks. A block comes every two seconds, and a node with one processor has to keep up.
+	blockWork = 1 << 29
 )
 
 var (

@@ -115,7 +115,9 @@ func appConfig() any {
 	c := serverconfig.DefaultConfig()
 	c.MinGasPrices = "0" + dukat.Denom
 	// About an hour and a half of old states. Every block and transaction is still kept.
-	c.Pruning, c.PruningKeepRecent, c.PruningInterval = pruningtypes.PruningOptionCustom, "1000", "10"
+	c.Pruning, c.PruningKeepRecent, c.PruningInterval = pruningtypes.PruningOptionCustom, "2500", "10"
+	// Only what dukat-wallet searches for goes into the index. With every event in it, it takes more room than the blocks.
+	c.IndexEvents = []string{"message.sender", "transfer.recipient", "trip.player"}
 	c.API.Enable = false
 	c.GRPC.Enable = false
 	c.GRPCWeb.Enable = false
@@ -133,7 +135,7 @@ func cometConfig() *cmtcfg.Config {
 	c.P2P.ListenAddress = "tcp://127.0.0.1:26656"
 	c.P2P.PexReactor = false
 	c.P2P.AddrBookStrict = true
-	c.Consensus.TimeoutCommit = 5 * time.Second
+	c.Consensus.TimeoutCommit = 1_700 * time.Millisecond // with what the validators need to agree, app.BlockEvery
 	c.Instrumentation.Prometheus = false
 	return c
 }

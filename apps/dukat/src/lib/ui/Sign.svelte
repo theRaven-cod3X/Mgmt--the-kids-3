@@ -52,7 +52,7 @@
 			</dl>
 			<div class="acts two"><button type="button" class="cancel" onclick={() => app.endSigning()}>{t('Do not sign')}</button><button class="go" onclick={() => app.send()}>{t('Sign and send')}</button></div>
 		{:else if s.stage === 'sending'}
-			<div class="told waiting"><img src={coin} alt="" /><p class="quiet" role="status">{t('The next block takes about five seconds.')}</p></div>
+			<div class="told waiting"><img src={coin} alt="" /><p class="quiet" role="status">{t('The next block takes about two seconds.')}</p></div>
 		{:else}
 			<div class="told">
 				{#if s.stage === 'landed'}

@@ -29,7 +29,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | No validator with a third of all stake, or twice an equal share | Checked on every new delegation once there are four validators. Leaving is never refused |
 | The Founder's locked pools never stake | A list in the genesis. The workshop has no such pools |
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
-| Staying away: jail, and a part of the stake that grows | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts the rests of a year and takes 0.1% for the first, 1% for the second and 5% from the third on (the owner's choice of 26 December 2026) |
+| Staying away: jail, and a part of the stake that grows | The SDK's slashing module, with a window of 25,000 blocks, about 14 hours. `dukat/ground.go` counts the rests of a year and takes 0.1% for the first, 1% for the second and 5% from the third on (the owner's choice of 26 December 2026) |
 | All validators grow one planet | One generation in each block, a race for new ground, a warning for the first false drawing and 5% for each one after it ([rules](../../docs/PLANET.md)) |
 | Below 1,000 dukáty through that penalty: 30 days to top up | Then the validator rests until it has them. This waits while fewer than four others would stay |
 | 5% a year from the reserve, the rest stays owed | Paid every block to the validators that signed the block before, by their stake. A validator that was away earns nothing for that block, and its part stays in the reserve |
