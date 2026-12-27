@@ -546,3 +546,11 @@ test('the sticker album keeps the number of an animal met in the zodiac game, ne
   assert.match(readFileSync(new URL('../crossroads/zodiac-game.js', import.meta.url), 'utf8'), /new CustomEvent\('pip-met', \{ detail: animal \}\)/);
   assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /way\.href = 'roadmap\.html#zodiac'/, 'the album leads to the game itself: the page shows one screen at a time');
 });
+
+test('the grown-ups’ corner says what the device keeps, and every field of a passport is covered by its words', () => {
+  const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8');
+  assert.match(page, /This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock\. Nothing else\./);
+  assert.match(page, /Nothing is sent\. There is no account, no tracking and no advertising\./);
+  // A new field in the passport must be one the corner's first sentence covers: change both together.
+  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'stamps', 'v', 'wear']);
+});

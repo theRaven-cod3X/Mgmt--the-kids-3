@@ -2266,5 +2266,11 @@
  "Hidden star": "Versteckter Stern",
  "You found a hidden star!": "Du hast einen versteckten Stern gefunden!",
  "Draw your own badge": "Zeichne dein eigenes Abzeichen",
- "Sticker album": "Stickeralbum"
+ "Sticker album": "Stickeralbum",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Dieses Gerät behält einen erfundenen Namen, ein Tier, eine Altersgruppe, die Abzeichen, was du hier gewählt und gezeichnet hast, und ein PIN-Schloss. Sonst nichts.",
+ "The birth date is used once to find the animal. It is never kept.": "Das Geburtsdatum wird einmal benutzt, um das Tier zu finden. Es wird nie gespeichert.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Nichts wird gesendet. Es gibt kein Konto, kein Tracking und keine Werbung.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Die PIN ist ein Vorhang, kein Tresor. Wer sich mit Computern auskennt und dieses Gerät hat, könnte lesen, was gespeichert ist.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Jedes Familienmitglied kann einen Pass mit eigener PIN haben. „Abschließen“ setzt den jüngsten Piloten wieder auf den Sitz.",
+ "“Forget me” removes a passport from this device for good.": "„Vergiss mich“ entfernt einen Pass für immer von diesem Gerät."
 }

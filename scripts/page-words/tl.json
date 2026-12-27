@@ -2266,5 +2266,11 @@
  "Hidden star": "Nakatagong bituin",
  "You found a hidden star!": "Nakakita ka ng nakatagong bituin!",
  "Draw your own badge": "Iguhit ang sarili mong badge",
- "Sticker album": "Album ng mga sticker"
+ "Sticker album": "Album ng mga sticker",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Itinatago ng device na ito ang isang gawa-gawang pangalan, isang hayop, isang pangkat ng edad, ang mga badge, ang pinili at iginuhit mo rito, at isang PIN na kandado. Wala nang iba.",
+ "The birth date is used once to find the animal. It is never kept.": "Minsan lang ginagamit ang petsa ng kapanganakan para hanapin ang hayop. Hindi ito itinatago kailanman.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Walang ipinapadala. Walang account, walang pagsubaybay at walang patalastas.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Ang PIN ay kurtina, hindi kaha de yero. Ang marunong sa computer na may hawak ng device na ito ay maaaring makabasa ng nakatago.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Bawat miyembro ng pamilya ay maaaring magkaroon ng pasaporte na may sariling PIN. Ibinabalik ng “I-lock” sa upuan ang pinakabatang piloto.",
+ "“Forget me” removes a passport from this device for good.": "Inaalis ng “Kalimutan ako” ang isang pasaporte sa device na ito nang tuluyan."
 }

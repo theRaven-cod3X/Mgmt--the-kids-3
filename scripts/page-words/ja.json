@@ -2266,5 +2266,11 @@
  "Hidden star": "かくれた星",
  "You found a hidden star!": "かくれた星を見つけたよ！",
  "Draw your own badge": "じぶんのバッジをかこう",
- "Sticker album": "シールアルバム"
+ "Sticker album": "シールアルバム",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "このデバイスがおぼえているのは、つくった名前、どうぶつ、年れいグループ、バッジ、ここでえらんだものやかいたもの、そしてPINのかぎだけです。",
+ "The birth date is used once to find the animal. It is never kept.": "生年月日は、どうぶつを見つけるために一度だけ使います。保存はしません。",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "なにも送信しません。アカウントも、追跡も、広告もありません。",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PINはカーテンであって、金庫ではありません。コンピューターにくわしい人がこのデバイスを手にすれば、保存された内容を読めます。",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "家族のひとりひとりが、自分のPINつきのパスポートを持てます。「かぎをかける」を押すと、いちばん年下のパイロットが席にもどります。",
+ "“Forget me” removes a passport from this device for good.": "「わたしをわすれて」は、このデバイスからパスポートを完全に消します。"
 }

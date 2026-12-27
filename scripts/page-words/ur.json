@@ -2266,5 +2266,11 @@
  "Hidden star": "چھپا ہوا ستارہ",
  "You found a hidden star!": "آپ نے ایک چھپا ہوا ستارہ ڈھونڈ لیا!",
  "Draw your own badge": "اپنا بیج خود بنائیں",
- "Sticker album": "اسٹیکر البم"
+ "Sticker album": "اسٹیکر البم",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "یہ آلہ ایک فرضی نام، ایک جانور، عمر کا گروپ، بیج، جو کچھ آپ نے یہاں چنا اور بنایا، اور ایک PIN تالا رکھتا ہے۔ اور کچھ نہیں۔",
+ "The birth date is used once to find the animal. It is never kept.": "تاریخِ پیدائش ایک بار جانور ڈھونڈنے کے لیے استعمال ہوتی ہے۔ اسے کبھی نہیں رکھا جاتا۔",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "کچھ بھی بھیجا نہیں جاتا۔ نہ کوئی اکاؤنٹ ہے، نہ ٹریکنگ، نہ اشتہار۔",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN ایک پردہ ہے، تجوری نہیں۔ جو کمپیوٹر جانتا ہے اور جس کے پاس یہ آلہ ہے وہ رکھی ہوئی چیزیں پڑھ سکتا ہے۔",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "خاندان کا ہر فرد اپنے PIN کے ساتھ ایک پاسپورٹ رکھ سکتا ہے۔ ”تالا لگائیں“ سب سے کم عمر پائلٹ کو دوبارہ نشست پر بٹھا دیتا ہے۔",
+ "“Forget me” removes a passport from this device for good.": "”مجھے بھول جائیے“ اس آلے سے ایک پاسپورٹ ہمیشہ کے لیے ہٹا دیتا ہے۔"
 }

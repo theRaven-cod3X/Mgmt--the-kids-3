@@ -2266,5 +2266,11 @@
  "Hidden star": "Bintang tersembunyi",
  "You found a hidden star!": "Anda menemui bintang tersembunyi!",
  "Draw your own badge": "Lukis lencana anda sendiri",
- "Sticker album": "Album pelekat"
+ "Sticker album": "Album pelekat",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Peranti ini menyimpan nama rekaan, seekor haiwan, kumpulan umur, lencana, apa yang anda pilih dan lukis di sini, dan kunci PIN. Tiada yang lain.",
+ "The birth date is used once to find the animal. It is never kept.": "Tarikh lahir digunakan sekali untuk mencari haiwan itu. Ia tidak pernah disimpan.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Tiada apa yang dihantar. Tiada akaun, tiada penjejakan dan tiada iklan.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN ialah tirai, bukan peti besi. Seseorang yang mahir komputer dan memegang peranti ini boleh membaca apa yang disimpan.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Setiap ahli keluarga boleh mempunyai pasport dengan PIN sendiri. “Kunci” meletakkan semula juruterbang termuda di tempat duduk.",
+ "“Forget me” removes a passport from this device for good.": "“Lupakan saya” membuang pasport daripada peranti ini buat selama-lamanya."
 }
