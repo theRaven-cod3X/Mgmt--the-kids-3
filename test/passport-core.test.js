@@ -205,7 +205,7 @@ test('a page for adults asks once a day, keeps a young answer and sends a young 
   assert.equal(ageHop({ hash: '#pip-age-kids<script>', kept: null, asked: true, here }).keep, null);
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
-    assert.match(shell, /if \(bookshop \|\| \(location\.protocol === 'https:' && PROFILE_HOSTS\.includes\(location\.hostname\)\)\) \{\n  const today = /, site);
+    assert.match(shell, /if \(!reader && \(bookshop \|\| \(location\.protocol === 'https:' && PROFILE_HOSTS\.includes\(location\.hostname\)\)\)\) \{\n  const today = /, site);
     assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) \{/, site);
   }
 });
@@ -272,4 +272,13 @@ test('the passport is offered inside the introduction: after Pip’s questions, 
   assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
   const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
   assert.match(home, /done:\(\)=>\{ asking=undefined; keepAge\(p\.key\); launch\(index\); \}/, 'the device learns its age group at lift-off, with or without a passport');
+});
+
+test('Mars tells a young device which age group it keeps and where to change it, and a search engine’s reader never hops', () => {
+  const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
+  assert.match(home, /if \(youngDevice\) \{\n  const note = document\.createElement\('a'\)[\s\S]{0,400}note\.href = 'passport\.html';[\s\S]{0,300}'This device flies as'/);
+  for (const site of ['crossroads', 'playground']) {
+    const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
+    assert.match(shell, /const reader = \/bot\|crawl\|spider\|slurp\|preview\|lighthouse\/i\.test\(navigator\.userAgent\);\nif \(!reader && \(bookshop \|\| /, site);
+  }
 });

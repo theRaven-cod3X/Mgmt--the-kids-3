@@ -74,7 +74,9 @@ const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try
 // page shows. malign.io hears the page alone: its query and # wait on this device, and are back in the address before
 // anything below reads it. Only on the real sites and online; a browser that keeps nothing is never sent anywhere.
 const PROFILE_HOSTS = ['malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech'];
-if (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname))) {
+// A search engine's reader keeps nothing and would be sent to malign.io from every page, so it reads the page as it is.
+const reader = /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent);
+if (!reader && (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname)))) {
   const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
   const hop = profileHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop });
   keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day

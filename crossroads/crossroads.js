@@ -19,6 +19,16 @@ const EVERY_PATH = [
 // paths only: the grown-ups' paths are not drawn at all, so a child cannot stumble onto them (owner, 27 Dec 2026).
 const youngDevice = ['kids', 'teens'].includes(keptAge() || '');
 export const PATHS = youngDevice ? EVERY_PATH.filter((p) => p.key === 'kids' || p.key === 'teens') : EVERY_PATH;
+// Mars says so, and where to change it: beside "Build the rocket" a young device reads "This device flies as: Kids"
+// with a link to the passport page, where "Forget this" removes the age group (a parent who only looked at the garden).
+if (youngDevice) {
+  const note = document.createElement('a'), group = document.createElement('b');
+  note.className = 'text-action';
+  note.href = 'passport.html';
+  group.textContent = EVERY_PATH.find((p) => p.key === keptAge())?.name || '';
+  note.append(Object.assign(document.createElement('span'), { textContent: 'This device flies as' }), ': ', group);
+  document.getElementById('rebuild')?.after(note);
+}
 // Where the grown-ups' paths lead when the view switch on another page asked for a matching page (#adults-talk, ...):
 // the forum instead of the game, or the grown-ups' shop. Pip still only waits on the path; a grown-up taps it.
 // Young adults are adults: both paths lead to the same places.
