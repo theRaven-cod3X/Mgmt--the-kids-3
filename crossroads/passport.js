@@ -1,12 +1,13 @@
 // Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
-import { AGE_GROUPS, COVERS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
-import { MOST_PILOTS, coverKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { AGE_GROUPS, COVERS, WEARS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { MOST_PILOTS, coverKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
+const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
 import { stampBook } from './passport-badges.js';
 
@@ -78,6 +79,26 @@ function covers(passport, kept) {
     one.dataset.cover = cover;
     one.setAttribute('aria-label', COVER[cover]);
     one.setAttribute('aria-pressed', String(cover === passport.cover));
+    row.append(one);
+  }
+  return [title, row];
+}
+
+/** What the star animal beside Pip on Mars wears. Only a pilot with an animal is asked.
+ * @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
+function wears(passport, kept) {
+  if (!kept || passport.animal === null) return [];
+  const title = make('h3', 'Dress your animal', 'pp-cover-title'), row = make('div', '', 'pp-wears');
+  row.setAttribute('role', 'group');
+  for (const wear of WEARS) {
+    const [icon, word] = WEAR[wear], one = press('', () => {
+      if (!wearKept(wear)) return;
+      for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
+      document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'wear' }));
+    }, 'pp-wear');
+    if (icon) { const sign = make('span', icon); sign.setAttribute('aria-hidden', 'true'); one.append(sign, ' '); }
+    one.append(make('span', word));
+    one.setAttribute('aria-pressed', String(wear === passport.wear));
     row.append(one);
   }
   return [title, row];
@@ -193,7 +214,7 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    ...covers(passport, kept), press('Print my passport', () => print(), 'plain'),
+    ...covers(passport, kept), ...wears(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
 }
 

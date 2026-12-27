@@ -20,7 +20,7 @@ export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', '
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], stamps: Stamp[] }} Passport */
 /** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
 
 // Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
@@ -31,6 +31,9 @@ const isAge = (/** @type {unknown} */ value) => AGE_GROUPS.includes(/** @type {A
 const isElement = (/** @type {unknown} */ value) => ELEMENTS.includes(/** @type {Element} */ (value));
 const isAnimal = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) < 12;
 const isLang = (/** @type {unknown} */ value) => typeof value === 'string' && /^[a-z]{2}$/.test(value);
+/** What the star animal beside Pip wears. A choice for fun; it says nothing about its pilot. */
+export const WEARS = /** @type {const} */ (['none', 'hat', 'crown', 'star', 'heart']);
+const isWear = (/** @type {unknown} */ value) => WEARS.includes(/** @type {typeof WEARS[number]} */ (value));
 const isCover = (/** @type {unknown} */ value) => COVERS.includes(/** @type {typeof COVERS[number]} */ (value));
 const isLook = (/** @type {unknown} */ value) => LOOKS.includes(/** @type {typeof LOOKS[number]} */ (value));
 /** @param {unknown} value @returns {value is Name} */
@@ -93,6 +96,7 @@ export function safePassport(value) {
     animal: whole ? /** @type {number} */ (one.animal) : null, element: whole ? /** @type {Element} */ (one.element) : null,
     name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
     cover: isCover(one.cover) ? /** @type {typeof COVERS[number]} */ (one.cover) : 'blue',
+    wear: isWear(one.wear) ? /** @type {typeof WEARS[number]} */ (one.wear) : 'none',
     stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
   };
 }
@@ -101,6 +105,12 @@ export function safePassport(value) {
 export function withCover(passport, cover) {
   if (!isCover(cover)) throw new RangeError('No such cover.');
   return { ...passport, cover };
+}
+
+/** @param {Passport} passport @param {typeof WEARS[number]} wear @returns {Passport} */
+export function withWear(passport, wear) {
+  if (!isWear(wear)) throw new RangeError('No such thing to wear.');
+  return { ...passport, wear };
 }
 
 /** A stamp is given once. @param {Passport} passport @param {Stamp} stamp @returns {Passport} */

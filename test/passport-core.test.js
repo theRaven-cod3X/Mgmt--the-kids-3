@@ -46,9 +46,9 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'lang', 'look', 'name', 'stamps', 'v']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'lang', 'look', 'name', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -412,7 +412,7 @@ test('the star animal beside Pip is the garden’s own drawing of that animal, r
   assert.deepEqual(STAR_ANIMALS.map((rows) => [...rows]), order.map((key) => [...(GARDEN_ANIMALS.find((animal) => animal.key === key)?.rows ?? [])]));
   const code = readFileSync(new URL('../crossroads/star-animal.js', import.meta.url), 'utf8');
   assert.doesNotMatch(code, /localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|WebSocket|import /);
-  assert.match(readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8'), /const animal=keptPassport\(\)\?\.passport\.animal \?\? null;\s+showStarAnimal\(animal, animal===null \? \[\] : starsOf\(animal\)\);/);
+  assert.match(readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8'), /const passport=keptPassport\(\)\?\.passport, animal=passport\?\.animal \?\? null;\s+showStarAnimal\(animal, animal===null \? \[\] : starsOf\(animal\), passport\?\.wear\);/);
 });
 
 test('an earned stamp can be tapped to thump, a full book turns gold, and the element colours only the card behind the PIN', () => {
@@ -443,4 +443,24 @@ test('a passport has one of five covers, kept on the device under the same lock,
   assert.ok(!('cover' in /** @type {object} */ (recordFor(withCover(passport, 'red')))));
   const page = readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8');
   assert.match(page, /@media print \{\s+body \* \{ visibility: hidden; \}\s+\.pp-card, \.pp-card \* \{ visibility: visible; \}/);
+});
+
+import { WEARS, withWear } from '../crossroads/passport-core.js';
+import { WEAR_ART } from '../crossroads/star-animal.js';
+import { wearKept } from '../crossroads/passport-store.js';
+
+test('the star animal can wear one of four things, a choice kept with the passport and left out of the ledger', () => {
+  const passport = newPassport({ lang: 'en', age: 'adults', name: [0, 0], animal: 4, element: 'water' });
+  assert.equal(passport.wear, 'none');
+  assert.equal(safePassport({ ...passport, wear: 'sword' })?.wear, 'none');
+  assert.throws(() => withWear(passport, /** @type {any} */ ('sword')), RangeError);
+  assert.deepEqual(Object.keys(WEAR_ART), WEARS.filter((wear) => wear !== 'none'));
+  for (const [colour, rows] of Object.values(WEAR_ART)) { assert.match(colour, /^#[0-9A-F]{6}$/); assert.ok(rows.every((row) => row.length === rows[0].length && /^[#.]+$/.test(row))); }
+  /** @type {Map<string, string>} */
+  const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
+  assert.equal(wearKept('hat', box), false);
+  keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
+  assert.equal(wearKept('crown', box), true);
+  assert.equal(keptOne(box)?.passport.wear, 'crown');
+  assert.ok(!('wear' in /** @type {object} */ (recordFor(withWear(passport, 'hat')))));
 });

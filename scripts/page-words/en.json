@@ -6811,6 +6811,7 @@
   "playground/youth-arcade.js"
  ],
  "Star": [
+  "crossroads/passport.js",
   "playground/youth-arcade.js"
  ],
  "Sun": [
@@ -6823,6 +6824,7 @@
   "playground/youth-arcade.js"
  ],
  "Heart": [
+  "crossroads/passport.js",
   "playground/youth-arcade.js"
  ],
  "A gift is on its way": [
@@ -8853,6 +8855,18 @@
   "crossroads/passport.js"
  ],
  "Print my passport": [
+  "crossroads/passport.js"
+ ],
+ "Dress your animal": [
+  "crossroads/passport.js"
+ ],
+ "Nothing": [
+  "crossroads/passport.js"
+ ],
+ "Hat": [
+  "crossroads/passport.js"
+ ],
+ "Crown": [
   "crossroads/passport.js"
  ]
 }
