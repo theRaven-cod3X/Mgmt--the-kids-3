@@ -206,7 +206,7 @@ test('a page for adults asks once a day, keeps a young answer and sends a young 
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
     assert.match(shell, /if \(bookshop \|\| \(location\.protocol === 'https:' && PROFILE_HOSTS\.includes\(location\.hostname\)\)\) \{\n  const today = /, site);
-    assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) location\.replace\(hop\.go\);/, site);
+    assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) \{/, site);
   }
 });
 
@@ -254,8 +254,10 @@ test('Pip’s other sites send a device without a profile to malign.io, once a d
   assert.equal(at('', 'adults', true, true).go, '');
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
+    assert.match(shell, /here: location\.origin \+ location\.pathname, adults/, 'what follows the page in an address is never sent to malign.io');
+    assert.ok(shell.indexOf('profileHop({') < shell.indexOf('let age = viewFor('), 'the place is back in the address before the page reads it');
     assert.match(shell, /const PROFILE_HOSTS = \['malign\.me', 'malign\.tech', 'malign\.shop', 'shop\.malign\.me', 'shop\.malign\.tech'\];/, 'malign.io itself never hops');
-    assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) location\.replace\(hop\.go\);/, 'offline, or in a browser that keeps nothing, nobody is sent anywhere');
+    assert.match(shell, /if \(hop\.go && navigator\.onLine !== false && saved\('pip\.asked'\) === today\) \{/, 'offline, or in a browser that keeps nothing, nobody is sent anywhere');
   }
 });
 

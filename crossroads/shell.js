@@ -61,6 +61,34 @@ const el = (tag, attrs, kids = []) => { const n = document.createElement(tag); f
 const drawing = (viewBox, inner, className) => { const box = document.createElement('span'); box.innerHTML = `<svg class="${className}" viewBox="${viewBox}" aria-hidden="true" focusable="false">${inner}</svg>`; return /** @type {Node} */ (box.firstChild); };
 const ship = (/** @type {string} */ className) => drawing('-52 -42 104 78', saucer(), className);
 
+// Read and keep one word on this device; without a key it is night or cream.
+const THEME = 'pip.theme';
+const saved = (/** @type {string} */ k = THEME) => { try { return globalThis.localStorage?.getItem(k); } catch { return null; } };
+const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try { if (v) globalThis.localStorage?.setItem(k, v); else globalThis.localStorage?.removeItem(k); } catch { /* private mode keeps it for the page */ } };
+
+// ---------- the profile hop ----------
+// The profile is made on malign.io: the age group, and the passport for those who want one. Each of Pip's other
+// sites that wears this shell asks malign.io once a day which age group the device keeps (navigation.js, profileHop):
+// the visitor goes to malign.io/age-answer.html and straight back, with the answer after the #. A device with no
+// profile is sent to malign.io to finish it. On the grown-ups' bookshop a young device goes back to Mars before the
+// page shows. malign.io hears the page alone: its query and # wait on this device, and are back in the address before
+// anything below reads it. Only on the real sites and online; a browser that keeps nothing is never sent anywhere.
+const PROFILE_HOSTS = ['malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech'];
+if (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname))) {
+  const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
+  const hop = profileHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop });
+  keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
+  if (hop.keep !== null) keep(hop.keep, 'pip.age');
+  if (hop.clean) {
+    history.replaceState(null, '', location.pathname + (saved('pip.place') || location.search + hop.back));
+    keep('', 'pip.place');
+  }
+  if (hop.go && navigator.onLine !== false && saved('pip.asked') === today) {
+    if (!hop.clean) keep(location.search + location.hash, 'pip.place'); // until the answer is back, a moment later
+    location.replace(hop.go);
+  }
+}
+
 // ---------- who's flying? the age switch ----------
 // Four ages, the crossroads' four flight paths. Kids and teenagers have their own sites and go straight there. The
 // grown-ups' game is never linked from here: young adults and adults lead to Mars, where Pip waits on that flight path
@@ -84,26 +112,8 @@ const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': '
 // playground/night.css hold each site's other theme). The choice is the one thing the shell keeps, on this device.
 // Christmas (christmas.css: pine green, lights, a Santa hat and snow) comes on by itself from 24 to 31 December,
 // and the tree button turns it on or off at any time. A choice lasts until the year ends.
-const THEME = 'pip.theme';
 const XMAS = 'pip.christmas';
-const saved = (/** @type {string} */ k = THEME) => { try { return globalThis.localStorage?.getItem(k); } catch { return null; } };
-const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try { if (v) globalThis.localStorage?.setItem(k, v); else globalThis.localStorage?.removeItem(k); } catch { /* private mode keeps it for the page */ } };
 
-// ---------- the profile hop ----------
-// The profile is made on malign.io: the age group, and the passport for those who want one. Each of Pip's other
-// sites that wears this shell asks malign.io once a day which age group the device keeps (navigation.js, profileHop):
-// the visitor goes to malign.io/age-answer.html and straight back, with the answer after the #. A device with no
-// profile is sent to malign.io to finish it. On the grown-ups' bookshop a young device goes back to Mars before the
-// page shows. Only on the real sites and online; a browser that keeps nothing is never sent anywhere.
-const PROFILE_HOSTS = ['malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech'];
-if (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname))) {
-  const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
-  const hop = profileHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.href, adults: bookshop });
-  keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
-  if (hop.keep !== null) keep(hop.keep, 'pip.age');
-  if (hop.clean) history.replaceState(null, '', location.pathname + location.search + hop.back);
-  if (hop.go && navigator.onLine !== false && saved('pip.asked') === today) location.replace(hop.go);
-}
 /** The holidays, in the visitor's own calendar: 24 to 31 December. @param {Date} d */
 const christmasTime = (d) => d.getMonth() === 11 && d.getDate() >= 24;
 const holidays = (/** @type {Date} */ d) => String(d.getFullYear());
