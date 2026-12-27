@@ -109,9 +109,9 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     box.classList.add('landed');
     openDoors(doors,place,age,topic);
     again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
+    earn('landed'); // before the tour, whose last screen shows the stamps
     tour?.stop();
     tour=openTour($('tour'),box,{age,still,larger,doors,stops,signal:controls.signal,leave:back,menu});
-    earn('landed');
     radio.textContent=won?'You guided the Nikola Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
   }

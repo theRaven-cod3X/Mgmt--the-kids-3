@@ -56,7 +56,7 @@ body.vn-cream .universe a:hover, body.vn-cream .universe a:focus-visible { color
 body.vn-cream .universe .family-link { color: #35173F; }
 body.vn-cream .universe a::after { color: #35173F; }
 body.vn-cream .pass-cards button, body.vn-cream .pass-keys button { border: 2px solid #1D77E2; box-shadow: 0 4px #606CBD, inset 0 3px #4D4D4D1F; background: linear-gradient(125deg,#F4E7D7,#FFFCF4); }
-body.vn-cream .pass-cards button:hover, body.vn-cream .pass-keys button:hover { background: #FFE18A; border-color: #DDB78D; box-shadow: 0 4px #C68E3A; }
+body.vn-cream .pass-cards button:hover, body.vn-cream .pass-keys button:active { background: #FFE18A; border-color: #DDB78D; box-shadow: 0 4px #C68E3A; }
 body.vn-cream .pass-cards button[aria-pressed="true"] { background: #FFFCF4; border-color: #29D699; color: #025D3E; box-shadow: 0 4px #89D5D9; }
 body.vn-cream .pass-cards button[aria-pressed="true"]::after { background: #82EFBA; color: #121A4B; }
 body.vn-cream .pass-icon { filter: drop-shadow(0 3px 1px #FBF8F4BF); }

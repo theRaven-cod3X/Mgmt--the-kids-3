@@ -448,7 +448,7 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   padding:clamp(.5em,1.5dvh,.75em); border:2px solid #91BDF1; border-radius:21px; box-shadow:0 4px #424E9F, inset 0 3px #FFFFFF1F;
   background:linear-gradient(125deg,#2F3B89,#202964); font:550 clamp(1.05rem,1.68vw,1.42rem)/1.14 var(--display);
 }
-.pass-cards button:hover, .pass-keys button:hover { background:#FFE18A; border-color:#FFF1BB; color:var(--deep); box-shadow:0 4px #C58D39; }
+.pass-cards button:hover, .pass-keys button:active { background:#FFE18A; border-color:#FFF1BB; color:var(--deep); box-shadow:0 4px #C58D39; }
 .pass-cards button[aria-pressed="true"] { background:#151E58; border-color:#7BE6C0; color:#A0FFDF; box-shadow:0 4px #267276; }
 .pass-cards button[aria-pressed="true"]::after { content:'✓' / ''; position:absolute; inset:-7px 3px auto auto; width:24px; height:24px; border-radius:50%; background:#82EFBA; color:#121A4B; font:bold 1rem/24px system-ui; }
 .pass-icon { font-size:clamp(2rem,4.6vw,3rem); line-height:1.1; filter:drop-shadow(0 3px 1px #0A0E2A66); }
@@ -472,6 +472,8 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 .pass-lamps { display:flex; gap:.7rem; }
 .pass-lamps i { width:22px; height:22px; border-radius:50%; background:#353E7C; border:2px solid #8094be; }
 .pass-lamps i.on { background:#85f5c2; border-color:#cbffdd; box-shadow:0 0 10px #85f5c288; }
+/* Digits run from left to right in every language. A phone keeps :hover on the last key tapped, so the keys light only while pressed. */
+.pass-keys, .pass-tally { direction:ltr; }
 .pass-keys { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; width:min(17rem,100%); }
 .pass-keys button { padding:.3em; border-radius:16px; }
 .pass-keys .pass-wide { grid-column:span 2; font-size:1rem; }
@@ -479,7 +481,7 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 .pass-book { display:grid; gap:.6rem; width:min(24rem,100%); padding:.9rem 1rem; border:2px solid #7BE6C0; border-radius:21px; background:linear-gradient(125deg,#1b2a6b,#151E58); box-shadow:0 4px #267276; }
 .pass-who { display:flex; align-items:center; justify-content:center; gap:.7rem; margin:0; font:600 clamp(1.25rem,2vw,1.6rem) var(--display); }
 .pass-stamps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem .4rem; margin:0; padding:.6rem 0 0; list-style:none; border-top:2px dashed #7B94BD; }
-.pass-stamps li { display:grid; justify-items:center; gap:2px; font-size:.8rem; color:var(--soft); opacity:.45; }
+.pass-stamps li { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-content:start; gap:2px; min-width:0; text-align:center; hyphens:auto; overflow-wrap:anywhere; font-size:.8rem; color:var(--soft); opacity:.45; }
 .pass-stamps li span:first-child { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:2px dashed #8094be; font-size:1.3rem; filter:grayscale(1); }
 .pass-stamps li.got { opacity:1; color:#8BF1C7; }
 .pass-stamps li.got span:first-child { border:2px solid #8BF1C7; background:#10514D; filter:none; rotate:-8deg; }

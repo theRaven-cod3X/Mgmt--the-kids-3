@@ -50,7 +50,7 @@ body.vn-xmas .universe a { color: #E8F6EE; }
 body.vn-xmas .universe .family-link { color: #FFB3C1; }
 body.vn-xmas .universe a::after { color: #DAEFE2; }
 body.vn-xmas .pass-cards button, body.vn-xmas .pass-keys button { border: 2px solid #A9D9BC; box-shadow: 0 4px #548D6B, inset 0 3px #FFFFFF1F; background: linear-gradient(125deg,#407856,#2D573E); }
-body.vn-xmas .pass-cards button:hover, body.vn-xmas .pass-keys button:hover { background: #FFE18A; border-color: #FFF1BB; box-shadow: 0 4px #C58D39; }
+body.vn-xmas .pass-cards button:hover, body.vn-xmas .pass-keys button:active { background: #FFE18A; border-color: #FFF1BB; box-shadow: 0 4px #C58D39; }
 body.vn-xmas .pass-cards button[aria-pressed="true"] { background: #224B32; border-color: #7BE6C0; color: #A0FFDF; box-shadow: 0 4px #267276; }
 body.vn-xmas .pass-cards button[aria-pressed="true"]::after { background: #82EFBA; color: #1D402B; }
 body.vn-xmas .pass-icon { filter: drop-shadow(0 3px 1px #10241866); }
