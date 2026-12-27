@@ -1242,6 +1242,8 @@ function room(l) {
   })));
   return box;
 }
+/** What Beep says about today, by the event's number (realm/event.go). The app has the same lines in every language. */
+const BEEPS = ['I am thinking. Nothing happens today. Don’t get used to it.', 'My guards played cards all night. Today they notice you late.', 'I gave my guards coffee. Today they notice you early.', 'A storm threw down my best trees. Take two pieces of wood along.'];
 let hoists = null; // the land over which the open form raises the banner
 sends($('banner').querySelector('form'), () => [{ do: 'banner', planet, land: hoists.number }, 'The red banner flies']);
 const button = (words, onclick) => el('button', { type: 'button', textContent: words, onclick });
@@ -1255,6 +1257,8 @@ function show() {
   document.title = seen.name + ' · Lanterntide';
   $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Perun has called the rivers, and the sea rises. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me) || walking();
+  $('beeps-day').hidden = seen.beep === undefined || walking();
+  $('beeps-day').querySelector('span').textContent = BEEPS[seen.beep] ?? '';
   $('begin').hidden = !walker() || walking() || !seen.reached;
   $('try').hidden = Boolean(walker());
   $('closed').querySelector('p').hidden = Boolean(guest);

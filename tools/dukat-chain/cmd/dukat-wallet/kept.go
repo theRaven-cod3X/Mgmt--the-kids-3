@@ -28,6 +28,7 @@ type keptWalk struct {
 	Chain                      string
 	Gate, Companion, Knows     uint32
 	Nature                     uint32 // walk.nature
+	Day                        int64  // walk.day
 	Owned                      []int
 	Animals                    []uint32
 	Log                        realm.Log
@@ -115,7 +116,7 @@ func (all *walks) save(t *walk) {
 		return
 	}
 	t.saved = time.Now()
-	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Lost: numbers(t.lost), Secret: t.secret, Place: t.place, Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Nature: t.nature, Owned: numbers(t.owned),
+	all.keep("trips", t.Player, keptWalk{Start: t.Start, Owns: numbers(t.mine), Lost: numbers(t.lost), Secret: t.secret, Place: t.place, Herds: boardOf(t.World), Planet: t.planet, Chain: t.chain, Gate: t.start, Companion: t.friend, Knows: t.knows, Nature: t.nature, Day: t.day, Owned: numbers(t.owned),
 		Animals: numbers(t.animals), Log: t.log, Tick: t.Tick, AtX: t.X, AtY: t.Y, HeartsLeft: t.Hearts})
 }
 
@@ -133,7 +134,7 @@ func (all *walks) trip(address string) *walk {
 	if all.kept("trips", address, &k) != nil || k.Player != address {
 		return nil
 	}
-	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, nature: k.Nature, secret: k.Secret, place: k.Place, mine: setOf(k.Owns), lost: setOf(k.Lost), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
+	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, knows: k.Knows, nature: k.Nature, day: k.Day, secret: k.Secret, place: k.Place, mine: setOf(k.Owns), lost: setOf(k.Lost), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
 	if k.Herds != nil {
 		k.Start.Herds = k.Herds
 	}

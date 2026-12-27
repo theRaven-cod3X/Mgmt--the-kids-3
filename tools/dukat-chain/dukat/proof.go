@@ -20,8 +20,8 @@ import (
 //
 // Nobody is punished. Who is alone with an answer is not paid for that day, and that is all, because a broken computer
 // and a lazy one look the same from here. The chain never works out an answer itself, and what the computers agree on
-// changes no coin. Two agreements reach a game: Beep's plans (BeepsPlans) change points and the shape of a world, and the
-// map (Maps) says over which ground a hidden way can go. Two limits: if only one computer had a job, nobody can compare, and
+// changes no coin. Three agreements reach a game: Beep's plans (BeepsPlans) change points and the shape of a world, his event
+// (event.go) changes a day's trips on the first planet, and the map (Maps) says over which ground a hidden way can go. Two limits: if only one computer had a job, nobody can compare, and
 // if most of them agree on a lie, it counts.
 
 const noon = Day / 2
@@ -220,6 +220,11 @@ func (k Keeper) proved(ctx context.Context, all []Worker, day int64) (map[string
 		it.Close()
 		for _, key := range keys {
 			if err := kv.Delete(key); err != nil {
+				return nil, err
+			}
+		}
+		if j.name == jobBeep {
+			if err := k.beepsEvent(ctx, said, day+1); err != nil {
 				return nil, err
 			}
 		}

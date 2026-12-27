@@ -182,11 +182,11 @@ test('the question of the day is the same everywhere, new each day, and no list 
   const call = await pip(t, { ask: async () => says(), state: async () => 'ready' });
   assert.deepEqual((await call('/sample', { body: { job: 'answer', seed } })).body, { answer: 'abcd'.repeat(8) });
   for (const body of [{ job: 'mint', seed }, { job: 'answer', seed: 'x' }, { job: 'answer' }, null]) assert.equal((await call('/sample', { body: JSON.stringify(body) })).status, 400);
-  // Beep's plans: one for each animal. The letter names the plan, wherever the menu had it.
+  // Beep's plans: one for each animal, and what he does to the first planet. The letter names the plan, wherever the menu had it.
   const plans = beepRequests(seed);
   assert.deepEqual(beepRequests(seed), plans);
   assert.notDeepEqual(beepRequests(other), plans);
-  assert.equal(plans.length, 12);
+  assert.equal(plans.length, 13);
   place = 0;
   assert.deepEqual((await call('/sample', { body: { job: 'beep', seed } })).body, { answer: plans.map(({ order }, i) => 'abcd'[order[i % 4]]).join('') });
   const off = await pip(t, { ask: async () => { throw new Error('off'); }, state: async () => 'off' });

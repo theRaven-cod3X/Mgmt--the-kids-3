@@ -60,7 +60,7 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 			return
 		}
 		if ask.Job == "beep" {
-			fmt.Fprint(w, `{"answer":"abcdabcdabcd"}`)
+			fmt.Fprint(w, `{"answer":"abcdabcdabcdc"}`)
 			return
 		}
 		fmt.Fprintf(w, `{"answer":%q}`, ask.Seed[:32])

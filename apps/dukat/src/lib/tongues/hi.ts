@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'अभी जवाब नहीं दे रहा',
 	'Play the world game for members without a node': 'बिना नोड वाले सदस्यों के लिए दुनिया का खेल खेलना',
 	'Let the other computers in': 'दूसरे कंप्यूटरों को अंदर आने देना',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'दूसरों को अंदर आने देना: आपका नोड आपके Tailscale नेटवर्क में खुला होना चाहिए। वहाँ का उसका पता चेन पर लिखा जाता है, जहाँ सब उसे पढ़ सकते हैं। अजनबियों को वह कहीं नहीं ले जाता।'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'दूसरों को अंदर आने देना: आपका नोड आपके Tailscale नेटवर्क में खुला होना चाहिए। वहाँ का उसका पता चेन पर लिखा जाता है, जहाँ सब उसे पढ़ सकते हैं। अजनबियों को वह कहीं नहीं ले जाता।',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'मैं सोच रहा हूँ। आज कुछ नहीं होगा। इसकी आदत मत डालना।',
+	'My guards played cards all night. Today they notice you late.': 'मेरे पहरेदार रात भर ताश खेलते रहे। आज वे तुम्हें देर से देखेंगे।',
+	'I gave my guards coffee. Today they notice you early.': 'मैंने अपने पहरेदारों को कॉफ़ी दी है। आज वे तुम्हें जल्दी देख लेंगे।',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'तूफ़ान ने मेरे सबसे अच्छे पेड़ गिरा दिए। लकड़ी के दो टुकड़े साथ ले जाओ।'
 };
 
 export const chain: Book = {

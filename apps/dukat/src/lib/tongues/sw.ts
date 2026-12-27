@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Haujibu sasa',
 	'Play the world game for members without a node': 'Kucheza mchezo wa dunia kwa wanachama wasio na nodi',
 	'Let the other computers in': 'Kuruhusu kompyuta nyingine kuingia',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Kuruhusu wengine kuingia: nodi yako lazima iwe wazi katika mtandao wako wa Tailscale. Anwani yake huko huandikwa kwenye mnyororo, ambapo kila mtu anaweza kuisoma. Kwa wageni wasiojulikana haielekei popote.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Kuruhusu wengine kuingia: nodi yako lazima iwe wazi katika mtandao wako wa Tailscale. Anwani yake huko huandikwa kwenye mnyororo, ambapo kila mtu anaweza kuisoma. Kwa wageni wasiojulikana haielekei popote.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Ninafikiri. Leo hakuna kinachotokea. Usizoee hali hii.',
+	'My guards played cards all night. Today they notice you late.': 'Walinzi wangu walicheza karata usiku kucha. Leo watachelewa kukuona.',
+	'I gave my guards coffee. Today they notice you early.': 'Niliwapa walinzi wangu kahawa. Leo watakuona mapema.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Dhoruba iliangusha miti yangu mizuri zaidi. Chukua vipande viwili vya mbao.'
 };
 
 export const chain: Book = {

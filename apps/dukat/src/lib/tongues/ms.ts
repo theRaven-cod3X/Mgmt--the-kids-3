@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Tidak menjawab sekarang',
 	'Play the world game for members without a node': 'Memainkan permainan dunia untuk ahli tanpa nod',
 	'Let the other computers in': 'Membenarkan komputer lain masuk',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Membenarkan yang lain masuk: nod anda mesti terbuka dalam rangkaian Tailscale anda. Alamatnya di sana ditulis pada rantaian dan boleh dibaca semua orang. Bagi orang asing, alamat itu tidak membawa ke mana-mana.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Membenarkan yang lain masuk: nod anda mesti terbuka dalam rangkaian Tailscale anda. Alamatnya di sana ditulis pada rantaian dan boleh dibaca semua orang. Bagi orang asing, alamat itu tidak membawa ke mana-mana.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Saya sedang berfikir. Tiada apa-apa berlaku hari ini. Jangan biasakan diri.',
+	'My guards played cards all night. Today they notice you late.': 'Pengawal saya bermain kad sepanjang malam. Hari ini mereka lambat menyedari anda.',
+	'I gave my guards coffee. Today they notice you early.': 'Saya memberi pengawal saya kopi. Hari ini mereka cepat menyedari anda.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Ribut menumbangkan pokok-pokok terbaik saya. Bawalah dua keping kayu.'
 };
 
 export const chain: Book = {

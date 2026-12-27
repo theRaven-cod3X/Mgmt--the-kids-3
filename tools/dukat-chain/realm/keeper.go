@@ -82,6 +82,7 @@ type Keeper struct {
 	// votes says whether somebody is a member of the Assembly with a vote. It lets each person in once.
 	votes func(ctx context.Context, who sdk.AccAddress) (bool, error)
 	maps  Agreements // unseen.go
+	beeps Beeps      // event.go
 	help  Provers    // helper.go
 }
 
@@ -310,6 +311,9 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	if s.Bridges, err = k.bridgesBefore(ctx, msg.Bridges); err != nil {
 		return nil, err
 	}
+	if s.Event, err = k.event(ctx, msg.Day); err != nil {
+		return nil, err
+	}
 	s.Owns = func(number int) bool {
 		l, found, err := k.land(ctx, uint32(number))
 		if err != nil {
@@ -377,7 +381,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
 
-	res, fees := &MsgTripResponse{Began: began}, 0
+	res, fees := &MsgTripResponse{Began: began, Event: s.Event}, 0
 	for _, f := range t.Finds {
 		id := uint32(f.Land*AnimalsPerLand + f.Habitat)
 		if _, taken, err := k.animal(ctx, id); err != nil {
@@ -636,6 +640,12 @@ func (s server) Realm(ctx context.Context, req *QueryRealmRequest) (*QueryRealmR
 		return nil, err
 	}
 	res := &QueryRealmResponse{Realm: p.rules, Tide: uint32(p.rules.tide(ctx)), Planet: p.Planet, Endless: true}
+	if p.Id == 0 {
+		res.Day = today(ctx)
+		if res.Event, err = p.event(ctx, res.Day); err != nil {
+			return nil, err
+		}
+	}
 	grown, err := p.grown(ctx)
 	if grown != nil {
 		res.Board = grown.Board

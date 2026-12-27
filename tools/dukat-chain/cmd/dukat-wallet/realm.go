@@ -32,6 +32,7 @@ type walk struct {
 	start   uint32
 	knows   uint32          // MsgTrip.bridges
 	nature  uint32          // MsgTrip.nature
+	day     int64           // MsgTrip.day
 	friend  uint32          // the animal's ID + 1, or 0
 	secret  []byte          // of the sealed place it began at (setout.go), or nothing
 	place   *realm.SetDown  // that place, if a hidden way ended there
@@ -211,7 +212,8 @@ type realmView struct {
 	Nature    uint32          `json:"nature"` // how often its lands have changed hands
 	Age       int             `json:"age"`
 	Ages      []string        `json:"ages"`
-	NextAge   int64           `json:"nextAge"` // in seconds, or 0 in the last one
+	NextAge   int64           `json:"nextAge"`        // in seconds, or 0 in the last one
+	Beep      *uint32         `json:"beep,omitempty"` // what he did today (../../realm/event.go), on the first planet of a chain where he does
 	MintFee   string          `json:"mintFee"`
 	LandsEach int             `json:"landsEach"`
 	Side      int             `json:"side"`
@@ -313,6 +315,14 @@ func (c *chain) worldOf(now *realm.QueryRealmResponse) realm.World {
 		w.Herds = &board{c.NodeURI, c.ChainID, p.Shared, p.World}
 	}
 	return w
+}
+
+// beepsDay is what Beep did today, or nil where he does nothing.
+func beepsDay(now *realm.QueryRealmResponse) *uint32 {
+	if now.Day == 0 {
+		return nil
+	}
+	return &now.Event
 }
 
 type planetView struct {
@@ -427,8 +437,9 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 
 // realmNow is all that the desktop app shows of the big world. The game itself is on the page.
 type realmNow struct {
-	Age     string `json:"age"`
-	NextAge int64  `json:"nextAge"` // in seconds, or 0 in the last one
+	Age     string  `json:"age"`
+	NextAge int64   `json:"nextAge"`        // in seconds, or 0 in the last one
+	Beep    *uint32 `json:"beep,omitempty"` // realmView.Beep
 	// Waits is the wallet whose first six boards make the land. Until then there is no age, and nobody can walk there.
 	Waits string `json:"waits,omitempty"`
 }
@@ -449,7 +460,7 @@ func (c *chain) realmNow(ctx context.Context) *realmNow {
 	if err != nil {
 		return nil
 	}
-	return &realmNow{Age: realm.AgeNames[realm.World{Tide: int(now.Tide)}.Age()], NextAge: nextAge(now, status.SyncInfo.LatestBlockTime)}
+	return &realmNow{Age: realm.AgeNames[realm.World{Tide: int(now.Tide)}.Age()], NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Beep: beepsDay(now)}
 }
 
 // nextAge is how many seconds the sea still takes, or 0 in the last age.
@@ -473,7 +484,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	g, w := now.Realm, c.worldOf(now)
 	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Nature: now.Planet.Nature.GetNumber(), Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
-		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
+		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Beep: beepsDay(now), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
 		Formations: realm.Formations, HopliteCost: realm.HopliteCost, MostHoplites: realm.MostHoplites, Watch: realm.Watch,
 		Planet: number, Name: planetName(now.Planet), Founded: viewOfPlanet(now.Planet, who).Mine, Reached: number == 0, ShipCost: realm.ShipCost,
 		Patrons: realm.Patrons, Beasts: realm.Beasts, Lairs: []lairView{}, Labours: realm.Labours, Did: make([]bool, len(realm.Labours))}
@@ -751,8 +762,8 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	if !p.Player.Reached(ask.Planet) && now.Planet.Shared != 1 {
 		return nil, errors.New("this planet lies across the ocean. Sail there first")
 	}
-	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, nature: now.Planet.Nature.GetNumber(), owned: map[int]bool{}, animals: map[uint32]bool{}}
-	s := realm.Start{World: c.worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
+	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, nature: now.Planet.Nature.GetNumber(), day: now.Day, owned: map[int]bool{}, animals: map[uint32]bool{}}
+	s := realm.Start{World: c.worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron), Event: now.Event}
 	if bridges, err := c.bridges(r.Context(), ask.Planet); err == nil { // an older chain has none
 		s.Bridges, t.knows = finished(bridges, everyAge)
 	}
@@ -1061,7 +1072,7 @@ func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
 	case !t.Over:
 		return nil, errors.New("this trip is still under way. Go home first")
 	}
-	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Nature: t.nature, Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret, Place: t.place}, nil
+	return &realm.MsgTrip{Planet: t.planet, Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Nature: t.nature, Day: t.day, Log: slices.Clone(t.log), Raid: t.Raid, Bridges: t.knows, Secret: t.secret, Place: t.place}, nil
 }
 
 // campFees is the price of each camp that a wallet can still build on a planet.

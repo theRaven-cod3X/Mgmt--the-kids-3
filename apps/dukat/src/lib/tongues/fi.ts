@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Ei vastaa juuri nyt',
 	'Play the world game for members without a node': 'Pelata maailmapeliä jäsenille, joilla ei ole solmua',
 	'Let the other computers in': 'Päästää muut tietokoneet sisään',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Muiden päästäminen sisään: solmusi on oltava auki Tailscale-verkossasi. Sen osoite siellä kirjataan ketjuun, jossa kaikki voivat lukea sen. Vieraita se ei vie minnekään.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Muiden päästäminen sisään: solmusi on oltava auki Tailscale-verkossasi. Sen osoite siellä kirjataan ketjuun, jossa kaikki voivat lukea sen. Vieraita se ei vie minnekään.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Minä mietin. Tänään ei tapahdu mitään. Älä totu siihen.',
+	'My guards played cards all night. Today they notice you late.': 'Vartijani pelasivat korttia koko yön. Tänään he huomaavat sinut myöhään.',
+	'I gave my guards coffee. Today they notice you early.': 'Annoin vartijoilleni kahvia. Tänään he huomaavat sinut aikaisin.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Myrsky kaatoi parhaat puuni. Ota kaksi puunpalaa mukaan.'
 };
 
 export const chain: Book = {

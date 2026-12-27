@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': '지금은 응답이 없어요',
 	'Play the world game for members without a node': '노드가 없는 회원을 위해 세계 게임을 실행하기',
 	'Let the other computers in': '다른 컴퓨터를 들여보내기',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': '다른 컴퓨터 들여보내기: 내 Tailscale 네트워크에서 노드가 열려 있어야 해요. 그곳의 주소는 체인에 기록되고 누구나 읽을 수 있어요. 낯선 사람에게는 아무 데로도 이어지지 않아요.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': '다른 컴퓨터 들여보내기: 내 Tailscale 네트워크에서 노드가 열려 있어야 해요. 그곳의 주소는 체인에 기록되고 누구나 읽을 수 있어요. 낯선 사람에게는 아무 데로도 이어지지 않아요.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': '생각하는 중이야. 오늘은 아무 일도 없어. 익숙해지지는 마.',
+	'My guards played cards all night. Today they notice you late.': '내 경비병들이 밤새 카드놀이를 했어. 오늘은 너를 늦게 알아차려.',
+	'I gave my guards coffee. Today they notice you early.': '내 경비병들에게 커피를 줬어. 오늘은 너를 일찍 알아차려.',
+	'A storm threw down my best trees. Take two pieces of wood along.': '폭풍이 내 가장 좋은 나무들을 쓰러뜨렸어. 나무 두 조각을 가져가.'
 };
 
 export const chain: Book = {
