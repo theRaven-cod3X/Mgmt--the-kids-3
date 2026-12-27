@@ -498,4 +498,5 @@ test('a hidden star is found once per page, kept as the page’s name with the p
   assert.match(shell, /body:not\(\.vn-larger\) \.vn-hidden-star span \{[^}]*animation/);
   const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
   assert.match(badges, /const star = make\('button', 'vn-hidden-star'\)/);
+  assert.match(badges, /new ResizeObserver\(\(\) => clearOfLinks\(star, home\)\)/, 'the star never lies on a link or a button');
 });

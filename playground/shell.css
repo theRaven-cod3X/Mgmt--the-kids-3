@@ -1196,7 +1196,7 @@ body.vn-cream .vn-passport-dialog :is(.vn-pp-tally.full, .vn-pp-medal.gold) { co
 body.vn-cream .vn-passport-dialog .vn-pp-medal.silver { color: #55606E; }
 body.vn-cream .vn-passport-dialog .vn-pp-medal.bronze { color: #8A5320; }
 /* The hidden star: small and faint in the page, a real button. Each page keeps it in its own place. */
-.vn-hidden-star { position: absolute; z-index: 3; inset-block-start: 62%; inset-inline-end: 7%; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #FFE9A7; font-size: 1.1rem; line-height: 1; opacity: .45; cursor: pointer; }
+.vn-hidden-star { position: absolute; z-index: 2; inset-block-start: 62%; inset-inline-end: 7%; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #FFE9A7; font-size: 1.1rem; line-height: 1; opacity: .45; cursor: pointer; }
 main:has(> .vn-hidden-star) { position: relative; }
 .vn-hidden-star[data-page="map"] { inset-block-start: 38%; inset-inline-end: 12%; }
 .vn-hidden-star[data-page="music"] { inset-block-start: 71%; inset-inline-end: 80%; }
@@ -1210,4 +1210,5 @@ body.vn-cream .vn-hidden-star { color: #8A5A00; }
 .vn-pp-hidden { margin: 10px 0 0; text-align: center; font-weight: 700; font-size: .9rem; }
 .vn-pp-hidden-row span { opacity: .35; }
 .vn-pp-hidden-row span.got { opacity: 1; color: #FFCE63; }
+body.vn-cream .vn-passport-dialog .vn-pp-hidden-row span.got { color: #805300; }
 @media print { .vn-hidden-star { display: none; } }

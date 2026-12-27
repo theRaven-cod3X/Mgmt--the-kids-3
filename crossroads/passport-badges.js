@@ -116,6 +116,23 @@ export function earn(stamp) {
   return true;
 }
 
+/** Move the star up or down from its place in shell.css to the nearest spot with nothing to press under it, so that it
+ * never catches a tap meant for a link or a button. @param {HTMLElement} star @param {HTMLElement} page */
+function clearOfLinks(star, page) {
+  star.style.translate = '';
+  const go = /** @type {HTMLElement | null} */ (page.querySelector('.doorstep-go')); // Play follows the reader: measure where it comes to rest
+  if (go) go.style.position = 'static';
+  const spot = star.getBoundingClientRect(), all = page.getBoundingClientRect();
+  const taken = [...page.querySelectorAll('a, button, input, select, summary')].filter((one) => one !== star).map((one) => one.getBoundingClientRect())
+    .filter((one) => one.width && one.left < spot.right && one.right > spot.left);
+  if (go) go.style.position = '';
+  const free = (/** @type {number} */ by) => spot.top + by >= all.top && spot.bottom + by <= all.bottom && taken.every((one) => one.bottom <= spot.top + by || one.top >= spot.bottom + by);
+  for (let step = 0; step <= 1200; step += 8) {
+    const by = [step, -step].find(free);
+    if (by !== undefined) { star.style.translate = `0 ${by}px`; return; }
+  }
+}
+
 /** One small star is hidden on some of malign.io's pages, for a pilot with a passport who has not found it there yet.
  * It is a real button, so the keyboard finds it too. Finding it is kept as the page's name; nothing is timed or sent.
  * @param {string} path the page's address */
@@ -128,7 +145,9 @@ export function hideStar(path) {
   star.setAttribute('aria-label', 'Hidden star');
   mark.setAttribute('aria-hidden', 'true');
   star.append(mark);
+  const home = document.querySelector('main') || document.body, watch = new ResizeObserver(() => clearOfLinks(star, home));
   star.addEventListener('click', () => {
+    watch.disconnect();
     star.remove();
     if (!foundKept(page)) return;
     let notes = document.body.querySelector(':scope > .pass-notes');
@@ -141,5 +160,6 @@ export function hideStar(path) {
     setTimeout(() => { note.remove(); if (notes && !notes.childElementCount) notes.remove(); }, 4200);
     document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'star' }));
   });
-  (document.querySelector('main') || document.body).append(star);
+  home.append(star);
+  watch.observe(home); // at once, and again whenever the page grows, shrinks or shows another part
 }
