@@ -2231,8 +2231,6 @@
  "My animal": "Az állatom",
  "Pilot": "Pilóta",
  "Landed": "Leszállás",
- "Player": "Játékos",
- "Reader": "Olvasó",
  "Pip’s passport": "Pip útlevele",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Az állatod, egy kitalált név és egy PIN-kód. Ezen az eszközön marad, és soha nem küldjük el sehova.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Az útlevél csak ebben a böngészőben van elmentve. A születési dátumodat soha nem mentjük el.",
@@ -2255,5 +2253,7 @@
  "Music": "Zene",
  "New stamp in your passport:": "Új pecsét az útleveledben:",
  "The public ledger": "A nyilvános nyilvántartás",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "A felnőttek egy napon felvehetik kitalált nevüket, állatukat és pecsétjeiket a nyilvános nyilvántartásunkba. Még nincs nyitva, ezért semmit sem küldünk el."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "A felnőttek egy napon felvehetik kitalált nevüket, állatukat és pecsétjeiket a nyilvános nyilvántartásunkba. Még nincs nyitva, ezért semmit sem küldünk el.",
+ "Thinker": "Gondolkodó",
+ "Flyer": "Repülő"
 }

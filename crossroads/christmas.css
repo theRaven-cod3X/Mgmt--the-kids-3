@@ -76,6 +76,12 @@ body.vn-xmas .pass-stamps li.got span:first-child { border: 2px solid #8BF1C7; b
 body.vn-xmas .tour-passport .pass-book { color: #fff; }
 body.vn-xmas .pass-earned { border: 2px solid #cbffdd; background: #10514D; color: #fff; box-shadow: 0 4px #0a332f; }
 body.vn-xmas .pass-earned b { color: #8BF1C7; }
+body.vn-xmas .pass-star::before { background: #A1C4AF; }
+body.vn-xmas .pass-star.next::before { background: #FFF4CF; }
+body.vn-xmas .pass-star.lit::before { background: #FFCE63; }
+body.vn-xmas .pass-star { text-shadow: 0 0 3px #142F1F,0 0 3px #142F1F; }
+body.vn-xmas .pass-star.lit { color: #FFE9A7; }
+body.vn-xmas .pass-star.next { filter: drop-shadow(0 0 7px #FFC549); }
 
 /* from journey.css */
 body.vn-xmas { --sky: #1D3C29; --sky-mid: #224430; --sky-low: #274D36; --ink: #F4FCF7; --soft: #D1E6D9; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }

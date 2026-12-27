@@ -7588,7 +7588,8 @@
   "crossroads/tour.js"
  ],
  "Game of Life": [
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "crossroads/passport-badges.js"
  ],
  "Draw with your finger, or drop a glider.": [
   "crossroads/tour.js"
@@ -8694,10 +8695,12 @@
   "crossroads/passport.js"
  ],
  "Make a passport": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-menu.js"
  ],
  "You can play everything without a passport.": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-menu.js"
  ],
  "This device flies as": [
   "crossroads/crossroads.js",
@@ -8711,7 +8714,8 @@
  ],
  "Your passport": [
   "crossroads/passport.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/passport-menu.js"
  ],
  "It is kept in this browser only.": [
   "crossroads/passport.js"
@@ -8738,7 +8742,8 @@
   "crossroads/passport.js"
  ],
  "Open my passport": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-menu.js"
  ],
  "That PIN does not open this passport.": [
   "crossroads/passport.js"
@@ -8759,14 +8764,6 @@
   "crossroads/passport-badges.js"
  ],
  "Landed": [
-  "crossroads/passport.js",
-  "crossroads/passport-badges.js"
- ],
- "Player": [
-  "crossroads/passport.js",
-  "crossroads/passport-badges.js"
- ],
- "Reader": [
   "crossroads/passport.js",
   "crossroads/passport-badges.js"
  ],
@@ -8838,5 +8835,11 @@
  ],
  "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": [
   "crossroads/passport.js"
+ ],
+ "Thinker": [
+  "crossroads/passport-badges.js"
+ ],
+ "Flyer": [
+  "crossroads/passport-badges.js"
  ]
 }

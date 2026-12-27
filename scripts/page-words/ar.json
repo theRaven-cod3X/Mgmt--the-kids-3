@@ -2231,8 +2231,6 @@
  "My animal": "حيواني",
  "Pilot": "طيّار",
  "Landed": "هبوط",
- "Player": "لاعب",
- "Reader": "قارئ",
  "Pip’s passport": "جواز سفر بيب",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "حيوانك، واسم مُختلَق، ورمز PIN. يبقى على هذا الجهاز ولا يُرسَل أبدًا.",
  "The passport is kept in this browser only. Your birth date is never kept.": "يُحفظ الجواز في هذا المتصفح فقط. تاريخ ميلادك لا يُحفظ أبدًا.",
@@ -2255,5 +2253,7 @@
  "Music": "الموسيقى",
  "New stamp in your passport:": "ختم جديد في جواز سفرك:",
  "The public ledger": "السجل العام",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "سيتمكن الكبار يومًا ما من إضافة اسمهم المُختلَق وحيوانهم وأختامهم إلى سجلنا العام. لم يُفتح بعد، لذلك لا يُرسَل أي شيء."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "سيتمكن الكبار يومًا ما من إضافة اسمهم المُختلَق وحيوانهم وأختامهم إلى سجلنا العام. لم يُفتح بعد، لذلك لا يُرسَل أي شيء.",
+ "Thinker": "مفكّر",
+ "Flyer": "طيّار"
 }

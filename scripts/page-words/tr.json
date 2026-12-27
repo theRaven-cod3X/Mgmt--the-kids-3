@@ -2231,8 +2231,6 @@
  "My animal": "Hayvanım",
  "Pilot": "Pilot",
  "Landed": "İniş",
- "Player": "Oyuncu",
- "Reader": "Okur",
  "Pip’s passport": "Pip’in pasaportu",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Hayvanın, uydurma bir ad ve bir PIN. Bu cihazda kalır ve asla gönderilmez.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Pasaport yalnızca bu tarayıcıda saklanır. Doğum tarihin asla saklanmaz.",
@@ -2255,5 +2253,7 @@
  "Music": "Müzik",
  "New stamp in your passport:": "Pasaportunda yeni damga:",
  "The public ledger": "Açık kayıt defteri",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Yetişkinler bir gün uydurma adlarını, hayvanlarını ve damgalarını açık kayıt defterimize ekleyebilecek. Henüz açık değil, bu yüzden hiçbir şey gönderilmiyor."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Yetişkinler bir gün uydurma adlarını, hayvanlarını ve damgalarını açık kayıt defterimize ekleyebilecek. Henüz açık değil, bu yüzden hiçbir şey gönderilmiyor.",
+ "Thinker": "Düşünür",
+ "Flyer": "Uçucu"
 }

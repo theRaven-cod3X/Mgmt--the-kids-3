@@ -2231,8 +2231,6 @@
  "My animal": "Animalul meu",
  "Pilot": "Pilot",
  "Landed": "Aterizare",
- "Player": "Jucător",
- "Reader": "Cititor",
  "Pip’s passport": "Pașaportul lui Pip",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Animalul tău, un nume inventat și un PIN. Rămâne pe acest dispozitiv și nu este trimis niciodată.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Pașaportul este păstrat doar în acest browser. Data ta de naștere nu este păstrată niciodată.",
@@ -2255,5 +2253,7 @@
  "Music": "Muzică",
  "New stamp in your passport:": "Ștampilă nouă în pașaportul tău:",
  "The public ledger": "Registrul public",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Adulții vor putea într-o zi să își adauge numele inventat, animalul și ștampilele în registrul nostru public. Încă nu este deschis, așa că nu se trimite nimic."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Adulții vor putea într-o zi să își adauge numele inventat, animalul și ștampilele în registrul nostru public. Încă nu este deschis, așa că nu se trimite nimic.",
+ "Thinker": "Gânditor",
+ "Flyer": "Zburător"
 }

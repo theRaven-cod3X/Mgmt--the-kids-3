@@ -2231,8 +2231,6 @@
  "My animal": "Mnyama wangu",
  "Pilot": "Rubani",
  "Landed": "Kutua",
- "Player": "Mchezaji",
- "Reader": "Msomaji",
  "Pip’s passport": "Pasipoti ya Pip",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Mnyama wako, jina la kubuni na PIN. Inabaki kwenye kifaa hiki na haitumwi kamwe.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Pasipoti imehifadhiwa kwenye kivinjari hiki tu. Tarehe yako ya kuzaliwa haihifadhiwi kamwe.",
@@ -2255,5 +2253,7 @@
  "Music": "Muziki",
  "New stamp in your passport:": "Muhuri mpya kwenye pasipoti yako:",
  "The public ledger": "Daftari la umma",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Siku moja watu wazima wataweza kuongeza jina lao la kubuni, mnyama na mihuri yao kwenye daftari letu la umma. Bado halijafunguliwa, kwa hiyo hakuna kinachotumwa."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Siku moja watu wazima wataweza kuongeza jina lao la kubuni, mnyama na mihuri yao kwenye daftari letu la umma. Bado halijafunguliwa, kwa hiyo hakuna kinachotumwa.",
+ "Thinker": "Mwanafikra",
+ "Flyer": "Mrukaji"
 }

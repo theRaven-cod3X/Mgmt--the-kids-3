@@ -8,7 +8,11 @@ import { animalIndex, lunarNewYear, validDate } from './zodiac-calendar.js';
 
 export const AGE_GROUPS = /** @type {const} */ (['kids', 'teens', 'youngadults', 'adults']);
 export const ELEMENTS = /** @type {const} */ (['wood', 'fire', 'earth', 'metal', 'water']);
-export const STAMPS = /** @type {const} */ (['builder', 'animal', 'pilot', 'landed', 'player', 'reader', 'together', 'music']);
+// One stamp for each small game on malign.io: the three of the passport, Pip's six questions, the flight, the landing,
+// then one for each screen of the landing tour. The Senate's is for grown-ups only (YOUNG_STAMPS leaves it out).
+export const STAMPS = /** @type {const} */ (['builder', 'animal', 'pilot', 'thinker', 'flyer', 'landed', 'life', 'games', 'beat', 'family', 'quiz', 'journey', 'shop', 'books', 'heroes', 'music', 'dao']);
+export const INTRO_STAMPS = STAMPS.slice(0, 6);
+export const YOUNG_STAMPS = STAMPS.filter((stamp) => stamp !== 'dao');
 export const LOOKS = /** @type {const} */ (['night', 'cream']);
 /** @typedef {typeof AGE_GROUPS[number]} AgeGroup */
 /** @typedef {typeof ELEMENTS[number]} Element */

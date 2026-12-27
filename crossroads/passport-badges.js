@@ -1,20 +1,26 @@
-// The stamps of Pip's passport, earned while visiting malign.io: landing on Earth, playing a small game, opening the
-// books, doing something together, making music. A stamp is earned once and never lost; staying away costs nothing.
-// Everything stays in the passport on this device (passport-store.js): nothing here is sent, counted or timed.
+// The stamps of Pip's passport, earned while visiting malign.io: one for each small game. Building the rocket, the
+// star animal, the hatch, Pip's six questions, the flight, the landing, and each screen of the landing tour.
+// A stamp is earned once and never lost; staying away costs nothing. Everything stays in the passport on this device
+// (passport-store.js): nothing here is sent, counted against anyone or timed. No list of taps is kept, only the stamp.
 // A visitor without a passport earns nothing and is told nothing.
-import { STAMPS, nameWords } from './passport-core.js';
+import { INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, nameWords } from './passport-core.js';
 import { keptPassport, stampKept } from './passport-store.js';
 import { make } from './tour-kit.js';
 
 /** The picture and the name of each stamp, in the passport's order. */
-export const STAMP_ART = Object.freeze({ builder: ['🚀', 'Builder'], animal: ['✨', 'My animal'], pilot: ['🪪', 'Pilot'], landed: ['🌍', 'Landed'], player: ['🎮', 'Player'], reader: ['📚', 'Reader'], together: ['💛', 'Together'], music: ['🎵', 'Music'] });
-/** Which stamp a screen of the landing tour gives when it has been played with. */
-export const TOUR_STAMP = Object.freeze(/** @type {Record<string, import('./passport-core.js').Stamp>} */ ({ life: 'player', games: 'player', quiz: 'player', books: 'reader', family: 'together', shop: 'together', heroes: 'together', journey: 'together', beat: 'music', music: 'music' }));
+export const STAMP_ART = Object.freeze({ builder: ['🚀', 'Builder'], animal: ['✨', 'My animal'], pilot: ['🪪', 'Pilot'], thinker: ['🧠', 'Thinker'], flyer: ['🐦', 'Flyer'], landed: ['🌍', 'Landed'], life: ['🟩', 'Game of Life'], games: ['🎮', 'Pip’s games'], beat: ['🐾', 'Bonnie’s Beat'], family: ['💛', 'Balanced Family'], quiz: ['❓', 'Pip’s AI alignment quiz'], journey: ['🛰️', 'Pip’s journey'], shop: ['💡', 'Shop'], books: ['📚', 'Books'], heroes: ['⭐', 'Heroes'], music: ['🎵', 'Music'], dao: ['🏛️', 'Senate'] });
+export const ANIMAL_ART = Object.freeze(['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖']);
 
-/** The row of stamps, the earned ones in colour. @param {readonly string[]} got */
-export function stampRow(got) {
+/** The stamps a pilot of this age can earn: the young never see the Senate's. @param {unknown} age */
+export const stampsFor = (age) => isYoung(age) ? YOUNG_STAMPS : STAMPS;
+export { INTRO_STAMPS };
+/** @param {string} id @returns {id is import('./passport-core.js').Stamp} */
+export const isStamp = (id) => STAMPS.some((stamp) => stamp === id);
+
+/** The row of stamps, the earned ones in colour. @param {readonly string[]} got @param {readonly import('./passport-core.js').Stamp[]} [list] */
+export function stampRow(got, list = STAMPS) {
   const row = make('ul', 'pass-stamps');
-  for (const stamp of STAMPS) {
+  for (const stamp of list) {
     const [icon, word] = STAMP_ART[stamp], one = make('li', got.includes(stamp) ? 'got' : ''), mark = make('span', '', icon);
     mark.setAttribute('aria-hidden', 'true');
     one.append(mark, make('span', '', word));
@@ -30,19 +36,24 @@ export function passportCard() {
   const book = make('div', 'pass-book'), who = make('p', 'pass-who'), called = make('b', '', nameWords(kept.passport.name));
   called.translate = false;
   who.append(make('span', '', 'Your passport'), called);
-  book.append(who, stampRow(kept.passport.stamps));
+  book.append(who, stampRow(kept.passport.stamps, stampsFor(kept.passport.age)));
   return book;
 }
 
-/** Earn a stamp. Says so once, in a small note that leaves by itself, inside the open dialog if there is one.
+/** Earn a stamp. Says so once, in a small note that leaves by itself, inside the open dialog if there is one, and
+ * tells the bar at the top, whose passport button hops.
  * @param {import('./passport-core.js').Stamp} stamp @returns {boolean} whether it is new */
 export function earn(stamp) {
   if (!stampKept(stamp)) return false;
+  const home = document.querySelector('dialog[open]:last-of-type') || document.body;
+  let notes = home.querySelector(':scope > .pass-notes');
+  if (!notes) { notes = make('div', 'pass-notes'); home.append(notes); }
   const note = make('p', 'pass-earned'), [icon, word] = STAMP_ART[stamp], mark = make('span', '', icon);
   note.setAttribute('role', 'status');
   mark.setAttribute('aria-hidden', 'true');
   note.append(mark, make('span', '', 'New stamp in your passport:'), ' ', make('b', '', word));
-  (document.querySelector('dialog[open]:last-of-type') || document.body).append(note);
-  setTimeout(() => note.remove(), 4200);
+  notes.append(note);
+  setTimeout(() => { note.remove(); if (notes && !notes.childElementCount) notes.remove(); }, 4200);
+  document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'stamp' }));
   return true;
 }

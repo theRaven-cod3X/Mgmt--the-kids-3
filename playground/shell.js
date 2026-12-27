@@ -172,10 +172,19 @@ themeButton.addEventListener('click', () => {
 });
 xmasButton.addEventListener('click', () => { keepXmas(!xmas); paint(saved() === 'cream'); });
 cls.add('has-shell');
+// The passport button: a way to the passport page. On malign.io, where the passport is kept, passport-menu.js takes it
+// over: it shows the pilot's animal and opens the passport with its stamps in place.
+const avatarButton = el('a', { class: 'vn-theme vn-avatar', href: 'https://malign.io/passport.html', 'aria-label': 'Passport', 'data-tip': 'Passport' }, [el('span', { 'aria-hidden': 'true' }, ['🪪'])]);
+if (location.hostname.replace(/^www\./, '') === 'malign.io' || location.pathname.includes('/crossroads/')) {
+  const menu = document.createElement('script');
+  menu.type = 'module';
+  menu.src = 'passport-menu.js';
+  document.head.append(menu);
+}
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
-  ages, compact, flagButton, xmasButton, themeButton]),
+  ages, compact, flagButton, xmasButton, themeButton, avatarButton]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
 const ownMap = document.querySelector('nav.map');

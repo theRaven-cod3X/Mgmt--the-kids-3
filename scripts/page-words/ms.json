@@ -2231,8 +2231,6 @@
  "My animal": "Haiwan saya",
  "Pilot": "Juruterbang",
  "Landed": "Mendarat",
- "Player": "Pemain",
- "Reader": "Pembaca",
  "Pip’s passport": "Pasport Pip",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Haiwan anda, nama rekaan dan PIN. Ia kekal pada peranti ini dan tidak pernah dihantar.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Pasport disimpan dalam pelayar ini sahaja. Tarikh lahir anda tidak pernah disimpan.",
@@ -2255,5 +2253,7 @@
  "Music": "Muzik",
  "New stamp in your passport:": "Cap baharu pada pasport anda:",
  "The public ledger": "Lejar awam",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Suatu hari nanti orang dewasa boleh menambah nama rekaan, haiwan dan cap mereka ke lejar awam kami. Lejar itu belum dibuka, jadi tiada apa-apa yang dihantar."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Suatu hari nanti orang dewasa boleh menambah nama rekaan, haiwan dan cap mereka ke lejar awam kami. Lejar itu belum dibuka, jadi tiada apa-apa yang dihantar.",
+ "Thinker": "Pemikir",
+ "Flyer": "Penerbang"
 }

@@ -507,3 +507,28 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 @keyframes pass-rise { from { translate:0 20px; opacity:0; } }
 @keyframes pass-thump { from { scale:2.2; opacity:0; } }
 @media (max-height:520px) and (orientation:landscape) { .pass-sky { width:min(15rem,100%); } .pass-keys button { min-height:44px; } }
+/* The passport's games in the scene's own art. The stars to join are the sky's four-point stars (the same shape as
+   #glint above) and twinkle like them; when a game is done the sparks of the rocket's parts fly again and Pip hops. */
+.pass-star::before { inset:3px; border:0; border-radius:0; background:#8FA3D6; box-shadow:none; clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%); }
+.pass-star.next::before { background:#FFF4CF; box-shadow:none; }
+.pass-star.lit::before { background:#FFCE63; box-shadow:none; }
+.pass-star { font-size:.72rem; text-shadow:0 0 3px #0B1238,0 0 3px #0B1238; padding-top:26px; }
+.pass-star.lit { color:#FFE9A7; }
+.pass-star.next { filter:drop-shadow(0 0 7px #FFC549); }
+.pass-sky path { stroke-dasharray:2 9; }
+.pass-sky.drawn path { stroke-dasharray:none; }
+.pass-notes { position:fixed; z-index:50; inset:auto 12px calc(96px + env(safe-area-inset-bottom)) 12px; display:grid; gap:8px; justify-items:center; pointer-events:none; }
+.pass-notes .pass-earned { position:static; width:100%; box-sizing:border-box; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .pass-star:not(.lit)::before { animation:twinkle 2.6s ease-in-out infinite; }
+  body:not(.vn-larger) .pass-star:nth-child(odd)::before { animation-delay:-1.1s; }
+  body:not(.vn-larger) .pass-star.next::before { animation:pass-pulse 1s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .pass-star.lit::before { animation:fit-part .26s ease-out; }
+  body:not(.vn-larger) .pass-sky path { animation:march 1.4s linear infinite; }
+  body:not(.vn-larger) .pass-sky.drawn path { animation:none; }
+  body:not(.vn-larger) .pass-arrive { animation:pad-arrive .2s ease-out; }
+  body:not(.vn-larger).pass-cheer #sparks { opacity:1 !important; animation:twinkle .5s ease-in-out 3; }
+  body:not(.vn-larger).pass-cheer #builder { animation:pass-hop .5s ease-out 2; }
+}
+@keyframes pass-pulse { to { scale:1.25; } }
+@keyframes pass-hop { 40% { translate:0 -9px; } }

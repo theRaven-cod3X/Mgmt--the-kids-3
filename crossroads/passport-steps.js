@@ -6,7 +6,7 @@
 import { AGE_GROUPS, addStamp, fromBirthDate, isYoung, lockFor, nameWords, newPassport, suggestNames, validPin } from './passport-core.js';
 import { keepAge, keepPassport } from './passport-store.js';
 import { calm, cheer, make, SCALE, tone } from './tour-kit.js';
-import { stampRow } from './passport-badges.js';
+import { INTRO_STAMPS, stampRow } from './passport-badges.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
@@ -42,6 +42,13 @@ export function passportSteps(panel, age, { done, again, back }) {
   const card = (icon, word, act) => { const one = press('', act, ''), sign = make('span', 'pass-icon', icon); sign.setAttribute('aria-hidden', 'true'); one.append(sign, make('span', '', word)); return one; };
   const cards = (/** @type {HTMLElement[]} */ ...list) => { const grid = make('div', 'pass-cards'); grid.dataset.count = String(list.length); grid.append(...list); return grid; };
   const row = (/** @type {HTMLElement[]} */ ...parts) => { const one = make('div', 'pass-tools'); one.append(...parts); return one; };
+  /** The scene above joins in: sparks at the rocket and a hop from Pip, as when a rocket part is fitted. */
+  function celebrate() {
+    document.body.classList.remove('pass-cheer');
+    void document.body.offsetWidth;
+    document.body.classList.add('pass-cheer');
+    setTimeout(() => document.body.classList.remove('pass-cheer'), 1500);
+  }
   /** One step replaces the last; its heading takes the focus. @param {number} game 0 before the games, 1 to 3, 4 when all are done
    * @param {string} head @param {string} words @param {HTMLElement[]} parts */
   function show(game, head, words, ...parts) {
@@ -50,6 +57,9 @@ export function passportSteps(panel, age, { done, again, back }) {
     [...dashes.children].forEach((dash, i) => { dash.className = i + 1 < game ? 'fitted' : i + 1 === game ? 'ready' : ''; });
     dashes.hidden = !game;
     play.replaceChildren(...parts);
+    play.classList.remove('pass-arrive');
+    void play.offsetWidth;
+    play.classList.add('pass-arrive');
     tone(SCALE[Math.min(game + 1, SCALE.length - 1)], .25);
     title.focus({ preventScroll: true });
     // A tall game starts at its heading, so the keys and the stars are not under the bar; a short step keeps the sky in view.
@@ -124,7 +134,7 @@ export function passportSteps(panel, age, { done, again, back }) {
       lineTo.setAttribute('d', points.slice(0, joined).map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + (joined === STARS ? 'Z' : ''));
       buttons[joined]?.classList.add('next');
       buttons[joined - 1].classList.remove('next');
-      if (joined === STARS) { setTimeout(animal, calm.matches ? 0 : 650); return; }
+      if (joined === STARS) { celebrate(); setTimeout(animal, calm.matches ? 0 : 650); return; }
       count();
     }
     show(1, 'Join the stars', 'Tap the stars in their order.', sky, tally, row(press('Draw it for me', () => { while (joined < STARS) join(); }, 'text-action')));
@@ -150,7 +160,7 @@ export function passportSteps(panel, age, { done, again, back }) {
 
   // The second game: three name cards, dealt again as often as you like.
   function name() {
-    const go = press('This is my name', hatch);
+    const go = press('This is my name', () => { celebrate(); hatch(); });
     go.disabled = true;
     const hand = make('div', 'pass-cards');
     hand.dataset.count = '3';
@@ -201,6 +211,7 @@ export function passportSteps(panel, age, { done, again, back }) {
       let passport = addStamp(addStamp(newPassport({ lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(), age: draft.age, name: draft.name, animal: draft.animal, element: draft.element }), 'builder'), 'pilot');
       if (passport.animal !== null) passport = addStamp(passport, 'animal');
       const kept = keepPassport(passport, await lockFor(first));
+      document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'made' }));
       first = typed = '';
       ready(passport, kept);
     }
@@ -213,12 +224,13 @@ export function passportSteps(panel, age, { done, again, back }) {
 
   /** @param {import('./passport-core.js').Passport} passport @param {boolean} kept */
   function ready(passport, kept) {
-    const book = make('div', 'pass-book'), who = make('p', 'pass-who'), sign = make('span', 'pass-icon', passport.animal === null ? '🛸' : ANIMALS[passport.animal][0]), called = make('b', '', nameWords(passport.name)), stamps = stampRow(passport.stamps);
+    const book = make('div', 'pass-book'), who = make('p', 'pass-who'), sign = make('span', 'pass-icon', passport.animal === null ? '🛸' : ANIMALS[passport.animal][0]), called = make('b', '', nameWords(passport.name)), stamps = stampRow(passport.stamps, INTRO_STAMPS);
     sign.setAttribute('aria-hidden', 'true');
     called.translate = false;
     who.append(sign, called);
     book.append(who, stamps);
     cheer();
+    celebrate();
     show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, make('p', 'pass-note', 'Fly, play, read and make music with me: each one stamps your passport.'), row(press('On to the flight', done)));
   }
 

@@ -2231,8 +2231,6 @@
  "My animal": "Το ζώο μου",
  "Pilot": "Πιλότος",
  "Landed": "Προσγείωση",
- "Player": "Παίκτης",
- "Reader": "Αναγνώστης",
  "Pip’s passport": "Το διαβατήριο του Pip",
  "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": "Το ζώο σου, ένα φανταστικό όνομα και ένα PIN. Μένει σε αυτή τη συσκευή και δεν στέλνεται ποτέ.",
  "The passport is kept in this browser only. Your birth date is never kept.": "Το διαβατήριο φυλάσσεται μόνο σε αυτόν τον περιηγητή. Η ημερομηνία γέννησής σου δεν φυλάσσεται ποτέ.",
@@ -2255,5 +2253,7 @@
  "Music": "Μουσική",
  "New stamp in your passport:": "Νέα σφραγίδα στο διαβατήριό σου:",
  "The public ledger": "Το δημόσιο μητρώο",
- "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Οι ενήλικες θα μπορούν κάποια μέρα να προσθέσουν το φανταστικό τους όνομα, το ζώο και τις σφραγίδες τους στο δημόσιο μητρώο μας. Δεν έχει ανοίξει ακόμη, οπότε δεν στέλνεται τίποτα."
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": "Οι ενήλικες θα μπορούν κάποια μέρα να προσθέσουν το φανταστικό τους όνομα, το ζώο και τις σφραγίδες τους στο δημόσιο μητρώο μας. Δεν έχει ανοίξει ακόμη, οπότε δεν στέλνεται τίποτα.",
+ "Thinker": "Στοχαστής",
+ "Flyer": "Αεροπόρος"
 }
