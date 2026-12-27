@@ -1391,7 +1391,8 @@
  ],
  "Build the rocket": [
   "crossroads/crossroads.js",
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/passport-steps.js"
  ],
  "Build it again": [
   "crossroads/crossroads.js"
@@ -8610,9 +8611,6 @@
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
  ],
- "No animal for me": [
-  "crossroads/passport-steps.js"
- ],
  "I cannot find that date. Please choose a day, a month and a year.": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
@@ -8710,7 +8708,8 @@
   "crossroads/passport.js"
  ],
  "Skip. I will pick my age group": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-steps.js"
  ],
  "Your passport": [
   "crossroads/passport.js",

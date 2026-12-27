@@ -268,6 +268,10 @@ test('the passport is offered inside the introduction: on Mars after the age, be
   const page = readFileSync(new URL('../crossroads/index.html', import.meta.url), 'utf8');
   assert.match(page, /<section class="workshop passport[^"]*" id="passport-panel" aria-label="Passport" hidden><\/section>/, 'the games sit in the page, under the same sky as the rocket');
   const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
+  assert.match(home, /const born=n===2 && !dated && !offered && !keptPassport\(\) && !keptAge\(\)/, 'a pilot Pip does not know is asked the birth date in place of "How old are you?"');
+  assert.match(home, /passportSteps\(panel,null,\{\s+done:\(age\)=>\{ dated=offered=true; panel\.hidden=true; fly\(Math\.max\(0,PATHS\.findIndex\(\(p\)=>p\.key===age\)\)\); \}/, 'the date picks the flight path');
+  assert.match(steps, /draft = \{ \.\.\.draft, animal: found\.animal, element: found\.element, age: found\.age \};/, 'the age group comes from the date');
+  assert.match(steps, /press\('Skip\. I will pick my age group', back, 'text-action'\)/, 'nobody has to give a date: the four ages can be picked by hand');
   assert.match(steps, /card\('👋', 'Just visiting', done\)/, 'nobody has to make a passport');
   assert.match(steps, /press\('Draw it for me'/, 'the star game can be finished without playing');
   assert.match(steps, /press\('No passport after all', done, 'text-action'\)/, 'and the lock can be left');
