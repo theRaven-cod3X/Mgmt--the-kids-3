@@ -327,6 +327,7 @@ test('badges are stamps on the device only: one for each small game, the Senateâ
   for (const id of screens) assert.ok(stamps.includes(id), id);
   assert.ok(!YOUNG_STAMPS.some((stamp) => stamp === 'dao') && stamps.includes('dao'));
   assert.deepEqual([...INTRO_STAMPS], ['builder', 'animal', 'pilot', 'thinker', 'flyer', 'landed']);
+  assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8'), /\.element\b/, 'the menu opens without the PIN, so it never shows the element, which with the animal tells the birth year');
   for (const file of ['passport-badges.js', 'passport-menu.js'])
     assert.doesNotMatch(readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|Date\.now|new Date|localStorage|sessionStorage|cookie|streak|score/i, file);
 });

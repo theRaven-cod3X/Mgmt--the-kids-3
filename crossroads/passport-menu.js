@@ -6,7 +6,6 @@ import { keptAge, keptPassport } from './passport-store.js';
 import { ANIMAL_ART, STAMP_ART, stampsFor } from './passport-badges.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
-const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const AGE = { kids: 'Kids', teens: 'Teenagers', youngadults: 'Young adults', adults: 'Adults' };
 
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [cls] @param {string} [text] @returns {HTMLElementTagNameMap[K]} */
@@ -35,7 +34,8 @@ export function openPassportMenu(button) {
     const { passport } = kept, card = make('div', 'vn-pp-card'), sign = make('span', 'vn-pp-animal', avatar()), words = make('div'), called = make('b', '', nameWords(passport.name)), line = make('small');
     sign.setAttribute('aria-hidden', 'true');
     called.translate = false;
-    if (passport.animal !== null && passport.element) line.append(make('span', '', ELEMENT[passport.element]), ' ', make('span', '', ANIMAL[passport.animal]), ' · ');
+    // The element stays behind the PIN, on the passport page: together with the animal it tells the birth year.
+    if (passport.animal !== null) line.append(make('span', '', ANIMAL[passport.animal]), ' · ');
     line.append(make('span', '', AGE[passport.age]));
     words.append(called, line);
     card.append(sign, words);
