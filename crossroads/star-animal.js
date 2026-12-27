@@ -27,6 +27,9 @@ export const WEAR_ART = Object.freeze(/** @type {Record<'hat' | 'crown' | 'star'
   heart: ['#FF6FA3', ['#.#', '###', '.#.']],
 }));
 
+/** The tiger and the dog lift their tail as high as their head: the middle of the head, in cells from the left. @type {Record<number, number>} */
+const HEADS = { 2: 1, 10: 6 };
+
 const ns = 'http://www.w3.org/2000/svg', CELL = 4.4;
 /** @param {readonly string[]} rows @param {number} left @param {number} top in cells */
 const cells = (rows, left = 0, top = 0) => rows.map((row, y) => [...row].map((cell, x) => cell === '#' ? `M${(x + left) * CELL} ${(y + top) * CELL}h${CELL}v${CELL}h-${CELL}z` : '').join('')).join('');
@@ -50,9 +53,10 @@ export function showStarAnimal(animal, stars, wear = 'none') {
   friend.append(svg('path', { d, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d, fill: '#FFCE63' }));
   const worn = wear in WEAR_ART ? WEAR_ART[/** @type {keyof typeof WEAR_ART} */ (wear)] : null;
   if (worn) {
-    // Above the middle of the drawing's first row, which is the head or the ears of most of the twelve.
+    // Above the middle of the drawing's first row, which is the head or the ears of ten of the twelve.
     const [colour, art] = worn, top = [...rows[0]].map((cell, x) => cell === '#' ? x : -1).filter((x) => x >= 0);
-    const on = cells(art, Math.round((top[0] + top[top.length - 1] + 1 - art[0].length) / 2), -art.length);
+    const head = HEADS[/** @type {number} */ (animal)] ?? (top[0] + top[top.length - 1] + 1) / 2;
+    const on = cells(art, Math.round(head - art[0].length / 2), -art.length);
     friend.append(svg('path', { d: on, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d: on, fill: colour }));
   }
   pip.append(friend);
