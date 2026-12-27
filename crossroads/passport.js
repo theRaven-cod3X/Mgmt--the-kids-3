@@ -1,0 +1,190 @@
+// Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
+// passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
+// animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
+import { AGE_GROUPS, STAMPS, addStamp, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { forget, keepAge, keepPassport, keptPassport } from './passport-store.js';
+
+const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
+const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
+const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
+const STAMP = { builder: 'Builder', animal: 'My animal', pilot: 'Pilot', landed: 'Landed', player: 'Player', reader: 'Reader', together: 'Together', music: 'Music' };
+
+const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
+/** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
+function make(tag, text = '', cls = '') {
+  const one = document.createElement(tag);
+  if (text) one.textContent = text;
+  if (cls) one.className = cls;
+  return one;
+}
+/** @param {string} text @param {() => void} act @param {string} [cls] */
+function press(text, act, cls = '') {
+  const one = make('button', text, cls);
+  one.type = 'button';
+  one.addEventListener('click', act);
+  return one;
+}
+/** One screen replaces the last, and the heading takes the focus so a screen reader starts at the question.
+ * @param {number} step 0 for a screen outside the four steps @param {string} title @param {(HTMLElement | string)[]} parts */
+function show(step, title, ...parts) {
+  const heading = make('h2', title), steps = make('ol', '', 'pp-steps');
+  heading.tabIndex = -1;
+  steps.setAttribute('aria-hidden', 'true');
+  for (let i = 1; i <= 4; i++) steps.append(make('li', '', i <= step ? 'done' : ''));
+  root.replaceChildren(...(step ? [steps] : []), heading, ...parts.map((part) => typeof part === 'string' ? make('p', part) : part));
+  root.hidden = false;
+  heading.focus({ preventScroll: true });
+}
+
+/** What the visitor has chosen so far. It is gone when the page closes, unless a PIN locks it into a passport.
+ * @type {{ age: import('./passport-core.js').AgeGroup | null, animal: number | null, element: import('./passport-core.js').Element | null, name: import('./passport-core.js').Name | null }} */
+let draft = { age: null, animal: null, element: null, name: null };
+
+/** @param {import('./passport-core.js').Passport} passport */
+function card(passport) {
+  const box = make('div', '', 'pp-card'), words = make('div'), stamps = make('ul', '', 'pp-stamps');
+  const [icon, animal] = passport.animal === null ? ['🛸', ''] : ANIMALS[passport.animal];
+  const sign = make('span', icon, 'animal');
+  sign.setAttribute('aria-hidden', 'true');
+  words.append(make('b', nameWords(passport.name)));
+  const line = make('small');
+  if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
+  line.append(make('span', AGE[passport.age][0]));
+  words.append(line);
+  for (const stamp of STAMPS) stamps.append(make('li', STAMP[stamp], passport.stamps.includes(stamp) ? '' : 'open'));
+  box.append(sign, words, stamps);
+  return box;
+}
+
+function hello() {
+  show(0, 'Make a passport', 'Pip gives you an animal and a name, and you choose a PIN. Then Pip’s places know you on this device.',
+    make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', askDate, 'go'));
+}
+
+function askDate() {
+  const row = make('div', '', 'pp-row'), said = make('p', '', 'said');
+  said.setAttribute('role', 'alert');
+  /** @param {string} name @param {[string, string][]} options */
+  const pick = (name, options) => {
+    const label = make('label', name), list = make('select');
+    list.append(new Option('', ''), ...options.map(([value, text]) => new Option(text, value)));
+    label.append(list);
+    row.append(label);
+    return list;
+  };
+  const now = new Date(), months = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { month: 'long', timeZone: 'UTC' });
+  const day = pick('Day', Array.from({ length: 31 }, (_, i) => [String(i + 1), String(i + 1)]));
+  const month = pick('Month', Array.from({ length: 12 }, (_, i) => [String(i + 1), months.format(Date.UTC(2001, i, 1))]));
+  const year = pick('Year', Array.from({ length: now.getFullYear() - 1900 }, (_, i) => [String(now.getFullYear() - i), String(now.getFullYear() - i)]));
+  show(1, 'When were you born?', 'Pip looks up the animal of your year. Then he forgets the date.', row,
+    make('p', 'The date is never kept. Only your animal, its element and your age group stay, on this device.', 'note'), said,
+    press('Find my animal', () => {
+      const found = fromBirthDate(Number(year.value), Number(month.value), Number(day.value), { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+      if (!found) { said.textContent = 'Pip cannot find that date. Please choose a day, a month and a year.'; return; }
+      for (const list of [day, month, year]) list.value = ''; // the date is gone from the page as well
+      draft = { ...draft, ...found };
+      keepAge(found.age);
+      showAnimal();
+    }, 'go'),
+    press('Skip. I will pick my age group', askAge, 'plain'));
+}
+
+function askAge() {
+  const row = make('div', '', 'pp-row');
+  for (const age of AGE_GROUPS) {
+    const one = press('', () => { draft = { ...draft, age, animal: null, element: null }; keepAge(age); askName(); });
+    one.append(make('b', AGE[age][0]), make('br'), make('small', AGE[age][1]));
+    row.append(one);
+  }
+  show(1, 'Who is flying?', 'Pip shows each age its own places.', row);
+}
+
+function showAnimal() {
+  const [icon, animal] = ANIMALS[/** @type {number} */ (draft.animal)], big = make('p'), sign = make('span', icon, 'animal');
+  sign.setAttribute('aria-hidden', 'true');
+  sign.style.fontSize = '4rem';
+  big.append(sign, make('br'), make('b', ELEMENT[/** @type {import('./passport-core.js').Element} */ (draft.element)]), ' ', make('b', animal));
+  show(2, 'This is your animal', big, 'Pip has forgotten the date.', press('Go on', askName, 'go'));
+}
+
+function askName() {
+  const row = make('div', '', 'pp-row'), go = press('This is my name', askPin, 'go');
+  go.disabled = !draft.name;
+  const deal = () => {
+    row.replaceChildren(...suggestNames().map((name) => {
+      const one = press(nameWords(name), () => {
+        draft = { ...draft, name };
+        for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
+        go.disabled = false;
+      });
+      one.translate = false; // Pip's names stay as they are in every language
+      one.setAttribute('aria-pressed', 'false');
+      return one;
+    }));
+  };
+  deal();
+  show(3, 'Choose a name', 'Pip cannot say real names, so he made some up. Nothing is typed.', row,
+    press('Other names', () => { draft = { ...draft, name: null }; go.disabled = true; deal(); }, 'plain'), go);
+}
+
+function askPin() {
+  const row = make('div', '', 'pp-row'), said = make('p', '', 'said');
+  said.setAttribute('role', 'alert');
+  /** @param {string} name */
+  const box = (name) => {
+    const label = make('label', name), input = make('input', '', 'pin');
+    Object.assign(input, { type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off' });
+    label.append(input);
+    row.append(label);
+    return input;
+  };
+  const first = box('PIN'), again = box('Once more');
+  show(4, 'Lock your passport', 'Choose four digits. They open your passport on this device.', row,
+    make('p', 'A PIN keeps family out. It is a curtain, not a safe. If you forget it, you start a new passport.', 'note'), said,
+    press('Lock my passport', async () => {
+      if (!validPin(first.value)) { said.textContent = 'A PIN is four digits.'; first.focus(); return; }
+      if (first.value !== again.value) { said.textContent = 'The two PINs are not the same.'; again.focus(); return; }
+      if (!draft.age || !draft.name) return hello();
+      let passport = newPassport({ lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(), age: draft.age, name: draft.name, animal: draft.animal, element: draft.element });
+      if (passport.animal !== null) passport = addStamp(passport, 'animal');
+      const kept = keepPassport(passport, await lockFor(first.value));
+      first.value = again.value = '';
+      draft = { age: null, animal: null, element: null, name: null };
+      open(passport, kept);
+    }, 'go'));
+}
+
+/** @param {import('./passport-core.js').Passport} passport @param {boolean} [kept] */
+function open(passport, kept = true) {
+  show(0, 'Your passport', card(passport),
+    kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
+    press('Lock', start), press('Forget me', () => sure(passport), 'leave'));
+}
+
+/** @param {import('./passport-core.js').Passport | null} passport the open passport to go back to, or none from the PIN screen */
+function sure(passport) {
+  show(0, 'Forget your passport?', 'Your name, your animal and your stamps are removed from this device. This cannot be undone.',
+    press('Keep my passport', () => passport ? open(passport) : start(), 'go'), press('Yes, forget me', () => { forget(); hello(); }, 'leave'));
+}
+
+function start() {
+  const kept = keptPassport();
+  if (!kept) return hello();
+  const row = make('div', '', 'pp-row'), said = make('p', '', 'said'), label = make('label', 'PIN'), input = make('input', '', 'pin');
+  said.setAttribute('role', 'alert');
+  Object.assign(input, { type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off' });
+  label.append(input);
+  row.append(label);
+  const greet = make('p', nameWords(kept.passport.name));
+  greet.translate = false;
+  show(0, 'Welcome back', greet, row, said,
+    press('Open my passport', async () => {
+      if (!await opens(input.value, kept)) { said.textContent = 'That PIN does not open this passport.'; input.value = ''; input.focus(); return; }
+      input.value = '';
+      keepAge(kept.passport.age, { unlocked: true });
+      open(kept.passport);
+    }, 'go'),
+    press('I forgot my PIN', () => sure(null), 'plain'));
+}
+
+start();

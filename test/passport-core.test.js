@@ -107,3 +107,59 @@ test('the passport’s rules use no storage, no network and no page: the page th
   const source = readFileSync(new URL('../crossroads/passport-core.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.|fetch\(|XMLHttpRequest|navigator\./);
 });
+
+// ---------- where it is kept (passport-store.js) ----------
+import { forget, keepAge, keepPassport, keptAge, keptPassport } from '../crossroads/passport-store.js';
+
+/** A stand-in for a browser's localStorage. */
+function box() {
+  const data = new Map();
+  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => { data.set(k, String(v)); }, removeItem: (k) => { data.delete(k); } };
+}
+
+test('the device keeps the age group, and a younger one always wins until a PIN opens a passport', () => {
+  const b = box();
+  assert.equal(keptAge(b), null);
+  assert.equal(keepAge('adults', { box: b }), 'adults');
+  assert.equal(keepAge('kids', { box: b }), 'kids');
+  assert.equal(keepAge('adults', { box: b }), 'kids');
+  assert.equal(keepAge('nonsense', { box: b }), 'kids');
+  assert.equal(keepAge('adults', { box: b, unlocked: true }), 'adults');
+  assert.deepEqual([...b.data], [['pip.age', 'adults']]);
+  b.data.set('pip.age', '<script>');
+  assert.equal(keptAge(b), null);
+});
+
+test('a passport is kept with the PIN’s lock and without the PIN or a date, and Forget me removes everything', async () => {
+  const b = box(), passport = newPassport({ lang: 'en', age: 'teens', name: [3, 14], animal: 4, element: 'water' });
+  assert.equal(keptPassport(b), null);
+  assert.equal(keepPassport({ ...passport, born: '2012-05-14' }, await lockFor('4821'), b), true);
+  const raw = b.data.get('pip.passport');
+  assert.doesNotMatch(raw, /4821|2012|born/);
+  const kept = keptPassport(b);
+  assert.deepEqual(kept?.passport, passport);
+  assert.equal(await opens('4821', kept), true);
+  keepAge('teens', { box: b });
+  forget(b);
+  assert.equal(b.data.size, 0);
+  b.data.set('pip.passport', '{broken');
+  assert.equal(keptPassport(b), null);
+});
+
+test('a browser that refuses storage keeps nothing and breaks nothing', () => {
+  const closed = { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() { throw new Error('no'); } };
+  assert.equal(keptAge(closed), null);
+  assert.equal(keepAge('kids', { box: closed }), 'kids');
+  assert.equal(keptPassport(closed), null);
+  assert.equal(keepPassport(newPassport({ lang: 'en', age: 'kids', name: [0, 0] }), { salt: 'a', lock: 'b' }, closed), false);
+  assert.doesNotThrow(() => forget(closed));
+  assert.equal(keepPassport(newPassport({ lang: 'en', age: 'kids', name: [0, 0] }), { salt: 'a', lock: 'b' }, null), false);
+});
+
+test('the passport page never keeps or sends the birth date', () => {
+  const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
+  assert.match(page, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
+  const store = readFileSync(new URL('../crossroads/passport-store.js', import.meta.url), 'utf8');
+  assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'"], 'only the age group and the passport are kept');
+});
