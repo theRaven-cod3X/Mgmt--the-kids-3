@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Có chỗ cho {0} hành tinh. Hãy gỡ một hành tinh trước.",
  "A name has 2 to 24 letters or numbers.": "Tên có từ 2 đến 24 chữ cái hoặc chữ số.",
  "This name could hurt somebody. Please choose another one.": "Tên này có thể làm ai đó tổn thương. Hãy chọn tên khác.",
- "Your planet from far away. The arrow keys turn it.": "Hành tinh của bạn nhìn từ xa. Dùng phím mũi tên để xoay."
+ "Your planet from far away. The arrow keys turn it.": "Hành tinh của bạn nhìn từ xa. Dùng phím mũi tên để xoay.",
+ "Person": "Con người",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "Sạc pin cho mình",
+ "Show me how": "Chỉ cho mình cách làm",
+ "Carry this for me": "Mang cái này giúp mình",
+ "Check my sums": "Kiểm tra phép tính của mình",
+ "Ask me before you decide": "Hỏi mình trước khi quyết định",
+ "Explain your answer": "Giải thích câu trả lời của bạn",
+ "New machine group": "Nhóm máy móc mới"
 }

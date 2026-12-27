@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROUNDS, newRound, giveHeart, doWish, balance, wishesFor, answers } from '../crossroads/family-balance.js';
+import { COMPANIONS, ROUNDS, newRound, giveHeart, doWish, balance, wishesFor, answers } from '../crossroads/family-balance.js';
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 /** Every move a player can make. */
@@ -51,7 +51,7 @@ test('every round starts out of balance; hearts are never made or lost; Pip’s 
     }
     assert.fail('no balance from ' + JSON.stringify(round));
   }
-  for (const companion of ['child', 'pet']) for (let level = 0; level < ROUNDS; level++) {
+  for (const companion of COMPANIONS) for (let level = 0; level < ROUNDS; level++) {
     const start = newRound(companion, level), total = sum(start.hearts);
     assert.equal(balance(start).balanced, false);
     const walk = (round, depth) => {
@@ -72,4 +72,17 @@ test('only real seats, rounds and wishes are accepted, and a move leaves the rou
   assert.throws(() => doWish(round, 0), RangeError);
   moves(round);
   assert.equal(JSON.stringify(round), before);
+});
+
+test('the machine group seats a person, an AI and a robot, with wishes of their own', () => {
+  assert.deepEqual([...COMPANIONS], ['child', 'pet', 'machine']);
+  assert.deepEqual(wishesFor('machine', 0, 1), ['ask', 'explain', 'back']);
+  assert.deepEqual(wishesFor('machine', 1, 0), ['ask', 'explain', 'back']);
+  assert.deepEqual(wishesFor('machine', 0, 2), ['carry', 'check', 'back']);
+  assert.deepEqual(wishesFor('machine', 2, 1), ['charge', 'teach', 'back']);
+  const round = giveHeart(newRound('machine'), 0, 2, 'check');
+  assert.deepEqual(round.wishes, [{ from: 0, to: 2, kind: 'check' }]);
+  assert.throws(() => giveHeart(newRound('machine'), 0, 2, 'car'), RangeError);
+  assert.throws(() => giveHeart(newRound('child'), 0, 1, 'ask'), RangeError);
+  assert.equal(balance(doWish(round, 0)).balanced, true);
 });

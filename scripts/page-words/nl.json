@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Er is plaats voor {0} planeten. Verwijder er eerst een.",
  "A name has 2 to 24 letters or numbers.": "Een naam heeft 2 tot 24 letters of cijfers.",
  "This name could hurt somebody. Please choose another one.": "Deze naam kan iemand kwetsen. Kies een andere.",
- "Your planet from far away. The arrow keys turn it.": "Je planeet van ver weg. Met de pijltoetsen draai je hem."
+ "Your planet from far away. The arrow keys turn it.": "Je planeet van ver weg. Met de pijltoetsen draai je hem.",
+ "Person": "Mens",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "Laad mijn batterij op",
+ "Show me how": "Laat me zien hoe het moet",
+ "Carry this for me": "Draag dit voor me",
+ "Check my sums": "Controleer mijn sommen",
+ "Ask me before you decide": "Vraag het me voordat je beslist",
+ "Explain your answer": "Leg je antwoord uit",
+ "New machine group": "Nieuwe machinegroep"
 }

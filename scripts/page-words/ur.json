@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "{0} سیاروں کی جگہ ہے۔ پہلے ایک ہٹاؤ۔",
  "A name has 2 to 24 letters or numbers.": "نام میں 2 سے 24 حروف یا ہندسے ہوتے ہیں۔",
  "This name could hurt somebody. Please choose another one.": "یہ نام کسی کو دکھ دے سکتا ہے۔ براہِ کرم کوئی اور چنو۔",
- "Your planet from far away. The arrow keys turn it.": "دور سے تمہارا سیارہ۔ تیر والے بٹن اسے گھماتے ہیں۔"
+ "Your planet from far away. The arrow keys turn it.": "دور سے تمہارا سیارہ۔ تیر والے بٹن اسے گھماتے ہیں۔",
+ "Person": "انسان",
+ "AI": "AI",
+ "Robot": "روبوٹ",
+ "Charge my battery": "میری بیٹری چارج کیجیے",
+ "Show me how": "مجھے دکھائیے کیسے کرتے ہیں",
+ "Carry this for me": "یہ میرے لیے اٹھائیے",
+ "Check my sums": "میرا حساب جانچیے",
+ "Ask me before you decide": "فیصلہ کرنے سے پہلے مجھ سے پوچھیے",
+ "Explain your answer": "اپنا جواب سمجھائیے",
+ "New machine group": "مشین والا نیا گروپ"
 }

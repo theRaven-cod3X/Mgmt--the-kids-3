@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "惑星は {0} 個まで。先に 1 つ消してね。",
  "A name has 2 to 24 letters or numbers.": "名前は 2〜24 文字の文字か数字だよ。",
  "This name could hurt somebody. Please choose another one.": "この名前はだれかを傷つけるかもしれないよ。ほかの名前にしてね。",
- "Your planet from far away. The arrow keys turn it.": "遠くから見たきみの惑星。矢印キーで回るよ。"
+ "Your planet from far away. The arrow keys turn it.": "遠くから見たきみの惑星。矢印キーで回るよ。",
+ "Person": "ひと",
+ "AI": "AI",
+ "Robot": "ロボット",
+ "Charge my battery": "バッテリーを充電して",
+ "Show me how": "やりかたを見せて",
+ "Carry this for me": "これを運んで",
+ "Check my sums": "計算をたしかめて",
+ "Ask me before you decide": "決めるまえに聞いてね",
+ "Explain your answer": "答えのわけを教えて",
+ "New machine group": "新しいマシンのグループ"
 }

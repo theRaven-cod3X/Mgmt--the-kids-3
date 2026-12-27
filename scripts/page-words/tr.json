@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "{0} gezegen için yer var. Önce birini kaldır.",
  "A name has 2 to 24 letters or numbers.": "Bir adda 2 ile 24 arası harf veya rakam olur.",
  "This name could hurt somebody. Please choose another one.": "Bu ad birini incitebilir. Lütfen başka bir ad seç.",
- "Your planet from far away. The arrow keys turn it.": "Gezegenin uzaktan. Ok tuşları onu döndürür."
+ "Your planet from far away. The arrow keys turn it.": "Gezegenin uzaktan. Ok tuşları onu döndürür.",
+ "Person": "İnsan",
+ "AI": "Yapay zekâ",
+ "Robot": "Robot",
+ "Charge my battery": "Pilimi şarj et",
+ "Show me how": "Bana nasıl yapıldığını göster",
+ "Carry this for me": "Bunu benim için taşı",
+ "Check my sums": "Hesaplarımı kontrol et",
+ "Ask me before you decide": "Karar vermeden önce bana sor",
+ "Explain your answer": "Cevabını açıkla",
+ "New machine group": "Yeni makine grubu"
 }

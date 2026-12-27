@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Kuna nafasi ya sayari {0}. Ondoa moja kwanza.",
  "A name has 2 to 24 letters or numbers.": "Jina lina herufi au tarakimu 2 hadi 24.",
  "This name could hurt somebody. Please choose another one.": "Jina hili linaweza kumuumiza mtu. Tafadhali chagua lingine.",
- "Your planet from far away. The arrow keys turn it.": "Sayari yako kutoka mbali. Vitufe vya mishale huizungusha."
+ "Your planet from far away. The arrow keys turn it.": "Sayari yako kutoka mbali. Vitufe vya mishale huizungusha.",
+ "Person": "Mtu",
+ "AI": "AI",
+ "Robot": "Roboti",
+ "Charge my battery": "Chaji betri yangu",
+ "Show me how": "Nionyeshe jinsi ya kufanya",
+ "Carry this for me": "Nibebee hiki",
+ "Check my sums": "Kagua hesabu zangu",
+ "Ask me before you decide": "Niulize kabla ya kuamua",
+ "Explain your answer": "Eleza jibu lako",
+ "New machine group": "Kikundi kipya cha mashine"
 }

@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Есть место для {0} планет. Сначала убери одну.",
  "A name has 2 to 24 letters or numbers.": "В имени от 2 до 24 букв или цифр.",
  "This name could hurt somebody. Please choose another one.": "Это имя может кого-то обидеть. Выбери, пожалуйста, другое.",
- "Your planet from far away. The arrow keys turn it.": "Твоя планета издалека. Её поворачивают клавиши со стрелками."
+ "Your planet from far away. The arrow keys turn it.": "Твоя планета издалека. Её поворачивают клавиши со стрелками.",
+ "Person": "Человек",
+ "AI": "ИИ",
+ "Robot": "Робот",
+ "Charge my battery": "Заряди мою батарею",
+ "Show me how": "Покажи мне, как это делать",
+ "Carry this for me": "Понеси это за меня",
+ "Check my sums": "Проверь мои вычисления",
+ "Ask me before you decide": "Спроси меня, прежде чем решать",
+ "Explain your answer": "Объясни свой ответ",
+ "New machine group": "Новая группа с машиной"
 }

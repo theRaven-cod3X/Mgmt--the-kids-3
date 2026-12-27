@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "행성은 {0}개까지 둘 수 있어. 먼저 하나를 지워 줘.",
  "A name has 2 to 24 letters or numbers.": "이름은 글자나 숫자 2~24자야.",
  "This name could hurt somebody. Please choose another one.": "이 이름은 누군가에게 상처가 될 수 있어. 다른 이름을 골라 줘.",
- "Your planet from far away. The arrow keys turn it.": "멀리서 본 네 행성. 화살표 키로 돌릴 수 있어."
+ "Your planet from far away. The arrow keys turn it.": "멀리서 본 네 행성. 화살표 키로 돌릴 수 있어.",
+ "Person": "사람",
+ "AI": "AI",
+ "Robot": "로봇",
+ "Charge my battery": "내 배터리를 충전해 줘",
+ "Show me how": "어떻게 하는지 보여 줘",
+ "Carry this for me": "이것 좀 들어 줘",
+ "Check my sums": "내 계산을 확인해 줘",
+ "Ask me before you decide": "결정하기 전에 나에게 물어봐",
+ "Explain your answer": "네 답을 설명해 줘",
+ "New machine group": "새 기계 그룹"
 }

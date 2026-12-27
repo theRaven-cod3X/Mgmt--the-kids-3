@@ -8506,5 +8506,35 @@
  "Your planet from far away. The arrow keys turn it.": [
   "playground/kids.html",
   "playground/teens.html"
+ ],
+ "Person": [
+  "crossroads/family.js"
+ ],
+ "AI": [
+  "crossroads/family.js"
+ ],
+ "Robot": [
+  "crossroads/family.js"
+ ],
+ "Charge my battery": [
+  "crossroads/family.js"
+ ],
+ "Show me how": [
+  "crossroads/family.js"
+ ],
+ "Carry this for me": [
+  "crossroads/family.js"
+ ],
+ "Check my sums": [
+  "crossroads/family.js"
+ ],
+ "Ask me before you decide": [
+  "crossroads/family.js"
+ ],
+ "Explain your answer": [
+  "crossroads/family.js"
+ ],
+ "New machine group": [
+  "crossroads/family.js"
  ]
 }

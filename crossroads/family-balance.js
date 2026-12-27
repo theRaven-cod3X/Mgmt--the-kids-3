@@ -1,10 +1,12 @@
 // The balance game of Balanced Family (family.js). Three seats: 0 and 1 are the parents at the two ends of the seesaw,
-// 2 is the child or pet in the middle. Hearts move, they are never made or lost. Every heart carries a wish: a small
+// 2 is the child, pet or robot in the middle. In the machine group the ends are a person and an AI, and the wishes are
+// what a person, an AI and a machine may fairly ask of each other. Hearts move, they are never made or lost. Every heart carries a wish: a small
 // request to the one who receives it. Doing a wish takes a heart, so an empty seat waits until somebody gives it one.
 // A round is won when the parents hold the same number of hearts, everyone has one, and no wish is waiting.
 // No names, dates or player records.
-/** @typedef {'child' | 'pet'} Companion */
-/** @typedef {'car' | 'dinner' | 'walk' | 'tidy' | 'story' | 'play' | 'ball' | 'paw' | 'throw' | 'ears' | 'back'} Kind */
+/** @typedef {'child' | 'pet' | 'machine'} Companion */
+export const COMPANIONS = /** @type {const} */ (['child', 'pet', 'machine']);
+/** @typedef {'car' | 'dinner' | 'walk' | 'tidy' | 'story' | 'play' | 'ball' | 'paw' | 'throw' | 'ears' | 'charge' | 'teach' | 'carry' | 'check' | 'ask' | 'explain' | 'back'} Kind */
 /** `from` asks, `to` does it. @typedef {{ from: number, to: number, kind: Kind }} Wish */
 /** @typedef {{ companion: Companion, level: number, hearts: number[], wishes: Wish[], moves: number }} Round */
 /** The next step Pip would take: a wish to do (its place in the list), or a heart to give. @typedef {{ wish: number } | { from: number, to: number }} Step */
@@ -23,6 +25,7 @@ export const ROUNDS = STARTS.length;
 
 /** What one seat may wish from another. `back` asks for a heart in return. @param {Companion} companion @param {number} from @param {number} to @returns {Kind[]} */
 export function wishesFor(companion, from, to) {
+  if (companion === 'machine') return from === 2 ? ['charge', 'teach', 'back'] : to === 2 ? ['carry', 'check', 'back'] : ['ask', 'explain', 'back'];
   if (from === 2) return companion === 'pet' ? ['throw', 'ears', 'back'] : ['story', 'play', 'back'];
   if (to === 2) return companion === 'pet' ? ['ball', 'paw', 'back'] : ['car', 'dinner', 'back'];
   return ['walk', 'tidy', 'back'];
@@ -30,7 +33,7 @@ export function wishesFor(companion, from, to) {
 
 /** @param {Companion} [companion] @param {number} [level] @returns {Round} */
 export function newRound(companion = 'child', level = 0) {
-  if (companion !== 'child' && companion !== 'pet') throw new RangeError('Choose a child or a pet.');
+  if (!COMPANIONS.includes(companion)) throw new RangeError('Choose a child, a pet or a machine.');
   const start = STARTS[level];
   if (!start) throw new RangeError('No such round.');
   const wishes = start.wishes.map(([from, to], i) => ({ from, to, kind: wishesFor(companion, from, to)[i % 2] }));

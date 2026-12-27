@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "יש מקום ל־{0} כוכבי לכת. קודם צריך להסיר אחד.",
  "A name has 2 to 24 letters or numbers.": "בשם יש 2 עד 24 אותיות או ספרות.",
  "This name could hurt somebody. Please choose another one.": "השם הזה עלול לפגוע במישהו. נא לבחור שם אחר.",
- "Your planet from far away. The arrow keys turn it.": "כוכב הלכת שלך מרחוק. מקשי החיצים מסובבים אותו."
+ "Your planet from far away. The arrow keys turn it.": "כוכב הלכת שלך מרחוק. מקשי החיצים מסובבים אותו.",
+ "Person": "אדם",
+ "AI": "בינה מלאכותית",
+ "Robot": "רובוט",
+ "Charge my battery": "תטעינו לי את הסוללה",
+ "Show me how": "תראו לי איך עושים את זה",
+ "Carry this for me": "תסחבו את זה בשבילי",
+ "Check my sums": "תבדקו את החישובים שלי",
+ "Ask me before you decide": "תשאלו אותי לפני שמחליטים",
+ "Explain your answer": "תסבירו את התשובה שלכם",
+ "New machine group": "קבוצת מכונות חדשה"
 }

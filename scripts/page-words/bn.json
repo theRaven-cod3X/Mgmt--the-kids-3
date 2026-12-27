@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "{0}টি গ্রহের জায়গা আছে। আগে একটা সরাও।",
  "A name has 2 to 24 letters or numbers.": "নামে 2 থেকে 24টি অক্ষর বা সংখ্যা থাকে।",
  "This name could hurt somebody. Please choose another one.": "এই নামে কেউ কষ্ট পেতে পারে। দয়া করে অন্য নাম বেছে নাও।",
- "Your planet from far away. The arrow keys turn it.": "দূর থেকে তোমার গ্রহ। তীর চিহ্নের বোতামে ঘোরে।"
+ "Your planet from far away. The arrow keys turn it.": "দূর থেকে তোমার গ্রহ। তীর চিহ্নের বোতামে ঘোরে।",
+ "Person": "মানুষ",
+ "AI": "AI",
+ "Robot": "রোবট",
+ "Charge my battery": "আমার ব্যাটারি চার্জ করুন",
+ "Show me how": "আমাকে দেখান কীভাবে করতে হয়",
+ "Carry this for me": "এটা আমার হয়ে বয়ে দিন",
+ "Check my sums": "আমার হিসাব মিলিয়ে দেখুন",
+ "Ask me before you decide": "সিদ্ধান্ত নেওয়ার আগে আমাকে জিজ্ঞেস করুন",
+ "Explain your answer": "আপনার উত্তর বুঝিয়ে বলুন",
+ "New machine group": "নতুন যন্ত্রের দল"
 }

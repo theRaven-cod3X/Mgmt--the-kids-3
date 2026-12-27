@@ -2169,5 +2169,15 @@
  "There is room for {0} planets. Remove one first.": "Místo je pro {0} planet. Nejdřív jednu odstraň.",
  "A name has 2 to 24 letters or numbers.": "Jméno má 2 až 24 písmen nebo číslic.",
  "This name could hurt somebody. Please choose another one.": "Tohle jméno by mohlo někoho zranit. Vyber prosím jiné.",
- "Your planet from far away. The arrow keys turn it.": "Tvoje planeta z dálky. Otáčí se šipkami."
+ "Your planet from far away. The arrow keys turn it.": "Tvoje planeta z dálky. Otáčí se šipkami.",
+ "Person": "Člověk",
+ "AI": "AI",
+ "Robot": "Robot",
+ "Charge my battery": "Nabij mi baterii",
+ "Show me how": "Ukaž mi, jak na to",
+ "Carry this for me": "Odnes mi tohle",
+ "Check my sums": "Zkontroluj mi počty",
+ "Ask me before you decide": "Zeptej se mě, než rozhodneš",
+ "Explain your answer": "Vysvětli svou odpověď",
+ "New machine group": "Nová skupina se strojem"
 }
