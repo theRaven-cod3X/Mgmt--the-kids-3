@@ -1136,7 +1136,10 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 .vn-pp-stamps li { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; font-size: .78rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; opacity: .5; }
 .vn-pp-stamps li > span:first-child { display: grid; place-items: center; width: 46px; height: 46px; border: 2px dashed currentColor; border-radius: 50%; font-size: 1.35rem; filter: grayscale(1); }
 .vn-pp-stamps li.got { opacity: 1; }
-.vn-pp-stamps li.got > span:first-child { border: 2px solid #86EFC6; background: #14503F; filter: none; box-shadow: 0 0 0 3px #86EFC633; }
+.vn-pp-stamps li.got > button > span:first-child { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid #86EFC6; border-radius: 50%; background: #14503F; font-size: 1.35rem; box-shadow: 0 0 0 3px #86EFC633; }
+.vn-pp-stamps li.got > button > span { min-width: 0; max-width: 100%; }
+.vn-pp-stamps li.got > button { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; width: 100%; min-width: 0; padding: 0; text-align: center; overflow-wrap: anywhere; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.vn-pp-stamps li.got > button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 12px; }
 .vn-pp-go { display: block; width: fit-content; margin: 18px auto 4px; padding: 12px 26px; border: 2px solid #7A4A00; border-radius: 999px; background: #FFC549; color: #33210A; box-shadow: 0 4px 0 #B77A12; font: 700 1.05rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; text-decoration: none; }
 .vn-pp-go:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .vn-pp-none { margin: 14px 0 0; text-align: center; }
@@ -1169,3 +1172,12 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 .vn-pp-crew input { width: 7rem; min-height: 48px; padding: 0 12px; border: 2px solid #91BDF1; border-radius: 14px; background: #fff; color: #161D4C; font: 700 1.4rem/1 ui-monospace, monospace; letter-spacing: .3em; text-align: center; }
 .vn-pp-said { min-height: 1.3em; margin: 6px 0 0; text-align: center; }
 .vn-pp-crew button.vn-pp-go { cursor: pointer; }
+/* A full badge book turns gold, and an earned stamp thumps down when tapped. */
+.vn-pp-tally.full { color: #FFCE63; }
+.vn-passport-dialog:has(.vn-pp-tally.full) .vn-pp-card { border-color: #FFCE63; box-shadow: 0 0 0 3px #FFCE6355, 0 0 22px #FFC54966; }
+@media (prefers-reduced-motion: no-preference) {
+  .vn-pp-stamps li.got > button.thump > span:first-child { animation: vn-stamp-thump .4s ease-out; }
+  .vn-passport-dialog:has(.vn-pp-tally.full) .vn-pp-card { animation: vn-gold 2.4s ease-in-out infinite alternate; }
+}
+@keyframes vn-stamp-thump { from { scale: 1.9; rotate: -14deg; opacity: .3; } 60% { scale: .92; rotate: 3deg; } }
+@keyframes vn-gold { to { box-shadow: 0 0 0 3px #FFCE6388, 0 0 34px #FFC549aa; } }

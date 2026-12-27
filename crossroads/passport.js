@@ -52,6 +52,7 @@ function card(passport) {
   line.append(make('span', AGE[passport.age][0]));
   words.append(line);
   stamps.append(...stampBook(passport));
+  if (passport.element) box.dataset.element = passport.element; // the card takes its element's colour; only here, behind the PIN
   box.append(sign, words, stamps);
   return box;
 }

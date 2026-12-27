@@ -35,14 +35,17 @@ export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passp
 /** The badge book: a count and every stamp this pilot can earn. An earned one is in colour; one still to earn leads to its game.
  * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
 export function stampBook(passport) {
-  const list = stampsFor(passport.age), got = list.filter((stamp) => passport.stamps.includes(stamp)), tally = make('p', 'vn-pp-tally', `${got.length} / ${list.length}`), row = make('ul', 'vn-pp-stamps');
+  const list = stampsFor(passport.age), got = list.filter((stamp) => passport.stamps.includes(stamp)), tally = make('p', got.length === list.length ? 'vn-pp-tally full' : 'vn-pp-tally', `${got.length} / ${list.length}`), row = make('ul', 'vn-pp-stamps');
   tally.translate = false;
   tally.dir = 'ltr';
   for (const stamp of list) {
-    const [icon, word] = STAMP_ART[stamp], earned = got.includes(stamp), one = make('li', earned ? 'got' : ''), mark = make('span', '', icon), inner = earned ? one : make('a');
+    const [icon, word] = STAMP_ART[stamp], earned = got.includes(stamp), one = make('li', earned ? 'got' : ''), mark = make('span', '', icon), inner = earned ? make('button') : make('a');
     mark.setAttribute('aria-hidden', 'true');
     inner.append(mark, make('span', '', word));
-    if (inner instanceof HTMLAnchorElement) { inner.href = STAMP_WAY[stamp] || 'index.html#build'; one.append(inner); }
+    if (inner instanceof HTMLAnchorElement) inner.href = STAMP_WAY[stamp] || 'index.html#build';
+    // An earned stamp is a toy: a tap stamps it down again.
+    else if (inner instanceof HTMLButtonElement) { inner.type = 'button'; inner.addEventListener('click', () => { inner.classList.remove('thump'); void inner.offsetWidth; inner.classList.add('thump'); }); }
+    one.append(inner);
     row.append(one);
   }
   return [tally, row];
