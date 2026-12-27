@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Abstain',
 	'The first wording': 'Kata-kata pertama',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|surat suara tersegel} masuk, {1} terbuka. Tidak ada yang melihat siapa memilih apa sebelum pemungutan suara ditutup.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Setelah pemungutan suara ditutup, semua orang dapat membaca isi surat suara, tetapi tidak ada yang tahu milik siapa.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|surat suara tersegel} masuk. Tidak ada yang melihat siapa memilih apa sebelum pemungutan suara ditutup.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Surat suaramu yang tersegel sudah masuk. Yang berikutnya menggantikannya. Buka setelah pemungutan suara ditutup.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Surat suaramu sudah masuk dan masih tertutup. Bukalah, kalau tidak, tidak dihitung.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Dompet ini tidak punya permainan terbuka di rantai.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tidak ada blok baru yang datang tepat waktu. Permainanmu menunggu di rantai. Coba lagi sebentar lagi.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Mainkan lentera dunia {0}. Papannya {1} kali {2} berbiaya {3} DUKT, dan {4} DUKT disisihkan untuk itu dan untuk ongkosnya. Yang tidak terpakai kembali',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Simpulmu belum terbuka bagi yang lain. Buka dulu di jaringan Tailscale milikmu.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Simpulmu belum terbuka bagi yang lain. Buka dulu di jaringan Tailscale milikmu.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Buka surat suara bersegel tanpa nama. Semua orang dapat membaca isinya, tetapi tidak ada yang tahu milik siapa'
 };

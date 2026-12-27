@@ -72,7 +72,7 @@ impl Dao {
             chambers: vec![],
             rehearsal: false,
         });
-        begin!(dao_assembly, assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "m00".into(), rules: None, founding_until: None, jury, senate: None, civic: None, rehearsal: false });
+        begin!(dao_assembly, assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "m00".into(), rules: None, founding_until: None, jury, senate: None, civic: None, teller: None, rehearsal: false });
         let key = G2Affine::from(G2Projective::generator() * secret()).to_compressed();
         let last = begin!(dao_jury, jury::InstantiateMsg {
             members: MEMBERS.into(),

@@ -67,7 +67,7 @@ impl Dao {
             admin.clone(),
         )
         .unwrap();
-        app.instantiate_contract(asm, founder.clone(), &assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "founder".into(), rules: None, founding_until: None, jury: None, senate: None, civic: None, rehearsal: false }, &[], "assembly", admin.clone())
+        app.instantiate_contract(asm, founder.clone(), &assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "founder".into(), rules: None, founding_until: None, jury: None, senate: None, civic: None, teller: None, rehearsal: false }, &[], "assembly", admin.clone())
             .unwrap();
         app.instantiate_contract(vs, founder.clone(), &vesting::InstantiateMsg { token: TOKEN.into(), team: "team".into(), start: None, end: None, rehearsal: false }, &[], "vesting", admin.clone())
             .unwrap();

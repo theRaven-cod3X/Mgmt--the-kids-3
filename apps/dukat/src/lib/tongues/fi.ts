@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Tyhjää',
 	'The first wording': 'Ensimmäinen sanamuoto',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'Annettu {0|sinetöity ääni|sinetöityä ääntä}, avattu {1}. Kukaan ei näe, miten kukin äänesti, ennen kuin äänestys on päättynyt.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Kun äänestys on päättynyt, kaikki voivat lukea, mitä äänestyslipussa on, mutta kukaan ei näe, kenen se on.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'Annettu {0|sinetöity ääni|sinetöityä ääntä}. Kukaan ei näe, miten kukin äänesti, ennen kuin äänestys on päättynyt.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Sinetöity äänesi on annettu. Uusi korvaa sen. Avaa se, kun äänestys on päättynyt.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Äänesi on annettu ja vielä suljettu. Avaa se, tai sitä ei lasketa.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Tällä lompakolla ei ole avointa peliä ketjussa.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Uusi lohko ei tullut ajoissa. Pelisi odottaa ketjussa. Yritä hetken päästä uudelleen.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Pelaa maailman {0} lyhdyt. Sen lauta {1} kertaa {2} maksaa {3} DUKT, ja {4} DUKT varataan sille ja maksuille. Käyttämättä jäävä palaa',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Solmusi ei ole vielä auki muille. Avaa se ensin Tailscale-verkossasi.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Solmusi ei ole vielä auki muille. Avaa se ensin Tailscale-verkossasi.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Avaa sinetöity äänestyslippu ilman nimeä. Kaikki voivat lukea, mitä siinä on, mutta kukaan ei näe, kenen se on'
 };

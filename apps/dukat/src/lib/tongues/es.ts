@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Abstención',
 	'The first wording': 'La primera redacción',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|voto sellado entregado|votos sellados entregados}, {1} abiertos. Nadie ve qué votó cada cual hasta que se cierra la votación.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Cuando la votación se cierra, todos pueden leer lo que hay en una papeleta, pero nadie sabe de quién es.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|voto sellado entregado|votos sellados entregados}. Nadie ve qué votó cada cual hasta que se cierra la votación.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Tu voto sellado está entregado. Otro ocuparía su lugar. Ábrelo cuando se cierre la votación.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Tu voto está entregado y sigue cerrado. Ábrelo, o no cuenta.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Esta cartera no tiene ninguna partida abierta en la cadena.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'No llegó ningún bloque nuevo a tiempo. Tu partida espera en la cadena. Inténtalo de nuevo en un momento.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jugar los faroles del mundo {0}. Su tablero de {1} por {2} cuesta {3} DUKT, y se apartan {4} DUKT para él y para las comisiones. Lo que no se usa vuelve',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tu nodo aún no está abierto a los demás. Ábrelo primero en tu red Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tu nodo aún no está abierto a los demás. Ábrelo primero en tu red Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Abrir una papeleta sellada sin nombre. Todos pueden leer lo que hay en ella, pero nadie sabe de quién es'
 };

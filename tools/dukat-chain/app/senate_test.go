@@ -27,6 +27,7 @@ import (
 	clienttx "github.com/cosmos/cosmos-sdk/client/tx"
 	xauthsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
@@ -98,13 +99,13 @@ func (d *dao) elect(members []*secp256k1.PrivKey, standing ...*secp256k1.PrivKey
 		}
 	}
 	d.until(d.election(1).Closes)
-	ballot := strings.Join(paper, ";")
+	filled := strings.Join(paper, ";")
 	for _, key := range members[:3] {
-		d.ok(d.call(key, senateCode, object{"seal": object{"election": 1, "hash": testSeal("election", 1, 1, account(key).String(), ballot)}}))
+		d.ok(d.call(key, senateCode, object{"seal": object{"election": 1, "hash": testSecret(key).Seal(filled)}}))
 	}
 	d.until(d.election(1).VotesEnd)
 	for _, key := range members[:3] {
-		d.ok(d.call(key, senateCode, object{"open": object{"election": 1, "ballot": ballot, "salt": testSalt}}))
+		d.ok(d.openBallot(ballot.Election, 1, testSecret(key), filled))
 	}
 	d.until(d.election(1).OpenedBy)
 	d.ok(d.call(d.outsider, senateCode, object{"count": object{"election": 1}}))

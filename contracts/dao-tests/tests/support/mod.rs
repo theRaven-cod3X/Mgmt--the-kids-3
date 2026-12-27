@@ -137,7 +137,7 @@ pub fn grown(count: usize) -> Dao {
         chambers: [ASSEMBLY, JURY, SENATE, CIVIC].map(String::from).to_vec(), rehearsal: true,
     });
     begin!(dao_assembly, assembly::InstantiateMsg {
-        members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "m00".into(), rules: None, founding_until: until, jury: s(JURY), senate: s(SENATE), civic: s(CIVIC), rehearsal: true,
+        members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "m00".into(), rules: None, founding_until: until, jury: s(JURY), senate: s(SENATE), civic: s(CIVIC), teller: None, rehearsal: true,
     });
     let public_key = G2Affine::from(G2Projective::generator() * key()).to_compressed().to_vec().into();
     begin!(dao_jury, jury::InstantiateMsg {
@@ -146,7 +146,7 @@ pub fn grown(count: usize) -> Dao {
     });
     begin!(dao_senate, senate::InstantiateMsg {
         members: MEMBERS.into(), assembly: ASSEMBLY.into(), timelock: TIMELOCK.into(), jury: JURY.into(), founder: "m00".into(), rules: None,
-        founding_until: until, carried: None, rehearsal: true,
+        founding_until: until, carried: None, teller: None, rehearsal: true,
     });
     let last = begin!(dao_civic, civic::InstantiateMsg {
         members: MEMBERS.into(), assembly: ASSEMBLY.into(), timelock: TIMELOCK.into(), jury: JURY.into(), senate: SENATE.into(), founder: "m00".into(),

@@ -540,7 +540,7 @@ fn a_new_chain_keeps_the_terms_the_seats_and_the_honours() {
     let code = d.app.store_code(Box::new(ContractWrapper::new_with_empty(dao_senate::execute, dao_senate::instantiate, dao_senate::query)));
     let msg = senate::InstantiateMsg {
         members: MEMBERS.into(), assembly: ASSEMBLY.into(), timelock: TIMELOCK.into(), jury: JURY.into(), founder: "m00".into(), rules: None,
-        founding_until: None, carried: Some(carried.clone()), rehearsal: true,
+        founding_until: None, carried: Some(carried.clone()), teller: None, rehearsal: true,
     };
     let next = d.app.instantiate_contract(code, a("m00"), &msg, &[], "senate", None).unwrap();
     assert_eq!(d.ask::<senate::Carried>(next.as_str(), &senate::QueryMsg::Carry {}), carried);

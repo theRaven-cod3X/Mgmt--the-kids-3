@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'غیر جانبدار',
 	'The first wording': 'پہلے الفاظ',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|مہر بند ووٹ|مہر بند ووٹ} جمع، {1} کھلے۔ ووٹنگ بند ہونے سے پہلے کوئی نہیں دیکھتا کہ کس نے کیسے ووٹ دیا۔',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'ووٹنگ بند ہونے کے بعد ہر کوئی پڑھ سکتا ہے کہ پرچی پر کیا ہے، مگر کوئی نہیں جان سکتا کہ وہ کس کی ہے۔',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|مہر بند ووٹ|مہر بند ووٹ} جمع۔ ووٹنگ بند ہونے سے پہلے کوئی نہیں دیکھتا کہ کس نے کیسے ووٹ دیا۔',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'آپ کا مہر بند ووٹ جمع ہے۔ دوسرا ووٹ اس کی جگہ لے گا۔ ووٹنگ بند ہونے پر اسے کھولیں۔',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'آپ کا ووٹ جمع ہے اور ابھی بند ہے۔ اسے کھولیں، ورنہ یہ شمار نہیں ہوگا۔',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'اس بٹوے کا چین پر کوئی کھلا کھیل نہیں۔',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'نیا بلاک وقت پر نہیں آیا۔ تمہارا کھیل چین پر انتظار کر رہا ہے۔ ذرا دیر میں دوبارہ کوشش کرو۔',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'دنیا {0} کی لالٹینیں کھیلو۔ اس کے {1} ضرب {2} تختے کی قیمت {3} DUKT ہے، اور اس کے اور فیس کے لیے {4} DUKT الگ رکھے جاتے ہیں۔ جو استعمال نہ ہو وہ واپس آتا ہے',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'آپ کا نوڈ ابھی دوسروں کے لیے کھلا نہیں ہے۔ پہلے اسے اپنے Tailscale نیٹ ورک میں کھولیں۔'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'آپ کا نوڈ ابھی دوسروں کے لیے کھلا نہیں ہے۔ پہلے اسے اپنے Tailscale نیٹ ورک میں کھولیں۔',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'نام کے بغیر ایک مہر بند پرچی کھولنا۔ ہر کوئی پڑھ سکتا ہے کہ اس پر کیا ہے، مگر کوئی نہیں جان سکتا کہ وہ کس کی ہے'
 };

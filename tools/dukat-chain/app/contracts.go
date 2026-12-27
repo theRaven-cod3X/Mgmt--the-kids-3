@@ -28,6 +28,7 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
@@ -458,6 +459,7 @@ func (a *App) startAssembly(ctx sdk.Context, state map[string]json.RawMessage) e
 		{"assembly": assembly, "members": members, "timelock": timelock, "jury": jury, "founder": f.Founder, "founding_until": until},
 		{"assembly": assembly, "members": members, "timelock": timelock, "jury": jury, "senate": senate, "founder": f.Founder, "denom": dukat.Denom},
 	}
+	six[1]["teller"], six[4]["teller"] = ballot.Address(), ballot.Address()
 	if f.Beacon != nil {
 		six[3]["beacon"] = f.Beacon
 	}

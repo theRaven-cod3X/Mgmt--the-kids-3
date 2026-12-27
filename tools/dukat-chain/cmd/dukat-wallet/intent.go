@@ -491,9 +491,11 @@ type proposalView struct {
 	Round uint8  `json:"round,omitempty"`
 	Mine  string `json:"mine,omitempty"` // this wallet's ballot in the round that is open
 	// Handed tells that this wallet's sealed ballot is in, and not opened yet.
-	Handed bool         `json:"handed,omitempty"`
-	Does   []string     `json:"does"` // the actions in words
-	Wait   *waitingView `json:"wait,omitempty"`
+	Handed bool `json:"handed,omitempty"`
+	// Shown tells that this computer opened it without a name.
+	Shown bool         `json:"shown,omitempty"`
+	Does  []string     `json:"does"` // the actions in words
+	Wait  *waitingView `json:"wait,omitempty"`
 }
 
 // waitingView is a decision in the timelock.
@@ -516,6 +518,7 @@ type view struct {
 	Staked     string          `json:"staked,omitempty"`
 	Leaving    []leavingView   `json:"leaving,omitempty"`
 	Member     bool            `json:"member"`
+	Nameless   bool            `json:"nameless,omitempty"` // opened ballots say nobody's name
 	Votes      bool            `json:"votes"`              // a member's vote counts only after some days
 	EndsFrom   uint64          `json:"endsFrom,omitempty"` // the game's server gave notice, and only "stay" stops it
 	Rules      *rulesView      `json:"rules,omitempty"`
@@ -675,10 +678,12 @@ func (c *chain) lookAtAssembly(ctx context.Context, who sdk.AccAddress, v *view)
 		Founding   bool   `json:"founding"`
 		DaySeconds uint64 `json:"day_secs"`
 		Timelock   string `json:"timelock"`
+		Teller     string `json:"teller"`
 	}
 	if err := c.ask(ctx, assemblyCode, object{"config": object{}}, &rules); err != nil {
 		return err
 	}
+	v.Nameless = rules.Teller != ""
 	v.Founding, v.DaySeconds, v.Founder = rules.Founding, rules.DaySeconds, v.Address != "" && rules.Founder == v.Address
 	treasury, err := c.balance(ctx, rules.Timelock)
 	if err != nil {

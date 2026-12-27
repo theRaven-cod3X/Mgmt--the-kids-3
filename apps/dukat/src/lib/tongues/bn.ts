@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'বিরত',
 	'The first wording': 'প্রথম বয়ান',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|সিলমোহর করা ভোট} জমা, {1}টি খোলা। ভোটাভুটি বন্ধ হওয়ার আগে কেউ দেখে না কে কীভাবে ভোট দিয়েছে।',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'ভোট শেষ হলে ব্যালটে কী আছে তা সবাই পড়তে পারে, কিন্তু সেটি কার তা কেউ জানতে পারে না।',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|সিলমোহর করা ভোট} জমা। ভোটাভুটি বন্ধ হওয়ার আগে কেউ দেখে না কে কীভাবে ভোট দিয়েছে।',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'আপনার সিলমোহর করা ভোট জমা আছে। আরেকটি দিলে তা এর জায়গা নেয়। ভোটাভুটি বন্ধ হলে এটি খুলুন।',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'আপনার ভোট জমা আছে এবং এখনো বন্ধ। এটি খুলুন, নইলে গোনা হবে না।',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'চেইনে এই ওয়ালেটের কোনো খোলা খেলা নেই।',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'সময়মতো নতুন ব্লক আসেনি। তোমার খেলা চেইনে অপেক্ষা করছে। একটু পরে আবার চেষ্টা করো।',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'জগৎ {0}-এর লণ্ঠন খেলো। তার {1} গুণ {2} বোর্ডের দাম {3} DUKT, আর তার ও ফি-র জন্য {4} DUKT আলাদা রাখা হয়। যা লাগে না তা ফিরে আসে',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'আপনার নোড এখনো অন্যদের জন্য খোলা নয়। আগে আপনার Tailscale নেটওয়ার্কে এটি খুলুন।'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'আপনার নোড এখনো অন্যদের জন্য খোলা নয়। আগে আপনার Tailscale নেটওয়ার্কে এটি খুলুন।',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'নাম ছাড়া একটি সিল করা ব্যালট খোলা। এতে কী আছে তা সবাই পড়তে পারে, কিন্তু সেটি কার তা কেউ জানতে পারে না'
 };

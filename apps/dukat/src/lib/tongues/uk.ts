@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Утриматися',
 	'The first wording': 'Перше формулювання',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'Подано {0|запечатаний голос|запечатані голоси|запечатаних голосів}, відкрито {1}. Ніхто не бачить, хто як голосував, поки голосування не закрито.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Коли голосування закрито, усі можуть прочитати, що в бюлетені, але ніхто не дізнається, чий він.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'Подано {0|запечатаний голос|запечатані голоси|запечатаних голосів}. Ніхто не бачить, хто як голосував, поки голосування не закрито.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Твій запечатаний голос подано. Наступний займе його місце. Відкрий його, коли голосування закриється.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Твій голос подано, і він ще закритий. Відкрий його, інакше він не рахується.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'У цього гаманця немає відкритої гри в ланцюгу.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Новий блок не прийшов вчасно. Твоя гра чекає в ланцюгу. Спробуй ще раз за мить.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Зіграти ліхтарі світу {0}. Його поле {1} на {2} коштує {3} DUKT, і на нього та на комісії відкладається {4} DUKT. Невикористане повернеться',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Твій вузол ще не відкритий для інших. Спершу відкрий його у своїй мережі Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Твій вузол ще не відкритий для інших. Спершу відкрий його у своїй мережі Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Відкрити запечатаний бюлетень без імені. Усі можуть прочитати, що в ньому, але ніхто не дізнається, чий він'
 };

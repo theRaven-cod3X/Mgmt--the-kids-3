@@ -38,6 +38,8 @@ export type Proposal = {
 	original?: { title: string; summary: string };
 	/** This wallet handed in a sealed ballot. */
 	handed?: boolean;
+	/** This computer opened it, without a name. */
+	shown?: boolean;
 	/** A jury found that this new code cannot wait: one vote of seven days, still by two thirds. */
 	urgent?: boolean;
 };
@@ -88,6 +90,8 @@ export type Look = {
 	staked?: string;
 	leaving?: { amount: string; until: number }[];
 	member: boolean;
+	/** An opened ballot says nobody’s name. */
+	nameless?: boolean;
 	votes: boolean;
 	/** The game's server gave notice: the membership ends then, unless the member says that they stay. */
 	endsFrom?: number;
@@ -338,7 +342,8 @@ export type Intent = {
 	/** played: what the game in this window wrote (ui/Game.svelte). dukat-wallet reads it and says what it is. */
 	body?: string;
 };
-export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
+/** `nameless`: an opened ballot, which nobody signs. */
+export type Draft = { free?: boolean; nameless?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
 
 /** The practice members (src-tauri/src/practice.rs). */

@@ -34,7 +34,7 @@
 
 <Form is="ballot" title={open ? t('The same paper again') : e.vote === 2 ? t('Your ballot for the runoff') : t('Your ballot')} go={t('Go on')} disabled={!paper} {act} {onclose}>
 	{#if open}<p class="quiet">{t('Tick what you ticked then. The chain compares it with your sealed ballot, and a wrong paper changes nothing.')}</p>
-	{:else}<p class="quiet">{e.vote === 2 ? t('One of the two for each seat.') : t('Tick everyone you find fit, as many as you like.')} {t('It goes out sealed. Until the vote closes you can hand in another one, and the last one counts.')}</p>{/if}
+	{:else}<p class="quiet">{e.vote === 2 ? t('One of the two for each seat.') : t('Tick everyone you find fit, as many as you like.')} {t('It goes out sealed. Until the vote closes you can hand in another one, and the last one counts.')}{#if app.look?.nameless} {t('Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.')}{/if}</p>{/if}
 	{#each seats as s (s)}
 		<fieldset class="paper">
 			<legend>{t('Seat {0}: {1}', s, t(names[s - 1]?.name ?? ''))}</legend>

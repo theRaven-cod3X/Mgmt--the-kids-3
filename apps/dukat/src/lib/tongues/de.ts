@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Enthalten',
 	'The first wording': 'Der erste Wortlaut',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|versiegelte Stimme|versiegelte Stimmen} abgegeben, {1} geöffnet. Bis die Abstimmung geschlossen ist, sieht niemand, wer wie gestimmt hat.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Nach dem Ende der Abstimmung können alle lesen, was auf einem Stimmzettel steht, aber niemand, wessen er ist.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|versiegelte Stimme|versiegelte Stimmen} abgegeben. Bis die Abstimmung geschlossen ist, sieht niemand, wer wie gestimmt hat.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Deine versiegelte Stimme ist abgegeben. Eine weitere ersetzt sie. Öffne sie, sobald die Abstimmung geschlossen ist.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Deine Stimme ist abgegeben und noch zu. Öffne sie, sonst zählt sie nicht.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Diese Wallet hat kein offenes Spiel auf der Chain.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Es kam rechtzeitig kein neuer Block. Dein Spiel wartet auf der Chain. Versuch es gleich noch einmal.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Die Laternen der Welt {0} spielen. Ihr Brett mit {1} mal {2} kostet {3} DUKT, und {4} DUKT werden dafür und für die Gebühren zurückgelegt. Was nicht gebraucht wird, kommt zurück',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Dein Knoten ist noch nicht für andere offen. Öffne ihn zuerst in deinem Tailscale-Netz.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Dein Knoten ist noch nicht für andere offen. Öffne ihn zuerst in deinem Tailscale-Netz.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Einen versiegelten Stimmzettel ohne Namen öffnen. Alle können lesen, was darauf steht, aber niemand, wessen er ist'
 };

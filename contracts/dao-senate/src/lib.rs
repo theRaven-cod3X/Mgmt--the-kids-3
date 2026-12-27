@@ -45,6 +45,8 @@ struct Config {
     founder: Addr,
     terms: Terms,
     rules: SenateRules,
+    #[serde(default)]
+    teller: Option<Addr>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -116,6 +118,11 @@ const ENDORSED: Map<(u32, &Addr, &Addr), ()> = Map::new("endorsed");
 /// (election, stage, voter)
 const SEALS: Map<(u32, u8, &Addr), String> = Map::new("seals");
 const OPENED: Map<(u32, u8, &Addr), ()> = Map::new("opened");
+/// (election, stage, number) → a ballot that a proof opened. Nobody can tell whose it is.
+const HIDDEN: Map<(u32, u8, &str), ()> = Map::new("hidden");
+/// How many seals one question returns at most.
+const SEALS_AT_ONCE: u32 = 500;
+const NOT_OPENING: &str = "Ballots are opened in the seven days after a vote has closed.";
 /// (election, stage) → ballots sealed and opened
 const BALLOTS: Map<(u32, u8), (u64, u64)> = Map::new("ballots");
 /// (election, stage, seat) → opened ballots that name the seat
@@ -170,6 +177,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
             founder: addr(&msg.founder)?,
             terms: Terms { started, founding_until, day_secs: day },
             rules,
+            teller: msg.teller.as_deref().map(addr).transpose()?,
         },
     )?;
     NEXT_EXTRA.save(deps.storage, &(EXTRA + 1))?;
@@ -451,6 +459,30 @@ fn seats_needed(cfg: &Config, sitting: usize, lift: bool) -> u32 {
     (if share > hair { share - hair } else { share }).to_uint_ceil().u128().max(1) as u32
 }
 
+/// Counts one opened ballot.
+fn tally(store: &mut dyn Storage, id: u32, s: u8, ballot: &str, all: &[(Addr, Candidate)], results: &[SeatResult]) -> StdResult<()> {
+    for (seat, names) in paper(ballot)? {
+        // A seat that is not up, and a runoff vote for both or neither, count for nothing.
+        let Some(r) = results.iter().find(|r| r.seat == seat) else { continue };
+        if s == 2 && (names.len() != 1 || !r.runoff.contains(&names[0])) {
+            continue;
+        }
+        let n = NAMED.may_load(store, (id, s, seat))?.unwrap_or(0);
+        NAMED.save(store, (id, s, seat), &(n + 1))?;
+        for (who, c) in all.iter().filter(|(_, c)| c.seat == seat && c.on_paper() && names.contains(&c.number)) {
+            let mut c = c.clone();
+            if s == 1 {
+                c.approvals += 1;
+            } else {
+                c.runoff_votes += 1;
+            }
+            CANDIDATES.save(store, (id, who), &c)?;
+        }
+    }
+    BALLOTS.update(store, (id, s), |b| -> StdResult<_> { b.map(|(all, n)| (all, n + 1)).ok_or_else(|| refused("no ballots")) })?;
+    Ok(())
+}
+
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
 pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> StdResult<Response> {
     let mut cfg = CONFIG.load(deps.storage)?;
@@ -563,6 +595,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             if !SEALS.has(deps.storage, (id, s, &me)) {
                 let (sealed, opened) = BALLOTS.may_load(deps.storage, (id, s))?.unwrap_or_default();
+                if cfg.teller.is_some() && sealed >= MOST_HIDDEN {
+                    return Err(refused(FULL));
+                }
                 BALLOTS.save(deps.storage, (id, s), &(sealed + 1, opened))?;
             }
             SEALS.save(deps.storage, (id, s, &me), &hash)?;
@@ -573,8 +608,11 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             let all = candidates(deps.storage, id)?;
             let results = results(deps.storage, id, &e, &all, now)?;
             let Stage::Opening { stage: s } = stage(&e, &results, false, now) else {
-                return Err(refused("Ballots are opened in the seven days after a vote has closed."));
+                return Err(refused(NOT_OPENING));
             };
+            if cfg.teller.is_some() {
+                return Err(refused(HIDDEN_ONLY));
+            }
             let sealed = SEALS.may_load(deps.storage, (id, s, &me))?.ok_or_else(|| refused("You have no sealed ballot here."))?;
             if OPENED.has(deps.storage, (id, s, &me)) {
                 return Err(refused("Your ballot is open already."));
@@ -582,26 +620,26 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if !salt_ok(&salt) || seal("election", id.into(), s, me.as_str(), &ballot, &salt) != sealed {
                 return Err(refused("This does not open your sealed ballot."));
             }
-            for (seat, names) in paper(&ballot)? {
-                // A seat that is not up, and a runoff vote for both or neither, count for nothing.
-                let Some(r) = results.iter().find(|r| r.seat == seat) else { continue };
-                if s == 2 && (names.len() != 1 || !r.runoff.contains(&names[0])) {
-                    continue;
-                }
-                let n = NAMED.may_load(deps.storage, (id, s, seat))?.unwrap_or(0);
-                NAMED.save(deps.storage, (id, s, seat), &(n + 1))?;
-                for (who, c) in all.iter().filter(|(_, c)| c.seat == seat && c.on_paper() && names.contains(&c.number)) {
-                    let mut c = c.clone();
-                    if s == 1 {
-                        c.approvals += 1;
-                    } else {
-                        c.runoff_votes += 1;
-                    }
-                    CANDIDATES.save(deps.storage, (id, who), &c)?;
-                }
-            }
+            tally(deps.storage, id, s, &ballot, &all, &results)?;
             OPENED.save(deps.storage, (id, s, &me), &())?;
-            BALLOTS.update(deps.storage, (id, s), |b| -> StdResult<_> { b.map(|(all, n)| (all, n + 1)).ok_or_else(|| refused("no ballots")) })?;
+            Ok(done("open"))
+        }
+        ExecuteMsg::OpenHidden { election: id, stage: s, once, ballot } => {
+            if Some(&me) != cfg.teller.as_ref() {
+                return Err(refused("Only the chain's teller opens ballots without a name."));
+            }
+            let e = election(deps.storage, &cfg, id)?;
+            let all = candidates(deps.storage, id)?;
+            let results = results(deps.storage, id, &e, &all, now)?;
+            if stage(&e, &results, false, now) != (Stage::Opening { stage: s }) {
+                return Err(refused(NOT_OPENING));
+            }
+            let (sealed, opened) = BALLOTS.may_load(deps.storage, (id, s))?.unwrap_or_default();
+            if HIDDEN.has(deps.storage, (id, s, &once)) || opened >= sealed {
+                return Err(refused("This ballot is open already."));
+            }
+            tally(deps.storage, id, s, &ballot, &all, &results)?;
+            HIDDEN.save(deps.storage, (id, s, &once), &())?;
             Ok(done("open"))
         }
         ExecuteMsg::Draw { election: id, stage: s, signature } => {
@@ -910,6 +948,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 seated: seated(deps.storage, term)?.len() as u32,
                 terms: cfg.terms,
                 rules: cfg.rules,
+                teller: cfg.teller.map(String::from),
             })
         }
         QueryMsg::Seats { term: which } => {
@@ -959,6 +998,21 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 opened: [1, 2].map(|s| OPENED.has(deps.storage, (id, s, &who))),
             })
         }
+        QueryMsg::ClosedSeals { election: id, stage: s, start_after, limit } => {
+            let e = election(deps.storage, &cfg, id)?;
+            let results = results(deps.storage, id, &e, &candidates(deps.storage, id)?, now)?;
+            if stage(&e, &results, false, now) != (Stage::Opening { stage: s }) {
+                return Err(refused(NOT_OPENING));
+            }
+            let after = start_after.map(|a| deps.api.addr_validate(&a)).transpose()?;
+            let seals: Vec<(Addr, String)> = SEALS
+                .prefix((id, s))
+                .range(deps.storage, after.as_ref().map(Bound::exclusive), None, Order::Ascending)
+                .take(limit.unwrap_or(SEALS_AT_ONCE).min(SEALS_AT_ONCE) as usize)
+                .collect::<StdResult<_>>()?;
+            to_json_binary(&seals)
+        }
+        QueryMsg::Opened { election, stage, once } => to_json_binary(&HIDDEN.has(deps.storage, (election, stage, &once))),
         QueryMsg::Endorsed { election, candidate, member } => {
             let (c, m) = (deps.api.addr_validate(&candidate)?, deps.api.addr_validate(&member)?);
             to_json_binary(&ENDORSED.has(deps.storage, (election, &c, &m)))
@@ -1065,6 +1119,7 @@ mod tests {
             founder: Addr::unchecked("a"),
             terms: Terms { started: 0, founding_until: 1, day_secs: 60 },
             rules: SenateRules::charter(),
+            teller: None,
         };
         assert_eq!([27, 26, 3, 2, 1].map(|n| seats_needed(&cfg, n, false)), [18, 18, 2, 2, 1]);
         assert_eq!([27, 3, 1].map(|n| seats_needed(&cfg, n, true)), [14, 2, 1]);

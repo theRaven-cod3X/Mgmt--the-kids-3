@@ -1,0 +1,34 @@
+syntax = "proto3";
+package pip.ballot.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot";
+
+// The teller of secret ballots (docs/SECRET-BALLOTS.md): it counts a ballot once somebody proves that it is one of those that
+// members sealed, and nobody learns whose it is.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // OpenBallot opens one. Its transaction has no fee, no sender and no signature: the proof stands for them.
+  rpc OpenBallot(MsgOpenBallot) returns (MsgOpenBallotResponse);
+}
+
+message MsgOpenBallot {
+  option (cosmos.msg.v1.signer) = "teller";
+  option (amino.name) = "pip/OpenBallot";
+  // Always the teller itself, so that the message says nothing about who sends it.
+  string teller = 1;
+  // "election", or "proposal" for a recall or a censure.
+  string vote = 2;
+  uint64 id = 3;
+  // 1, or 2 for the runoff of an election.
+  uint32 stage = 4;
+  // What was sealed: seats and candidates such as "3=1,4;14=", or yes, no or abstain.
+  string paper = 5;
+  // A number that each sealed ballot has once, and that leads back to none of them.
+  bytes once = 6;
+  bytes proof = 7;
+}
+
+message MsgOpenBallotResponse {}

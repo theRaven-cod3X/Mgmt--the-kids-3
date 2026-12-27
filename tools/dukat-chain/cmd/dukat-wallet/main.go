@@ -856,6 +856,11 @@ func (p *program) carry(ctx context.Context, wallet string, in intent, words str
 			return nil, err
 		}
 	}
+	if tx, err := c.unnamed(ctx, in); err != nil {
+		return nil, err
+	} else if tx != nil {
+		return nil, p.carryBallot(ctx, w, c, tx, in, voteKey(c.ChainID, who.String(), in))
+	}
 	msgs, err := c.messages(ctx, who, in)
 	if err != nil {
 		return nil, err
@@ -907,6 +912,29 @@ func (p *program) carry(ctx context.Context, wallet string, in intent, words str
 	fmt.Printf("Done, in block %d.\n  %s\n", res.Height, hash)
 	out := object{}
 	return out, c.answered(res, out)
+}
+
+// carryBallot sends an opened ballot, which nobody signs.
+func (p *program) carryBallot(ctx context.Context, w *wallets, c *chain, tx []byte, in intent, key string) error {
+	words, err := c.unnamedWords(ctx, in)
+	if err != nil {
+		return err
+	}
+	w.say("\n%s\n  fee      none\n  chain    %s, test coins", words, c.ChainID)
+	if answer, err := w.read("\nSend it? Type yes: "); err != nil || !strings.EqualFold(answer, "yes") {
+		return errors.New("nothing was sent")
+	}
+	hash, err := c.sendBallot(p.dir, key, tx)
+	if err != nil {
+		return err
+	}
+	w.say("Sent. Waiting for the next block.")
+	res, err := c.wait(ctx, hash)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Done, in block %d.\n  %s\n", res.Height, hash)
+	return openedOne(p.dir, key)
 }
 
 // printable takes out what a terminal would obey instead of show. Other people write the names and titles.

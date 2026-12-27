@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Abstenção',
 	'The first wording': 'A primeira redação',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|voto selado entregue|votos selados entregues}, {1} abertos. Ninguém vê como cada pessoa votou antes de a votação fechar.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Depois de fechada a votação, todos podem ler o que está num boletim, mas ninguém sabe de quem é.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|voto selado entregue|votos selados entregues}. Ninguém vê como cada pessoa votou antes de a votação fechar.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'O teu voto selado está entregue. Outro toma o seu lugar. Abre-o quando a votação fechar.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'O teu voto está entregue e ainda fechado. Abre-o, ou não conta.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Esta carteira não tem nenhum jogo aberto na cadeia.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Não chegou nenhum bloco novo a tempo. O teu jogo espera na cadeia. Tenta de novo daqui a pouco.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jogar as lanternas do mundo {0}. O seu tabuleiro de {1} por {2} custa {3} DUKT, e {4} DUKT ficam de parte para ele e para as taxas. O que não se usa volta',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'O teu nó ainda não está aberto aos outros. Abre-o primeiro na tua rede Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'O teu nó ainda não está aberto aos outros. Abre-o primeiro na tua rede Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Abrir um boletim selado sem nome. Todos podem ler o que está nele, mas ninguém sabe de quem é'
 };

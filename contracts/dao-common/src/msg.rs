@@ -201,6 +201,10 @@ pub mod assembly {
         /// The common life, which says when the Games' truce holds.
         #[serde(default)]
         pub civic: Option<String>,
+        /// The part of the chain that opens sealed ballots without saying whose they are (tools/dukat-chain/ballot). With one,
+        /// a seal is a number that only a proof opens, and nobody opens their own ballot in their own name.
+        #[serde(default)]
+        pub teller: Option<String>,
         #[serde(default)]
         pub rehearsal: bool,
     }
@@ -239,6 +243,8 @@ pub mod assembly {
         Seal { id: u64, hash: String },
         /// Opens one's sealed ballot once the vote has closed. `salt` is the secret of the seal.
         Open { id: u64, choice: Choice, salt: String },
+        /// The teller only: a proof has opened one of the sealed ballots. `once` is a number that each ballot has once.
+        OpenHidden { id: u64, once: String, choice: Choice },
         /// The Senate only: the proposer took a senator's wording. The actions stay as they were proposed.
         Amend { id: u64, by: String, title: String, summary: String, link: Option<String> },
     }
@@ -257,6 +263,12 @@ pub mod assembly {
         /// The seal of a member's ballot on a recall, while it is not open.
         #[returns(Option<String>)]
         Sealed { id: u64, voter: String },
+        /// Every member's seal once a secret vote has closed, by address. From then on they stay as they are.
+        #[returns(Vec<(String, String)>)]
+        ClosedSeals { id: u64, start_after: Option<String>, limit: Option<u32> },
+        /// Was a ballot with this number opened?
+        #[returns(bool)]
+        Opened { id: u64, once: String },
     }
 
     #[cw_serde]
@@ -272,6 +284,8 @@ pub mod assembly {
         pub senate: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub civic: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub teller: Option<String>,
     }
 
     #[cw_serde]
@@ -729,6 +743,10 @@ pub mod senate {
         /// The chain before: its terms go on, and whoever sat keeps the seat.
         #[serde(default)]
         pub carried: Option<Carried>,
+        /// The part of the chain that opens sealed ballots without saying whose they are (tools/dukat-chain/ballot). With one,
+        /// a seal is a number that only a proof opens, and nobody opens their own ballot in their own name.
+        #[serde(default)]
+        pub teller: Option<String>,
         #[serde(default)]
         pub rehearsal: bool,
     }
@@ -785,6 +803,8 @@ pub mod senate {
         /// it while the vote is open.
         Seal { election: u32, hash: String },
         Open { election: u32, ballot: String, salt: String },
+        /// The teller only: a proof has opened one of the sealed ballots. `once` is a number that each ballot has once.
+        OpenHidden { election: u32, stage: u8, once: String, ballot: String },
         /// Anyone brings the beacon's round that breaks a tie.
         Draw { election: u32, stage: u8, signature: Binary },
         /// Anyone, once the count is final: the winners get their seats.
@@ -838,6 +858,12 @@ pub mod senate {
         Election { id: u32 },
         #[returns(BallotResponse)]
         Ballot { election: u32, voter: String },
+        /// Every member's seal once the vote has closed, by address. From then on they stay as they are.
+        #[returns(Vec<(String, String)>)]
+        ClosedSeals { election: u32, stage: u8, start_after: Option<String>, limit: Option<u32> },
+        /// Was a ballot with this number opened?
+        #[returns(bool)]
+        Opened { election: u32, stage: u8, once: String },
         #[returns(bool)]
         Endorsed { election: u32, candidate: String, member: String },
         #[returns(OpinionResponse)]
@@ -863,6 +889,8 @@ pub mod senate {
         pub term_ends: u64,
         pub seated: u32,
         pub rules: SenateRules,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub teller: Option<String>,
     }
     #[cw_serde]
     pub struct SeatResponse {

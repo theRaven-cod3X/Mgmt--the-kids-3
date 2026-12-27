@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Wstrzymanie się',
 	'The first wording': 'Pierwsze brzmienie',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'W środku {0|zapieczętowany głos|zapieczętowane głosy|zapieczętowanych głosów}, otwartych {1}. Nikt nie widzi, kto jak głosował, dopóki głosowanie się nie zamknie.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Po zamknięciu głosowania każdy może przeczytać, co jest na karcie, ale nikt się nie dowie, czyja ona jest.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'W środku {0|zapieczętowany głos|zapieczętowane głosy|zapieczętowanych głosów}. Nikt nie widzi, kto jak głosował, dopóki głosowanie się nie zamknie.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Twój zapieczętowany głos jest oddany. Kolejny go zastąpi. Otwórz go po zamknięciu głosowania.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Twój głos jest oddany i wciąż zamknięty. Otwórz go, inaczej się nie liczy.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Ten portfel nie ma otwartej gry na łańcuchu.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nowy blok nie przyszedł na czas. Twoja gra czeka na łańcuchu. Spróbuj ponownie za chwilę.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zagrać lampiony świata {0}. Jego plansza {1} na {2} kosztuje {3} DUKT, a na nią i na opłaty odkłada się {4} DUKT. To, co nie zostanie użyte, wraca',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Twój węzeł nie jest jeszcze otwarty dla innych. Najpierw otwórz go w swojej sieci Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Twój węzeł nie jest jeszcze otwarty dla innych. Najpierw otwórz go w swojej sieci Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Otworzyć zapieczętowaną kartę bez nazwiska. Każdy może przeczytać, co na niej jest, ale nikt się nie dowie, czyja ona jest'
 };

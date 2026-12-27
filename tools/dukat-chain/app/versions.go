@@ -78,4 +78,7 @@ var versions = []step{
 	{name: "doors-to-knock-at"},
 	// Once a day Beep does something small to the first planet, as the validators' AIs choose (../realm/event.go).
 	{name: "beeps-day"},
+	// Sealed ballots are opened with a proof and without a name (../ballot, teller.go). Only a new chain has them, because the
+	// contracts take them from the first block on.
+	{name: "ballots-without-names"},
 }

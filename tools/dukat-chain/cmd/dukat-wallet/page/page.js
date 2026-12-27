@@ -1,7 +1,7 @@
 // The wallet's page: coins, stake and the Assembly.
 import { $, ask, begin, block, el, nice, number, page, press, replace, sends } from './keplr.js';
 import { reviewButton, showJuries, urgentButton } from './jury.js';
-import { form, openSealed, remembers, sealed } from './forms.js';
+import { NAMELESS, form, opened, openSealed, remembers, sealed } from './forms.js';
 
 let seen = null; // the last answer to "look"
 let ahead = 0; // how far the chain's clock is from this computer's, in seconds
@@ -138,8 +138,10 @@ function proposalCard(p) {
     if (p.state === 'voting' && seen.votes) for (const [choice, words, look] of [['yes', 'Seal a yes', 'go'], ['no', 'Seal a no', 'cancel'], ['abstain', 'Abstain, sealed', '']]) {
       acts.append(el('button', { textContent: words, className: look, onclick: (e) => press(...sealed(b, choice))(e) }));
     }
-    if (p.state === 'opening' && p.handed && !p.mine) acts.append(el('button', { textContent: 'Open my ballot', className: 'go', onclick: openSealed(b) }));
-    if (p.handed && !p.mine) card.append(el('p', { className: 'quiet', textContent: 'Your sealed ballot is in.' + (remembers(b) ? ' This browser knows what is on it.' : ' It was sealed somewhere else, and only that browser or program can open it.') + (p.state === 'voting' ? ' Another one takes its place.' : '') }));
+    if (p.state === 'opening' && p.handed && !p.mine && !opened(b)) acts.append(el('button', { textContent: 'Open my ballot', className: 'go', onclick: openSealed(b) }));
+    if (p.state === 'voting' && seen.votes && seen.nameless) card.append(el('p', { className: 'quiet small', textContent: NAMELESS }));
+    if (p.handed && opened(b)) card.append(el('p', { className: 'quiet', textContent: 'Your ballot is open and counts.' }));
+    else if (p.handed && !p.mine) card.append(el('p', { className: 'quiet', textContent: 'Your sealed ballot is in.' + (remembers(b) ? ' This browser knows what is on it.' : ' It was sealed somewhere else, and only that browser or program can open it.') + (p.state === 'voting' ? ' Another one takes its place.' : '') }));
   } else if (p.state === 'voting') {
     if (p.mine) card.append(el('p', { className: 'quiet', textContent: 'You voted ' + p.mine + '. A ballot is final.' }));
     else if (seen.votes) {

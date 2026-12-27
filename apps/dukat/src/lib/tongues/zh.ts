@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': '弃权',
 	'The first wording': '最初的措辞',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '已收到 {0|张密封选票}，已打开 {1} 张。投票结束前，没有人能看到谁投了什么。',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': '投票结束后，人人都能看到选票上的内容，但没有人知道是谁的。',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '已收到 {0|张密封选票}。投票结束前，没有人能看到谁投了什么。',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': '你的密封选票已收到。再投一张会取代它。投票结束后请打开它。',
 	'Your ballot is in and still closed. Open it, or it does not count.': '你的选票已收到，但还没打开。请打开它，否则不算数。',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': '这个钱包在链上没有进行中的游戏。',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新区块没有及时到来。你的游戏在链上等着。请稍后再试。',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '玩世界 {0} 的灯笼。它 {1} 乘 {2} 的棋盘费用是 {3} DUKT，为它和手续费留出 {4} DUKT。没用完的会退回',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': '你的节点还没有向其他人开放。请先在你的 Tailscale 网络中打开它。'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': '你的节点还没有向其他人开放。请先在你的 Tailscale 网络中打开它。',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': '不留名字地打开一张密封的选票。人人都能看到上面的内容，但没有人知道是谁的'
 };

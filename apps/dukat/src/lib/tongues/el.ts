@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Αποχή',
 	'The first wording': 'Η πρώτη διατύπωση',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'Μέσα {0|σφραγισμένη ψήφος|σφραγισμένες ψήφοι}, ανοιγμένες {1}. Κανείς δεν βλέπει τι ψήφισε ο καθένας πριν κλείσει η ψηφοφορία.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Όταν κλείσει η ψηφοφορία, όλοι μπορούν να διαβάσουν τι γράφει ένα ψηφοδέλτιο, αλλά κανείς ποιανού είναι.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'Μέσα {0|σφραγισμένη ψήφος|σφραγισμένες ψήφοι}. Κανείς δεν βλέπει τι ψήφισε ο καθένας πριν κλείσει η ψηφοφορία.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Η σφραγισμένη ψήφος σου είναι μέσα. Μια άλλη παίρνει τη θέση της. Άνοιξέ την όταν κλείσει η ψηφοφορία.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Η ψήφος σου είναι μέσα και ακόμα κλειστή. Άνοιξέ την, αλλιώς δεν μετρά.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Αυτό το πορτοφόλι δεν έχει ανοιχτό παιχνίδι στην αλυσίδα.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Δεν ήρθε εγκαίρως νέο μπλοκ. Το παιχνίδι σου περιμένει στην αλυσίδα. Δοκίμασε ξανά σε λίγο.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Παίξε τα φανάρια του κόσμου {0}. Το ταμπλό του {1} επί {2} κοστίζει {3} DUKT, και {4} DUKT μπαίνουν στην άκρη για αυτό και για τα τέλη. Ό,τι δεν χρησιμοποιηθεί επιστρέφει',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Ο κόμβος σου δεν είναι ακόμη ανοιχτός στους άλλους. Άνοιξέ τον πρώτα στο δίκτυό σου Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Ο κόμβος σου δεν είναι ακόμη ανοιχτός στους άλλους. Άνοιξέ τον πρώτα στο δίκτυό σου Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Άνοιγμα σφραγισμένου ψηφοδελτίου χωρίς όνομα. Όλοι μπορούν να διαβάσουν τι γράφει, αλλά κανείς ποιανού είναι'
 };

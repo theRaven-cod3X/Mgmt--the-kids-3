@@ -481,6 +481,20 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		}
 		return d, err
 	})
+	// A sealed ballot is opened by a proof that this program makes, and Keplr has nothing to sign. Without an answer the chain
+	// opens ballots by name, as any other transaction.
+	answer("POST /api/ballot", func(r *http.Request, c *chain) (any, error) {
+		var ask wish
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		tx, err := c.unnamed(r.Context(), ask.Intent)
+		if err != nil || tx == nil {
+			return object{}, err
+		}
+		hash, err := c.broadcast(tx)
+		return object{"hash": hash}, err
+	})
 	// The desktop app reads, prices and signs it itself (desktop.go).
 	answer("POST /api/write", func(r *http.Request, c *chain) (any, error) {
 		var ask wish

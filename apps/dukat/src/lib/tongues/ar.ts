@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'امتناع',
 	'The first wording': 'الصياغة الأولى',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'سُلّم {0|صوت مختوم|أصوات مختومة|صوتًا مختومًا}، وفُتح {1}. لا يرى أحد كيف صوّت أحد قبل إغلاق التصويت.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'بعد إغلاق التصويت يمكن للجميع قراءة ما في البطاقة، ولا أحد يعرف لمن هي.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'سُلّم {0|صوت مختوم|أصوات مختومة|صوتًا مختومًا}. لا يرى أحد كيف صوّت أحد قبل إغلاق التصويت.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'سُلّم صوتك المختوم. ويحل محله أي صوت لاحق. افتحه بعد إغلاق التصويت.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'سُلّم صوتك وما زال مغلقًا. افتحه وإلا فلن يُحتسب.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'ليس لهذه المحفظة لعبة مفتوحة على السلسلة.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'لم تصل كتلة جديدة في الوقت المناسب. لعبتك تنتظر على السلسلة. حاول مرة أخرى بعد لحظة.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'العب فوانيس العالم {0}. لوحته {1} في {2} ثمنها {3} DUKT، ويوضع جانبًا {4} DUKT لها وللرسوم. وما لا يُستخدم يعود',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'عقدتك ليست مفتوحة للآخرين بعد. افتحها أولًا في شبكة Tailscale الخاصة بك.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'عقدتك ليست مفتوحة للآخرين بعد. افتحها أولًا في شبكة Tailscale الخاصة بك.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'فتح بطاقة مختومة بلا اسم. يمكن للجميع قراءة ما فيها، ولا أحد يعرف لمن هي'
 };

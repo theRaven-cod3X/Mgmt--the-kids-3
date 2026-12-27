@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Abstain',
 	'The first wording': 'Ang mga unang salita',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|selyadong balota} ang naibigay, {1} ang bukas. Walang nakakakita kung paano bumoto ang sinuman bago magsara ang botohan.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Kapag sarado na ang botohan, mababasa ng lahat kung ano ang nasa balota, pero walang makakaalam kung kanino ito.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|selyadong balota} ang naibigay. Walang nakakakita kung paano bumoto ang sinuman bago magsara ang botohan.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Naibigay na ang selyadong balota mo. Papalitan ito ng susunod mong ibibigay. Buksan ito pagkasara ng botohan.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Naibigay na ang balota mo at sarado pa. Buksan ito, kung hindi ay hindi ito bibilangin.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Walang bukas na laro sa chain ang wallet na ito.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Walang bagong block na dumating sa oras. Naghihintay sa chain ang laro mo. Subukan muli maya-maya.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Laruin ang mga parol ng mundong {0}. Ang board nitong {1} por {2} ay {3} DUKT, at {4} DUKT ang itinatabi para rito at sa mga bayad. Bumabalik ang hindi nagamit',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Hindi pa bukas sa iba ang node mo. Buksan muna ito sa iyong Tailscale network.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Hindi pa bukas sa iba ang node mo. Buksan muna ito sa iyong Tailscale network.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Buksan ang isang selyadong balota nang walang pangalan. Mababasa ng lahat kung ano ang nasa loob, pero walang makakaalam kung kanino ito'
 };

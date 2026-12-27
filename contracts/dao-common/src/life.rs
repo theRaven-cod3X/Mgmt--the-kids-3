@@ -223,6 +223,11 @@ pub fn seal(vote: &str, id: u64, stage: u8, voter: &str, ballot: &str, salt: &st
     let text = format!("{vote}\n{id}\n{stage}\n{voter}\n{ballot}\n{salt}");
     Sha256::digest(text).iter().map(|b| format!("{b:02x}")).collect()
 }
+/// What a member hears who would open a ballot in their own name, where the chain has a teller.
+pub const HIDDEN_ONLY: &str = "On this chain a proof opens a ballot, and nobody learns whose it is.";
+/// How many ballots a teller can count in one vote (depth in tools/dukat-chain/ballot).
+pub const MOST_HIDDEN: u64 = 65_536;
+pub const FULL: &str = "This vote holds as many secret ballots as can be counted.";
 /// A salt is 32 random bytes in hex: with less, somebody could try every ballot against the seal.
 pub fn salt_ok(salt: &str) -> bool {
     crate::checksum_ok(salt)

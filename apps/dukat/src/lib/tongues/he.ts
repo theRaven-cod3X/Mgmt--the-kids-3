@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'נמנע',
 	'The first wording': 'הניסוח הראשון',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'נמסרו {0|קול חתום|קולות חתומים}, נפתחו {1}. אף אחד לא רואה איך הצביעו לפני שההצבעה נסגרת.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'אחרי שההצבעה נסגרת כולם יכולים לקרוא מה כתוב בפתק, ואיש לא יודע של מי הוא.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'נמסרו {0|קול חתום|קולות חתומים}. אף אחד לא רואה איך הצביעו לפני שההצבעה נסגרת.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'הקול החתום שלך נמסר. קול נוסף יתפוס את מקומו. צריך לפתוח אותו אחרי שההצבעה נסגרת.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'הקול שלך נמסר ועדיין סגור. צריך לפתוח אותו, אחרת הוא לא נספר.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'לארנק הזה אין משחק פתוח בשרשרת.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'לא הגיע בלוק חדש בזמן. המשחק שלך מחכה בשרשרת. אפשר לנסות שוב בעוד רגע.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'לשחק את הפנסים של העולם {0}. הלוח שלו, {1} על {2}, עולה {3} DUKT, ו‑{4} DUKT מונחים בצד עבורו ועבור העמלות. מה שלא נוצל חוזר',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'הצומת שלך עדיין לא פתוח לאחרים. צריך לפתוח אותו קודם ברשת Tailscale שלך.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'הצומת שלך עדיין לא פתוח לאחרים. צריך לפתוח אותו קודם ברשת Tailscale שלך.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'פתיחת פתק חתום בלי שם. כולם יכולים לקרוא מה כתוב בו, ואיש לא יודע של מי הוא'
 };

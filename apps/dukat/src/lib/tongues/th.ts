@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'งดออกเสียง',
 	'The first wording': 'ถ้อยคำแรก',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'ได้รับ {0|บัตรปิดผนึก} เปิดแล้ว {1} ไม่มีใครเห็นว่าใครลงคะแนนอย่างไรก่อนปิดการลงคะแนน',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'เมื่อปิดการลงคะแนนแล้ว ทุกคนอ่านได้ว่าในบัตรมีอะไร แต่ไม่มีใครรู้ว่าเป็นของใคร',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'ได้รับ {0|บัตรปิดผนึก} ไม่มีใครเห็นว่าใครลงคะแนนอย่างไรก่อนปิดการลงคะแนน',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'ได้รับบัตรปิดผนึกของคุณแล้ว บัตรใบใหม่จะแทนที่ใบนี้ เปิดบัตรเมื่อปิดการลงคะแนนแล้ว',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'ได้รับบัตรของคุณแล้วและยังปิดอยู่ เปิดบัตร ไม่เช่นนั้นจะไม่ถูกนับ',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'กระเป๋านี้ไม่มีเกมที่เปิดอยู่บนเชน',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'ไม่มีบล็อกใหม่มาทันเวลา เกมของคุณรออยู่บนเชน ลองอีกครั้งในอีกสักครู่',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'เล่นโคมไฟของโลก {0} กระดาน {1} คูณ {2} ราคา {3} DUKT และกันไว้ {4} DUKT สำหรับกระดานและค่าธรรมเนียม ส่วนที่ไม่ได้ใช้จะคืนกลับมา',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'โหนดของคุณยังไม่เปิดให้เครื่องอื่น เปิดในเครือข่าย Tailscale ของคุณก่อน'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'โหนดของคุณยังไม่เปิดให้เครื่องอื่น เปิดในเครือข่าย Tailscale ของคุณก่อน',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'เปิดบัตรที่ปิดผนึกโดยไม่มีชื่อ ทุกคนอ่านได้ว่าในบัตรมีอะไร แต่ไม่มีใครรู้ว่าเป็นของใคร'
 };

@@ -188,7 +188,7 @@ func (m *practiceMember) next(v *view, ours map[string]bool) (all []step) {
 			}
 			add(fmt.Sprintf("votes %s on proposal %d", vote.Choice, p.ID), vote)
 		case "opening":
-			if p.Handed {
+			if p.Handed && !p.Shown {
 				add(fmt.Sprintf("opens the ballot on proposal %d", p.ID), intent{Do: "open_vote", ID: p.ID})
 			}
 		}
@@ -535,6 +535,16 @@ func (w *crowd) act(ctx context.Context, c *chain, m *practiceMember, in intent)
 		if err := c.secret(ctx, s, w.dir, who, &in); err != nil {
 			return "", err
 		}
+	}
+	if tx, err := c.unnamed(ctx, in); err != nil {
+		return "", err
+	} else if tx != nil {
+		key := voteKey(c.ChainID, m.Address, in)
+		hash, err := c.sendBallot(w.dir, key, tx)
+		if err != nil {
+			return "", err
+		}
+		return hash, openedOne(w.dir, key)
 	}
 	msgs, err := c.messages(ctx, who, in)
 	if err != nil {

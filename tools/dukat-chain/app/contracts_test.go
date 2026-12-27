@@ -17,6 +17,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
@@ -91,14 +92,14 @@ func (d *dao) adopt() {
 	for _, key := range voters {
 		vote := object{"vote": object{"id": d.proposals, "choice": "yes"}}
 		if p.Kind == "recall" { // a secret ballot
-			vote = object{"seal": object{"id": d.proposals, "hash": testSeal("proposal", d.proposals, 1, account(key).String(), "yes")}}
+			vote = object{"seal": object{"id": d.proposals, "hash": testSecret(key).Seal("yes")}}
 		}
 		d.ok(d.call(key, assemblyCode, vote))
 	}
 	d.block(14*day, nil)
 	if p.Kind == "recall" {
 		for _, key := range voters {
-			d.ok(d.call(key, assemblyCode, object{"open": object{"id": d.proposals, "choice": "yes", "salt": testSalt}}))
+			d.ok(d.openBallot(ballot.Proposal, uint64(d.proposals), testSecret(key), "yes"))
 		}
 	}
 	d.ok(d.call(d.founder, assemblyCode, object{"queue": object{"id": d.proposals}}))

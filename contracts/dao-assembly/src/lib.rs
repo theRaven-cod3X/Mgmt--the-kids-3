@@ -31,7 +31,7 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::assembly::*;
-use dao_common::life::{salt_ok, seal, OPENING_DAYS};
+use dao_common::life::{salt_ok, seal, FULL, HIDDEN_ONLY, MOST_HIDDEN, OPENING_DAYS};
 use dao_common::msg::{civic, members, senate, timelock};
 use dao_common::{checksum_ok, day_secs, initiative_threshold, passed, Action, Kind, TimelockRules, Verdict, VoteRules, HANDOVER, URGENT_VOTING_DAYS};
 use serde::{Deserialize, Serialize};
@@ -52,6 +52,8 @@ struct Config {
     day_secs: u64,
     senate: Option<Addr>,
     civic: Option<Addr>,
+    #[serde(default)]
+    teller: Option<Addr>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -114,6 +116,10 @@ const NEXT: Item<u64> = Item::new("next");
 const ENDORSED: Map<(u64, &Addr), ()> = Map::new("endorsed");
 const BALLOTS: Map<(u64, u8, &Addr), Choice> = Map::new("ballots");
 const SEALS: Map<(u64, &Addr), String> = Map::new("seals");
+/// (proposal, number) → a ballot that a proof opened. Nobody can tell whose it is.
+const HIDDEN: Map<(u64, &str), ()> = Map::new("hidden");
+/// How many seals one question returns at most.
+const SEALS_AT_ONCE: u32 = 500;
 
 fn refused(why: impl Into<String>) -> StdError {
     StdError::generic_err(why)
@@ -143,6 +149,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
             day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
             senate: msg.senate.map(|a| deps.api.addr_validate(&a)).transpose()?,
             civic: msg.civic.map(|a| deps.api.addr_validate(&a)).transpose()?,
+            teller: msg.teller.map(|a| deps.api.addr_validate(&a)).transpose()?,
         },
     )?;
     NEXT.save(deps.storage, &1)?;
@@ -392,6 +399,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 p.rounds[0].electorate = Some(electorate(deps.as_ref(), &cfg, opens)?);
             }
             let first = !SEALS.has(deps.storage, (id, &info.sender));
+            if first && cfg.teller.is_some() && p.sealed >= MOST_HIDDEN {
+                return Err(refused(FULL));
+            }
             SEALS.save(deps.storage, (id, &info.sender), &hash)?;
             p.sealed += u64::from(first);
             let msgs = took_part(deps.as_ref(), &cfg, &info.sender, Some(&mut p.rounds[0]))?;
@@ -402,6 +412,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             let mut p = PROPOSALS.load(deps.storage, id)?;
             if status(deps.as_ref(), &cfg, &p, now)? != Status::Opening {
                 return Err(refused("Ballots are opened in the seven days after a secret vote has closed."));
+            }
+            if cfg.teller.is_some() {
+                return Err(refused(HIDDEN_ONLY));
             }
             let sealed = SEALS.may_load(deps.storage, (id, &info.sender))?.ok_or_else(|| refused("You have no sealed ballot here."))?;
             let word = match choice {
@@ -415,6 +428,23 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             SEALS.remove(deps.storage, (id, &info.sender));
             let ballot = p.ballot(1);
             BALLOTS.save(deps.storage, (id, ballot, &info.sender), &choice)?;
+            p.opened += 1;
+            count(&mut p.rounds[0], choice);
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_attribute("action", "open").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::OpenHidden { id, once, choice } => {
+            if Some(&info.sender) != cfg.teller.as_ref() {
+                return Err(refused("Only the chain's teller opens ballots without a name."));
+            }
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            if status(deps.as_ref(), &cfg, &p, now)? != Status::Opening {
+                return Err(refused("Ballots are opened in the seven days after a secret vote has closed."));
+            }
+            if HIDDEN.has(deps.storage, (id, &once)) || p.opened >= p.sealed {
+                return Err(refused("This ballot is open already."));
+            }
+            HIDDEN.save(deps.storage, (id, &once), &())?;
             p.opened += 1;
             count(&mut p.rounds[0], choice);
             PROPOSALS.save(deps.storage, id, &p)?;
@@ -640,6 +670,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             day_secs: cfg.day_secs,
             senate: cfg.senate.map(String::from),
             civic: cfg.civic.map(String::from),
+            teller: cfg.teller.map(String::from),
         }),
         QueryMsg::Proposal { id } => to_json_binary(&view(deps, &cfg, id, PROPOSALS.load(deps.storage, id)?, now)?),
         QueryMsg::Proposals { start_after, limit } => {
@@ -655,6 +686,19 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             let ballot = PROPOSALS.load(deps.storage, id)?.ballot(round);
             to_json_binary(&BALLOTS.may_load(deps.storage, (id, ballot, &v))?)
         }
+        QueryMsg::ClosedSeals { id, start_after, limit } => {
+            if status(deps, &cfg, &PROPOSALS.load(deps.storage, id)?, now)? != Status::Opening {
+                return Err(refused("Ballots are opened in the seven days after a secret vote has closed."));
+            }
+            let after = start_after.map(|a| deps.api.addr_validate(&a)).transpose()?;
+            let seals: Vec<(Addr, String)> = SEALS
+                .prefix(id)
+                .range(deps.storage, after.as_ref().map(Bound::exclusive), None, Order::Ascending)
+                .take(limit.unwrap_or(SEALS_AT_ONCE).min(SEALS_AT_ONCE) as usize)
+                .collect::<StdResult<_>>()?;
+            to_json_binary(&seals)
+        }
+        QueryMsg::Opened { id, once } => to_json_binary(&HIDDEN.has(deps.storage, (id, &once))),
         QueryMsg::Sealed { id, voter } => to_json_binary(&SEALS.may_load(deps.storage, (id, &deps.api.addr_validate(&voter)?))?),
     }
 }
