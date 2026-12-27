@@ -19,7 +19,17 @@ export const STAR_ANIMALS = Object.freeze([
   ['#......#','.######.','#.####.#','##....##','##.##.##','.##..##.','..####..'], // pig
 ].map((rows) => Object.freeze(rows)));
 
+/** What the animal can wear, in the same cells: a colour and its rows. It sits above the first row of the drawing. */
+export const WEAR_ART = Object.freeze(/** @type {Record<'hat' | 'crown' | 'star' | 'heart', [string, string[]]>} */ ({
+  hat: ['#E5484D', ['..#..', '.###.', '#####']],
+  crown: ['#FFFFFF', ['#.#.#', '#####']],
+  star: ['#86EFC6', ['.#.', '###', '.#.']],
+  heart: ['#FF6FA3', ['#.#', '###', '.#.']],
+}));
+
 const ns = 'http://www.w3.org/2000/svg', CELL = 4.4;
+/** @param {readonly string[]} rows @param {number} left @param {number} top in cells */
+const cells = (rows, left = 0, top = 0) => rows.map((row, y) => [...row].map((cell, x) => cell === '#' ? `M${(x + left) * CELL} ${(y + top) * CELL}h${CELL}v${CELL}h-${CELL}z` : '').join('')).join('');
 /** @param {string} tag @param {Record<string, string>} attrs */
 function svg(tag, attrs) {
   const one = document.createElementNS(ns, tag);
@@ -28,16 +38,23 @@ function svg(tag, attrs) {
 }
 
 /** Draw, or redraw, the animal beside Pip and its stars in the sky. Without an animal both are removed.
- * @param {number | null} animal the passport's animal, 0 to 11 @param {[number, number][]} stars its seven stars in a 300 by 200 sky */
-export function showStarAnimal(animal, stars) {
+ * @param {number | null} animal the passport's animal, 0 to 11 @param {[number, number][]} stars its seven stars in a 300 by 200 sky
+ * @param {string} [wear] one of the passport's WEARS */
+export function showStarAnimal(animal, stars, wear = 'none') {
   document.getElementById('companion')?.remove();
   document.getElementById('my-stars')?.remove();
   const pip = document.getElementById('builder'), sky = document.getElementById('stars'), rows = animal === null ? null : STAR_ANIMALS[animal];
   if (!pip || !sky || !rows) return;
-  let d = '';
-  rows.forEach((row, y) => [...row].forEach((cell, x) => { if (cell === '#') d += `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z`; }));
+  const d = cells(rows);
   const friend = svg('g', { id: 'companion', transform: `translate(-34 ${86 - rows.length * CELL})` });
   friend.append(svg('path', { d, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d, fill: '#FFCE63' }));
+  const worn = wear in WEAR_ART ? WEAR_ART[/** @type {keyof typeof WEAR_ART} */ (wear)] : null;
+  if (worn) {
+    // Above the middle of the drawing's first row, which is the head or the ears of most of the twelve.
+    const [colour, art] = worn, top = [...rows[0]].map((cell, x) => cell === '#' ? x : -1).filter((x) => x >= 0);
+    const on = cells(art, Math.round((top[0] + top[top.length - 1] + 1 - art[0].length) / 2), -art.length);
+    friend.append(svg('path', { d: on, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d: on, fill: colour }));
+  }
   pip.append(friend);
   const mine = svg('g', { id: 'my-stars', transform: 'translate(10 14) scale(.4)', color: '#FFE9A7' });
   mine.append(svg('path', { d: stars.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + 'Z', fill: 'none', stroke: '#FFCE63', 'stroke-width': '2.5', 'stroke-dasharray': '2 9', 'stroke-linecap': 'round', opacity: '.7' }),

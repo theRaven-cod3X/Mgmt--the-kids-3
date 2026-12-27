@@ -102,8 +102,8 @@ function prompt() {
 // The flying pilot's star animal stands beside Pip, with its stars in the sky (star-animal.js). It comes with the
 // passport, hops when a stamp is earned, and changes when another pilot of the family takes the seat.
 function friend(hop=false) {
-  const animal=keptPassport()?.passport.animal ?? null;
-  showStarAnimal(animal, animal===null ? [] : starsOf(animal));
+  const passport=keptPassport()?.passport, animal=passport?.animal ?? null;
+  showStarAnimal(animal, animal===null ? [] : starsOf(animal), passport?.wear);
   if (hop) document.getElementById('companion')?.classList.add('hop');
 }
 friend();
