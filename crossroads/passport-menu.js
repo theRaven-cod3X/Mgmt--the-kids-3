@@ -1,8 +1,8 @@
 // The passport button in the bar at the top (shell.js) opens this: the pilot's made-up name, animal and age group,
 // every stamp there is to earn with the earned ones in colour, and the way to the passport page. It reads the passport
 // kept on this device and sends nothing. Without a passport it says so and offers to make one.
-import { nameWords } from './passport-core.js';
-import { keptAge, keptPassport } from './passport-store.js';
+import { nameWords, opens } from './passport-core.js';
+import { MOST_PILOTS, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
 import { ANIMAL_ART, earn, isStamp, stampBook } from './passport-badges.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
@@ -20,6 +20,52 @@ function make(tag, cls = '', text = '') {
 export function avatar() {
   const kept = keptPassport();
   return !kept ? '🪪' : kept.passport.animal === null ? '🛸' : ANIMAL_ART[kept.passport.animal];
+}
+
+/** The family's other pilots on this device. Each takes the seat with their own PIN; the page then starts again as theirs.
+ * A grown-up who is done can lock the device, which then flies as its youngest pilot again. @returns {HTMLElement[]} */
+function crew() {
+  const { pilots, flying } = keptPilots(), box = make('section', 'vn-pp-crew'), list = make('ul', 'vn-pp-pilots'), tools = make('p', 'vn-pp-tools');
+  box.append(make('h3', '', 'Who’s flying?'), list, tools);
+  pilots.forEach((kept, pilot) => {
+    if (pilot === flying) return;
+    const one = make('button'), face = make('span', '', kept.passport.animal === null ? '🛸' : ANIMAL_ART[kept.passport.animal]), called = make('b', '', nameWords(kept.passport.name));
+    one.type = 'button';
+    face.setAttribute('aria-hidden', 'true');
+    called.translate = false;
+    one.append(face, called);
+    one.addEventListener('click', () => {
+      const label = make('label', '', 'PIN'), pin = make('input'), go = make('button', 'vn-pp-go', 'Open my passport'), said = make('p', 'vn-pp-said'), who = make('p', 'vn-pp-who');
+      Object.assign(pin, { type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off' });
+      go.type = 'button';
+      said.setAttribute('role', 'alert');
+      who.append(face.cloneNode(true), called.cloneNode(true));
+      label.append(pin);
+      const enter = async () => {
+        if (!await opens(pin.value, kept)) { said.textContent = 'That PIN does not open this passport.'; pin.value = ''; pin.focus(); return; }
+        pin.value = '';
+        flyAs(pilot);
+        keepAge(kept.passport.age, { unlocked: true });
+        location.reload();
+      };
+      go.addEventListener('click', () => void enter());
+      pin.addEventListener('keydown', (event) => { if (event.key === 'Enter') void enter(); });
+      box.replaceChildren(who, label, said, go);
+      pin.focus();
+    });
+    const item = make('li');
+    item.append(one);
+    list.append(item);
+  });
+  if (pilots.length < MOST_PILOTS) { const add = make('a', '', 'Make a passport'); add.href = 'passport.html#new'; tools.append(add); }
+  const ages = ['kids', 'teens', 'youngadults', 'adults'], youngest = Math.min(...pilots.map((kept) => ages.indexOf(kept.passport.age)));
+  if (pilots.length > 1 && ages.indexOf(keptAge() || 'kids') > youngest) {
+    const lock = make('button', '', 'Lock');
+    lock.type = 'button';
+    lock.addEventListener('click', () => { lockToYoungest(); location.reload(); });
+    tools.append(lock);
+  }
+  return [box];
 }
 
 /** @param {HTMLElement} button the button that opened it, which takes the focus back */
@@ -41,7 +87,7 @@ export function openPassportMenu(button) {
     card.append(sign, words);
     const open = make('a', 'vn-pp-go', 'Open my passport');
     open.href = 'passport.html';
-    dialog.append(card, ...stampBook(passport), open);
+    dialog.append(card, ...stampBook(passport), open, ...crew());
   } else {
     const age = keptAge(), make1 = make('a', 'vn-pp-go', 'Make a passport');
     make1.href = 'passport.html';

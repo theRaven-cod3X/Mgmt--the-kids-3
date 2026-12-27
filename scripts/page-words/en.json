@@ -8690,7 +8690,8 @@
  ],
  "PIN": [
   "crossroads/passport-steps.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-menu.js"
  ],
  "Make a passport": [
   "crossroads/passport.js",
@@ -8720,7 +8721,8 @@
   "crossroads/passport.js"
  ],
  "Lock": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-menu.js"
  ],
  "Forget me": [
   "crossroads/passport.js"
@@ -8745,7 +8747,8 @@
   "crossroads/passport-menu.js"
  ],
  "That PIN does not open this passport.": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-menu.js"
  ],
  "I forgot my PIN": [
   "crossroads/passport.js"

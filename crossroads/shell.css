@@ -1153,3 +1153,19 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 @media (prefers-reduced-motion: no-preference) { .pass-notes .pass-earned { animation: vn-note-rise .35s ease-out; } }
 @keyframes vn-note-rise { from { translate: 0 20px; opacity: 0; } }
 .pass-notes .pass-earned { flex-wrap: wrap; text-align: center; }
+/* The family's pilots in the passport menu: who else flies on this device, each behind a PIN. */
+.vn-pp-crew { margin-top: 18px; padding-top: 12px; border-top: 2px dashed currentColor; }
+.vn-pp-crew h3 { margin: 0 0 8px; font: 600 1.1rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.vn-pp-pilots { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vn-pp-pilots button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 12px; border: 2px solid #91BDF1; border-radius: 16px; background: #202964; color: #fff; font: inherit; text-align: start; cursor: pointer; }
+.vn-pp-pilots button span { font-size: 1.5rem; }
+.vn-pp-pilots button b, .vn-pp-who b { font: 600 1rem/1.15 'Fredoka', 'Nunito', ui-rounded, sans-serif; overflow-wrap: anywhere; }
+.vn-pp-pilots button:focus-visible, .vn-pp-tools :focus-visible, .vn-pp-crew input:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.vn-pp-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 12px 0 0; }
+.vn-pp-tools a, .vn-pp-tools button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; display: inline-grid; place-items: center; }
+.vn-pp-who { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; }
+.vn-pp-who span { font-size: 1.8rem; }
+.vn-pp-crew label { display: grid; gap: 4px; justify-items: center; font-weight: 700; }
+.vn-pp-crew input { width: 7rem; min-height: 48px; padding: 0 12px; border: 2px solid #91BDF1; border-radius: 14px; background: #fff; color: #161D4C; font: 700 1.4rem/1 ui-monospace, monospace; letter-spacing: .3em; text-align: center; }
+.vn-pp-said { min-height: 1.3em; margin: 6px 0 0; text-align: center; }
+.vn-pp-crew button.vn-pp-go { cursor: pointer; }

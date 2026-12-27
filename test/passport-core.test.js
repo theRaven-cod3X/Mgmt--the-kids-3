@@ -365,3 +365,35 @@ test('the full game pages say that they were played, and only the passport menu 
   const book = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
   for (const way of book.match(/STAMP_WAY = [^;]+;/)?.[0].matchAll(/'([\w-]+\.html)'/g) ?? []) assert.ok(readFileSync(new URL(`../crossroads/${way[1]}`, import.meta.url)), way[1]);
 });
+
+import { MOST_PILOTS, flyAs, keptPilots, lockToYoungest } from '../crossroads/passport-store.js';
+
+test('a family keeps several passports on one device: one pilot flies, each has their own stamps, and the device follows the youngest', async () => {
+  const b = box();
+  const child = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 3, element: 'fire' }), parent = newPassport({ lang: 'sk', age: 'adults', name: [5, 6], animal: 7, element: 'earth' });
+  // a device from before, with one passport in the old shape, is a crew of one
+  b.data.set('pip.passport', JSON.stringify({ passport: child, ...(await lockFor('1111')) }));
+  assert.deepEqual(keptPilots(b).pilots.map((one) => one.passport), [child]);
+  keepAge('kids', { box: b });
+  assert.equal(keepPassport(parent, await lockFor('2222'), b, { add: true }), true);
+  assert.equal(keptPilots(b).flying, 1, 'the new pilot flies');
+  assert.equal(keptAge(b), 'kids', 'making a grown-up passport does not raise the device');
+  assert.equal(stampKept('landed', b), true);
+  assert.deepEqual(keptPilots(b).pilots.map((one) => one.passport.stamps), [[], ['landed']], 'a stamp goes to the pilot who flies');
+  assert.equal(await opens('2222', keptPassport(b)), true);
+  assert.equal(await opens('1111', keptPassport(b)), false, 'each pilot has their own PIN');
+  keepAge('adults', { box: b, unlocked: true });
+  assert.equal(lockToYoungest(b), 'kids', 'locked, the device flies as its youngest pilot');
+  assert.equal(flyAs(0, b), true);
+  assert.deepEqual(keptPassport(b)?.passport, child);
+  assert.equal(flyAs(5, b), false);
+  keepAge('adults', { box: b, unlocked: true });
+  forget(b);
+  assert.deepEqual(keptPilots(b).pilots.map((one) => one.passport.age), ['adults'], 'forgetting removes the flying pilot only');
+  assert.equal(keptAge(b), 'adults', 'and the age group stays as it was');
+  forget(b);
+  assert.equal(b.data.size, 0, 'with the last passport everything goes');
+  for (let i = 0; i < MOST_PILOTS + 2; i++) keepPassport(child, await lockFor('1111'), b, { add: true });
+  assert.equal(keptPilots(b).pilots.length, MOST_PILOTS);
+  assert.doesNotMatch(b.data.get('pip.passport'), /1111|born|\d{4}-\d{2}-\d{2}/);
+});
