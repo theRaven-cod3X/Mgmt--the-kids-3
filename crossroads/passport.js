@@ -270,7 +270,12 @@ function open(passport, kept = true) {
     ...album(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), press('Print my passport', () => print(), 'plain'),
-    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
+    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...corner(), ...ledger(passport));
+}
+
+/** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */
+function corner() {
+  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.', 'The birth date is used once to find the animal. It is never kept.', 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.'].map((line) => make('p', line, 'pp-ledger pp-corner'))];
 }
 
 /** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.

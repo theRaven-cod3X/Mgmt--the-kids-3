@@ -2266,5 +2266,11 @@
  "Hidden star": "Rejtett csillag",
  "You found a hidden star!": "Találtál egy rejtett csillagot!",
  "Draw your own badge": "Rajzold meg a saját jelvényed",
- "Sticker album": "Matricaalbum"
+ "Sticker album": "Matricaalbum",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Ez az eszköz egy kitalált nevet, egy állatot, egy korcsoportot, a jelvényeket, azt, amit itt választottál és rajzoltál, és egy PIN-zárat őriz. Semmi mást.",
+ "The birth date is used once to find the animal. It is never kept.": "A születési dátumot egyszer használjuk, hogy megtaláljuk az állatot. Soha nem őrizzük meg.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Semmit sem küldünk el. Nincs fiók, nincs követés és nincs reklám.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "A PIN függöny, nem páncélszekrény. Aki ért a számítógépekhez és nála van ez az eszköz, elolvashatja, amit őriz.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Minden családtagnak lehet útlevele saját PIN-kóddal. A „Lezárás” a legfiatalabb pilótát ülteti vissza az ülésbe.",
+ "“Forget me” removes a passport from this device for good.": "A „Felejts el” végleg eltávolít egy útlevelet erről az eszközről."
 }

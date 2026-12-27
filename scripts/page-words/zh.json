@@ -2266,5 +2266,11 @@
  "Hidden star": "隐藏的星星",
  "You found a hidden star!": "你找到了一颗隐藏的星星！",
  "Draw your own badge": "画一枚自己的徽章",
- "Sticker album": "贴纸册"
+ "Sticker album": "贴纸册",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "这台设备只保存一个编出来的名字、一种动物、一个年龄组、徽章、你在这里选的和画的，以及一把PIN锁。没有别的。",
+ "The birth date is used once to find the animal. It is never kept.": "出生日期只用一次，用来找到动物。它从不保存。",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "什么都不会发送。没有账号，没有跟踪，也没有广告。",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN是窗帘，不是保险箱。懂电脑又拿到这台设备的人可以读到保存的内容。",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "每位家庭成员都可以有一本带自己PIN的护照。“锁上”会让最小的飞行员回到座位上。",
+ "“Forget me” removes a passport from this device for good.": "“忘掉我”会把一本护照从这台设备上永久删除。"
 }

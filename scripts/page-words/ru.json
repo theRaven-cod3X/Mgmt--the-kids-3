@@ -2266,5 +2266,11 @@
  "Hidden star": "Спрятанная звезда",
  "You found a hidden star!": "Ты нашёл спрятанную звезду!",
  "Draw your own badge": "Нарисуй свой значок",
- "Sticker album": "Альбом наклеек"
+ "Sticker album": "Альбом наклеек",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Это устройство хранит выдуманное имя, животное, возрастную группу, значки, то, что ты здесь выбрал и нарисовал, и замок с PIN-кодом. Больше ничего.",
+ "The birth date is used once to find the animal. It is never kept.": "Дата рождения используется один раз, чтобы найти животное. Она никогда не сохраняется.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Ничего не отправляется. Нет ни аккаунта, ни слежения, ни рекламы.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN-код — это занавеска, а не сейф. Тот, кто разбирается в компьютерах и держит это устройство, мог бы прочитать сохранённое.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "У каждого члена семьи может быть паспорт со своим PIN-кодом. «Запереть» возвращает в кресло самого младшего пилота.",
+ "“Forget me” removes a passport from this device for good.": "«Забудь меня» навсегда удаляет паспорт с этого устройства."
 }

@@ -2266,5 +2266,11 @@
  "Hidden star": "Gömd stjärna",
  "You found a hidden star!": "Du hittade en gömd stjärna!",
  "Draw your own badge": "Rita ditt eget märke",
- "Sticker album": "Klistermärkesalbum"
+ "Sticker album": "Klistermärkesalbum",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Den här enheten sparar ett påhittat namn, ett djur, en åldersgrupp, märkena, det du har valt och ritat här och ett PIN-lås. Inget annat.",
+ "The birth date is used once to find the animal. It is never kept.": "Födelsedatumet används en gång för att hitta djuret. Det sparas aldrig.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Inget skickas. Det finns inget konto, ingen spårning och ingen reklam.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN-koden är en gardin, inte ett kassaskåp. Någon som kan datorer och har den här enheten skulle kunna läsa det som sparas.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Varje familjemedlem kan ha ett pass med egen PIN-kod. ”Lås” sätter den yngsta piloten tillbaka i sätet.",
+ "“Forget me” removes a passport from this device for good.": "”Glöm mig” tar bort ett pass från den här enheten för gott."
 }

@@ -2266,5 +2266,11 @@
  "Hidden star": "Skrytá hviezda",
  "You found a hidden star!": "Našiel si skrytú hviezdu!",
  "Draw your own badge": "Nakresli si vlastný odznak",
- "Sticker album": "Album nálepiek"
+ "Sticker album": "Album nálepiek",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Toto zariadenie si uchováva vymyslené meno, zviera, vekovú skupinu, odznaky, to, čo si si tu vybral a nakreslil, a zámok s PIN-om. Nič iné.",
+ "The birth date is used once to find the animal. It is never kept.": "Dátum narodenia sa použije raz, aby sa našlo zviera. Nikdy sa neukladá.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Nič sa neodosiela. Nie je tu žiadny účet, žiadne sledovanie ani reklama.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN je záves, nie trezor. Kto sa vyzná v počítačoch a má toto zariadenie, mohol by si uložené prečítať.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Každý člen rodiny môže mať pas s vlastným PIN-om. „Zamknúť“ posadí späť do kresla najmladšieho pilota.",
+ "“Forget me” removes a passport from this device for good.": "„Zabudni na mňa“ odstráni pas z tohto zariadenia natrvalo."
 }

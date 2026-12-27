@@ -102,3 +102,5 @@ body.rv.rv[data-page] .pp-draw .pp-cell:focus-visible { position: relative; z-in
 .pp-album li.got > span:first-child { border: 2px solid #FFCE63; background: #2A2F6E; filter: none; }
 .pp-album-way { display: inline-block; margin-bottom: 1rem; }
 @media print { .pp-album, .pp-album-way { display: none; } }
+.pp p.pp-corner { margin-bottom: .5rem; }
+@media print { .pp-ledger { display: none; } }

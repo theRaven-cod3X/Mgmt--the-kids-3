@@ -2266,5 +2266,11 @@
  "Hidden star": "Ngôi sao ẩn",
  "You found a hidden star!": "Bạn đã tìm thấy một ngôi sao ẩn!",
  "Draw your own badge": "Vẽ huy hiệu của riêng bạn",
- "Sticker album": "Album hình dán"
+ "Sticker album": "Album hình dán",
+ "This device keeps a made-up name, an animal, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Thiết bị này lưu một cái tên tự đặt, một con vật, một nhóm tuổi, các huy hiệu, những gì bạn đã chọn và vẽ ở đây, và một khóa PIN. Không gì khác.",
+ "The birth date is used once to find the animal. It is never kept.": "Ngày sinh được dùng một lần để tìm con vật. Nó không bao giờ được lưu.",
+ "Nothing is sent. There is no account, no tracking and no advertising.": "Không có gì được gửi đi. Không có tài khoản, không theo dõi và không quảng cáo.",
+ "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Mã PIN là tấm rèm, không phải két sắt. Người rành máy tính và cầm thiết bị này có thể đọc những gì được lưu.",
+ "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Mỗi thành viên trong gia đình có thể có hộ chiếu với mã PIN riêng. “Khóa” đưa phi công nhỏ tuổi nhất trở lại ghế.",
+ "“Forget me” removes a passport from this device for good.": "“Quên mình đi” xóa hẳn một hộ chiếu khỏi thiết bị này."
 }
