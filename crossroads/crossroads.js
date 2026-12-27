@@ -119,7 +119,7 @@ function stage(/** @type {number} */ n) {
   $('crew-panel').hidden=n!==2 || born;
   if (born && panel.hidden) passportSteps(panel,null,{
     done:(age)=>{ dated=offered=true; panel.hidden=true; fly(Math.max(0,PATHS.findIndex((p)=>p.key===age))); },
-    back:()=>{ dated=true; stage(2); ask.focus(); }, rebuild:()=>$('rebuild').click() });
+    back:()=>{ dated=true; if (learnedYoung()) return; stage(2); ask.focus(); }, rebuild:()=>$('rebuild').click() });
   panel.hidden=!born;
   landing.hidden=n!==3;
   markStage(n);
@@ -156,6 +156,16 @@ function reset(build=false) {
   pad.light(waiting);
   prompt();
 }
+/** The page drew all four paths, and since then this device has learned that a child or a teenager flies it: draw the
+ * page again, with the two young paths and the note on how to change that. @returns {boolean} whether the page reloads */
+function learnedYoung() {
+  if (youngDevice || !['kids','teens'].includes(keptAge() || '')) return false;
+  if (!location.hash || location.hash==='#build') location.hash='crew';
+  location.reload();
+  return true;
+}
+/** Back to the paths, asked for by the pilot. */
+function backToPaths() { if (!learnedYoung()) cancel(); }
 function cancel() {
   const origin=paths.children[current];
   reset();
@@ -174,7 +184,7 @@ function game(landing=false) {
   const p=PATHS[i], topic=Boolean(marsTopic(location.hash)), own=DOORS[p.key];
   /** @type {import('./homecoming.js').Doors} */
   const doors={game:sized(own.game), second:[own.second[0], own.second[1].startsWith('https:') ? sized(own.second[1]) : own.second[1]], games:sized(own.games), ...(own.scores ? {scores:sized(own.scores)} : {})};
-  stopRound=playRound({index:i, place:aim[p.key][1], landing, still:calm(), larger, back:cancel, markStage,
+  stopRound=playRound({index:i, place:aim[p.key][1], landing, still:calm(), larger, back:backToPaths, markStage,
     age:p.key, stops:Object.fromEntries(['community','talk','shop','books'].map(t=>[t,sized((AIMS[t][p.key] ?? MATCH[t][p.key])[0])])),
     doors:topic ? {...doors,game:destination(i)} : doors, topic, menu:()=>openMenu(p.key)});
 }
@@ -213,7 +223,7 @@ function fly(index) {
   asking=new AbortController();
   // Lift-off is when the device learns its age group (passport-store.js): with or without a passport, Pip's other
   // sites then know which places fit this device. A younger group always stays.
-  beforeFlight(p.key,{signal:asking.signal, back:cancel, done:()=>{ asking=undefined; keepAge(p.key); launch(index); }});
+  beforeFlight(p.key,{signal:asking.signal, back:backToPaths, done:()=>{ asking=undefined; keepAge(p.key); launch(index); }});
 }
 /** @param {number} index */
 function launch(index) {
@@ -244,9 +254,9 @@ function launch(index) {
     game();
   }, countdown+trip);
 }
-$('cancel').addEventListener('click',cancel);
+$('cancel').addEventListener('click',backToPaths);
 skip.addEventListener('click',()=>game(true));
-addEventListener('keydown',e=>{ if (e.key==='Escape' && current>=0 && !stopRound) cancel(); });
+addEventListener('keydown',e=>{ if (e.key==='Escape' && current>=0 && !stopRound) backToPaths(); });
 addEventListener('pagehide',stop);
 addEventListener('pageshow',e=>{ if(e.persisted) waitOn(); });
 reduced.addEventListener('change',()=>{ if (atHome.hidden) reset(!$('workshop').hidden); });

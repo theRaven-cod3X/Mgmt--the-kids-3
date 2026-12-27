@@ -271,6 +271,10 @@ test('the passport is offered inside the introduction: on Mars after the age, be
   assert.match(home, /const born=n===2 && !dated && !offered && !keptPassport\(\) && !keptAge\(\)/, 'a pilot Pip does not know is asked the birth date in place of "How old are you?"');
   assert.match(home, /passportSteps\(panel,null,\{\s+done:\(age\)=>\{ dated=offered=true; panel\.hidden=true; fly\(Math\.max\(0,PATHS\.findIndex\(\(p\)=>p\.key===age\)\)\); \}/, 'the date picks the flight path');
   assert.match(steps, /draft = \{ \.\.\.draft, animal: found\.animal, element: found\.element, age: found\.age \};/, 'the age group comes from the date');
+  assert.match(steps, /if \(isYoung\(found\.age\)\) keepAge\(found\.age\);/, 'a young date is kept at once');
+  assert.match(steps, /press\('Change age', known \|\| isYoung\(draft\.age\) \? back : born/);
+  assert.match(home, /back:\(\)=>\{ dated=true; if \(learnedYoung\(\)\) return; stage\(2\);/, 'and going back never offers that device the grown-ups’ paths');
+  assert.doesNotMatch(home, /back:cancel|'click',cancel\)/);
   assert.match(steps, /press\('Skip\. I will pick my age group', back, 'text-action'\)/, 'nobody has to give a date: the four ages can be picked by hand');
   assert.match(steps, /card\('👋', 'Just visiting', done\)/, 'nobody has to make a passport');
   assert.match(steps, /press\('Draw it for me'/, 'the star game can be finished without playing');

@@ -4,7 +4,7 @@
 // No clock, no points, nothing to lose. The rules are in passport-core.js, the keeping in passport-store.js.
 // The birth date lives only in the three boxes on the screen; nothing here is sent.
 import { AGE_GROUPS, addStamp, fromBirthDate, isYoung, lockFor, nameWords, newPassport, suggestNames, validPin } from './passport-core.js';
-import { keepPassport } from './passport-store.js';
+import { keepAge, keepPassport } from './passport-store.js';
 import { calm, cheer, make, SCALE, tone } from './tour-kit.js';
 import { INTRO_STAMPS, stampRow } from './passport-badges.js';
 
@@ -77,7 +77,7 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
     show(0, 'Shall I remember you?', 'Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.',
       cards(card('🪪', 'Make my passport', name), card('👋', 'Just visiting', done)),
       ...(isYoung(draft.age) ? [] : [make('p', 'pass-note', 'An account online, for grown-ups only, comes later. It will be your own choice.')]),
-      row(press('Change age', known ? back : born, 'text-action')));
+      row(press('Change age', known || isYoung(draft.age) ? back : born, 'text-action')));
   }
 
   function born() {
@@ -99,7 +99,9 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
         const found = fromBirthDate(Number(year.value), Number(month.value), Number(day.value), { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
         if (!found) { said.textContent = 'I cannot find that date. Please choose a day, a month and a year.'; return; }
         for (const list of [day, month, year]) list.value = ''; // the date is gone from the page as well
-        // The date gives the age group: nobody picks it by hand unless they skip the date.
+        // The date gives the age group: nobody picks it by hand unless they skip the date. A child's or a teenager's is
+        // kept at once, so another try cannot open the grown-ups' paths; *Forget this* on the passport page undoes it.
+        if (isYoung(found.age)) keepAge(found.age);
         draft = { ...draft, animal: found.animal, element: found.element, age: found.age };
         stars();
       })), row(press('Skip. I will pick my age group', back, 'text-action'), ...(rebuild ? [press('Build the rocket', rebuild, 'text-action')] : [])));
