@@ -237,15 +237,16 @@ export function sameBook(from, to) {
 // decides: a young age kept here is asked again on every visit, so *Forget this* or a passport opened there counts here
 // too, and a link with a made-up answer shuts nobody out for good.
 export const AGE_ANSWER = 'https://malign.io/age-answer.html';
-const HOP = /^#pip-age-(kids|teens|youngadults|adults|none)$/;
+const HOP = /^#pip-age-(kids|teens|youngadults|adults|none)(?:~([\w-]{1,60}))?$/;
 
 /** What a page for adults does on arrival.
- * @param {{ hash: string, kept: string | null, asked: boolean, here: string }} now `here` is the page's address without its #
- * @returns {{ keep: string | null, clean: boolean, go: string }} keep: an age group to keep on this site, '' to forget the
+ * @param {{ hash: string, kept: string | null, asked: boolean, here: string }} now `here` is the page's whole address
+ * @returns {{ keep: string | null, clean: boolean, back: string, go: string }} back: the place on the page to restore (#games); keep: an age group to keep on this site, '' to forget the
  *   one kept here, or null to leave it; clean: remove the answer from the address; go: an address to leave for, or '' to stay */
 export function ageHop({ hash, kept, asked, here }) {
-  const answer = HOP.exec(hash)?.[1] || '', young = (/** @type {string | null} */ age) => age === 'kids' || age === 'teens';
-  if (young(answer)) return { keep: answer, clean: true, go: 'https://malign.io/' };
-  if (answer) return { keep: young(kept) ? '' : null, clean: true, go: '' };
-  return { keep: null, clean: false, go: asked && !young(kept) ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) };
+  const found = HOP.exec(hash), answer = found?.[1] || '', back = found?.[2] ? '#' + found[2] : '';
+  const young = (/** @type {string | null} */ age) => age === 'kids' || age === 'teens';
+  if (young(answer)) return { keep: answer, clean: true, back, go: 'https://malign.io/' };
+  if (answer) return { keep: young(kept) ? '' : null, clean: true, back, go: '' };
+  return { keep: null, clean: false, back: '', go: asked && !young(kept) ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) };
 }

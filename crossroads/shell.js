@@ -95,10 +95,10 @@ const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try
 // While a young answer is kept, it asks on every visit.
 if (bookshop) {
   const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
-  const hop = ageHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname + location.search });
+  const hop = ageHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.href });
   keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
   if (hop.keep !== null) keep(hop.keep, 'pip.age');
-  if (hop.clean) history.replaceState(null, '', location.pathname + location.search);
+  if (hop.clean) history.replaceState(null, '', location.pathname + location.search + hop.back);
   if (hop.go) location.replace(hop.go);
 }
 /** The holidays, in the visitor's own calendar: 24 to 31 December. @param {Date} d */

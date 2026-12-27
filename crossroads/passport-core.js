@@ -189,6 +189,8 @@ export function ageAnswer(search, kept) {
   let to;
   try { to = new URL(new URLSearchParams(search).get('to') || ''); } catch { return null; }
   if (to.protocol !== 'https:' || !PIP_HOSTS.includes(to.hostname) || to.username || to.password || to.port) return null;
-  to.hash = 'pip-age-' + (AGE_GROUPS.some((age) => age === kept) ? kept : 'none');
+  // The place on the page the visitor was going to (#games) rides along after a ~, so the hop loses nothing.
+  const was = /^#([\w-]{1,60})$/.exec(to.hash)?.[1];
+  to.hash = 'pip-age-' + (AGE_GROUPS.some((age) => age === kept) ? kept : 'none') + (was && !was.startsWith('pip-age-') ? '~' + was : '');
   return to.href;
 }
