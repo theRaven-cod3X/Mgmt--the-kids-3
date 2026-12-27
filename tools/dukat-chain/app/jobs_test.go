@@ -2,7 +2,9 @@ package app
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -15,8 +17,17 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
+// doorOf is a made-up node of a validator.
+func doorOf(who *secp256k1.PrivKey) string {
+	return hex.EncodeToString(account(who)) + "@100.64.0.7:26656"
+}
+
 func offer(who *secp256k1.PrivKey, helper string, jobs ...string) *dukat.MsgOfferJobs {
-	return &dukat.MsgOfferJobs{Sender: account(who).String(), Jobs: jobs, Helper: helper}
+	msg := &dukat.MsgOfferJobs{Sender: account(who).String(), Jobs: jobs, Helper: helper}
+	if slices.ContainsFunc(jobs, dukat.HasDoor) {
+		msg.Door = doorOf(who)
+	}
+	return msg
 }
 
 func (c *chain) workers() map[string]dukat.Worker {

@@ -26,7 +26,7 @@ func TestJobsAreOfferedAndReported(t *testing.T) {
 	msg, err = write(intent{Do: "offer_jobs"})
 	require.NoError(t, err)
 	require.Contains(t, validatorNames{}.tell(msg, me.String()), "takes no more jobs")
-	for _, wrong := range [][]string{{"worlds"}, {"mint"}, {"answer", "answer"}, {""}} {
+	for _, wrong := range [][]string{{"post"}, {"mint"}, {"answer", "answer"}, {""}} {
 		_, err = write(intent{Do: "offer_jobs", Jobs: wrong})
 		require.Error(t, err, wrong)
 	}
@@ -86,6 +86,11 @@ func TestAWorkerGoesThroughItsDay(t *testing.T) {
 			return job + "1", nil
 		},
 		count: func(context.Context) (*waited, error) { return &waited{Answer: 5}, nil },
+		reached: func(_ context.Context, own string, all []dukat.Worker) []string {
+			require.Equal(t, me, own)
+			require.Len(t, all, 4)
+			return []string{"three"}
+		},
 		send: func(_ context.Context, msg sdk.Msg) error {
 			if down {
 				return fmt.Errorf("down")
@@ -118,7 +123,7 @@ func TestAWorkerGoesThroughItsDay(t *testing.T) {
 		}
 		require.Equal(t, sent[i].(*dukat.MsgSealAnswers).Seals[0].Seal, dukat.AnswerSeal(a.Job, day, me, a.Answer, open.Salt))
 	}
-	require.Equal(t, &dukat.MsgReportWaiting{Sender: who, Operator: me, Answer: 5}, sent[3])
+	require.Equal(t, &dukat.MsgReportWaiting{Sender: who, Operator: me, Answer: 5, Reached: []string{"three"}}, sent[3])
 	require.NoError(t, step())
 	require.Len(t, sent, 4, "nothing twice")
 	clock = time.Unix((day+1)*dukat.Day-60, 0)

@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'প্রস্তুত',
 	'It is behind the others': 'অন্যদের চেয়ে পিছিয়ে আছে',
 	'Its blocks differ from yours, so this app does not use it': 'এর ব্লক আপনার ব্লকের থেকে আলাদা, তাই এই অ্যাপ এটি ব্যবহার করে না',
-	'It does not answer now': 'এখন সাড়া দিচ্ছে না'
+	'It does not answer now': 'এখন সাড়া দিচ্ছে না',
+	'Play the world game for members without a node': 'যাদের নিজের নোড নেই সেই সদস্যদের জন্য বিশ্বের খেলা চালানো',
+	'Let the other computers in': 'অন্য কম্পিউটারগুলোকে ঢুকতে দেওয়া',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'অন্যদের ঢুকতে দেওয়া: আপনার Tailscale নেটওয়ার্কে আপনার নোড খোলা থাকতে হবে। সেখানকার ঠিকানা চেইনে লেখা হয়, সবাই তা পড়তে পারে। অচেনাদের জন্য এটি কোথাও নিয়ে যায় না।'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'আমার খোলা লণ্ঠনের খেলা শেষ করা আর যা খরচ হয়নি তা ফেরত নেওয়া',
 	'This wallet has no open game on the chain.': 'চেইনে এই ওয়ালেটের কোনো খোলা খেলা নেই।',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'সময়মতো নতুন ব্লক আসেনি। তোমার খেলা চেইনে অপেক্ষা করছে। একটু পরে আবার চেষ্টা করো।',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'জগৎ {0}-এর লণ্ঠন খেলো। তার {1} গুণ {2} বোর্ডের দাম {3} DUKT, আর তার ও ফি-র জন্য {4} DUKT আলাদা রাখা হয়। যা লাগে না তা ফিরে আসে'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'জগৎ {0}-এর লণ্ঠন খেলো। তার {1} গুণ {2} বোর্ডের দাম {3} DUKT, আর তার ও ফি-র জন্য {4} DUKT আলাদা রাখা হয়। যা লাগে না তা ফিরে আসে',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'আপনার নোড এখনো অন্যদের জন্য খোলা নয়। আগে আপনার Tailscale নেটওয়ার্কে এটি খুলুন।'
 };

@@ -173,7 +173,7 @@ export function heard(text: string): string {
 }
 /** Words of the program that stand inside its sentences. */
 const KNOWN: Book = { true: 'Yes', false: 'No', between: 'In between', contested: 'In between', Pattern: 'Pattern', Myth: 'Myth', Epoch: 'Epoch',
-	'answer questions as Pip': 'Answer questions as Pip', 'play the characters of the world game': 'Play the characters of the world game', "teach Pip's model when the Assembly posts a task": 'Teach Pip’s model when the Assembly posts a task' };
+	'answer questions as Pip': 'Answer questions as Pip', 'play the characters of the world game': 'Play the characters of the world game', 'play the world game for members without a node': 'Play the world game for members without a node', 'let the other computers in': 'Let the other computers in', "teach Pip's model when the Assembly posts a task": 'Teach Pip’s model when the Assembly posts a task' };
 function inside(text: string): string {
 	if (text.includes('\n')) return text.split('\n').map(heard).join('\n');
 	if (Object.hasOwn(KNOWN, text)) return t(KNOWN[text]);

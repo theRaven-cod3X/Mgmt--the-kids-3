@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Handa',
 	'It is behind the others': 'Nahuhuli sa iba',
 	'Its blocks differ from yours, so this app does not use it': 'Iba ang mga block nito sa iyo, kaya hindi ito ginagamit ng app',
-	'It does not answer now': 'Hindi sumasagot ngayon'
+	'It does not answer now': 'Hindi sumasagot ngayon',
+	'Play the world game for members without a node': 'Patakbuhin ang laro ng mundo para sa mga miyembrong walang node',
+	'Let the other computers in': 'Papasukin ang ibang computer',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Pagpapapasok sa iba: dapat bukas ang node mo sa iyong Tailscale network. Isinusulat sa chain ang address nito roon, at mababasa iyon ng lahat. Walang patutunguhan iyon para sa mga estranghero.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Tapusin ang bukas kong larong parol at bawiin ang hindi nito nagamit',
 	'This wallet has no open game on the chain.': 'Walang bukas na laro sa chain ang wallet na ito.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Walang bagong block na dumating sa oras. Naghihintay sa chain ang laro mo. Subukan muli maya-maya.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Laruin ang mga parol ng mundong {0}. Ang board nitong {1} por {2} ay {3} DUKT, at {4} DUKT ang itinatabi para rito at sa mga bayad. Bumabalik ang hindi nagamit'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Laruin ang mga parol ng mundong {0}. Ang board nitong {1} por {2} ay {3} DUKT, at {4} DUKT ang itinatabi para rito at sa mga bayad. Bumabalik ang hindi nagamit',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Hindi pa bukas sa iba ang node mo. Buksan muna ito sa iyong Tailscale network.'
 };

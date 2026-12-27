@@ -38,6 +38,7 @@
 			{#each Object.entries(JOBS) as [job, does] (job)}<label class="tick"><input type="checkbox" checked={wants.includes(job)} onchange={(e) => tick(job, e.currentTarget.checked)} /><span>{does}</span></label>{/each}
 		</fieldset>
 		{#if wants.includes('proofs')}<p class="note" style="margin-top:10px">{t('Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.')}</p>{/if}
+		{#if wants.includes('gate')}<p class="note" style="margin-top:10px">{t('Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.')}</p>{/if}
 		{#if changed}<div class="acts" style="margin-top:14px"><button class="go" onclick={offer}>{wants.length ? t('Offer these jobs') : t('Take no more jobs')}</button>{#if ticked}<button class="cancel" onclick={() => (ticked = null)}>{t('Cancel')}</button>{/if}</div>{/if}
 		{#if has.length || !nothing(now.mine?.earned)}
 			<dl class="facts" style="margin-top:18px">

@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Pronta',
 	'It is behind the others': 'È indietro rispetto alle altre',
 	'Its blocks differ from yours, so this app does not use it': 'I suoi blocchi sono diversi dai tuoi, quindi questa app non la usa',
-	'It does not answer now': 'Ora non risponde'
+	'It does not answer now': 'Ora non risponde',
+	'Play the world game for members without a node': 'Giocare al gioco del mondo per i membri senza nodo',
+	'Let the other computers in': 'Far entrare gli altri computer',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Far entrare gli altri: il tuo nodo deve essere aperto nella tua rete Tailscale. Il suo indirizzo lì finisce sulla catena, dove tutti possono leggerlo. Agli estranei non porta da nessuna parte.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Terminare la mia partita con le lanterne aperta e riprendere ciò che non ha usato',
 	'This wallet has no open game on the chain.': 'Questo portafoglio non ha partite aperte sulla catena.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nessun nuovo blocco è arrivato in tempo. La tua partita aspetta sulla catena. Riprova tra un momento.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Giocare le lanterne del mondo {0}. La sua tavola di {1} per {2} costa {3} DUKT, e {4} DUKT vengono messi da parte per lei e per le commissioni. Ciò che non si usa torna indietro'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Giocare le lanterne del mondo {0}. La sua tavola di {1} per {2} costa {3} DUKT, e {4} DUKT vengono messi da parte per lei e per le commissioni. Ciò che non si usa torna indietro',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Il tuo nodo non è ancora aperto agli altri. Prima aprilo nella tua rete Tailscale.'
 };

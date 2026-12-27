@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Redo',
 	'It is behind the others': 'Ligger efter de andra',
 	'Its blocks differ from yours, so this app does not use it': 'Dess block skiljer sig från dina, så appen använder den inte',
-	'It does not answer now': 'Svarar inte just nu'
+	'It does not answer now': 'Svarar inte just nu',
+	'Play the world game for members without a node': 'Spela världsspelet för medlemmar utan nod',
+	'Let the other computers in': 'Släppa in de andra datorerna',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Att släppa in andra: Din nod måste vara öppen i ditt Tailscale-nätverk. Dess adress där skrivs på kedjan, där alla kan läsa den. För främlingar leder den ingenstans.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Avsluta mitt öppna lyktspel och ta tillbaka det som inte har använts',
 	'This wallet has no open game on the chain.': 'Den här plånboken har inget öppet spel på kedjan.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Inget nytt block kom i tid. Ditt spel väntar på kedjan. Försök igen om en stund.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Spela lyktorna i världen {0}. Dess bräde på {1} gånger {2} kostar {3} DUKT, och {4} DUKT läggs undan för det och för avgifterna. Det som inte används kommer tillbaka'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Spela lyktorna i världen {0}. Dess bräde på {1} gånger {2} kostar {3} DUKT, och {4} DUKT läggs undan för det och för avgifterna. Det som inte används kommer tillbaka',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Din nod är inte öppen för andra än. Öppna den först i ditt Tailscale-nätverk.'
 };

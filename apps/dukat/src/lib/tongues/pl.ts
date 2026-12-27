@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Gotowe',
 	'It is behind the others': 'Są w tyle za innymi',
 	'Its blocks differ from yours, so this app does not use it': 'Ich bloki różnią się od twoich, więc ta aplikacja ich nie używa',
-	'It does not answer now': 'Teraz nie odpowiadają'
+	'It does not answer now': 'Teraz nie odpowiadają',
+	'Play the world game for members without a node': 'Prowadzić grę o świecie dla członków bez węzła',
+	'Let the other computers in': 'Wpuszczać inne komputery',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Wpuszczanie innych: twój węzeł musi być otwarty w twojej sieci Tailscale. Jego adres w tej sieci trafia do łańcucha, gdzie każdy może go przeczytać. Obcych nigdzie nie zaprowadzi.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Zakończyć moją otwartą grę z latarniami i odebrać to, czego nie zużyła',
 	'This wallet has no open game on the chain.': 'Ten portfel nie ma otwartej gry na łańcuchu.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nowy blok nie przyszedł na czas. Twoja gra czeka na łańcuchu. Spróbuj ponownie za chwilę.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zagrać lampiony świata {0}. Jego plansza {1} na {2} kosztuje {3} DUKT, a na nią i na opłaty odkłada się {4} DUKT. To, co nie zostanie użyte, wraca'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zagrać lampiony świata {0}. Jego plansza {1} na {2} kosztuje {3} DUKT, a na nią i na opłaty odkłada się {4} DUKT. To, co nie zostanie użyte, wraca',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Twój węzeł nie jest jeszcze otwarty dla innych. Najpierw otwórz go w swojej sieci Tailscale.'
 };

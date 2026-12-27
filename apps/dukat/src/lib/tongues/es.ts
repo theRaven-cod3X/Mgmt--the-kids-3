@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Lista',
 	'It is behind the others': 'Va por detrás de las demás',
 	'Its blocks differ from yours, so this app does not use it': 'Sus bloques son distintos de los tuyos, así que esta app no la usa',
-	'It does not answer now': 'Ahora no responde'
+	'It does not answer now': 'Ahora no responde',
+	'Play the world game for members without a node': 'Jugar al juego del mundo para miembros sin nodo',
+	'Let the other computers in': 'Dejar entrar a los demás ordenadores',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Dejar entrar a otros: tu nodo tiene que estar abierto en tu red Tailscale. Su dirección allí queda en la cadena, donde todos pueden leerla. A los extraños no los lleva a ninguna parte.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Terminar mi partida de faroles abierta y recuperar lo que no ha usado',
 	'This wallet has no open game on the chain.': 'Esta cartera no tiene ninguna partida abierta en la cadena.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'No llegó ningún bloque nuevo a tiempo. Tu partida espera en la cadena. Inténtalo de nuevo en un momento.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jugar los faroles del mundo {0}. Su tablero de {1} por {2} cuesta {3} DUKT, y se apartan {4} DUKT para él y para las comisiones. Lo que no se usa vuelve'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Jugar los faroles del mundo {0}. Su tablero de {1} por {2} cuesta {3} DUKT, y se apartan {4} DUKT para él y para las comisiones. Lo que no se usa vuelve',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tu nodo aún no está abierto a los demás. Ábrelo primero en tu red Tailscale.'
 };

@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Sẵn sàng',
 	'It is behind the others': 'Chậm hơn các cửa khác',
 	'Its blocks differ from yours, so this app does not use it': 'Các khối của nó khác với của bạn, nên ứng dụng này không dùng nó',
-	'It does not answer now': 'Hiện không trả lời'
+	'It does not answer now': 'Hiện không trả lời',
+	'Play the world game for members without a node': 'Chơi trò chơi thế giới cho các thành viên không có nút',
+	'Let the other computers in': 'Cho các máy tính khác vào',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Cho máy khác vào: nút của bạn phải mở trong mạng Tailscale của bạn. Địa chỉ của nó ở đó được ghi lên chuỗi, ai cũng đọc được. Với người lạ, địa chỉ ấy không dẫn đến đâu cả.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Kết thúc ván đèn lồng đang mở của tôi và lấy lại phần chưa dùng',
 	'This wallet has no open game on the chain.': 'Ví này không có ván nào đang mở trên chuỗi.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Không có khối mới kịp lúc. Ván của bạn đang chờ trên chuỗi. Hãy thử lại sau giây lát.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Chơi đèn lồng của thế giới {0}. Bàn {1} nhân {2} có giá {3} DUKT, và {4} DUKT được để riêng cho bàn và cho phí. Phần không dùng sẽ trở về'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Chơi đèn lồng của thế giới {0}. Bàn {1} nhân {2} có giá {3} DUKT, và {4} DUKT được để riêng cho bàn và cho phí. Phần không dùng sẽ trở về',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nút của bạn chưa mở cho người khác. Trước tiên hãy mở nó trong mạng Tailscale của bạn.'
 };

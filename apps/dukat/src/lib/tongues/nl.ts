@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Klaar',
 	'It is behind the others': 'Loopt achter op de andere',
 	'Its blocks differ from yours, so this app does not use it': 'De blokken zijn anders dan die van jou, dus deze app gebruikt de deur niet',
-	'It does not answer now': 'Antwoordt nu niet'
+	'It does not answer now': 'Antwoordt nu niet',
+	'Play the world game for members without a node': 'Het wereldspel spelen voor leden zonder node',
+	'Let the other computers in': 'De andere computers binnenlaten',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Anderen binnenlaten: je node moet open zijn in je Tailscale-netwerk. Het adres daar komt op de keten, waar iedereen het kan lezen. Voor vreemden leidt het nergens heen.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Mijn open lantaarnspel beëindigen en terugnemen wat het niet gebruikt heeft',
 	'This wallet has no open game on the chain.': 'Deze wallet heeft geen open spel op de keten.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Er kwam niet op tijd een nieuw blok. Je spel wacht op de keten. Probeer het zo nog eens.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'De lantaarns van wereld {0} spelen. Het bord van {1} bij {2} kost {3} DUKT, en {4} DUKT wordt opzijgezet voor het bord en voor de kosten. Wat niet gebruikt wordt, komt terug'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'De lantaarns van wereld {0} spelen. Het bord van {1} bij {2} kost {3} DUKT, en {4} DUKT wordt opzijgezet voor het bord en voor de kosten. Wat niet gebruikt wordt, komt terug',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Je node is nog niet open voor anderen. Open hem eerst in je Tailscale-netwerk.'
 };

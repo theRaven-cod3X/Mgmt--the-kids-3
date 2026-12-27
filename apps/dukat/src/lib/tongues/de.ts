@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Bereit',
 	'It is behind the others': 'Liegt hinter den anderen zurück',
 	'Its blocks differ from yours, so this app does not use it': 'Ihre Blöcke sind anders als deine, darum nutzt diese App sie nicht',
-	'It does not answer now': 'Antwortet gerade nicht'
+	'It does not answer now': 'Antwortet gerade nicht',
+	'Play the world game for members without a node': 'Das Weltspiel für Mitglieder ohne eigenen Knoten spielen',
+	'Let the other computers in': 'Die anderen Computer hereinlassen',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Andere hereinlassen: Dein Knoten muss in deinem Tailscale-Netz offen sein. Seine Adresse dort kommt auf die Kette, wo alle sie lesen können. Fremde führt sie nirgendwohin.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Mein offenes Laternenspiel beenden und zurücknehmen, was es nicht gebraucht hat',
 	'This wallet has no open game on the chain.': 'Diese Wallet hat kein offenes Spiel auf der Chain.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Es kam rechtzeitig kein neuer Block. Dein Spiel wartet auf der Chain. Versuch es gleich noch einmal.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Die Laternen der Welt {0} spielen. Ihr Brett mit {1} mal {2} kostet {3} DUKT, und {4} DUKT werden dafür und für die Gebühren zurückgelegt. Was nicht gebraucht wird, kommt zurück'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Die Laternen der Welt {0} spielen. Ihr Brett mit {1} mal {2} kostet {3} DUKT, und {4} DUKT werden dafür und für die Gebühren zurückgelegt. Was nicht gebraucht wird, kommt zurück',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Dein Knoten ist noch nicht für andere offen. Öffne ihn zuerst in deinem Tailscale-Netz.'
 };

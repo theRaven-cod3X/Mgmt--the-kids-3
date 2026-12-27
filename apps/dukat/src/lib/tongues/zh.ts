@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': '就绪',
 	'It is behind the others': '落后于其他门',
 	'Its blocks differ from yours, so this app does not use it': '它的区块与你的不同，所以本应用不使用它',
-	'It does not answer now': '现在没有回应'
+	'It does not answer now': '现在没有回应',
+	'Play the world game for members without a node': '为没有节点的成员运行世界游戏',
+	'Let the other computers in': '让其他电脑进来',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': '让其他电脑进来：你的节点必须在你的 Tailscale 网络中开放。它在那里的地址会写到链上，人人都能读到。对陌生人来说，它通向不了任何地方。'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': '结束我进行中的灯笼游戏，并取回没用完的部分',
 	'This wallet has no open game on the chain.': '这个钱包在链上没有进行中的游戏。',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新区块没有及时到来。你的游戏在链上等着。请稍后再试。',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '玩世界 {0} 的灯笼。它 {1} 乘 {2} 的棋盘费用是 {3} DUKT，为它和手续费留出 {4} DUKT。没用完的会退回'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '玩世界 {0} 的灯笼。它 {1} 乘 {2} 的棋盘费用是 {3} DUKT，为它和手续费留出 {4} DUKT。没用完的会退回',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': '你的节点还没有向其他人开放。请先在你的 Tailscale 网络中打开它。'
 };

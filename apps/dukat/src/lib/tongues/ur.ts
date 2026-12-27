@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'تیار',
 	'It is behind the others': 'باقیوں سے پیچھے ہے',
 	'Its blocks differ from yours, so this app does not use it': 'اس کے بلاک آپ کے بلاکوں سے مختلف ہیں، اس لیے یہ ایپ اسے استعمال نہیں کرتی',
-	'It does not answer now': 'ابھی جواب نہیں دے رہا'
+	'It does not answer now': 'ابھی جواب نہیں دے رہا',
+	'Play the world game for members without a node': 'بغیر نوڈ والے ارکان کے لیے دنیا کا کھیل چلانا',
+	'Let the other computers in': 'دوسرے کمپیوٹروں کو اندر آنے دینا',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'دوسروں کو اندر آنے دینا: آپ کا نوڈ آپ کے Tailscale نیٹ ورک میں کھلا ہونا چاہیے۔ وہاں کا پتا چین پر لکھا جاتا ہے، جہاں سب اسے پڑھ سکتے ہیں۔ اجنبیوں کو وہ کہیں نہیں لے جاتا۔'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'میرا کھلا لالٹینوں کا کھیل ختم کرنا اور جو اس نے استعمال نہیں کیا وہ واپس لینا',
 	'This wallet has no open game on the chain.': 'اس بٹوے کا چین پر کوئی کھلا کھیل نہیں۔',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'نیا بلاک وقت پر نہیں آیا۔ تمہارا کھیل چین پر انتظار کر رہا ہے۔ ذرا دیر میں دوبارہ کوشش کرو۔',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'دنیا {0} کی لالٹینیں کھیلو۔ اس کے {1} ضرب {2} تختے کی قیمت {3} DUKT ہے، اور اس کے اور فیس کے لیے {4} DUKT الگ رکھے جاتے ہیں۔ جو استعمال نہ ہو وہ واپس آتا ہے'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'دنیا {0} کی لالٹینیں کھیلو۔ اس کے {1} ضرب {2} تختے کی قیمت {3} DUKT ہے، اور اس کے اور فیس کے لیے {4} DUKT الگ رکھے جاتے ہیں۔ جو استعمال نہ ہو وہ واپس آتا ہے',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'آپ کا نوڈ ابھی دوسروں کے لیے کھلا نہیں ہے۔ پہلے اسے اپنے Tailscale نیٹ ورک میں کھولیں۔'
 };

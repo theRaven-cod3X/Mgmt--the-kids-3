@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Připraveno',
 	'It is behind the others': 'Je pozadu za ostatními',
 	'Its blocks differ from yours, so this app does not use it': 'Jeho bloky se liší od tvých, proto ho tato aplikace nepoužívá',
-	'It does not answer now': 'Teď neodpovídá'
+	'It does not answer now': 'Teď neodpovídá',
+	'Play the world game for members without a node': 'Hrát hru o světě pro členy bez vlastního uzlu',
+	'Let the other computers in': 'Pouštět dovnitř ostatní počítače',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Pouštění ostatních: tvůj uzel musí být otevřený v tvé síti Tailscale. Jeho adresa v ní se zapíše na řetězec, kde si ji může přečíst každý. Cizí lidi nikam nedovede.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Ukončit mou otevřenou hru s lampiony a vzít si zpět, co nepoužila',
 	'This wallet has no open game on the chain.': 'Tato peněženka nemá na řetězci otevřenou hru.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok nepřišel včas. Tvoje hra čeká na řetězci. Za chvíli to zkus znovu.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrát lampiony světa {0}. Jeho deska {1} krát {2} stojí {3} DUKT a na ni a na poplatky se odloží {4} DUKT. Co se nepoužije, vrátí se'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrát lampiony světa {0}. Jeho deska {1} krát {2} stojí {3} DUKT a na ni a na poplatky se odloží {4} DUKT. Co se nepoužije, vrátí se',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tvůj uzel ještě není otevřený ostatním. Nejdřív ho otevři ve své síti Tailscale.'
 };

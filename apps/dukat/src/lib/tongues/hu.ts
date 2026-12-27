@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Készen áll',
 	'It is behind the others': 'Le van maradva a többitől',
 	'Its blocks differ from yours, so this app does not use it': 'A blokkjai eltérnek a tieidtől, ezért az alkalmazás nem használja',
-	'It does not answer now': 'Most nem válaszol'
+	'It does not answer now': 'Most nem válaszol',
+	'Play the world game for members without a node': 'A világjáték futtatása a csomópont nélküli tagoknak',
+	'Let the other computers in': 'A többi számítógép beengedése',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Mások beengedése: a csomópontodnak nyitva kell állnia a Tailscale-hálózatodban. Az ottani címe a láncra kerül, ahol mindenki elolvashatja. Idegeneket sehová sem vezet.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'A nyitott lámpásos játékom befejezése, és amit nem használt el, visszavétele',
 	'This wallet has no open game on the chain.': 'Ennek a tárcának nincs nyitott játéka a láncon.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nem jött időben új blokk. A játékod a láncon vár. Próbáld újra egy pillanat múlva.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'A(z) {0} világ lámpásainak lejátszása. A {1}-szer {2}-es tábla ára {3} DUKT, és {4} DUKT kerül félre rá és a díjakra. Ami nem kell, visszajön'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'A(z) {0} világ lámpásainak lejátszása. A {1}-szer {2}-es tábla ára {3} DUKT, és {4} DUKT kerül félre rá és a díjakra. Ami nem kell, visszajön',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'A csomópontod még nincs nyitva mások előtt. Előbb nyisd meg a Tailscale-hálózatodban.'
 };

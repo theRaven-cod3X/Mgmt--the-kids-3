@@ -108,9 +108,11 @@ type worker struct {
 	jobs   func(context.Context) (*dukat.QueryJobsResponse, error)
 	answer func(ctx context.Context, job string, today *dukat.QueryJobsResponse) (string, error)
 	count  func(context.Context) (*waited, error)
-	send   func(context.Context, sdk.Msg) error
-	who    string // the helper
-	say    func(string, ...any)
+	// reached lists whose doors this computer finds open.
+	reached func(ctx context.Context, own string, all []dukat.Worker) []string
+	send    func(context.Context, sdk.Msg) error
+	who     string // the helper
+	say     func(string, ...any)
 }
 
 // work goes through the days until the program ends. "say" tells what was done, and what is in the way.
@@ -131,7 +133,7 @@ func (p *program) work(ctx context.Context, say func(trouble bool, words string)
 	if err != nil {
 		return err
 	}
-	w := &worker{dir: dir, now: time.Now, answer: p.answerOf, count: func(ctx context.Context) (*waited, error) { return askPip(ctx, pipStatus) },
+	w := &worker{dir: dir, now: time.Now, answer: p.answerOf, reached: p.reached, count: func(ctx context.Context) (*waited, error) { return askPip(ctx, pipStatus) },
 		say: func(form string, a ...any) { say(false, printable(fmt.Sprintf(form, a...))) }}
 	list, err := readAddresses(dir)
 	if err != nil {
@@ -227,14 +229,14 @@ func (p *program) movesAsHelper(ctx context.Context, ring keyring.Keyring, who s
 // questions are the jobs a computer is asked about today, as the chain sees it (asked in ../../dukat/proof.go).
 func questions(me dukat.Worker, all []dukat.Worker) []string {
 	if me.Duty != "watch" {
-		if me.Duty == "" || me.Duty == "train" || me.Duty == "gate" || me.Duty == "post" {
+		if me.Duty == "" || me.Duty == "train" || dukat.HasDoor(me.Duty) {
 			return nil
 		}
 		return []string{me.Duty}
 	}
 	var asked []string
 	for _, job := range me.Jobs {
-		if job != "watch" && job != "train" && job != "gate" && job != "post" && slices.ContainsFunc(all, func(o dukat.Worker) bool { return o.Duty == job }) {
+		if job != "watch" && job != "train" && !dukat.HasDoor(job) && slices.ContainsFunc(all, func(o dukat.Worker) bool { return o.Duty == job }) {
 			asked = append(asked, job)
 		}
 	}
@@ -326,7 +328,7 @@ func (w *worker) step(ctx context.Context) error {
 	if !afternoon || day.Reported >= late || day.Reported > 0 && now < late {
 		return nil
 	}
-	report := &dukat.MsgReportWaiting{Sender: w.who, Operator: day.Operator}
+	report := &dukat.MsgReportWaiting{Sender: w.who, Operator: day.Operator, Reached: w.reached(ctx, day.Operator, today.Workers)}
 	if slices.Contains(me.Jobs, "answer") || slices.Contains(me.Jobs, "characters") {
 		count, err := w.count(ctx)
 		switch {
@@ -358,6 +360,8 @@ func (p *program) answerOf(ctx context.Context, job string, today *dukat.QueryJo
 		return askSample(ctx, pipSample, object{"job": job, "seed": today.Seed})
 	case "maps":
 		return p.mapOfTheDay(ctx, today)
+	case "worlds":
+		return p.worldsOfTheDay(ctx, today)
 	case "weather":
 		return p.weatherOfTheDay(ctx, today)
 	case "teach":

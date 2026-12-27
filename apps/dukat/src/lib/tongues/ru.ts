@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Готова',
 	'It is behind the others': 'Отстаёт от других',
 	'Its blocks differ from yours, so this app does not use it': 'Её блоки отличаются от твоих, поэтому приложение ею не пользуется',
-	'It does not answer now': 'Сейчас не отвечает'
+	'It does not answer now': 'Сейчас не отвечает',
+	'Play the world game for members without a node': 'Вести игру о мире для участников без узла',
+	'Let the other computers in': 'Впускать другие компьютеры',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Чтобы впускать других, твой узел должен быть открыт в твоей сети Tailscale. Его адрес в ней записывается в цепь, где его может прочитать каждый. Чужих он никуда не приведёт.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Закончить мою открытую игру с фонарями и забрать то, что она не использовала',
 	'This wallet has no open game on the chain.': 'У этого кошелька нет открытой игры в цепи.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Новый блок не пришёл вовремя. Твоя игра ждёт в цепи. Попробуй ещё раз через минуту.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Сыграть фонари мира {0}. Его поле {1} на {2} стоит {3} DUKT, и на него и на комиссии откладывается {4} DUKT. Неиспользованное вернётся'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Сыграть фонари мира {0}. Его поле {1} на {2} стоит {3} DUKT, и на него и на комиссии откладывается {4} DUKT. Неиспользованное вернётся',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Твой узел ещё не открыт для других. Сначала открой его в своей сети Tailscale.'
 };

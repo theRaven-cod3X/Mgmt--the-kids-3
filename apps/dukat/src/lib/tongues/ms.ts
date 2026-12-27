@@ -2381,7 +2381,10 @@ export const words: Book = {
 	'Ready': 'Sedia',
 	'It is behind the others': 'Ketinggalan daripada yang lain',
 	'Its blocks differ from yours, so this app does not use it': 'Bloknya berbeza daripada blok anda, jadi aplikasi ini tidak menggunakannya',
-	'It does not answer now': 'Tidak menjawab sekarang'
+	'It does not answer now': 'Tidak menjawab sekarang',
+	'Play the world game for members without a node': 'Memainkan permainan dunia untuk ahli tanpa nod',
+	'Let the other computers in': 'Membenarkan komputer lain masuk',
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Membenarkan yang lain masuk: nod anda mesti terbuka dalam rangkaian Tailscale anda. Alamatnya di sana ditulis pada rantaian dan boleh dibaca semua orang. Bagi orang asing, alamat itu tidak membawa ke mana-mana.'
 };
 
 export const chain: Book = {
@@ -2592,5 +2595,6 @@ export const chain: Book = {
 	'End my open lantern game, and take back what it has not used': 'Tamatkan permainan tanglung saya yang terbuka dan ambil balik yang tidak digunakan',
 	'This wallet has no open game on the chain.': 'Dompet ini tiada permainan terbuka di rantaian.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tiada blok baharu tiba tepat pada masanya. Permainan anda menunggu di rantaian. Cuba lagi sebentar lagi.',
-	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Main tanglung dunia {0}. Papannya {1} darab {2} berharga {3} DUKT, dan {4} DUKT diketepikan untuknya dan untuk yuran. Yang tidak digunakan kembali'
+	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Main tanglung dunia {0}. Papannya {1} darab {2} berharga {3} DUKT, dan {4} DUKT diketepikan untuknya dan untuk yuran. Yang tidak digunakan kembali',
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nod anda belum terbuka kepada yang lain. Buka dahulu dalam rangkaian Tailscale anda.'
 };
