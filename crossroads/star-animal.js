@@ -60,7 +60,7 @@ function figure(animal, wear, colour) {
  * @param {{ animal: number | null, wear: string }[]} [crew] the other pilots of this device: their animals stand in a row in front, smaller and paler */
 export function showStarAnimal(animal, stars, wear = 'none', crew = []) {
   document.getElementById('companion')?.remove();
-  document.getElementById('crew')?.remove();
+  document.getElementById('mates')?.remove();
   document.getElementById('my-stars')?.remove();
   const pip = document.getElementById('builder'), sky = document.getElementById('stars'), rows = animal === null ? null : STAR_ANIMALS[animal];
   if (!pip || !sky || !rows || animal === null) return;
@@ -70,7 +70,8 @@ export function showStarAnimal(animal, stars, wear = 'none', crew = []) {
   pip.append(friend);
   const others = crew.filter((one) => one.animal !== null && STAR_ANIMALS[one.animal]);
   if (others.length) {
-    const row = svg('g', { id: 'crew' });
+    // Not named "crew": #crew is the address of the age step, and the page would scroll to this row.
+    const row = svg('g', { id: 'mates' });
     others.forEach((one, i) => {
       const art = STAR_ANIMALS[/** @type {number} */ (one.animal)], mate = figure(/** @type {number} */ (one.animal), one.wear, '#FFE9A7');
       mate.setAttribute('transform', `translate(${-8 + i * 30} ${104 - art.length * CELL * .62}) scale(.62)`);

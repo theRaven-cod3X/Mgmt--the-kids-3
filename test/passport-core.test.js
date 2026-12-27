@@ -412,6 +412,7 @@ test('the star animal beside Pip is the garden’s own drawing of that animal, r
   assert.deepEqual(STAR_ANIMALS.map((rows) => [...rows]), order.map((key) => [...(GARDEN_ANIMALS.find((animal) => animal.key === key)?.rows ?? [])]));
   const code = readFileSync(new URL('../crossroads/star-animal.js', import.meta.url), 'utf8');
   assert.doesNotMatch(code, /localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|WebSocket|import /);
+  assert.doesNotMatch(code, /id: '(crew|build|kids|teens|youngadults|adults|books)'/, 'no part of the drawing has the name of an address, or the page scrolls to it');
   assert.match(readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8'), /showStarAnimal\(animal, animal===null \? \[\] : starsOf\(animal\), passport\?\.wear, pilots\.filter\(\(_, i\) => i!==flying\)\.map\(\(one\) => \(\{ animal: one\.passport\.animal, wear: one\.passport\.wear \}\)\)\);/);
 });
 
