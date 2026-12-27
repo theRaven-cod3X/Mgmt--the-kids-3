@@ -75,7 +75,8 @@ const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try
 // anything below reads it. Only on the real sites and online; a browser that keeps nothing is never sent anywhere.
 const PROFILE_HOSTS = ['malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech'];
 // A search engine's reader keeps nothing and would be sent to malign.io from every page, so it reads the page as it is.
-const reader = /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent);
+// Cubot is a make of phone, not a reader.
+const reader = /(?:^|[^u])bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent);
 if (!reader && (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname)))) {
   const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
   const hop = profileHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop });

@@ -279,6 +279,10 @@ test('Mars tells a young device which age group it keeps and where to change it,
   assert.match(home, /if \(youngDevice\) \{\n  const note = document\.createElement\('a'\)[\s\S]{0,400}note\.href = 'passport\.html';[\s\S]{0,300}'This device flies as'/);
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
-    assert.match(shell, /const reader = \/bot\|crawl\|spider\|slurp\|preview\|lighthouse\/i\.test\(navigator\.userAgent\);\nif \(!reader && \(bookshop \|\| /, site);
+    const found = /const reader = \/(.+)\/i\.test\(navigator\.userAgent\);\nif \(!reader && \(bookshop \|\| /.exec(shell);
+    assert.ok(found, site);
+    const reader = new RegExp(found[1], 'i');
+    for (const agent of ['Mozilla/5.0 (compatible; Googlebot/2.1)', 'Mozilla/5.0 (compatible; bingbot/2.0)', 'Baiduspider/2.0', 'bot']) assert.match(agent, reader);
+    for (const agent of ['Mozilla/5.0 (Linux; Android 13; CUBOT NOTE 30) Chrome/140.0 Mobile Safari/537.36', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1']) assert.doesNotMatch(agent, reader, 'a phone always hops');
   }
 });
