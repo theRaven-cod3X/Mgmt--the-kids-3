@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Abținere',
 	'The first wording': 'Prima formulare',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|vot sigilat depus|voturi sigilate depuse|de voturi sigilate depuse}, {1} deschise. Nimeni nu vede cum a votat fiecare până nu se închide votul.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'După ce votul se închide, toată lumea poate citi ce este pe un buletin, dar nimeni nu află al cui este.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|vot sigilat depus|voturi sigilate depuse|de voturi sigilate depuse}. Nimeni nu vede cum a votat fiecare până nu se închide votul.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Votul tău sigilat e depus. Altul îi ia locul. Deschide-l după ce se închide votul.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Votul tău e depus și încă închis. Deschide-l, altfel nu contează.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Acest portofel nu are niciun joc deschis pe lanț.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nu a venit la timp niciun bloc nou. Jocul tău așteaptă pe lanț. Încearcă din nou peste o clipă.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Joacă felinarele lumii {0}. Tabla ei de {1} pe {2} costă {3} DUKT, iar {4} DUKT se pun deoparte pentru ea și pentru taxe. Ce nu se folosește se întoarce',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nodul tău nu e încă deschis pentru ceilalți. Deschide-l întâi în rețeaua ta Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nodul tău nu e încă deschis pentru ceilalți. Deschide-l întâi în rețeaua ta Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Deschide un buletin sigilat fără nume. Toată lumea poate citi ce este pe el, dar nimeni nu află al cui este'
 };

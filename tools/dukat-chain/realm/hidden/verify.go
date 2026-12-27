@@ -119,6 +119,11 @@ func CheckProof(key func() plonk.VerifyingKey, public witness.Witness, proof []b
 	return form{key, walks.claimed, walks.extra}.good(public, proof)
 }
 
+// CheckSmallProof is the same for a rule without such a table (../../ballot). Its length is SmallProof.
+func CheckSmallProof(key func() plonk.VerifyingKey, public witness.Witness, proof []byte) bool {
+	return form{key, finds.claimed, finds.extra}.good(public, proof)
+}
+
 func (f form) good(public witness.Witness, proof []byte) (good bool) {
 	// The two lengths inside are looked at first, because the library makes room for as much as they say.
 	first := 8 * point

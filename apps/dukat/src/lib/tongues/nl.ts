@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Onthouding',
 	'The first wording': 'De eerste tekst',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|verzegelde stem|verzegelde stemmen} binnen, {1} geopend. Niemand ziet wie wat stemde voordat de stemming gesloten is.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Als de stemming gesloten is, kan iedereen lezen wat er op een stembiljet staat, maar niemand van wie het is.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|verzegelde stem|verzegelde stemmen} binnen. Niemand ziet wie wat stemde voordat de stemming gesloten is.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Je verzegelde stem is binnen. Een volgende neemt haar plaats in. Open haar zodra de stemming gesloten is.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Je stem is binnen en nog dicht. Open haar, anders telt ze niet.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Deze wallet heeft geen open spel op de keten.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Er kwam niet op tijd een nieuw blok. Je spel wacht op de keten. Probeer het zo nog eens.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'De lantaarns van wereld {0} spelen. Het bord van {1} bij {2} kost {3} DUKT, en {4} DUKT wordt opzijgezet voor het bord en voor de kosten. Wat niet gebruikt wordt, komt terug',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Je node is nog niet open voor anderen. Open hem eerst in je Tailscale-netwerk.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Je node is nog niet open voor anderen. Open hem eerst in je Tailscale-netwerk.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Een verzegeld stembiljet openen zonder naam. Iedereen kan lezen wat erop staat, maar niemand van wie het is'
 };

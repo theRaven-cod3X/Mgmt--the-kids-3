@@ -10,6 +10,8 @@ import (
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot"
 )
 
 // TestSeal holds the fingerprint of a ballot against the one the contracts work out (contracts/dao-common/src/life.rs).
@@ -28,9 +30,7 @@ func TestSenateIntentsBecomeMessages(t *testing.T) {
 	for want, in := range map[string]intent{
 		`senate {"stand":{"election":1,"seat":17,"name":"Ana","statement":"Words","link":null}}`:                                    {Do: "stand", ID: 1, Seat: 17, Name: " Ana ", Text: "Words"},
 		`senate {"endorse":{"election":1,"candidate":"` + other.String() + `"}}`:                                                    {Do: "endorse_candidate", ID: 1, To: other.String()},
-		`senate {"seal":{"election":1,"hash":"` + seal("election", 1, 2, me.String(), "3=1", salt) + `"}}`:                          {Do: "seal_ballot", ID: 1, Stage: 2, Ballot: "3=1", Salt: salt},
 		`senate {"open":{"election":1,"ballot":"3=1","salt":"` + salt + `"}}`:                                                       {Do: "open_ballot", ID: 1, Ballot: "3=1", Salt: salt},
-		`assembly {"seal":{"id":4,"hash":"` + seal("proposal", 4, 1, me.String(), "no", salt) + `"}}`:                               {Do: "seal_vote", ID: 4, Choice: "no", Salt: salt},
 		`senate {"position":{"proposal":4,"stance":"amended","reasons":"Shorter"}}`:                                                 {Do: "position", ID: 4, Choice: "amended", Text: "Shorter"},
 		`senate {"petition":{"text":"Why?","link":"https://example.org"}}`:                                                          {Do: "petition", Text: "Why?", Link: "https://example.org"},
 		`civic {"claim":{"honour":"juror","fact":"jury:3"}}`:                                                                        {Do: "claim", Honour: "juror", Fact: "jury:3"},
@@ -62,6 +62,37 @@ func TestSenateIntentsBecomeMessages(t *testing.T) {
 		_, err := c.message(context.Background(), me, in)
 		require.Error(t, err, "%+v", in)
 	}
+}
+
+// The node answers with the whole transaction, and a history shows it too.
+func TestTheWalletReadsAnOpenedBallot(t *testing.T) {
+	_, config, _, err := language()
+	require.NoError(t, err)
+	raw, err := ballot.Transaction(&ballot.MsgOpenBallot{Teller: ballot.Address(), Vote: ballot.Proposal, Id: 1, Stage: 1, Paper: "yes", Once: make([]byte, 32), Proof: make([]byte, ballot.ProofSize)})
+	require.NoError(t, err)
+	tx, err := config.TxDecoder()(raw)
+	require.NoError(t, err)
+	require.IsType(t, &ballot.MsgOpenBallot{}, tx.GetMsgs()[0])
+}
+
+func TestOpenedBallotsAreForgotten(t *testing.T) {
+	dir, me := t.TempDir(), "me"
+	v := &view{ChainID: "chain", Address: me, Proposals: []proposalView{{ID: 4, Handed: true}, {ID: 5, Handed: true}},
+		Senate: &senateView{Elections: []electionView{{ID: 1, Vote: 1, Handed: true}, {ID: 1, Vote: 2, Handed: true}}}}
+	require.NoError(t, keepBallot(dir, ballotKey("chain", me, 1, 1), "3=1"))
+	require.NoError(t, keepBallot(dir, ballotKey("chain", me, 1, 2), "3=2"))
+	require.NoError(t, openedOne(dir, voteKey("chain", me, intent{Do: "open_ballot", ID: 1, Stage: 1})))
+	require.NoError(t, openedOne(dir, voteKey("chain", me, intent{Do: "open_vote", ID: 5})))
+	require.NoError(t, v.remember(dir))
+	first, second := v.Senate.Elections[0], v.Senate.Elections[1]
+	require.True(t, first.Shown)
+	require.Empty(t, first.Kept, "what was on it is gone")
+	require.False(t, second.Shown)
+	require.Equal(t, "3=2", second.Kept)
+	require.Equal(t, []bool{false, true}, []bool{v.Proposals[0].Shown, v.Proposals[1].Shown})
+	kept, err := keptBallots(dir)
+	require.NoError(t, err)
+	require.Len(t, kept, 3)
 }
 
 func TestBallotsAreRemembered(t *testing.T) {

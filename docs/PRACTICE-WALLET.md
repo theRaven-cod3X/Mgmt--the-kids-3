@@ -163,6 +163,7 @@ The `1` is the number of the election, and `"3=1,4;14=7"` approves candidates 1 
 - `dukat-wallet senate list` shows the seats, the letters and the papers, and `senate petition` writes a letter. Whoever speaks for the Senate has `answer`, `publish`, `position`, `suggest` and `pause`.
 - `dukat-wallet honours list WALLET` shows your honours and what you could take. `honours grants` and `honours games` show the rest of the common life.
 - A recall is voted in secret too: `dukat-wallet vote` seals the ballot, and `dukat-wallet open-vote` opens it after the vote.
+- **Opening says nobody's name.** Everybody can read what is on an opened ballot, and nobody whose it is ([how that works, and its limits](SECRET-BALLOTS.md)). Keplr signs nothing for it.
 - **All of this is free for members.** The treasury pays the fee. A wallet that became a member later must have received a coin once.
 - A chain that began before there was a Senate has none. It needs a new chain.
 

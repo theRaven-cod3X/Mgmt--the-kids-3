@@ -1,6 +1,19 @@
 {
-  "latest": "582629a6b0ed",
+  "latest": "6522113ebc39",
   "editions": [
+    {
+      "edition": "6522113ebc39",
+      "date": "2026-12-27",
+      "file": "the-dao-book-6522113ebc39.pdf",
+      "sha256": "501671298215439d67d179603b47720e8b0f05718080080b1368203d748b830e",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Elections, recalls and censures: when a vote closes, the ballots are counted without names. Everybody can check that only members voted, and each only once, but not who voted for whom."
+    },
     {
       "edition": "582629a6b0ed",
       "date": "2026-12-26",

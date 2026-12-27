@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Çekimser',
 	'The first wording': 'İlk sözler',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|mühürlü oy} verildi, {1} açıldı. Oylama kapanana kadar kimse kimin nasıl oy verdiğini görmez.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Oylama kapandıktan sonra bir oy pusulasında ne yazdığını herkes okuyabilir, ama kimin olduğunu kimse bilemez.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|mühürlü oy} verildi. Oylama kapanana kadar kimse kimin nasıl oy verdiğini görmez.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Mühürlü oyun verildi. Yenisi onun yerine geçer. Oylama kapanınca aç.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Oyun verildi ve hâlâ kapalı. Onu aç, yoksa sayılmaz.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Bu cüzdanın zincirde açık oyunu yok.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Zamanında yeni blok gelmedi. Oyunun zincirde bekliyor. Birazdan yeniden dene.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '{0} dünyasının fenerlerini oyna. {1} çarpı {2} tahtası {3} DUKT tutar; onun ve ücretler için {4} DUKT ayrılır. Kullanılmayan geri döner',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Düğümün henüz başkalarına açık değil. Önce Tailscale ağında aç.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Düğümün henüz başkalarına açık değil. Önce Tailscale ağında aç.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Mühürlü bir oy pusulasını isimsiz aç. Üzerinde ne yazdığını herkes okuyabilir, ama kimin olduğunu kimse bilemez'
 };

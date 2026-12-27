@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Zdržet se',
 	'The first wording': 'První znění',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'Uvnitř {0|zapečetěný hlas|zapečetěné hlasy|zapečetěných hlasů}, otevřených {1}. Dokud hlasování neskončí, nikdo nevidí, kdo jak hlasoval.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Až hlasování skončí, každý si může přečíst, co na lístku je, ale nikdo se nedozví, čí je.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'Uvnitř {0|zapečetěný hlas|zapečetěné hlasy|zapečetěných hlasů}. Dokud hlasování neskončí, nikdo nevidí, kdo jak hlasoval.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Tvůj zapečetěný hlas je odevzdaný. Další ho nahradí. Otevři ho, až hlasování skončí.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Tvůj hlas je odevzdaný a pořád zavřený. Otevři ho, jinak se nepočítá.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Tato peněženka nemá na řetězci otevřenou hru.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nový blok nepřišel včas. Tvoje hra čeká na řetězci. Za chvíli to zkus znovu.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Zahrát lampiony světa {0}. Jeho deska {1} krát {2} stojí {3} DUKT a na ni a na poplatky se odloží {4} DUKT. Co se nepoužije, vrátí se',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tvůj uzel ještě není otevřený ostatním. Nejdřív ho otevři ve své síti Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Tvůj uzel ještě není otevřený ostatním. Nejdřív ho otevři ve své síti Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Otevřít zapečetěný lístek bez jména. Každý si může přečíst, co na něm je, ale nikdo se nedozví, čí je'
 };

@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Phiếu trắng',
 	'The first wording': 'Cách viết ban đầu',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'Đã nhận {0|phiếu niêm phong}, đã mở {1}. Không ai thấy ai bỏ phiếu thế nào trước khi cuộc bỏ phiếu đóng.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Khi cuộc bỏ phiếu đã đóng, ai cũng đọc được nội dung lá phiếu, nhưng không ai biết phiếu của ai.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'Đã nhận {0|phiếu niêm phong}. Không ai thấy ai bỏ phiếu thế nào trước khi cuộc bỏ phiếu đóng.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Phiếu niêm phong của bạn đã được nhận. Phiếu khác sẽ thay thế nó. Hãy mở nó khi cuộc bỏ phiếu đóng.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Phiếu của bạn đã được nhận và vẫn đóng. Hãy mở nó, nếu không nó sẽ không được tính.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Ví này không có ván nào đang mở trên chuỗi.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Không có khối mới kịp lúc. Ván của bạn đang chờ trên chuỗi. Hãy thử lại sau giây lát.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Chơi đèn lồng của thế giới {0}. Bàn {1} nhân {2} có giá {3} DUKT, và {4} DUKT được để riêng cho bàn và cho phí. Phần không dùng sẽ trở về',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nút của bạn chưa mở cho người khác. Trước tiên hãy mở nó trong mạng Tailscale của bạn.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nút của bạn chưa mở cho người khác. Trước tiên hãy mở nó trong mạng Tailscale của bạn.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Mở một lá phiếu đã niêm phong mà không có tên. Ai cũng đọc được nội dung, nhưng không ai biết phiếu của ai'
 };

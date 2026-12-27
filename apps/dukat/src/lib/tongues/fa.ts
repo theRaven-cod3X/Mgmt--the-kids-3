@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'ممتنع',
 	'The first wording': 'متن نخست',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|رأی مهروموم} داده شده و {1} باز شده است. تا رأی‌گیری بسته نشود کسی نمی‌بیند چه کسی چگونه رأی داده است.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'پس از پایان رأی‌گیری همه می‌توانند بخوانند روی یک برگه چه نوشته شده، اما هیچ‌کس نمی‌فهمد مال کیست.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|رأی مهروموم} داده شده است. تا رأی‌گیری بسته نشود کسی نمی‌بیند چه کسی چگونه رأی داده است.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'رأی مهروموم تو رسیده است. رأی بعدی جای آن را می‌گیرد. وقتی رأی‌گیری بسته شد بازش کن.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'رأی تو رسیده و هنوز بسته است. بازش کن، وگرنه شمرده نمی‌شود.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'این کیف پول بازی بازی روی زنجیره ندارد.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'بلوک تازه‌ای به‌موقع نیامد. بازی تو روی زنجیره منتظر است. کمی بعد دوباره امتحان کن.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'بازی فانوس‌های دنیای {0}. تختهٔ {1} در {2} آن {3} DUKT هزینه دارد و {4} DUKT برای آن و کارمزدها کنار گذاشته می‌شود. آنچه مصرف نشود برمی‌گردد',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'گره تو هنوز به روی دیگران باز نیست. اول آن را در شبکهٔ Tailscale خودت باز کن.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'گره تو هنوز به روی دیگران باز نیست. اول آن را در شبکهٔ Tailscale خودت باز کن.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'باز کردن یک برگهٔ مهرشده بدون نام. همه می‌توانند بخوانند روی آن چیست، اما هیچ‌کس نمی‌فهمد مال کیست'
 };

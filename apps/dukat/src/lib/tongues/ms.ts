@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Berkecuali',
 	'The first wording': 'Kata-kata pertama',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|undi bermeterai} masuk, {1} dibuka. Tiada siapa nampak siapa mengundi apa sebelum undian ditutup.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Selepas undian ditutup, semua orang boleh membaca isi kertas undi, tetapi tiada siapa tahu milik siapa.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|undi bermeterai} masuk. Tiada siapa nampak siapa mengundi apa sebelum undian ditutup.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Undi bermeterai anda telah masuk. Undi yang lain akan menggantikannya. Bukalah selepas undian ditutup.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Undi anda telah masuk dan masih tertutup. Bukalah, jika tidak ia tidak dikira.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Dompet ini tiada permainan terbuka di rantaian.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Tiada blok baharu tiba tepat pada masanya. Permainan anda menunggu di rantaian. Cuba lagi sebentar lagi.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Main tanglung dunia {0}. Papannya {1} darab {2} berharga {3} DUKT, dan {4} DUKT diketepikan untuknya dan untuk yuran. Yang tidak digunakan kembali',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nod anda belum terbuka kepada yang lain. Buka dahulu dalam rangkaian Tailscale anda.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nod anda belum terbuka kepada yang lain. Buka dahulu dalam rangkaian Tailscale anda.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Buka kertas undi yang dimeterai tanpa nama. Semua orang boleh membaca isinya, tetapi tiada siapa tahu milik siapa'
 };

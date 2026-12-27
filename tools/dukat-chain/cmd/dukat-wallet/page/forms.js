@@ -1,5 +1,6 @@
 // Forms made on the spot, and ballots that stay sealed. The pages of the Assembly and the Senate share them.
 import { $, ask, carry, el, page, sends, tell, whyNot } from './keplr.js';
+import { landing } from './sign.js';
 
 /** A field: { name, label, small, kind: 'text' | 'long' | 'choice' | 'pick' | 'number', options: [[value, words]], value, most, free } */
 function field(f) {
@@ -38,6 +39,11 @@ const place = (b) => ['dukat-ballot', page.me.chainId, page.me.address, b.vote, 
 const kept = (b) => { try { return JSON.parse(localStorage.getItem(place(b))) || []; } catch { return []; } };
 /** Does this browser know what was on that ballot? */
 export const remembers = (b) => kept(b).length > 0;
+/** Did this browser open it? The chain cannot tell, because it does not learn whose ballot it was. */
+export const opened = (b) => localStorage.getItem(place(b) + ' opened') !== null;
+
+/** What every voter should know where ballots are opened with a proof. */
+export const NAMELESS = 'Once the vote is closed you open it with a proof. Then everyone can read what is on it, and nobody whose it is.';
 
 export const SEALED = 'This browser keeps what is on it. Come back here with the same browser once the vote is closed and open it, or it does not count.';
 const SEALED_ANSWER = 'This browser keeps what is in it. Come back here with the same browser once the time to seal is over and open it, or it does not count.';
@@ -52,12 +58,45 @@ export function sealed(b, on) {
   return [intentOf(b, on, salt, 'seal'), () => (b.vote === 'case' ? tell('Your sealed answer is in', SEALED_ANSWER) : tell('Your sealed ballot is in', SEALED))];
 }
 
+/** Opens a ballot with a proof and without a name. Keplr signs nothing. False when this chain opens ballots by name. */
+async function openUnnamed(b, all) {
+  if (page.busy) return true;
+  page.busy = true;
+  try {
+    tell('Opening your ballot', 'Your computer proves that it is one of the sealed ones. Nobody learns which.', true);
+    let hash;
+    let why;
+    for (const intent of all) {
+      try {
+        ({ hash } = await ask('ballot', { intent }));
+        if (!hash) return false;
+        break;
+      } catch (e) {
+        if (/open already/i.test(e.message)) { forget(b); await page.look(); }
+        why ||= e;
+      }
+    }
+    if (!hash) throw why;
+    const result = await landing(hash);
+    forget(b);
+    await page.look();
+    tell('Your ballot is open and counts', 'It is in block ' + result.height.toLocaleString('en') + '. Everyone can read what is on it, and nobody whose it is. It cost nothing.');
+    return true;
+  } finally { page.busy = false; }
+}
+
+function forget(b) {
+  localStorage.setItem(place(b) + ' opened', '1');
+  localStorage.removeItem(place(b));
+}
+
 export const openSealed = (b) => async (event) => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
     const all = kept(b).map(({ on, salt }) => intentOf(b, on, salt, 'open'));
     if (!all.length) throw new Error('This browser does not know what you sealed. Open it where you sealed it.');
+    if (b.vote !== 'case' && await openUnnamed(b, all)) return;
     let fits;
     let why;
     for (const intent of all) { // the newest first. The chain says which one it holds

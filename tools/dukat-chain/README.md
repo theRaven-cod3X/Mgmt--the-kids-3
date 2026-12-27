@@ -7,6 +7,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
 | `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)), and the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
 | `daily/` | The world of the day: one board for everybody, with no transaction and no coins ([the guide](../../docs/WORLD-OF-THE-DAY.md)) |
+| `ballot/` | The teller of secret ballots: it counts them with a proof and without a name ([the guide](../../docs/SECRET-BALLOTS.md)) |
 | `puzzle/` | The puzzle of the day: miners search for a fair one, and players prove that they solved it without telling the answer ([the guide](../../docs/PUZZLE-OF-THE-DAY.md)) |
 | `envelope/` | Payments that travel in worlds: which world carries one, what it earns, and what waits ([the guide](../../docs/PAYMENTS-IN-WORLDS.md)) |
 | `realm/` | The big world: land and habitats out of the Game of Life, the replay of trips, lands and animals as NFTs ([the guide](../../docs/REALM.md)) |
@@ -218,7 +219,7 @@ dukatd query wasm contract-state smart JURY '{"pay":{"addr":"dukat1..."}}'
 | 32 days | minute 98 | A seat where nobody has more than half goes to a runoff between the first two: seven days, and seven more to open |
 | 0 | minute 130 | The new Senate sits down |
 
-- **A secret ballot.** A member hands in the fingerprint of the ballot and of a secret number, and opens it after the vote. Until then nobody sees more than how many came in. **A ballot nobody opens does not count.** A recall is voted the same way, with 14 days.
+- **A secret ballot.** A member hands in a seal, and opens the ballot after the vote with a zero-knowledge proof. Everybody can read what is on it, and nobody whose it is ([how that works](../../docs/SECRET-BALLOTS.md)). Until then nobody sees more than how many came in. **A ballot nobody opens does not count.** A recall is voted the same way, with 14 days.
 - **An empty seat** with more than 180 days left gets a by-election, and a censured Senate is elected anew, both within 60 days. Nobody serves more than two terms in a row, and nobody who runs a validator can sit.
 - **The pause.** Two thirds of the senators, or the Founder in the founding term, stop the game's writes for up to seven days, and not again for 30. Only the Assembly makes it longer. Votes, payments, staking and leaving always go on.
 - `workshop genesis --founding-days N` gives a quick chain a longer founding term than 130 of its minutes, up to 1,300.
@@ -298,12 +299,12 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Jurors' pay is the same for every kind of case, and a member with several wallets on one jury is paid for each. Members who bring many cases empty the purse sooner, but never the treasury: the purse holds only what a vote put there.
 - A vote that fills the purse too generously cannot take the coins back. They stay there for later juries.
-- What a juror says is public at once. So is a ballot on a proposal. Elections and recalls are secret until the vote is over, and public after that.
+- What a juror says is public at once. So is a ballot on a proposal. Elections and recalls are secret, and an opened ballot has no name.
 - If the beacon stops for good, no jury can be drawn until a vote moves `dao-jury` to new code. A case nobody draws within seven days lapses, and what it held goes on.
 - If the whole chain stood still for more than ten minutes, a case in its very first block could name a round that is already out.
 - Not on the chain: new dukáty after 2030, and the Charter's rule that a new voter has played on seven different days.
 - A new computer cannot follow a chain from its first block once the chain has gone on with a newer version, because the first blocks belong to the older program. It can start from another node's recent snapshot ([A lost server](#a-lost-server)), and `dukat-laptop let-in` writes an invitation that brings a copy of the inviting node's blocks without its keys.
-- The seal hides a ballot until it is opened, not for ever: once opened, everyone can read who chose what.
+- An opened ballot has no name, but its time, an unusual paper or a very small vote can give somebody away ([what stays open](../../docs/SECRET-BALLOTS.md#what-stays-open)).
 - If the beacon stops for good, a tie in an election or in the Games cannot be broken, and that seat stays empty.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.

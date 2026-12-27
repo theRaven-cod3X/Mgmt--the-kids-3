@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Tartózkodás',
 	'The first wording': 'Az első szövegezés',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|lepecsételt szavazat} érkezett, felnyitva: {1}. A szavazás lezárásáig senki sem látja, ki hogyan szavazott.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'A szavazás lezárása után mindenki elolvashatja, mi áll egy szavazólapon, de senki sem tudja meg, kié.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|lepecsételt szavazat} érkezett. A szavazás lezárásáig senki sem látja, ki hogyan szavazott.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'A lepecsételt szavazatod bent van. Egy újabb a helyébe lép. Nyisd fel, ha a szavazás lezárult.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'A szavazatod bent van, és még zárva. Nyisd fel, különben nem számít.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Ennek a tárcának nincs nyitott játéka a láncon.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Nem jött időben új blokk. A játékod a láncon vár. Próbáld újra egy pillanat múlva.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'A(z) {0} világ lámpásainak lejátszása. A {1}-szer {2}-es tábla ára {3} DUKT, és {4} DUKT kerül félre rá és a díjakra. Ami nem kell, visszajön',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'A csomópontod még nincs nyitva mások előtt. Előbb nyisd meg a Tailscale-hálózatodban.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'A csomópontod még nincs nyitva mások előtt. Előbb nyisd meg a Tailscale-hálózatodban.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Lepecsételt szavazólap felnyitása név nélkül. Mindenki elolvashatja, mi áll rajta, de senki sem tudja meg, kié'
 };

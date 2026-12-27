@@ -89,8 +89,9 @@
 			<Count of={votes.yes + votes.no + votes.abstain} rows={[{ name: t('Yes'), n: votes.yes, look: 'yes' }, { name: t('No'), n: votes.no, look: 'no' }, { name: t('Abstain'), n: votes.abstain, look: 'abstain' }]} />
 		{/if}
 		{#if p.original}<details><summary>{t('The first wording')}</summary><h4>{p.original.title}</h4><p class="quiet">{p.original.summary}</p></details>{/if}
-		{#if p.secret && ['voting', 'opening'].includes(p.state)}<p class="quiet">{p.state === 'opening' ? t('{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.', p.secret.sealed, p.secret.opened) : t('{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.', p.secret.sealed)}</p>{/if}
-		{#if app.me && p.secret && p.handed && !p.mine}<p class="quiet">{p.state === 'voting' ? t('Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.') : p.state === 'opening' ? t('Your ballot is in and still closed. Open it, or it does not count.') : ''}</p>{/if}
+		{#if p.secret && ['voting', 'opening'].includes(p.state)}<p class="quiet">{p.state === 'opening' ? t('{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.', p.secret.sealed, p.secret.opened) : t('{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.', p.secret.sealed)}{#if l.nameless} {t('Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.')}{/if}</p>{/if}
+		{#if app.me && p.secret && p.shown}<p class="quiet">{t('Your ballot is open and counts.')}</p>
+		{:else if app.me && p.secret && p.handed && !p.mine}<p class="quiet">{p.state === 'voting' ? t('Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.') : p.state === 'opening' ? t('Your ballot is in and still closed. Open it, or it does not count.') : ''}</p>{/if}
 		{#if senate}{@render advice(p, senate)}{/if}
 		{#if app.me && p.state === 'voting' && p.mine}<p class="quiet">{p.mine === 'yes' ? t('You voted yes. A ballot is final.') : p.mine === 'no' ? t('You voted no. A ballot is final.') : t('You abstained. A ballot is final.')}</p>{/if}
 		{#if canTry(p) && !way.over}<div class="row"><p class="quiet small">{t('See what it would change if it passed today. Nothing is sent.')}</p><button onclick={() => (trying = p)}>{t('Try it on a copy')}</button></div>{/if}
@@ -100,7 +101,7 @@
 					<button class="go" onclick={() => app.sign({ do: 'seal_vote', id: p.id, choice: 'yes' }, t('Your sealed ballot is in'))}>{t('Seal a yes')}</button>
 					<button class="cancel" onclick={() => app.sign({ do: 'seal_vote', id: p.id, choice: 'no' }, t('Your sealed ballot is in'))}>{t('Seal a no')}</button>
 					<button onclick={() => app.sign({ do: 'seal_vote', id: p.id, choice: 'abstain' }, t('Your sealed ballot is in'))}>{t('Abstain, sealed')}</button>
-				{:else if p.secret && p.state === 'opening' && p.handed && !p.mine}
+				{:else if p.secret && p.state === 'opening' && p.handed && !p.mine && !p.shown}
 					<button class="go" onclick={() => app.sign({ do: 'open_vote', id: p.id }, t('Your ballot is open'))}>{t('Open my ballot')}</button>
 				{:else if p.state === 'voting' && !p.mine && l.votes}
 					<button class="go" onclick={() => app.sign({ do: 'vote', id: p.id, choice: 'yes' }, t('You voted yes'))}>{t('Vote yes')}</button>

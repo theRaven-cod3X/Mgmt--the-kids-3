@@ -82,6 +82,7 @@ import (
 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
@@ -106,6 +107,7 @@ var modulePermissions = map[string][]string{
 	realm.ModuleName:                    {authtypes.Burner}, // for half of the mint fee
 	envelope.ModuleName:                 {authtypes.Burner}, // for the part of a carrying fee that nobody earns
 	envelope.PurseName:                  nil,
+	ballot.ModuleName:                   nil, // speaks to two contracts, and never has a coin
 }
 
 // DefaultHome is where a node keeps its files when --home is not given.
@@ -145,6 +147,7 @@ type App struct {
 	Upgrade   *upgradekeeper.Keeper
 
 	assembly dukat.Assembly
+	teller   ballot.Teller
 	contracts
 	modules *module.Manager
 	basics  module.BasicManager
@@ -222,6 +225,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	faults := evidencekeeper.NewKeeper(cdc, service(keys[evidencetypes.StoreKey]), a.Staking, a.Slashing,
 		a.Accounts.AddressCodec(), runtime.ProvideCometInfoService())
 
+	a.hireTeller()
 	modules := append(a.addContracts(options, keys),
 		a.addUpgrades(options, keys[upgradetypes.StoreKey]),
 		genutil.NewAppModule(a.Accounts, a.Staking, a, txConfig),
@@ -241,6 +245,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		envelope.NewAppModule(a.Envelope),
 		daily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),
 		puzzle.NewAppModule(puzzle.NewKeeper(service(keys[puzzle.StoreKey]), a.Bank)),
+		ballot.NewAppModule(&a.teller),
 	)
 	a.modules = module.NewManager(modules...)
 	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
@@ -286,7 +291,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		TxFeeChecker:    a.checkFee,
 	})
 	must(err)
-	b.SetAnteHandler(a.withContracts(a.burnBaseFee(handler), keys))
+	b.SetAnteHandler(a.withContracts(a.letBallotsIn(a.burnBaseFee(handler), transient[dukat.TransientKey]), keys))
 
 	if loadLatest {
 		if err := a.LoadLatestVersion(); err != nil {

@@ -1,6 +1,6 @@
 // The Senate and the common life: elections with sealed ballots, letters, the brake, the Games of Life, grants, honours.
 import { $, ask, begin, block, el, nice, page, press, replace } from './keplr.js';
-import { form, openSealed, remembers, sealed } from './forms.js';
+import { NAMELESS, form, opened, openSealed, remembers, sealed } from './forms.js';
 
 let seen = null; // the last answer to "look"
 let ahead = 0;
@@ -70,7 +70,7 @@ function fillPaper(e) {
   });
   form({
     title: e.vote === 2 ? 'Your ballot for the runoff' : 'Your ballot',
-    words: (e.vote === 2 ? 'One of the two for each seat.' : 'Tick everyone you find fit, as many as you like.') + ' It goes out sealed. Until the vote closes you can hand in another one, and the last one counts. A seat without a tick is left out.',
+    words: (e.vote === 2 ? 'One of the two for each seat.' : 'Tick everyone you find fit, as many as you like.') + ' It goes out sealed. Until the vote closes you can hand in another one, and the last one counts. A seat without a tick is left out.' + (seen.nameless ? ' ' + NAMELESS : ''),
     more: papers,
     write: () => {
       const marks = seats.flatMap((s, i) => {
@@ -99,6 +99,7 @@ function stand(e) {
 
 function electionCard(e) {
   const me = page.me?.address;
+  const shown = e.shown || (e.handed && opened(ballot(e)));
   const second = e.vote === 2 || e.results.some((r) => r.runoff?.length);
   const names = ['Candidates', 'Vote', 'Ballots open', ...(second ? ['Runoff', 'Its ballots open'] : []), 'Count'];
   const at = { soon: -1, nominations: 0, voting: e.vote === 2 ? 3 : 1, opening: e.vote === 2 ? 4 : 2 }[e.state] ?? names.length - 1;
@@ -110,13 +111,13 @@ function electionCard(e) {
   const row = acts(
     e.state === 'nominations' && seen.member && !e.candidates.some((c) => c.addr === me && !c.stood_down) && button('Stand for a seat', () => stand(e), 'go'),
     e.state === 'voting' && e.may && e.seats.some((s) => onPaper(e, s).length) && button(e.handed ? 'Hand in another ballot' : 'Fill in your ballot', () => fillPaper(e), 'go'),
-    e.state === 'opening' && e.handed && !e.shown && button('Open my ballot', openSealed(ballot(e)), 'go'),
+    e.state === 'opening' && e.handed && !shown && button('Open my ballot', openSealed(ballot(e)), 'go'),
     ...lots.filter((l) => l.round_at <= now()).map((l) => button('Break the tie', press({ do: 'draw_election', id: e.id, stage: l.stage }, 'The tie is broken'), 'go')),
     e.state === 'ready' && button('Count it', press({ do: 'count', id: e.id }, 'Counted'), 'go'));
   if (row) li.append(row);
   if (page.me && e.state === 'voting' && !e.may) li.append(quiet('Your vote counts in votes that open after you have been a member long enough.'));
-  else if (e.handed && !e.shown && ['voting', 'opening'].includes(e.state)) li.append(quiet('Your sealed ballot is in.' + (remembers(ballot(e)) ? ' This browser knows what is on it.' : ' It was sealed somewhere else, and only that browser or program can open it.')));
-  else if (e.state === 'opening' && e.shown) li.append(quiet('Your ballot is open and counts.'));
+  else if (e.handed && !shown && ['voting', 'opening'].includes(e.state)) li.append(quiet('Your sealed ballot is in.' + (remembers(ballot(e)) ? ' This browser knows what is on it.' : ' It was sealed somewhere else, and only that browser or program can open it.')));
+  else if (e.state === 'opening' && shown) li.append(quiet('Your ballot is open and counts.'));
 
   const filled = e.seats.filter((s) => running(e, s).length);
   for (const s of filled) {

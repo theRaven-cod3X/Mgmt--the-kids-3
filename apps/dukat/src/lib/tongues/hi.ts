@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'तटस्थ',
 	'The first wording': 'पहले शब्द',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '{0|सीलबंद वोट|सीलबंद वोट} जमा, {1} खुले। मतदान बंद होने से पहले कोई नहीं देखता कि किसने कैसे वोट दिया।',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'मतदान बंद होने के बाद हर कोई पढ़ सकता है कि मतपत्र पर क्या है, पर कोई नहीं जान सकता कि वह किसका है।',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '{0|सीलबंद वोट|सीलबंद वोट} जमा। मतदान बंद होने से पहले कोई नहीं देखता कि किसने कैसे वोट दिया।',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'आपका सीलबंद वोट जमा है। दूसरा वोट इसकी जगह ले लेगा। मतदान बंद होने पर इसे खोलें।',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'आपका वोट जमा है और अभी बंद है। इसे खोलें, वरना यह नहीं गिना जाएगा।',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'इस वॉलेट का चेन पर कोई खुला खेल नहीं है।',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'नया ब्लॉक समय पर नहीं आया। तुम्हारा खेल चेन पर इंतज़ार कर रहा है। थोड़ी देर में फिर कोशिश करो।',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'दुनिया {0} की लालटेनें खेलो। उसके {1} गुणा {2} बोर्ड की कीमत {3} DUKT है, और उसके तथा शुल्क के लिए {4} DUKT अलग रखे जाते हैं। जो उपयोग नहीं होता वह लौट आता है',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'आपका नोड अभी दूसरों के लिए खुला नहीं है। पहले उसे अपने Tailscale नेटवर्क में खोलें।'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'आपका नोड अभी दूसरों के लिए खुला नहीं है। पहले उसे अपने Tailscale नेटवर्क में खोलें।',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'बिना नाम के एक सीलबंद मतपत्र खोलना। हर कोई पढ़ सकता है कि उस पर क्या है, पर कोई नहीं जान सकता कि वह किसका है'
 };

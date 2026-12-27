@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': '棄権',
 	'The first wording': '最初の文',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '封印された票 {0|票}、開かれた票 {1} 票。締め切りまで、だれがどう投票したかは見えません。',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': '投票が終わると、票の中身は誰でも読めますが、誰の票かは誰にもわかりません。',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '封印された票 {0|票}。締め切りまで、だれがどう投票したかは見えません。',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': '封印した票が届いています。もう一度出すと置き換わります。締め切り後に開いてください。',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'あなたの票は届いていますが、まだ閉じています。開かないと数えられません。',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'このウォレットには、チェーン上で開いているゲームがありません。',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '新しいブロックが間に合いませんでした。ゲームはチェーンで待っています。少し後でもう一度試してください。',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '世界 {0} のランタンで遊ぶ。{1} かける {2} のボードの料金は {3} DUKT で、その分と手数料に {4} DUKT を取り分けます。使わなかった分は戻ります',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'あなたのノードはまだほかの人に開いていません。先にあなたの Tailscale ネットワークで開いてください。'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'あなたのノードはまだほかの人に開いていません。先にあなたの Tailscale ネットワークで開いてください。',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': '封をした票を名前なしで開きます。中身は誰でも読めますが、誰の票かは誰にもわかりません'
 };

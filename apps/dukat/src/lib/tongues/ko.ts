@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': '기권',
 	'The first wording': '처음 문구',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': '봉인된 표 {0|~표}가 들어왔고 {1}표가 열렸어요. 투표가 끝나기 전에는 누가 어떻게 투표했는지 아무도 볼 수 없어요.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': '투표가 끝나면 누구나 투표지의 내용을 읽을 수 있지만, 누구의 것인지는 아무도 알 수 없어요.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': '봉인된 표 {0|~표}가 들어왔어요. 투표가 끝나기 전에는 누가 어떻게 투표했는지 아무도 볼 수 없어요.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': '봉인한 표가 들어갔어요. 다시 내면 그 표로 바뀌어요. 투표가 끝나면 여세요.',
 	'Your ballot is in and still closed. Open it, or it does not count.': '표가 들어갔지만 아직 닫혀 있어요. 열지 않으면 세지 않아요.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': '이 지갑은 체인에 열린 게임이 없습니다.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': '새 블록이 제때 오지 않았습니다. 게임은 체인에서 기다립니다. 잠시 후 다시 시도하세요.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': '세계 {0}의 등불 플레이. {1} 곱하기 {2} 보드의 비용은 {3} DUKT이고, 보드와 수수료를 위해 {4} DUKT를 따로 둡니다. 쓰지 않은 것은 돌아옵니다',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': '내 노드는 아직 다른 사람에게 열려 있지 않아요. 먼저 내 Tailscale 네트워크에서 열어 주세요.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': '내 노드는 아직 다른 사람에게 열려 있지 않아요. 먼저 내 Tailscale 네트워크에서 열어 주세요.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': '봉인된 투표지를 이름 없이 열기. 누구나 내용을 읽을 수 있지만, 누구의 것인지는 아무도 알 수 없어요'
 };

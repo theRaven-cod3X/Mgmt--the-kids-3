@@ -27,7 +27,7 @@
 {#if s}
 	<Dialog
 		is={s.stage === 'landed' ? 'stands' : s.stage === 'failed' ? 'nope' : s.stage === 'locked' ? 'unlock' : s.stage === 'sending' ? 'letter' : s.stage === 'writing' ? 'time' : 'paper'}
-		title={s.stage === 'landed' ? s.title : s.stage === 'failed' ? t('Not done') : s.stage === 'locked' ? t('Unlock your wallets') : s.stage === 'sending' ? t('On its way') : s.stage === 'writing' ? t('One moment') : t('Sign this?')}
+		title={s.stage === 'landed' ? s.title : s.stage === 'failed' ? t('Not done') : s.stage === 'locked' ? t('Unlock your wallets') : s.stage === 'sending' ? t('On its way') : s.stage === 'writing' ? t('One moment') : s.draft?.nameless ? t('Open my ballot') : t('Sign this?')}
 		stay={s.stage === 'sending'}
 		onclose={() => app.endSigning()}
 	>
@@ -46,11 +46,11 @@
 			{#each s.draft.does as does, i (i)}<p class="does">{heard(does)}</p>{/each}
 			{#if s.draft.warning}<p class="wrong" role="alert">{heard(s.draft.warning + '.')}</p>{/if}
 			<dl class="facts">
-				<div><dt>{t('From')}</dt><dd>{app.me?.name}<br /><span class="quiet small">{s.draft.from}</span></dd></div>
+				{#if !s.draft.nameless}<div><dt>{t('From')}</dt><dd>{app.me?.name}<br /><span class="quiet small">{s.draft.from}</span></dd></div>{/if}
 				<div><dt>{t('Fee, at most')}</dt><dd>{coins(s.draft.fee)}{#if coins(s.draft.fee) !== exact(s.draft.fee)}<br /><span class="quiet small">{exact(s.draft.fee)}</span>{/if}{#if s.draft.free}<br /><span class="quiet small">{t('The treasury pays it for you, because democracy is free here.')}</span>{/if}</dd></div>
 				<div><dt>{t('Chain')}</dt><dd>{t('{0}, test coins', s.draft.chainId)}</dd></div>
 			</dl>
-			<div class="acts two"><button type="button" class="cancel" onclick={() => app.endSigning()}>{t('Do not sign')}</button><button class="go" onclick={() => app.send()}>{t('Sign and send')}</button></div>
+			<div class="acts two"><button type="button" class="cancel" onclick={() => app.endSigning()}>{s.draft.nameless ? t('Cancel') : t('Do not sign')}</button><button class="go" onclick={() => app.send()}>{s.draft.nameless ? t('Send') : t('Sign and send')}</button></div>
 		{:else if s.stage === 'sending'}
 			<div class="told waiting"><img src={coin} alt="" /><p class="quiet" role="status">{t('The next block takes about two seconds.')}</p></div>
 		{:else}

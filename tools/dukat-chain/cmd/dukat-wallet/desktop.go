@@ -82,6 +82,9 @@ type waitingDraft struct {
 	who    sdk.AccAddress
 	draft  *draft
 	made   time.Time
+	// An opened ballot has nobody to sign it, and so no draft. Its key says in ballots.json which one it was.
+	ballot    []byte
+	ballotKey string
 }
 
 type ask struct {
@@ -476,6 +479,20 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 			return nil, err
 		}
 	}
+	if tx, err := c.unnamed(ctx, in); err != nil {
+		return nil, err
+	} else if tx != nil {
+		words, err := c.unnamedWords(ctx, in)
+		if err != nil {
+			return nil, err
+		}
+		d.mutex.Lock()
+		defer d.mutex.Unlock()
+		d.drafts++
+		d.draft = &waitingDraft{number: d.drafts, wallet: wallet, who: who, draft: &draft{ChainID: c.ChainID, Fee: nothing}, made: time.Now(),
+			ballot: tx, ballotKey: voteKey(c.ChainID, who.String(), in)}
+		return object{"draft": d.drafts, "does": strings.SplitN(words, "\n", 2), "fee": d.draft.draft.Fee, "nameless": true, "chainId": c.ChainID, "from": who.String()}, nil
+	}
 	if in.Do == "report_day" { // the count of the Pip on this computer, whatever the window says
 		if in.Waited, err = askPip(ctx, pipStatus); err != nil {
 			return nil, err
@@ -523,7 +540,7 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
 	d.drafts++
-	d.draft = &waitingDraft{d.drafts, wallet, who, written, time.Now()}
+	d.draft = &waitingDraft{number: d.drafts, wallet: wallet, who: who, draft: written, made: time.Now()}
 	return object{"draft": d.drafts, "does": does, "fee": written.Fee, "free": written.Free, "warning": written.Warning, "chainId": c.ChainID, "from": who.String()}, nil
 }
 
@@ -549,15 +566,7 @@ func (d *desk) send(ctx context.Context, c *chain, number uint64) (any, error) {
 	if time.Since(w.made) > idle || w.draft.ChainID != c.ChainID {
 		return nil, errors.New("this has waited too long. Begin again")
 	}
-	s, err := d.signer(w.wallet, w.who)
-	if err != nil {
-		return nil, err
-	}
-	signature, err := s.sign(w.draft)
-	if err != nil {
-		return nil, err
-	}
-	hash, err := c.send(w.draft.Body, w.draft.AuthInfo, signature)
+	hash, err := d.sendDraft(c, w)
 	if err != nil {
 		return nil, err
 	}
@@ -565,8 +574,28 @@ func (d *desk) send(ctx context.Context, c *chain, number uint64) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if w.ballot != nil {
+		if err := openedOne(d.dir, w.ballotKey); err != nil {
+			return nil, err
+		}
+	}
 	out := object{"height": res.Height, "hash": hash, "fee": w.draft.Fee, "rides": ridesOf(res.Events)}
 	return out, c.answered(res, out)
+}
+
+func (d *desk) sendDraft(c *chain, w *waitingDraft) (string, error) {
+	if w.ballot != nil {
+		return c.sendBallot(d.dir, w.ballotKey, w.ballot)
+	}
+	s, err := d.signer(w.wallet, w.who)
+	if err != nil {
+		return "", err
+	}
+	signature, err := s.sign(w.draft)
+	if err != nil {
+		return "", err
+	}
+	return c.send(w.draft.Body, w.draft.AuthInfo, signature)
 }
 
 // ---------- in words ----------

@@ -86,14 +86,22 @@ func (c *chain) daoMessage(ctx context.Context, from sdk.AccAddress, in intent) 
 		if in.Ballot == "" || !saltOK(in.Salt) {
 			return nil, errors.New("this ballot is empty")
 		}
-		return senate(object{"seal": object{"election": in.ID, "hash": seal("election", in.ID, in.Stage, from.String(), in.Ballot, in.Salt)}})
+		hash, err := c.sealOn(ctx, "election", in.ID, in.Stage, from.String(), in.Ballot, in.Salt)
+		if err != nil {
+			return nil, err
+		}
+		return senate(object{"seal": object{"election": in.ID, "hash": hash}})
 	case "open_ballot":
 		return senate(object{"open": object{"election": in.ID, "ballot": in.Ballot, "salt": in.Salt}})
 	case "seal_vote":
 		if !slices.Contains(choices, in.Choice) || !saltOK(in.Salt) {
 			return nil, errors.New("a vote is yes, no or abstain")
 		}
-		return c.call(ctx, from, assemblyCode, object{"seal": object{"id": in.ID, "hash": seal("proposal", in.ID, 1, from.String(), in.Choice, in.Salt)}})
+		hash, err := c.sealOn(ctx, "proposal", in.ID, 1, from.String(), in.Choice, in.Salt)
+		if err != nil {
+			return nil, err
+		}
+		return c.call(ctx, from, assemblyCode, object{"seal": object{"id": in.ID, "hash": hash}})
 	case "open_vote":
 		return c.call(ctx, from, assemblyCode, object{"open": object{"id": in.ID, "choice": in.Choice, "salt": in.Salt}})
 	case "draw_election":
@@ -243,7 +251,9 @@ func (c *chain) secret(ctx context.Context, s *signer, dir string, who sdk.AccAd
 			if in.Salt, err = s.salt(c.ChainID, "proposal", in.ID, 1, in.Choice); err != nil {
 				return err
 			}
-			if seal("proposal", in.ID, 1, me, in.Choice, in.Salt) == *handedIn {
+			if mine, err := c.sealOn(ctx, "proposal", in.ID, 1, me, in.Choice, in.Salt); err != nil {
+				return err
+			} else if mine == *handedIn {
 				return nil
 			}
 		}
@@ -289,7 +299,9 @@ func (c *chain) secret(ctx context.Context, s *signer, dir string, who sdk.AccAd
 	}
 	if h := b.Seals[stage-1]; h == nil {
 		return errors.New("this wallet handed in no ballot in that vote")
-	} else if *h != seal("election", in.ID, stage, me, in.Ballot, in.Salt) {
+	} else if mine, err := c.sealOn(ctx, "election", in.ID, stage, me, in.Ballot, in.Salt); err != nil {
+		return err
+	} else if *h != mine {
 		return errors.New("this is not what you sealed. Fill in the paper as you did then")
 	}
 	return nil
@@ -299,8 +311,8 @@ func ballotKey(chainID, who string, election uint64, stage uint8) string {
 	return fmt.Sprintf("%s %s election %d vote %d", chainID, who, election, stage)
 }
 
-// ballots.json remembers what this computer sealed. Everyone can read a ballot once it is opened, and until then it is
-// as private as this folder.
+// ballots.json remembers what this computer sealed until the ballot is opened, and which ones it opened. It is as private as
+// this folder.
 func keptBallots(dir string) (map[string]string, error) {
 	list := map[string]string{}
 	data, err := os.ReadFile(filepath.Join(dir, "ballots.json"))
@@ -314,11 +326,15 @@ func keptBallots(dir string) (map[string]string, error) {
 }
 
 func keepBallot(dir, key, ballot string) error {
+	return changeBallots(dir, func(list map[string]string) { list[key] = ballot })
+}
+
+func changeBallots(dir string, change func(map[string]string)) error {
 	list, err := keptBallots(dir)
 	if err != nil {
 		return err
 	}
-	list[key] = ballot
+	change(list)
 	data, err := json.MarshalIndent(list, "", "  ")
 	if err != nil {
 		return err
@@ -333,14 +349,14 @@ func keepBallot(dir, key, ballot string) error {
 // inside says what the message itself cannot show: what is on a ballot that is about to be sealed, and who a candidate is.
 func (c *chain) inside(ctx context.Context, in intent) (string, error) {
 	switch in.Do {
-	case "seal_vote", "seal_answer":
+	case "seal_vote", "open_vote", "seal_answer":
 		return "Inside is: " + in.Choice, nil
-	case "seal_ballot", "endorse_candidate":
+	case "seal_ballot", "open_ballot", "endorse_candidate":
 		var e electionView
 		if err := c.ask(ctx, senateCode, object{"election": object{"id": in.ID}}, &e); err != nil {
 			return "", err
 		}
-		if in.Do == "seal_ballot" {
+		if in.Do != "endorse_candidate" {
 			return "Inside is:\n" + e.read(in.Ballot), nil
 		}
 		for _, x := range e.Candidates {
@@ -632,7 +648,7 @@ func (c *chain) lookAtSenate(ctx context.Context, v *view) error {
 	return nil
 }
 
-// remember adds what this computer sealed.
+// remember adds what this computer sealed and opened.
 func (v *view) remember(dir string) error {
 	if v.Senate == nil || v.Address == "" {
 		return nil
@@ -643,9 +659,15 @@ func (v *view) remember(dir string) error {
 	}
 	for i := range v.Senate.Elections {
 		e := &v.Senate.Elections[i]
+		key := ballotKey(v.ChainID, v.Address, uint64(e.ID), e.Vote)
+		e.Shown = e.Shown || kept[key+openedMark] != ""
 		if e.Handed && !e.Shown {
-			e.Kept = kept[ballotKey(v.ChainID, v.Address, uint64(e.ID), e.Vote)]
+			e.Kept = kept[key]
 		}
+	}
+	for i := range v.Proposals {
+		p := &v.Proposals[i]
+		p.Shown = p.Handed && kept[voteKey(v.ChainID, v.Address, intent{Do: "open_vote", ID: p.ID})+openedMark] != ""
 	}
 	return nil
 }

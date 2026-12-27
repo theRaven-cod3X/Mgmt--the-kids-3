@@ -887,6 +887,7 @@ export const words: Book = {
 	'Abstain': 'Kutofungamana',
 	'The first wording': 'Maneno ya kwanza',
 	'{0|sealed ballot is|sealed ballots are} in, {1} opened. Nobody sees how anyone voted before the vote is closed.': 'Kura zilizofungwa kwa muhuri zilizoingia: {0|~}, zilizofunguliwa: {1}. Hakuna anayeona nani alipigaje kura kabla ya upigaji kura kufungwa.',
+	'Once the vote is closed, everyone can read what is on a ballot, and nobody whose it is.': 'Kura ikishafungwa, kila mtu anaweza kusoma kilichomo kwenye karatasi ya kura, lakini hakuna anayejua ni ya nani.',
 	'{0|sealed ballot is|sealed ballots are} in. Nobody sees how anyone voted before the vote is closed.': 'Kura zilizofungwa kwa muhuri zilizoingia: {0|~}. Hakuna anayeona nani alipigaje kura kabla ya upigaji kura kufungwa.',
 	'Your sealed ballot is in. Another one takes its place. Open it once the vote is closed.': 'Kura yako iliyofungwa kwa muhuri imeingia. Nyingine itachukua nafasi yake. Ifungue upigaji kura ukishafungwa.',
 	'Your ballot is in and still closed. Open it, or it does not count.': 'Kura yako imeingia na bado imefungwa. Ifungue, la sivyo haihesabiwi.',
@@ -2600,5 +2601,6 @@ export const chain: Book = {
 	'This wallet has no open game on the chain.': 'Pochi hii haina mchezo ulio wazi kwenye mnyororo.',
 	'No new block came in time. Your game waits on the chain. Try again in a moment.': 'Hakuna bloku mpya iliyofika kwa wakati. Mchezo wako unasubiri kwenye mnyororo. Jaribu tena baada ya muda mfupi.',
 	'Play the lanterns of world {0}. Its board of {1} by {2} costs {3} DUKT, and {4} DUKT are set aside for it and for the fees. What is not used comes back': 'Cheza taa za ulimwengu {0}. Ubao wake wa {1} kwa {2} unagharimu {3} DUKT, na {4} DUKT zinawekwa kando kwa ajili yake na kwa ada. Kisichotumika hurudi',
-	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nodi yako bado haiko wazi kwa wengine. Ifungue kwanza katika mtandao wako wa Tailscale.'
+	'Your node is not open to others yet. Open it in your Tailscale network first.': 'Nodi yako bado haiko wazi kwa wengine. Ifungue kwanza katika mtandao wako wa Tailscale.',
+	'Open a sealed ballot without a name. Everyone can read what is on it, and nobody whose it is': 'Fungua karatasi ya kura iliyofungwa bila jina. Kila mtu anaweza kusoma kilichomo, lakini hakuna anayejua ni ya nani'
 };

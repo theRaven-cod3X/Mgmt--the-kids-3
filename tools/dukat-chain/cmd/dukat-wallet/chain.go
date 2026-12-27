@@ -41,6 +41,7 @@ import (
 
 	"github.com/cosmos/gogoproto/proto"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/ballot"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
@@ -94,6 +95,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	envelope.AppModule{}.RegisterInterfaces(registry)
 	realm.AppModule{}.RegisterInterfaces(registry)
 	puzzle.AppModule{}.RegisterInterfaces(registry)
+	ballot.AppModule{}.RegisterInterfaces(registry)
 	c := codec.NewProtoCodec(registry)
 	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT, signing.SignMode_SIGN_MODE_LEGACY_AMINO_JSON}), registry, nil
 }
@@ -406,7 +408,11 @@ func (c *chain) send(body, authInfo, signature []byte) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	res, err := c.BroadcastTx(data)
+	return c.broadcast(data)
+}
+
+func (c *chain) broadcast(tx []byte) (string, error) {
+	res, err := c.BroadcastTx(tx)
 	if err != nil {
 		return "", err
 	}
