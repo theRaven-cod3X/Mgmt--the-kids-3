@@ -2261,5 +2261,8 @@
  "Nothing": "なにもなし",
  "Hat": "ぼうし",
  "Crown": "かんむり",
- "Treasure map": "たからの地図"
+ "Treasure map": "たからの地図",
+ "Hidden stars": "かくれた星",
+ "Hidden star": "かくれた星",
+ "You found a hidden star!": "かくれた星を見つけたよ！"
 }

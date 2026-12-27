@@ -2261,5 +2261,8 @@
  "Nothing": "Niente",
  "Hat": "Cappello",
  "Crown": "Corona",
- "Treasure map": "Mappa del tesoro"
+ "Treasure map": "Mappa del tesoro",
+ "Hidden stars": "Stelle nascoste",
+ "Hidden star": "Stella nascosta",
+ "You found a hidden star!": "Hai trovato una stella nascosta!"
 }

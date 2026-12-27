@@ -1195,3 +1195,19 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 body.vn-cream .vn-passport-dialog :is(.vn-pp-tally.full, .vn-pp-medal.gold) { color: #805300; }
 body.vn-cream .vn-passport-dialog .vn-pp-medal.silver { color: #55606E; }
 body.vn-cream .vn-passport-dialog .vn-pp-medal.bronze { color: #8A5320; }
+/* The hidden star: small and faint in the page, a real button. Each page keeps it in its own place. */
+.vn-hidden-star { position: absolute; z-index: 3; inset-block-start: 62%; inset-inline-end: 7%; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #FFE9A7; font-size: 1.1rem; line-height: 1; opacity: .45; cursor: pointer; }
+main:has(> .vn-hidden-star) { position: relative; }
+.vn-hidden-star[data-page="map"] { inset-block-start: 38%; inset-inline-end: 12%; }
+.vn-hidden-star[data-page="music"] { inset-block-start: 71%; inset-inline-end: 80%; }
+.vn-hidden-star[data-page="roadmap"] { inset-block-start: 47%; inset-inline-end: 4%; }
+.vn-hidden-star[data-page="heroes"] { inset-block-start: 83%; inset-inline-end: 46%; }
+.vn-hidden-star:hover, .vn-hidden-star:focus-visible { opacity: 1; }
+.vn-hidden-star:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+body.vn-cream .vn-hidden-star { color: #8A5A00; }
+@media (prefers-reduced-motion: no-preference) { body:not(.vn-larger) .vn-hidden-star span { display: inline-block; animation: vn-hidden-twinkle 3.2s ease-in-out infinite; } }
+@keyframes vn-hidden-twinkle { 50% { scale: 1.35; } }
+.vn-pp-hidden { margin: 10px 0 0; text-align: center; font-weight: 700; font-size: .9rem; }
+.vn-pp-hidden-row span { opacity: .35; }
+.vn-pp-hidden-row span.got { opacity: 1; color: #FFCE63; }
+@media print { .vn-hidden-star { display: none; } }

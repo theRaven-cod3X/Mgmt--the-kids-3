@@ -3,8 +3,8 @@
 // A stamp is earned once and never lost; staying away costs nothing. Everything stays in the passport on this device
 // (passport-store.js): nothing here is sent, counted against anyone or timed. No list of taps is kept, only the stamp.
 // A visitor without a passport earns nothing and is told nothing.
-import { INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
-import { keptPassport, stampKept } from './passport-store.js';
+import { HIDDEN, INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
+import { foundKept, keptPassport, stampKept } from './passport-store.js';
 import { make } from './tour-kit.js';
 
 /** The picture and the name of each stamp, in the passport's order. */
@@ -71,12 +71,20 @@ export function stampBook(passport) {
     one.append(inner);
     row.append(one);
   }
+  // Under the stamps: the hidden stars, one small star for each page that hides one.
+  const stars = make('p', 'vn-pp-hidden'), sky = make('span', 'vn-pp-hidden-row');
+  sky.setAttribute('aria-hidden', 'true');
+  for (const page of HIDDEN) sky.append(make('span', passport.found.includes(page) ? 'got' : '', '★'));
+  const count = make('span', '', `${passport.found.length} / ${HIDDEN.length}`);
+  count.translate = false;
+  count.dir = 'ltr';
+  stars.append(make('span', '', 'Hidden stars'), ' ', sky, ' ', count);
   const medal = medalFor(got.length, list.length);
-  if (!medal) return [tally, row];
+  if (!medal) return [tally, row, stars];
   const prize = make('p', `vn-pp-medal ${medal}`), sign = make('span', '', MEDAL[medal][0]);
   sign.setAttribute('aria-hidden', 'true');
   prize.append(sign, ' ', make('span', '', MEDAL[medal][1]));
-  return [tally, prize, row];
+  return [tally, prize, row, stars];
 }
 
 /** The passport as a small card: the made-up name and the stamps. Nothing when this device has no passport. */
@@ -106,4 +114,32 @@ export function earn(stamp) {
   setTimeout(() => { note.remove(); if (notes && !notes.childElementCount) notes.remove(); }, 4200);
   document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'stamp' }));
   return true;
+}
+
+/** One small star is hidden on some of malign.io's pages, for a pilot with a passport who has not found it there yet.
+ * It is a real button, so the keyboard finds it too. Finding it is kept as the page's name; nothing is timed or sent.
+ * @param {string} path the page's address */
+export function hideStar(path) {
+  const page = HIDDEN.find((one) => path.endsWith(`/${one}.html`) || (one === 'index' && path.endsWith('/'))), kept = keptPassport();
+  if (!page || !kept || kept.passport.found.includes(page) || document.querySelector('.vn-hidden-star')) return;
+  const star = make('button', 'vn-hidden-star'), mark = make('span', '', '★');
+  star.setAttribute('type', 'button');
+  star.dataset.page = page;
+  star.setAttribute('aria-label', 'Hidden star');
+  mark.setAttribute('aria-hidden', 'true');
+  star.append(mark);
+  star.addEventListener('click', () => {
+    star.remove();
+    if (!foundKept(page)) return;
+    let notes = document.body.querySelector(':scope > .pass-notes');
+    if (!notes) { notes = make('div', 'pass-notes'); document.body.append(notes); }
+    const note = make('p', 'pass-earned'), sign = make('span', '', '⭐');
+    note.setAttribute('role', 'status');
+    sign.setAttribute('aria-hidden', 'true');
+    note.append(sign, make('span', '', 'You found a hidden star!'));
+    notes.append(note);
+    setTimeout(() => { note.remove(); if (notes && !notes.childElementCount) notes.remove(); }, 4200);
+    document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'star' }));
+  });
+  (document.querySelector('main') || document.body).append(star);
 }

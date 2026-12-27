@@ -2261,5 +2261,8 @@
  "Nothing": "Nic",
  "Hat": "Klobouk",
  "Crown": "Koruna",
- "Treasure map": "Mapa pokladu"
+ "Treasure map": "Mapa pokladu",
+ "Hidden stars": "Skryté hvězdy",
+ "Hidden star": "Skrytá hvězda",
+ "You found a hidden star!": "Našel jsi skrytou hvězdu!"
 }

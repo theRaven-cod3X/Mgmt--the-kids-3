@@ -2261,5 +2261,8 @@
  "Nothing": "Tiada",
  "Hat": "Topi",
  "Crown": "Mahkota",
- "Treasure map": "Peta harta karun"
+ "Treasure map": "Peta harta karun",
+ "Hidden stars": "Bintang tersembunyi",
+ "Hidden star": "Bintang tersembunyi",
+ "You found a hidden star!": "Anda menemui bintang tersembunyi!"
 }

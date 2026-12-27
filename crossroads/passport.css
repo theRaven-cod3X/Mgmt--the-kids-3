@@ -86,3 +86,4 @@ a.pp-stop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 }
 @keyframes pp-next { to { stroke-width: 6; } }
 @media print { .pp-trail { display: none; } }
+.pp-book .vn-pp-hidden-row span.got { color: #B47A00; }

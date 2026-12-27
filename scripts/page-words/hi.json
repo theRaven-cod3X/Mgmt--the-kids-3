@@ -2261,5 +2261,8 @@
  "Nothing": "कुछ नहीं",
  "Hat": "टोपी",
  "Crown": "मुकुट",
- "Treasure map": "ख़ज़ाने का नक्शा"
+ "Treasure map": "ख़ज़ाने का नक्शा",
+ "Hidden stars": "छिपे हुए तारे",
+ "Hidden star": "छिपा हुआ तारा",
+ "You found a hidden star!": "आपने एक छिपा हुआ तारा ढूँढ लिया!"
 }

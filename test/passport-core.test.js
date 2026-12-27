@@ -46,9 +46,9 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', found: [], stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'lang', 'look', 'name', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'name', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -474,4 +474,28 @@ test('a medal comes at a third, two thirds and all of the stamps, and the treasu
   const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
   assert.match(badges, /href: STAMP_WAY\[stamp\] \|\| 'index\.html#build'/);
   assert.match(readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8'), /body:not\(\.vn-larger\) \.pp-stop\.next circle \{ animation/);
+});
+
+import { HIDDEN, withFound } from '../crossroads/passport-core.js';
+import { foundKept } from '../crossroads/passport-store.js';
+
+test('a hidden star is found once per page, kept as the page’s name with the passport, and never leaves the device', () => {
+  const passport = newPassport({ lang: 'en', age: 'adults', name: [0, 0] });
+  assert.deepEqual(passport.found, []);
+  assert.deepEqual(safePassport({ ...passport, found: ['music', 'bank', 'index', 'music'] })?.found, ['index', 'music']);
+  assert.throws(() => withFound(passport, 'bank'), RangeError);
+  assert.equal(withFound(withFound(passport, 'map'), 'map').found.length, 1);
+  /** @type {Map<string, string>} */
+  const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
+  assert.equal(foundKept('map', box), false); // no passport, no star
+  keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
+  assert.equal(foundKept('map', box), true);
+  assert.equal(foundKept('map', box), false);
+  for (const page of HIDDEN) foundKept(page, box);
+  assert.deepEqual(keptOne(box)?.passport.found, [...HIDDEN]);
+  assert.ok(!('found' in /** @type {object} */ (recordFor(withFound(passport, 'map')))));
+  const shell = readFileSync(new URL('../crossroads/shell.css', import.meta.url), 'utf8');
+  assert.match(shell, /body:not\(\.vn-larger\) \.vn-hidden-star span \{[^}]*animation/);
+  const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  assert.match(badges, /const star = make\('button', 'vn-hidden-star'\)/);
 });

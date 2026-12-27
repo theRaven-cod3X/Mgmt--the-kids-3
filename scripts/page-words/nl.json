@@ -2261,5 +2261,8 @@
  "Nothing": "Niets",
  "Hat": "Hoed",
  "Crown": "Kroon",
- "Treasure map": "Schatkaart"
+ "Treasure map": "Schatkaart",
+ "Hidden stars": "Verborgen sterren",
+ "Hidden star": "Verborgen ster",
+ "You found a hidden star!": "Je hebt een verborgen ster gevonden!"
 }

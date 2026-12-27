@@ -2261,5 +2261,8 @@
  "Nothing": "Τίποτα",
  "Hat": "Καπέλο",
  "Crown": "Στέμμα",
- "Treasure map": "Χάρτης θησαυρού"
+ "Treasure map": "Χάρτης θησαυρού",
+ "Hidden stars": "Κρυμμένα αστέρια",
+ "Hidden star": "Κρυμμένο αστέρι",
+ "You found a hidden star!": "Βρήκες ένα κρυμμένο αστέρι!"
 }
