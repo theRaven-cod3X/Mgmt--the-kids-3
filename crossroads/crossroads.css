@@ -532,3 +532,8 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 }
 @keyframes pass-pulse { to { scale:1.25; } }
 @keyframes pass-hop { 40% { translate:0 -9px; } }
+/* The pilot's star animal beside Pip (star-animal.js) hops for a new stamp and with the scene's cheer. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) #companion.hop, body:not(.vn-larger).pass-cheer #companion { animation:pass-hop .45s ease-out 3; }
+  body:not(.vn-larger) #my-stars .spark { animation:twinkle 2.6s ease-in-out infinite; }
+}

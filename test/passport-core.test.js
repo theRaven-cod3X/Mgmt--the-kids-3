@@ -403,3 +403,14 @@ test('a family keeps several passports on one device: one pilot flies, each has 
   assert.equal(keptPilots(b).pilots.length, MOST_PILOTS);
   assert.doesNotMatch(b.data.get('pip.passport'), /1111|born|\d{4}-\d{2}-\d{2}/);
 });
+
+import { STAR_ANIMALS } from '../crossroads/star-animal.js';
+import { ANIMALS as GARDEN_ANIMALS } from '../playground/animals.js';
+
+test('the star animal beside Pip is the garden’s own drawing of that animal, read from the passport and sent nowhere', () => {
+  const order = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+  assert.deepEqual(STAR_ANIMALS.map((rows) => [...rows]), order.map((key) => [...(GARDEN_ANIMALS.find((animal) => animal.key === key)?.rows ?? [])]));
+  const code = readFileSync(new URL('../crossroads/star-animal.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(code, /localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|WebSocket|import /);
+  assert.match(readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8'), /const animal=keptPassport\(\)\?\.passport\.animal \?\? null;\s+showStarAnimal\(animal, animal===null \? \[\] : starsOf\(animal\)\);/);
+});
