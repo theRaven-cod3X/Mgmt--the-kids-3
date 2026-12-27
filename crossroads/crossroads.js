@@ -5,15 +5,20 @@ import { playRound } from './arcade.js';
 import { MATCH, largerLink, marsTopic, viewFor } from './navigation.js';
 import { addressLanguage, inLanguage } from './flags.js';
 import { doorstep } from './doorstep.js';
+import { keptAge } from './passport-store.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
-export const PATHS = [
+const EVERY_PATH = [
   { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#FFC85F', to: 'https://malign.me', place: 'Pip’s garden' },
   { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#73E3B2', to: 'https://malign.tech', place: 'Pip’s workshop' },
   { key: 'youngadults', name: 'Young adults', who: '18 to 24', colour: '#FF9DB4', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
   { key: 'adults', name: 'Adults', who: '25 and over', colour: '#86CEFF', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
 ];
+// A device that keeps the age group kids or teenagers (Pip's passport, passport-store.js) is offered its own two
+// paths only: the grown-ups' paths are not drawn at all, so a child cannot stumble onto them (owner, 27 Dec 2026).
+const youngDevice = ['kids', 'teens'].includes(keptAge() || '');
+export const PATHS = youngDevice ? EVERY_PATH.filter((p) => p.key === 'kids' || p.key === 'teens') : EVERY_PATH;
 // Where the grown-ups' paths lead when the view switch on another page asked for a matching page (#adults-talk, ...):
 // the forum instead of the game, or the grown-ups' shop. Pip still only waits on the path; a grown-up taps it.
 // Young adults are adults: both paths lead to the same places.
