@@ -2,7 +2,7 @@
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
 // after a pilot chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
-import { AGE_GROUPS, addStamp, ageToTrust, safePassport, withCover, withFound, withWear } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ageToTrust, safePassport, withCover, withFound, withMark, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -114,6 +114,12 @@ export function foundKept(page, box = own()) {
   const kept = keptPassport(box);
   if (!kept || kept.passport.found.some((one) => one === page)) return false;
   return keepPassport(withFound(kept.passport, page), kept, box);
+}
+
+/** The pilot's own badge, kept with the passport under the same lock. @param {string} mark @param {Box | null} [box] @returns {boolean} */
+export function markKept(mark, box = own()) {
+  const kept = keptPassport(box);
+  return kept ? keepPassport(withMark(kept.passport, mark), kept, box) : false;
 }
 
 /** Forget me: the flying pilot's passport goes. While other pilots stay, the device is locked to the youngest of them and

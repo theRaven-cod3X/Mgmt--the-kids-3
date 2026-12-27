@@ -1,8 +1,8 @@
 // Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
-import { AGE_GROUPS, COVERS, WEARS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
-import { MOST_PILOTS, coverKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { MOST_PILOTS, coverKept, markKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
@@ -48,7 +48,7 @@ function card(passport) {
   const [icon, animal] = passport.animal === null ? ['🛸', ''] : ANIMALS[passport.animal];
   const sign = make('span', icon, 'animal');
   sign.setAttribute('aria-hidden', 'true');
-  words.append(make('b', nameWords(passport.name)));
+  words.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (markPicture(passport.mark))), make('b', nameWords(passport.name)));
   const line = make('small');
   if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
@@ -82,6 +82,42 @@ function covers(passport, kept) {
     row.append(one);
   }
   return [title, row];
+}
+
+/** The pilot's own badge as a small picture of 8 by 8 cells; empty cells are not drawn. @param {string} mark */
+function markPicture(mark) {
+  const ns = 'http://www.w3.org/2000/svg', picture = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+  picture.setAttribute('class', 'pp-mark');
+  picture.setAttribute('viewBox', '0 0 8 8');
+  picture.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', markCells(mark).map((on, i) => on ? `M${i % 8} ${Math.floor(i / 8)}h1v1h-1z` : '').join(''));
+  picture.append(path);
+  picture.toggleAttribute('hidden', mark === NO_MARK);
+  return picture;
+}
+
+/** Draw your own badge: 64 cells to switch on and off. It is kept with the passport on this device and goes nowhere else.
+ * @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
+function drawing(passport, kept) {
+  if (!kept) return [];
+  const title = make('h3', 'Draw your own badge', 'pp-cover-title'), board = make('div', '', 'pp-draw'), cells = markCells(passport.mark);
+  board.setAttribute('role', 'group');
+  board.setAttribute('aria-label', 'Draw your own badge');
+  const keep = () => {
+    const mark = markOf(cells);
+    if (!markKept(mark)) return;
+    passport.mark = mark;
+    root.querySelector('.pp-card .pp-mark')?.replaceWith(markPicture(mark));
+  };
+  cells.forEach((on, i) => {
+    const one = press('', () => { cells[i] = !cells[i]; one.setAttribute('aria-pressed', String(cells[i])); keep(); }, 'pp-cell');
+    one.translate = false;
+    one.setAttribute('aria-label', `${Math.floor(i / 8) + 1} · ${i % 8 + 1}`);
+    one.setAttribute('aria-pressed', String(on));
+    board.append(one);
+  });
+  const clear = press('Clear', () => { cells.fill(false); for (const one of board.children) one.setAttribute('aria-pressed', 'false'); keep(); }, 'plain');
+  return [title, board, clear];
 }
 
 /** What the star animal beside Pip on Mars wears. Only a pilot with an animal is asked.
@@ -217,7 +253,7 @@ function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), press('Print my passport', () => print(), 'plain'),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
 }
 

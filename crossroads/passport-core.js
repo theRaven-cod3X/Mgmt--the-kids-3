@@ -20,7 +20,7 @@ export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', '
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], found: typeof HIDDEN[number][], stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], found: typeof HIDDEN[number][], mark: string, stamps: Stamp[] }} Passport */
 /** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
 
 // Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
@@ -36,6 +36,13 @@ export const WEARS = /** @type {const} */ (['none', 'hat', 'crown', 'star', 'hea
 const isWear = (/** @type {unknown} */ value) => WEARS.includes(/** @type {typeof WEARS[number]} */ (value));
 /** The pages of malign.io that hide one small star each. A found star is kept as the page's name, nothing else. */
 export const HIDDEN = /** @type {const} */ (['index', 'map', 'music', 'roadmap', 'heroes']);
+/** A pilot's own badge: 8 by 8 cells, on or off, as 16 hex digits. Drawn on the device and never sent anywhere. */
+export const NO_MARK = '0000000000000000';
+const isMark = (/** @type {unknown} */ value) => typeof value === 'string' && /^[0-9a-f]{16}$/.test(value);
+/** @param {string} mark @returns {boolean[]} 64 cells, row by row */
+export const markCells = (mark) => [...(isMark(mark) ? mark : NO_MARK)].flatMap((digit) => [8, 4, 2, 1].map((bit) => (parseInt(digit, 16) & bit) !== 0));
+/** @param {readonly boolean[]} cells @returns {string} */
+export const markOf = (cells) => Array.from({ length: 16 }, (_, i) => [8, 4, 2, 1].reduce((sum, bit, j) => sum + (cells[i * 4 + j] ? bit : 0), 0).toString(16)).join('');
 const isCover = (/** @type {unknown} */ value) => COVERS.includes(/** @type {typeof COVERS[number]} */ (value));
 const isLook = (/** @type {unknown} */ value) => LOOKS.includes(/** @type {typeof LOOKS[number]} */ (value));
 /** @param {unknown} value @returns {value is Name} */
@@ -99,6 +106,7 @@ export function safePassport(value) {
     name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
     cover: isCover(one.cover) ? /** @type {typeof COVERS[number]} */ (one.cover) : 'blue',
     wear: isWear(one.wear) ? /** @type {typeof WEARS[number]} */ (one.wear) : 'none',
+    mark: isMark(one.mark) ? /** @type {string} */ (one.mark) : NO_MARK,
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
     stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
   };
@@ -115,6 +123,12 @@ export function withFound(passport, page) {
   const known = HIDDEN.find((one) => one === page);
   if (!known) throw new RangeError('No star is hidden there.');
   return passport.found.includes(known) ? passport : { ...passport, found: HIDDEN.filter((one) => one === known || passport.found.includes(one)) };
+}
+
+/** @param {Passport} passport @param {string} mark @returns {Passport} */
+export function withMark(passport, mark) {
+  if (!isMark(mark)) throw new RangeError('A badge is 8 by 8 cells.');
+  return { ...passport, mark };
 }
 
 /** @param {Passport} passport @param {typeof WEARS[number]} wear @returns {Passport} */
