@@ -56,6 +56,12 @@ type doors struct {
 	mu   sync.Mutex
 	all  []*way
 	used *way
+	last block // the newest one that the door in use has shown, for when it falls silent
+}
+
+type block struct {
+	height int64
+	hash   string
 }
 
 func newDoors(all []place, in *guest, reach func(context.Context, place, string) (*guest, error)) *doors {
@@ -105,11 +111,30 @@ func (d *doors) add(ctx context.Context, g *guest) error {
 		} else if !same {
 			return errOtherStory
 		}
+	} else if same, err := d.asBefore(ctx, g, other.height); err != nil {
+		return err
+	} else if !same {
+		return errOtherStory
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.all = append(d.all, &way{place: g.place, g: g, is: "open", height: other.height})
 	return nil
+}
+
+// asBefore compares a door with the last block of the one in use, which is silent now.
+func (d *doors) asBefore(ctx context.Context, g *guest, height int64) (bool, error) {
+	d.mu.Lock()
+	last := d.last
+	d.mu.Unlock()
+	if last.height == 0 {
+		return false, errors.New("the door you have does not answer, so nobody can compare the blocks. Try again when it does")
+	}
+	if height < last.height {
+		return false, errors.New("that computer is still catching up with the chain. Try again later")
+	}
+	hash, err := g.hash(ctx, last.height)
+	return hash == last.hash, err
 }
 
 func (d *doors) drop(ctx context.Context, p place) {
@@ -319,29 +344,31 @@ func (g *guest) status(ctx context.Context) (c condition, err error) {
 	return c, err
 }
 
-// sameBlocks compares the block of one height at two doors. Its hash holds everything before it.
-func sameBlocks(ctx context.Context, a, b *guest, height int64) (bool, error) {
-	hash := func(g *guest) (string, error) {
-		var is struct {
-			SignedHeader struct {
-				Commit struct {
-					BlockID struct {
-						Hash string `json:"hash"`
-					} `json:"block_id"`
-				} `json:"commit"`
-			} `json:"signed_header"`
-		}
-		err := g.rpc(ctx, "commit", map[string]string{"height": strconv.FormatInt(height, 10)}, &is)
-		if err == nil && is.SignedHeader.Commit.BlockID.Hash == "" {
-			err = errors.New("the other computer does not answer")
-		}
-		return is.SignedHeader.Commit.BlockID.Hash, err
+// hash is that of the block of one height. It holds everything before it.
+func (g *guest) hash(ctx context.Context, height int64) (string, error) {
+	var is struct {
+		SignedHeader struct {
+			Commit struct {
+				BlockID struct {
+					Hash string `json:"hash"`
+				} `json:"block_id"`
+			} `json:"commit"`
+		} `json:"signed_header"`
 	}
-	x, err := hash(a)
+	err := g.rpc(ctx, "commit", map[string]string{"height": strconv.FormatInt(height, 10)}, &is)
+	if err == nil && is.SignedHeader.Commit.BlockID.Hash == "" {
+		err = errors.New("the other computer does not answer")
+	}
+	return is.SignedHeader.Commit.BlockID.Hash, err
+}
+
+// sameBlocks compares the block of one height at two doors.
+func sameBlocks(ctx context.Context, a, b *guest, height int64) (bool, error) {
+	x, err := a.hash(ctx, height)
 	if err != nil {
 		return false, err
 	}
-	y, err := hash(b)
+	y, err := b.hash(ctx, height)
 	return x == y, err
 }
 
@@ -362,9 +389,6 @@ func (d *doors) check(ctx context.Context) {
 	d.mu.Lock()
 	all := slices.Clone(d.all)
 	d.mu.Unlock()
-	if len(all) < 2 {
-		return
-	}
 	is := make([]*condition, len(all))
 	var asking sync.WaitGroup
 	for i, w := range all {
@@ -415,12 +439,12 @@ func (d *doors) check(ctx context.Context) {
 			if c.late || c.height+behind < best {
 				states[i] = "late"
 			}
-			// While the door in use is silent, nobody can compare, and what was seen before holds.
+			// While the door in use is silent, its last block is what the others are compared with.
 			if at < 0 || w == used {
 				break
 			}
 			if is[at] == nil {
-				if w.is == "other" {
+				if same, err := d.asBefore(ctx, w.g, c.height); w.is == "other" || err == nil && !same {
 					states[i] = "other"
 				}
 			} else if same, err := sameBlocks(ctx, used.g, w.g, min(c.height, is[at].height)); err != nil {
@@ -430,8 +454,17 @@ func (d *doors) check(ctx context.Context) {
 			}
 		}
 	}
+	var last block
+	if at >= 0 && is[at] != nil {
+		if hash, err := used.g.hash(ctx, is[at].height); err == nil {
+			last = block{is[at].height, hash}
+		}
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if last.height > 0 && d.used == used {
+		d.last = last
+	}
 	for i, w := range all {
 		w.is = states[i]
 		if is[i] != nil {
