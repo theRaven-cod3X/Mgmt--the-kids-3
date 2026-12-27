@@ -99,8 +99,6 @@ function prompt() {
     : age ? `Ready for ${aim[age.key][1]}?` : location.hash==='#books' ? 'Which path to the books?' : (built ? 'Rocket ready! ' : '')+question;
 }
 
-// The workshop and crew picker are real steps. Only a presentation marker goes in history.
-// Returning to a particular topic preserves that destination even when rebuilding the ship.
 // The flying pilot's star animal stands beside Pip, with its stars in the sky (star-animal.js). It comes with the
 // passport, hops when a stamp is earned, and changes when another pilot of the family takes the seat.
 function friend(hop=false) {
@@ -110,6 +108,8 @@ function friend(hop=false) {
 }
 friend();
 document.addEventListener('pip-passport',()=>friend(true));
+// The workshop and crew picker are real steps. Only a presentation marker goes in history.
+// Returning to a particular topic preserves that destination even when rebuilding the ship.
 function markStage(/** @type {number} */ n) {
   document.querySelectorAll('.journey li').forEach((el,i)=>{
     el.classList.toggle('completed',i+1<n);
