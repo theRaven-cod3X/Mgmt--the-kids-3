@@ -589,6 +589,8 @@ test('the visitors’ board is for grown-ups only, shows only what was ticked, a
   assert.deepEqual(core.boardCard({ ...grown, age: 'youngadults' }, 'Havran', { animal: true, stamps: true, stars: true }), { name: 'Havran', animal: 4, stamps: ['landed'], stars: 0 });
   for (const bad of ['ab', 'a'.repeat(17), 'two words', 'me@home.io', 'first.last', '', null, 12345]) assert.equal(core.boardName(bad), null);
   assert.equal(core.boardName('Ľubica'), 'Ľubica');
+  for (const name of ['हिमानी', 'আকাশী', 'น้ำใจ', 'مُحَمَّد', 'こんにちは', 'Đặng']) assert.equal(core.boardName(name), name.normalize('NFC'), 'letters with their marks are letters');
+  assert.equal(core.boardName('a\u0301\u0301\u0301\u0301\u0301bc'), null, 'but no towers of marks');
   const all = JSON.stringify(core.boardCard(grown, 'Raven', { animal: true, stamps: true, stars: true }));
   for (const never of ['water', 'adults', core.nameWords([3, 14]), 'lang', 'mark', 'cover']) assert.equal(all.includes(never), false);
   const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), part = page.split('function board(')[1].split('\nfunction ')[0];

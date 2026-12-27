@@ -184,7 +184,8 @@ export const BOARD_OPEN = false;
 export function boardName(text) {
   if (typeof text !== 'string') return null;
   const name = text.normalize('NFC').trim();
-  return /^[\p{L}\p{N}]{3,16}$/u.test(name) && [...name].length >= 3 ? name : null;
+  // A letter may carry up to three marks: Hindi, Bengali, Thai, Arabic and Hebrew write their vowels that way.
+  return /^(?:[\p{L}\p{N}]\p{M}{0,3}){3,16}$/u.test(name) ? name : null;
 }
 /** What a grown-up could put on the visitors' board, by their own choice: the chosen username and, each only if ticked,
  * the animal, the stamps and how many hidden stars were found. Never the element, the age group, the made-up name,

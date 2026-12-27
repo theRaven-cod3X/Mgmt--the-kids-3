@@ -336,7 +336,7 @@ function ledger(passport) {
 function board(passport) {
   if (isYoung(passport.age)) return [];
   const label = make('label', 'Username', 'pp-board-name'), input = make('input'), hint = make('p', 'Use 3 to 16 letters or numbers, and not your real name.', 'pp-ledger pp-board-hint'), picks = make('div', '', 'pp-board-picks'), view = make('p', '', 'pp-board-card'), go = press('Sign in and publish', () => {}, 'go');
-  Object.assign(input, { type: 'text', maxLength: 16, autocomplete: 'off', spellcheck: false });
+  Object.assign(input, { type: 'text', maxLength: 64, autocomplete: 'off', spellcheck: false });
   input.setAttribute('autocapitalize', 'off');
   hint.id = 'pp-board-hint';
   input.setAttribute('aria-describedby', hint.id);
