@@ -36,9 +36,10 @@ test('the shell uses the game’s colours and name, and leads only to Pip’s ow
   assert.doesNotMatch(js, /gameoflife\.digital/, 'no link to the adults’ game from the shell');
   assert.doesNotMatch(js, /fetch\(|sessionStorage|cookie/, 'the shell sends nothing');
   assert.deepEqual(js.match(/localStorage\??\.\w+\([^)]*/g), ['localStorage?.getItem(k', 'localStorage?.setItem(k, v', 'localStorage?.removeItem(k'], 'the shell keeps only the look');
-  assert.deepEqual([...new Set(js.match(/'pip\.\w+'/g))], ["'pip.theme'", "'pip.christmas'", "'pip.age'", "'pip.language'"], 'night or cream, Christmas on or off, the language picked with the flag, and the age group that passport-store.js keeps');
-  assert.equal(js.match(/'pip\.age'/g)?.length, 1, 'the shell only reads the age group; passport-store.js alone writes it');
+  assert.deepEqual([...new Set(js.match(/'pip\.\w+'/g))], ["'pip.theme'", "'pip.christmas'", "'pip.asked'", "'pip.age'", "'pip.language'"], 'night or cream, Christmas on or off, the language picked with the flag, the age group, and that this visit asked malign.io for it');
+  assert.equal(js.match(/keep\([^)]*'pip\.age'\)/g)?.length, 1, 'the shell writes the age group in one place only: a young answer on a page for adults');
   assert.match(js, /const kept = saved\('pip\.age'\)/);
+  assert.match(js, /if \(youngDevice && \/adults\$\|\^seniors\$\/\.test\(age\)\) age = kept;/, 'a young device never takes a grown-up view from the address');
   assert.match(read('playground/playground.css'), /--paper: #FBF6EA; --ink: #1E2A44/);
 });
 
