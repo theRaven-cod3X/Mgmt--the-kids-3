@@ -114,14 +114,6 @@ func (t *Teller) tree(ctx context.Context, v Vote) (*Seals, error) {
 	return tree, nil
 }
 
-func (t *Teller) verify(ctx context.Context, v Vote, m *MsgOpenBallot) error {
-	tree, err := t.tree(ctx, v)
-	if err != nil {
-		return err
-	}
-	return tree.Verify(v, m.Paper, m.once(), m.Proof)
-}
-
 // free asks without charging gas. What a node remembers must not change what a transaction uses.
 func free(ctx context.Context) sdk.Context {
 	return sdk.UnwrapSDKContext(ctx).WithGasMeter(storetypes.NewInfiniteGasMeter())
@@ -137,7 +129,11 @@ func (t *Teller) Check(ctx sdk.Context, m *MsgOpenBallot) error {
 	if opened {
 		return sdkerrors.ErrInvalidRequest.Wrap("this ballot is open already")
 	}
-	return t.verify(asks, v, m)
+	tree, err := t.tree(asks, v)
+	if err != nil {
+		return err
+	}
+	return tree.Verify(v, m.Paper, m.once(), m.Proof)
 }
 
 type server struct{ teller *Teller }
@@ -147,12 +143,17 @@ func (s server) OpenBallot(ctx context.Context, m *MsgOpenBallot) (*MsgOpenBallo
 		return nil, err
 	}
 	v := m.vote(sdk.UnwrapSDKContext(ctx).ChainID())
-	// The contract comes first. It says no in the same words on every computer, also on one that remembers the seals of a vote
-	// that is over. When the proof is wrong, nothing of this stays.
+	// The seals come first: with the last ballot of a recall its vote is over, and the contract shows them no more. But the
+	// contract has the first word. It says no in the same way on every computer, also on one that remembers the seals of a
+	// vote that is over. When the proof is wrong, nothing of this stays.
+	tree, unread := s.teller.tree(free(ctx), v)
 	if err := s.teller.Count(ctx, v, number32(m.once()), m.Paper); err != nil {
 		return nil, err
 	}
-	if err := s.teller.verify(free(ctx), v, m); err != nil {
+	if unread != nil {
+		return nil, unread
+	}
+	if err := tree.Verify(v, m.Paper, m.once(), m.Proof); err != nil {
 		if errors.Is(err, ErrProof) {
 			return nil, sdkerrors.ErrUnauthorized.Wrap(err.Error())
 		}

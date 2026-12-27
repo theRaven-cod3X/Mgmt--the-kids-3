@@ -99,7 +99,10 @@ func (d *dao) adopt() {
 	d.block(14*day, nil)
 	if p.Kind == "recall" {
 		for _, key := range voters {
-			d.ok(d.openBallot(ballot.Proposal, uint64(d.proposals), testSecret(key), "yes"))
+			// On a computer that has just started and never saw this ballot before its block, not even the last one.
+			tx := d.ballotTx(ballot.Proposal, uint64(d.proposals), testSecret(key), "yes")
+			d.teller = ballot.Teller{Seals: d.teller.Seals, Opened: d.teller.Opened, Count: d.teller.Count}
+			d.ok(d.block(5*time.Second, nil, tx).TxResults[0])
 		}
 	}
 	d.ok(d.call(d.founder, assemblyCode, object{"queue": object{"id": d.proposals}}))
