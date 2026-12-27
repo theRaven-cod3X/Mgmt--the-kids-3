@@ -90,9 +90,11 @@ function wears(passport, kept) {
   if (!kept || passport.animal === null) return [];
   const title = make('h3', 'Dress your animal', 'pp-cover-title'), row = make('div', '', 'pp-wears');
   row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Dress your animal');
   for (const wear of WEARS) {
     const [icon, word] = WEAR[wear], one = press('', () => {
       if (!wearKept(wear)) return;
+      passport.wear = wear;
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'wear' }));
     }, 'pp-wear');
