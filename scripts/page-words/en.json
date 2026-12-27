@@ -1383,7 +1383,8 @@
  ],
  "How old are you?": [
   "crossroads/crossroads.js",
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/passport.js"
  ],
  "Rocket ready! How old are you?": [
   "crossroads/crossroads.js"
@@ -1583,7 +1584,8 @@
  "Under 13": [
   "crossroads/crossroads.js",
   "crossroads/index.html",
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/passport.js"
  ],
  ". Fly to": [
   "crossroads/crossroads.js",
@@ -1591,7 +1593,8 @@
  ],
  "Teenagers": [
   "crossroads/crossroads.js",
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/passport.js"
  ],
  "Pip’s games": [
   "crossroads/crossroads.js",
@@ -8150,6 +8153,7 @@
   "crossroads/rooftop.html"
  ],
  "Together": [
+  "crossroads/passport.js",
   "crossroads/rooftop.html"
  ],
  "Draw a world, say how it ends, and try to beat Pip": [
@@ -8577,13 +8581,15 @@
   "crossroads/passport-steps.js"
  ],
  "I can make you a passport: your animal, a made-up name and a PIN. It stays on this device and is never sent.": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "An account online, for grown-ups only, comes later. It will be your own choice.": [
   "crossroads/passport-steps.js"
  ],
  "Make my passport": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "Just visiting": [
   "crossroads/passport-steps.js"
@@ -8593,7 +8599,8 @@
   "crossroads/passport.js"
  ],
  "I look up the animal of your year. Then I forget the date.": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "Find my animal": [
   "crossroads/passport-steps.js",
@@ -8603,21 +8610,24 @@
   "crossroads/passport-steps.js"
  ],
  "I cannot find that date. Please choose a day, a month and a year.": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "This is your animal": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
  ],
  "I have forgotten the date.": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "Choose a name": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
  ],
  "I cannot say real names, so I made some up. Nothing is typed.": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "This is my name": [
   "crossroads/passport-steps.js",
@@ -8636,7 +8646,8 @@
   "crossroads/passport.js"
  ],
  "Choose four digits. They open your passport on this device. A PIN is a curtain, not a safe.": [
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "Lock my passport": [
   "crossroads/passport-steps.js",
@@ -8678,5 +8689,87 @@
  "PIN": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
+ ],
+ "Make a passport": [
+  "crossroads/passport.js"
+ ],
+ "You can play everything without a passport.": [
+  "crossroads/passport.js"
+ ],
+ "This device flies as": [
+  "crossroads/crossroads.js",
+  "crossroads/passport.js"
+ ],
+ "Forget this": [
+  "crossroads/passport.js"
+ ],
+ "Skip. I will pick my age group": [
+  "crossroads/passport.js"
+ ],
+ "Your passport": [
+  "crossroads/passport.js"
+ ],
+ "It is kept in this browser only.": [
+  "crossroads/passport.js"
+ ],
+ "Lock": [
+  "crossroads/passport.js"
+ ],
+ "Forget me": [
+  "crossroads/passport.js"
+ ],
+ "Forget your passport?": [
+  "crossroads/passport.js"
+ ],
+ "Your name, your animal and your stamps are removed from this device. This cannot be undone.": [
+  "crossroads/passport.js"
+ ],
+ "Keep my passport": [
+  "crossroads/passport.js"
+ ],
+ "Yes, forget me": [
+  "crossroads/passport.js"
+ ],
+ "Welcome back": [
+  "crossroads/passport.js"
+ ],
+ "Open my passport": [
+  "crossroads/passport.js"
+ ],
+ "That PIN does not open this passport.": [
+  "crossroads/passport.js"
+ ],
+ "I forgot my PIN": [
+  "crossroads/passport.js"
+ ],
+ "Builder": [
+  "crossroads/passport.js"
+ ],
+ "My animal": [
+  "crossroads/passport.js"
+ ],
+ "Pilot": [
+  "crossroads/passport.js"
+ ],
+ "Landed": [
+  "crossroads/passport.js"
+ ],
+ "Player": [
+  "crossroads/passport.js"
+ ],
+ "Reader": [
+  "crossroads/passport.js"
+ ],
+ "Pip’s passport": [
+  "crossroads/passport.html"
+ ],
+ "Your animal, a made-up name and a PIN. It stays on this device and is never sent.": [
+  "crossroads/passport.html"
+ ],
+ "The passport is kept in this browser only. Your birth date is never kept.": [
+  "crossroads/passport.html"
+ ],
+ "Back to Mars": [
+  "crossroads/passport.html"
  ]
 }

@@ -57,7 +57,7 @@ function card(passport) {
 }
 
 function hello() {
-  show(0, 'Make a passport', 'Pip gives you an animal and a name, and you choose a PIN. Then Pip’s places know you on this device.',
+  show(0, 'Make a passport', 'I can make you a passport: your animal, a made-up name and a PIN. It stays on this device and is never sent.',
     make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', askDate, 'go'), ...flying());
 }
 
@@ -85,11 +85,10 @@ function askDate() {
   const day = pick('Day', Array.from({ length: 31 }, (_, i) => [String(i + 1), String(i + 1)]));
   const month = pick('Month', Array.from({ length: 12 }, (_, i) => [String(i + 1), months.format(Date.UTC(2001, i, 1))]));
   const year = pick('Year', Array.from({ length: now.getFullYear() - 1900 }, (_, i) => [String(now.getFullYear() - i), String(now.getFullYear() - i)]));
-  show(1, 'When were you born?', 'Pip looks up the animal of your year. Then he forgets the date.', row,
-    make('p', 'The date is never kept. Only your animal, its element and your age group stay, on this device.', 'note'), said,
+  show(1, 'When were you born?', 'I look up the animal of your year. Then I forget the date.', row, said,
     press('Find my animal', () => {
       const found = fromBirthDate(Number(year.value), Number(month.value), Number(day.value), { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
-      if (!found) { said.textContent = 'Pip cannot find that date. Please choose a day, a month and a year.'; return; }
+      if (!found) { said.textContent = 'I cannot find that date. Please choose a day, a month and a year.'; return; }
       for (const list of [day, month, year]) list.value = ''; // the date is gone from the page as well
       draft = { ...draft, ...found };
       keepAge(found.age);
@@ -105,7 +104,7 @@ function askAge() {
     one.append(make('b', AGE[age][0]), make('br'), make('small', AGE[age][1]));
     row.append(one);
   }
-  show(1, 'Who is flying?', 'Pip shows each age its own places.', row);
+  show(1, 'How old are you?', row);
 }
 
 function showAnimal() {
@@ -113,7 +112,7 @@ function showAnimal() {
   sign.setAttribute('aria-hidden', 'true');
   sign.style.fontSize = '4rem';
   big.append(sign, make('br'), make('b', ELEMENT[/** @type {import('./passport-core.js').Element} */ (draft.element)]), ' ', make('b', animal));
-  show(2, 'This is your animal', big, 'Pip has forgotten the date.', press('Go on', askName, 'go'));
+  show(2, 'This is your animal', big, 'I have forgotten the date.', press('Go on', askName, 'go'));
 }
 
 function askName() {
@@ -132,7 +131,7 @@ function askName() {
     }));
   };
   deal();
-  show(3, 'Choose a name', 'Pip cannot say real names, so he made some up. Nothing is typed.', row,
+  show(3, 'Choose a name', 'I cannot say real names, so I made some up. Nothing is typed.', row,
     press('Other names', () => { draft = { ...draft, name: null }; go.disabled = true; deal(); }, 'plain'), go);
 }
 
@@ -148,8 +147,7 @@ function askPin() {
     return input;
   };
   const first = box('PIN'), again = box('Once more');
-  show(4, 'Lock your passport', 'Choose four digits. They open your passport on this device.', row,
-    make('p', 'A PIN keeps family out. It is a curtain, not a safe. If you forget it, you start a new passport.', 'note'), said,
+  show(4, 'Lock your passport', 'Choose four digits. They open your passport on this device. A PIN is a curtain, not a safe.', row, said,
     press('Lock my passport', async () => {
       if (!validPin(first.value)) { said.textContent = 'A PIN is four digits.'; first.focus(); return; }
       if (first.value !== again.value) { said.textContent = 'The two PINs are not the same.'; again.focus(); return; }
