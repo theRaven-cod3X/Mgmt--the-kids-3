@@ -13,6 +13,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm/city"
 )
 
 // played is the seed of a planet from a real game, of which three rounds were won.
@@ -212,4 +213,30 @@ func TestWildGroundChangesHands(t *testing.T) {
 			require.Equal(t, after.holder(x, y), last.holder(x, y), "only the ground that was played for changes")
 		}
 	}
+
+	// A city stands on the ground that the map shows, and keeps it when all the lands further away change again.
+	x, y, found := 0, 0, false
+	for n := 0; n < Lands*Lands && !found; n++ {
+		x, y = n%Lands*LandSide+LandSide/2, n/Lands*LandSide+LandSide/2
+		found = was[n] == players && last.holder(n%Lands, n/Lands) == beeps && last.Look(x, y, 1, 1).Tiles[0] == Forest
+	}
+	require.True(t, found)
+	camp := LandNFT{Number: uint32(y/LandSide*Lands + x/LandSide), Owner: owner.String(), X: uint32(x), Y: uint32(y)}
+	ground := func() *city.Ground {
+		one, err := p.city(ctx, camp)
+		require.NoError(t, err)
+		c, err := one.Open(p.Planet)
+		require.NoError(t, err)
+		return c.Ground()
+	}
+	first := ground()
+	require.Equal(t, last.Town(x, y), first)
+	require.NotEqual(t, before.Town(x, y), first)
+	require.NoError(t, p.saveLand(ctx, &camp))
+	held = mining.Held{X: 0, Y: 0, Side: Lands, Holders: bytes.Repeat([]byte{pips}, Lands*Lands)}
+	require.NoError(t, s.changeHands(ctx))
+	p, err = s.on(ctx, id)
+	require.NoError(t, err)
+	require.EqualValues(t, 3, p.Nature.Number)
+	require.Equal(t, first, ground())
 }

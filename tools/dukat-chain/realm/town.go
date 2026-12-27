@@ -49,9 +49,10 @@ func (w World) Town(x, y int) *city.Ground {
 	return city.Settle(&p)
 }
 
-// Open is the city as it stands, on its ground. seed is the planet's.
-func (c City) Open(seed string) (*city.City, error) {
-	ground := World{Seed: seed, Tide: int(c.Tide)}.Town(int(c.X), int(c.Y))
+// Open is the city as it stands, on its ground. Lands around a camp never change hands (nature.go), so whoever holds them now
+// held them when the city began.
+func (c City) Open(p Planet) (*city.City, error) {
+	ground := World{Seed: p.Seed, Tide: int(c.Tide), Holders: p.Nature.GetHolders()}.Town(int(c.X), int(c.Y))
 	if len(c.Data) == 0 {
 		return city.Fresh(ground, c.Seed), nil
 	}
@@ -96,7 +97,7 @@ func (srv server) SaveCity(ctx context.Context, msg *MsgSaveCity) (*MsgSaveCityR
 	}
 	now := sdk.UnwrapSDKContext(ctx)
 	now.GasMeter().ConsumeGas(3*harvestWork/workPerGas, "look at a city's ground")
-	c, err := one.Open(s.Seed)
+	c, err := one.Open(s.Planet)
 	if err != nil {
 		return nil, err
 	}
