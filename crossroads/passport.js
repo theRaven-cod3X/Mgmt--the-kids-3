@@ -2,7 +2,7 @@
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
 import { AGE_GROUPS, STAMPS, addStamp, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
-import { forget, keepAge, keepPassport, keptPassport } from './passport-store.js';
+import { forget, keepAge, keepPassport, keptAge, keptPassport } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
@@ -58,7 +58,16 @@ function card(passport) {
 
 function hello() {
   show(0, 'Make a passport', 'Pip gives you an animal and a name, and you choose a PIN. Then Pip’s places know you on this device.',
-    make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', askDate, 'go'));
+    make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', askDate, 'go'), ...flying());
+}
+
+/** Without a passport the device may still keep an age group. It is shown here, with the way to remove it. */
+function flying() {
+  const age = keptAge();
+  if (!age) return [];
+  const line = make('p');
+  line.append(make('span', 'This device flies as'), ': ', make('b', AGE[age][0]));
+  return [line, press('Forget this', () => { forget(); hello(); }, 'plain')];
 }
 
 function askDate() {

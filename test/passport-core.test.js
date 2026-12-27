@@ -163,3 +163,15 @@ test('the passport page never keeps or sends the birth date', () => {
   const store = readFileSync(new URL('../crossroads/passport-store.js', import.meta.url), 'utf8');
   assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'"], 'only the age group and the passport are kept');
 });
+
+test('a device that keeps a young age group is offered no grown-up path, door or part', () => {
+  const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
+  assert.match(home, /const youngDevice = \['kids', 'teens'\]\.includes\(keptAge\(\) \|\| ''\);\nexport const PATHS = youngDevice \? EVERY_PATH\.filter\(\(p\) => p\.key === 'kids' \|\| p\.key === 'teens'\) : EVERY_PATH;/);
+  for (const site of ['crossroads', 'playground']) {
+    const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
+    assert.match(shell, /const kept = saved\('pip\.age'\), youngDevice = kept === 'kids' \|\| kept === 'teens';\n  if \(youngDevice\) hideGrown = true;/, site);
+    for (const door of ['Forum', 'DAO', 'Senate', 'Treasury', 'Tokenomics', 'Wallet']) assert.match(shell.match(/const GROWN_DOORS = \[.*\];/)?.[0] || '', new RegExp(`'${door}'`), door);
+    const css = readFileSync(new URL(`../${site}/shell.css`, import.meta.url), 'utf8');
+    assert.match(css, /body\.vn-young-device :is\(\[data-age="youngadults"\], \[data-age="adults"\], \[data-grown-door\], #vn-view-why\) \{ display: none !important; \}/, site);
+  }
+});

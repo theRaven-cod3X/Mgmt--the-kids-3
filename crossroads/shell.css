@@ -1119,3 +1119,5 @@ body.rv.rv[data-place] :is(.btn.go, .btn.primary, .go-on, .entrance-go) {
 }
 /* On the narrowest phones the five words of the bottom bar stay whole: "Passaporto" and "Διαβατήριο" need the room. */
 @media (max-width: 400px) { body.rv.rv .vn-hud .vn-stopbar :is(a, button) { padding-inline: 1px; font-size: .78rem; letter-spacing: -.01em; overflow-wrap: normal; word-break: normal; } }
+/* A device that keeps the age group kids or teenagers: the two grown-up ages and the grown-ups' doors are not there. */
+body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-grown-door], #vn-view-why) { display: none !important; }

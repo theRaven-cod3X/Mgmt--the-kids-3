@@ -234,9 +234,13 @@ if (tabLinks.length) {
   }
   route.append(section);
 }
+// The doors meant for grown-ups. A device whose kept age group is kids or teenagers does not show them at all
+// (showView, shell.css): absent, not padlocked, so there is nothing to be curious about (owner, 27 Dec 2026).
+const GROWN_DOORS = ['Forum', 'DAO', 'DAO chamber', 'Senate', 'The patrons', 'Treasury', 'Tokenomics', 'Wallet', 'Pip’s office'];
 for (const [heading, labels] of groups) {
   const list = heading === 'All of Pip’s games';
   const section = el('div', { class: 'vn-stops' + (list ? ' vn-play' : '') }, [el('h3', {}, [heading])]);
+  if (heading === 'DAO') section.dataset.grownDoor = '';
   for (const name of labels) {
     const a = links.find((link) => link.textContent?.trim() === name);
     if (!a) continue;
@@ -250,6 +254,7 @@ for (const [heading, labels] of groups) {
       label.append(el('small', { class: 'vn-guide', id }, [guides[name]]));
     }
     a.replaceChildren(icon, label);
+    if (GROWN_DOORS.includes(name)) a.dataset.grownDoor = '';
     section.append(a);
   }
   if (list) {
@@ -664,6 +669,11 @@ function showView() {
   const young = age === 'kids' || age === 'teens';
   if (age) hideGrown = young;
   else if (!location.hash) hideGrown = true;
+  // The age group this device keeps (passport-store.js writes it on malign.io) wins over a view asked for in the
+  // address: a young device shows no grown-up parts and no grown-up doors, whatever the link says.
+  const kept = saved('pip.age'), youngDevice = kept === 'kids' || kept === 'teens';
+  if (youngDevice) hideGrown = true;
+  cls.toggle('vn-young-device', youngDevice);
   cls.toggle('vn-no-grown', hideGrown);
   // The chosen view supplies a palette on shared pages too. It is never used to open a route.
   document.body.dataset.edition = age || 'shared';
