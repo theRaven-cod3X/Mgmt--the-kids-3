@@ -230,5 +230,6 @@ test('the hop keeps the place on the page, and the game’s front page follows t
       for (const asked of [false, true]) assert.deepEqual(gameHop({ hash, kept, asked, here }), ageHop({ hash, kept, asked, here }), `${hash} ${kept} ${asked}`);
   const boot = readFileSync(new URL('../public/boot.js', import.meta.url), 'utf8');
   assert.match(boot, /if \(location\.hostname !== 'gameoflife\.digital' \|\| location\.protocol !== 'https:' \|\| !navigator\.onLine \|\| location\.hash === '#pip'\) return false;/, 'the desktop app, a local copy and the offline game never hop');
-  assert.match(boot, /if \(typeof document !== 'undefined' && !hop\(\)\) start\(\);/);
+  assert.match(boot, /hop\(\)\.then\(\(leaving\) => \{ if \(!leaving\) start\(\); \}\)/);
+  assert.match(boot, /here: location\.origin \+ location\.pathname \}/, 'an invitation in the address is never sent to malign.io');
 });

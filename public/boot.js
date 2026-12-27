@@ -117,18 +117,28 @@ export function ageHop({ hash, kept, asked, here }) {
   return { keep: null, clean: false, back: '', go: asked && !young(kept) ? '' : 'https://malign.io/age-answer.html?to=' + encodeURIComponent(here) };
 }
 
-/** @returns {boolean} whether the visitor is leaving, so the game does not start */
-function hop() {
+/** @returns {Promise<boolean>} whether the visitor is leaving, so the game does not start */
+async function hop() {
   if (location.hostname !== 'gameoflife.digital' || location.protocol !== 'https:' || !navigator.onLine || location.hash === '#pip') return false;
   try {
     const today = new Date().toISOString().slice(0, 10);
-    const next = ageHop({ hash: location.hash, kept: localStorage.getItem('pip.age'), asked: localStorage.getItem('pip.asked') === today, here: location.href });
-    localStorage.setItem('pip.asked', today);
+    // malign.io hears the page alone. What follows it (a private invitation, a shared game) waits in this tab.
+    const next = ageHop({ hash: location.hash, kept: localStorage.getItem('pip.age'), asked: localStorage.getItem('pip.asked') === today, here: location.origin + location.pathname });
     if (next.keep) localStorage.setItem('pip.age', next.keep); else if (next.keep === '') localStorage.removeItem('pip.age');
-    if (next.clean) history.replaceState(null, '', location.pathname + location.search + next.back);
+    if (next.clean) {
+      const place = sessionStorage.getItem('pip.place') ?? location.search + next.back;
+      sessionStorage.removeItem('pip.place');
+      history.replaceState(null, '', location.pathname + place);
+    } else if (next.go) {
+      // "Online" can also mean a network that leads nowhere. Then the saved game plays, and the question waits.
+      // no-store passes the service worker by, so only the real server can answer.
+      if (!(await fetch('/manifest.webmanifest', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(3000) })).ok) return false;
+      sessionStorage.setItem('pip.place', location.search + location.hash);
+    }
+    localStorage.setItem('pip.asked', today);
     if (next.go) location.replace(next.go);
     return !!next.go;
-  } catch { return false; } // a browser that keeps nothing plays without the hop
+  } catch { return false; } // no real connection, or a browser that keeps nothing: play without the hop
 }
 
-if (typeof document !== 'undefined' && !hop()) start();
+if (typeof document !== 'undefined') hop().then((leaving) => { if (!leaving) start(); });
