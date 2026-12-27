@@ -81,7 +81,7 @@ func TestACityIsSavedOnALand(t *testing.T) {
 
 	one := w.city(land.Number)
 	require.EqualValues(t, 1, one.Saves)
-	c, err := one.Open("Pip")
+	c, err := one.Open(realm.Planet{Seed: "Pip"})
 	require.NoError(t, err)
 	require.Equal(t, 480+2*city.Day, c.Minutes)
 	require.Equal(t, seedOf(t, begin), c.Seed, "the old number counts for some days")
@@ -93,7 +93,7 @@ func TestACityIsSavedOnALand(t *testing.T) {
 	// It goes on from there, and it goes along with the land.
 	save.Number, save.Log = 1, []byte{0xa0, 0x02, 0}
 	w.must(player, save)
-	c, err = w.city(land.Number).Open("Pip")
+	c, err = w.city(land.Number).Open(realm.Planet{Seed: "Pip"})
 	require.NoError(t, err)
 	require.Equal(t, turn, c.Turn, "nobody can save again until a number suits")
 	w.must(player, &realm.MsgGiveLand{Owner: save.Owner, Number: land.Number, To: account(rival).String()})
@@ -108,7 +108,7 @@ func TestACityIsSavedOnALand(t *testing.T) {
 	require.EqualValues(t, 4, w.city(land.Number).Saves)
 	save.Number, save.Log = 4, firstDays(2)
 	w.must(rival, save)
-	c, err = w.city(land.Number).Open("Pip")
+	c, err = w.city(land.Number).Open(realm.Planet{Seed: "Pip"})
 	require.NoError(t, err)
 	require.Equal(t, turn.Seed, c.Seed, "its time has come")
 	require.Greater(t, c.Turn.At, c.Minutes, "and the next one waits")
@@ -155,7 +155,7 @@ func TestAWalletRecordsItsAnimal(t *testing.T) {
 	w.must(player, &realm.MsgTrip{Player: account(player).String(), Number: 1, Start: landOf(gate.X, gate.Y), Log: p.Log})
 	land := w.lands()[0].Number
 	in := func() (int, bool) {
-		c, err := w.city(land).Open("Pip")
+		c, err := w.city(land).Open(realm.Planet{Seed: "Pip"})
 		require.NoError(t, err)
 		return c.Spirit, c.Own
 	}
@@ -180,7 +180,7 @@ func TestAWalletRecordsItsAnimal(t *testing.T) {
 }
 
 func seedOf(t *testing.T, one realm.City) uint32 {
-	c, err := one.Open("Pip")
+	c, err := one.Open(realm.Planet{Seed: "Pip"})
 	require.NoError(t, err)
 	return c.Seed
 }

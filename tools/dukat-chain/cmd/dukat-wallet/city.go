@@ -46,7 +46,7 @@ func (c *chain) city(ctx context.Context, p realm.Planet, tide int, l realm.Land
 	if err != nil {
 		return v, plain(err)
 	}
-	one, err := got.City.Open(p.Seed)
+	one, err := got.City.Open(p)
 	if err != nil {
 		return v, err
 	}
