@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'このコンピューターを選んだプレイヤーの隠れた散歩を証明する',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': '隠れた散歩：証明1つにつき1 grošを払うのは基金ではなくプレイヤーです。あなたのコンピューターはそのプレイヤーが歩く場所を知るので、ほかの人に話さないでください。',
 	'Make the weather over the first planet': '最初の惑星の天気を作る',
+	'Your doors to this chain': 'このチェーンへのドア',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': '二つ目のドアがあれば、片方のコンピューターの電源が切れていても遊び続けられます。アプリが自動で切り替え、両方のブロックを比べます。',
+	'Give up the door “{0}”': 'ドア「{0}」を手放す',
+	'Give up': '手放す',
+	'Add a door': 'ドアを追加',
+	'An invitation from another person who runs this chain.': 'このチェーンを動かしている別の人からの招待状。',
+	'Ready': '準備完了',
+	'It is behind the others': 'ほかより遅れています',
+	'Its blocks differ from yours, so this app does not use it': 'ブロックがあなたのものと違うため、このアプリは使いません',
+	'It does not answer now': 'いまは応答がありません'
 };
 
 export const chain: Book = {

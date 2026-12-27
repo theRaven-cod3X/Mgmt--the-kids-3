@@ -86,7 +86,7 @@ func pretendNode(t *testing.T) (string, func() string) {
 		}
 		body, _ := io.ReadAll(r.Body)
 		last <- string(body)
-		fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":{"ok":true}}`)
+		fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":{"sync_info":{"latest_block_height":"7"},"signed_header":{"commit":{"block_id":{"hash":"AB"}}}}}`)
 	}))
 	t.Cleanup(s.Close)
 	return s.URL, func() string {
@@ -245,6 +245,9 @@ func TestAGuestComesInWithAnInvitation(t *testing.T) {
 	server.HTTPTestServer.Start()
 	t.Cleanup(server.HTTPTestServer.Close)
 	control = server.HTTPTestServer.URL
+	before := lookAgain
+	lookAgain = time.Second
+	t.Cleanup(func() { lookAgain = before })
 	t.Cleanup(func() { control = "" })
 
 	keys, rulesNow := 0, `{}`
@@ -325,6 +328,57 @@ func TestAGuestComesInWithAnInvitation(t *testing.T) {
 	if len(guests) != 1 || guests[0].Name != "ada" {
 		t.Fatal(guests)
 	}
+
+	// A second person opens the same chain. The guest gets a door there too, and goes on when the first computer is off.
+	lamp, _ := pretendNode(t)
+	friend := begin(t, &app{dir: t.TempDir(), node: lamp, api: web.URL})
+	if _, wrong := friend.ask("open", map[string]string{"name": "Torch", "client": "k", "secret": "tskey-client-good"}); wrong != "" {
+		t.Fatal(wrong)
+	}
+	out, wrong = friend.ask("invite", nil)
+	if wrong != "" {
+		t.Fatal(wrong)
+	}
+	var another string
+	if err := json.Unmarshal(out, &another); err != nil {
+		t.Fatal(err)
+	}
+	if s = away.must("join", map[string]string{"invitation": another}); len(s.Doors) != 2 || s.To != "Lamp" || s.Doors[1].Name != "Torch" || s.Doors[1].Is != "open" {
+		t.Fatalf("%+v", s)
+	}
+	if _, wrong := away.ask("join", map[string]string{"invitation": another}); !strings.Contains(wrong, "already") {
+		t.Error(wrong)
+	}
+	server.RequireAuthKey = ""
+	home.stop()
+	if code := post(s.Node, "status"); code != 200 {
+		t.Error("nobody answers at the second door", code)
+	}
+	if s = away.must("look", nil); s.To != "Torch" || !s.Doors[1].Used {
+		t.Errorf("%+v", s)
+	}
+	// It comes back with the second door while the first is still away.
+	away.stop()
+	away = begin(t, &app{dir: two, node: node, api: web.URL})
+	if s = away.until("guest"); s.To != "Torch" || post(s.Node, "status") != 200 {
+		t.Errorf("%+v", s)
+	}
+	home = begin(t, &app{dir: one, node: node, api: web.URL})
+	home.until("host")
+	for range 100 {
+		if s = away.must("look", nil); s.Doors[0].Is == "open" {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	if s.Doors[0].Is != "open" || s.To != "Torch" {
+		t.Errorf("the first door did not come back: %+v", s)
+	}
+	away.must("leave", map[string]string{"device": s.Doors[1].At})
+	if s = away.must("look", nil); len(s.Doors) != 1 || s.To != "Lamp" || post(s.Node, "status") != 200 {
+		t.Errorf("%+v", s)
+	}
+	friend.stop()
 
 	// Nothing that was a secret stays behind on the guest's side.
 	_ = filepath.WalkDir(two, func(path string, d os.DirEntry, err error) error {

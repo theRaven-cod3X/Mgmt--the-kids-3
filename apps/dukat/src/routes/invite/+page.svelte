@@ -3,7 +3,7 @@
 	import { sentence, wallet, whyNot } from '#lib/api.ts';
 	import Banner from '#lib/ui/Banner.svelte';
 	import { app } from '#lib/app.svelte.ts';
-	import { netClose, netInvite, netJoin, netLeave, netOpen, netPhone, netRefuse, RULES, type Guest } from '#lib/net.ts';
+	import { netClose, netInvite, netJoin, netLeave, netOpen, netPhone, netRefuse, RULES, type Guest, type Way } from '#lib/net.ts';
 	import type { Look } from '#lib/types.ts';
 	import { t } from '#lib/tongue.ts';
 	import { day, nice, nothing } from '#lib/words.ts';
@@ -15,7 +15,7 @@
 	const host = $derived(net?.way === 'host' || net?.way === 'opening');
 	const guest = $derived(net?.way === 'guest' || net?.way === 'joining');
 
-	let open = $state<'' | 'join' | 'leave' | 'host' | 'close'>('');
+	let open = $state<'' | 'join' | 'second' | 'leave' | 'host' | 'close'>('');
 	const shut = () => (open = '');
 	let given = $state('');
 	let name = $state('');
@@ -24,6 +24,8 @@
 	let invitation = $state('');
 	let paying = $state<Guest | null>(null);
 	let amount = $state('10');
+	const doors = $derived<Way[]>(net?.doors ?? []);
+	const how = (w: Way) => (w.used && w.is !== 'silent' ? t('In use') : w.is === 'open' ? t('Ready') : w.is === 'late' ? t('It is behind the others') : w.is === 'other' ? t('Its blocks differ from yours, so this app does not use it') : t('It does not answer now'));
 	let refusing = $state<Guest | null>(null);
 
 	/** Who asked and has nothing yet waits for first coins. The chain knows it. */
@@ -82,6 +84,17 @@
 		{#if net?.wrong}<p class="wrong" role="status">{sentence(net.wrong)}</p>{/if}
 		<div class="acts"><button onclick={() => (open = 'leave')}>{t('Leave')}</button></div>
 	</div>
+	{#if net?.way === 'guest'}
+		<section>
+			<h2>{t('Your doors to this chain')}</h2>
+			<p class="quiet">{t('With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.')}</p>
+			{#if doors.length > 1}<ul class="list">{#each doors as w (w.at)}
+				<li class="block row"><div><b>{w.name}</b><p class={w.is === 'other' ? 'wrong' : 'quiet'}>{how(w)}</p></div><button disabled={busy} aria-label={t('Give up the door “{0}”', w.name)} onclick={() => now(async () => (app.net = await netLeave(w.at)))}>{t('Give up')}</button></li>
+			{/each}</ul>{/if}
+			{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
+			{#if doors.length < 3}<div class="acts"><button onclick={() => (open = 'second')}>{t('Add a door')}</button></div>{/if}
+		</section>
+	{/if}
 {:else if host}
 	<div class="block">
 		<h2>{t('“{0}” is open to your guests', net?.to ?? '')}</h2>
@@ -144,6 +157,10 @@
 		<label>{t('Paste it here')}<small>{t('It begins with dukat-invite. You got it from the person who runs the chain.')}</small><textarea bind:value={given} autocomplete="off" spellcheck="false"></textarea></label>
 		{#if app.node?.chain}<p class="note">{t('From then on this app shows their chain and not yours. Your own node goes on. Leave them, and yours is back.')}</p>{/if}
 	</Form>
+{:else if open === 'second'}
+	<Form is="door" title={t('Add a door')} go={t('Open the door')} wait={t('Building the way. Up to two minutes')} disabled={!given.trim()} onclose={shut} act={async () => { app.net = await netJoin(given); given = ''; }}>
+		<label>{t('Paste it here')}<small>{t('An invitation from another person who runs this chain.')}</small><textarea bind:value={given} autocomplete="off" spellcheck="false"></textarea></label>
+	</Form>
 {:else if open === 'leave'}
 	<Form is="moves" title={t('Leave “{0}”?', net?.to ?? '')} go={t('Leave')} danger onclose={shut} act={async () => { app.net = await netLeave(); app.look = null; await app.refresh(); }}>
 		<p>{t('This app no longer reaches their chain. Your wallet and its 24 words stay as they are, and so do its coins there. To come back you need a new invitation.')}</p>
@@ -178,5 +195,5 @@
 
 <style>
 	.block>p,.block>label{margin-top:8px}.block>.acts{margin-top:16px}
-	section{margin-top:26px}code{overflow-wrap:anywhere}
+	section{margin-top:26px}section>.list,section>.acts{margin-top:16px}code{overflow-wrap:anywhere}
 </style>

@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Todistaa piilokävelyjä pelaajille, jotka valitsevat tämän tietokoneen',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Piilokävelyt: pelaaja maksaa jokaisesta todistuksesta 1 groš, ei yhteinen potti. Tietokoneesi saa tietää, missä pelaaja kävelee, joten pidä se omana tietonasi.',
 	'Make the weather over the first planet': 'Tehdä sää ensimmäisen planeetan ylle',
+	'Your doors to this chain': 'Ovesi tähän ketjuun',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Toisen oven avulla pelaat eteenpäin, vaikka yksi tietokone on sammutettu. Sovellus vaihtaa itse ja vertaa molempien lohkoja.',
+	'Give up the door “{0}”': 'Luovu ovesta ”{0}”',
+	'Give up': 'Luovu',
+	'Add a door': 'Lisää ovi',
+	'An invitation from another person who runs this chain.': 'Kutsu toiselta ihmiseltä, joka pitää yllä tätä ketjua.',
+	'Ready': 'Valmis',
+	'It is behind the others': 'On muita jäljessä',
+	'Its blocks differ from yours, so this app does not use it': 'Sen lohkot eroavat omistasi, joten sovellus ei käytä sitä',
+	'It does not answer now': 'Ei vastaa juuri nyt'
 };
 
 export const chain: Book = {

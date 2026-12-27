@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Dokazovat skryté procházky hráčům, kteří si vyberou tento počítač',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Skryté procházky: za každý důkaz platí 1 groš hráč, ne fond. Tvůj počítač se dozví, kudy hráč jde, proto si to nech pro sebe.',
 	'Make the weather over the first planet': 'Vyrábět počasí nad první planetou',
+	'Your doors to this chain': 'Tvoje dveře k tomuto řetězci',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'S druhými dveřmi hraješ dál, i když je jeden počítač vypnutý. Aplikace přejde sama a porovnává bloky obou.',
+	'Give up the door “{0}”': 'Vzdát se dveří „{0}“',
+	'Give up': 'Vzdát se',
+	'Add a door': 'Přidat dveře',
+	'An invitation from another person who runs this chain.': 'Pozvánka od dalšího člověka, který provozuje tento řetězec.',
+	'Ready': 'Připraveno',
+	'It is behind the others': 'Je pozadu za ostatními',
+	'Its blocks differ from yours, so this app does not use it': 'Jeho bloky se liší od tvých, proto ho tato aplikace nepoužívá',
+	'It does not answer now': 'Teď neodpovídá'
 };
 
 export const chain: Book = {

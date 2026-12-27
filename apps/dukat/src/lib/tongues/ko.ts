@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': '이 컴퓨터를 고른 플레이어의 숨은 산책 증명하기',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': '숨은 산책: 증명 하나마다 기금이 아니라 플레이어가 1 groš를 냅니다. 내 컴퓨터는 그 플레이어가 어디를 걷는지 알게 되니 혼자만 알고 계세요.',
 	'Make the weather over the first planet': '첫 행성의 날씨 만들기',
+	'Your doors to this chain': '이 체인으로 가는 문',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': '두 번째 문이 있으면 컴퓨터 한 대가 꺼져도 계속 플레이할 수 있어요. 앱이 알아서 바꾸고 두 문의 블록을 비교해요.',
+	'Give up the door “{0}”': '“{0}” 문 포기하기',
+	'Give up': '포기하기',
+	'Add a door': '문 추가',
+	'An invitation from another person who runs this chain.': '이 체인을 운영하는 다른 사람이 보낸 초대장이에요.',
+	'Ready': '준비됨',
+	'It is behind the others': '다른 문보다 뒤처져 있어요',
+	'Its blocks differ from yours, so this app does not use it': '블록이 내 것과 달라서 이 앱은 사용하지 않아요',
+	'It does not answer now': '지금은 응답이 없어요'
 };
 
 export const chain: Book = {

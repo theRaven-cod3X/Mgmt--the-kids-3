@@ -15,7 +15,7 @@ import (
 type door struct {
 	port   uint16
 	server *http.Server
-	way    atomic.Pointer[http.Transport]
+	way    atomic.Pointer[doors]
 }
 
 func openDoor(port uint16) (*door, error) {

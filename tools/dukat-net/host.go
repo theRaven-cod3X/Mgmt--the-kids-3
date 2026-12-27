@@ -61,7 +61,7 @@ const mostGuests = 200
 var control string
 
 func (a *app) open(ctx context.Context, name, client, secret string) error {
-	if a.guest != nil || exists(a.path("guest.json")) {
+	if a.guests != nil || exists(a.path("guest.json")) {
 		return errors.New("this device is somebody's guest. Leave there first")
 	}
 	if a.host != nil || exists(a.path("host.json")) {

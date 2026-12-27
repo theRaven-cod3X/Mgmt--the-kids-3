@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Kuthibitisha matembezi yaliyofichwa kwa wachezaji wanaochagua kompyuta hii',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Matembezi yaliyofichwa: mchezaji hulipa 1 groš kwa kila uthibitisho, si mfuko. Kompyuta yako hujua mchezaji huyo anatembea wapi, kwa hiyo usimwambie mtu.',
 	'Make the weather over the first planet': 'Kutengeneza hali ya hewa juu ya sayari ya kwanza',
+	'Your doors to this chain': 'Milango yako ya mnyororo huu',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Ukiwa na mlango wa pili unaendelea kucheza kompyuta moja ikizimwa. Programu hubadilisha yenyewe na kulinganisha bloku za yote miwili.',
+	'Give up the door “{0}”': 'Acha mlango “{0}”',
+	'Give up': 'Acha',
+	'Add a door': 'Ongeza mlango',
+	'An invitation from another person who runs this chain.': 'Mwaliko kutoka kwa mtu mwingine anayeendesha mnyororo huu.',
+	'Ready': 'Tayari',
+	'It is behind the others': 'Uko nyuma ya mingine',
+	'Its blocks differ from yours, so this app does not use it': 'Bloku zake ni tofauti na zako, kwa hiyo programu hii haiutumii',
+	'It does not answer now': 'Haujibu sasa'
 };
 
 export const chain: Book = {

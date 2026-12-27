@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Απόδειξη κρυφών περιπάτων για παίκτες που επιλέγουν αυτόν τον υπολογιστή',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Κρυφοί περίπατοι: για κάθε απόδειξη πληρώνει 1 groš ο παίκτης, όχι το ταμείο. Ο υπολογιστής σου μαθαίνει πού περπατά αυτός ο παίκτης, γι’ αυτό κράτησέ το για σένα.',
 	'Make the weather over the first planet': 'Δημιουργία του καιρού πάνω από τον πρώτο πλανήτη',
+	'Your doors to this chain': 'Οι πόρτες σου σε αυτή την αλυσίδα',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Με δεύτερη πόρτα συνεχίζεις να παίζεις όταν ένας υπολογιστής είναι κλειστός. Η εφαρμογή αλλάζει μόνη της και συγκρίνει τα μπλοκ και των δύο.',
+	'Give up the door “{0}”': 'Παραίτηση από την πόρτα «{0}»',
+	'Give up': 'Παραίτηση',
+	'Add a door': 'Πρόσθεσε πόρτα',
+	'An invitation from another person who runs this chain.': 'Μια πρόσκληση από άλλο άτομο που τρέχει αυτή την αλυσίδα.',
+	'Ready': 'Έτοιμη',
+	'It is behind the others': 'Είναι πίσω από τις άλλες',
+	'Its blocks differ from yours, so this app does not use it': 'Τα μπλοκ της διαφέρουν από τα δικά σου, γι’ αυτό η εφαρμογή δεν τη χρησιμοποιεί',
+	'It does not answer now': 'Δεν απαντά τώρα'
 };
 
 export const chain: Book = {

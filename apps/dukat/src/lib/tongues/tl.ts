@@ -2372,6 +2372,16 @@ export const words: Book = {
 	'Prove hidden walks for players who choose this computer': 'Patunayan ang mga nakatagong lakad para sa mga manlalarong pumili sa computer na ito',
 	'Hidden walks: the player pays 1 groš for each proof, not the pool. Your computer learns where that player walks, so keep it to yourself.': 'Mga nakatagong lakad: ang manlalaro ang nagbabayad ng 1 groš sa bawat patunay, hindi ang pondo. Malalaman ng computer mo kung saan naglalakad ang manlalaro, kaya huwag mo itong ipagsabi.',
 	'Make the weather over the first planet': 'Gawin ang panahon sa ibabaw ng unang planeta',
+	'Your doors to this chain': 'Ang mga pinto mo sa chain na ito',
+	'With a second door you play on when one computer is switched off. The app changes over by itself, and compares the blocks of both.': 'Kapag may pangalawang pinto, tuloy ang laro mo kahit nakapatay ang isang computer. Kusang lumilipat ang app at pinaghahambing ang mga block ng dalawa.',
+	'Give up the door “{0}”': 'Bitawan ang pintong “{0}”',
+	'Give up': 'Bitawan',
+	'Add a door': 'Magdagdag ng pinto',
+	'An invitation from another person who runs this chain.': 'Imbitasyon mula sa ibang taong nagpapatakbo ng chain na ito.',
+	'Ready': 'Handa',
+	'It is behind the others': 'Nahuhuli sa iba',
+	'Its blocks differ from yours, so this app does not use it': 'Iba ang mga block nito sa iyo, kaya hindi ito ginagamit ng app',
+	'It does not answer now': 'Hindi sumasagot ngayon'
 };
 
 export const chain: Book = {
