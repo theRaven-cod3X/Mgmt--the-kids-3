@@ -1813,6 +1813,7 @@
  ],
  "Pip’s zodiac game": [
   "crossroads/map.html",
+  "crossroads/passport.js",
   "crossroads/roadmap.html"
  ],
  "Pick a made-up date and meet one of the twelve animals": [
@@ -8882,6 +8883,9 @@
   "crossroads/passport-badges.js"
  ],
  "Draw your own badge": [
+  "crossroads/passport.js"
+ ],
+ "Sticker album": [
   "crossroads/passport.js"
  ]
 }

@@ -215,6 +215,8 @@ export function zodiacCard({ animals, pip, t = english, locale = 'en', current, 
       result.setAttribute('role', 'group');
       result.setAttribute('aria-label', t('Your badge'));
       const { animal, sign } = pick;
+      // The passport's sticker album hears which animal was met: its number only, never the made-up date.
+      document.dispatchEvent(new CustomEvent('pip-met', { detail: animal }));
       const name = animals[animal].name + (sign === null ? '' : ' · ' + signs(t)[sign]);
       const reveal = el('h3', 'z-name', name);
       result.append(zodiacMark(pick, animals, t), reveal);

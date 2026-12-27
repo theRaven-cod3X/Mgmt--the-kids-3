@@ -46,9 +46,9 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', found: [], mark: '0000000000000000', stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', found: [], mark: '0000000000000000', met: [], stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'name', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -522,4 +522,23 @@ test('a pilot’s own badge is 64 cells kept with the passport, and it never lea
   assert.equal(recordFor(withMark(newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), 'ff000000000000ff'))?.name, 'Comet Otter');
   assert.ok(!('mark' in /** @type {object} */ (recordFor(withMark(newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), 'ff000000000000ff')))));
   assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-core.js', import.meta.url), 'utf8').split('export function packPass')[1].split('export function readPass')[0], /mark/);
+});
+
+import { withMet } from '../crossroads/passport-core.js';
+import { metKept } from '../crossroads/passport-store.js';
+
+test('the sticker album keeps the number of an animal met in the zodiac game, never the made-up date, on the device only', () => {
+  const passport = newPassport({ lang: 'en', age: 'adults', name: [0, 0] });
+  assert.deepEqual(passport.met, []);
+  assert.deepEqual(safePassport({ ...passport, met: [7, 99, 2, 'x', 7] })?.met, [2, 7]);
+  assert.throws(() => withMet(passport, 12), RangeError);
+  assert.deepEqual(withMet(withMet(withMet(passport, 9), 3), 9).met, [3, 9]);
+  /** @type {Map<string, string>} */
+  const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
+  assert.equal(metKept(4, box), false);
+  keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
+  assert.equal(metKept(4, box), true);
+  assert.equal(metKept(4, box), false);
+  assert.ok(!('met' in /** @type {object} */ (recordFor(withMet(passport, 4)))));
+  assert.match(readFileSync(new URL('../crossroads/zodiac-game.js', import.meta.url), 'utf8'), /new CustomEvent\('pip-met', \{ detail: animal \}\)/);
 });

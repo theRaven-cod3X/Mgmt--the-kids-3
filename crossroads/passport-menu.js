@@ -2,7 +2,7 @@
 // every stamp there is to earn with the earned ones in colour, and the way to the passport page. It reads the passport
 // kept on this device and sends nothing. Without a passport it says so and offers to make one.
 import { nameWords, opens } from './passport-core.js';
-import { MOST_PILOTS, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
+import { MOST_PILOTS, metKept, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
 import { ANIMAL_ART, earn, hideStar, isStamp, stampBook } from './passport-badges.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
@@ -133,3 +133,8 @@ document.addEventListener('pip-tune-start', () => { if (location.pathname.endsWi
 // One small star hides on some pages for a pilot to find (passport-badges.js).
 hideStar(location.pathname);
 document.addEventListener('pip-passport', (event) => { if (/** @type {CustomEvent<unknown>} */ (event).detail === 'made') hideStar(location.pathname); });
+// The zodiac game says which animal a made-up date gave: it goes into the passport's sticker album.
+document.addEventListener('pip-met', (event) => {
+  const animal = /** @type {CustomEvent<unknown>} */ (event).detail;
+  if (typeof animal === 'number' && Number.isInteger(animal) && animal >= 0 && animal < 12 && metKept(animal)) document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'sticker' }));
+});
