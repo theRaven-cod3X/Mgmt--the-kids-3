@@ -30,7 +30,7 @@ export function stampRow(got, list = STAMPS) {
 }
 
 /** Where the game of a stamp is played in full; the others are on Mars and in the landing tour. */
-export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html', journey: 'roadmap.html', heroes: 'heroes.html' }));
+export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html#tap', journey: 'roadmap.html#next-title', heroes: 'heroes.html' }));
 
 /** The badge book: a count and every stamp this pilot can earn. An earned one is in colour; one still to earn leads to its game.
  * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */

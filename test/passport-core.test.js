@@ -360,10 +360,11 @@ test('the full game pages say that they were played, and only the passport menu 
     assert.ok(code.includes(`new CustomEvent('pip-played', { detail: '${stamp}' })`), file);
     assert.doesNotMatch(code, /from '\.\/passport-/, `${file} loads nothing of the passport`);
   }
+  assert.match(readFileSync(new URL('../crossroads/family.js', import.meta.url), 'utf8'), /function turn\([\s\S]{0,300}pip-played/, 'the last wish balances the family as well as a heart does');
   const menu = readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8');
   assert.match(menu, /addEventListener\('pip-played'[\s\S]{0,200}isStamp\(stamp\)\) earn\(stamp\)/);
   const book = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
-  for (const way of book.match(/STAMP_WAY = [^;]+;/)?.[0].matchAll(/'([\w-]+\.html)'/g) ?? []) assert.ok(readFileSync(new URL(`../crossroads/${way[1]}`, import.meta.url)), way[1]);
+  for (const way of book.match(/STAMP_WAY = [^;]+;/)?.[0].matchAll(/'([\w-]+\.html)[#'][\w-]*/g) ?? []) assert.ok(readFileSync(new URL(`../crossroads/${way[1]}`, import.meta.url)), way[1]);
 });
 
 import { MOST_PILOTS, flyAs, keptPilots, lockToYoungest } from '../crossroads/passport-store.js';

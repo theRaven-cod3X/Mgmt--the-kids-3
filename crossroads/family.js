@@ -175,6 +175,8 @@ function turn(after, words = '') {
   round = after;
   note = words;
   showRound();
+  // Balanced by a heart or, mostly, by the last wish: a stamp for the passport, if there is one (passport-menu.js).
+  if (balance(round).balanced) document.dispatchEvent(new CustomEvent('pip-played', { detail: 'family' }));
 }
 /** When a child was left with a wish and no heart, that comes before anything else Pip says. @param {typeof round} after @param {string} words */
 const orStuck = (after, words) => after.wishes.some((wish) => wish.to === 2 && !after.hearts[2]) ? '' : words;
@@ -184,10 +186,7 @@ button('give-heart').addEventListener('click', () => {
   const kind = wishesFor(round.companion, from, to)[pick.wish], after = giveHeart(round, from, to, kind);
   passHeart(from, to);
   turn(after, orStuck(after, back ? `${label[from]} gave ${label[to]} a heart back.` : `${label[from]} gave ${label[to]} a heart. ${WISHES[kind].join(' ')}`));
-  if (balance(round).balanced) {
-    button('next-round').focus({ preventScroll: true });
-    document.dispatchEvent(new CustomEvent('pip-played', { detail: 'family' })); // a stamp for the passport, if there is one (passport-menu.js)
-  }
+  if (balance(round).balanced) button('next-round').focus({ preventScroll: true });
 });
 /** @param {number} place */
 function finish(place) {

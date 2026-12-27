@@ -94,7 +94,8 @@ export function openPassportMenu(button) {
     dialog.append(make('p', 'vn-pp-none', 'You can play everything without a passport.'), ...(age ? [make('p', 'vn-pp-none', AGE[age])] : []), make1);
   }
   close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  // A tap beside it closes it, and so does a stamp's link: its game may be on this very page.
+  dialog.addEventListener('click', (event) => { if (event.target === dialog || (event.target instanceof Element && event.target.closest('a'))) dialog.close(); });
   dialog.addEventListener('close', () => { dialog.remove(); button.focus(); }, { once: true });
   document.body.append(dialog);
   dialog.showModal();
