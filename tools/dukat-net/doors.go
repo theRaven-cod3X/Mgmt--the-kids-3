@@ -72,6 +72,7 @@ func newDoors(all []place, in *guest, reach func(context.Context, place, string)
 	return d
 }
 
+// current is the door in use, or nil while there is no way to it: the one before was given up, and this one has not opened yet.
 func (d *doors) current() *guest {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -95,6 +96,9 @@ func (d *doors) add(ctx context.Context, g *guest) error {
 		return err
 	}
 	now := d.current()
+	if now == nil {
+		return errNoWay // nobody can compare the blocks yet
+	}
 	if own, err := now.status(ctx); err == nil {
 		if same, err := sameBlocks(ctx, now, g, min(own.height, other.height)); err != nil {
 			return err

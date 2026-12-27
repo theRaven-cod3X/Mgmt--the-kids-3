@@ -91,7 +91,7 @@ func TestTheSecondDoorTakesOver(t *testing.T) {
 	one, two := aComputer(t, 100), aComputer(t, 101)
 	first, second := one.guest(1), two.guest(2)
 	d := newDoors([]place{first.place}, first, nil)
-	defer d.stop()
+	defer func() { d.stop(); <-d.done }()
 	ask := func(method string) string {
 		t.Helper()
 		r, _ := http.NewRequest(http.MethodPost, "http://dukat-node/", strings.NewReader(`{"method":"`+method+`"}`))
@@ -182,4 +182,23 @@ func TestTheSecondDoorTakesOver(t *testing.T) {
 	want(ask("abci_query"), "200 /abci_query")
 	two.broken.Store(http.StatusForbidden)
 	want(ask("net_info"), "403 /")
+}
+
+func TestADoorThatIsNotOpenYet(t *testing.T) {
+	one, two := aComputer(t, 100), aComputer(t, 100)
+	first := one.guest(1)
+	d := newDoors([]place{first.place, two.guest(2).place}, first, nil)
+	defer func() { d.stop(); <-d.done }()
+	// The door in use is given up before there is a way to the other one.
+	d.mu.Lock()
+	d.all = d.all[1:]
+	d.used = d.all[0]
+	d.mu.Unlock()
+	if err := d.add(t.Context(), one.guest(3)); !errors.Is(err, errNoWay) {
+		t.Error(err)
+	}
+	a := &app{guests: d}
+	if _, err := a.answer(t.Context(), &question{Do: "knock"}); !errors.Is(err, errNoWay) {
+		t.Error(err)
+	}
 }

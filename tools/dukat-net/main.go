@@ -118,7 +118,11 @@ func (a *app) answer(ctx context.Context, q *question) (any, error) {
 		if ways == nil {
 			return nil, errors.New("this device is nobody's guest")
 		}
-		return nil, ways.current().knock(ctx, q.With.Name, q.With.Address)
+		g := ways.current()
+		if g == nil {
+			return nil, errNoWay
+		}
+		return nil, g.knock(ctx, q.With.Name, q.With.Address)
 	}
 	if !a.mu.TryLock() {
 		return nil, errors.New("something else is still being done with the network")
