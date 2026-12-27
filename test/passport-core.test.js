@@ -261,17 +261,31 @@ test('Pip’s other sites send a device without a profile to malign.io, once a d
   }
 });
 
-test('the passport is offered inside the introduction: after Pip’s questions, before the countdown, once per device', () => {
-  const quiz = readFileSync(new URL('../crossroads/alignment.js', import.meta.url), 'utf8');
-  assert.match(quiz, /askAll\(box, sixFor\(age, flights\+\+\), \{ last: 'Go on', done: \(\) => passportSteps\(box, age, \{ done: fly,/);
-  assert.match(quiz, /document\.getElementById\('skip-check'\)\?\.addEventListener\('click', fly,/, 'Skip flies past the questions and the passport');
-  const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
-  assert.match(steps, /if \(!path \|\| keptPassport\(\)\) \{ done\(\); return; \}/, 'a device with a passport is not asked again');
-  assert.match(steps, /press\('Just visiting', done\)/, 'nobody has to make a passport');
-  assert.match(steps, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
-  assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
+test('the passport is offered inside the introduction: on Mars after the age, before Pip’s questions, once per device', () => {
   const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
+  assert.match(home, /if \(!offered && !keptPassport\(\) && !keptAge\(\)\) \{[\s\S]{0,260}passportSteps\(panel,p\.key,\{ done:\(\)=>\{ offered=true; panel\.hidden=true; fly\(index\); \}/, 'a device Pip knows is not asked again');
   assert.match(home, /done:\(\)=>\{ asking=undefined; keepAge\(p\.key\); launch\(index\); \}/, 'the device learns its age group at lift-off, with or without a passport');
+  const page = readFileSync(new URL('../crossroads/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<section class="workshop passport[^"]*" id="passport-panel" aria-label="Passport" hidden><\/section>/, 'the games sit in the page, under the same sky as the rocket');
+  const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
+  assert.match(steps, /card\('👋', 'Just visiting', done\)/, 'nobody has to make a passport');
+  assert.match(steps, /press\('Draw it for me'/, 'the star game can be finished without playing');
+  assert.match(steps, /press\('No passport after all', done, 'text-action'\)/, 'and the lock can be left');
+  assert.match(steps, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
+  assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest|setInterval|score/, 'nothing kept or sent here, no clock and no score');
+});
+
+test('the seven stars of an animal are always the same seven, and all inside the sky', () => {
+  const source = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
+  const body = /export function starsOf\(animal\) \{([\s\S]*?)\n\}\n/.exec(source);
+  assert.ok(body);
+  const starsOf = new Function('animal', 'const STARS = 7;' + body[1]);
+  for (let animal = 0; animal < 12; animal++) {
+    const stars = starsOf(animal);
+    assert.equal(stars.length, 7);
+    assert.deepEqual(stars, starsOf(animal));
+    for (const [x, y] of stars) assert.ok(x >= 24 && x <= 276 && y >= 24 && y <= 176, `animal ${animal}: ${x}, ${y}`);
+  }
 });
 
 test('Mars tells a young device which age group it keeps and where to change it, and a search engine’s reader never hops', () => {
