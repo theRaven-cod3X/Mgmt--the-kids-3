@@ -195,21 +195,25 @@ test('malign.io tells the kept age group to Pip’s own sites only, and nothing 
 });
 
 test('a page for adults asks once a day, keeps a young answer and sends a young device back to Mars', () => {
-  const here = 'https://shop.gameoflife.digital/catalogue.html';
-  assert.deepEqual(ageHop({ hash: '', kept: null, asked: false, here }), { keep: '', clean: false, asked: true, go: AGE_ANSWER + '?to=' + encodeURIComponent(here) });
-  assert.deepEqual(ageHop({ hash: '', kept: null, asked: true, here }), { keep: '', clean: false, asked: true, go: '' }, 'asked already: stay, no loop');
-  assert.deepEqual(ageHop({ hash: '#pip-age-none', kept: null, asked: true, here }), { keep: '', clean: true, asked: true, go: '' });
-  assert.deepEqual(ageHop({ hash: '#pip-age-adults', kept: null, asked: false, here }), { keep: '', clean: true, asked: true, go: '' }, 'an answer is never asked again');
-  for (const age of ['kids', 'teens']) {
-    assert.deepEqual(ageHop({ hash: '#pip-age-' + age, kept: null, asked: true, here }), { keep: age, clean: true, asked: true, go: 'https://malign.io/' });
-    assert.equal(ageHop({ hash: '', kept: age, asked: false, here }).go, 'https://malign.io/', 'a young age kept here needs no hop');
-    assert.equal(ageHop({ hash: '#pip-age-adults', kept: age, asked: true, here }).go, 'https://malign.io/', 'an older answer never lifts a young age');
-  }
-  assert.equal(ageHop({ hash: '#pip-age-teens', kept: 'kids', asked: true, here }).keep, 'kids', 'the younger age stays');
-  assert.equal(ageHop({ hash: '#pip-age-kids<script>', kept: null, asked: true, here }).keep, '');
+  const here = 'https://shop.gameoflife.digital/catalogue.html', ask = AGE_ANSWER + '?to=' + encodeURIComponent(here), mars = 'https://malign.io/';
+  assert.deepEqual(ageHop({ hash: '', kept: null, asked: false, here }), { keep: null, clean: false, go: ask });
+  assert.deepEqual(ageHop({ hash: '', kept: null, asked: true, here }), { keep: null, clean: false, go: '' }, 'asked already: stay');
+  for (const answer of ['none', 'adults', 'youngadults']) for (const asked of [true, false])
+    assert.deepEqual(ageHop({ hash: '#pip-age-' + answer, kept: null, asked, here }), { keep: null, clean: true, go: '' }, 'an answer is never asked again, so there is no loop');
+  for (const age of ['kids', 'teens']) for (const kept of [null, 'kids', 'teens'])
+    assert.deepEqual(ageHop({ hash: '#pip-age-' + age, kept, asked: true, here }), { keep: age, clean: true, go: mars });
+  assert.equal(ageHop({ hash: '#pip-age-kids<script>', kept: null, asked: true, here }).keep, null);
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
     assert.match(shell, /if \(bookshop\) \{\n  const today = /, site);
     assert.match(shell, /if \(hop\.go\) location\.replace\(hop\.go\);/, site);
+  }
+});
+
+test('malign.io decides alone: a young age kept by a page for adults goes when it is forgotten or raised there', () => {
+  const here = 'https://shop.gameoflife.digital/catalogue.html';
+  for (const kept of ['kids', 'teens']) {
+    assert.equal(ageHop({ hash: '', kept, asked: true, here }).go, AGE_ANSWER + '?to=' + encodeURIComponent(here), 'asked again on every visit');
+    for (const answer of ['none', 'adults']) assert.deepEqual(ageHop({ hash: '#pip-age-' + answer, kept, asked: true, here }), { keep: '', clean: true, go: '' });
   }
 });

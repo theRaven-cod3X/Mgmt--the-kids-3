@@ -92,11 +92,12 @@ const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try
 // ---------- the age hop ----------
 // A page for adults (today the grown-ups' bookshop) asks malign.io once a day which age group this device keeps
 // (navigation.js, ageHop). A young answer is kept here too, and a young device goes back to Mars before the page shows.
+// While a young answer is kept, it asks on every visit.
 if (bookshop) {
   const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
   const hop = ageHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname + location.search });
-  keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day and never in a loop
-  if (hop.keep) keep(hop.keep, 'pip.age');
+  keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
+  if (hop.keep !== null) keep(hop.keep, 'pip.age');
   if (hop.clean) history.replaceState(null, '', location.pathname + location.search);
   if (hop.go) location.replace(hop.go);
 }
