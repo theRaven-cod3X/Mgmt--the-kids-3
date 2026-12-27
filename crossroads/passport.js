@@ -66,9 +66,11 @@ function covers(passport, kept) {
   if (!kept) return [];
   const title = make('h3', 'Choose a cover', 'pp-cover-title'), row = make('div', '', 'pp-covers');
   row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Choose a cover');
   for (const cover of COVERS) {
     const one = press('', () => {
       if (!coverKept(cover)) return;
+      passport.cover = cover; // "Keep my passport" shows this same passport again
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
       const shown = /** @type {HTMLElement | null} */ (root.querySelector('.pp-card'));
       if (shown) shown.dataset.cover = cover;
