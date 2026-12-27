@@ -414,3 +414,14 @@ test('the star animal beside Pip is the garden’s own drawing of that animal, r
   assert.doesNotMatch(code, /localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|WebSocket|import /);
   assert.match(readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8'), /const animal=keptPassport\(\)\?\.passport\.animal \?\? null;\s+showStarAnimal\(animal, animal===null \? \[\] : starsOf\(animal\)\);/);
 });
+
+test('an earned stamp can be tapped to thump, a full book turns gold, and the element colours only the card behind the PIN', () => {
+  const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  assert.match(badges, /earned \? make\('button'\) : make\('a'\)/);
+  assert.match(badges, /got\.length === list\.length \? 'vn-pp-tally full'/);
+  const shell = readFileSync(new URL('../crossroads/shell.css', import.meta.url), 'utf8');
+  assert.match(shell, /prefers-reduced-motion: no-preference\) \{\s+\.vn-pp-stamps li\.got > button\.thump/);
+  // The menu opens without the PIN, and animal with element tells the birth year.
+  assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8'), /dataset\.element|\.element\b/);
+  assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /box\.dataset\.element = passport\.element/);
+});

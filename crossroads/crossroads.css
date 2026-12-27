@@ -537,3 +537,6 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   body:not(.vn-larger) #companion.hop, body:not(.vn-larger).pass-cheer #companion { animation:pass-hop .45s ease-out 3; }
   body:not(.vn-larger) #my-stars .spark { animation:twinkle 2.6s ease-in-out infinite; }
 }
+/* On the cream sky pale stars vanish, so the visitor's own seven turn dark gold. */
+body.vn-cream #my-stars { color:#8A5A00; }
+body.vn-cream #my-stars path { stroke:#8A5A00; }

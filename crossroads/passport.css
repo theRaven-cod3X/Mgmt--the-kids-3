@@ -30,4 +30,14 @@
 /* The badge book inside the passport card: the bar's own stamps (shell.css), on cream. */
 .pp-book { grid-column: 1 / -1; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #E39B1C; }
 .pp-book .vn-pp-tally { margin-top: 4px; }
-.pp-book .vn-pp-stamps li.got > span:first-child { background: #DDF6E8; border-color: #1F8A5B; box-shadow: none; }
+.pp-book .vn-pp-stamps li.got > button > span:first-child { background: #DDF6E8; border-color: #1F8A5B; box-shadow: none; }
+/* The card takes the colour of the pilot's element, and turns gold when every badge is earned. */
+.pp-card[data-element="wood"] { border-color: #3E9B5F; background: #F1FAEC; }
+.pp-card[data-element="fire"] { border-color: #D8553A; background: #FFF0E8; }
+.pp-card[data-element="earth"] { border-color: #B98A3A; background: #FBF3E0; }
+.pp-card[data-element="metal"] { border-color: #8C97A8; background: #F3F5F8; }
+.pp-card[data-element="water"] { border-color: #3B82C4; background: #ECF5FD; }
+.pp-card:has(.vn-pp-tally.full) { border-color: #E3A81C; box-shadow: 0 0 0 4px #FFCE6377, 0 0 26px #FFC54988; }
+.pp-card .vn-pp-tally.full { color: #9A6A00; }
+/* The page cuts stepped corners into its buttons; a stamp is round and its name must stay whole. */
+body.rv.rv[data-page] .vn-pp-stamps li.got > button { clip-path: none; border-radius: 12px; }
