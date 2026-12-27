@@ -250,3 +250,17 @@ export function ageHop({ hash, kept, asked, here }) {
   if (answer) return { keep: young(kept) ? '' : null, clean: true, back, go: '' };
   return { keep: null, clean: false, back: '', go: asked && !young(kept) ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) };
 }
+
+/** Pip's other sites (the garden, the workshop, the shops): the profile is made on malign.io, so a device that has
+ * none there is sent to malign.io to finish it (owner, 27 Dec 2026). Asked once a day, so malign.io stays the one place
+ * that decides. On a page for adults a young answer goes back to Mars, as in ageHop.
+ * @param {{ hash: string, kept: string | null, asked: boolean, here: string, adults: boolean }} now
+ * @returns {{ keep: string | null, clean: boolean, back: string, go: string }} as ageHop */
+export function profileHop({ hash, kept, asked, here, adults }) {
+  const found = HOP.exec(hash), answer = found?.[1] || '', back = found?.[2] ? '#' + found[2] : '';
+  if (answer === 'none') return { keep: '', clean: true, back, go: 'https://malign.io/' };
+  if (answer) return { keep: answer, clean: true, back, go: adults && (answer === 'kids' || answer === 'teens') ? 'https://malign.io/' : '' };
+  // A young age kept on a page for adults is asked again on every visit: it never opens the page, and malign.io can lift it.
+  const settled = asked && kept && !(adults && (kept === 'kids' || kept === 'teens'));
+  return { keep: null, clean: false, back: '', go: settled ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) };
+}
