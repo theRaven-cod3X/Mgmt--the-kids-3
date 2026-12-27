@@ -698,6 +698,8 @@ message MsgTrip {
   SetDown place = 11;
   // Who held the lands when the trip began (Nature.number): as now, or one less.
   uint32 nature = 12;
+  // The day it began, counted from 1970 in UTC. What Beep did to the first planet that day counts (realm/event.go).
+  int64 day = 13;
 }
 
 // Raid is an attack on a camp, and who defended it (realm/raid.go).
@@ -725,6 +727,8 @@ message MsgTripResponse {
   reserved 6, 7;
   // The sealed place it began at.
   SetDown began = 8;
+  // What Beep did on the day it began (realm/event.go). 0 is nothing.
+  uint32 event = 9;
 }
 
 // SetDown is where chance sets a player down: on dry ground, or on a raft near a coast.
@@ -915,6 +919,9 @@ message QueryRealmResponse {
   bytes board = 4;
   // Planets of this chain have no end (realm/part.go).
   bool endless = 5;
+  // Today, as in MsgTrip, and what Beep did to this planet (realm/event.go). On other planets there is no day.
+  int64 day = 6;
+  uint32 event = 7;
 }
 
 message QueryLandsRequest {

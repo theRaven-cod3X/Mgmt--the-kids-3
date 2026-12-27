@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Şu anda yanıt vermiyor',
 	'Play the world game for members without a node': 'Düğümü olmayan üyeler için dünya oyununu oynatmak',
 	'Let the other computers in': 'Öteki bilgisayarları içeri almak',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Başkalarını içeri almak: Düğümün Tailscale ağında açık olmalı. Oradaki adresi zincire yazılır ve herkes okuyabilir. Yabancıları hiçbir yere götürmez.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Başkalarını içeri almak: Düğümün Tailscale ağında açık olmalı. Oradaki adresi zincire yazılır ve herkes okuyabilir. Yabancıları hiçbir yere götürmez.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Düşünüyorum. Bugün hiçbir şey olmuyor. Buna alışma.',
+	'My guards played cards all night. Today they notice you late.': 'Muhafızlarım bütün gece kâğıt oynadı. Bugün seni geç fark ederler.',
+	'I gave my guards coffee. Today they notice you early.': 'Muhafızlarıma kahve verdim. Bugün seni erken fark ederler.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Bir fırtına en iyi ağaçlarımı devirdi. Yanına iki parça odun al.'
 };
 
 export const chain: Book = {

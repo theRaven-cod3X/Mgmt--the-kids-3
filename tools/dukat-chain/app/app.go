@@ -214,7 +214,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Mining = a.Mining.WithCarrier(a.Envelope)
 	a.Bank.AppendSendRestriction(a.Envelope.OnSend)
 	a.Realm = realm.NewKeeper(service(keys[realm.StoreKey]), a.Bank, a.Mining,
-		func(ctx context.Context, who sdk.AccAddress) (bool, error) { return a.assembly.IsMember(ctx, who) }).WithMaps(a.Dukat.Maps).WithProvers(a.Dukat)
+		func(ctx context.Context, who sdk.AccAddress) (bool, error) { return a.assembly.IsMember(ctx, who) }).WithMaps(a.Dukat.Maps).WithBeep(a.Dukat.BeepsEvent).WithProvers(a.Dukat)
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
 	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)

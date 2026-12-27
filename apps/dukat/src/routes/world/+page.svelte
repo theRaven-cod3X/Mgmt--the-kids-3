@@ -14,6 +14,8 @@
 
 	/** The names of the ages come from the chain's rules (tools/dukat-chain/realm/land.go). */
 	const AGES: Record<string, string> = { Highlands: t('Highlands'), Mainland: t('Mainland'), Wetlands: t('Wetlands'), Islands: t('Islands'), Atolls: t('Atolls'), 'Last peaks': t('Last peaks') };
+	/** What Beep says about today, by the event's number (tools/dukat-chain/realm/event.go). The page of the world has the same lines. */
+	const BEEPS = [t('I am thinking. Nothing happens today. Don’t get used to it.'), t('My guards played cards all night. Today they notice you late.'), t('I gave my guards coffee. Today they notice you early.'), t('A storm threw down my best trees. Take two pieces of wood along.')];
 	let opening = $state(false);
 	let said = $state('');
 	let wrong = $state('');
@@ -63,6 +65,7 @@
 		<p>{app.me ? t('It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.', app.me.name) : t('You can also try a walk as a guest, without a wallet. What a guest finds is not kept.')}</p>
 		<h2 style="margin-top:20px"><Pixels icon="temple" /> {AGES[realm.age] ?? realm.age}</h2>
 		<p class="quiet">{realm.nextAge ? t('This age of the world lasts {0} more. Then the sea is higher.', until(realm.nextAge, 0)) : t('This is the last age. The sea rises no further.')} <a href="/world/ages" style="color:var(--hue);font-weight:800">{t('The rising sea')}</a></p>
+		{#if realm.beep !== undefined && BEEPS[realm.beep]}<p><b>{t('Beep')}:</b> {BEEPS[realm.beep]}</p>{/if}
 	{/if}
 </section>
 

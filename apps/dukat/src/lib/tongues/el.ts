@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Δεν απαντά τώρα',
 	'Play the world game for members without a node': 'Να παίζει το παιχνίδι του κόσμου για μέλη χωρίς κόμβο',
 	'Let the other computers in': 'Να αφήνει τους άλλους υπολογιστές να μπουν',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Για να μπαίνουν οι άλλοι: ο κόμβος σου πρέπει να είναι ανοιχτός στο δίκτυό σου Tailscale. Η διεύθυνσή του εκεί γράφεται στην αλυσίδα, όπου όλοι μπορούν να τη διαβάσουν. Για ξένους δεν οδηγεί πουθενά.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Για να μπαίνουν οι άλλοι: ο κόμβος σου πρέπει να είναι ανοιχτός στο δίκτυό σου Tailscale. Η διεύθυνσή του εκεί γράφεται στην αλυσίδα, όπου όλοι μπορούν να τη διαβάσουν. Για ξένους δεν οδηγεί πουθενά.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Σκέφτομαι. Σήμερα δεν γίνεται τίποτα. Μην το συνηθίσεις.',
+	'My guards played cards all night. Today they notice you late.': 'Οι φρουροί μου έπαιζαν χαρτιά όλη νύχτα. Σήμερα σε αντιλαμβάνονται αργά.',
+	'I gave my guards coffee. Today they notice you early.': 'Έδωσα καφέ στους φρουρούς μου. Σήμερα σε αντιλαμβάνονται νωρίς.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Μια καταιγίδα έριξε τα καλύτερα δέντρα μου. Πάρε μαζί σου δύο κομμάτια ξύλο.'
 };
 
 export const chain: Book = {

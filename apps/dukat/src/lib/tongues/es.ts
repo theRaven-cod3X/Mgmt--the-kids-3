@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Ahora no responde',
 	'Play the world game for members without a node': 'Jugar al juego del mundo para miembros sin nodo',
 	'Let the other computers in': 'Dejar entrar a los demás ordenadores',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Dejar entrar a otros: tu nodo tiene que estar abierto en tu red Tailscale. Su dirección allí queda en la cadena, donde todos pueden leerla. A los extraños no los lleva a ninguna parte.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Dejar entrar a otros: tu nodo tiene que estar abierto en tu red Tailscale. Su dirección allí queda en la cadena, donde todos pueden leerla. A los extraños no los lleva a ninguna parte.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Estoy pensando. Hoy no pasa nada. No te acostumbres.',
+	'My guards played cards all night. Today they notice you late.': 'Mis guardias jugaron a las cartas toda la noche. Hoy tardan en verte.',
+	'I gave my guards coffee. Today they notice you early.': 'Les di café a mis guardias. Hoy te ven antes.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Una tormenta derribó mis mejores árboles. Llévate dos trozos de madera.'
 };
 
 export const chain: Book = {

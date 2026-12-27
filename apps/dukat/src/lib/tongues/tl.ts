@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Hindi sumasagot ngayon',
 	'Play the world game for members without a node': 'Patakbuhin ang laro ng mundo para sa mga miyembrong walang node',
 	'Let the other computers in': 'Papasukin ang ibang computer',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Pagpapapasok sa iba: dapat bukas ang node mo sa iyong Tailscale network. Isinusulat sa chain ang address nito roon, at mababasa iyon ng lahat. Walang patutunguhan iyon para sa mga estranghero.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Pagpapapasok sa iba: dapat bukas ang node mo sa iyong Tailscale network. Isinusulat sa chain ang address nito roon, at mababasa iyon ng lahat. Walang patutunguhan iyon para sa mga estranghero.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Nag-iisip ako. Walang mangyayari ngayong araw. Huwag kang masasanay.',
+	'My guards played cards all night. Today they notice you late.': 'Buong gabing naglaro ng baraha ang mga bantay ko. Ngayong araw, huli ka nilang mapapansin.',
+	'I gave my guards coffee. Today they notice you early.': 'Binigyan ko ng kape ang mga bantay ko. Ngayong araw, maaga ka nilang mapapansin.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Itinumba ng bagyo ang pinakamagaganda kong puno. Magdala ka ng dalawang piraso ng kahoy.'
 };
 
 export const chain: Book = {

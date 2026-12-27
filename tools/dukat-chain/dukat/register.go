@@ -50,7 +50,7 @@ var daily = []dailyJob{
 	// Teaches Pip's model in the background. The question is a small lesson drawn for this day, and the answer says how
 	// wrong the model still was after each of its 32 steps, in coarse levels. Processors differ a little there too.
 	{name: jobTeach, differs: loose},
-	{name: jobBeep, differs: 1}, // chooses how Beep plays tomorrow, a plan for each of the twelve animals (BeepsPlans)
+	{name: jobBeep, differs: 1}, // chooses how Beep plays tomorrow, a plan for each of the twelve animals (BeepsPlans), and his event of the day (event.go)
 	{name: jobChronicle},        // keeps every block since the first
 	{name: jobWorlds},           // the world game for members without a node of their own
 	{name: jobGate, door: true}, // lets new computers in

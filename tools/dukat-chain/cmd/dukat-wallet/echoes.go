@@ -34,10 +34,11 @@ type echo struct {
 // echoOf plays a trip again that the chain has taken. The state it began in is long gone, so what the message does not
 // say is worked out from today's: which lands were the player's, and whether they had their patron yet. Of these
 // possibilities one has to lead to the end the chain saw. Nil means that none does.
-func echoOf(m *realm.MsgTrip, height int64, w realm.World, lands []realm.LandNFT, animals []realm.AnimalNFT, bridges []realm.Bridge, patron int, began *realm.SetDown) *echo {
+func echoOf(m *realm.MsgTrip, height int64, w realm.World, lands []realm.LandNFT, animals []realm.AnimalNFT, bridges []realm.Bridge, patron int, res realm.MsgTripResponse) *echo {
 	w.Tide = int(m.Tide)
-	s := realm.Start{World: w, Player: m.Player, Number: m.Number, Friend: -1, Room: realm.LandsEach, Raid: m.Raid}
+	s := realm.Start{World: w, Player: m.Player, Number: m.Number, Friend: -1, Room: realm.LandsEach, Raid: m.Raid, Event: res.Event}
 	s.Bridges, _ = finished(bridges, m.Bridges)
+	began := res.Began
 	found := began != nil
 	if found {
 		s.X, s.Y, s.Raft = int(began.X), int(began.Y), began.Raft
@@ -86,14 +87,13 @@ func echoOf(m *realm.MsgTrip, height int64, w realm.World, lands []realm.LandNFT
 	return nil
 }
 
-// beganAt is the sealed place at which a transaction's trip began, as the chain worked it out, or nil.
-func beganAt(data []byte, message int) *realm.SetDown {
+// answerTo is what the chain said to a transaction's trip: the sealed place it began at, and what Beep did that day.
+func answerTo(data []byte, message int) (res realm.MsgTripResponse) {
 	var all sdk.TxMsgData
-	var res realm.MsgTripResponse
 	if all.Unmarshal(data) != nil || message >= len(all.MsgResponses) || res.Unmarshal(all.MsgResponses[message].Value) != nil {
-		return nil
+		return realm.MsgTripResponse{}
 	}
-	return res.Began
+	return res
 }
 
 // echoes are the newest trips of others that began close to a land.
@@ -155,7 +155,7 @@ func (all *walks) echoes(ctx context.Context, c *chain, planet uint32, start str
 				if err != nil {
 					return nil, plain(err)
 				}
-				e = echoOf(m, one.Height, w, lands, animals, bridges, int(p.Player.Patron), beganAt(one.TxResult.Data, i))
+				e = echoOf(m, one.Height, w, lands, animals, bridges, int(p.Player.Patron), answerTo(one.TxResult.Data, i))
 				all.mutex.Lock()
 				all.heard[key] = e
 				all.mutex.Unlock()

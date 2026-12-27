@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Most nem válaszol',
 	'Play the world game for members without a node': 'A világjáték futtatása a csomópont nélküli tagoknak',
 	'Let the other computers in': 'A többi számítógép beengedése',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Mások beengedése: a csomópontodnak nyitva kell állnia a Tailscale-hálózatodban. Az ottani címe a láncra kerül, ahol mindenki elolvashatja. Idegeneket sehová sem vezet.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Mások beengedése: a csomópontodnak nyitva kell állnia a Tailscale-hálózatodban. Az ottani címe a láncra kerül, ahol mindenki elolvashatja. Idegeneket sehová sem vezet.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Gondolkodom. Ma nem történik semmi. Ne szokj hozzá.',
+	'My guards played cards all night. Today they notice you late.': 'Az őreim egész éjjel kártyáztak. Ma későn vesznek észre.',
+	'I gave my guards coffee. Today they notice you early.': 'Kávét adtam az őreimnek. Ma korán észrevesznek.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Egy vihar kidöntötte a legjobb fáimat. Vigyél magaddal két darab fát.'
 };
 
 export const chain: Book = {

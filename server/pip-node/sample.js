@@ -47,17 +47,24 @@ const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'go
 const MOODS = ['sleeps in the middle of the board', 'runs in circles', 'keeps close to the edge', 'guards the lanterns', 'follows Pip everywhere', 'grows fast', 'falls apart quickly', 'stands quite still', 'has many gaps', 'throws gliders in all directions'];
 const YESTERDAY = ['The player won easily.', 'The player lost most rounds.', 'The player lit every lantern.', 'Hardly any lantern was lit.', 'Pip helped a lot.', 'Pip was no help.', 'The player drew only a few squares.', 'The player filled the board.'];
 
-/** One request for each animal, in the order of the years. The plan's letter is its place in PLANS, wherever the menu had it.
+// What Beep does to the first planet tomorrow (tools/dukat-chain/dukat/event.go), again a, b, c and d. It is the last letter.
+const EVENTS = ['let your guards play cards all night, so they notice the player late', 'give your guards coffee, so they notice the player early', 'send a storm that throws down trees, so the player finds wood', 'think all day and do nothing'];
+const WEATHER = ['It is foggy.', 'It is hot.', 'It is windy.', 'It is very quiet.', 'It smells of rain.', 'It snows.'];
+
+/** One request for each animal, in the order of the years, and one for the event. The letter is a choice's place in PLANS or EVENTS, wherever the menu had it.
  * @param {string} seed @returns {{ order: number[], request: object }[]} */
 export function beepRequests(seed) {
   const next = numbersFrom(`dukat-beep/1\n${seed}`), yesterday = drawn(YESTERDAY, 1, next)[0];
-  return ANIMALS.map(animal => {
-    const order = drawn([...PLANS.keys()], PLANS.length, next), system = 'You are Beep, the cunning rival in a board game. You love chaos. The player and little Pip play against you. Which of the numbered plans fits this world best? Reply with its number only.';
+  /** @param {string} asks @param {object} about @param {string[]} choices */
+  const choose = (asks, about, choices) => {
+    const order = drawn([...choices.keys()], choices.length, next), system = `You are Beep, the cunning rival in a board game. You love chaos. The player and little Pip play against you. ${asks} Reply with its number only.`;
     return { order, request: {
-      messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify({ world: `The ${animal} ${drawn(MOODS, 1, next)[0]}.`, yesterday, plans: order.map((plan, i) => `${i + 1}: ${PLANS[plan]}`) }) }],
+      messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify({ ...about, plans: order.map((plan, i) => `${i + 1}: ${choices[plan]}`) }) }],
       ...settings, cache_prompt: false, max_tokens: 2, grammar: 'root ::= "1" | "2" | "3" | "4"',
     } };
-  });
+  };
+  return [...ANIMALS.map(animal => choose('Which of the numbered plans fits this world best?', { world: `The ${animal} ${drawn(MOODS, 1, next)[0]}.`, yesterday }, PLANS)),
+    choose('Which of the numbered things do you do tomorrow?', { world: `The guards are ${drawn(['bored', 'tired', 'cheerful', 'hungry', 'proud', 'late'], 1, next)[0]}. ${drawn(WEATHER, 1, next)[0]}`, yesterday }, EVENTS)];
 }
 
 /** The 32 requests of one day. @param {'answer' | 'characters'} job @param {string} seed */

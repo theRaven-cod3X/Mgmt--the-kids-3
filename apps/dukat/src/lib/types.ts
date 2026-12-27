@@ -231,7 +231,7 @@ export type Game = {
 	mail?: Mail;
 	/** The big world (docs/REALM.md), if this chain has one. nextAge is in seconds, or 0 in the last age. */
 	/** The big world. `waits` is the wallet whose first six boards make its land, as long as it has none. */
-	realm?: { age: string; nextAge: number; waits?: string };
+	realm?: { age: string; nextAge: number; waits?: string; /** What Beep did to the first planet today, by number (tools/dukat-chain/realm/event.go). */ beep?: number };
 	search?: { world: string; address: string; tries: number; usual?: number; seconds: number; found: boolean; nonce: number; planet?: boolean };
 	/** What opening a planet costs: the fee for whoever finds it, and that for the first land. Empty on a chain without planets. */
 	planetFee?: string;

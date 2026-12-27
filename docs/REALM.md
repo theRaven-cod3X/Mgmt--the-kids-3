@@ -134,6 +134,19 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 
 **Before a wallet.** Somebody without Keplr can try a walk too. `dukat-wallet` gives them an address without a key, so nobody can hand that trip in and the chain never hears of it.
 
+### Beep's idea of the day
+
+Once a day Beep may do something to Slovjacko. It is the same for every player and holds for each trip that begins on that day, counted in UTC (`realm/event.go`). He tells it on the page and in the app.
+
+| Beep says | What it does |
+| --- | --- |
+| My guards played cards all night. Today they notice you late. | Everybody who guards or wanders notices a player two squares later |
+| I gave my guards coffee. Today they notice you early. | Two squares sooner |
+| A storm threw down my best trees. Take two pieces of wood along. | A trip begins with two pieces of wood more |
+| I am thinking. Nothing happens today. Don’t get used to it. | Nothing |
+
+The AIs of the validators who do Beep's job choose one of the four the day before, with [the day's question](../tools/dukat-chain/README.md). It counts if more than half of them chose the same. Otherwise nothing happens. No event brings coins, and other planets have none.
+
 ### Set down by chance
 
 A wallet can ask chance for a place to begin that nobody else learns (`realm/setout.go`). It costs a groš, at most once a day on each planet.
@@ -600,6 +613,7 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 - The live game is on the player's own node. Players do not see each other yet, and nobody knows that a land is taken until the trip is handed in or the page is loaded again.
 - A trip goes on after `dukat-wallet` was stopped and started again, but the last two seconds before the stop can be lost. A walk without a wallet is not written down, so that one is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
+- A trip says on which day it began, and the chain knows Beep's ideas of the last 14 days. A changed program could name another of these days and get two pieces of wood that way.
 - The first trip on a planet after a node starts takes up to a second longer, because the node looks for the lairs once.
 - Three wallets are not always three people. Whoever has several members' wallets can build a bridge with them.
 - The first look at a planet in a new age takes up to a second longer, because the program looks for the bridge's place once.

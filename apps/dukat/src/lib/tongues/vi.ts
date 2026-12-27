@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Hiện không trả lời',
 	'Play the world game for members without a node': 'Chơi trò chơi thế giới cho các thành viên không có nút',
 	'Let the other computers in': 'Cho các máy tính khác vào',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Cho máy khác vào: nút của bạn phải mở trong mạng Tailscale của bạn. Địa chỉ của nó ở đó được ghi lên chuỗi, ai cũng đọc được. Với người lạ, địa chỉ ấy không dẫn đến đâu cả.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Cho máy khác vào: nút của bạn phải mở trong mạng Tailscale của bạn. Địa chỉ của nó ở đó được ghi lên chuỗi, ai cũng đọc được. Với người lạ, địa chỉ ấy không dẫn đến đâu cả.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Ta đang suy nghĩ. Hôm nay không có gì xảy ra. Đừng quen với điều đó.',
+	'My guards played cards all night. Today they notice you late.': 'Lính gác của ta chơi bài suốt đêm. Hôm nay họ nhận ra bạn muộn.',
+	'I gave my guards coffee. Today they notice you early.': 'Ta đã cho lính gác uống cà phê. Hôm nay họ nhận ra bạn sớm.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'Một cơn bão đã quật đổ những cây đẹp nhất của ta. Hãy mang theo hai khúc gỗ.'
 };
 
 export const chain: Book = {

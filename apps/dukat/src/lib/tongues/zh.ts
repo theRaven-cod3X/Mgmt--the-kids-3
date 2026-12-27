@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': '现在没有回应',
 	'Play the world game for members without a node': '为没有节点的成员运行世界游戏',
 	'Let the other computers in': '让其他电脑进来',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': '让其他电脑进来：你的节点必须在你的 Tailscale 网络中开放。它在那里的地址会写到链上，人人都能读到。对陌生人来说，它通向不了任何地方。'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': '让其他电脑进来：你的节点必须在你的 Tailscale 网络中开放。它在那里的地址会写到链上，人人都能读到。对陌生人来说，它通向不了任何地方。',
+	'I am thinking. Nothing happens today. Don’t get used to it.': '我在思考。今天什么也不会发生。别习惯了。',
+	'My guards played cards all night. Today they notice you late.': '我的守卫打了一整夜的牌。今天他们很晚才会注意到你。',
+	'I gave my guards coffee. Today they notice you early.': '我给守卫喝了咖啡。今天他们很早就会注意到你。',
+	'A storm threw down my best trees. Take two pieces of wood along.': '暴风雨刮倒了我最好的树。带上两块木头吧。'
 };
 
 export const chain: Book = {

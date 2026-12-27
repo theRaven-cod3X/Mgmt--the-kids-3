@@ -17,7 +17,7 @@ async function chain() {
   const enemy = (dx, dy, more) => ({ kind: 1, x: temple.x + dx, y: temple.y + dy, hearts: 2, level: 1, reach: 1, ...more });
   const fresh = () => ({ number: 1, tide: 0, tick: 0, maxTicks: 6000, ...temple, hearts: 5, wood: 0, stone: 0, beaten: 0, friend: -1, enemies: [enemy(-14, -10), enemy(14, 10, { raised: 2, awake: true }), enemy(12, 12, { kind: 4, beast: 1, hearts: 6 })], finds: [], camps: [], new: 0, land: 0, level: 1, guards: 4, safe: true, camp: 'no', near: null, over: false, slain: [], said: [] });
   let trip = null, begun = 0, proofs = 0;
-  const base = { chainId: 'check', height: 9, seed: 'Pip', name: 'Slovjacko', tide: 0, age: 0, ages: ['Highlands', 'Mainland', 'Wetlands', 'Islands', 'Atolls', 'Last peaks'], nextAge: 7e6, mintFee: '0.01 DUKT', landsEach: 4, reached: true, gates: [temple, { x: 5120, y: 9000 }], temples: ['Zeus', 'Hera'],
+  const base = { chainId: 'check', height: 9, seed: 'Pip', name: 'Slovjacko', tide: 0, age: 0, ages: ['Highlands', 'Mainland', 'Wetlands', 'Islands', 'Atolls', 'Last peaks'], nextAge: 7e6, beep: 3, mintFee: '0.01 DUKT', landsEach: 4, reached: true, gates: [temple, { x: 5120, y: 9000 }], temples: ['Zeus', 'Hera'],
     species: named('Tortoise', 'Bee', 'Hare', 'Seal', 'Goat', 'Frog', 'Ant', 'Owl', 'Raven'), beasts: named('Lion', 'Hydra', 'Boar', 'Bird', 'Bull', 'Cerberus'), lairs: [], lands: [], animals: [], patrons: [['Mokoš', 'The arm rests one tick less after a strike'], ['Devana', 'Enemies notice you one square later'], ['Veles', 'Six pieces more before the load slows you down'], ['Živa', 'A camp takes a quarter less wood and stone'], ['Bohyňa', 'One more heart on every trip'], ['Vodník', 'Ships have one plank more when they leave from here'], ['Svarog', 'Buildings take a tenth less'], ['Leší', 'Four animals can come home at once']].map(([god, gift]) => ({ god, gift })), patron: 0, labours: [], did: [], formations: named('Line'), shipCost: {}, swears: false, trips: 0 };
   // The bridge of this age, where the chain puts it on this planet (realm/bridge.go), and one that a wallet can help to build.
   const span = { x: 13899, y: 9960, long: 100, east: true }, bridge = { age: 0, span, land: 2486, builders: [{ role: 2, name: 'Bohuš', mine: false }], stands: false }, cost = { wood: 200, ore: 100 };
@@ -100,6 +100,7 @@ async function check(browser, folder, size) {
   await page.goto(origin + '/realm.html'); await page.evaluate(() => { localStorage.setItem('dukat-world-life', '{"role":"judge"}'); localStorage.setItem('dukat-soul', '{"animal":"ox","plays":true}'); }); await page.reload();
   await page.waitForSelector('#set-out:not([hidden])'); await wait(1500);
   assert.equal(await text('h1'), 'Lanterntide'); await shot('page');
+  assert.equal(await text('#beeps-day'), 'Beep today: A storm threw down my best trees. Take two pieces of wood along.');
   await page.dblclick('#set-out'); await page.waitForSelector('#story-box[open]'); await shot('story'); await page.click('#story-box [data-close]');
   assert.equal(stand.begun(), 1, 'two quick presses begin one trip'); await wait(600); await shot('town');
   const button = page.locator('#town-act');

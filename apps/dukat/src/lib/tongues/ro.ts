@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'Acum nu răspunde',
 	'Play the world game for members without a node': 'Să joace jocul lumii pentru membrii fără nod',
 	'Let the other computers in': 'Să lase înăuntru celelalte calculatoare',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Ca să intre ceilalți, nodul tău trebuie să fie deschis în rețeaua ta Tailscale. Adresa lui de acolo ajunge pe lanț, unde o poate citi oricine. Pe străini nu îi duce nicăieri.'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'Ca să intre ceilalți, nodul tău trebuie să fie deschis în rețeaua ta Tailscale. Adresa lui de acolo ajunge pe lanț, unde o poate citi oricine. Pe străini nu îi duce nicăieri.',
+	'I am thinking. Nothing happens today. Don’t get used to it.': 'Mă gândesc. Azi nu se întâmplă nimic. Nu te obișnui cu asta.',
+	'My guards played cards all night. Today they notice you late.': 'Paznicii mei au jucat cărți toată noaptea. Azi te observă târziu.',
+	'I gave my guards coffee. Today they notice you early.': 'Le-am dat cafea paznicilor mei. Azi te observă devreme.',
+	'A storm threw down my best trees. Take two pieces of wood along.': 'O furtună mi-a doborât cei mai buni copaci. Ia cu tine două bucăți de lemn.'
 };
 
 export const chain: Book = {

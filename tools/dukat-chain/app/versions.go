@@ -76,4 +76,6 @@ var versions = []step{
 	{name: "two-second-blocks", change: countMoreBlocks},
 	// A validator whose job is to let others in says where, and the others knock there (../dukat/door.go).
 	{name: "doors-to-knock-at"},
+	// Once a day Beep does something small to the first planet, as the validators' AIs choose (../realm/event.go).
+	{name: "beeps-day"},
 }

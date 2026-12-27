@@ -2384,7 +2384,11 @@ export const words: Book = {
 	'It does not answer now': 'いまは応答がありません',
 	'Play the world game for members without a node': 'ノードを持たないメンバーのために世界のゲームを動かす',
 	'Let the other computers in': 'ほかのコンピューターを中に入れる',
-	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'ほかの人を中に入れるには、あなたの Tailscale ネットワークでノードを開いておく必要があります。そこでのアドレスはチェーンに書かれ、だれでも読めます。知らない人がたどっても、どこにもつながりません。'
+	'Letting others in: your node has to be open in your Tailscale network. Its address there goes on the chain, where everybody can read it. For strangers it leads nowhere.': 'ほかの人を中に入れるには、あなたの Tailscale ネットワークでノードを開いておく必要があります。そこでのアドレスはチェーンに書かれ、だれでも読めます。知らない人がたどっても、どこにもつながりません。',
+	'I am thinking. Nothing happens today. Don’t get used to it.': '考え中。今日は何も起きない。これに慣れないように。',
+	'My guards played cards all night. Today they notice you late.': 'うちの見張りは一晩中トランプをしていた。今日はきみに気づくのが遅い。',
+	'I gave my guards coffee. Today they notice you early.': '見張りにコーヒーを飲ませた。今日はきみに早く気づく。',
+	'A storm threw down my best trees. Take two pieces of wood along.': '嵐がうちの一番いい木を倒した。木材を二つ持っていけ。'
 };
 
 export const chain: Book = {

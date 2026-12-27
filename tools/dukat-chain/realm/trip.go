@@ -120,6 +120,8 @@ type Start struct {
 	// What the buildings of an own camp give (build.go): wood and stone, how much later enemies notice, more hearts.
 	Bag   [2]int
 	Quiet int
+	// Event is what Beep did on the day the trip began (event.go).
+	Event uint32
 	// Raid is the rival's camp this trip attacks, and its defence. Nil is none.
 	Raid    *Raid
 	Blessed int
@@ -186,7 +188,7 @@ func Begin(s Start, spend func(uint64), remake func(x, y int) *Land) (*Trip, err
 			return nil, errors.New("this land is your own")
 		}
 	}
-	t := &Trip{Start: s, X: s.X, Y: s.Y, Afloat: s.Raft, Wood: s.Bag[0], Stone: s.Bag[1], lands: map[int]*awake{}, spend: spend, make: remake,
+	t := &Trip{Start: s, X: s.X, Y: s.Y, Afloat: s.Raft, Wood: s.wood(), Stone: s.Bag[1], lands: map[int]*awake{}, spend: spend, make: remake,
 		dice: chance(chanceOf(s.Seed, "trip "+s.Player).at(int(s.Number), 0))}
 	t.Hearts = t.Most()
 	t.wake()
@@ -650,7 +652,7 @@ func (t *Trip) move(l *awake, e *Enemy) {
 	if t.Patron == artemis {
 		notice--
 	}
-	notice = max(2, notice-t.Quiet)
+	notice = max(2, notice-t.lateness())
 	if !e.Awake && far <= notice {
 		e.Awake = true
 		if (l.level >= 1 || e.Kind == Hoplite) && e.Kind != Monster {
