@@ -6,6 +6,9 @@ import { AGE_GROUPS, NAME_FIRST, NAME_SECOND, addStamp, ageGroupFor, ageToTrust,
 
 const today = { year: 2026, month: 12, day: 27 };
 
+// A random salt or its lock can hold the digits of a PIN by chance, so a search for a PIN leaves out these two long hex numbers.
+const plain = (/** @type {string} */ text) => text.replace(/"(salt|lock)":"[0-9a-f]{32,64}"/g, '"$1":""');
+
 test('a birth date gives the animal, the element and the age group, and the date is not in the answer', () => {
   assert.deepEqual(fromBirthDate(2012, 5, 14, today), { animal: 4, element: 'water', age: 'teens' }); // Water Dragon
   assert.deepEqual(fromBirthDate(1984, 6, 1, today), { animal: 0, element: 'wood', age: 'adults' }); // Wood Rat
@@ -95,7 +98,7 @@ test('the PIN is four digits and only a salted lock of it is kept', async () => 
   assert.match(kept.salt, /^[0-9a-f]{32}$/);
   assert.match(kept.lock, /^[0-9a-f]{64}$/);
   assert.notEqual(kept.lock, again.lock);
-  assert.doesNotMatch(JSON.stringify(kept), /4821/);
+  assert.doesNotMatch(plain(JSON.stringify(kept)), /4821/);
   assert.equal(await opens('4821', kept), true);
   assert.equal(await opens('4822', kept), false);
   assert.equal(await opens('4821', { salt: kept.salt }), false);
@@ -135,7 +138,7 @@ test('a passport is kept with the PIN’s lock and without the PIN or a date, an
   assert.equal(keptPassport(b), null);
   assert.equal(keepPassport({ ...passport, born: '2012-05-14' }, await lockFor('4821'), b), true);
   const raw = b.data.get('pip.passport');
-  assert.doesNotMatch(raw, /4821|2012|born/);
+  assert.doesNotMatch(plain(raw), /4821|2012|born/);
   const kept = keptPassport(b);
   assert.deepEqual(kept?.passport, passport);
   assert.equal(await opens('4821', kept), true);
@@ -401,7 +404,7 @@ test('a family keeps several passports on one device: one pilot flies, each has 
   assert.equal(b.data.size, 0, 'with the last passport everything goes');
   for (let i = 0; i < MOST_PILOTS + 2; i++) keepPassport(child, await lockFor('1111'), b, { add: true });
   assert.equal(keptPilots(b).pilots.length, MOST_PILOTS);
-  assert.doesNotMatch(b.data.get('pip.passport'), /1111|born|\d{4}-\d{2}-\d{2}/);
+  assert.doesNotMatch(plain(b.data.get('pip.passport')), /1111|born|\d{4}-\d{2}-\d{2}/);
 });
 
 import { STAR_ANIMALS } from '../crossroads/star-animal.js';
@@ -541,4 +544,5 @@ test('the sticker album keeps the number of an animal met in the zodiac game, ne
   assert.equal(metKept(4, box), false);
   assert.ok(!('met' in /** @type {object} */ (recordFor(withMet(passport, 4)))));
   assert.match(readFileSync(new URL('../crossroads/zodiac-game.js', import.meta.url), 'utf8'), /new CustomEvent\('pip-met', \{ detail: animal \}\)/);
+  assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /way\.href = 'roadmap\.html#zodiac'/, 'the album leads to the game itself: the page shows one screen at a time');
 });

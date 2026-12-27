@@ -131,7 +131,7 @@ function album(passport) {
     list.append(one);
   });
   const way = make('a', 'Pip’s zodiac game', 'pp-album-way');
-  way.href = 'roadmap.html';
+  way.href = 'roadmap.html#zodiac';
   return ANIMALS.every((_, animal) => animal === passport.animal || passport.met.includes(animal)) ? [title, list] : [title, list, way];
 }
 
