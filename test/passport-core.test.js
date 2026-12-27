@@ -385,6 +385,7 @@ test('a family keeps several passports on one device: one pilot flies, each has 
   assert.equal(await opens('1111', keptPassport(b)), false, 'each pilot has their own PIN');
   keepAge('adults', { box: b, unlocked: true });
   assert.equal(lockToYoungest(b), 'kids', 'locked, the device flies as its youngest pilot');
+  assert.equal(keptPilots(b).flying, 0, 'and that pilot takes the seat, so a child earns no stamps for a parent');
   assert.equal(flyAs(0, b), true);
   assert.deepEqual(keptPassport(b)?.passport, child);
   assert.equal(flyAs(5, b), false);
@@ -392,6 +393,10 @@ test('a family keeps several passports on one device: one pilot flies, each has 
   forget(b);
   assert.deepEqual(keptPilots(b).pilots.map((one) => one.passport.age), ['adults'], 'forgetting removes the flying pilot only');
   assert.equal(keptAge(b), 'adults', 'and the age group stays as it was');
+  keepPassport(child, await lockFor('1111'), b, { add: true });
+  flyAs(0, b);
+  forget(b);
+  assert.deepEqual([keptPassport(b)?.passport.age, keptAge(b)], ['kids', 'kids'], 'a parent who leaves does not leave the door open for the child');
   forget(b);
   assert.equal(b.data.size, 0, 'with the last passport everything goes');
   for (let i = 0; i < MOST_PILOTS + 2; i++) keepPassport(child, await lockFor('1111'), b, { add: true });

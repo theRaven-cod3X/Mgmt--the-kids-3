@@ -166,7 +166,7 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    press('Lock', () => { lockToYoungest(); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
+    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
 }
 
 /** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.
@@ -205,3 +205,5 @@ function start() {
 }
 
 start();
+// The same link on this very page changes the address only.
+addEventListener('hashchange', () => { if (location.hash === '#new') start(); });

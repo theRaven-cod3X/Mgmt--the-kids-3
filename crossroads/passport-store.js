@@ -2,7 +2,7 @@
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
 // after a pilot chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
-import { addStamp, ageToTrust, safePassport } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ageToTrust, safePassport } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -76,9 +76,16 @@ export function flyAs(pilot, box = own()) {
   } catch { return false; }
 }
 
-/** Lock the device: it flies as its youngest pilot again, whoever opened a passport before. @param {Box | null} [box] */
+/** Lock the device: it flies as its youngest pilot again, whoever opened a passport before. That pilot takes the seat as
+ * well, so a child who plays next neither earns a grown-up's stamps nor sees them. @param {Box | null} [box] */
 export function lockToYoungest(box = own()) {
-  for (const { passport } of keptPilots(box).pilots) keepAge(passport.age, { box });
+  const { pilots, flying } = keptPilots(box);
+  let youngest = flying;
+  pilots.forEach(({ passport }, pilot) => {
+    keepAge(passport.age, { box });
+    if (AGE_GROUPS.indexOf(passport.age) < AGE_GROUPS.indexOf(pilots[youngest].passport.age)) youngest = pilot;
+  });
+  if (youngest !== flying) flyAs(youngest, box);
   return keptAge(box);
 }
 
@@ -90,14 +97,14 @@ export function stampKept(stamp, box = own()) {
   return keepPassport(addStamp(kept.passport, stamp), kept, box);
 }
 
-/** Forget me: the flying pilot's passport goes. While other pilots stay, the age group stays as it is, so that forgetting
- * a child's passport never opens a grown-up's door; with the last passport, or with none, the age group goes too.
+/** Forget me: the flying pilot's passport goes. While other pilots stay, the device is locked to the youngest of them and
+ * its age group never rises, so that forgetting a passport never opens a grown-up's door; with the last passport, or with none, the age group goes too.
  * @param {Box | null} [box] */
 export function forget(box = own()) {
   try {
     const { pilots, flying } = keptPilots(box);
     pilots.splice(flying, 1);
-    if (box && pilots.length) { keepPilots(box, pilots, 0); return; }
+    if (box && pilots.length) { keepPilots(box, pilots, 0); lockToYoungest(box); return; }
     box?.removeItem(PASSPORT); box?.removeItem(AGE);
   } catch { /* nothing was kept */ }
 }
