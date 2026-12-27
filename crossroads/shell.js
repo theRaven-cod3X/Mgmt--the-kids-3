@@ -298,15 +298,20 @@ const places = cls.contains('rv');
 const browsers = [explore];
 /** @param {boolean} foot */
 function placeBar(foot) {
-  const here = page === '/pip-books.html' ? 'Books' : cls.contains('shop') ? 'Shop' : home || page === '/map.html' ? 'Mars' : cls.contains('music') ? 'Music'
+  const here = page === '/pip-books.html' ? 'Books' : page === '/passport.html' ? 'Passport' : cls.contains('shop') ? 'Shop' : home || page === '/map.html' ? 'Mars' : cls.contains('music') ? 'Music'
     : cls.contains('family') || (native && !!document.querySelector('.play-page')) ? 'Play' : '';
   const play = own.get('Game') || (native === 'teens' ? own.get('Workshop') : native === 'kids' ? own.get('Garden') : own.get('Family'));
   /** @type {[string, string, string | null | undefined][]} */
   const stops = [
     ['Mars', 'M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M6 8Q0 11 2 14c3 3 23-5 20-8l-3-1', 'https://malign.io'],
     ['Play', 'M6 4v16l13-8z', play?.getAttribute('href')],
-    ['Shop', 'M4 9h16l-1.2 11H5.2zM8 9V7a4 4 0 0 1 8 0v2', native ? `https://shop.malign.${native === 'teens' ? 'tech' : 'me'}` : 'https://malign.shop'],
+    // The bar at the bottom has no shop: nothing is advertised where the young tap most. The shop stays on the map
+    // and in the wide bar. Its place goes to Pip's passport (owner, 27 Dec 2026).
+    ...(foot ? [] : /** @type {[string, string, string | null | undefined][]} */ ([
+      ['Shop', 'M4 9h16l-1.2 11H5.2zM8 9V7a4 4 0 0 1 8 0v2', native ? `https://shop.malign.${native === 'teens' ? 'tech' : 'me'}` : 'https://malign.shop']])),
     ['Books', 'M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15', bookshop ? own.get('Books')?.getAttribute('href') : MATCH.books.kids[0]],
+    ...(foot ? /** @type {[string, string, string | null | undefined][]} */ ([
+      ['Passport', 'M6 3h12v18H6zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6M9 17h6', 'https://malign.io/passport.html']]) : []),
     ...(foot ? [] : /** @type {[string, string, string | null | undefined][]} */ ([
       ['Music', 'M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0', MUSIC],
       ['DAO', 'm2 8 10-5 10 5v1H2zM5 12v6m4.5-6v6m5-6v6m4.5-6v6M3 21h18', own.get('DAO')?.getAttribute('href')]])),

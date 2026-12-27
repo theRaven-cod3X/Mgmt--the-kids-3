@@ -1117,3 +1117,5 @@ body.rv.rv[data-place] :is(.btn.go, .btn.primary, .go-on, .entrance-go) {
     white-space: nowrap;
   }
 }
+/* On the narrowest phones the five words of the bottom bar stay whole: "Passaporto" and "Διαβατήριο" need the room. */
+@media (max-width: 400px) { body.rv.rv .vn-hud .vn-stopbar :is(a, button) { padding-inline: 1px; font-size: .78rem; letter-spacing: -.01em; overflow-wrap: normal; word-break: normal; } }
