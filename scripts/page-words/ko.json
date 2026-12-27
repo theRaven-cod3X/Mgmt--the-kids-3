@@ -1556,8 +1556,8 @@
  "How the Game of Life DAO works. A free download for everyone, with no account or wallet.": "Game of Life DAO가 어떻게 돌아가는지 담았어요. 계정이나 지갑 없이 누구나 무료로 내려받을 수 있어요.",
  "The Little Book of Pip": "The Little Book of Pip",
  "Pip’s story for children, read aloud with a grown-up. 65 pages.": "어른과 함께 소리 내어 읽는 어린이를 위한 Pip 이야기. 65쪽.",
- "Bronze": "브론즈",
- "Silver": "실버",
+ "Bronze": "동",
+ "Silver": "은",
  "Gold": "골드",
  "PDF, {0} pages · printed copies in three qualities": "PDF, {0}쪽 · 세 가지 품질의 인쇄본",
  "{0} EUR": "{0} EUR",
@@ -2260,5 +2260,6 @@
  "Dress your animal": "동물을 꾸며 봐",
  "Nothing": "없음",
  "Hat": "모자",
- "Crown": "왕관"
+ "Crown": "왕관",
+ "Treasure map": "보물 지도"
 }

@@ -464,3 +464,13 @@ test('the star animal can wear one of four things, a choice kept with the passpo
   assert.equal(keptOne(box)?.passport.wear, 'crown');
   assert.ok(!('wear' in /** @type {object} */ (recordFor(withWear(passport, 'hat')))));
 });
+
+import { medalFor } from '../crossroads/passport-core.js';
+
+test('a medal comes at a third, two thirds and all of the stamps, and the treasure map leads only to the games', () => {
+  assert.deepEqual([0, 5, 6, 10, 11, 15, 16].map((got) => medalFor(got, 16)), [null, null, 'bronze', 'bronze', 'silver', 'silver', 'gold']);
+  assert.deepEqual([5, 6, 11, 12, 17].map((got) => medalFor(got, 17)), [null, 'bronze', 'bronze', 'silver', 'gold']);
+  const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  assert.match(badges, /href: STAMP_WAY\[stamp\] \|\| 'index\.html#build'/);
+  assert.match(readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8'), /body:not\(\.vn-larger\) \.pp-stop\.next circle \{ animation/);
+});

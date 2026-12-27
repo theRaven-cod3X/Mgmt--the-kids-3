@@ -3,7 +3,7 @@
 // A stamp is earned once and never lost; staying away costs nothing. Everything stays in the passport on this device
 // (passport-store.js): nothing here is sent, counted against anyone or timed. No list of taps is kept, only the stamp.
 // A visitor without a passport earns nothing and is told nothing.
-import { INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, nameWords } from './passport-core.js';
+import { INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
 import { keptPassport, stampKept } from './passport-store.js';
 import { make } from './tour-kit.js';
 
@@ -32,6 +32,29 @@ export function stampRow(got, list = STAMPS) {
 /** Where the game of a stamp is played in full; the others are on Mars and in the landing tour. */
 export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html#tap', journey: 'roadmap.html#next-title', heroes: 'heroes.html' }));
 
+const MEDAL = { bronze: ['🥉', 'Bronze'], silver: ['🥈', 'Silver'], gold: ['🥇', 'Gold'] };
+
+/** The treasure map: the same stamps as stops on a trail across Mars. An earned stop is lit, one still to earn leads
+ * to its game, and a cross marks the next one. @param {import('./passport-core.js').Passport} passport @returns {SVGSVGElement} */
+export function treasureMap(passport) {
+  const ns = 'http://www.w3.org/2000/svg', list = stampsFor(passport.age), across = 4, rows = Math.ceil(list.length / across);
+  /** @param {string} tag @param {Record<string, string>} attrs @param {string} [text] */
+  const svg = (tag, attrs, text = '') => { const one = document.createElementNS(ns, tag); for (const [name, value] of Object.entries(attrs)) one.setAttribute(name, value); if (text) one.textContent = text; return one; };
+  const map = /** @type {SVGSVGElement} */ (svg('svg', { class: 'pp-trail', viewBox: `0 0 320 ${rows * 72 + 16}`, role: 'group' }));
+  // The trail winds: left to right, then back, like a path drawn by hand.
+  const at = list.map((_, i) => { const row = Math.floor(i / across), col = row % 2 ? across - 1 - i % across : i % across; return [40 + col * 80, 44 + row * 72]; });
+  map.append(svg('path', { class: 'pp-trail-way', d: at.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(''), fill: 'none' }));
+  const next = list.find((stamp) => !passport.stamps.includes(stamp));
+  list.forEach((stamp, i) => {
+    const [icon, word] = STAMP_ART[stamp], [x, y] = at[i], earned = passport.stamps.includes(stamp);
+    const stop = svg(earned ? 'g' : 'a', { class: earned ? 'pp-stop got' : stamp === next ? 'pp-stop next' : 'pp-stop', 'aria-label': word, ...(earned ? { role: 'img' } : { href: STAMP_WAY[stamp] || 'index.html#build' }) });
+    stop.append(svg('circle', { cx: String(x), cy: String(y), r: '22' }), svg('text', { x: String(x), y: String(y), 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '22', 'aria-hidden': 'true' }, icon));
+    if (stamp === next) stop.append(svg('path', { class: 'pp-cross', d: `M${x + 12} ${y - 30}l12 12m0 -12l-12 12`, fill: 'none' }));
+    map.append(stop);
+  });
+  return map;
+}
+
 /** The badge book: a count and every stamp this pilot can earn. An earned one is in colour; one still to earn leads to its game.
  * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
 export function stampBook(passport) {
@@ -48,7 +71,12 @@ export function stampBook(passport) {
     one.append(inner);
     row.append(one);
   }
-  return [tally, row];
+  const medal = medalFor(got.length, list.length);
+  if (!medal) return [tally, row];
+  const prize = make('p', `vn-pp-medal ${medal}`), sign = make('span', '', MEDAL[medal][0]);
+  sign.setAttribute('aria-hidden', 'true');
+  prize.append(sign, ' ', make('span', '', MEDAL[medal][1]));
+  return [tally, prize, row];
 }
 
 /** The passport as a small card: the made-up name and the stamps. Nothing when this device has no passport. */
