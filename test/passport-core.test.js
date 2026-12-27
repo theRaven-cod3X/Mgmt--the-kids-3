@@ -420,7 +420,7 @@ test('an earned stamp can be tapped to thump, a full book turns gold, and the el
   assert.match(badges, /earned \? make\('button'\) : make\('a'\)/);
   assert.match(badges, /got\.length === list\.length \? 'vn-pp-tally full'/);
   const shell = readFileSync(new URL('../crossroads/shell.css', import.meta.url), 'utf8');
-  assert.match(shell, /prefers-reduced-motion: no-preference\) \{\s+\.vn-pp-stamps li\.got > button\.thump/);
+  assert.match(shell, /prefers-reduced-motion: no-preference\) \{\s+body:not\(\.vn-larger\) \.vn-pp-stamps li\.got > button\.thump/);
   // The menu opens without the PIN, and animal with element tells the birth year.
   assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8'), /dataset\.element|\.element\b/);
   assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /box\.dataset\.element = passport\.element/);

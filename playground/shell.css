@@ -1176,8 +1176,8 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 .vn-pp-tally.full { color: #FFCE63; }
 .vn-passport-dialog:has(.vn-pp-tally.full) .vn-pp-card { border-color: #FFCE63; box-shadow: 0 0 0 3px #FFCE6355, 0 0 22px #FFC54966; }
 @media (prefers-reduced-motion: no-preference) {
-  .vn-pp-stamps li.got > button.thump > span:first-child { animation: vn-stamp-thump .4s ease-out; }
-  .vn-passport-dialog:has(.vn-pp-tally.full) .vn-pp-card { animation: vn-gold 2.4s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .vn-pp-stamps li.got > button.thump > span:first-child { animation: vn-stamp-thump .4s ease-out; }
+  body:not(.vn-larger) .vn-passport-dialog:has(.vn-pp-tally.full) .vn-pp-card { animation: vn-gold 2.4s ease-in-out infinite alternate; }
 }
 @keyframes vn-stamp-thump { from { scale: 1.9; rotate: -14deg; opacity: .3; } 60% { scale: .92; rotate: 3deg; } }
 @keyframes vn-gold { to { box-shadow: 0 0 0 3px #FFCE6388, 0 0 34px #FFC549aa; } }
