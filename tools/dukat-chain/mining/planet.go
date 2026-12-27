@@ -21,10 +21,11 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
-// A planet is one board that nobody owns. All validators grow it together, one generation in each block, and it is ready
-// after 16,000. Then it changes no more, and the next one begins. The rules of Life leave no choice, so there is nothing to find in a generation: every validator computes
-// it, and the block after holds only where they agree. When the board doubles, there is something to find: a drawing that
-// goes on developing for long. That is a race (race.go). docs/PLANET.md has the rules and what was measured.
+// A planet is one board that nobody owns. All validators grow it together, one generation every five seconds, and it is ready
+// after 16,000. Then it changes no more, and the next one begins. The rules of Life leave no choice, so there is nothing
+// to find in a generation: every validator computes it, and the block after holds only where they agree. When the board
+// doubles, there is something to find: a drawing that goes on developing for long. That is a race (race.go).
+// docs/PLANET.md has the rules and what was measured.
 //
 // The board stays in memory, because it is far too big to write down in every block. The chain keeps its hash of each
 // generation, and the whole board now and then. A node that starts plays on from there.
@@ -55,6 +56,7 @@ type timetable struct {
 	side  int    // at the beginning
 	stage uint64 // generations between two doublings
 	keep  uint64 // generations between two boards that the chain writes down
+	step  int64  // milliseconds from one generation to the next
 	ready uint64
 	// goal is how many generations a drawing lives that makes the planet so wide.
 	goal func(side int) uint64
@@ -62,7 +64,7 @@ type timetable struct {
 
 // The five stages have the same length, so the widest board has 3,200 generations to calm down. Each search takes about
 // three times as long as the one before.
-var planetTimes = timetable{side: 1024, stage: PlanetReady / 5, keep: 400, ready: PlanetReady, goal: func(side int) uint64 {
+var planetTimes = timetable{side: 1024, stage: PlanetReady / 5, keep: 400, step: 5_000, ready: PlanetReady, goal: func(side int) uint64 {
 	return 18_000 + 2_000*uint64(bits.Len(uint(side/2048))-1)
 }}
 
@@ -132,8 +134,8 @@ func (k Keeper) SharedPiece(ctx context.Context, number uint32, x, y int) ([]byt
 	return data, err
 }
 
-// growPlanet plays the planet's next generation. The block after a planet is ready begins the next one, and so does the first
-// block that knows of planets.
+// growPlanet plays the planet's next generation once its time has come. A planet that is ready is followed by the next one,
+// and the first begins in the first block that knows of planets.
 func (k Keeper) growPlanet(ctx context.Context) error {
 	p, found, err := k.planet(ctx)
 	if err != nil {
@@ -143,8 +145,17 @@ func (k Keeper) growPlanet(ctx context.Context) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := sdk.UnwrapSDKContext(ctx)
+	at := now.BlockTime().UnixMilli()
+	if found && at < p.NextStep {
+		return nil
+	}
+	// It keeps to its times, whichever blocks they fall into. After a pause it goes on from now and doesn't catch up.
+	due := p.NextStep + g.times.step
+	if due <= at {
+		due = at + g.times.step
+	}
 	if !found || p.Generation >= g.times.ready {
-		p = Planet{Number: p.Number + 1, Began: now.BlockHeight(), Side: uint32(g.times.side)}
+		p = Planet{Number: p.Number + 1, Began: now.BlockHeight(), Side: uint32(g.times.side), NextStep: due}
 		p.Seed = p.nextSeed(now)
 		b := newBoard(g.times.side)
 		b.sow(p.drawing(now.ChainID(), "", 0), 0)
@@ -163,6 +174,7 @@ func (k Keeper) growPlanet(ctx context.Context) error {
 	}
 	g.run.step()
 	p.Generation++
+	p.NextStep = due
 	wider := int(p.Side) < planetSide && p.Generation < g.times.ready && p.Generation%g.times.stage == 0
 	if wider {
 		if err := k.widen(ctx, &p); err != nil {

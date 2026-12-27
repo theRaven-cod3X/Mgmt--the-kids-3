@@ -38,7 +38,7 @@ The person with the chain prepares it once, in the room *Invitations*. The way i
 
 A guest can have up to three doors to the same chain, each with an invitation from a different person who runs it (*Add a door*). When the computer in use falls silent for 8 seconds, stands still or falls more than 10 blocks behind, the app goes on with the next one by itself. A payment goes to a second computer only if it never left for the first. So if the way breaks while it is being sent, the app says so, and you look before you pay again.
 
-Every 10 seconds the app compares a block of all doors. One with other blocks than the door in use is never used, and a new door with other blocks is turned away. This shows that two computers disagree, not which of them is right: ask both people.
+Every 10 seconds the app compares a block of all doors. One with other blocks than the door in use is never used, and a new door with other blocks is turned away. While the door in use is silent, its last block serves for that. This shows that two computers disagree, not which of them is right: ask both people.
 
 Guests reach the chain while the host's app is open. Tailscale's free plan is for personal use and has room for 50 such devices.
 

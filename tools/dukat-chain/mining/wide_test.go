@@ -70,7 +70,7 @@ func TestABoardGrowsToAPlanet(t *testing.T) {
 	for side := 1024; side <= planetSide; side *= 2 {
 		play := uint64(40)
 		if side == 2048 {
-			play = 1000 // four blocks, and the board is written down after the second one
+			play = 1000 // eight blocks, and the board is written down after the fourth one
 		}
 		w = solved(t, k, ctx, w, play)
 		require.EqualValues(t, side, w.Round.Side)
@@ -83,9 +83,9 @@ func TestABoardGrowsToAPlanet(t *testing.T) {
 		blocks := 0
 		for w.Round != nil {
 			blocks++
-			require.Less(t, blocks, 11)
+			require.Less(t, blocks, 21)
 			ctx = ctx.WithBlockHeight(ctx.BlockHeight() + 1)
-			if blocks == 2 || blocks == 4 { // this node has just been started again
+			if blocks == 3 || blocks == 6 { // this node has just been started again
 				k.player = &player{}
 			}
 			require.NoError(t, k.playOn(ctx))
@@ -97,7 +97,7 @@ func TestABoardGrowsToAPlanet(t *testing.T) {
 				require.Equal(t, before.hash(), last.hash())
 			}
 		}
-		require.Equal(t, side == 2048, blocks == 4)
+		require.Equal(t, side == 2048, blocks == 8)
 		if side > 1024 {
 			gone, err := openPieces(k.store.OpenKVStore(ctx), widePieces(w.Id, uint32(side/2)), side/2)
 			require.NoError(t, err)

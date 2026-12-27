@@ -2,12 +2,14 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	"github.com/stretchr/testify/require"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
@@ -182,7 +184,13 @@ func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
 }
 
 func TestAnAwayValidatorGetsNoJob(t *testing.T) {
-	c := newChain(t, 5, nil)
+	c := newChain(t, 5, func(state map[string]json.RawMessage, a *App) {
+		var g slashingtypes.GenesisState
+		a.Codec().MustUnmarshalJSON(state[slashingtypes.ModuleName], &g)
+		require.EqualValues(t, signedWindow, g.Params.SignedBlocksWindow)
+		g.Params.SignedBlocksWindow = 100 // the real one takes a minute here
+		state[slashingtypes.ModuleName] = a.Codec().MustMarshalJSON(&g)
+	})
 	for _, k := range c.operators {
 		require.Zero(t, c.send(k, offer(k, "", "answer")).Code)
 	}
@@ -191,7 +199,7 @@ func TestAnAwayValidatorGetsNoJob(t *testing.T) {
 	signer, err := v.GetConsAddr()
 	require.NoError(t, err)
 	c.away = signer
-	for range 20_000 {
+	for range 200 {
 		c.block(time.Second, nil)
 		if v, err = c.Staking.GetValidator(c.ctx(), sdk.ValAddress(account(c.operators[4]))); v.Jailed {
 			break

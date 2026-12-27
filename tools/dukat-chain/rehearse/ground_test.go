@@ -17,8 +17,8 @@ import (
 func times(t *testing.T, side, stage, keep, ready int, goal string, more ...[3]string) string {
 	t.Helper()
 	return changed(t, append([][3]string{{"../mining/planet.go",
-		"var planetTimes = timetable{side: 1024, stage: PlanetReady / 5, keep: 400, ready: PlanetReady, goal: func(side int) uint64 {\n\treturn 18_000 + 2_000*uint64(bits.Len(uint(side/2048))-1)\n}}",
-		fmt.Sprintf("var _ = bits.Len\n\nvar planetTimes = timetable{side: %d, stage: %d, keep: %d, ready: %d, goal: func(side int) uint64 { return %s }}", side, stage, keep, ready, goal)}}, more...)...)
+		"var planetTimes = timetable{side: 1024, stage: PlanetReady / 5, keep: 400, step: 5_000, ready: PlanetReady, goal: func(side int) uint64 {\n\treturn 18_000 + 2_000*uint64(bits.Len(uint(side/2048))-1)\n}}",
+		fmt.Sprintf("var _ = bits.Len\n\nvar planetTimes = timetable{side: %d, stage: %d, keep: %d, step: 300, ready: %d, goal: func(side int) uint64 { return %s }}", side, stage, keep, ready, goal)}}, more...)...)
 }
 
 type planet struct {
@@ -51,6 +51,27 @@ func (v *node) planet() (p planet) {
 func (p planet) generation() int {
 	n, _ := strconv.Atoi(p.Planet.Generation)
 	return n
+}
+
+// TestABlockEveryTwoSeconds lets four validators keep the pace of the real chain, with a planet that is as wide as it gets.
+func TestABlockEveryTwoSeconds(t *testing.T) {
+	before := program
+	t.Cleanup(func() { program = before })
+	program = changed(t, [3]string{"../mining/planet.go", "timetable{side: 1024,", "timetable{side: 16_384,"})
+	nodes := network(t, 4)
+	for _, v := range nodes {
+		v.extra = append(v.extra, "DUKATD_CONSENSUS_TIMEOUT_COMMIT=1700ms") // as in ../cmd/dukatd/root.go
+		v.start()
+	}
+	nodes[0].reachWithin(time.Minute, 4)
+	from, grew := nodes[0].height(), nodes[0].planet().generation()
+	nodes[0].reachWithin(2*time.Minute, from+25)
+	to := nodes[0].height()
+	took := nodes[0].blockTime(to).Sub(nodes[0].blockTime(from))
+	each, grown := took.Seconds()/float64(to-from), nodes[0].planet().generation()-grew
+	t.Logf("a block every %.2f seconds, and %d generations in %.0f seconds", each, grown, took.Seconds())
+	require.InDelta(t, 2, each, 0.4)
+	require.InDelta(t, took.Seconds()/5, grown, 1.5)
 }
 
 // TestFourValidatorsGrowThePlanet lets the planet grow to its full width with a short timetable. One of the four validators

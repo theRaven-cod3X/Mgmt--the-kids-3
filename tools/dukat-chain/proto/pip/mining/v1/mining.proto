@@ -665,6 +665,8 @@ message Planet {
   uint64 kept = 7;
   // New ground, the oldest first.
   repeated Ground grounds = 8 [(gogoproto.nullable) = false];
+  // When the next generation is due, in milliseconds since 1970. The first block from then on plays it.
+  int64 next_step = 9;
 }
 
 // Ground is what the planet gets when it becomes twice as wide.

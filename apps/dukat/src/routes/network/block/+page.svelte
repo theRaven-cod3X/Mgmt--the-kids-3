@@ -10,7 +10,7 @@
 		{ name: t('It waits'), says: t('Your node passes it on to the others. There it waits for the next block.') },
 		{ name: t('One makes it'), says: t('The chain says whose turn it is. That validator puts the waiting transactions into a block and sends it to the others. Who weighs more has a turn more often.') },
 		{ name: t('All sign it'), says: t('Once more than two thirds said that it is right, they sign it. From then on none of them may sign another block of the same number.') },
-		{ name: t('It stands'), says: t('With the signatures of more than two thirds the block is final. Nobody can take it back, and the next one begins. All this takes about five seconds.') }
+		{ name: t('It stands'), says: t('With the signatures of more than two thirds the block is final. Nobody can take it back, and the next one begins. All this takes about two seconds.') }
 	]);
 	let at = $state(0);
 	const newest = $derived(play.blocks.slice(-6).toReversed());

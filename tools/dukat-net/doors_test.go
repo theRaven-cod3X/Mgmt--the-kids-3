@@ -184,6 +184,34 @@ func TestTheSecondDoorTakesOver(t *testing.T) {
 	want(ask("net_info"), "403 /")
 }
 
+// A new door is compared with the last block of the one in use, also when that one is switched off.
+func TestADoorIsComparedWithOneThatIsSwitchedOff(t *testing.T) {
+	one, two := aComputer(t, 100), aComputer(t, 101)
+	first, second := one.guest(1), two.guest(2)
+	d := newDoors([]place{first.place}, first, nil)
+	defer func() { d.stop(); <-d.done }()
+	one.cut.Store(true)
+	if err := d.add(t.Context(), second); err == nil || !strings.Contains(err.Error(), "nobody can compare") {
+		t.Error(err)
+	}
+	one.cut.Store(false)
+	d.check(t.Context())
+	one.cut.Store(true)
+	two.fork.Store(true)
+	if err := d.add(t.Context(), second); !errors.Is(err, errOtherStory) {
+		t.Error(err)
+	}
+	two.fork.Store(false)
+	two.height.Store(99)
+	if err := d.add(t.Context(), second); err == nil || !strings.Contains(err.Error(), "catching up") {
+		t.Error(err)
+	}
+	two.height.Store(101)
+	if err := d.add(t.Context(), second); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestADoorThatIsNotOpenYet(t *testing.T) {
 	one, two := aComputer(t, 100), aComputer(t, 100)
 	first := one.guest(1)

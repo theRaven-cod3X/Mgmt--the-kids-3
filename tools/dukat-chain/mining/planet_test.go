@@ -44,12 +44,12 @@ func (w *watch) TopUpBy(context.Context, string) (int64, error) { return 0, nil 
 func signer(name string) sdk.ConsAddress { return sdk.ConsAddress(strings.Repeat(name, 20)) }
 
 // small is a planet that is ready after 60 generations. It doubles three times, and any drawing of 256 squares lives for 2.
-var small = timetable{side: 1024, stage: 15, keep: 4, ready: 60, goal: func(int) uint64 { return 2 }}
+var small = timetable{side: 1024, stage: 15, keep: 4, step: 5_000, ready: 60, goal: func(int) uint64 { return 2 }}
 
 func planetKeeper(t *testing.T, times timetable) (Keeper, sdk.Context, *watch) {
 	t.Helper()
 	at := storetypes.NewKVStoreKey(StoreKey)
-	ctx := testutil.DefaultContext(at, storetypes.NewTransientStoreKey("t")).WithChainID("dukat-workshop-test").WithEventManager(sdk.NewEventManager())
+	ctx := testutil.DefaultContext(at, storetypes.NewTransientStoreKey("t")).WithChainID("dukat-workshop-test").WithBlockTime(time.Unix(1_800_000_000, 0)).WithEventManager(sdk.NewEventManager())
 	w := &watch{}
 	k := NewKeeper(runtime.NewKVStoreService(at), nil, nil, w, nil, "")
 	k.ground.times = times
@@ -70,6 +70,18 @@ func (k Keeper) someWorld(t *testing.T, ctx context.Context, id, owner string, r
 	require.NoError(t, k.store.OpenKVStore(ctx).Set(key(boardPrefix, id), slices.Repeat([]byte{fill}, n*n/8)))
 }
 
+// step is a block that comes when the next generation is due.
+func (k Keeper) step(ctx context.Context) error {
+	p, found, err := k.planet(ctx)
+	if err != nil {
+		return err
+	}
+	if found {
+		ctx = sdk.UnwrapSDKContext(ctx).WithBlockTime(time.UnixMilli(p.NextStep))
+	}
+	return k.growPlanet(ctx)
+}
+
 func grow(t *testing.T, k Keeper, ctx context.Context, to uint64) Planet {
 	t.Helper()
 	for {
@@ -78,7 +90,7 @@ func grow(t *testing.T, k Keeper, ctx context.Context, to uint64) Planet {
 		if found && p.Generation >= to {
 			return p
 		}
-		require.NoError(t, k.growPlanet(ctx))
+		require.NoError(t, k.step(ctx))
 	}
 }
 
@@ -110,7 +122,7 @@ func TestThePlanetGrowsAndThenStands(t *testing.T) {
 
 	// The next one begins by itself, on other ground, and the finished one stands still.
 	for range 20 {
-		require.NoError(t, k.growPlanet(ctx))
+		require.NoError(t, k.step(ctx))
 	}
 	after, _, err := k.planetBy(ctx, 1)
 	require.NoError(t, err)
@@ -164,7 +176,7 @@ func TestANodeThatStartsAgainHasTheSamePlanet(t *testing.T) {
 	data = slices.Clone(data)
 	data[100] ^= 0xff
 	require.NoError(t, other.store.OpenKVStore(there).Set(piece, data))
-	require.ErrorContains(t, other.growPlanet(there), "this computer's board of generation 47")
+	require.ErrorContains(t, other.step(there), "this computer's board of generation 47")
 }
 
 func TestEverybodysWorldIsPlanted(t *testing.T) {
@@ -346,6 +358,37 @@ func TestTheTimetable(t *testing.T) {
 	require.Zero(t, planetTimes.keep%2, "a blinker looks the same in every board that is written down")
 }
 
+// However often a block comes, a planet takes as long as before. After a pause it goes on, and doesn't hurry.
+func TestThePlanetKeepsItsTimes(t *testing.T) {
+	k, ctx, _ := planetKeeper(t, small)
+	start := ctx.BlockTime()
+	at := func(after time.Duration) uint64 {
+		require.NoError(t, k.growPlanet(ctx.WithBlockTime(start.Add(after))))
+		p, _, err := k.planet(ctx)
+		require.NoError(t, err)
+		return p.Generation
+	}
+	require.EqualValues(t, 0, at(0))
+	require.EqualValues(t, 0, at(4999*time.Millisecond))
+	played := uint64(0)
+	for i := time.Duration(1); i <= 40; i++ {
+		played = at(i * 2100 * time.Millisecond) // 84 seconds
+	}
+	require.EqualValues(t, 16, played)
+	require.EqualValues(t, 17, at(time.Hour))
+	require.EqualValues(t, 17, at(time.Hour+2*time.Second))
+	require.EqualValues(t, 18, at(time.Hour+5*time.Second))
+
+	// A planet from before this version has no time written down. Its next generation is due at once.
+	p, _, err := k.planet(ctx)
+	require.NoError(t, err)
+	p.NextStep = 0
+	require.NoError(t, k.save(ctx, numbered(planetPrefix, p.Number), &p))
+	require.EqualValues(t, 19, at(time.Hour+6*time.Second))
+	require.EqualValues(t, 19, at(time.Hour+8*time.Second))
+	require.EqualValues(t, 20, at(time.Hour+11*time.Second))
+}
+
 // On the next planet only those worlds are planted that are new or have lived on.
 func TestTheNextPlanetGetsNewAndGrownWorlds(t *testing.T) {
 	k, ctx, _ := planetKeeper(t, small)
@@ -359,7 +402,7 @@ func TestTheNextPlanetGetsNewAndGrownWorlds(t *testing.T) {
 	require.NoError(t, k.save(ctx, key(worldPrefix, w.Id), &w))
 	grow(t, k, ctx, 60)
 	k.someWorld(t, ctx, "c", "cid", 0, 0x44)
-	require.NoError(t, k.growPlanet(ctx))
+	require.NoError(t, k.step(ctx))
 	owners := func(number uint32) (all []string) {
 		res, err := server{k}.Planted(ctx, &QueryPlantedRequest{Number: number})
 		require.NoError(t, err)

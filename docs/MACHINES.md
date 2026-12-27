@@ -58,7 +58,7 @@ bash dukat-machines.sh next
 
 **Stop one and bring it back.** Run `stop machine-1`, wait a minute and run `status`: your own node's block has moved on. Then `start machine-1` and `status` again: it has the same block as the others. Stop two of the four, and the chain waits until one is back. Nothing is lost.
 
-A validator that misses more than 9,500 of the last 10,000 blocks, which takes over half a day, is put out. It loses 0.1% of its stake the first time in a year, 1% the second time and 5% from the third time on. `dukat-wallet return test-1` puts it back.
+A validator that misses more than 23,750 of the last 25,000 blocks, which takes over half a day, is put out. It loses 0.1% of its stake the first time in a year, 1% the second time and 5% from the third time on. `dukat-wallet return test-1` puts it back.
 
 **Before a restart or an upgrade** nothing special is needed. `dukat-upgrade.sh`, beside this script, takes the whole chain [to a new version](LAPTOP-CHAIN.md#when-the-program-changes): the votes, then this computer's own node, then every machine. By hand it is `dukat-laptop upgrade` first, which waits up to two minutes for the others and says that the node waits, and then `dukat-machines.sh upgrade`. The chain goes on when more than two thirds of the stake run the new version, so with four equal validators one machine may come later. Until then it stands at the block of the new version. Run the same command again to bring it along.
 
