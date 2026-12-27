@@ -3,7 +3,7 @@
 // kept on this device and sends nothing. Without a passport it says so and offers to make one.
 import { nameWords } from './passport-core.js';
 import { keptAge, keptPassport } from './passport-store.js';
-import { ANIMAL_ART, STAMP_ART, stampsFor } from './passport-badges.js';
+import { ANIMAL_ART, earn, isStamp, stampBook } from './passport-badges.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
 const AGE = { kids: 'Kids', teens: 'Teenagers', youngadults: 'Young adults', adults: 'Adults' };
@@ -39,18 +39,9 @@ export function openPassportMenu(button) {
     line.append(make('span', '', AGE[passport.age]));
     words.append(called, line);
     card.append(sign, words);
-    const list = stampsFor(passport.age), got = list.filter((stamp) => passport.stamps.includes(stamp)), tally = make('p', 'vn-pp-tally', `${got.length} / ${list.length}`), row = make('ul', 'vn-pp-stamps');
-    tally.translate = false;
-    tally.dir = 'ltr';
-    for (const stamp of list) {
-      const [icon, word] = STAMP_ART[stamp], one = make('li', passport.stamps.includes(stamp) ? 'got' : ''), mark = make('span', '', icon);
-      mark.setAttribute('aria-hidden', 'true');
-      one.append(mark, make('span', '', word));
-      row.append(one);
-    }
     const open = make('a', 'vn-pp-go', 'Open my passport');
     open.href = 'passport.html';
-    dialog.append(card, tally, row, open);
+    dialog.append(card, ...stampBook(passport), open);
   } else {
     const age = keptAge(), make1 = make('a', 'vn-pp-go', 'Make a passport');
     make1.href = 'passport.html';
@@ -83,3 +74,11 @@ if (button) {
     button.classList.add('vn-avatar-hop');
   });
 }
+
+// A game on one of malign.io's own pages says that it was played; the passport, if there is one, gets its stamp.
+document.addEventListener('pip-played', (event) => {
+  const stamp = /** @type {CustomEvent<unknown>} */ (event).detail;
+  if (typeof stamp === 'string' && isStamp(stamp)) earn(stamp);
+});
+// The music page already says when a tune starts (music.js): that is its game.
+document.addEventListener('pip-tune-start', () => { if (location.pathname.endsWith('/music.html')) earn('music'); });

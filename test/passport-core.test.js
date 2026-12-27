@@ -352,3 +352,16 @@ test('the public ledger is for grown-ups only, holds nothing that names a device
   for (const file of ['passport.js', 'passport-badges.js', 'passport-steps.js', 'passport-store.js', 'passport-core.js'])
     assert.doesNotMatch(readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, file);
 });
+
+test('the full game pages say that they were played, and only the passport menu turns that into a stamp', () => {
+  const said = { 'family.js': 'family', 'beat.js': 'beat', 'journey.js': 'journey' };
+  for (const [file, stamp] of Object.entries(said)) {
+    const code = readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8');
+    assert.ok(code.includes(`new CustomEvent('pip-played', { detail: '${stamp}' })`), file);
+    assert.doesNotMatch(code, /from '\.\/passport-/, `${file} loads nothing of the passport`);
+  }
+  const menu = readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8');
+  assert.match(menu, /addEventListener\('pip-played'[\s\S]{0,200}isStamp\(stamp\)\) earn\(stamp\)/);
+  const book = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  for (const way of book.match(/STAMP_WAY = [^;]+;/)?.[0].matchAll(/'([\w-]+\.html)'/g) ?? []) assert.ok(readFileSync(new URL(`../crossroads/${way[1]}`, import.meta.url)), way[1]);
+});

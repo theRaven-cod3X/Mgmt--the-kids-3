@@ -61,6 +61,7 @@ if (typeof document !== 'undefined' && document.getElementById('tap')) {
   }
   function finish() {
     const n = matched.size;
+    if (n || ownPace) document.dispatchEvent(new CustomEvent('pip-played', { detail: 'beat' })); // a stamp for the passport, if there is one (passport-menu.js)
     if (ownPace) { stop('All four groups, at your own pace. You set the tempo!'); return; }
     stop(n === 4 ? 'All four beats with the heart. Pip is dancing! Replay, try slower, or choose another tune.'
       : n ? `You found ${n} of the 4 heart beats. Replay, or try the slower practice.` : 'The round is over. Try the slower practice, or just watch the heart once and tap the next time.');

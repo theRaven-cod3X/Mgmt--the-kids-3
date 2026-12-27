@@ -184,7 +184,10 @@ button('give-heart').addEventListener('click', () => {
   const kind = wishesFor(round.companion, from, to)[pick.wish], after = giveHeart(round, from, to, kind);
   passHeart(from, to);
   turn(after, orStuck(after, back ? `${label[from]} gave ${label[to]} a heart back.` : `${label[from]} gave ${label[to]} a heart. ${WISHES[kind].join(' ')}`));
-  if (balance(round).balanced) button('next-round').focus({ preventScroll: true });
+  if (balance(round).balanced) {
+    button('next-round').focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent('pip-played', { detail: 'family' })); // a stamp for the passport, if there is one (passport-menu.js)
+  }
 });
 /** @param {number} place */
 function finish(place) {

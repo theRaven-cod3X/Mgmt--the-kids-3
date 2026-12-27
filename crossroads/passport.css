@@ -27,3 +27,7 @@
 /* Grown-ups only: the note about the public ledger, set apart below the passport. */
 .pp h3.pp-ledger { margin: 1.6rem 0 .3rem; padding-top: 1rem; border-top: 2px dashed rgba(255, 255, 255, .25); font: 600 1.1rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
 .pp p.pp-ledger { margin: 0; font-size: .95rem; opacity: .9; }
+/* The badge book inside the passport card: the bar's own stamps (shell.css), on cream. */
+.pp-book { grid-column: 1 / -1; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #E39B1C; }
+.pp-book .vn-pp-tally { margin-top: 4px; }
+.pp-book .vn-pp-stamps li.got > span:first-child { background: #DDF6E8; border-color: #1F8A5B; box-shadow: none; }

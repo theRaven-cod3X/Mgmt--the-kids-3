@@ -7,7 +7,7 @@ import { forget, keepAge, keepPassport, keptAge, keptPassport } from './passport
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-import { STAMP_ART, stampsFor } from './passport-badges.js';
+import { stampBook } from './passport-badges.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -42,7 +42,7 @@ let draft = { age: null, animal: null, element: null, name: null };
 
 /** @param {import('./passport-core.js').Passport} passport */
 function card(passport) {
-  const box = make('div', '', 'pp-card'), words = make('div'), stamps = make('ul', '', 'pp-stamps');
+  const box = make('div', '', 'pp-card'), words = make('div'), stamps = make('div', '', 'pp-book');
   const [icon, animal] = passport.animal === null ? ['🛸', ''] : ANIMALS[passport.animal];
   const sign = make('span', icon, 'animal');
   sign.setAttribute('aria-hidden', 'true');
@@ -51,7 +51,7 @@ function card(passport) {
   if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
   words.append(line);
-  for (const stamp of stampsFor(passport.age)) stamps.append(make('li', STAMP_ART[stamp][1], passport.stamps.includes(stamp) ? '' : 'open'));
+  stamps.append(...stampBook(passport));
   box.append(sign, words, stamps);
   return box;
 }
