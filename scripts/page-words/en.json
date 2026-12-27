@@ -1397,7 +1397,8 @@
   "crossroads/crossroads.js"
  ],
  "Change age": [
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/passport-steps.js"
  ],
  "Skip flight": [
   "crossroads/index.html"
@@ -6026,7 +6027,8 @@
   "playground/ideas.html",
   "playground/kids.html",
   "playground/teens.html",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/passport-steps.js"
  ],
  "Speed": [
   "playground/teens.html"
@@ -8154,7 +8156,8 @@
  ],
  "Together": [
   "crossroads/passport.js",
-  "crossroads/rooftop.html"
+  "crossroads/rooftop.html",
+  "crossroads/passport-badges.js"
  ],
  "Draw a world, say how it ends, and try to beat Pip": [
   "crossroads/rooftop.html"
@@ -8707,7 +8710,8 @@
   "crossroads/passport.js"
  ],
  "Your passport": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "It is kept in this browser only.": [
   "crossroads/passport.js"
@@ -8743,22 +8747,28 @@
   "crossroads/passport.js"
  ],
  "Builder": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "My animal": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "Pilot": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "Landed": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "Player": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "Reader": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "Pip’s passport": [
   "crossroads/passport.html"
@@ -8771,5 +8781,62 @@
  ],
  "Back to Mars": [
   "crossroads/passport.html"
+ ],
+ "Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Find your star animal": [
+  "crossroads/passport-steps.js"
+ ],
+ "When were you born? I look up the animal of your year. Then I forget the date.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Show me the stars": [
+  "crossroads/passport-steps.js"
+ ],
+ "Join the stars": [
+  "crossroads/passport-steps.js"
+ ],
+ "Tap the stars in their order.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Draw it for me": [
+  "crossroads/passport-steps.js"
+ ],
+ "Pick a name card": [
+  "crossroads/passport-steps.js"
+ ],
+ "Shuffle the cards": [
+  "crossroads/passport-steps.js"
+ ],
+ "Once more, to be sure.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Four digits open your passport on this device. A PIN is a curtain, not a safe.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Lock the hatch": [
+  "crossroads/passport-steps.js"
+ ],
+ "No passport after all": [
+  "crossroads/passport-steps.js"
+ ],
+ "Fly, play, read and make music with me: each one stamps your passport.": [
+  "crossroads/passport-steps.js"
+ ],
+ "On to the flight": [
+  "crossroads/passport-steps.js"
+ ],
+ "Music": [
+  "crossroads/passport-badges.js"
+ ],
+ "New stamp in your passport:": [
+  "crossroads/passport-badges.js"
+ ],
+ "The public ledger": [
+  "crossroads/passport.js"
+ ],
+ "Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.": [
+  "crossroads/passport.js"
  ]
 }

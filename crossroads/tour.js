@@ -4,6 +4,7 @@
 import { pip } from './film-art.js';
 import { canvasIn, controls, picture, TOYS } from './tour-toys.js';
 import { GAMES, startGame } from './tour-games.js';
+import { TOUR_STAMP, earn, passportCard } from './passport-badges.js';
 import { burst, cheer, heart, isLoud, make, rocket, setLoud, squares, star } from './tour-kit.js';
 
 /** @typedef {{ age: string, still: boolean, larger?: boolean, doors: import('./homecoming.js').Doors, stops: Record<string, string>, signal: AbortSignal,
@@ -213,7 +214,11 @@ export function openTour(root, scroller, visit) {
   end.id = 'tour-end';
   end.dataset.place = 'village';
   endTitle.tabIndex = -1;
-  end.append(endLand, endTitle, directory());
+  // The passport of this device, if it has one, with the stamps earned so far (passport-badges.js).
+  const book = make('div', 'tour-passport');
+  const showBook = () => { const card = passportCard(); book.replaceChildren(...(card ? [card] : [])); };
+  showBook();
+  end.append(endLand, endTitle, book, directory());
   root.append(end, menu.dialog, tree.dialog, game.dialog);
 
   const watcher = new IntersectionObserver((entries) => {
@@ -361,6 +366,7 @@ export function openTour(root, scroller, visit) {
     if (hung.has(id)) return;
     hung.add(id);
     tally();
+    if (TOUR_STAMP[id] && earn(TOUR_STAMP[id])) showBook();
     treeButton.classList.remove('pop');
     void treeButton.offsetWidth;
     treeButton.classList.add('pop');

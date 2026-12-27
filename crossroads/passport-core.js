@@ -98,6 +98,17 @@ export function addStamp(passport, stamp) {
 /** Kids and teenagers: the ones who are never shown a door to an adults' place. @param {unknown} age */
 export const isYoung = (age) => age === 'kids' || age === 'teens';
 
+/** The public ledger is not open: nothing can be sent. The owner opens it, when there is a public ledger at all. */
+export const LEDGER_OPEN = false;
+/** What a grown-up could put on the public ledger, by their own choice: the made-up name, the animal, the age group
+ * and the stamps. No element (with the animal it would tell the birth year), no number of the device, no language, no date,
+ * no PIN. Nothing for kids and teenagers, ever.
+ * @param {Passport} passport */
+export function ledgerRecord(passport) {
+  if (isYoung(passport.age) || !AGE_GROUPS.includes(passport.age)) return null;
+  return { name: nameWords(passport.name), animal: passport.animal, age: passport.age, stamps: [...passport.stamps] };
+}
+
 /** The age group a site goes by when it already holds one and a link brings another: always the younger. A device
  * that was a child's stays a child's until a passport is opened with its PIN on malign.io (`unlocked`).
  * @param {unknown} held @param {unknown} arriving @param {boolean} [unlocked] @returns {AgeGroup | null} */

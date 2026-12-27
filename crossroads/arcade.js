@@ -2,6 +2,7 @@ import { byId as $, move, svg } from './launchpad.js';
 import { createRun } from './meteor-run.js';
 import { homecoming, openDoors } from './homecoming.js';
 import { openTour } from './tour.js';
+import { earn } from './passport-badges.js';
 
 // The round is always played, and Skip flight goes straight to the landing on Earth. The only way out of it is a door
 // on the landing screen or Back to Mars.
@@ -110,6 +111,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
     tour?.stop();
     tour=openTour($('tour'),box,{age,still,larger,doors,stops,signal:controls.signal,leave:back,menu});
+    earn('landed');
     radio.textContent=won?'You guided the Nikola Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
   }

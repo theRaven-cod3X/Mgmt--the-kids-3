@@ -2,7 +2,7 @@
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passport with the PIN's salted lock, kept only
 // after the visitor chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
-import { ageToTrust, safePassport } from './passport-core.js';
+import { addStamp, ageToTrust, safePassport } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -35,6 +35,14 @@ export function keepPassport(passport, { salt, lock }, box = own()) {
   const safe = safePassport(passport);
   if (!safe || !box) return false;
   try { box.setItem(PASSPORT, JSON.stringify({ passport: safe, salt, lock })); return true; } catch { return false; }
+}
+
+/** Add a stamp to the kept passport, under the same lock. @param {import('./passport-core.js').Stamp} stamp @param {Box | null} [box]
+ * @returns {boolean} whether the stamp is new and was kept; false without a passport */
+export function stampKept(stamp, box = own()) {
+  const kept = keptPassport(box);
+  if (!kept || kept.passport.stamps.includes(stamp)) return false;
+  return keepPassport(addStamp(kept.passport, stamp), kept, box);
 }
 
 /** Forget me: the passport and the age group both go. @param {Box | null} [box] */

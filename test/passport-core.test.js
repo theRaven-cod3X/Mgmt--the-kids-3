@@ -300,3 +300,43 @@ test('Mars tells a young device which age group it keeps and where to change it,
     for (const agent of ['Mozilla/5.0 (Linux; Android 13; CUBOT NOTE 30) Chrome/140.0 Mobile Safari/537.36', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1']) assert.doesNotMatch(agent, reader, 'a phone always hops');
   }
 });
+
+import { stampKept } from '../crossroads/passport-store.js';
+import { STAMPS } from '../crossroads/passport-core.js';
+
+test('a stamp earned on malign.io goes into the kept passport once, under the same lock, and never without a passport', async () => {
+  const b = box();
+  assert.equal(stampKept('landed', b), false);
+  assert.equal(b.data.size, 0);
+  keepPassport(newPassport({ lang: 'en', age: 'kids', name: [1, 2], animal: 0, element: 'wood' }), await lockFor('1357'), b);
+  assert.equal(stampKept('landed', b), true);
+  assert.equal(stampKept('landed', b), false);
+  const kept = keptPassport(b);
+  assert.deepEqual(kept?.passport.stamps, ['landed']);
+  assert.equal(await opens('1357', kept), true);
+});
+
+test('badges are stamps on the device only: every tour screen gives a known stamp, and nothing is sent, counted or timed', () => {
+  const code = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  const stamps = /** @type {string[]} */ ([...STAMPS]);
+  const art = code.match(/STAMP_ART = Object\.freeze\(\{([^}]+)\}/)?.[1] ?? '';
+  assert.deepEqual([...art.matchAll(/(\w+): \[/g)].map((m) => m[1]), stamps);
+  const tour = code.match(/\(\{ (life: [^}]+) \}\)/)?.[1] ?? '';
+  const given = [...tour.matchAll(/(\w+): '(\w+)'/g)];
+  assert.equal(given.length, 10);
+  for (const [, , stamp] of given) assert.ok(stamps.includes(stamp), stamp);
+  assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|Date\.now|new Date|localStorage|sessionStorage|cookie|streak|score/i);
+});
+
+import { LEDGER_OPEN, ledgerRecord } from '../crossroads/passport-core.js';
+
+test('the public ledger is for grown-ups only, holds nothing that names a device or a person, and is not open', () => {
+  const young = newPassport({ lang: 'sk', age: 'teens', name: [3, 14], animal: 4, element: 'water' });
+  assert.equal(ledgerRecord(young), null);
+  assert.equal(ledgerRecord({ ...young, age: 'kids' }), null);
+  const grown = addStamp(newPassport({ lang: 'sk', age: 'adults', name: [3, 14], animal: 4, element: 'water' }), 'landed');
+  assert.deepEqual(ledgerRecord(grown), { name: nameWords([3, 14]), animal: 4, age: 'adults', stamps: ['landed'] });
+  assert.equal(LEDGER_OPEN, false);
+  for (const file of ['passport.js', 'passport-badges.js', 'passport-steps.js', 'passport-store.js', 'passport-core.js'])
+    assert.doesNotMatch(readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, file);
+});

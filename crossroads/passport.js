@@ -1,7 +1,7 @@
 // Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
-import { AGE_GROUPS, STAMPS, addStamp, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { AGE_GROUPS, STAMPS, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
 import { forget, keepAge, keepPassport, keptAge, keptPassport } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
@@ -165,7 +165,14 @@ function askPin() {
 function open(passport, kept = true) {
   show(0, 'Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    press('Lock', start), press('Forget me', () => sure(passport), 'leave'));
+    press('Lock', start), press('Forget me', () => sure(passport), 'leave'), ...ledger(passport));
+}
+
+/** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.
+ * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+function ledger(passport) {
+  if (!ledgerRecord(passport)) return [];
+  return [make('h3', 'The public ledger', 'pp-ledger'), make('p', 'Grown-ups may one day add their made-up name, animal and stamps to our public ledger. It is not open yet, so nothing is sent.', 'pp-ledger')];
 }
 
 /** @param {import('./passport-core.js').Passport | null} passport the open passport to go back to, or none from the PIN screen */

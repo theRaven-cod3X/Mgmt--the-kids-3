@@ -3,13 +3,13 @@
 // way past it: join the stars of the animal of your year, pick a name card, lock the hatch with four digits.
 // No clock, no points, nothing to lose. The rules are in passport-core.js, the keeping in passport-store.js.
 // The birth date lives only in the three boxes on the screen; nothing here is sent.
-import { AGE_GROUPS, STAMPS, addStamp, fromBirthDate, isYoung, lockFor, nameWords, newPassport, suggestNames, validPin } from './passport-core.js';
+import { AGE_GROUPS, addStamp, fromBirthDate, isYoung, lockFor, nameWords, newPassport, suggestNames, validPin } from './passport-core.js';
 import { keepAge, keepPassport } from './passport-store.js';
 import { calm, cheer, make, SCALE, tone } from './tour-kit.js';
+import { stampRow } from './passport-badges.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
-const STAMP = { builder: ['🚀', 'Rocket'], animal: ['✨', 'Animal'], pilot: ['🪪', 'Name'], landed: ['🌍', 'Landed'] };
 const STARS = 7;
 const ns = 'http://www.w3.org/2000/svg';
 
@@ -103,7 +103,9 @@ export function passportSteps(panel, age, { done, again, back }) {
     drawing.append(lineTo);
     sky.append(drawing);
     let joined = 0;
-    const count = () => { line.textContent = `Tap the stars in their order. ${joined} of ${STARS}.`; };
+    const tally = make('p', 'pass-tally');
+    tally.translate = false;
+    const count = () => { tally.textContent = `${joined} / ${STARS}`; };
     const buttons = points.map(([x, y], i) => {
       const one = press(String(i + 1), () => {
         if (i !== joined) { one.classList.remove('wink'); void one.offsetWidth; one.classList.add('wink'); tone(SCALE[0], .12); return; }
@@ -125,7 +127,7 @@ export function passportSteps(panel, age, { done, again, back }) {
       if (joined === STARS) { setTimeout(animal, calm.matches ? 0 : 650); return; }
       count();
     }
-    show(1, 'Join the stars', '', sky, row(press('Draw it for me', () => { while (joined < STARS) join(); }, 'text-action')));
+    show(1, 'Join the stars', 'Tap the stars in their order.', sky, tally, row(press('Draw it for me', () => { while (joined < STARS) join(); }, 'text-action')));
     buttons[0].classList.add('next');
     count();
   }
@@ -138,8 +140,10 @@ export function passportSteps(panel, age, { done, again, back }) {
     drawing.append(shape);
     sign.setAttribute('aria-hidden', 'true');
     sky.append(drawing, sign);
+    const called = make('p', 'pass-who');
+    called.append(make('b', '', ELEMENT[/** @type {import('./passport-core.js').Element} */ (draft.element)]), ' ', make('b', '', word));
     cheer();
-    show(2, `${ELEMENT[/** @type {import('./passport-core.js').Element} */ (draft.element)]} ${word}`, 'This is your animal. I have forgotten the date.', sky, row(press('Go on', name)));
+    show(2, 'This is your animal', 'I have forgotten the date.', sky, called, row(press('Go on', name)));
     dashes.children[0].className = 'fitted';
     dashes.children[1].className = '';
   }
@@ -209,21 +213,13 @@ export function passportSteps(panel, age, { done, again, back }) {
 
   /** @param {import('./passport-core.js').Passport} passport @param {boolean} kept */
   function ready(passport, kept) {
-    const book = make('div', 'pass-book'), who = make('p', 'pass-who'), sign = make('span', 'pass-icon', passport.animal === null ? '🛸' : ANIMALS[passport.animal][0]), called = make('b', '', nameWords(passport.name)), stamps = make('ul', 'pass-stamps');
+    const book = make('div', 'pass-book'), who = make('p', 'pass-who'), sign = make('span', 'pass-icon', passport.animal === null ? '🛸' : ANIMALS[passport.animal][0]), called = make('b', '', nameWords(passport.name)), stamps = stampRow(passport.stamps);
     sign.setAttribute('aria-hidden', 'true');
     called.translate = false;
     who.append(sign, called);
-    for (const stamp of STAMPS) {
-      const known = STAMP[/** @type {keyof typeof STAMP} */ (stamp)];
-      if (!known) continue;
-      const one = make('li', passport.stamps.includes(stamp) ? 'got' : ''), mark = make('span', '', known[0]);
-      mark.setAttribute('aria-hidden', 'true');
-      one.append(mark, make('span', '', known[1]));
-      stamps.append(one);
-    }
     book.append(who, stamps);
     cheer();
-    show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, row(press('On to the flight', done)));
+    show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, make('p', 'pass-note', 'Fly, play, read and make music with me: each one stamps your passport.'), row(press('On to the flight', done)));
   }
 
   kind();

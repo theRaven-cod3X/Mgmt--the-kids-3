@@ -478,12 +478,20 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 .passport .pass-said { min-height:0; }
 .pass-book { display:grid; gap:.6rem; width:min(24rem,100%); padding:.9rem 1rem; border:2px solid #7BE6C0; border-radius:21px; background:linear-gradient(125deg,#1b2a6b,#151E58); box-shadow:0 4px #267276; }
 .pass-who { display:flex; align-items:center; justify-content:center; gap:.7rem; margin:0; font:600 clamp(1.25rem,2vw,1.6rem) var(--display); }
-.pass-stamps { display:flex; justify-content:center; gap:.5rem; margin:0; padding:.6rem 0 0; list-style:none; border-top:2px dashed #7B94BD; }
-.pass-stamps li { display:grid; justify-items:center; gap:2px; flex:1; font-size:.8rem; color:var(--soft); opacity:.45; }
+.pass-stamps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem .4rem; margin:0; padding:.6rem 0 0; list-style:none; border-top:2px dashed #7B94BD; }
+.pass-stamps li { display:grid; justify-items:center; gap:2px; font-size:.8rem; color:var(--soft); opacity:.45; }
 .pass-stamps li span:first-child { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:2px dashed #8094be; font-size:1.3rem; filter:grayscale(1); }
 .pass-stamps li.got { opacity:1; color:#8BF1C7; }
 .pass-stamps li.got span:first-child { border:2px solid #8BF1C7; background:#10514D; filter:none; rotate:-8deg; }
+.pass-who span:first-child:not(.pass-icon) { font:500 .9rem var(--body, inherit); color:var(--soft); }
+.pass-tally { margin:0; font:600 1rem var(--display); color:var(--gold); }
+.tour-passport { display:grid; justify-items:center; margin:0 auto 1rem; padding-inline:1rem; }
+.tour-passport .pass-book { color:#fff; }
+.pass-earned { position:fixed; z-index:50; inset:auto 12px calc(96px + env(safe-area-inset-bottom)) 12px; margin:0 auto; max-width:24rem; display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.7rem 1rem; border:2px solid #cbffdd; border-radius:18px; background:#10514D; color:#fff; box-shadow:0 4px #0a332f; font:500 1rem Nunito, ui-rounded, system-ui, sans-serif; }
+.pass-earned span:first-child { font-size:1.5rem; }
+.pass-earned b { color:#8BF1C7; }
 @media (prefers-reduced-motion:no-preference) {
+  body:not(.vn-larger) .pass-earned { animation:pass-rise .35s ease-out; }
   body:not(.vn-larger) .pass-star.wink { animation:pass-wink .3s; }
   body:not(.vn-larger) .pass-star.next::before { animation:pass-glow 1.4s ease-in-out infinite alternate; }
   body:not(.vn-larger) .pass-beast { animation:pass-pop .45s ease-out; }
@@ -494,5 +502,6 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 @keyframes pass-wink { 30% { translate:-4px 0; } 70% { translate:4px 0; } }
 @keyframes pass-glow { from { box-shadow:0 0 4px #FFC54955; } }
 @keyframes pass-pop { from { scale:.2; opacity:0; } 70% { scale:1.12; } }
+@keyframes pass-rise { from { translate:0 20px; opacity:0; } }
 @keyframes pass-thump { from { scale:2.2; opacity:0; } }
 @media (max-height:520px) and (orientation:landscape) { .pass-sky { width:min(15rem,100%); } .pass-keys button { min-height:44px; } }
