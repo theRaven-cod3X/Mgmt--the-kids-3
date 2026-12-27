@@ -1,0 +1,180 @@
+// Pip's passport: the rules of the profile a visitor may make on malign.io. It lives only on the visitor's device,
+// behind a PIN, and is never sent. A birth date is asked once to find the animal of that year, its element and the age
+// group, and is not kept: nothing here returns or stores it. With or without a passport, a device keeps one small
+// marker, the age group, so that a child who moves between Pip's sites never lands on a page meant for adults.
+// The marker and the boarding pass name no person and carry no number of their own: they say an age group, never who.
+// No DOM, no storage and no network here: the page that uses this decides where to keep what these functions return.
+import { animalIndex, lunarNewYear, validDate } from './zodiac-calendar.js';
+
+export const AGE_GROUPS = /** @type {const} */ (['kids', 'teens', 'youngadults', 'adults']);
+export const ELEMENTS = /** @type {const} */ (['wood', 'fire', 'earth', 'metal', 'water']);
+export const STAMPS = /** @type {const} */ (['builder', 'animal', 'pilot', 'landed', 'player', 'reader', 'together', 'music']);
+export const LOOKS = /** @type {const} */ (['night', 'cream']);
+/** @typedef {typeof AGE_GROUPS[number]} AgeGroup */
+/** @typedef {typeof ELEMENTS[number]} Element */
+/** @typedef {typeof STAMPS[number]} Stamp */
+/** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], stamps: Stamp[] }} Passport */
+/** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
+
+// Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
+export const NAME_FIRST = Object.freeze(['Comet', 'Meteor', 'Lunar', 'Solar', 'Starry', 'Cosmic', 'Misty', 'Sunny', 'Frosty', 'Cloudy', 'Breezy', 'Golden', 'Silver', 'Sparkly', 'Dreamy', 'Quiet']);
+export const NAME_SECOND = Object.freeze(['Otter', 'Fox', 'Owl', 'Hedgehog', 'Seal', 'Robin', 'Badger', 'Squirrel', 'Turtle', 'Dolphin', 'Sparrow', 'Lynx', 'Beaver', 'Heron', 'Mole', 'Stork']);
+
+const isAge = (/** @type {unknown} */ value) => AGE_GROUPS.includes(/** @type {AgeGroup} */ (value));
+const isElement = (/** @type {unknown} */ value) => ELEMENTS.includes(/** @type {Element} */ (value));
+const isAnimal = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) < 12;
+const isLang = (/** @type {unknown} */ value) => typeof value === 'string' && /^[a-z]{2}$/.test(value);
+const isLook = (/** @type {unknown} */ value) => LOOKS.includes(/** @type {typeof LOOKS[number]} */ (value));
+/** @param {unknown} value @returns {value is Name} */
+const isName = (value) => Array.isArray(value) && value.length === 2 && value.every((n) => Number.isInteger(n) && n >= 0 && n < 16);
+
+/** Under 13, 13 to 17, 18 to 24, 25 and over. @param {number} years whole years @returns {AgeGroup | null} */
+export function ageGroupFor(years) {
+  if (!Number.isInteger(years) || years < 0 || years > 120) return null;
+  return years < 13 ? 'kids' : years < 18 ? 'teens' : years < 25 ? 'youngadults' : 'adults';
+}
+
+/** What Pip learns from a birth date: the animal (Rat 0 to Pig 11), the element of that lunar year and the age group.
+ * The date itself is not in the answer, and the caller must not keep it.
+ * @param {number} year @param {number} month 1 to 12 @param {number} day
+ * @param {{ year: number, month: number, day: number }} today
+ * @returns {{ animal: number, element: Element, age: AgeGroup } | null} null for a date that cannot be a birthday */
+export function fromBirthDate(year, month, day, today) {
+  if (!validDate(year, month, day) || !validDate(today.year, today.month, today.day)) return null;
+  const animal = animalIndex(year, month, day), start = lunarNewYear(year);
+  if (animal === null || !start) return null;
+  const had = today.month > month || (today.month === month && today.day >= day);
+  const age = ageGroupFor(today.year - year - (had ? 0 : 1));
+  if (!age) return null;
+  // The lunar year begins at Chinese New Year. Its element repeats every ten years, two years each: 1984 was wood.
+  const lunar = year - (month < start.month || (month === start.month && day < start.day) ? 1 : 0);
+  return { animal, element: ELEMENTS[Math.floor((((lunar - 4) % 10) + 10) % 10 / 2)], age };
+}
+
+/** @param {Name} name */
+export const nameWords = (name) => `${NAME_FIRST[name[0]]} ${NAME_SECOND[name[1]]}`;
+
+/** Three names to choose from. @param {() => number} [random] a number from 0 up to 1 @returns {Name[]} */
+export function suggestNames(random = Math.random) {
+  /** @type {Name[]} */
+  const out = [];
+  while (out.length < 3) {
+    /** @type {Name} */
+    const name = [Math.floor(random() * 16) % 16, Math.floor(random() * 16) % 16];
+    if (!out.some((one) => one[0] === name[0] || one[1] === name[1])) out.push(name);
+  }
+  return out;
+}
+
+/** @param {{ lang: string, age: AgeGroup, name: Name, animal?: number | null, element?: Element | null, look?: typeof LOOKS[number] }} from @returns {Passport} */
+export function newPassport({ lang, age, name, animal = null, element = null, look = 'night' }) {
+  const made = safePassport({ v: 1, lang, age, animal, element, name, look, stamps: [] });
+  if (!made) throw new RangeError('A passport needs a language, an age group and one of Pip’s names.');
+  return made;
+}
+
+/** Read a passport that was kept on the device. Anything else in it, such as a date, is dropped; a broken one is refused.
+ * @param {unknown} value @returns {Passport | null} */
+export function safePassport(value) {
+  if (!value || typeof value !== 'object') return null;
+  const one = /** @type {Record<string, unknown>} */ (value);
+  if (one.v !== 1 || !isLang(one.lang) || !isAge(one.age) || !isName(one.name) || !Array.isArray(one.stamps)) return null;
+  const whole = isAnimal(one.animal) && isElement(one.element);
+  return {
+    v: 1, lang: /** @type {string} */ (one.lang), age: /** @type {AgeGroup} */ (one.age),
+    animal: whole ? /** @type {number} */ (one.animal) : null, element: whole ? /** @type {Element} */ (one.element) : null,
+    name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
+    stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
+  };
+}
+
+/** A stamp is given once. @param {Passport} passport @param {Stamp} stamp @returns {Passport} */
+export function addStamp(passport, stamp) {
+  if (!STAMPS.includes(stamp)) throw new RangeError('No such stamp.');
+  return passport.stamps.includes(stamp) ? passport : { ...passport, stamps: STAMPS.filter((one) => one === stamp || passport.stamps.includes(one)) };
+}
+
+/** Kids and teenagers: the ones who are never shown a door to an adults' place. @param {unknown} age */
+export const isYoung = (age) => age === 'kids' || age === 'teens';
+
+/** The age group a site goes by when it already holds one and a link brings another: always the younger. A device
+ * that was a child's stays a child's until a passport is opened with its PIN on malign.io (`unlocked`).
+ * @param {unknown} held @param {unknown} arriving @param {boolean} [unlocked] @returns {AgeGroup | null} */
+export function ageToTrust(held, arriving, unlocked = false) {
+  const a = isAge(held) ? /** @type {AgeGroup} */ (held) : null, b = isAge(arriving) ? /** @type {AgeGroup} */ (arriving) : null;
+  if (!a || !b) return a || b;
+  return unlocked ? b : AGE_GROUPS[Math.min(AGE_GROUPS.indexOf(a), AGE_GROUPS.indexOf(b))];
+}
+
+const PASS = /^#pass-([A-Za-z0-9_-]{1,400})$/;
+const toUrl = (/** @type {string} */ text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromUrl = (/** @type {string} */ text) => atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+
+/** The fragment that carries a visitor to the next site. It is never sent to a server. The PIN and the stamps stay behind.
+ * @param {Pass} pass @returns {string} */
+export function packPass(pass) {
+  const safe = readPass('#pass-' + toUrl(JSON.stringify(pass)));
+  if (!safe) throw new RangeError('A boarding pass needs an age group.');
+  return '#pass-' + toUrl(JSON.stringify(safe));
+}
+
+/** Read an arriving boarding pass. Only known fields with known values pass: no text of any kind can ride along.
+ * @param {string} hash location.hash @returns {Pass | null} */
+export function readPass(hash) {
+  const found = PASS.exec(hash);
+  if (!found) return null;
+  /** @type {Record<string, unknown>} */
+  let raw;
+  try { raw = JSON.parse(fromUrl(found[1])); } catch { return null; }
+  if (!raw || typeof raw !== 'object' || !isAge(raw.age)) return null;
+  /** @type {Pass} */
+  const pass = { age: /** @type {AgeGroup} */ (raw.age) };
+  if (isLang(raw.lang)) pass.lang = /** @type {string} */ (raw.lang);
+  if (isAnimal(raw.animal) && isElement(raw.element)) { pass.animal = /** @type {number} */ (raw.animal); pass.element = /** @type {Element} */ (raw.element); }
+  if (isName(raw.name)) pass.name = [raw.name[0], raw.name[1]];
+  if (isLook(raw.look)) pass.look = /** @type {typeof LOOKS[number]} */ (raw.look);
+  if (Number.isInteger(raw.tune) && /** @type {number} */ (raw.tune) >= 0 && /** @type {number} */ (raw.tune) < 16) pass.tune = /** @type {number} */ (raw.tune);
+  return pass;
+}
+
+/** @param {Passport} passport @param {number} [tune] the tune that is playing, if any @returns {Pass} */
+export function passFor(passport, tune) {
+  /** @type {Pass} */
+  const pass = { age: passport.age, lang: passport.lang, name: passport.name, look: passport.look };
+  if (passport.animal !== null && passport.element) { pass.animal = passport.animal; pass.element = passport.element; }
+  if (tune !== undefined) pass.tune = tune;
+  return pass;
+}
+
+// The PIN: four digits. Only a salted, slow fingerprint of it is kept, so the digits are not readable on the device.
+// It keeps family out of each other's passports. It is not a safe against someone who knows the browser's tools.
+const ROUNDS = 100_000;
+const hex = (/** @type {Uint8Array} */ bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+/** @param {unknown} pin @returns {pin is string} */
+export const validPin = (pin) => typeof pin === 'string' && /^\d{4}$/.test(pin);
+
+/** @param {string} pin @param {string} salt 32 hex characters @returns {Promise<string>} */
+async function stretch(pin, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bytes = Uint8Array.from(/** @type {string[]} */ (salt.match(/../g)), (pair) => parseInt(pair, 16));
+  return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes, iterations: ROUNDS }, key, 256)));
+}
+
+/** What to keep in place of the PIN. @param {string} pin @returns {Promise<{ salt: string, lock: string }>} */
+export async function lockFor(pin) {
+  if (!validPin(pin)) throw new RangeError('A PIN is four digits.');
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  return { salt, lock: await stretch(pin, salt) };
+}
+
+/** @param {unknown} pin @param {unknown} kept what lockFor returned @returns {Promise<boolean>} */
+export async function opens(pin, kept) {
+  if (!validPin(pin) || !kept || typeof kept !== 'object') return false;
+  const { salt, lock } = /** @type {Record<string, unknown>} */ (kept);
+  if (typeof salt !== 'string' || !/^[0-9a-f]{32}$/.test(salt) || typeof lock !== 'string' || !/^[0-9a-f]{64}$/.test(lock)) return false;
+  const tried = await stretch(pin, salt);
+  let differ = 0;
+  for (let i = 0; i < lock.length; i++) differ |= tried.charCodeAt(i) ^ lock.charCodeAt(i);
+  return differ === 0;
+}

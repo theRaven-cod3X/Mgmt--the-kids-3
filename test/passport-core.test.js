@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { AGE_GROUPS, NAME_FIRST, NAME_SECOND, addStamp, ageGroupFor, ageToTrust, fromBirthDate, isYoung, lockFor, nameWords, newPassport,
+  opens, packPass, passFor, readPass, safePassport, suggestNames, validPin } from '../crossroads/passport-core.js';
+
+const today = { year: 2026, month: 12, day: 27 };
+
+test('a birth date gives the animal, the element and the age group, and the date is not in the answer', () => {
+  assert.deepEqual(fromBirthDate(2012, 5, 14, today), { animal: 4, element: 'water', age: 'teens' }); // Water Dragon
+  assert.deepEqual(fromBirthDate(1984, 6, 1, today), { animal: 0, element: 'wood', age: 'adults' }); // Wood Rat
+  assert.deepEqual(fromBirthDate(2026, 3, 1, today), { animal: 6, element: 'fire', age: 'kids' }); // Fire Horse
+  // Before Chinese New Year the animal and the element are still last year's: 20 January 2012 is a Metal Rabbit.
+  assert.deepEqual(fromBirthDate(2012, 1, 20, today), { animal: 3, element: 'metal', age: 'teens' });
+  for (const value of Object.values(/** @type {object} */ (fromBirthDate(2012, 5, 14, today)))) assert.notEqual(value, 2012);
+});
+
+test('the age group turns on the birthday itself', () => {
+  assert.equal(fromBirthDate(2013, 12, 27, today)?.age, 'teens');
+  assert.equal(fromBirthDate(2013, 12, 28, today)?.age, 'kids');
+  assert.equal(fromBirthDate(2008, 12, 27, today)?.age, 'youngadults');
+  assert.equal(fromBirthDate(2008, 12, 28, today)?.age, 'teens');
+  assert.equal(fromBirthDate(2001, 12, 27, today)?.age, 'adults');
+  assert.deepEqual([0, 12, 13, 17, 18, 24, 25, 120].map(ageGroupFor), ['kids', 'kids', 'teens', 'teens', 'youngadults', 'youngadults', 'adults', 'adults']);
+});
+
+test('a date that cannot be a birthday is refused', () => {
+  for (const [y, m, d] of [[2027, 1, 1], [2026, 12, 28], [1899, 5, 5], [2012, 2, 30], [2012, 13, 1], [1900, 1, 1]]) {
+    assert.equal(fromBirthDate(y, m, d, today), null, `${y}-${m}-${d}`);
+  }
+  assert.equal(ageGroupFor(-1), null);
+  assert.equal(ageGroupFor(121), null);
+});
+
+test('a name is one of Pip’s made-up names, never typed text', () => {
+  assert.equal(NAME_FIRST.length, 16);
+  assert.equal(NAME_SECOND.length, 16);
+  assert.equal(nameWords([0, 0]), 'Comet Otter');
+  let n = 0;
+  const names = suggestNames(() => (n++ * 0.19) % 1);
+  assert.equal(names.length, 3);
+  assert.equal(new Set(names.map((one) => one[0])).size, 3);
+  assert.equal(new Set(names.map((one) => one[1])).size, 3);
+  assert.throws(() => newPassport({ lang: 'en', age: 'kids', name: 'Anna' }), RangeError);
+});
+
+test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
+  const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', stamps: [] });
+  const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'element', 'lang', 'look', 'name', 'stamps', 'v']);
+  assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
+  for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
+    assert.equal(safePassport(bad), null);
+  }
+  assert.equal(safePassport({ ...passport, element: 'gold' })?.animal, null); // an animal without its element is no card
+});
+
+test('a stamp is given once and the passport before it is left alone', () => {
+  const start = newPassport({ lang: 'en', age: 'adults', name: [0, 0] });
+  const once = addStamp(addStamp(start, 'pilot'), 'builder');
+  assert.deepEqual(once.stamps, ['builder', 'pilot']);
+  assert.equal(addStamp(once, 'pilot'), once);
+  assert.deepEqual(start.stamps, []);
+  assert.throws(() => addStamp(start, 'winner'), RangeError);
+});
+
+test('a site that holds an age group goes by the younger one, until a passport is opened with its PIN', () => {
+  assert.equal(ageToTrust('kids', 'adults'), 'kids');
+  assert.equal(ageToTrust('adults', 'kids'), 'kids');
+  assert.equal(ageToTrust('teens', 'youngadults'), 'teens');
+  assert.equal(ageToTrust(null, 'adults'), 'adults');
+  assert.equal(ageToTrust('teens', 'nonsense'), 'teens');
+  assert.equal(ageToTrust(undefined, undefined), null);
+  assert.equal(ageToTrust('kids', 'adults', true), 'adults');
+  assert.deepEqual(AGE_GROUPS.map(isYoung), [true, true, false, false]);
+});
+
+test('a boarding pass carries only known values, and never the PIN, the stamps or any text', () => {
+  const passport = addStamp(newPassport({ lang: 'cs', age: 'teens', name: [3, 7], animal: 4, element: 'water', look: 'cream' }), 'pilot');
+  const hash = packPass(passFor(passport, 2));
+  assert.match(hash, /^#pass-[A-Za-z0-9_-]+$/);
+  assert.deepEqual(readPass(hash), { age: 'teens', lang: 'cs', animal: 4, element: 'water', name: [3, 7], look: 'cream', tune: 2 });
+  const sly = '#pass-' + Buffer.from(JSON.stringify({ age: 'kids', lang: 'en', name: 'Anna Example', note: '<script>', pin: '1234', stamps: ['pilot'], tune: 99, born: '2012-05-14' })).toString('base64url');
+  assert.deepEqual(readPass(sly), { age: 'kids', lang: 'en' });
+  for (const bad of ['', '#pass-', '#pass-###', '#view-kids', '#pass-' + Buffer.from('{"age":"seniors"}').toString('base64url'), '#pass-' + Buffer.from('[1]').toString('base64url'), '#pass-' + 'A'.repeat(401)]) {
+    assert.equal(readPass(bad), null, bad.slice(0, 20));
+  }
+  assert.throws(() => packPass({ lang: 'en' }), RangeError);
+});
+
+test('the PIN is four digits and only a salted lock of it is kept', async () => {
+  assert.deepEqual(['1234', '0000', '123', '12345', '12a4', 1234, null].map(validPin), [true, true, false, false, false, false, false]);
+  const kept = await lockFor('4821'), again = await lockFor('4821');
+  assert.match(kept.salt, /^[0-9a-f]{32}$/);
+  assert.match(kept.lock, /^[0-9a-f]{64}$/);
+  assert.notEqual(kept.lock, again.lock);
+  assert.doesNotMatch(JSON.stringify(kept), /4821/);
+  assert.equal(await opens('4821', kept), true);
+  assert.equal(await opens('4822', kept), false);
+  assert.equal(await opens('4821', { salt: kept.salt }), false);
+  assert.equal(await opens('4821', null), false);
+  await assert.rejects(lockFor('12'), RangeError);
+});
+
+test('the passport’s rules use no storage, no network and no page: the page that uses them decides', () => {
+  const source = readFileSync(new URL('../crossroads/passport-core.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\.|fetch\(|XMLHttpRequest|navigator\./);
+});
