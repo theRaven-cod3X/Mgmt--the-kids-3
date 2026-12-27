@@ -228,3 +228,23 @@ export function sameBook(from, to) {
   const collections = [/^\/hero(?:es|-[a-z-]+)\.html$/, /^\/muse(?:s|-[a-z-]+)\.html$/, /^\/(?:music|artists)\.html$/];
   return collections.some(book => book.test(here) && book.test(there));
 }
+
+// ---------- the age hop (owner's aim, 27 Dec 2026: a child cannot stumble onto a page for adults) ----------
+// A browser keeps each site's storage apart, so malign.io's age group is unknown on Pip's other sites. A page for
+// adults therefore asks malign.io once a day: it sends the visitor to malign.io/age-answer.html, which sends them
+// straight back with the kept age group after the #. The answer holds the age group alone, or "none". It goes only
+// to Pip's own sites, and no server reads it: a # part never leaves the browser.
+export const AGE_ANSWER = 'https://malign.io/age-answer.html';
+const HOP = /^#pip-age-(kids|teens|youngadults|adults|none)$/;
+
+/** What a page for adults does on arrival.
+ * @param {{ hash: string, kept: string | null, asked: boolean, here: string }} now `here` is the page's address without its #
+ * @returns {{ keep: string, clean: boolean, asked: boolean, go: string }} keep: an age group to keep on this site, or '';
+ *   clean: remove the answer from the address; asked: mark this visit as asked; go: an address to leave for, or '' to stay */
+export function ageHop({ hash, kept, asked, here }) {
+  const answer = HOP.exec(hash)?.[1] || '', young = (/** @type {string | null} */ age) => age === 'kids' || age === 'teens';
+  const keep = young(answer) ? (kept === 'kids' ? 'kids' : answer) : '';
+  if (keep || young(kept)) return { keep, clean: !!answer, asked: true, go: 'https://malign.io/' };
+  if (answer || asked) return { keep: '', clean: !!answer, asked: true, go: '' };
+  return { keep: '', clean: false, asked: true, go: AGE_ANSWER + '?to=' + encodeURIComponent(here) };
+}

@@ -9,7 +9,7 @@ import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { AGES, MATCH, ageHop, marsTopic, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -88,6 +88,18 @@ const THEME = 'pip.theme';
 const XMAS = 'pip.christmas';
 const saved = (/** @type {string} */ k = THEME) => { try { return globalThis.localStorage?.getItem(k); } catch { return null; } };
 const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try { if (v) globalThis.localStorage?.setItem(k, v); else globalThis.localStorage?.removeItem(k); } catch { /* private mode keeps it for the page */ } };
+
+// ---------- the age hop ----------
+// A page for adults (today the grown-ups' bookshop) asks malign.io once a day which age group this device keeps
+// (navigation.js, ageHop). A young answer is kept here too, and a young device goes back to Mars before the page shows.
+if (bookshop) {
+  const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
+  const hop = ageHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname + location.search });
+  keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day and never in a loop
+  if (hop.keep) keep(hop.keep, 'pip.age');
+  if (hop.clean) history.replaceState(null, '', location.pathname + location.search);
+  if (hop.go) location.replace(hop.go);
+}
 /** The holidays, in the visitor's own calendar: 24 to 31 December. @param {Date} d */
 const christmasTime = (d) => d.getMonth() === 11 && d.getDate() >= 24;
 const holidays = (/** @type {Date} */ d) => String(d.getFullYear());
@@ -636,6 +648,10 @@ function showView() {
   const topic = (home && marsTopic(location.hash)) || pageTopic;
   // A step to another view of the same page (#listen) names no age, so the one already chosen stays.
   age = viewFor(native || shopView, page, location.hash) || (tabLinks.length && location.hash ? age : '');
+  // A young device never takes a grown-up view from the address (malign.io/#adults): the view falls back to the
+  // kept age group, so the shop link and the links back to Mars carry no grown-up view to Pip's other sites.
+  const kept = saved('pip.age'), youngDevice = kept === 'kids' || kept === 'teens';
+  if (youngDevice && /adults$|^seniors$/.test(age)) age = kept;
   // Remove the shortcut from both the page and the tab order on a view change.
   if (extraBooks && age !== 'kids') {
     if (document.activeElement === extraBooks) drawer.querySelector('button')?.focus();
@@ -671,7 +687,6 @@ function showView() {
   else if (!location.hash) hideGrown = true;
   // The age group this device keeps (passport-store.js writes it on malign.io) wins over a view asked for in the
   // address: a young device shows no grown-up parts and no grown-up doors, whatever the link says.
-  const kept = saved('pip.age'), youngDevice = kept === 'kids' || kept === 'teens';
   if (youngDevice) hideGrown = true;
   cls.toggle('vn-young-device', youngDevice);
   cls.toggle('vn-no-grown', hideGrown);

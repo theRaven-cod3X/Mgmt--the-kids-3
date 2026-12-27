@@ -169,9 +169,47 @@ test('a device that keeps a young age group is offered no grown-up path, door or
   assert.match(home, /const youngDevice = \['kids', 'teens'\]\.includes\(keptAge\(\) \|\| ''\);\nexport const PATHS = youngDevice \? EVERY_PATH\.filter\(\(p\) => p\.key === 'kids' \|\| p\.key === 'teens'\) : EVERY_PATH;/);
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
-    assert.match(shell, /const kept = saved\('pip\.age'\), youngDevice = kept === 'kids' \|\| kept === 'teens';\n  if \(youngDevice\) hideGrown = true;/, site);
+    assert.match(shell, /const kept = saved\('pip\.age'\), youngDevice = kept === 'kids' \|\| kept === 'teens';/, site);
+    assert.match(shell, /if \(youngDevice\) hideGrown = true;/, site);
     for (const door of ['Forum', 'DAO', 'Senate', 'Treasury', 'Tokenomics', 'Wallet']) assert.match(shell.match(/const GROWN_DOORS = \[.*\];/)?.[0] || '', new RegExp(`'${door}'`), door);
     const css = readFileSync(new URL(`../${site}/shell.css`, import.meta.url), 'utf8');
     assert.match(css, /body\.vn-young-device :is\(\[data-age="youngadults"\], \[data-age="adults"\], \[data-grown-door\], #vn-view-why\) \{ display: none !important; \}/, site);
+  }
+});
+
+// ---------- the age hop (navigation.js) ----------
+import { AGE_ANSWER, ageHop } from '../crossroads/navigation.js';
+import { PIP_HOSTS, ageAnswer } from '../crossroads/passport-core.js';
+
+test('malign.io tells the kept age group to Pip’s own sites only, and nothing but the age group', () => {
+  const ask = (/** @type {string} */ to) => '?to=' + encodeURIComponent(to);
+  assert.equal(ageAnswer(ask('https://shop.gameoflife.digital/catalogue.html?slow=1#x'), 'kids'), 'https://shop.gameoflife.digital/catalogue.html?slow=1#pip-age-kids');
+  assert.equal(ageAnswer(ask('https://gameoflife.digital/'), null), 'https://gameoflife.digital/#pip-age-none');
+  assert.equal(ageAnswer(ask('https://malign.shop/'), '<b>'), 'https://malign.shop/#pip-age-none');
+  for (const to of ['https://example.com/', 'http://malign.shop/', 'https://malign.shop.example.com/', 'https://user@malign.shop/', 'https://malign.shop:8443/', 'javascript:alert(1)', '//example.com', ''])
+    assert.equal(ageAnswer(ask(to), 'adults'), null, to);
+  assert.equal(ageAnswer('', 'adults'), null);
+  for (const host of PIP_HOSTS) assert.match(host, /^(?:[a-z]+\.)?(?:malign\.(?:io|me|tech|shop)|gameoflife\.digital)$/);
+  const page = readFileSync(new URL('../crossroads/age-answer.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /fetch\(|sendBeacon|XMLHttpRequest|document\.cookie|setItem/, 'the answer page keeps nothing and sends nothing');
+});
+
+test('a page for adults asks once a day, keeps a young answer and sends a young device back to Mars', () => {
+  const here = 'https://shop.gameoflife.digital/catalogue.html';
+  assert.deepEqual(ageHop({ hash: '', kept: null, asked: false, here }), { keep: '', clean: false, asked: true, go: AGE_ANSWER + '?to=' + encodeURIComponent(here) });
+  assert.deepEqual(ageHop({ hash: '', kept: null, asked: true, here }), { keep: '', clean: false, asked: true, go: '' }, 'asked already: stay, no loop');
+  assert.deepEqual(ageHop({ hash: '#pip-age-none', kept: null, asked: true, here }), { keep: '', clean: true, asked: true, go: '' });
+  assert.deepEqual(ageHop({ hash: '#pip-age-adults', kept: null, asked: false, here }), { keep: '', clean: true, asked: true, go: '' }, 'an answer is never asked again');
+  for (const age of ['kids', 'teens']) {
+    assert.deepEqual(ageHop({ hash: '#pip-age-' + age, kept: null, asked: true, here }), { keep: age, clean: true, asked: true, go: 'https://malign.io/' });
+    assert.equal(ageHop({ hash: '', kept: age, asked: false, here }).go, 'https://malign.io/', 'a young age kept here needs no hop');
+    assert.equal(ageHop({ hash: '#pip-age-adults', kept: age, asked: true, here }).go, 'https://malign.io/', 'an older answer never lifts a young age');
+  }
+  assert.equal(ageHop({ hash: '#pip-age-teens', kept: 'kids', asked: true, here }).keep, 'kids', 'the younger age stays');
+  assert.equal(ageHop({ hash: '#pip-age-kids<script>', kept: null, asked: true, here }).keep, '');
+  for (const site of ['crossroads', 'playground']) {
+    const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
+    assert.match(shell, /if \(bookshop\) \{\n  const today = /, site);
+    assert.match(shell, /if \(hop\.go\) location\.replace\(hop\.go\);/, site);
   }
 });

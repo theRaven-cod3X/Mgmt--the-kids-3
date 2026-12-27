@@ -178,3 +178,17 @@ export async function opens(pin, kept) {
   for (let i = 0; i < lock.length; i++) differ |= tried.charCodeAt(i) ^ lock.charCodeAt(i);
   return differ === 0;
 }
+
+// ---------- the age hop's answer (the asking side is ageHop in navigation.js) ----------
+/** Pip's own sites: the only places malign.io tells the age group to. */
+export const PIP_HOSTS = ['malign.io', 'malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech', 'gameoflife.digital', 'shop.gameoflife.digital'];
+
+/** Where malign.io sends the visitor back to, with the age group it keeps. Null for any address that is not Pip's.
+ * @param {string} search the answer page's own query (?to=…) @param {string | null} kept @returns {string | null} */
+export function ageAnswer(search, kept) {
+  let to;
+  try { to = new URL(new URLSearchParams(search).get('to') || ''); } catch { return null; }
+  if (to.protocol !== 'https:' || !PIP_HOSTS.includes(to.hostname) || to.username || to.password || to.port) return null;
+  to.hash = 'pip-age-' + (AGE_GROUPS.some((age) => age === kept) ? kept : 'none');
+  return to.href;
+}
