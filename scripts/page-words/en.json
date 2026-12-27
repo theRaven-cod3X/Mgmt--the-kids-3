@@ -471,6 +471,7 @@
  ],
  "Sound on": [
   "crossroads/beat.js",
+  "crossroads/passport.js",
   "crossroads/tour.js"
  ],
  "Sound is unavailable. The round works without it.": [
@@ -2551,6 +2552,7 @@
  "Sound off": [
   "crossroads/beat.js",
   "crossroads/music.html",
+  "crossroads/passport.js",
   "crossroads/tour-toys.js",
   "crossroads/tour.js"
  ],
@@ -8944,6 +8946,12 @@
   "crossroads/passport.js"
  ],
  "The Pig stopped for a snack and a nap and still arrived. There is always room for the last one.": [
+  "crossroads/passport.js"
+ ],
+ "Word traveller": [
+  "crossroads/passport-badges.js"
+ ],
+ "Badge sound": [
   "crossroads/passport.js"
  ]
 }

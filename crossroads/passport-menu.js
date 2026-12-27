@@ -1,7 +1,7 @@
 // The passport button in the bar at the top (shell.js) opens this: the pilot's made-up name, animal and age group,
 // every stamp there is to earn with the earned ones in colour, and the way to the passport page. It reads the passport
 // kept on this device and sends nothing. Without a passport it says so and offers to make one.
-import { nameWords, opens } from './passport-core.js';
+import { nameWords, opens, spokeAnother } from './passport-core.js';
 import { MOST_PILOTS, metKept, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
 import { ANIMAL_ART, earn, hideStar, isStamp, stampBook } from './passport-badges.js';
 
@@ -130,6 +130,8 @@ document.addEventListener('pip-played', (event) => {
 });
 // The music page already says when a tune starts (music.js): that is its game.
 document.addEventListener('pip-tune-start', () => { if (location.pathname.endsWith('/music.html')) earn('music'); });
+// A pilot who flies in another language than the one their passport was made in is a word traveller.
+{ const kept = keptPassport(); if (kept && spokeAnother(kept.passport, document.documentElement.lang || 'en')) earn('words'); }
 // One small star hides on some pages for a pilot to find (passport-badges.js).
 hideStar(location.pathname);
 document.addEventListener('pip-passport', (event) => { if (/** @type {CustomEvent<unknown>} */ (event).detail === 'made') hideStar(location.pathname); });

@@ -5,10 +5,10 @@
 // A visitor without a passport earns nothing and is told nothing.
 import { HIDDEN, INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
 import { foundKept, keptPassport, stampKept } from './passport-store.js';
-import { make } from './tour-kit.js';
+import { SCALE, make, tone } from './tour-kit.js';
 
 /** The picture and the name of each stamp, in the passport's order. */
-export const STAMP_ART = Object.freeze({ builder: ['🚀', 'Builder'], animal: ['✨', 'My animal'], pilot: ['🪪', 'Pilot'], thinker: ['🧠', 'Thinker'], flyer: ['🐦', 'Flyer'], landed: ['🌍', 'Landed'], life: ['🟩', 'Game of Life'], games: ['🎮', 'Pip’s games'], beat: ['🐾', 'Bonnie’s Beat'], family: ['💛', 'Balanced Family'], quiz: ['❓', 'Pip’s AI alignment quiz'], journey: ['🛰️', 'Pip’s journey'], shop: ['💡', 'Shop'], books: ['📚', 'Books'], heroes: ['⭐', 'Heroes'], music: ['🎵', 'Music'], dao: ['🏛️', 'Senate'] });
+export const STAMP_ART = Object.freeze({ builder: ['🚀', 'Builder'], animal: ['✨', 'My animal'], pilot: ['🪪', 'Pilot'], thinker: ['🧠', 'Thinker'], flyer: ['🐦', 'Flyer'], landed: ['🌍', 'Landed'], life: ['🟩', 'Game of Life'], games: ['🎮', 'Pip’s games'], beat: ['🐾', 'Bonnie’s Beat'], family: ['💛', 'Balanced Family'], quiz: ['❓', 'Pip’s AI alignment quiz'], journey: ['🛰️', 'Pip’s journey'], shop: ['💡', 'Shop'], books: ['📚', 'Books'], heroes: ['⭐', 'Heroes'], music: ['🎵', 'Music'], words: ['🗺️', 'Word traveller'], dao: ['🏛️', 'Senate'] });
 export const ANIMAL_ART = Object.freeze(['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖']);
 
 /** The stamps a pilot of this age can earn: the young never see the Senate's. @param {unknown} age */
@@ -30,7 +30,7 @@ export function stampRow(got, list = STAMPS) {
 }
 
 /** Where the game of a stamp is played in full; the others are on Mars and in the landing tour. */
-export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html#tap', journey: 'roadmap.html#next-title', heroes: 'heroes.html' }));
+export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html#tap', journey: 'roadmap.html#next-title', heroes: 'heroes.html', words: 'index.html' }));
 
 const MEDAL = { bronze: ['🥉', 'Bronze'], silver: ['🥈', 'Silver'], gold: ['🥇', 'Gold'] };
 
@@ -98,11 +98,15 @@ export function passportCard() {
   return book;
 }
 
+/** Five short notes, made on the device. Nothing is fetched. A browser plays them only after a tap on the page. */
+export function badgeSound() { [0, 2, 4, 7, 8].forEach((note, i) => setTimeout(() => tone(SCALE[note], .18), i * 110)); }
+
 /** Earn a stamp. Says so once, in a small note that leaves by itself, inside the open dialog if there is one, and
  * tells the bar at the top, whose passport button hops.
  * @param {import('./passport-core.js').Stamp} stamp @returns {boolean} whether it is new */
 export function earn(stamp) {
   if (!stampKept(stamp)) return false;
+  if (keptPassport()?.passport.sound) badgeSound();
   const home = document.querySelector('dialog[open]:last-of-type') || document.body;
   let notes = home.querySelector(':scope > .pass-notes');
   if (!notes) { notes = make('div', 'pass-notes'); home.append(notes); }

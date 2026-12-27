@@ -49,9 +49,9 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', found: [], mark: '0000000000000000', met: [], stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'sound', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -552,7 +552,7 @@ test('the grown-ups’ corner says what the device keeps, and every field of a p
   assert.match(page, /This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock\. Nothing else\./);
   assert.match(page, /Nothing is sent\. There is no account, no tracking and no advertising\./);
   // A new field in the passport must be one the corner's first sentence covers: change both together.
-  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'sound', 'stamps', 'v', 'wear']);
 });
 
 test('Pip tells one approved story for each of the twelve animals, and says first that it is not about the child', () => {
@@ -561,4 +561,20 @@ test('Pip tells one approved story for each of the twelve animals, and says firs
   for (const animal of ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']) assert.match(list, new RegExp(`The ${animal} `));
   assert.match(page, /This is an old story about a race across a river\. It is about the animals, not about you\./);
   assert.doesNotMatch(list, /\byou are\b|\byou will\b|lucky|unlucky|destiny|fortune/i);
+});
+
+test('a word traveller flies in another language than the passport was made in, and the badge sound is off until turned on', async () => {
+  const core = await import('../crossroads/passport-core.js');
+  const passport = core.newPassport({ lang: 'sk', age: 'kids', name: [0, 0] });
+  assert.equal(core.spokeAnother(passport, 'sk'), false);
+  assert.equal(core.spokeAnother(passport, 'sk-SK'), false);
+  assert.equal(core.spokeAnother(passport, 'en'), true);
+  assert.ok(core.YOUNG_STAMPS.includes('words') && !core.INTRO_STAMPS.includes('words'));
+  assert.deepEqual([core.YOUNG_STAMPS.length, core.STAMPS.length], [17, 18]);
+  assert.equal(passport.sound, false);
+  assert.equal(core.withSound(passport, true).sound, true);
+  assert.equal(core.safePassport({ ...passport, sound: 'yes' })?.sound, false);
+  assert.equal('sound' in core.ledgerRecord(core.withSound({ ...passport, age: 'adults' }, true)), false);
+  const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(badges, /new Audio\(|fetch\(|\.mp3|\.ogg|\.wav/);
 });

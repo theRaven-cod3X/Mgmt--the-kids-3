@@ -10,7 +10,7 @@ export const AGE_GROUPS = /** @type {const} */ (['kids', 'teens', 'youngadults',
 export const ELEMENTS = /** @type {const} */ (['wood', 'fire', 'earth', 'metal', 'water']);
 // One stamp for each small game on malign.io: the three of the passport, Pip's six questions, the flight, the landing,
 // then one for each screen of the landing tour. The Senate's is for grown-ups only (YOUNG_STAMPS leaves it out).
-export const STAMPS = /** @type {const} */ (['builder', 'animal', 'pilot', 'thinker', 'flyer', 'landed', 'life', 'games', 'beat', 'family', 'quiz', 'journey', 'shop', 'books', 'heroes', 'music', 'dao']);
+export const STAMPS = /** @type {const} */ (['builder', 'animal', 'pilot', 'thinker', 'flyer', 'landed', 'life', 'games', 'beat', 'family', 'quiz', 'journey', 'shop', 'books', 'heroes', 'music', 'words', 'dao']);
 export const INTRO_STAMPS = STAMPS.slice(0, 6);
 export const YOUNG_STAMPS = STAMPS.filter((stamp) => stamp !== 'dao');
 export const LOOKS = /** @type {const} */ (['night', 'cream']);
@@ -20,7 +20,7 @@ export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', '
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], found: typeof HIDDEN[number][], mark: string, met: number[], stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], stamps: Stamp[] }} Passport */
 /** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
 
 // Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
@@ -106,6 +106,7 @@ export function safePassport(value) {
     name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
     cover: isCover(one.cover) ? /** @type {typeof COVERS[number]} */ (one.cover) : 'blue',
     wear: isWear(one.wear) ? /** @type {typeof WEARS[number]} */ (one.wear) : 'none',
+    sound: one.sound === true, // five notes for a new stamp: off until its pilot turns it on
     met: Array.from({ length: 12 }, (_, animal) => animal).filter((animal) => Array.isArray(one.met) && one.met.includes(animal)),
     mark: isMark(one.mark) ? /** @type {string} */ (one.mark) : NO_MARK,
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
@@ -143,6 +144,13 @@ export function withWear(passport, wear) {
   if (!isWear(wear)) throw new RangeError('No such thing to wear.');
   return { ...passport, wear };
 }
+
+/** Turn the five notes for a new stamp on or off. @param {Passport} passport @param {boolean} sound @returns {Passport} */
+export const withSound = (passport, sound) => ({ ...passport, sound: sound === true });
+
+/** The stamp for flying in another language than the one the passport was made in.
+ * @param {Passport} passport @param {string} now the page's language @returns {boolean} */
+export const spokeAnother = (passport, now) => { const code = now.slice(0, 2).toLowerCase(); return isLang(code) && code !== passport.lang; };
 
 /** A medal for a third, two thirds and all of the stamps a pilot can earn. It is never taken back and nothing is timed.
  * @param {number} got @param {number} all @returns {'bronze' | 'silver' | 'gold' | null} */
