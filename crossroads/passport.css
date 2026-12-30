@@ -126,3 +126,18 @@ body.rv.rv[data-page] .pp button.pp-board:disabled { opacity: .55; cursor: not-a
 body.vn-cream .pp label.pp-board-name input { border-color: rgba(53, 23, 63, .5); background: #FFF6E6; color: #2A1638; }
 body.vn-cream .pp p.pp-board-card { border-color: #8A5A00; background: rgba(255, 246, 230, .9); color: #2A1638; }
 @media print { .pp-board { display: none; } }
+/* The pilot's pattern (passport-pattern.js): rings on cream in the cover's colour, readable by night and by day. */
+.pp-pattern { --pp-cover: #2F4BA8; display: block; box-sizing: border-box; width: min(100%, 20rem); margin: 0 auto .8rem; padding: 8px; border: 3px solid var(--pp-cover); border-radius: 24px; background: #FFF6E6; }
+.pp-pattern[data-cover="green"] { --pp-cover: #1F8A5B; }
+.pp-pattern[data-cover="purple"] { --pp-cover: #6B3FB5; }
+.pp-pattern[data-cover="red"] { --pp-cover: #C23B3B; }
+.pp-pattern[data-cover="orange"] { --pp-cover: #C4650C; }
+.pp-pattern path { fill: none; stroke: var(--pp-cover); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.pp-pattern path.bold { stroke-width: 5; }
+.pp-pattern circle { fill: var(--pp-cover); }
+.pp-pattern circle.pp-dot-star { fill: #E39B1C; }
+.pp-pattern circle.pp-dot-animal { fill: #8A2F5C; }
+.pp-pattern.grow g { animation: pp-grow .45s ease-out both; animation-delay: calc(var(--turn) * 110ms); }
+@keyframes pp-grow { from { opacity: 0; transform: scale(.6) rotate(-25deg); } }
+@media (prefers-reduced-motion: reduce) { .pp-pattern.grow g { animation: none; } }
+@media print { .pp-pattern { display: none; } }
