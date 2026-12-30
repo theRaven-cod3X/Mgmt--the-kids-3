@@ -1,14 +1,16 @@
-// Pip's passport, made on Mars between "How old are you?" and the flight, in the page's own look: the same heading,
-// the same three dashes and the same cards as the rocket's parts, under the same sky. Three small games, each with a
-// way past it: join the stars of the animal of your year, pick a name card, lock the hatch with four digits.
-// No clock, no points, nothing to lose. The rules are in passport-core.js, the keeping in passport-store.js.
-// The birth date lives only in the three boxes on the screen; nothing here is sent.
-import { AGE_GROUPS, addStamp, fromBirthDate, isYoung, lockFor, nameWords, newPassport, suggestNames, validPin } from './passport-core.js';
+// Pip's passport, made on Mars before the flight, in the page's own look: the same heading, the same three dashes and
+// the same cards as the rocket's parts, under the same sky. Pip shows his own passport and asks for the pilot's. The
+// pilot tells an age, the zodiac wheel turns to the sign of that year, and three small games follow, each with a way
+// past it: join the stars of the animal, pick a name card, lock the hatch with four digits. After the landing Pip shows
+// both passports (passport-desk.js). No clock, no points, nothing to lose. The rules are in passport-core.js, the
+// keeping in passport-store.js. The age lives only in the box on the screen; no birth date is asked and nothing is sent.
+import { AGE_GROUPS, addStamp, fromAge, isYoung, lockFor, nameStyle, nameWords, newPassport, suggestNames, validPin } from './passport-core.js';
 import { keepAge, keepPassport } from './passport-store.js';
 import { calm, cheer, make, SCALE, tone } from './tour-kit.js';
-import { INTRO_STAMPS, stampRow } from './passport-badges.js';
+import { ANIMAL_ART, INTRO_STAMPS, stampRow } from './passport-badges.js';
+import { ANIMAL_NAMES, pipPassport } from './passport-desk.js';
+import { ELEMENT_ART, zodiacWheel } from './zodiac-wheel.js';
 
-const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const STARS = 7;
 const ns = 'http://www.w3.org/2000/svg';
@@ -22,11 +24,13 @@ export function starsOf(animal) {
 }
 
 /** @param {HTMLElement} panel the page's passport section
- * @param {string | null} age nothing for a pilot Pip does not know: the birth date is asked in place of "How old are you?"
- *   and gives the age group and the star animal. An age group for a pilot who picked it without a date: no date is asked.
- * @param {{ done: (age: import('./passport-core.js').AgeGroup) => void, back: () => void, rebuild?: () => void }} options
- *   done: on to Pip's questions and the flight, as this age group; back: pick the age group by hand; rebuild: the rocket again */
-export function passportSteps(panel, age, { done: onward, back, rebuild }) {
+ * @param {string | null} age nothing for a pilot Pip does not know: the age in years gives the age group and the sign.
+ *   An age group for a pilot who picked one by hand: no age is asked and there is no sign.
+ * @param {{ done: (age: import('./passport-core.js').AgeGroup) => void, back: (how: 'visit' | 'pick') => void, rebuild?: () => void, wanted?: boolean, made?: (passport: import('./passport-core.js').Passport) => void }} options
+ *   done: on to Pip's questions and the flight, as this age group; back: pick the age group by hand, to visit without a
+ *   passport or to make one; rebuild: the rocket again; wanted: the pilot has asked for a passport already;
+ *   made: what follows a new passport on a page without a flight */
+export function passportSteps(panel, age, { done: onward, back, rebuild, wanted = false, made }) {
   const known = AGE_GROUPS.find((group) => group === age) || null, path = known || 'kids';
   const done = () => onward(draft.age);
   /** @type {{ age: import('./passport-core.js').AgeGroup, animal: number | null, element: import('./passport-core.js').Element | null, name: import('./passport-core.js').Name | null }} */
@@ -64,8 +68,13 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
     void play.offsetWidth;
     play.classList.add('pass-arrive');
     tone(SCALE[Math.min(game + 1, SCALE.length - 1)], .25);
+    settle();
+  }
+  /** The heading takes the focus. A tall game starts at its heading, so the keys and the stars are not under the bar; a
+   * short step keeps the sky in view. */
+  function settle() {
+    title.classList.toggle('high', Boolean(play.querySelector('.pass-wheel')));
     title.focus({ preventScroll: true });
-    // A tall game starts at its heading, so the keys and the stars are not under the bar; a short step keeps the sky in view.
     requestAnimationFrame(() => {
       if (panel.getBoundingClientRect().bottom + scrollY > innerHeight - 96) title.scrollIntoView({ block: 'start', behavior: 'instant' });
       else scrollTo({ top: 0, behavior: 'instant' });
@@ -73,38 +82,80 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
   }
   const alert = () => { const said = make('p', 'pass-said'); said.setAttribute('role', 'alert'); return said; };
 
+  /** Pip shows his own passport first and asks for the pilot's. */
   function kind() {
-    show(0, 'Shall I remember you?', 'Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.',
-      cards(card('🪪', 'Make my passport', name), card('👋', 'Just visiting', done)),
-      ...(isYoung(draft.age) ? [] : [make('p', 'pass-note', 'An account online, for grown-ups only, comes later. It will be your own choice.')]),
-      row(press('Change age', known || isYoung(draft.age) ? back : born, 'text-action')));
+    show(0, 'Passports, please!', 'Here is my passport. Let’s make yours, and I will fly us both to Earth.', pipPassport(),
+      make('p', 'pass-note', 'Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.'),
+      cards(card('🪪', 'Make my passport', known ? name : wheel), card('👋', 'Just visiting', known ? done : () => back('visit'))),
+      ...(known ? [row(press('Change age', () => back('pick'), 'text-action'))] : rebuild ? [row(press('Build the rocket', rebuild, 'text-action'))] : []));
   }
 
-  function born() {
-    const boxes = make('div', 'pass-row'), said = alert();
-    /** @param {string} name @param {[string, string][]} options */
-    const pick = (name, options) => {
-      const label = make('label', '', name), list = document.createElement('select');
-      list.append(new Option('', ''), ...options.map(([value, text]) => new Option(text, value)));
-      label.append(list);
-      boxes.append(label);
-      return list;
-    };
-    const now = new Date(), months = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { month: 'long', timeZone: 'UTC' });
-    const day = pick('Day', Array.from({ length: 31 }, (_, i) => [String(i + 1), String(i + 1)]));
-    const month = pick('Month', Array.from({ length: 12 }, (_, i) => [String(i + 1), months.format(Date.UTC(2001, i, 1))]));
-    const year = pick('Year', Array.from({ length: now.getFullYear() - 1900 }, (_, i) => [String(now.getFullYear() - i), String(now.getFullYear() - i)]));
-    show(1, 'Find your star animal', 'When were you born? I look up the animal of your year. Then I forget the date.', boxes, said,
-      row(press('Show me the stars', () => {
-        const found = fromBirthDate(Number(year.value), Number(month.value), Number(day.value), { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
-        if (!found) { said.textContent = 'I cannot find that date. Please choose a day, a month and a year.'; return; }
-        for (const list of [day, month, year]) list.value = ''; // the date is gone from the page as well
-        // The date gives the age group: nobody picks it by hand unless they skip the date. A child's or a teenager's is
-        // kept at once, so another try cannot open the grown-ups' paths; *Forget this* on the passport page undoes it.
-        if (isYoung(found.age)) keepAge(found.age);
-        draft = { ...draft, animal: found.animal, element: found.element, age: found.age };
-        stars();
-      })), row(press('Skip. I will pick my age group', back, 'text-action'), ...(rebuild ? [press('Build the rocket', rebuild, 'text-action')] : [])));
+  /** The age turns the zodiac wheel. A year of birthdays holds one Chinese New Year, so the wheel mostly stops between
+   * two animals, and the pilot says on which side of that day they were born. No date is ever asked. */
+  function wheel() {
+    const round = zodiacWheel(), box = document.createElement('input'), slide = document.createElement('input'), label = make('label', '', 'Your age'), said = alert(), under = make('div', 'pass-play');
+    Object.assign(box, { type: 'number', min: '1', max: '120', inputMode: 'numeric', autocomplete: 'off' });
+    Object.assign(slide, { type: 'range', min: '1', max: '100', value: '30', className: 'pass-slide' });
+    slide.setAttribute('aria-label', 'Your age');
+    label.append(box);
+    round.hub.append(label);
+    slide.addEventListener('input', () => { box.value = slide.value; said.textContent = ''; });
+    box.addEventListener('input', () => { if (box.value) slide.value = box.value; said.textContent = ''; });
+    box.addEventListener('keydown', (event) => { if (event.key === 'Enter') void spin(); });
+    const go = press('Spin the wheel', () => void spin());
+    async function spin() {
+      const now = new Date(), found = box.value === '' || go.disabled ? null : fromAge(Number(box.value), { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+      if (go.disabled) return;
+      if (!found || Number(box.value) < 1) { said.textContent = 'Please write your age in whole years.'; box.focus(); return; }
+      go.disabled = true;
+      box.value = ''; // the age is gone from the page as well
+      slide.value = '30';
+      const unknown = make('span', 'pass-unknown', '?');
+      unknown.setAttribute('aria-hidden', 'true');
+      round.hub.replaceChildren(unknown);
+      under.replaceChildren();
+      line.textContent = '';
+      settle();
+      // A child's or a teenager's age group is kept at once, so another try cannot open the grown-ups' paths; *Forget
+      // this* on the passport page undoes it.
+      if (isYoung(found.age)) keepAge(found.age);
+      draft = { ...draft, age: found.age };
+      await which(found.signs, true);
+    }
+    /** @param {NonNullable<ReturnType<typeof fromAge>>['signs']} signs the ones still possible @param {boolean} [turning] */
+    async function which(signs, turning = false) {
+      const [first, second] = signs;
+      await round.stop(first.animal + (second ? .5 : 0), first.element, turning);
+      if (!play.contains(round.el)) return; // the pilot has gone elsewhere
+      if (!second) { sign(first); return; }
+      round.el.classList.add('asking'); // smaller, so that the two answers are in view
+      const day = make('p', 'pass-day'), date = second.from, speak = document.documentElement.lang || 'en';
+      if (date) day.textContent = new Intl.DateTimeFormat(speak === 'en' ? 'en-GB' : speak, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(date.year, date.month - 1, date.day));
+      day.translate = false;
+      const later = () => void which(signs.slice(1)), likely = signs.reduce((most, one) => one.days > most.days ? one : most);
+      title.textContent = 'The wheel stopped between two animals';
+      line.textContent = 'Chinese New Year lies between them. It was on this day:';
+      under.replaceChildren(day, cards(card(ANIMAL_ART[first.animal], 'My birthday is before it', () => void which([first])), card(ANIMAL_ART[second.animal], 'My birthday is on it or later', later)),
+        row(press('I’m not sure', () => void which([likely]), 'text-action')));
+      settle();
+    }
+    /** @param {import('./passport-core.js').Sign} found */
+    function sign({ animal, element }) {
+      draft = { ...draft, animal, element };
+      const called = make('p', 'pass-who'), icon = make('span', 'pass-icon', ELEMENT_ART[element]);
+      icon.setAttribute('aria-hidden', 'true');
+      round.el.classList.remove('asking');
+      round.hub.replaceChildren(make('span', 'pass-won', ANIMAL_ART[animal]));
+      called.append(icon, make('b', '', ELEMENT[element]), ' ', make('b', '', ANIMAL_NAMES[animal]));
+      title.textContent = 'This is your animal';
+      line.textContent = 'I keep the sign and the age group, not your age.';
+      under.replaceChildren(called, row(press('Go on', stars)));
+      cheer();
+      celebrate();
+      settle();
+    }
+    under.append(slide, said, row(go), row(press('Skip. I will pick my age group', () => back('pick'), 'text-action')));
+    show(1, 'How old are you?', 'Tell me your age and spin the wheel. I remember your sign, never the number.', round.el, under);
   }
 
   // The first game: tap the seven stars in their order and the animal of the year appears. Any star may be tapped;
@@ -137,28 +188,26 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
       lineTo.setAttribute('d', points.slice(0, joined).map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + (joined === STARS ? 'Z' : ''));
       buttons[joined]?.classList.add('next');
       buttons[joined - 1].classList.remove('next');
-      if (joined === STARS) { celebrate(); setTimeout(animal, calm.matches ? 0 : 650); return; }
+      if (joined === STARS) { celebrate(); drawn(); return; }
       count();
     }
-    show(1, 'Join the stars', 'Tap the stars in their order.', sky, tally, row(press('Draw it for me', () => { while (joined < STARS) join(); }, 'text-action')));
+    const help = row(press('Draw it for me', () => { while (joined < STARS) join(); }, 'text-action'));
+    /** The animal wakes up among its stars. */
+    function drawn() {
+      const beast = make('span', 'pass-beast', ANIMAL_ART[/** @type {number} */ (draft.animal)]), go = press('Go on', name);
+      beast.setAttribute('aria-hidden', 'true');
+      for (const one of buttons) one.remove();
+      sky.classList.add('drawn');
+      sky.append(beast);
+      tally.remove();
+      line.textContent = 'Your animal is awake! Its stars will shine over Mars.';
+      cheer();
+      help.replaceChildren(go);
+      go.focus({ preventScroll: true });
+    }
+    show(1, 'Join the stars', 'Tap the stars in their order.', sky, tally, help);
     buttons[0].classList.add('next');
     count();
-  }
-
-  function animal() {
-    const [icon, word] = ANIMALS[/** @type {number} */ (draft.animal)], sky = make('div', 'pass-sky drawn'), drawing = document.createElementNS(ns, 'svg'), shape = document.createElementNS(ns, 'path'), sign = make('span', 'pass-beast', icon);
-    drawing.setAttribute('viewBox', '0 0 300 200');
-    drawing.setAttribute('aria-hidden', 'true');
-    shape.setAttribute('d', starsOf(/** @type {number} */ (draft.animal)).map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + 'Z');
-    drawing.append(shape);
-    sign.setAttribute('aria-hidden', 'true');
-    sky.append(drawing, sign);
-    const called = make('p', 'pass-who');
-    called.append(make('b', '', ELEMENT[/** @type {import('./passport-core.js').Element} */ (draft.element)]), ' ', make('b', '', word));
-    cheer();
-    show(2, 'This is your animal', 'I have forgotten the date.', sky, called, row(press('Go on', known ? name : kind)));
-    dashes.children[0].className = 'fitted';
-    dashes.children[1].className = '';
   }
 
   // The second game: three name cards, dealt again as often as you like.
@@ -177,14 +226,16 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
           go.disabled = false;
           tone(SCALE[4], .15);
         }, '');
-        one.append(make('span', 'pass-first', words[0]), make('span', '', words.slice(1).join(' ')));
+        const { element, animal } = nameStyle(offer), icons = make('span', 'pass-icon', (element ? ELEMENT_ART[element] : '') + (animal === null ? '' : ANIMAL_ART[animal]));
+        icons.setAttribute('aria-hidden', 'true');
+        one.append(icons, make('span', 'pass-first', words[0]), make('span', '', words.slice(1).join(' ')));
         one.translate = false; // Pip's names stay as they are in every language
         one.setAttribute('aria-pressed', 'false');
         return one;
       }));
     };
     deal();
-    show(2, 'Pick a name card', 'I cannot say real names, so I made some up. Nothing is typed.', hand, row(go), row(press('Shuffle the cards', deal, 'text-action')));
+    show(2, 'Pick a name card', 'An element word and an animal word make a name. I mix them from the whole wheel, so a name never tells your year.', hand, row(go), row(press('Shuffle the cards', deal, 'text-action')));
   }
 
   // The third game: the PIN is the code of the rocket's hatch. Four lamps, ten keys, and once more to be sure.
@@ -213,10 +264,10 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
       if (!draft.name) { name(); return; }
       let passport = addStamp(addStamp(newPassport({ lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(), age: draft.age, name: draft.name, animal: draft.animal, element: draft.element }), 'builder'), 'pilot');
       if (passport.animal !== null) passport = addStamp(passport, 'animal');
-      const kept = keepPassport(passport, await lockFor(first));
+      const kept = keepPassport(passport, await lockFor(first), undefined, { add: true });
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'made' }));
       first = typed = '';
-      ready(passport, kept);
+      if (made) made(passport); else ready(passport, kept);
     }
     for (const digit of '123456789') keys.append(press(digit, () => key(digit), ''));
     keys.append(press('Clear', () => { typed = ''; said.textContent = ''; paint(); }, 'pass-wide'), press('0', () => key('0'), ''));
@@ -227,15 +278,15 @@ export function passportSteps(panel, age, { done: onward, back, rebuild }) {
 
   /** @param {import('./passport-core.js').Passport} passport @param {boolean} kept */
   function ready(passport, kept) {
-    const book = make('div', 'pass-book'), who = make('p', 'pass-who'), sign = make('span', 'pass-icon', passport.animal === null ? '🛸' : ANIMALS[passport.animal][0]), called = make('b', '', nameWords(passport.name)), stamps = stampRow(passport.stamps, INTRO_STAMPS);
+    const book = make('div', 'pass-book'), who = make('p', 'pass-who'), sign = make('span', 'pass-icon', passport.animal === null ? '🛸' : ANIMAL_ART[passport.animal]), called = make('b', '', nameWords(passport.name)), stamps = stampRow(passport.stamps, INTRO_STAMPS);
     sign.setAttribute('aria-hidden', 'true');
     called.translate = false;
     who.append(sign, called);
     book.append(who, stamps);
     cheer();
     celebrate();
-    show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, make('p', 'pass-note', 'Fly, play, read and make music with me: each one stamps your passport.'), row(press('On to the flight', done)));
+    show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, make('p', 'pass-note', 'I will show both our passports when we land.'), row(press('On to the flight', done)));
   }
 
-  if (known) kind(); else born();
+  if (known && wanted) name(); else kind();
 }

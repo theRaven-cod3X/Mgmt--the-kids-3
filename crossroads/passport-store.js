@@ -2,7 +2,7 @@
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
 // after a pilot chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
-import { AGE_GROUPS, addStamp, ageToTrust, safePassport, withCover, withFound, withMark, withMet, withSound, withWear } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -113,6 +113,12 @@ export function wearKept(wear, box = own()) {
 export function soundKept(sound, box = own()) {
   const kept = keptPassport(box);
   return kept ? keepPassport(withSound(kept.passport, sound), kept, box) : false;
+}
+
+/** How a grown-up wants the passport kept. It is a wish, kept here; nothing is sent. @param {import('./passport-core.js').Share} share @param {Box | null} [box] @returns {boolean} */
+export function shareKept(share, box = own()) {
+  const kept = keptPassport(box);
+  return kept && (share === 'device' || !isYoung(kept.passport.age)) ? keepPassport(withShare(kept.passport, share), kept, box) : false;
 }
 
 /** Keep a found star with the passport. @param {string} page @param {Box | null} [box] @returns {boolean} whether it is new and was kept */

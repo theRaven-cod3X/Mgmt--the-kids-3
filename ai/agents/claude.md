@@ -520,3 +520,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The first tab of the garden and the workshop hides `.play-intro`, so anything a pilot must see there belongs in the bar.
 - `node scripts/check-pass.cjs [folder]` flies the whole trip with three separate addresses in Chromium.
 - Open: an animal with a young age group still hints at a birth year. The owner decides whether that is fine between the three sites.
+
+## The zodiac passport journey (30 Dec 2026)
+- `fromAge` returns up to three signs: about ten days around some New Years hold two of them. The page asks one question for each border.
+- The wheel's element colours are set in `zodiac-wheel.js`, because `scripts/themes.mjs` turns blue into green for Christmas and water would look like wood.
+- `passport-steps.css` serves Mars and the passport page. The passport page has no `crossroads.css`, so a class from there needs its own line under `#passport-make`.
+- Open: `share` is not connected to the visitors' board. No native speaker has read the new sentences in the 34 languages.

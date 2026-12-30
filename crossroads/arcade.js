@@ -8,8 +8,9 @@ import { earn } from './passport-badges.js';
 // on the landing screen or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
 /** @param {{index: number, place: string, landing: boolean, still: boolean, larger?: boolean, back: () => void, markStage: (step: 3 | 4) => void,
- * age: string, doors: import('./homecoming.js').Doors, stops: Record<string, string>, topic: boolean, menu: () => void}} flight */
-export function playRound({index, place, landing, still, back, markStage, age, doors, stops, topic, menu, larger=false}) {
+ * age: string, doors: import('./homecoming.js').Doors, stops: Record<string, string>, topic: boolean, menu: () => void, control: (box: HTMLElement, signal: AbortSignal) => void}} flight
+ * control: passport control on Earth, for a pilot with a new passport */
+export function playRound({index, place, landing, still, back, markStage, age, doors, stops, topic, menu, control, larger=false}) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
@@ -114,7 +115,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     tour?.stop();
     tour=openTour($('tour'),box,{age,still,larger,doors,stops,signal:controls.signal,leave:back,menu});
     radio.textContent=won?'You guided the Nikola Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
-    if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
+    if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); control(box,controls.signal); }
   }
   // Every flight ends in the same snowdrift, with the same welcome. Hearts change only how the rocket gets there.
   function touchdown() {
