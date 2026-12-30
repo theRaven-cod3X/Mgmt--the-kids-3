@@ -70,3 +70,67 @@ export const planetShelf = {
     return list;
   },
 };
+
+// ---------- the garden's move from malign.me to malign.tech (30 Dec 2026) ----------
+// A browser keeps each site's storage apart, so worlds kept at malign.me have to be carried to malign.tech/garden/ once.
+// They travel after the # of the address, which no server receives (garden-move.js, garden-moved.js). malign.me keeps
+// its own copy until the garden says that it has the parcel, so a trip that breaks off loses nothing.
+const TRIP = 'pip.garden.trip', MOVED = 'pip.garden.moved';
+/** A parcel holds what fits in this many letters, and always one thing at least. The next trip takes the rest. */
+export const PARCEL = 60_000;
+/** The most worlds the garden takes in from a parcel: whatever is already kept, all of an old garden's fit. */
+const MOST_CARRIED = MAX_KEPT * 2;
+/** @typedef {{ worlds: Kept[], planets: import('./saved-planets.js').SavedPlanet[] }} Parcel */
+const word = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+
+/** On malign.me: the next parcel for the garden, as the end of its address, or '' when nothing waits.
+ * @param {string} [place] the place on the page the visitor was going to, kept here until the garden has everything */
+export function packParcel(place = '') {
+  /** @type {Parcel} */
+  const parcel = { worlds: [], planets: [] };
+  let size = 0;
+  const fits = (/** @type {unknown} */ one) => { const more = encodeURIComponent(JSON.stringify(one)).length; if (size && size + more > PARCEL) return false; size += more; return true; };
+  for (const world of keptWorlds()) if (fits(world)) parcel.worlds.push(world);
+  for (const planet of keptPlanets()) if (fits(planet)) parcel.planets.push(planet);
+  if (!size) return '';
+  const id = word();
+  try {
+    localStorage.setItem(TRIP, JSON.stringify({ id, place, worlds: parcel.worlds.map((w) => w.id), planets: parcel.planets.map((p) => p.seed) }));
+  } catch { return ''; }
+  return `#worlds-${id}~${encodeURIComponent(JSON.stringify(parcel))}`;
+}
+
+/** On malign.me: the garden has the parcel with this word on it, so its copy here can go. Any other word changes nothing.
+ * @param {string} id @returns {string | null} the place the visitor was going to, or null for another word */
+export function parcelArrived(id) {
+  try {
+    const trip = JSON.parse(localStorage.getItem(TRIP) || 'null');
+    if (!trip || trip.id !== id) return null;
+    for (const world of trip.worlds) forgetWorld(world);
+    for (const seed of trip.planets) planetShelf.remove(seed);
+    localStorage.removeItem(TRIP);
+    return typeof trip.place === 'string' && /^[\w-]{1,60}$/.test(trip.place) ? trip.place : '';
+  } catch { return null; }
+}
+
+/** In the garden: takes a parcel in, checked piece by piece like a world file. Nothing kept here is replaced.
+ * @param {string} hash @param {(paper: unknown) => boolean} isWorld
+ * @returns {string} the parcel's word when everything in it is kept here, or '' */
+export function unpackParcel(hash, isWorld) {
+  const found = /^#worlds-([a-z0-9]{12})~(.+)$/.exec(hash);
+  if (!found) return '';
+  try {
+    const parcel = JSON.parse(decodeURIComponent(found[2])), here = keptWorlds();
+    const worlds = (Array.isArray(parcel?.worlds) ? parcel.worlds : []).filter((/** @type {any} */ w) => typeof w?.id === 'string' && /^[a-z0-9]{8}$/.test(w.id));
+    // What the garden could not open here, it could not open there either: it is left out, and nobody misses it.
+    const fresh = worlds.filter((/** @type {Kept} */ w) => isWorld(w.paper) && !here.some((k) => k.id === w.id)).map((/** @type {Kept} */ w) => ({ id: w.id, paper: w.paper }));
+    if (here.length + fresh.length > MOST_CARRIED || (fresh.length && !write([...here, ...fresh]))) return '';
+    for (const planet of readPlanets(parcel?.planets).reverse()) if (!keptPlanets().some((p) => p.seed === planet.seed)) planetShelf.save(planet);
+    return found[1];
+  } catch { return ''; }
+}
+
+/** In the garden: whether this device has looked for older worlds at malign.me. It is asked once, ever. */
+export const lookedBack = () => { try { return localStorage.getItem(MOVED) === '1'; } catch { return true; } };
+/** Notes that it has. A browser that keeps nothing says false, and is never sent anywhere. */
+export const lookBack = () => { try { localStorage.setItem(MOVED, '1'); return localStorage.getItem(MOVED) === '1'; } catch { return false; } };

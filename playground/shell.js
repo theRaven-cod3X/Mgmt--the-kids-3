@@ -9,7 +9,7 @@ import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, isMakers, stopPath, marsTopic, landPass, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { AGES, MATCH, isGarden, isMakers, stopPath, marsTopic, landPass, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -18,7 +18,7 @@ const GALLERY = 'https://malign.io/heroes.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const PLACES = [
   ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']], [ARTISTS, '🎧', 'Artists'],
-  ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
+  ['https://malign.tech/garden/', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
   [FAMILY, '💞', 'Family'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
   [GALLERY, '⭐', SHORT['⭐']], ['https://malign.me/makers/muses.html', '✨', SHORT['✨']],
@@ -26,6 +26,8 @@ const PLACES = [
 const cls = document.body.classList;
 const page = stopPath(location.pathname);
 const makers = isMakers(location.hostname, location.pathname);
+// Which of the project's maps belongs here: the makers' pages are for everyone, and the garden keeps the kids' map.
+const mapHost = makers ? 'malign.io' : isGarden(location.hostname, location.pathname) ? 'malign.me' : location.hostname;
 const native = siteView(location.hostname, cls, location.pathname);
 const home = !!document.querySelector('.sky');
 // The separately served catalogue provides its own adult links. Preferences only adjust its layout.
@@ -39,7 +41,7 @@ function currentStop() {
   if (home) return ['Pip on Mars', 'https://malign.io', '🪐'];
   if (page === '/pip-books.html') return ['Pip’s little books', '', '📚'];
   if (/talk\.html$/.test(page)) return ['Pip’s talk corner', '', '💬'];
-  if (cls.contains('kids')) return ['Pip’s garden', 'https://malign.me', '🌱'];
+  if (cls.contains('kids')) return ['Pip’s garden', 'https://malign.tech/garden/', '🌱'];
   if (cls.contains('teens')) return ['Pip’s workshop', 'https://malign.tech', '🔧'];
   if (bookshop) return ['Pip’s bookshop', '', '📚'];
   if (cls.contains('shop')) return [native ? 'Pip’s idea box' : 'Pip’s shop', 'https://malign.shop', '🛍️'];
@@ -94,6 +96,7 @@ if (!reader && (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.inc
   }
   if (hop.go && navigator.onLine !== false && saved('pip.asked') === today) {
     if (!hop.clean) keep(location.search + location.hash, 'pip.place'); // until the answer is back, a moment later
+    document.documentElement.dataset.leaving = ''; // the garden's own trip waits (garden-move.js)
     location.replace(hop.go);
   }
 }
@@ -217,7 +220,7 @@ if (ownMap) {
   }
 }
 // Only the separately served adult catalogue supplies a map with adult topics.
-const raven = bookshop ? null : el('a', { href: ravenMap(makers ? 'malign.io' : location.hostname, age), rel: 'noreferrer',
+const raven = bookshop ? null : el('a', { href: ravenMap(mapHost, age), rel: 'noreferrer',
   title: 'Raven project map, roadmap and author' }, ['Raven map']);
 if (raven) {
   route.append(raven);
@@ -493,9 +496,9 @@ const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign
   : page === '/artists.html' ? [['🪐 Mars', 'https://malign.io'], ['🎵 Heart and Soul', MUSIC], [title, '']]
   : !native && /\/(heroes|muses|music|map|roadmap|community)\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], [`${where[2]} ${where[0]}`, '']]
   : bookshop ? [['🪐 Mars', 'https://malign.io'], ['📚 Bookshop', '']]
-  : native && (cls.contains('shop') || cls.contains('community')) ? [native === 'kids' ? ['🌱 Pip’s garden', 'https://malign.me'] : ['🔧 Pip’s workshop', 'https://malign.tech'], [where[0], '']]
-  : page === '/pip-books.html' ? [['🌱 Pip’s garden', 'https://malign.me'], ['📚 Books', '']]
-  : /kids-talk\.html$/.test(page) ? [['🌱 Pip’s garden', 'https://malign.me'], ['💬 Talk corner', '']]
+  : native && (cls.contains('shop') || cls.contains('community')) ? [native === 'kids' ? ['🌱 Pip’s garden', 'https://malign.tech/garden/'] : ['🔧 Pip’s workshop', 'https://malign.tech'], [where[0], '']]
+  : page === '/pip-books.html' ? [['🌱 Pip’s garden', 'https://malign.tech/garden/'], ['📚 Books', '']]
+  : /kids-talk\.html$/.test(page) ? [['🌱 Pip’s garden', 'https://malign.tech/garden/'], ['💬 Talk corner', '']]
   : /teens-talk\.html$/.test(page) ? [['🔧 Pip’s workshop', 'https://malign.tech'], ['💬 Talk corner', '']] : [];
 const main = document.querySelector('main');
 if (trail.length && main) main.prepend(el('nav', { class: 'vn-crumbs', 'aria-label': 'You are here' }, [el('ol', {}, trail.map(([words, href]) =>
@@ -707,7 +710,7 @@ function showView() {
   }
   // Teenagers play the arcade in their own workshop; the garden keeps the gentler rounds.
   for (const [a, game] of games) a.href = age === 'teens' && game.teens || game.href;
-  const mapURL = ravenMap(makers ? 'malign.io' : location.hostname, age);
+  const mapURL = ravenMap(mapHost, age);
   raven?.setAttribute('href', mapURL);
   // A shop map can point at #ideas. Resolve the roadmap from the same fixed edition without that fragment.
   for (const link of document.querySelectorAll('a[data-raven-roadmap]')) {

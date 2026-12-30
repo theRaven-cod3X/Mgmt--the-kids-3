@@ -13,7 +13,7 @@ const read = (/** @type {string} */ f) => readFileSync(path.join(ROOT, f), 'utf8
 test('every site has its community page, and the sites link to it', () => {
   for (const page of ['crossroads/community.html', 'playground/community.html', 'public/community.html']) assert.ok(existsSync(path.join(ROOT, page)), page);
   for (const page of ['playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'crossroads/index.html', 'crossroads/roadmap.html', 'public/books.html', 'public/codes.html']) {
-    assert.match(read(page), /href="community\.html"/, page);
+    assert.match(read(page), page === 'playground/kids.html' ? /href="https:\/\/malign\.me\/community\.html"/ : /href="community\.html"/, page);
   }
   assert.match(read('public/sw.js'), /'community\.html', 'community\.js'/);
 });

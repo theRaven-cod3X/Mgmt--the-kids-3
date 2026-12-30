@@ -8,7 +8,7 @@ export const sites = [
   { key: 'crossroads', host: 'raven.malign.io', name: 'Mars', home: 'https://malign.io/', view: '', mail: 'info@malign.io',
     stops: ['music', 'garden', 'workshop', 'books', 'family', 'heroes', 'ideas', 'journey'],
     welcome: { title: 'Where shall we go first?', text: 'Follow Raven to music, stories and places to play.', first: 'music' } },
-  { key: 'garden', host: 'raven.malign.me', name: 'Garden', home: 'https://malign.me/', view: 'kids', mail: 'info@malign.me',
+  { key: 'garden', host: 'raven.malign.me', name: 'Garden', home: 'https://malign.tech/garden/', view: 'kids', mail: 'info@malign.me',
     stops: ['garden', 'animals', 'music', 'books', 'family', 'talk', 'ideas', 'journey'],
     welcome: { title: 'Who shall we visit first?', text: 'Visit an animal, find a little book or listen to a tune.', first: 'animals' } },
   { key: 'workshop', host: 'raven.malign.tech', name: 'Workshop', home: 'https://malign.tech/', view: 'teens', mail: 'info@malign.tech',
@@ -70,13 +70,13 @@ export function stopFor(site, key) {
       name: 'Garden', question: 'Can three seeds dance?',
       line: 'Draw three green squares in a row. Wake them up and watch which ones move. This little pattern is called a blinker.',
       activity: 'Try one more step. When does your first picture come back?',
-      action: 'Plant a pattern', href: 'https://malign.me/'
+      action: 'Plant a pattern', href: 'https://malign.tech/garden/'
     },
     animals: {
       name: 'Animals', question: 'Which seed will you plant?',
       line: 'Twelve animals brought a seed to the garden. Each seed starts a different little world.',
       activity: 'Pick two animals. Which world changes more after one step?',
-      action: 'Meet the animals', href: 'https://malign.me/#seeds-title'
+      action: 'Meet the animals', href: 'https://malign.tech/garden/#seeds-title'
     },
     workshop: {
       name: 'Workshop', question: 'Can a pattern travel?',

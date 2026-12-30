@@ -114,7 +114,7 @@ export function bookFilename(key) {
 // kids, the workshop for teenagers, and the shop where kids bring ideas.
 // forum and wiki: the community home (decided 15 Dec 2026), Discourse and MediaWiki on the same server, for adults
 // only (deploy/COMMUNITY.md). Only the adults' game links to them: never the kids', the teenagers' or the shop's pages.
-export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital', kids: 'https://malign.me', teens: 'https://malign.tech', shop: 'https://malign.shop',
+export const SITES = { crossroads: 'https://malign.io', crypto: 'https://gameoflife.digital', kids: 'https://malign.me', garden: 'https://malign.tech/garden/', teens: 'https://malign.tech', shop: 'https://malign.shop',
   raven: 'https://raven.gameoflife.digital', ravenLarge: 'https://crypto.gameoflife.digital',
   forum: 'https://forum.gameoflife.digital', wiki: 'https://wiki.gameoflife.digital' };
 // Turn on once deploy/community-setup.sh has run and the forum and wiki answer: until then the game shows no links to them,

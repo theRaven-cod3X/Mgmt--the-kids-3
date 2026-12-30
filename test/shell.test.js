@@ -49,7 +49,7 @@ test('the garden and the workshop speak the game’s words', () => {
 
 test('who’s flying? four ages on every site; young adults and adults only ever through Mars', () => {
   const js = read('playground/shell.js');
-  assert.deepEqual(AGES.map(({ key }) => [key, MATCH.home[key][0]]), [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['youngadults', 'https://malign.io/#youngadults'], ['adults', 'https://malign.io/#adults']]);
+  assert.deepEqual(AGES.map(({ key }) => [key, MATCH.home[key][0]]), [['kids', 'https://malign.tech/garden/'], ['teens', 'https://malign.tech'], ['youngadults', 'https://malign.io/#youngadults'], ['adults', 'https://malign.io/#adults']]);
   assert.match(js, /a\.key === 'youngadults' \|\| a\.key === 'adults'/, 'a padlock on a kids’ or teens’ page');
   // Mars only lights the path: nothing flies, and nothing opens, until someone taps it.
   const mars = read('crossroads/crossroads.js'), wait = mars.slice(mars.indexOf('function waitOn'), mars.indexOf("addEventListener('hashchange', waitOn)"));
@@ -198,7 +198,7 @@ test('Explore offers the kids’ bookshelf once and removes the shortcut when th
   assert.equal(MATCH.books.kids[0], 'https://malign.me/pip-books.html');
   for (const page of ['kids', 'kids-talk', 'pip-books', 'ideas', 'community']) {
     const map = read('playground/' + page + '.html').split('<nav class="map"')[1].split('</nav>')[0];
-    const builtIn = (map.match(/href="pip-books\.html"/g) || []).length;
+    const builtIn = (map.match(/href="(?:https:\/\/malign\.me\/)?pip-books\.html"/g) || []).length;
     assert.equal(builtIn, ['ideas', 'community'].includes(page) ? 0 : 1, page);
   }
   assert.ok(shell.includes(`!bookshop && native !== 'teens' && !route.querySelector('a[href$="pip-books.html"]')`));
@@ -238,7 +238,7 @@ test('the game site’s community pages: the same view switch, with no script, k
 test('a trail of crumbs on pages under another, and pages in a row turn with the arrow keys or a swipe', () => {
   const js = read('crossroads/shell.js');
   assert.match(js, /el\('nav', \{ class: 'vn-crumbs', 'aria-label': 'You are here' \}/);
-  assert.match(js, /\[\['🌱 Pip’s garden', 'https:\/\/malign\.me'\], \['💬 Talk corner', ''\]\]/, 'the kids’ trail stays in the garden');
+  assert.match(js, /\[\['🌱 Pip’s garden', 'https:\/\/malign\.tech\/garden\/'\], \['💬 Talk corner', ''\]\]/, 'the kids’ trail stays in the garden');
   assert.match(js, /e\.key === 'ArrowLeft'/);
   assert.match(read('crossroads/muse-gaia.html'), /href="https:\/\/malign\.io\/#adults-earth"/);
   assert.match(read('public/patron-earth.html'), /href="https:\/\/malign\.me\/makers\/muse-gaia\.html"/, 'and back again');
@@ -315,7 +315,7 @@ test('direct, shared and new-tab journeys use safe links even before scripts loa
 
 test('shared views keep each return path, including the catalogue and patron destinations through Mars', () => {
   for (const [view, host] of [['kids', 'malign.me'], ['teens', 'malign.tech']]) {
-    assert.equal(returnStop(view)[1], 'https://' + host);
+    assert.equal(returnStop(view)[1], view === 'kids' ? 'https://malign.tech/garden/' : 'https://' + host);
     assert.equal(viewLink('https://malign.io/community.html', view), 'https://' + host + '/community.html');
     assert.equal(viewLink('https://malign.io/music.html', view), 'https://malign.io/music.html#view-' + view);
   }
@@ -385,7 +385,7 @@ test('one visible Pip announcement per entrance and useful local options on the 
 test('the script-free crossroads starts with youth links and a closed adult disclosure', () => {
   const block = read('crossroads/index.html').split('<noscript>')[1].split('</noscript>')[0];
   const [first, more] = block.split('<details>');
-  assert.ok(first.includes('https://malign.me') && first.includes('https://malign.tech'));
+  assert.ok(first.includes('https://malign.tech/garden/') && first.includes('https://malign.tech'));
   assert.doesNotMatch(first, /gameoflife\.digital/);
   assert.match(more, /<summary>[^<]+18\+[^<]*<\/summary>/);
   assert.doesNotMatch(more.split('</details>')[1], /gameoflife\.digital/);

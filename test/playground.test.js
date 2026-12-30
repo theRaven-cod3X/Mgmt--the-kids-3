@@ -54,7 +54,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 // The adult bookshop's whole menu, the same rooms as the game's own.
 const BOOKSHOP = ['#leaderboard', 'forum.html', 'wiki.html', 'chamber.html', 'senate.html', 'patrons.html', 'dao.html#treasury', 'tokenomics.html', 'dao.html#wallet', 'office.html'].map(path => 'https://gameoflife.digital/' + path);
-const ALLOWED = [...BOOKSHOP, 'https://malign.me/makers/muses.html', 'https://malign.io/#adults-earth', 'https://malign.io/heroes.html', 'https://malign.io/map.html', 'https://malign.io/rooftop.html', 'https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#adults-books', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
+const ALLOWED = [...BOOKSHOP, 'https://malign.tech/garden/', 'https://malign.me/kids-talk.html', 'https://malign.me/community.html', 'https://malign.me/makers/muses.html', 'https://malign.io/#adults-earth', 'https://malign.io/heroes.html', 'https://malign.io/map.html', 'https://malign.io/rooftop.html', 'https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#adults-books', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
   'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://gameoflife.digital/dao.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
@@ -72,6 +72,7 @@ const mapLinks = {
   'playground/community.html': [sharedRoad],
   'playground/ideas.html': [sharedRoad],
   'playground/kids.html': [gardenRoad],
+  'playground/garden-moved.html': [gardenRoad],
   'playground/kids-talk.html': [gardenRoad],
   'playground/pip-books.html': [gardenRoad],
   'playground/teens.html': [workshopRoad],
@@ -131,14 +132,14 @@ test('these pages keep nothing and send nothing', () => {
   }
 });
 
-test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, young adults and adults on gameoflife.digital', () => {
+test('every path of the crossroads lands: kids in malign.tech/garden, teenagers on malign.tech, young adults and adults on gameoflife.digital', () => {
   const source = readFileSync(path.join(ROOT, 'crossroads', 'crossroads.js'), 'utf8');
   const paths = [...source.matchAll(/\{ key: '(\w+)', name: '[^']+', who: '[^']+', colour: '#[0-9A-F]{6}', to: (null|'[^']+'), place: '[^']+' \}/g)].map((m) => [m[1], m[2].replace(/'/g, '')]);
-  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['youngadults', 'https://gameoflife.digital/#games'], ['adults', 'https://gameoflife.digital/#games']]);
+  assert.deepEqual(paths, [['kids', 'https://malign.tech/garden/'], ['teens', 'https://malign.tech'], ['youngadults', 'https://gameoflife.digital/#games'], ['adults', 'https://gameoflife.digital/#games']]);
   // and with scripts off, the same places are plain links
   const page = readFileSync(path.join(ROOT, 'crossroads', 'index.html'), 'utf8');
   const plain = page.slice(page.indexOf('<noscript>'), page.indexOf('</noscript>'));
-  for (const address of ['https://malign.me', 'https://malign.tech', 'https://malign.io/rooftop.html', 'https://gameoflife.digital/#games']) assert.ok(plain.includes(`href="${address}"`), address);
+  for (const address of ['https://malign.tech/garden/', 'https://malign.tech', 'https://malign.io/rooftop.html', 'https://gameoflife.digital/#games']) assert.ok(plain.includes(`href="${address}"`), address);
   // a page that comes back from the browser's memory puts Pip back on Mars
   assert.match(source, /addEventListener\('pageshow'/);
 });
@@ -149,7 +150,7 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
   // The child’s roadmap is the garden edition. Never link to the adults’ game.
   const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((href) => !href.startsWith('#'));
-  assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://shop.malign.me', 'kids-talk.html', 'pip-books.html', 'community.html', gardenRoad]);
+  assert.deepEqual(links, ['https://malign.io', 'https://malign.tech/garden/', 'https://malign.tech', 'https://shop.malign.me', 'https://malign.me/kids-talk.html', 'https://malign.me/pip-books.html', 'https://malign.me/community.html', gardenRoad]);
   assert.match(page, /this page sends nothing/);
   assert.match(page, /A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device/);
 });
@@ -259,5 +260,6 @@ test('Pip’s little books: every language and the cats-and-dogs book, files on 
   for (const code of ['ar', 'he', 'fa']) assert.match(page, new RegExp(`lang="${code}" dir="rtl"`), code);
   assert.doesNotMatch(page, /gameoflife\.digital|Unsung.*real name/);
   assert.match(page, /translated with AI help/); assert.match(page, /age badge/);
-  for (const f of ['kids.html', 'kids-talk.html']) assert.match(readFileSync(path.join(ROOT, 'playground', f), 'utf8'), /<a href="pip-books\.html">Books<\/a>/, f);
+  assert.match(readFileSync(path.join(ROOT, 'playground/kids-talk.html'), 'utf8'), /<a href="pip-books\.html">Books<\/a>/);
+  assert.match(readFileSync(path.join(ROOT, 'playground/kids.html'), 'utf8'), /<a href="https:\/\/malign\.me\/pip-books\.html">Books<\/a>/);
 });

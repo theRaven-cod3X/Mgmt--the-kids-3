@@ -72,7 +72,7 @@ async function openOwnBoard(page, kids) {
 
 async function openToy(browser, width, height, kids = false) {
   const { page, phone, errors } = await openLocal(browser, width, height,
-    kids ? 'https://malign.me' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
+    kids ? 'https://malign.tech/garden/' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
   await page.locator('.sw-board').waitFor();
   const world = await page.locator('.sw-board').boundingBox();
   await openOwnBoard(page, kids);

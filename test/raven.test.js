@@ -137,7 +137,9 @@ test('every destination resolves to its own release file or an intentional prese
       const root = roots[url.host];
       // malign.me/makers/ is a folder of the crossroads' files (deploy/vps-setup.sh, render_makers_pages).
       const makers = url.host === 'malign.me' && url.pathname.startsWith('/makers/');
-      const file = url.pathname === '/' ? root : makers ? url.pathname.replace('/makers', 'crossroads') : root.split('/')[0] + url.pathname;
+      // malign.tech/garden/ is the garden's page in the teenagers' domain (render_garden).
+      const garden = url.host === 'malign.tech' && url.pathname === '/garden/';
+      const file = garden ? 'playground/kids.html' : url.pathname === '/' ? root : makers ? url.pathname.replace('/makers', 'crossroads') : root.split('/')[0] + url.pathname;
       const dest = read(file);
       if (url.hash.startsWith('#view-')) {
         assert.ok(url.host === 'malign.io' || makers, link);
