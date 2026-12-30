@@ -11,6 +11,7 @@ import { addressFromPublicKey, dayProof, gameProof } from '../dao.js';
 import { isScoreGame, validScore } from '../../public/game-scores.js';
 import { readDeviceSummary } from '../device-summary.js';
 import { readPlanets } from '../../public/saved-planets.js';
+import { filledBy, visitorKeyOf, visitorNumber } from './visitor-cards.js';
 
 /** @typedef {import('../types.js').Game} Game */
 /** @typedef {import('../types.js').Profile} Profile */
@@ -123,6 +124,10 @@ const toReport = (r) => ({ id: r.id, kind: /** @type {Report['kind']} */ (r.kind
 /** @type {(r: ModerationRow) => Moderation} */
 const toModeration = (r) => ({ kind: /** @type {Moderation['kind']} */ (r.kind), target: r.target, state: /** @type {Moderation['state']} */ (r.state), since: r.since, statement: r.statement ?? null });
 
+/** @typedef {{ name: string | null, number: number, key: string, animal: number | null, stamps: string | null, stars: number | null }} VisitorRow */
+/** @param {VisitorRow} r @returns {import('../../public/visitor-card.js').VisitorCard} */
+const toVisitor = (r) => ({ name: r.name, number: r.number, animal: r.animal ?? undefined, stamps: r.stamps ? JSON.parse(r.stamps) : undefined, stars: r.stars ?? undefined });
+
 /** @param {{ dbPath: string }} options @returns {Store} */
 export function createSqliteStore({ dbPath }) {
   if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -214,6 +219,13 @@ export function createSqliteStore({ dbPath }) {
     // old answers are overwritten in the file, not only unlinked.
     const have = db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
     for (const name of ['gender', 'country']) if (have.includes(name)) db.exec(`ALTER TABLE mosaics DROP COLUMN ${name}`);
+  } }, { title: 'the cards of the visitors\' board, one for each account that puts one up', run: () => {
+    // No date is kept. The number is the board's own and says nothing about the account.
+    db.exec(`CREATE TABLE visitor_cards (
+      account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+      name TEXT, number INTEGER NOT NULL, key TEXT NOT NULL UNIQUE,
+      animal INTEGER, stamps TEXT, stars INTEGER, filled INTEGER NOT NULL);
+      CREATE INDEX visitor_cards_order ON visitor_cards (filled DESC, key);`);
   } }]);
 
   const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, wallet, delete_hash, created_at,
@@ -295,6 +307,7 @@ export function createSqliteStore({ dbPath }) {
       return tx(() => {
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
         if (!keepArcade) db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
+        if (!keepArcade) db.prepare('DELETE FROM visitor_cards WHERE account_id IN (SELECT id FROM accounts WHERE tag = ?)').run(tag);
         if (!keepNumber) db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
         db.prepare('UPDATE accounts SET gaming_profile = NULL, device_summary = NULL, planets = NULL WHERE tag = ?').run(tag);
         return erased;
@@ -329,6 +342,27 @@ export function createSqliteStore({ dbPath }) {
     async pruneInvites(before) {
       db.prepare('DELETE FROM invites WHERE expires_at <= ?').run(before);
     },
+    async saveVisitorCard(accountId, { name, animal, stamps, stars }) {
+      return tx(() => {
+        if (!db.prepare('SELECT 1 FROM accounts WHERE id = ?').get(accountId)) throw new Error('The game account is unavailable.');
+        const before = /** @type {VisitorRow | undefined} */ (db.prepare('SELECT * FROM visitor_cards WHERE account_id = ?').get(accountId));
+        let number = before?.number ?? visitorNumber(0);
+        for (let tries = 0; before?.key !== visitorKeyOf(name, number) && (tries === 0 || db.prepare('SELECT 1 FROM visitor_cards WHERE key = ?').get(visitorKeyOf(name, number))); tries++) number = visitorNumber(tries);
+        db.prepare(`INSERT INTO visitor_cards (account_id, name, number, key, animal, stamps, stars, filled) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT (account_id) DO UPDATE SET name = excluded.name, number = excluded.number, key = excluded.key,
+          animal = excluded.animal, stamps = excluded.stamps, stars = excluded.stars, filled = excluded.filled`)
+          .run(accountId, name, number, visitorKeyOf(name, number), animal ?? null, stamps ? JSON.stringify(stamps) : null, stars ?? null, filledBy({ stamps, stars }));
+        return { name, number, animal, stamps, stars };
+      });
+    },
+    async visitorCards(limit) {
+      return /** @type {VisitorRow[]} */ (db.prepare('SELECT * FROM visitor_cards ORDER BY filled DESC, key LIMIT ?').all(limit)).map(toVisitor);
+    },
+    async visitorCardOf(accountId) {
+      const row = /** @type {VisitorRow | undefined} */ (db.prepare('SELECT * FROM visitor_cards WHERE account_id = ?').get(accountId));
+      return row ? toVisitor(row) : null;
+    },
+    async removeVisitorCard(accountId) { db.prepare('DELETE FROM visitor_cards WHERE account_id = ?').run(accountId); },
     async saveDeviceSummary(accountId, tag, summary) {
       const clean = readDeviceSummary(summary);
       if (summary !== null && !clean) throw new Error('Invalid device summary.');

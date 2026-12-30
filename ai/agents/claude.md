@@ -539,3 +539,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The page may not fetch, so on a first visit it names its language to the worker with a message (`offline.js`).
 - `scripts/check-passport-offline.cjs` runs a real worker on `https://malign.io` mapped to this computer. Playwright's `waitForFunction` takes a promise for a yes; ask with `evaluate` in a loop.
 - Open: only Chromium was tried. The grown-ups' corner says "Nothing else" about what the device keeps; the owner may want it to mention the copy of the pages.
+
+## The visitors' board (30 Dec 2026)
+- Built and closed. `BOARD_OPEN` is imported by the server from `crossroads/passport-core.js`; only tests pass `visitorsOpen`. The rule and what is left before opening are in `ai/RULES.md`.
+- `public/visitor-card.js` copies the passport's stamps, star count and username shape, because `public/` cannot import from `crossroads/`; `test/visitors-board.test.js` compares them.
+- `node scripts/check-visitors.cjs` opens the board on this computer only and walks through it in Chromium.
+- Element and animal together tell a birth year: a made-up name built from both must not reach the board.

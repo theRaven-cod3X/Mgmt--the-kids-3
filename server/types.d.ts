@@ -111,6 +111,9 @@ export interface Count { value: string | null; games: number }
 export interface Stats { games: number; ageGroup: Count[]; value: Count[] }
 
 export type Invite = { game: string; seed: number; expiresAt: string };
+type VisitorCard = import('../public/visitor-card.js').VisitorCard;
+/** key: the username as it is compared, with its number. filled: how much the card shows, for the order. */
+export type VisitorDoc = { name: string | null; number: number; key: string; animal: number | null; stamps: string[] | null; stars: number | null; filled: number };
 export type InviteDoc = Invite & { digest: string; recipient: string | null };
 
 // ---------- a store: SQLite or Firestore, with the same methods and answers ----------
@@ -135,6 +138,11 @@ export interface Store {
   acceptInvite(owner: Account, digest: string, now: () => Date): Promise<Invite | null>;
   outgoingInvite(owner: Account): Promise<Invite | null>;
   pruneInvites(before: string): Promise<void>;
+  /** One card on the visitors' board for each account. The store picks the number and keeps it while the username stays. */
+  saveVisitorCard(accountId: string, card: Omit<VisitorCard, 'number'>): Promise<VisitorCard>;
+  visitorCards(limit: number): Promise<VisitorCard[]>;
+  visitorCardOf(accountId: string): Promise<VisitorCard | null>;
+  removeVisitorCard(accountId: string): Promise<void>;
   reserveUserId(at: string): Promise<string>;
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
@@ -251,6 +259,7 @@ export type ModerationDoc = { kind: string; target: string; state: string; since
 export interface Collections {
   arcade_scores: Record<string, number>;
   invites: InviteDoc;
+  visitor_cards: VisitorDoc;
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;
   dao_profiles: ProfileDoc; dao_leavers: LeaverDoc; accounts: AccountDoc; account_subs: AccountSubDoc; sessions: SessionDoc;
   reports: ReportDoc; moderation: ModerationDoc;

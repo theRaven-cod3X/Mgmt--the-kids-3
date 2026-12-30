@@ -5,7 +5,7 @@
 // The marker and the boarding pass name no person and carry no number of their own: they say an age group, never who.
 // No DOM, no storage and no network here: the page that uses this decides where to keep what these functions return.
 import { lunarNewYear, validDate } from './zodiac-calendar.js';
-import { NAME_FIRST, NAME_SECOND, isAnimal, isName, nameWords, packPass, passFor, readPass } from './navigation.js';
+import { NAME_FIRST, NAME_SECOND, isAnimal, isName, nameWords, packPass, passFor, readPass, toUrl } from './navigation.js';
 
 // The made-up names and the boarding pass live in navigation.js, which the garden and the workshop have as well.
 export { NAME_FIRST, NAME_SECOND, nameWords, packPass, passFor, readPass };
@@ -215,14 +215,27 @@ export function boardName(text) {
  * @param {Passport} passport @param {unknown} name @param {{ animal?: boolean, stamps?: boolean, stars?: boolean }} [show]
  * @returns {{ name: string, animal?: number, stamps?: Stamp[], stars?: number } | null} */
 export function boardCard(passport, name, show = {}) {
-  const called = boardName(name);
-  if (isYoung(passport.age) || !AGE_GROUPS.includes(passport.age) || !called) return null;
-  /** @type {{ name: string, animal?: number, stamps?: Stamp[], stars?: number }} */
-  const card = { name: called };
+  const called = boardName(name), facts = boardFacts(passport, show);
+  return called && facts ? { name: called, ...facts } : null;
+}
+/** @param {Passport} passport @param {{ animal?: boolean, stamps?: boolean, stars?: boolean }} show
+ * @returns {{ animal?: number, stamps?: Stamp[], stars?: number } | null} only what was ticked; null for kids and teenagers */
+function boardFacts(passport, show) {
+  if (isYoung(passport.age) || !AGE_GROUPS.includes(passport.age)) return null;
+  /** @type {{ animal?: number, stamps?: Stamp[], stars?: number }} */
+  const card = {};
   if (show.animal && passport.animal !== null) card.animal = passport.animal;
   if (show.stamps) card.stamps = [...passport.stamps];
   if (show.stars) card.stars = passport.found.length;
   return card;
+}
+/** The way to the board's page on the adults' site, with the ticked facts after the #, which no server receives. Known
+ * values only: a username is typed there, never here. Null while the board is closed, and always for kids and teenagers.
+ * @param {Passport} passport @param {{ animal?: boolean, stamps?: boolean, stars?: boolean }} [show] @param {boolean} [opened] for the tests
+ * @returns {string | null} */
+export function boardLink(passport, show = {}, opened = BOARD_OPEN) {
+  const facts = opened ? boardFacts(passport, show) : null;
+  return facts && 'https://gameoflife.digital/visitors.html#card-' + toUrl(JSON.stringify(facts));
 }
 
 /** The age group a site goes by when it already holds one and a link brings another: always the younger. A device

@@ -35,7 +35,8 @@
         "device-summary.js",
         "gaming-profile.js",
         "invite-api.js",
-        "nickname.js"
+        "nickname.js",
+        "visitors-board.js"
       ],
       "uses": [
         "chain",
@@ -54,6 +55,7 @@
         "storage/changes.js",
         "storage/firestore.js",
         "storage/index.js",
+        "storage/visitor-cards.js",
         "storage/sqlite.js",
         "firestore-rest.js"
       ],

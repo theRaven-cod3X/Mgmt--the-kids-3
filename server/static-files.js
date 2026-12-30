@@ -46,10 +46,11 @@ const opensPage = (req) => (req.method === 'GET' || req.method === 'HEAD') && St
  * @param {string} o.root the repository's folder
  * @param {string} o.publicDir the folder the files are served from
  * @param {unknown} [o.firebase] set when the Firebase sign-in window is switched on
+ * @param {boolean} [o.visitorsOpen] the visitors' board is open (BOARD_OPEN)
  * @param {string} [o.notFoundPage] the page shown at an address with nothing behind it. No such file: a plain line, as before.
  * @returns {(req: ServerRequest, res: ServerReply, url: URL) => Promise<unknown>}
  */
-export function createFiles({ root, publicDir, firebase = null, notFoundPage = path.join(publicDir, 'not-found.html') }) {
+export function createFiles({ root, publicDir, firebase = null, visitorsOpen = false, notFoundPage = path.join(publicDir, 'not-found.html') }) {
   /** @type {Buffer | null | undefined} read once: a release never changes its files */
   let page;
   /**
@@ -83,6 +84,10 @@ export function createFiles({ root, publicDir, firebase = null, notFoundPage = p
       return missing(req, res, true);
     }
     if (/^\/with-pip\./.test(file) && !adultOrigin(req.headers.host)) {
+      return missing(req, res, true);
+    }
+    // The visitors' board does not exist until the owner opens it, and never outside the adult site.
+    if (/^\/visitors?[.-]/.test(file) && !(visitorsOpen && adultOrigin(req.headers.host))) {
       return missing(req, res, true);
     }
     if (/^\/support(?:[-a-z]*\.js|\.html|\.css)$/.test(file) && !adultOrigin(req.headers.host)) {

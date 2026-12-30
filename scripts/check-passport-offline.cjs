@@ -56,22 +56,31 @@ async function run() {
   const offline = async (context, on) => { connection(!on); await context.setOffline(on); };
   const picture = async (page, name) => { if (pictures) await page.screenshot({ path: join(pictures, name + '.png') }); };
   const passport = async (page) => { await page.locator('#passport input.pin').fill('2468'); await page.locator('#passport button.go').click(); await page.locator('.pp-card').waitFor(); };
-  /** The three games on Mars: join the stars, pick a name card, lock the hatch. */
+  /** The journey that makes a passport, on Mars or on the passport page: the wheel, the stars, a name card, the hatch.
+   * Answers with the animal the wheel stopped at. */
+  const journey = async (steps) => {
+    await steps.locator('.pass-cards button').first().click(); // Make my passport
+    await steps.locator('input[type="number"]').fill('10');
+    await steps.locator('.pass-go').click();
+    // Most ages hold a Chinese New Year; the second card is a birthday on that day or later.
+    await steps.locator('.pass-who, .pass-day').first().waitFor();
+    if (await steps.locator('.pass-day').count()) await steps.locator('.pass-cards button').nth(1).click();
+    await steps.locator('.pass-who').waitFor();
+    const animal = await steps.locator('.pass-won').innerText();
+    await steps.locator('.pass-go').click();
+    for (let star = 1; star <= 7; star++) await steps.locator('.pass-star', { hasText: String(star) }).click();
+    await steps.locator('.pass-beast').waitFor();
+    await steps.locator('.pass-go').click();
+    await steps.locator('.pass-cards[data-count="3"] button').first().click();
+    await steps.locator('.pass-go').click();
+    for (const digit of '24682468') await steps.locator('.pass-keys button', { hasText: digit }).click();
+    return animal;
+  };
   const marsGames = async (page) => {
     await page.goto(site + '/#crew');
-    const mars = page.locator('#passport-panel');
-    await mars.locator('select').nth(0).selectOption('5');
-    await mars.locator('select').nth(1).selectOption('6');
-    await mars.locator('select').nth(2).selectOption('2016');
-    await mars.locator('.pass-go').click();
-    for (let star = 1; star <= 7; star++) await mars.locator('.pass-star', { hasText: String(star) }).click();
-    await mars.locator('.pass-beast').waitFor();
-    await mars.locator('.pass-go').click();
-    await mars.locator('.pass-cards button').first().click(); // Make my passport
-    await mars.locator('.pass-cards[data-count="3"] button').first().click();
-    await mars.locator('.pass-go').click();
-    for (const digit of '24682468') await mars.locator('.pass-keys button', { hasText: digit }).click();
+    const mars = page.locator('#passport-panel'), animal = await journey(mars);
     await mars.locator('.pass-book').waitFor();
+    return animal;
   };
   const kept = (page) => page.evaluate(() => localStorage.getItem('pip.passport'));
   try {
@@ -83,12 +92,12 @@ async function run() {
     assert.deepEqual(await page.evaluate(async () => [(await navigator.serviceWorker.getRegistrations()).length, (await caches.keys()).length]), [0, 0]);
 
     // 2. The three passport games on Mars, online. Making the passport brings the copy; then the flight goes on offline.
-    await marsGames(page);
+    const animal = await marsGames(page);
     await copied(page);
     await offline(context, true);
     await page.goto(site + '/passport.html');
     await passport(page);
-    assert.equal(await page.locator('.pp-card .animal').innerText(), '🐒', 'the monkey of 2016');
+    assert.equal(await page.locator('.pp-card .animal').innerText(), animal, 'the animal of the wheel');
     await context.close();
     connection(true);
     // And the other way round: one look at the passport page, then the games on Mars with no connection.
@@ -119,16 +128,8 @@ async function run() {
     await page.waitForFunction(() => globalThis.PIP_PAGE_WORDS);
     assert.notEqual(await page.locator('#passport h2').innerText(), 'Make a passport', 'the page speaks Czech offline');
     await page.locator('#passport button.go').click();
-    await page.locator('#passport select').nth(0).selectOption('5');
-    await page.locator('#passport select').nth(1).selectOption('6');
-    await page.locator('#passport select').nth(2).selectOption('2016');
-    await page.locator('#passport button.go').click();
-    await page.locator('#passport button.go').click();
-    await page.locator('#passport .pp-row button').first().click();
-    await page.locator('#passport button.go').click();
-    for (const box of await page.locator('#passport input.pin').all()) await box.fill('2468');
-    await page.locator('#passport button.go').click();
-    await page.locator('.pp-card').waitFor();
+    await journey(page.locator('#passport-make'));
+    await page.waitForFunction(() => localStorage.getItem('pip.passport'));
     await picture(page, 'passport-offline');
     // Every page of the passport opens. A hidden star is found on five of them, a tune and the journey's question give stamps.
     for (const name of ['', 'map.html', 'heroes.html', 'music.html', 'roadmap.html']) {

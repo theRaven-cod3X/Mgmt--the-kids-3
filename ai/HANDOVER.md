@@ -5,6 +5,12 @@ Commit hashes and branch names in this file refer to the earlier private archive
 **19 December 2026:** the project is now *PIP the Bot LLM*, the signature *R.P.T.P*, and the public history was
 rewritten to remove author details. Read [HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md](HANDOVER-2026-12-19-RENAME-AND-PRIVACY.md) first.
 
+## The visitors' board, 30 December 2026
+
+Built behind `BOARD_OPEN`, which stays false until the owner opens it: `server/visitors-board.js`, `public/visitors.html` and a
+table `visitor_cards` in both stores. Before opening: the About page's privacy notice, the passport's grown-ups' corner and the
+page's translations (`ai/RULES.md`, the visitors' board).
+
 ## Practice page and games, 20 December 2026
 
 `#practice` now opens with a short animated film of the real rules (`public/explainer.js`, captions in all

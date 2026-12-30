@@ -68,7 +68,7 @@ test('a copy of the first life.db opens with its game, gets every later table an
 
   let db = new DatabaseSync(file);
   const first = changesMade(db, 'life');
-  assert.deepEqual(first.map((c) => c.number), [1, 2]);
+  assert.deepEqual(first.map((c) => c.number), [1, 2, 3]);
   // Change 2: the answers that are no longer asked are gone, with their columns, and not left readable in the file.
   const columns = db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
   assert.ok(!columns.includes('gender') && !columns.includes('country') && columns.includes('age_group'));
@@ -136,7 +136,7 @@ test('a restore, rehearsed: a backup copy opens as the database it was taken fro
   office.close();
   for (const [copy, part] of [[backup, 'life'], [officeBackup, 'office']]) {
     const db = new DatabaseSync(copy);
-    assert.deepEqual(changesMade(db, part).map((c) => c.number), part === 'office' ? [1, 2, 3] : [1, 2], `${part}: the copy knows what it already has`);
+    assert.deepEqual(changesMade(db, part).map((c) => c.number), [1, 2, 3], `${part}: the copy knows what it already has`);
     assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     db.close();
   }
