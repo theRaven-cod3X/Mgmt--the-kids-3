@@ -134,7 +134,7 @@ ${STAGES.map((s) => `          <tr><td>${s.id}</td><td>${labels[s.id].emoji} ${e
 const people = () => `        <h3>Pip’s heroes</h3>
         <ul class="w-people">${HEROES.map((h) => `<li><a href="${PIP}/hero-${h.key}.html">${h.icon} ${esc(h.who)}</a>, ${esc(h.title)}</li>`).join('')}</ul>
         <h3>The muses</h3>
-        <ul class="w-people">${MUSES.map((m) => `<li><a href="${PIP}/${m.page || `muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;
+        <ul class="w-people">${MUSES.map((m) => `<li><a href="${m.page ? `${PIP}/${m.page}` : `https://malign.me/makers/muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;
 
 // The view switch at the bottom of the game site's community pages: the same four ages as on Pip's sites, each leading
 // to the matching page for that age. The script-free demos use a native popover with a footer fallback. Kids and

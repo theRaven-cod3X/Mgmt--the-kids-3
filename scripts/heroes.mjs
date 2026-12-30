@@ -1,4 +1,4 @@
-// Writes Pip's heroes' and the muses' pages on malign.io from crossroads/heroes.js and crossroads/muses.js:
+// Writes Pip's heroes' pages (malign.io) and the muses' pages (malign.me/makers/) from crossroads/heroes.js and crossroads/muses.js:
 // heroes.html and one crossroads/hero-<key>.html each; muses.html and one crossroads/muse-<key>.html each (SAUL's is
 // the music page). The pictures are drawn into the pages, so they show without JavaScript too.
 // Change either list, then run:  node scripts/heroes.mjs
@@ -7,6 +7,9 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { HEROES, NOTE, LEAD, STATE, stateOf, dedication, artSvg } from '../crossroads/heroes.js';
 import { MUSES } from '../crossroads/muses.js';
+import { MAKERS } from '../crossroads/navigation.js';
+
+const MARS = 'https://malign.io/';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -24,7 +27,7 @@ const page = ({ name, title, description, collection, gallery, body }) => `<!doc
 <meta property="og:site_name" content="PIP the Bot LLM">
 <meta property="og:title" content="${esc(title)} · PIP THE BOT LLM">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="https://malign.io/${name}">
+<meta property="og:url" content="${collection === 'muses' ? MAKERS : 'https://malign.io/'}${name}">
 <meta property="og:image" content="https://malign.io/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -45,9 +48,9 @@ const page = ({ name, title, description, collection, gallery, body }) => `<!doc
 ${body}
     <p class="h-note">${esc(NOTE)} <span class="sign">R.P.T.P 🙏❤️</span></p>
     <nav class="h-also" aria-label="Also in Pip’s sky">
-      <a href="music.html">🎵 Music for SAUL</a>
-      ${collection === 'muses' ? '<a href="heroes.html">⭐ Unsung Heroes</a>' : '<a href="muses.html">✨ The muses</a>'}
-      <a href="map.html">🗺️ Pip’s map</a>
+      <a href="${collection === 'muses' ? MARS : ''}music.html">🎵 Music for SAUL</a>
+      ${collection === 'muses' ? `<a href="${MARS}heroes.html">⭐ Unsung Heroes</a>` : `<a href="${MAKERS}muses.html">✨ The muses</a>`}
+      <a href="${collection === 'muses' ? MARS : ''}map.html">🗺️ Pip’s map</a>
       <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>${collection === 'heroes' && gallery ? '\n      <a href="https://raven.malign.io/author.html#dedications" data-raven-letter rel="noreferrer">A letter from the author</a>' : ''}
     </nav>
     <footer class="j-foot">
@@ -122,7 +125,7 @@ HEROES.forEach((h, i) => {
 // for the mythic ones a letter from one myth to another, from the Raven.
 const own = MUSES.filter((m) => !m.page);
 /** @param {(typeof MUSES)[number]} m */
-const museHref = (m) => m.page || `muse-${m.key}.html`;
+const museHref = (m) => m.page ? MARS + m.page : `muse-${m.key}.html`;
 PAGES['muses.html'] = page({
   name: 'muses.html',
   collection: 'muses', title: 'The muses',

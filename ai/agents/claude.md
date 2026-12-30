@@ -526,3 +526,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The wheel's element colours are set in `zodiac-wheel.js`, because `scripts/themes.mjs` turns blue into green for Christmas and water would look like wood.
 - `passport-steps.css` serves Mars and the passport page. The passport page has no `crossroads.css`, so a class from there needs its own line under `#passport-make`.
 - Open: `share` is not connected to the visitors' board. No native speaker has read the new sentences in the 34 languages.
+
+## The makers' pages on malign.me (30 Dec 2026)
+- `crossroads/muse*.html` stay in `crossroads/` but are served at `malign.me/makers/`. The folder keeps the crossroads' `words-*.js` and `christmas.css` apart from the playground's files of the same names. Use `isMakers` and `stopPath` from `navigation.js` instead of testing `location.pathname`.
+- `/makers/` has the crossroads' content policy, because the drawings use inline style attributes. The rest of malign.me stays strict.
+- `scripts/layout.mjs` adds a second Tailwind block to `chamber.css`, `dao.css` and `project-guides.css`. Restore those files after running it.
+- `scripts/check-place-links.cjs` stops early: its test browser has no age group, so the pages send it to malign.io.

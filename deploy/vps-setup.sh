@@ -406,7 +406,7 @@ EOF_STOP
 # These pages live only on the crossroads. A shortcut first resolves to its
 # own host, so a child's URL cannot select an adult view via a query or hash.
 render_shared_stops() {
-  local cross="$1" age="$2" key tag large
+  local cross="$1" age="$2" makers="${3:-}" key tag large
   [ -n "$cross" ] || return 0
   for key in map music artists roadmap heroes muses; do
     tag=""; large=""
@@ -414,8 +414,60 @@ render_shared_stops() {
       if [ "$key" = map ]; then tag="#$age"; else tag="#view-$age"; fi
     fi
     if [ "$age" = adults ]; then large="https://$cross/$key.html?slow=1$tag"; fi
+    if [ "$key" = muses ] && [ -n "$makers" ]; then
+      if [ -n "$large" ]; then large="https://$makers/makers/muses.html?slow=1$tag"; fi
+      render_stop muses "https://$makers/makers/muses.html$tag" "$large"
+      continue
+    fi
     render_stop "$key" "https://$cross/$key.html$tag" "$large"
   done
+}
+
+# The makers' pages moved from the crossroads to one folder of the kids' domain (malign.me/makers/). Old addresses
+# forward there. A browser keeps the # part by itself, and only ?slow=1 is carried on: nothing else a visitor typed.
+render_makers_moved() {
+  cat << EOF_MOVED
+	@makers_large {
+		method GET HEAD
+		path_regexp makers ^/(muses|muse-[a-z]+)\.html$
+		query slow=1
+	}
+	redir @makers_large https://$1/makers/{re.makers.1}.html?slow=1 302
+	@makers_moved {
+		method GET HEAD
+		path_regexp makers ^/(muses|muse-[a-z]+)\.html$
+	}
+	redir @makers_moved https://$1/makers/{re.makers.1}.html 302
+EOF_MOVED
+}
+
+# malign.me/makers/: pages about who and what is behind the game, for every age. They are files of the crossroads, in a
+# folder of their own, because their words and Christmas look differ from the garden's files of the same name.
+render_makers_pages() {
+  cat << 'EOF_MAKERS'
+	@makers path /makers/muses.html /makers/muse-*.html /makers/journey.css /makers/heroes.css /makers/cream.css /makers/christmas.css /makers/shell.js /makers/shell.css /makers/navigation.js /makers/flags.js /makers/pip-help.js /makers/pip-help.css /makers/screens.js /makers/season.js /makers/site-words.js /makers/words-*.js /makers/ring.svg /makers/wolf.svg /makers/fredoka.woff2 /makers/nunito.woff2 /makers/berkshire.woff2
+	handle @makers {
+		# Their drawings time each cell with a style attribute, so these pages keep the crossroads' own policy.
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		uri strip_prefix /makers
+		root * /opt/game/current/crossroads
+		file_server
+	}
+	@makers_home {
+		method GET HEAD
+		path /makers /makers/ /muses
+	}
+	redir @makers_home /makers/muses.html 302
+EOF_MAKERS
+  if [ "$1" = 1 ]; then
+    cat << 'EOF_AUTHOR'
+	@author {
+		method GET HEAD
+		path /author /author/ /author.html
+	}
+	redir @author https://raven.malign.me/author.html 302
+EOF_AUTHOR
+  fi
 }
 
 read_dao_alias() {
@@ -651,7 +703,7 @@ EOF_LOST
 # Keep it the same as the example in deploy/Caddyfile: test/deploy.test.js compares the two.
 render_caddyfile() {
   local raven="${12:-0}" dao_alias="${13:-0}"
-  local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}"
+  local names game="${1%% *}" hub="${3:-}" entrance="${7:-}" catalogue="${10:-}" makers="${5:-}"
   hub="${hub%% *}"; entrance="${entrance%% *}"; catalogue="${catalogue%% *}"
   names="$(printf '%s' "$1" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
   cat << EOF
@@ -754,7 +806,7 @@ EOF
   if [ "$raven" = 1 ]; then render_raven_stop adults; fi
   if [ -n "$hub$catalogue" ]; then
     printf '\theader Referrer-Policy no-referrer\n'
-    render_shared_stops "$hub" adults
+    render_shared_stops "$hub" adults "${makers%% *}"
     if [ -n "$catalogue" ]; then
       render_stop shop "https://$catalogue/" "https://$catalogue/?slow=1"
     fi
@@ -797,6 +849,7 @@ $cross {
 EOF
     if [ "$raven" = 1 ]; then render_raven_stop crossroads; fi
     if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
+    if [ -n "$makers" ]; then render_makers_moved "${makers%% *}"; fi
     render_stop books "https://$hub/#books"
     render_stop forum "https://$hub/community.html"
     render_stop wiki "https://$hub/map.html"
@@ -883,7 +936,7 @@ EOF
         render_stop wiki "https://$hub/map.html"
       fi
     fi
-    render_shared_stops "$hub" "$age"
+    render_shared_stops "$hub" "$age" "${makers%% *}"
     if [ "$age" = kids ] || [ "$age" = teens ]; then
       if [ "$age" = kids ]; then school="${5:-}"; else school="${6:-}"; fi
       school="${school%% *}"
@@ -932,6 +985,7 @@ EOF
 EOF
     fi
     if [ "$page" = kids ]; then
+      render_makers_pages "$raven"
       render_library_route
     fi
     if [ -n "$shop_target" ]; then

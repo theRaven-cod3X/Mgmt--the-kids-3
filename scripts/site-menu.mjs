@@ -77,7 +77,7 @@ export function siteMenu(page, large = false, here = page + '.html') {
     { name: 'Discover', links: [['Mars', 'https://malign.io/' + place], ['Map', 'https://malign.io/map.html' + place], ['Family', mars('family')],
       ['Books', at('books')], ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')]] },
     { name: 'Community', links: [['Community', at('community')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
-      ['Unsung Heroes', mars('heroes')], ['The muses', mars('muses')], ['Support', at('support')]] },
+      ['Unsung Heroes', mars('heroes')], ['The muses', 'https://malign.me/makers/muses.html' + view], ['Support', at('support')]] },
     { name: 'DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
       ['Treasury', dao('treasury')], ['Tokenomics', at('tokenomics')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },
     { name: 'Music', links: [['Music', mars('music')], ['Artists', mars('artists')]] },

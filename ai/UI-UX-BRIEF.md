@@ -56,8 +56,8 @@ pages, journeys and readiness.
 
 | Address | Who it is for | Role | Served from |
 | --- | --- | --- | --- |
-| **malign.io**, www. | Everyone | **Mars, the crossroads.** Three dotted flight paths to Earth: Kids, Teens, Adults. Also Pip's map (`map.html`, one island per age), Pip's journey (`roadmap.html`), Pip's heroes (`heroes.html`, `hero-*.html`), the muses (`muses.html`, `muse-*.html`), the music page (`music.html`, Saul's shrine), community | `crossroads/` |
-| **malign.me**, www. | Kids under 13 | **One shared world**, the same game as every other age (`shared-world.js`), over the whole screen, then Pip's games. **Pip's garden** opens from the *Game menu*: plant seeds and animals, watch them grow in steps (up to 6, 12, 24, 48 and 96 generations as the board doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html` | `playground/kids.html` |
+| **malign.io**, www. | Everyone | **Mars, the crossroads.** Three dotted flight paths to Earth: Kids, Teens, Adults. Also Pip's map (`map.html`, one island per age), Pip's journey (`roadmap.html`), Pip's heroes (`heroes.html`, `hero-*.html`), the music page (`music.html`, Saul's shrine), community | `crossroads/` |
+| **malign.me**, www. | Kids under 13 | **One shared world**, the same game as every other age (`shared-world.js`), over the whole screen, then Pip's games. **Pip's garden** opens from the *Game menu*: plant seeds and animals, watch them grow in steps (up to 6, 12, 24, 48 and 96 generations as the board doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html`. For every age, in their own folder: the muses (`/makers/muses.html`, `/makers/muse-*.html`), and `/author`, which forwards to the author's letter | `playground/kids.html`; the makers' pages from `crossroads/` |
 | **malign.tech**, www. | Teenagers 13 to 17 | **One shared world** over the whole screen, then Pip's games. **Pip's workshop** opens from the *Game menu*: a 16 by 16 board, prophecy on the device, twelve station puzzles, *Look inside* the code. Teens' talk corner: `teens-talk.html` | `playground/teens.html` |
 | **malign.shop**, www. | The shop's door | *I'm a kid* / *I'm a grown-up* | `playground/shop.html` |
 | shop.malign.me, shop.malign.tech | Kids, teens | The shop with the **idea box only**: a postcard on the device, no price, no money word, no link to adults | `playground/shop.html` |
@@ -241,7 +241,7 @@ looks up to on his way to Earth. Keep their spirit and their wording; polish how
   *"This game is made to reach them. Pip keeps a heart for each one."* and *"A dedication from the maker of the game.
   Nobody named here takes part in it or stands behind it."* A heart on its way is orange; *Reached: 0 of 6* is the
   owner's to raise (`reached: true`), never yours. Keep the list exactly as the owner gave it.
-- **The muses** (`muses.html`, `muse-*.html`, from `crossroads/muses.js`): Saul (the music page), John Conway, The
+- **The muses** (`malign.me/makers/muses.html`, `muse-*.html`, from `crossroads/muses.js`): Saul (the music page), John Conway, The
   Ghost, The Mentalist, Odin, Slovácko, Gaia, Tayo. Each says why, only from what the project already says. The mythic
   ones (Odin, Gaia) get **a letter, from one myth to another, from the Raven**. Tayo is a childhood friend the owner lost
   contact with; the page keeps the book's first page open. Never add personal details.

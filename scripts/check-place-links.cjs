@@ -17,8 +17,10 @@ const editions = new Map([
 
 function fixture(url) {
   if (url.protocol !== 'https:' || url.port || url.username || url.password ||
-      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg|webp|avif|png))?$/.test(url.pathname)) return;
+      !/^\/(?:makers\/)?(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg|webp|avif|png))?$/.test(url.pathname)) return;
   const host = url.hostname;
+  // The muses are the crossroads' files, served in their own folder on malign.me (deploy/vps-setup.sh render_makers_pages).
+  if (url.pathname.startsWith('/makers/')) return host === 'malign.me' ? join(__dirname, '../crossroads', url.pathname.slice(8) || 'muses.html') : undefined;
   const file = url.pathname.slice(1) || roots.get(host) || 'index.html';
   if (editions.has(host)) return join(__dirname, '../raven', file.endsWith('.html') ? editions.get(host) : 'common', file);
   if (!roots.has(host)) return;
@@ -73,7 +75,7 @@ async function direct(page, link, target) {
 
 async function readBook(page, book, first, second, age, slow = '') {
   const view = slow + '#view-' + age;
-  const url = file => 'https://malign.io/' + file + '.html' + view;
+  const url = file => 'https://malign.' + (book === 'muses' ? 'me/makers/' : 'io/') + file + '.html' + view;
   await page.goto(url(book));
   await direct(page, page.locator('.h-card[href*="' + first + '.html"]').first(), url(first));
   assert.equal(await page.locator('body.vn-arriving').count(), 0);

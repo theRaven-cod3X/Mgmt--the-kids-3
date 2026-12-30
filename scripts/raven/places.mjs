@@ -41,7 +41,7 @@ export function shelvesFor(site) {
 }
 
 /** @param {Site} site @param {string} page */
-export const mars = (site, page) => 'https://malign.io/' + page + '.html' + (site.key === 'seniors' ? '?slow=1' : '') + (site.view ? '#view-' + site.view : '');
+export const mars = (site, page) => (page === 'muses' ? 'https://malign.me/makers/' : 'https://malign.io/') + page + '.html' + (site.key === 'seniors' ? '?slow=1' : '') + (site.view ? '#view-' + site.view : '');
 /** @param {Site} site */
 export function otherMaps(site) {
   // A young visitor can always return to the shared, all-ages map.

@@ -16,6 +16,7 @@ Children under 13, often with a parent beside them. Pip’s garden offers local 
 | **Books** | `playground/pip-books.html` | The proposed same-origin cache serves 204 approved PDFs (two books and four age books, each in 32 languages, in cat and in dog; each age sees its own book and those for younger readers: 3 to 5, 6 to 8, 9 to 12, 13 to 17, 18 to 24, grown-ups and kids at heart) checked against `tools/library/published.json`. The books for readers of 18 and over have no file and no link to one here: the page shows their covers marked 18+ and the way through Mars, and a signed-in adult reads them on gameoflife.digital/books.html#pip-18. Readers contact only the garden. Private drafts stay outside the cache. |
 | **Pip needs help** | `playground/pip-help.js` | Pip in the corner, landed on Earth. Tapping him lists only Pip's own places: the garden, the idea box, the workshop. Always has *Not now*. |
 | **Community** | `playground/community.html`, `kids-talk.html` | Discuss a prompt away from the screen. The guardian question leads to *opening soon*. |
+| **The muses** (every age) | `crossroads/muses.html`, `muse-*.html` | Served at `/makers/` by `render_makers_pages` in `deploy/vps-setup.sh`. Who and what inspires the game. `/author` forwards to the author's letter on `raven.malign.me`. |
 | **Navigation** | `playground/navigation.js` | Garden, workshop, kids’ idea box, books, talk corner and shared pages. |
 
 ## The user journey

@@ -133,12 +133,14 @@ test('every destination resolves to its own release file or an intentional prese
         continue;
       }
       assert.ok(Object.hasOwn(roots,url.host),link);
-      assert.equal(url.search,site.key === 'seniors' && (url.host.endsWith('gameoflife.digital') || url.host === 'malign.io') ? '?slow=1' : '',link);
+      assert.equal(url.search,site.key === 'seniors' && (url.host.endsWith('gameoflife.digital') || url.host === 'malign.io' || url.pathname.startsWith('/makers/')) ? '?slow=1' : '',link);
       const root = roots[url.host];
-      const file = url.pathname === '/' ? root : root.split('/')[0] + url.pathname;
+      // malign.me/makers/ is a folder of the crossroads' files (deploy/vps-setup.sh, render_makers_pages).
+      const makers = url.host === 'malign.me' && url.pathname.startsWith('/makers/');
+      const file = url.pathname === '/' ? root : makers ? url.pathname.replace('/makers', 'crossroads') : root.split('/')[0] + url.pathname;
       const dest = read(file);
       if (url.hash.startsWith('#view-')) {
-        assert.equal(url.host, 'malign.io');
+        assert.ok(url.host === 'malign.io' || makers, link);
         assert.equal(url.hash,'#view-' + site.view);
       } else if (file === 'public/index.html' && ['#home', '#games', '#gallery', '#leaderboard', '#howto'].includes(url.hash)) {
         // The game handles this fragment in its route table, outside the static page.

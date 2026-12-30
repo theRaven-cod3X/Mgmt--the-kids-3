@@ -990,7 +990,8 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(kids, /rewrite @home \/kids\.html/);
     assert.match(kids, /connect-src 'none'/); // the browser is told to allow no sending at all
     assert.match(kids, /style-src 'self';/);
-    assert.doesNotMatch(kids, /reverse_proxy|unsafe-inline|^\s*log\b/m);
+    assert.equal(kids.match(/unsafe-inline/g)?.length, 1, 'only the makers’ folder times its drawings with style attributes');
+    assert.doesNotMatch(kids, /reverse_proxy|^\s*log\b/m);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.tech, www.malign.tech {')), /rewrite @home \/teens\.html/);
     assert.match(all.stdout, /^spare\.example \{$/m);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.shop, www.malign.shop {')), /rewrite @home \/shop\.html/);
@@ -1017,8 +1018,18 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       'shop.gameoflife.digital': ['catalogue'],
     };
     for (const [host, [page, ...assets]] of Object.entries(hosts)) {
-      const block = blocks.get(host);
+      let block = blocks.get(host);
       assert.ok(block, host);
+      if (page === 'kids') {
+        // The makers' pages, for every age, have their own folder and the crossroads' own policy. Nothing else of the
+        // crossroads is reachable there, and the rest of the site keeps the stricter one.
+        const makers = block.match(/\t@makers path (.+)\n\thandle @makers \{\n[\s\S]*?\n\t\}\n/);
+        assert.ok(makers, 'the makers’ folder');
+        assert.ok(makers[1].split(' ').every((file) => /^\/makers\/(?:muses\.html|muse-\*\.html|words-\*\.js|[a-z-]+\.(?:css|js|svg|woff2))$/.test(file)), makers[1]);
+        assert.doesNotMatch(makers[1], /passport|age-answer|crossroads|rooftop/);
+        assert.match(makers[0], /connect-src 'none';.*form-action 'none'/);
+        block = block.replace(makers[0], '');
+      }
       assert.match(block, /connect-src 'none';.*form-action 'none'/, host);
       assert.doesNotMatch(block, /reverse_proxy|unsafe-inline|^\s*log\b/m, host);
       assert.ok(block.includes(`rewrite @home /${page}.html`), host);
