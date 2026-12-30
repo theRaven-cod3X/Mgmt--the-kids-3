@@ -113,6 +113,9 @@ body.rv.rv #tour .tour-shelf [aria-pressed=true] { background: var(--pl-here); c
 #tour-beat .tour-toy { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 12px; }
 .tour-dancer { position: relative; }
 .tour-dancer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour-guest { position: absolute; bottom: 0; left: 2%; width: 26%; height: 78%; }
+.tour-guest + .tour-guest { left: auto; right: 2%; }
+.tour-guest[hidden] { display: none; }
 .tour-steps { display: flex; justify-content: center; gap: 4px; padding: 6px 0 10px; }
 .tour-steps i { width: 18px; height: 6px; background: var(--pl-rule); opacity: .5; }
 .tour-steps .on { background: var(--pl-here); opacity: 1; }
@@ -141,6 +144,8 @@ body.rv.rv #tour .tour-seat[aria-pressed=true] { clip-path: var(--pl-steps); bac
 .tour-path .done { fill: none; stroke: var(--pl-here); stroke-width: 5; }
 .tour-path .stop { cursor: pointer; }
 .tour-path .dot { fill: var(--pl-raise); stroke: var(--pl-quiet); stroke-width: 2; }
+.tour-path .beast { opacity: 0; font-size: 23px; stroke: none; }
+.tour-path .on .beast { opacity: 1; }
 .tour-path .on .dot { fill: var(--pl-here); stroke: var(--pl-here); }
 .tour-path text { fill: var(--pl-word); font: 800 13px Nunito, sans-serif; text-anchor: middle; paint-order: stroke; stroke: var(--pl-well); stroke-width: 5px; }
 .tour-slide { display: flex; align-items: center; gap: 10px; font-weight: 800; }
@@ -179,6 +184,8 @@ body.rv.rv #tour .tour-spines [aria-pressed=true] { translate: 0 -8px; outline: 
 .tour-sky .star:focus-visible { outline: 3px solid currentColor; }
 .tour-sky .star path { fill: var(--pl-rule); transform-box: fill-box; transform-origin: center; }
 .tour-sky .star.on path { fill: var(--pl-here); }
+.tour-sky .fill { fill: #FF7F95; opacity: .3; }
+.tour-sky .found { transform-box: fill-box; transform-origin: center; pointer-events: none; }
 
 #tour-dao .tour-toy { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 12px; }
 #tour-dao .tour-toy > svg { width: 100%; height: 100%; }
@@ -327,7 +334,7 @@ body.rv.rv #tour .tour-won button { padding: 8px 14px 10px; clip-path: var(--pl-
   body.rv.rv #tour .tour-screen > .tour-down { grid-area: down; align-self: end; justify-self: start; position: static; translate: none; max-width: 100%; }
   .tour-rail { display: none; }
   .tour-toy { height: max(168px, calc(100dvh - 78px - var(--extra, 0px))); }
-  #tour :is(#tour-life, #tour-family, #tour-journey, #tour-dao, #tour-music) { --extra: 58px; }
+  #tour :is(#tour-life, #tour-family, #tour-journey, #tour-dao, #tour-music, #tour-heroes) { --extra: 58px; }
   #tour #tour-books { --extra: 78px; }
   #tour #tour-shop { --extra: 132px; }
   #tour #tour-games { --extra: 100px; }
@@ -401,6 +408,7 @@ body.rv.rv.has-shell #arcade#arcade.landed { padding-block-start: 0; padding-inl
     & .tour-paws .glow, & .tour-seat.hint svg, & .tour-wood .lit { animation: tour-throb .7s ease-in-out infinite alternate; }
     & .tour-ring path { animation: tour-march 1.2s linear infinite; }
     & .tour-shelf [aria-pressed=true] svg { animation: tour-wag 1.4s ease-in-out infinite; }
+    & .tour-sky .found { animation: tour-found .7s cubic-bezier(.2, 1.5, .4, 1) backwards; }
     & .tour-sky .star path { animation: tour-throb 2.4s ease-in-out infinite alternate; }
     & .tour-wood .ornament.on { animation: tour-glint 1.8s calc(var(--i) * .15s) ease-in-out infinite alternate; }
     & .tour-stars span { animation: tour-star .5s calc(var(--i) * .22s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
@@ -557,3 +565,4 @@ body.rv.has-shell.vn-night #tour .tour-game {
 .pass-animal span { font-size: 3rem; line-height: 1; }
 #check .quiz-options [aria-pressed="true"] { outline: 3px solid #79E8BE; outline-offset: -3px; }
 body.rv.rv #arcade #check .quiz-options .tour-btn.go { background: var(--pl-go, #79E8BE); color: var(--pl-deep, #0c2b20); }
+@keyframes tour-found { from { opacity: 0; scale: .2; } }

@@ -56,6 +56,14 @@ test('who’s flying? four ages on every site; young adults and adults only ever
   assert.ok(wait.length > 0); assert.doesNotMatch(wait, /fly\(|location\.assign|\.click\(\)/);
 });
 
+test('a pilot with a passport is greeted by name and flies at once only on their own tap, by the younger age group', () => {
+  const mars = read('crossroads/crossroads.js'), page = read('crossroads/index.html'), css = read('crossroads/crossroads.css');
+  assert.match(page, /id="welcome"[^>]* hidden>/);
+  assert.match(mars, /\$\('welcome-fly'\)\.addEventListener\('click',[\s\S]{0,120}ageToTrust\(keptAge\(\),/);
+  assert.equal((mars.match(/fly\(index,true\)/g) || []).length, 1, 'no other way straight to the countdown');
+  assert.match(css, /:is\(#doorstep, #welcome\) \.bubble \{ color:#131A45; \}/, 'dark words on the white bubble');
+});
+
 test('Mars opens directly into the scene, arrivals keep the page interactive and the opening replays on request', () => {
   const js = read('playground/shell.js'), css = read('playground/shell.css');
   assert.match(js, /calm = \(\) => reduced\.matches \|\| larger;/);

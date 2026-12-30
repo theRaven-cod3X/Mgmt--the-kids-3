@@ -550,3 +550,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `public/visitor-card.js` copies the passport's stamps, star count and username shape, because `public/` cannot import from `crossroads/`; `test/visitors-board.test.js` compares them.
 - `node scripts/check-visitors.cjs` opens the board on this computer only and walks through it in Chromium.
 - Element and animal together tell a birth year: a made-up name built from both must not reach the board.
+
+## Welcome back on Mars (30 Dec 2026)
+- `#welcome` shares the doorstep's stage 0. `waitOn` must never call `fly(` (a test checks): the flight starts in the button's own click.
+- The shell colours every `h2` with a strong selector. Text on Pip's white bubble needs an id in its selector, or it turns pale gold.
+- Open: no native speaker has read the three new sentences in the 34 languages.

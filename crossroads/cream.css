@@ -43,6 +43,7 @@ body.vn-cream .foot { color: #152443; }
 body.vn-cream .foot a { color: #35173F; }
 body.vn-cream .foot .family-link { color: #634803; }
 body.vn-cream .doorstep .bubble { background: #FFF9E6; color: #131A45; }
+body.vn-cream.rv.rv :is(#doorstep, #welcome) .bubble { color: #131A45; }
 body.vn-cream .words .hello { color: #35173F; }
 body.vn-cream .now-strip { border: 1.5px solid #DDB78D; background: #FFFCF4; color: #35173F; }
 body.vn-cream .now-next b { color: #8A5000; }

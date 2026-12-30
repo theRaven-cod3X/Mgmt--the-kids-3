@@ -4,6 +4,7 @@ import { puppyHead, sitter, pip } from './film-art.js';
 import { allQuestions } from './alignment.js';
 import { familyStatus, giveHeart, newRound, undoHeart } from './family-round.js';
 import { GAME_PICTURES } from './navigation.js';
+import { ANIMAL_ART } from './passport-badges.js';
 import { GAMES, startGame } from './tour-games.js';
 import { burst, cheer, heart, HEART, hull, isLoud, make, middle, nextLife, SCALE, squares, tone, tools } from './tour-kit.js';
 
@@ -168,10 +169,13 @@ function games(box, { say, still, gentle, play }) {
 
 /** @type {Toy} */
 function beat(box, { say }) {
-  const tune = [0, 1, 2, 1, 3, 3, 2, 0, 1, 2, 3, 0], notes = [262, 330, 392, 523], colours = ['#FFCC73', '#FF9DB4', '#7FE9D8', '#C9B8FF'];
+  // Three songs of twelve notes. Somebody joins the dance after each one.
+  const songs = [[0, 1, 2, 1, 3, 3, 2, 0, 1, 2, 3, 0], [0, 0, 2, 2, 3, 3, 2, 1, 1, 2, 1, 0], [3, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 0]];
+  let song = 0, tune = songs[0];
+  const notes = [262, 330, 392, 523], colours = ['#FFCC73', '#FF9DB4', '#7FE9D8', '#C9B8FF'];
   let at = 0;
-  box.innerHTML = `<div class="tour-dancer"><svg viewBox="-66 -52 150 104" aria-hidden="true">${puppyHead}</svg></div><div><div class="tour-steps" aria-hidden="true">${'<i></i>'.repeat(tune.length)}</div><div class="tour-paws"></div></div>`;
-  const dog = find('.tour-dancer', box), row = find('.tour-paws', box), lamps = all('.tour-steps i', box);
+  box.innerHTML = `<div class="tour-dancer"><svg viewBox="-66 -52 150 104" aria-hidden="true">${puppyHead}</svg><span class="tour-guest" hidden>${PIP}</span><span class="tour-guest" hidden>${muse(292)}</span></div><div><div class="tour-steps" aria-hidden="true">${'<i></i>'.repeat(tune.length)}</div><div class="tour-paws"></div></div>`;
+  const dog = find('.tour-dancer', box), row = find('.tour-paws', box), lamps = all('.tour-steps i', box), guests = all('.tour-guest', box);
   const paws = notes.map((note, i) => {
     const paw = make('button');
     paw.style.setProperty('--c', colours[i]);
@@ -184,7 +188,14 @@ function beat(box, { say }) {
       if (i !== tune[at]) { say('That is a nice note too. The glowing paw goes on with the song.'); return; }
       const [x, y] = middle(paw, box);
       burst(box, x, y - 40, 4);
-      if (++at === tune.length) { say('Bonnie danced the whole song! Here it comes again.'); cheer(); at = 0; } else if (at === 1) say('Woof! Bonnie heard that.');
+      if (++at === tune.length) {
+        song = (song + 1) % songs.length;
+        tune = songs[song];
+        guests.forEach((guest, k) => { guest.hidden = k >= song; });
+        say(['Bonnie danced the whole song! Here it comes again.', 'Pip dances too! Here comes the next song.', 'Everybody is dancing! One more song.'][song]);
+        cheer();
+        at = 0;
+      } else if (at === 1) say('Woof! Bonnie heard that.');
       show();
     });
     row.append(paw);
@@ -205,6 +216,18 @@ const FACES = [
   `<svg viewBox="536 180 136 128" aria-hidden="true">${sitter(false)}</svg>`,
   `<svg viewBox="-64 -50 136 128" aria-hidden="true"><g transform="translate(0 16)">${puppyHead}</g></svg>`,
 ];
+/** The Raven's biggest muse: the film's toy figure in other colours, with really long brown hair (owner, 30 Dec 2026) and
+ * a star above. A drawing of nobody's real face, and never a name (ai/RULES.md). */
+const HAIR = [[-60, -20, 20, 136], [40, -20, 20, 136], [-56, 116, 16, 12], [40, 116, 16, 12]].map(([x, y, width, height]) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#7b4a2b"/>`).join('')
+  + [[-52, 8, 4, 100], [48, 8, 4, 100]].map(([x, y, width, height]) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#9a6238"/>`).join('');
+const muse = (/** @type {number} */ height) => `<svg viewBox="664 150 152 ${height}" aria-hidden="true">${sitter(true).replaceAll('#ff6b6b', '#8f7be0').replaceAll('#c9446a', '#6a55b8').replaceAll('#7a3340', '#7b4a2b')}<g transform="translate(740 249)">${HAIR}</g><path fill="#FFCC73" d="M737 156h6v6h6v6h-6v6h-6v-6h-6v-6h6z"/></svg>`;
+/** Their dog is brown. Bonnie keeps her own colours. */
+const THEIRS = `<svg viewBox="-60 -50 135 100" aria-hidden="true">${puppyHead.replaceAll('#ffbe72', '#a5683c').replaceAll('#904338', '#6a3b22').replaceAll('#fff1dc', '#ecd0a8')}</svg>`;
+const DOG = `<svg viewBox="-60 -50 135 100" aria-hidden="true">${puppyHead}</svg>`;
+const PIP = `<svg viewBox="-38 -60 76 100" aria-hidden="true">${pip(2.5)}</svg>`;
+/** A drawing placed inside another one. @param {string} art @param {number} x @param {number} y @param {number} width @param {number} height */
+const inside = (art, x, y, width, height) => art.replace('<svg ', `<svg x="${x}" y="${y}" width="${width}" height="${height}" `);
+
 /** The simple circle of hearts (family-round.js). The full page adds wishes and the seesaw (family-balance.js). @type {Toy} */
 function family(box, { say, still }) {
   const spots = [[24, 74], [76, 74], [50, 25]];
@@ -264,7 +287,7 @@ function journey(box, { say, still }) {
   const points = STATIONS.map((_, i) => { const row = Math.floor(i / 4), column = i % 4; return [48 + (row % 2 ? 3 - column : column) * 101, 62 + row * 88]; });
   const path = (/** @type {number[][]} */ list) => list.map((point) => point.join()).join(' ');
   box.innerHTML = `<svg class="tour-path" viewBox="0 0 400 290" aria-hidden="true"><g transform="translate(24 24)">${squares(['.oo.', 'orro', 'oroo', '.oo.'], { o: '#e8703f', r: '#a63f48' }, 7)}</g>
-    <polyline class="line" points="${path(points)}"/><polyline class="done"/>${points.map(([x, y], i) => `<g class="stop" data-stop="${i}" transform="translate(${x} ${y})"><rect x="-44" y="-30" width="88" height="72" fill="transparent"/><rect class="dot" x="-8" y="-8" width="16" height="16"/><text y="28">${STATIONS[i]}</text></g>`).join('')}
+    <polyline class="line" points="${path(points)}"/><polyline class="done"/>${points.map(([x, y], i) => `<g class="stop" data-stop="${i}" transform="translate(${x} ${y})"><rect x="-44" y="-30" width="88" height="72" fill="transparent"/><rect class="dot" x="-8" y="-8" width="16" height="16"/><text class="beast" y="7">${ANIMAL_ART[i]}</text><text y="28">${STATIONS[i]}</text></g>`).join('')}
     <g transform="translate(364 256)">${squares(['.bb.', 'bggb', 'bbgb', '.bb.'], { b: '#5fa8ff', g: '#79e8be' }, 7)}</g><g class="ship"><g transform="translate(-26 -44)">${hull}</g></g></svg>`;
   const ship = find('.ship', box), done = find('.done', box), stops = all('.stop', box), row = make('div', 'tour-slide');
   const slide = Object.assign(document.createElement('input'), { type: 'range', min: '0', max: '11', step: '0.01', value: '5' });
@@ -284,7 +307,10 @@ function journey(box, { say, still }) {
     if (i === last) return;
     last = i;
     tone(SCALE[i % 9], .2);
-    say('Station ' + (i + 1) + ' of 12.');
+    if (i < 11) { say('Station ' + (i + 1) + ' of 12.'); return; }
+    say('The last station! Earth is right ahead.');
+    cheer();
+    burst(box, box.clientWidth * .88, box.clientHeight * .8, 8);
   }
   slide.addEventListener('input', () => { to = at = Number(slide.value); draw(); tell(Math.round(at)); });
   box.addEventListener('click', (event) => {
@@ -346,8 +372,21 @@ function books(box, { say, young, still }) {
   const face = (/** @type {string} */ art, /** @type {string} */ name) => `<button class="tour-face">${art}<b>${name}</b></button>`;
   /** @type {{ title: string, colour: string, left: string, right: string, ask: string, ready: () => void }[]} */
   const list = [
-    { title: 'Pip’s little books', colour: '#3F7FD8', left: starry(6), right: starry(7) + '<div class="tour-signs"><button>&gt;</button><button>&lt;</button><button>=</button></div>', ask: 'Open the wide end towards the bigger number.',
-      ready() { all('.tour-signs button', box).forEach((sign, i) => sign.addEventListener('click', () => { if (i === 1) { cheer(); say('Yes, you’re right.'); } else { tone(200, .15); say('Open the wide end towards the bigger number.'); } })); } },
+    { title: 'Pip’s little books', colour: '#3F7FD8', left: starry(6), right: '<div class="tour-count-page">' + starry(7) + '</div><div class="tour-signs"><button>&gt;</button><button>&lt;</button><button>=</button></div>', ask: 'Open the wide end towards the bigger number.',
+      ready() {
+        // Four pages of stars. The next one opens by itself after a right answer.
+        const pairs = [[6, 7], [5, 3], [4, 4], [2, 6]], [left, right] = [find('.page', box), find('.tour-count-page', box)];
+        let at = 0, turning = false;
+        all('.tour-signs button', box).forEach((sign, i) => sign.addEventListener('click', () => {
+          const [a, b] = pairs[at];
+          if (turning) return;
+          if (i !== (a > b ? 0 : a < b ? 1 : 2)) { tone(200, .15); say('Open the wide end towards the bigger number.'); return; }
+          turning = true;
+          cheer();
+          say('Yes, you’re right.');
+          setTimeout(() => { at = (at + 1) % pairs.length; left.innerHTML = starry(pairs[at][0]); right.innerHTML = starry(pairs[at][1]); turning = false; }, 1200);
+        }));
+      } },
     { title: 'Pip for Cats and Dogs', colour: '#B94A1E', left: face(`<svg viewBox="-60 -50 135 100" aria-hidden="true">${puppyHead}</svg>`, 'Bonnie'), right: face(`<svg viewBox="0 0 88 80" aria-hidden="true">${squares(CAT, { o: '#8d7bd8', k: '#241433', p: '#ff8f87', w: '#fff' }, 8)}</svg>`, 'Cat'), ask: 'A joke book to read aloud to your pet. Tap a page.',
       ready() { all('.tour-face', box).forEach((page, i) => page.addEventListener('click', () => { tone(i ? 660 : 180, .25); say(i ? 'Meow. The cat pretends not to laugh.' : 'Woof! Bonnie got the joke.'); burst(box, ...middle(page, box), 6); })); } },
   ];
@@ -388,28 +427,47 @@ function books(box, { say, young, still }) {
   open(0, false);
 }
 
+/** Three pictures of seven stars, each with somebody waiting inside. Every picture starts at its lowest star; `corners`
+ * only close the shape. @type {{ stars: number[][], corners: number[][], art: string, say: string }[]} */
+export const SKIES = [
+  { stars: [[200, 232], [96, 150], [74, 74], [138, 38], [200, 86], [262, 38], [326, 74]], corners: [[304, 150]],
+    art: inside(muse(236), 108, 60, 104, 161) + inside(THEIRS, 194, 92, 108, 80), say: 'In the middle of the heart: the Raven’s biggest muse, and their dog.' },
+  { stars: [[110, 236], [156, 172], [156, 84], [200, 26], [244, 84], [244, 172], [290, 226]], corners: [],
+    art: inside(PIP, 163, 84, 74, 98), say: 'A rocket, and Pip is on board!' },
+  { stars: [[112, 236], [112, 136], [66, 132], [200, 30], [334, 132], [288, 136], [288, 226]], corners: [],
+    art: inside(DOG, 130, 112, 140, 104), say: 'A little house, and Bonnie is at home.' },
+];
 /** @type {Toy} */
 function heroes(box, { say }) {
-  const stars = [[200, 232], [96, 150], [74, 74], [138, 38], [200, 86], [262, 38], [326, 74]], corner = [304, 150];
-  let lit = 0;
+  let lit = 0, sky = 0;
   const line = (/** @type {number[]} */ a, /** @type {number[]} */ b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
   function draw() {
-    const full = lit === stars.length, shape = [...stars.slice(0, lit), ...(full ? [corner, stars[0]] : [])], next = full ? 0 : lit;
-    box.innerHTML = `<svg class="tour-sky${full ? ' full' : ''}" viewBox="40 6 320 250">${shape.slice(1).map((point, i) => line(shape[i], point)).join('')}${stars.map(([x, y], i) => `<g class="star${i < lit ? ' on' : ''}" data-star="${i}"${i === next ? ' tabindex="0" role="button" aria-label="Next star"' : ''}><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><path style="animation-delay:-${i * .4}s" d="M${x - 4} ${y - 12}h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/></g>`).join('')}</svg>`;
+    const { stars, corners, art } = SKIES[sky], full = lit === stars.length, next = full ? 0 : lit;
+    const shape = [...stars.slice(0, lit), ...(full ? [...corners, stars[0]] : [])];
+    const edge = [...stars, ...corners].map((point) => point.join()).join(' ');
+    const found = full ? `<clipPath id="tour-shape"><polygon points="${edge}"/></clipPath><polygon class="fill" points="${edge}"/><g clip-path="url(#tour-shape)"><g class="found">${art}</g></g>` : '';
+    box.innerHTML = `<svg class="tour-sky${full ? ' full' : ''}" viewBox="40 6 320 250">${found}${shape.slice(1).map((point, i) => line(shape[i], point)).join('')}${stars.map(([x, y], i) => `<g class="star${i < lit ? ' on' : ''}" data-star="${i}"${i === next ? ' tabindex="0" role="button" aria-label="Next star"' : ''}><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><path style="animation-delay:-${i * .4}s" d="M${x - 4} ${y - 12}h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/></g>`).join('')}</svg>`;
   }
   function touch(/** @type {Event} */ event) {
-    const star = event.target instanceof Element && event.target.closest('.star');
+    const star = event.target instanceof Element && event.target.closest('.star'), { stars, say: found } = SKIES[sky];
     if (!star) return;
     if (lit === stars.length) lit = 0;
     if (Number(star.getAttribute('data-star')) !== lit) { say(lit ? 'The next star is close by. Follow the shape.' : 'Start with the lowest star.'); draw(); return; }
     const byKey = event instanceof KeyboardEvent;
     tone(SCALE[++lit], .5);
     draw();
-    if (lit === stars.length) { cheer(); say('Seven stars make a heart. A thank you to seven heroes.'); burst(box, box.clientWidth / 2, box.clientHeight / 2, 14); }
+    if (lit === stars.length) {
+      cheer();
+      say(found);
+      burst(box, box.clientWidth / 2, box.clientHeight / 2, 14);
+      // The heart is the heroes' thank you as well, a little later.
+      if (!sky) setTimeout(() => { if (!sky && lit === stars.length) say('Seven stars make a heart. A thank you to seven heroes.'); }, 6000);
+    }
     if (byKey) find('[tabindex]', box).focus({ preventScroll: true });
   }
   box.addEventListener('click', touch);
   box.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); touch(event); } });
+  box.after(tools([['Next picture', () => { sky = (sky + 1) % SKIES.length; lit = 0; draw(); say('Start with the lowest star.'); }]]));
   draw();
 }
 
@@ -451,8 +509,18 @@ function dao(box, { say, still }) {
 function music(box, { say }) {
   const width = 16, height = 9;
   let cells = new Uint8Array(width * height), playing = false, wait = 0, beatNow = -1;
-  HEART.forEach((row, y) => [...row].forEach((letter, x) => { if (letter === '#') cells[(y + 2) * width + x + 2] = 1; }));
-  [[12, 3], [11, 4], [12, 4], [13, 4], [12, 5]].forEach(([x, y]) => { cells[y * width + x] = 1; });
+  const PLUS = ['.#.', '###', '.#.'];
+  /** Four pictures that are tunes as well: squares and where they stand. @type {[string[], number, number][][]} */
+  const pictures = [[[HEART, 2, 2], [PLUS, 11, 3]],
+    [[['.#.#.', '#...#', '.###.', '#####', '.###.'], 1, 2], [['.#.#.', '#...#', '.###.', '#####', '.###.'], 9, 3]],
+    [[['#...........', '##...#####..', '.###########', '##...#####..', '#...........'], 2, 2]],
+    [[['.#.', '##.', '.#.', '.#.', '###'], 1, 2], [PLUS, 6, 1], [PLUS, 9, 5], [PLUS, 12, 2]]];
+  let shown = 0;
+  function put() {
+    cells = new Uint8Array(width * height);
+    for (const [rows, left, top] of pictures[shown]) rows.forEach((row, y) => [...row].forEach((letter, x) => { if (letter === '#') cells[(y + top) * width + x + left] = 1; }));
+  }
+  put();
   const notes = Array.from(cells, (_, i) => {
     const note = make('button');
     note.setAttribute('aria-label', 'Note ' + (height - Math.floor(i / width)) + ', beat ' + (i % width + 1));
@@ -481,6 +549,7 @@ function music(box, { say }) {
   const row = tools([
     ['Play', (button) => { playing = !playing; button.textContent = playing ? 'Stop' : 'Play'; if (playing) say(isLoud() ? 'Add a square while it plays.' : 'Sound off'); }],
     ['Let it live', () => { cells = nextLife(cells, width); show(); say('One step of the Game of Life, and the tune is new.'); }],
+    ['Next picture', () => { shown = (shown + 1) % pictures.length; put(); show(); tone(440, .12); say('Every living square is a note. Press play, then paint your own tune.'); }],
     ['Clear', () => { cells.fill(0); show(); }],
   ]);
   row.firstElementChild?.classList.add('go');

@@ -40,6 +40,7 @@ body.vn-xmas .foot { color: #C7DFD1; }
 body.vn-xmas .foot a { color: #E8F6EE; }
 body.vn-xmas .foot .family-link { color: #FFE299; }
 body.vn-xmas .doorstep .bubble { background: #FFF9E6; color: #1D3C29; }
+body.vn-xmas.rv.rv :is(#doorstep, #welcome) .bubble { color: #1D3C29; }
 body.vn-xmas .words .hello { color: #FFE9B0; }
 body.vn-xmas .now-strip { border: 1.5px solid #3C6A4E; background: #1E402C; color: #E8F6EE; }
 body.vn-xmas .now-cells i { border: 1px solid #85AF96; }
