@@ -7,6 +7,7 @@ import { addressLanguage, inLanguage } from './flags.js';
 import { doorstep } from './doorstep.js';
 import { keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 import { passportSteps, starsOf } from './passport-steps.js';
+import { openDesk } from './passport-desk.js';
 import { showStarAnimal } from './star-animal.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
@@ -82,7 +83,7 @@ const icons = [
   '<path fill="#FFD27A" d="M41 6a9 9 0 1 0 10 13A11 11 0 0 1 41 6Z"/><path fill="#B9C6FF" d="M7 54V27H24V54M24 54V16H37V54M37 54V33H53V54"/><path d="M3 54H57"/><path d="M13 35H18M13 44H18M30 25V26M30 35V36M30 45V46M43 41H47" stroke-width="4"/>',
   '<path d="M22 15Q8 10 5 35Q0 60 22 43H38Q60 60 55 35Q52 10 38 15Z" fill="#F9F4DB"/><path d="M13 29H25M19 23V35" stroke-width="4"/><circle cx="38" cy="32" r="3.8" fill="#FD976A"/><circle cx="46" cy="25" r="3.8" fill="#75DEAD"/>',
 ];
-let current=-1, waiting=-1, built=false, offered=false, dated=false, frame=0, timer=0, generation=0;
+let current=-1, waiting=-1, built=false, offered=false, dated=false, wanted=false, fresh=false, frame=0, timer=0, generation=0;
 /** @type {(() => void) | undefined} */
 let stopRound;
 /** Quiets Pip's greeting. @type {(() => void) | undefined} */
@@ -108,7 +109,18 @@ function friend(hop=false) {
   if (hop) document.getElementById('companion')?.classList.add('hop');
 }
 friend();
-document.addEventListener('pip-passport',()=>friend(true));
+document.addEventListener('pip-passport',(event)=>{
+  friend(true);
+  if (/** @type {CustomEvent<unknown>} */ (event).detail==='made') fresh=true;
+});
+/** Passport control after the landing, once for a passport made in this visit: Pip shows his own and the pilot's.
+ * @param {HTMLElement} box @param {AbortSignal} signal */
+function control(box,signal) {
+  const passport=keptPassport()?.passport;
+  if (!fresh || !passport) return;
+  fresh=false;
+  openDesk(box,passport,signal);
+}
 // The workshop and crew picker are real steps. Only a presentation marker goes in history.
 // Returning to a particular topic preserves that destination even when rebuilding the ship.
 function markStage(/** @type {number} */ n) {
@@ -124,13 +136,14 @@ function stage(/** @type {number} */ n) {
   document.body.classList.toggle('at-home',n===0);
   if (n) closeDoor?.();
   $('workshop').hidden=n!==1;
-  // A pilot Pip does not know is asked the birth date in place of "How old are you?" (passport-steps.js): it gives
-  // the age group and the star animal on this device and is forgotten. Skipping it shows the four ages to pick from.
+  // A pilot Pip does not know is asked for a passport first (passport-steps.js): the age in years turns the zodiac
+  // wheel, gives the age group and the star animal on this device and is forgotten. Skipping it, or just visiting,
+  // shows the four ages to pick from.
   const born=n===2 && !dated && !offered && !keptPassport() && !keptAge(), panel=$('passport-panel');
   $('crew-panel').hidden=n!==2 || born;
   if (born && panel.hidden) passportSteps(panel,null,{
     done:(age)=>{ dated=offered=true; panel.hidden=true; fly(Math.max(0,PATHS.findIndex((p)=>p.key===age))); },
-    back:()=>{ dated=true; if (learnedYoung()) return; stage(2); ask.focus(); }, rebuild:()=>$('rebuild').click() });
+    back:(how)=>{ dated=true; wanted=how==='pick'; offered=how==='visit'; if (learnedYoung()) return; stage(2); ask.focus(); }, rebuild:()=>$('rebuild').click() });
   panel.hidden=!born;
   landing.hidden=n!==3;
   markStage(n);
@@ -197,7 +210,7 @@ function game(landing=false) {
   const doors={game:sized(own.game), second:[own.second[0], own.second[1].startsWith('https:') ? sized(own.second[1]) : own.second[1]], games:sized(own.games), ...(own.scores ? {scores:sized(own.scores)} : {})};
   stopRound=playRound({index:i, place:aim[p.key][1], landing, still:calm(), larger, back:backToPaths, markStage,
     age:p.key, stops:Object.fromEntries(['community','talk','shop','books'].map(t=>[t,sized((AIMS[t][p.key] ?? MATCH[t][p.key])[0])])),
-    doors:topic ? {...doors,game:destination(i)} : doors, topic, menu:()=>openMenu(p.key)});
+    doors:topic ? {...doors,game:destination(i)} : doors, topic, menu:()=>openMenu(p.key), control});
 }
 // The site's own menu, in the age the pilot chose, so a young pilot never meets a grown-ups' door in it.
 /** @param {string} age */
@@ -221,7 +234,7 @@ function fly(index) {
     const panel=$('passport-panel');
     $('crew-panel').hidden=true;
     panel.hidden=false;
-    passportSteps(panel,p.key,{ done:()=>{ offered=true; panel.hidden=true; fly(index); }, back:()=>{ reset(); ask.focus(); } });
+    passportSteps(panel,p.key,{ wanted, done:()=>{ offered=true; panel.hidden=true; fly(index); }, back:()=>{ wanted=false; reset(); ask.focus(); } });
     scrollTo({top:0,behavior:'instant'});
     return;
   }

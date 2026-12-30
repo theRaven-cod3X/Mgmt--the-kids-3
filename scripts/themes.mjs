@@ -360,7 +360,7 @@ ${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(
 ${christmasLands([':root[data-theme="night"][data-xmas] {}'], true)}`;
 const GOL = readdirSync(fileURLToPath(new URL('../public', import.meta.url))).filter((f) => f.endsWith('.css') && f !== 'christmas.css').sort();
 
-const CROSSROADS = ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'];
+const CROSSROADS = ['crossroads.css', 'passport-steps.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'];
 const PLAYGROUND = ['playground.css', 'pip-riddle.css', 'pip-help.css'];
 /** @type {{ out: string, theme: string, turn: (c: string, k: Kind) => string, hand: string, name: string, files: string[], scoper?: (sel: string) => string }[]} */
 const SITES = [

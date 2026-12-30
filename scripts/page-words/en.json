@@ -8593,15 +8593,9 @@
  "New machine group": [
   "crossroads/family.js"
  ],
- "Shall I remember you?": [
-  "crossroads/passport-steps.js"
- ],
  "I can make you a passport: your animal, a made-up name and a PIN. It stays on this device and is never sent.": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
- ],
- "An account online, for grown-ups only, comes later. It will be your own choice.": [
-  "crossroads/passport-steps.js"
  ],
  "Make my passport": [
   "crossroads/passport-steps.js",
@@ -8610,35 +8604,7 @@
  "Just visiting": [
   "crossroads/passport-steps.js"
  ],
- "When were you born?": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "I look up the animal of your year. Then I forget the date.": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "Find my animal": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "I cannot find that date. Please choose a day, a month and a year.": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
  "This is your animal": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "I have forgotten the date.": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "Choose a name": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "I cannot say real names, so I made some up. Nothing is typed.": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
  ],
@@ -8646,23 +8612,7 @@
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
  ],
- "Other names": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
  "Once more": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "Lock your passport": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "Choose four digits. They open your passport on this device. A PIN is a curtain, not a safe.": [
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js"
- ],
- "Lock my passport": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js"
  ],
@@ -8795,15 +8745,6 @@
  "Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.": [
   "crossroads/passport-steps.js"
  ],
- "Find your star animal": [
-  "crossroads/passport-steps.js"
- ],
- "When were you born? I look up the animal of your year. Then I forget the date.": [
-  "crossroads/passport-steps.js"
- ],
- "Show me the stars": [
-  "crossroads/passport-steps.js"
- ],
  "Join the stars": [
   "crossroads/passport-steps.js"
  ],
@@ -8815,6 +8756,86 @@
  ],
  "Pick a name card": [
   "crossroads/passport-steps.js"
+ ],
+ "Passports, please!": [
+  "crossroads/passport-steps.js"
+ ],
+ "Here is my passport. Let’s make yours, and I will fly us both to Earth.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Tell me your age and spin the wheel. I remember your sign, never the number.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Your age": [
+  "crossroads/passport-steps.js"
+ ],
+ "Spin the wheel": [
+  "crossroads/passport-steps.js"
+ ],
+ "Please write your age in whole years.": [
+  "crossroads/passport-steps.js"
+ ],
+ "The wheel stopped between two animals": [
+  "crossroads/passport-steps.js"
+ ],
+ "Chinese New Year lies between them. It was on this day:": [
+  "crossroads/passport-steps.js"
+ ],
+ "My birthday is before it": [
+  "crossroads/passport-steps.js"
+ ],
+ "My birthday is on it or later": [
+  "crossroads/passport-steps.js"
+ ],
+ "I’m not sure": [
+  "crossroads/passport-steps.js"
+ ],
+ "I keep the sign and the age group, not your age.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Your animal is awake! Its stars will shine over Mars.": [
+  "crossroads/passport-steps.js"
+ ],
+ "An element word and an animal word make a name. I mix them from the whole wheel, so a name never tells your year.": [
+  "crossroads/passport-steps.js"
+ ],
+ "I will show both our passports when we land.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Passport control on Earth": [
+  "crossroads/passport-desk.js",
+  "crossroads/passport.js"
+ ],
+ "“Hello, Earth! This is my passport, and this is my friend’s.”": [
+  "crossroads/passport-desk.js"
+ ],
+ "How shall I keep your passport?": [
+  "crossroads/passport-desk.js",
+  "crossroads/passport.js"
+ ],
+ "Nobody else sees it.": [
+  "crossroads/passport-desk.js"
+ ],
+ "Partly shared": [
+  "crossroads/passport-desk.js"
+ ],
+ "A visitor number with your animal and stamps. No name.": [
+  "crossroads/passport-desk.js"
+ ],
+ "Public": [
+  "crossroads/passport-desk.js"
+ ],
+ "A username you choose, with your animal and stamps.": [
+  "crossroads/passport-desk.js"
+ ],
+ "Nothing is shared yet: the board is not open. I will ask you again before anything is sent.": [
+  "crossroads/passport-desk.js"
+ ],
+ "Stamp my passport": [
+  "crossroads/passport-desk.js"
+ ],
+ "The age is used once to find the animal and the age group. It is never kept.": [
+  "crossroads/passport.js"
  ],
  "Shuffle the cards": [
   "crossroads/passport-steps.js"
@@ -8829,9 +8850,6 @@
   "crossroads/passport-steps.js"
  ],
  "No passport after all": [
-  "crossroads/passport-steps.js"
- ],
- "Fly, play, read and make music with me: each one stamps your passport.": [
   "crossroads/passport-steps.js"
  ],
  "On to the flight": [
@@ -8893,9 +8911,6 @@
   "crossroads/passport.js"
  ],
  "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": [
-  "crossroads/passport.js"
- ],
- "The birth date is used once to find the animal. It is never kept.": [
   "crossroads/passport.js"
  ],
  "Nothing is sent. There is no account, no tracking and no advertising.": [

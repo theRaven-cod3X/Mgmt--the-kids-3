@@ -230,10 +230,18 @@ export function sameBook(from, to) {
 }
 
 // ---------- the boarding pass ----------
-// Pip's made-up names: a sky word and a small animal. They are
-// chosen by chance, so a name tells nothing about a person. New words go at the end: a kept name is a place in the list.
-export const NAME_FIRST = Object.freeze(['Comet', 'Meteor', 'Lunar', 'Solar', 'Starry', 'Cosmic', 'Misty', 'Sunny', 'Frosty', 'Cloudy', 'Breezy', 'Golden', 'Silver', 'Sparkly', 'Dreamy', 'Quiet']);
-export const NAME_SECOND = Object.freeze(['Otter', 'Fox', 'Owl', 'Hedgehog', 'Seal', 'Robin', 'Badger', 'Squirrel', 'Turtle', 'Dolphin', 'Sparrow', 'Lynx', 'Beaver', 'Heron', 'Mole', 'Stork']);
+// Pip's made-up names: an element word and an animal word. A kept passport holds the places in these lists, so a word
+// never moves and new ones go at the end. The first 16 of each are older words that belong to no element or animal.
+export const NAME_FIRST = Object.freeze(['Comet', 'Meteor', 'Lunar', 'Solar', 'Starry', 'Cosmic', 'Misty', 'Sunny', 'Frosty', 'Cloudy', 'Breezy', 'Golden', 'Silver', 'Sparkly', 'Dreamy', 'Quiet',
+  'Leafy', 'Mossy', 'Swaying', 'Sprouting', 'Rustling', 'Climbing', 'Flying', 'Whistling', // wood
+  'Glowing', 'Sparky', 'Toasty', 'Flickering', 'Dancing', 'Crackling', 'Twinkling', 'Beaming', // fire
+  'Muddy', 'Dusty', 'Rolling', 'Rocky', 'Lazy', 'Snoozing', 'Bumpy', 'Cosy', // earth
+  'Shiny', 'Jingling', 'Clinking', 'Whirring', 'Polished', 'Magnetic', 'Humming', 'Chiming', // metal
+  'Splashy', 'Bubbly', 'Drifting', 'Rainy', 'Wavy', 'Floating', 'Foggy', 'Gurgling']); // water
+export const NAME_SECOND = Object.freeze(['Otter', 'Fox', 'Owl', 'Hedgehog', 'Seal', 'Robin', 'Badger', 'Squirrel', 'Turtle', 'Dolphin', 'Sparrow', 'Lynx', 'Beaver', 'Heron', 'Mole', 'Stork',
+  'Mouse', 'Hamster', 'Dormouse', 'Bison', 'Yak', 'Moose', 'Leopard', 'Ocelot', 'Kitten', 'Bunny', 'Hare', 'Chinchilla', // Rat, Ox, Tiger, Rabbit
+  'Gecko', 'Dragonfly', 'Seahorse', 'Frog', 'Newt', 'Eel', 'Pony', 'Zebra', 'Giraffe', 'Lamb', 'Llama', 'Alpaca', // Dragon, Snake, Horse, Goat
+  'Lemur', 'Koala', 'Sloth', 'Fly', 'Puffin', 'Duckling', 'Puppy', 'Corgi', 'Husky', 'Tapir', 'Capybara', 'Wombat']); // Monkey, Rooster, Dog, Pig
 /** A made-up name is two places in the lists above, never typed text. @typedef {[number, number]} Name */
 /** What flies from malign.io to the garden and the workshop, after the # of the address: an age group, one of twelve
  * animals and a made-up name. @typedef {{ age: 'kids' | 'teens' | 'youngadults' | 'adults', animal?: number, name?: Name }} Pass */

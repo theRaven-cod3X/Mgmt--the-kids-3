@@ -1,10 +1,10 @@
 // Pip's passport: the rules of the profile a visitor may make on malign.io. It lives only on the visitor's device,
-// behind a PIN, and is never sent. A birth date is asked once to find the animal of that year, its element and the age
-// group, and is not kept: nothing here returns or stores it. With or without a passport, a device keeps one small
+// behind a PIN, and is never sent. The age in years is asked once to find the animal of that year, its element and the age
+// group, and is not kept: no birth date is asked at all. With or without a passport, a device keeps one small
 // marker, the age group, so that a child who moves between Pip's sites never lands on a page meant for adults.
 // The marker and the boarding pass name no person and carry no number of their own: they say an age group, never who.
 // No DOM, no storage and no network here: the page that uses this decides where to keep what these functions return.
-import { animalIndex, lunarNewYear, validDate } from './zodiac-calendar.js';
+import { lunarNewYear, validDate } from './zodiac-calendar.js';
 import { NAME_FIRST, NAME_SECOND, isAnimal, isName, nameWords, packPass, passFor, readPass } from './navigation.js';
 
 // The made-up names and the boarding pass live in navigation.js, which the garden and the workshop have as well.
@@ -20,11 +20,20 @@ export const YOUNG_STAMPS = STAMPS.filter((stamp) => stamp !== 'dao');
 export const LOOKS = /** @type {const} */ (['night', 'cream']);
 /** The colour of the passport's cover, chosen by its pilot. It says nothing about them. */
 export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', 'orange']);
+/** How a grown-up wants the passport kept: on this device, partly shared (a visitor number, never a name) or public (a
+ * username they choose). It is a wish: nothing is sent while the visitors' board is closed, and the young have the device only. */
+export const SHARES = /** @type {const} */ (['device', 'partly', 'public']);
+/** @typedef {typeof SHARES[number]} Share */
 /** @typedef {typeof AGE_GROUPS[number]} AgeGroup */
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** @typedef {import('./navigation.js').Name} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], share: Share, stamps: Stamp[] }} Passport */
+
+const OLD_WORDS = 16, ELEMENT_WORDS = 8, ANIMAL_WORDS = 3;
+/** Which element and which animal the two words of a name are in the style of. They are drawn from the whole wheel, so
+ * they say nothing about the pilot's own sign. An older word has none. @param {Name} name @returns {{ element: Element | null, animal: number | null }} */
+export const nameStyle = ([first, second]) => ({ element: first < OLD_WORDS ? null : ELEMENTS[Math.floor((first - OLD_WORDS) / ELEMENT_WORDS)], animal: second < OLD_WORDS ? null : Math.floor((second - OLD_WORDS) / ANIMAL_WORDS) });
 
 const isAge = (/** @type {unknown} */ value) => AGE_GROUPS.includes(/** @type {AgeGroup} */ (value));
 const isElement = (/** @type {unknown} */ value) => ELEMENTS.includes(/** @type {Element} */ (value));
@@ -42,6 +51,7 @@ export const markCells = (mark) => [...(isMark(mark) ? mark : NO_MARK)].flatMap(
 /** @param {readonly boolean[]} cells @returns {string} */
 export const markOf = (cells) => Array.from({ length: 16 }, (_, i) => [8, 4, 2, 1].reduce((sum, bit, j) => sum + (cells[i * 4 + j] ? bit : 0), 0).toString(16)).join('');
 const isCover = (/** @type {unknown} */ value) => COVERS.includes(/** @type {typeof COVERS[number]} */ (value));
+const isShare = (/** @type {unknown} */ value) => SHARES.includes(/** @type {Share} */ (value));
 const isLook = (/** @type {unknown} */ value) => LOOKS.includes(/** @type {typeof LOOKS[number]} */ (value));
 
 /** Under 13, 13 to 17, 18 to 24, 25 and over. @param {number} years whole years @returns {AgeGroup | null} */
@@ -50,33 +60,45 @@ export function ageGroupFor(years) {
   return years < 13 ? 'kids' : years < 18 ? 'teens' : years < 25 ? 'youngadults' : 'adults';
 }
 
-/** What Pip learns from a birth date: the animal (Rat 0 to Pig 11), the element of that lunar year and the age group.
- * The date itself is not in the answer, and the caller must not keep it.
- * @param {number} year @param {number} month 1 to 12 @param {number} day
- * @param {{ year: number, month: number, day: number }} today
- * @returns {{ animal: number, element: Element, age: AgeGroup } | null} null for a date that cannot be a birthday */
-export function fromBirthDate(year, month, day, today) {
-  if (!validDate(year, month, day) || !validDate(today.year, today.month, today.day)) return null;
-  const animal = animalIndex(year, month, day), start = lunarNewYear(year);
-  if (animal === null || !start) return null;
-  const had = today.month > month || (today.month === month && today.day >= day);
-  const age = ageGroupFor(today.year - year - (had ? 0 : 1));
-  if (!age) return null;
-  // The lunar year begins at Chinese New Year. Its element repeats every ten years, two years each: 1984 was wood.
-  const lunar = year - (month < start.month || (month === start.month && day < start.day) ? 1 : 0);
-  return { animal, element: ELEMENTS[Math.floor((((lunar - 4) % 10) + 10) % 10 / 2)], age };
+/** A sign of the wheel: the animal (Rat 0 to Pig 11) and the element of one lunar year.
+ * @typedef {{ animal: number, element: Element }} Sign */
+/** The element repeats every ten years, two years each: 1984 was wood. @param {number} lunar @returns {Sign} */
+const signOf = (lunar) => ({ animal: (((lunar - 4) % 12) + 12) % 12, element: ELEMENTS[Math.floor((((lunar - 4) % 10) + 10) % 10 / 2)] });
+
+/** What Pip learns from an age in whole years: the signs somebody of that age can have today, the earliest first, and
+ * the age group. A year of birthdays nearly always holds one Chinese New Year and so two signs; `from` is the day the
+ * sign begins, so that a pilot can say "before" or "later" instead of giving a birthday. `days` is how many of the
+ * possible birthdays have the sign. The caller must not keep the age or a day.
+ * @param {number} years @param {{ year: number, month: number, day: number }} today
+ * @returns {{ age: AgeGroup, signs: (Sign & { from: { year: number, month: number, day: number } | null, days: number })[] } | null} */
+export function fromAge(years, today) {
+  const age = ageGroupFor(years);
+  if (!age || !validDate(today.year, today.month, today.day)) return null;
+  // Somebody of this age was born after today's day of the year in `year - 1`, or up to it in `year`.
+  const year = today.year - years, older = lunarNewYear(year - 1), newer = lunarNewYear(year);
+  if (!older || !newer) return null;
+  const day = (/** @type {number} */ y, /** @type {{ month: number, day: number }} */ at) => Date.UTC(y, at.month - 1, at.day) / 86_400_000;
+  // On 29 February a year without that day counts up to the 28th.
+  const reach = (/** @type {number} */ y) => day(y, validDate(y, today.month, today.day) ? today : { month: 2, day: 28 }) + 1;
+  const first = reach(year - 1), end = reach(year);
+  const starts = [{ lunar: year - 2, from: null, at: -Infinity }, { lunar: year - 1, from: { year: year - 1, ...older }, at: day(year - 1, older) }, { lunar: year, from: { year, ...newer }, at: day(year, newer) }];
+  const signs = starts.flatMap(({ lunar, from, at }, i) => {
+    const begin = Math.max(first, at), days = Math.min(end, starts[i + 1]?.at ?? Infinity) - begin;
+    return days > 0 ? [{ ...signOf(lunar), from: at > first ? from : null, days }] : [];
+  });
+  return { age, signs };
 }
 
-/** Three names to choose from. @param {() => number} [random] a number from 0 up to 1 @returns {Name[]} */
+/** Three names to choose from: three elements and three animals of the wheel, whatever the pilot's own sign is. The name
+ * is seen without the PIN, and an element with an animal would tell the birth year.
+ * @param {() => number} [random] a number from 0 up to 1 @returns {Name[]} */
 export function suggestNames(random = Math.random) {
-  /** @type {Name[]} */
-  const out = [];
-  while (out.length < 3) {
-    /** @type {Name} */
-    const name = [Math.floor(random() * NAME_FIRST.length) % NAME_FIRST.length, Math.floor(random() * NAME_SECOND.length) % NAME_SECOND.length];
-    if (!out.some((one) => one[0] === name[0] || one[1] === name[1])) out.push(name);
-  }
-  return out;
+  /** @param {number} below */
+  const pick = (below) => Math.floor(random() * below) % below;
+  /** @param {number} count @returns {number[]} three different ones */
+  const three = (count) => { const left = Array.from({ length: count }, (_, i) => i); return [0, 1, 2].map(() => left.splice(pick(left.length), 1)[0]); };
+  const animals = three(12);
+  return three(ELEMENTS.length).map((element, i) => [OLD_WORDS + element * ELEMENT_WORDS + pick(ELEMENT_WORDS), OLD_WORDS + animals[i] * ANIMAL_WORDS + pick(ANIMAL_WORDS)]);
 }
 
 /** @param {{ lang: string, age: AgeGroup, name: Name, animal?: number | null, element?: Element | null, look?: typeof LOOKS[number] }} from @returns {Passport} */
@@ -103,6 +125,7 @@ export function safePassport(value) {
     met: Array.from({ length: 12 }, (_, animal) => animal).filter((animal) => Array.isArray(one.met) && one.met.includes(animal)),
     mark: isMark(one.mark) ? /** @type {string} */ (one.mark) : NO_MARK,
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
+    share: isShare(one.share) && !isYoung(one.age) ? /** @type {Share} */ (one.share) : 'device',
     stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
   };
 }
@@ -136,6 +159,12 @@ export function withMark(passport, mark) {
 export function withWear(passport, wear) {
   if (!isWear(wear)) throw new RangeError('No such thing to wear.');
   return { ...passport, wear };
+}
+
+/** How the passport is to be kept. Kids and teenagers have the device only. @param {Passport} passport @param {Share} share @returns {Passport} */
+export function withShare(passport, share) {
+  if (!isShare(share) || (share !== 'device' && isYoung(passport.age))) throw new RangeError('Not a way to keep this passport.');
+  return { ...passport, share };
 }
 
 /** Turn the five notes for a new stamp on or off. @param {Passport} passport @param {boolean} sound @returns {Passport} */

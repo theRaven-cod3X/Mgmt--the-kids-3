@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGE_GROUPS, NAME_FIRST, NAME_SECOND, addStamp, ageGroupFor, ageToTrust, fromBirthDate, isYoung, lockFor, nameWords, newPassport,
+import { AGE_GROUPS, NAME_FIRST, NAME_SECOND, addStamp, ageGroupFor, ageToTrust, fromAge, isYoung, lockFor, nameStyle, nameWords, newPassport,
   opens, packPass, passFor, readPass, safePassport, suggestNames, validPin } from '../crossroads/passport-core.js';
 
 const today = { year: 2026, month: 12, day: 27 };
@@ -9,35 +9,47 @@ const today = { year: 2026, month: 12, day: 27 };
 // A random salt or its lock can hold the digits of a PIN by chance, so a search for a PIN leaves out these two long hex numbers.
 const plain = (/** @type {string} */ text) => text.replace(/"(salt|lock)":"[0-9a-f]{32,64}"/g, '"$1":""');
 
-test('a birth date gives the animal, the element and the age group, and the date is not in the answer', () => {
-  assert.deepEqual(fromBirthDate(2012, 5, 14, today), { animal: 4, element: 'water', age: 'teens' }); // Water Dragon
-  assert.deepEqual(fromBirthDate(1984, 6, 1, today), { animal: 0, element: 'wood', age: 'adults' }); // Wood Rat
-  assert.deepEqual(fromBirthDate(2026, 3, 1, today), { animal: 6, element: 'fire', age: 'kids' }); // Fire Horse
-  // Before Chinese New Year the animal and the element are still last year's: 20 January 2012 is a Metal Rabbit.
-  assert.deepEqual(fromBirthDate(2012, 1, 20, today), { animal: 3, element: 'metal', age: 'teens' });
-  for (const value of Object.values(/** @type {object} */ (fromBirthDate(2012, 5, 14, today)))) assert.notEqual(value, 2012);
-});
-
-test('the age group turns on the birthday itself', () => {
-  assert.equal(fromBirthDate(2013, 12, 27, today)?.age, 'teens');
-  assert.equal(fromBirthDate(2013, 12, 28, today)?.age, 'kids');
-  assert.equal(fromBirthDate(2008, 12, 27, today)?.age, 'youngadults');
-  assert.equal(fromBirthDate(2008, 12, 28, today)?.age, 'teens');
-  assert.equal(fromBirthDate(2001, 12, 27, today)?.age, 'adults');
-  assert.deepEqual([0, 12, 13, 17, 18, 24, 25, 120].map(ageGroupFor), ['kids', 'kids', 'teens', 'teens', 'youngadults', 'youngadults', 'adults', 'adults']);
-});
-
-test('a date that cannot be a birthday is refused', () => {
-  for (const [y, m, d] of [[2027, 1, 1], [2026, 12, 28], [1899, 5, 5], [2012, 2, 30], [2012, 13, 1], [1900, 1, 1]]) {
-    assert.equal(fromBirthDate(y, m, d, today), null, `${y}-${m}-${d}`);
+/** Every possible birthday of somebody of this age, counted by animal: the slow way, day by day. */
+function byDay(/** @type {number} */ years, /** @type {typeof today} */ at) {
+  /** @type {[number | null, number][]} */
+  const out = [];
+  for (let time = Date.UTC(at.year - years - 1, at.month - 1, at.day - 3); time < Date.UTC(at.year - years, at.month - 1, at.day + 3); time += 86_400_000) {
+    const day = new Date(time), y = day.getUTCFullYear(), m = day.getUTCMonth() + 1, d = day.getUTCDate();
+    if (at.year - y - (at.month > m || (at.month === m && at.day >= d) ? 0 : 1) !== years) continue;
+    const animal = animalIndex(y, m, d), last = out[out.length - 1];
+    if (last?.[0] === animal) last[1]++; else out.push([animal, 1]);
   }
+  return out;
+}
+
+test('an age gives every sign somebody of that age can have, with the Chinese New Year between them', () => {
+  assert.deepEqual(fromAge(30, today), { age: 'adults', signs: [
+    { animal: 11, element: 'wood', from: null, days: 53 }, // Wood Pig, up to the day before
+    { animal: 0, element: 'fire', from: { year: 1996, month: 2, day: 19 }, days: 313 }] }); // Fire Rat
+  assert.deepEqual(fromAge(14, today)?.signs[1], { animal: 4, element: 'water', from: { year: 2012, month: 1, day: 23 }, days: 340 }); // Water Dragon
+  let three = 0;
+  for (const at of [today, { year: 2027, month: 1, day: 1 }, { year: 2027, month: 2, day: 6 }, { year: 2027, month: 2, day: 10 }, { year: 2028, month: 1, day: 26 }, { year: 2028, month: 2, day: 29 }]) for (let years = 0; years <= 100; years += 1) {
+    const found = fromAge(years, at)?.signs ?? [];
+    assert.deepEqual(found.map((one) => [one.animal, one.days]), byDay(years, at), `${years} on ${at.year}-${at.month}-${at.day}`);
+    for (const one of found) if (one.from) assert.equal(animalIndex(one.from.year, one.from.month, one.from.day), one.animal);
+    if (found.length === 3) three++;
+  }
+  assert.ok(three > 0, 'two New Years within one year of birthdays are covered');
+});
+
+test('the age group comes from the age, and an age that cannot be is refused', () => {
+  assert.deepEqual([0, 12, 13, 17, 18, 24, 25, 120].map(ageGroupFor), ['kids', 'kids', 'teens', 'teens', 'youngadults', 'youngadults', 'adults', 'adults']);
+  assert.deepEqual([12, 13, 17, 18, 24, 25].map((years) => fromAge(years, today)?.age), ['kids', 'teens', 'teens', 'youngadults', 'youngadults', 'adults']);
+  for (const years of [-1, 121, 9.5, NaN]) assert.equal(fromAge(years, today), null, String(years));
   assert.equal(ageGroupFor(-1), null);
   assert.equal(ageGroupFor(121), null);
 });
 
 test('a name is one of Pip’s made-up names, never typed text', () => {
-  assert.equal(NAME_FIRST.length, 16);
-  assert.equal(NAME_SECOND.length, 16);
+  assert.equal(NAME_FIRST.length, 16 + 5 * 8); // the older words, then eight for each element
+  assert.equal(NAME_SECOND.length, 16 + 12 * 3); // and three for each animal
+  for (const words of [NAME_FIRST, NAME_SECOND]) assert.equal(new Set(words).size, words.length);
+  assert.equal(nameWords([15, 15]), 'Quiet Stork', 'a word never moves: kept names are places in the lists');
   assert.equal(nameWords([0, 0]), 'Comet Otter');
   let n = 0;
   const names = suggestNames(() => (n++ * 0.19) % 1);
@@ -47,13 +59,28 @@ test('a name is one of Pip’s made-up names, never typed text', () => {
   assert.throws(() => newPassport({ lang: 'en', age: 'kids', name: 'Anna' }), RangeError);
 });
 
+test('the three names are of three elements and three animals of the wheel, and the pilot’s own sign has no part in them', () => {
+  assert.deepEqual(nameStyle([16, 16]), { element: 'wood', animal: 0 });
+  assert.deepEqual(nameStyle([55, 51]), { element: 'water', animal: 11 });
+  assert.deepEqual(nameStyle([0, 0]), { element: null, animal: null });
+  assert.equal(suggestNames.length, 0, 'nothing about the pilot is handed over');
+  /** @type {Set<string>} */
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    const styles = suggestNames().map(nameStyle);
+    for (const key of /** @type {const} */ (['element', 'animal'])) { assert.equal(new Set(styles.map((one) => one[key])).size, 3); for (const one of styles) seen.add(String(one[key])); }
+  }
+  assert.equal(seen.size, 5 + 12, 'every element and every animal comes up');
+  assert.match(readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8'), /suggestNames\(\)\.map/);
+});
+
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], share: 'device', stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'sound', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
-  for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [16, 0] }, { ...passport, v: 2 }]) {
+  for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [NAME_FIRST.length, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
   }
   assert.equal(safePassport({ ...passport, element: 'gold' })?.animal, null); // an animal without its element is no card
@@ -160,10 +187,10 @@ test('a browser that refuses storage keeps nothing and breaks nothing', () => {
   assert.equal(keepPassport(newPassport({ lang: 'en', age: 'kids', name: [0, 0] }), { salt: 'a', lock: 'b' }, null), false);
 });
 
-test('the passport page never keeps or sends the birth date', () => {
+test('nobody is asked for a birth date, and the passport page keeps and sends nothing itself', () => {
   const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
-  assert.match(page, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
+  for (const file of ['passport.js', 'passport-steps.js']) assert.doesNotMatch(readFileSync(new URL('../crossroads/' + file, import.meta.url), 'utf8'), /When were you born|type: 'date'|'Month'/, file);
   const store = readFileSync(new URL('../crossroads/passport-store.js', import.meta.url), 'utf8');
   assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'"], 'only the age group and the passport are kept');
 });
@@ -267,23 +294,21 @@ test('Pip’s other sites send a device without a profile to malign.io, once a d
 
 test('the passport is offered inside the introduction: on Mars after the age, before Pip’s questions, once per device', () => {
   const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
-  assert.match(home, /if \(!offered && !keptPassport\(\) && !keptAge\(\)\) \{[\s\S]{0,260}passportSteps\(panel,p\.key,\{ done:\(\)=>\{ offered=true; panel\.hidden=true; fly\(index\); \}/, 'a device Pip knows is not asked again');
+  assert.match(home, /if \(!offered && !keptPassport\(\) && !keptAge\(\)\) \{[\s\S]{0,260}passportSteps\(panel,p\.key,\{ wanted, done:\(\)=>\{ offered=true; panel\.hidden=true; fly\(index\); \}/, 'a device Pip knows is not asked again');
   assert.match(home, /done:\(\)=>\{ asking=undefined; keepAge\(p\.key\); launch\(index\); \}/, 'the device learns its age group at lift-off, with or without a passport');
   const page = readFileSync(new URL('../crossroads/index.html', import.meta.url), 'utf8');
   assert.match(page, /<section class="workshop passport[^"]*" id="passport-panel" aria-label="Passport" hidden><\/section>/, 'the games sit in the page, under the same sky as the rocket');
   const steps = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
-  assert.match(home, /const born=n===2 && !dated && !offered && !keptPassport\(\) && !keptAge\(\)/, 'a pilot Pip does not know is asked the birth date in place of "How old are you?"');
-  assert.match(home, /passportSteps\(panel,null,\{\s+done:\(age\)=>\{ dated=offered=true; panel\.hidden=true; fly\(Math\.max\(0,PATHS\.findIndex\(\(p\)=>p\.key===age\)\)\); \}/, 'the date picks the flight path');
-  assert.match(steps, /draft = \{ \.\.\.draft, animal: found\.animal, element: found\.element, age: found\.age \};/, 'the age group comes from the date');
-  assert.match(steps, /if \(isYoung\(found\.age\)\) keepAge\(found\.age\);/, 'a young date is kept at once');
-  assert.match(steps, /press\('Change age', known \|\| isYoung\(draft\.age\) \? back : born/);
-  assert.match(home, /back:\(\)=>\{ dated=true; if \(learnedYoung\(\)\) return; stage\(2\);/, 'and going back never offers that device the grown-ups’ paths');
+  assert.match(home, /const born=n===2 && !dated && !offered && !keptPassport\(\) && !keptAge\(\)/, 'a pilot Pip does not know meets the wheel in place of the four ages');
+  assert.match(home, /passportSteps\(panel,null,\{\s+done:\(age\)=>\{ dated=offered=true; panel\.hidden=true; fly\(Math\.max\(0,PATHS\.findIndex\(\(p\)=>p\.key===age\)\)\); \}/, 'the age picks the flight path');
+  assert.match(steps, /box\.value = ''; \/\/ the age is gone from the page as well/);
+  assert.match(steps, /if \(isYoung\(found\.age\)\) keepAge\(found\.age\);/, 'a young age group is kept at once');
+  assert.match(home, /back:\(how\)=>\{ dated=true; wanted=how==='pick'; offered=how==='visit'; if \(learnedYoung\(\)\) return; stage\(2\);/, 'and going back never offers that device the grown-ups’ paths');
   assert.doesNotMatch(home, /back:cancel|'click',cancel\)/);
-  assert.match(steps, /press\('Skip\. I will pick my age group', back, 'text-action'\)/, 'nobody has to give a date: the four ages can be picked by hand');
-  assert.match(steps, /card\('👋', 'Just visiting', done\)/, 'nobody has to make a passport');
+  assert.match(steps, /press\('Skip\. I will pick my age group', \(\) => back\('pick'\), 'text-action'\)/, 'nobody has to give an age: the four groups can be picked by hand');
+  assert.match(steps, /card\('👋', 'Just visiting', known \? done : \(\) => back\('visit'\)\)/, 'nobody has to make a passport');
   assert.match(steps, /press\('Draw it for me'/, 'the star game can be finished without playing');
   assert.match(steps, /press\('No passport after all', done, 'text-action'\)/, 'and the lock can be left');
-  assert.match(steps, /for \(const list of \[day, month, year\]\) list\.value = ''/, 'the date boxes are emptied once the animal is found');
   assert.doesNotMatch(steps, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest|setInterval|score/, 'nothing kept or sent here, no clock and no score');
 });
 
@@ -353,7 +378,7 @@ test('the public ledger is for grown-ups only, holds nothing that names a device
   const grown = addStamp(newPassport({ lang: 'sk', age: 'adults', name: [3, 14], animal: 4, element: 'water' }), 'landed');
   assert.deepEqual(ledgerRecord(grown), { name: nameWords([3, 14]), animal: 4, age: 'adults', stamps: ['landed'] });
   assert.equal(LEDGER_OPEN, false);
-  for (const file of ['passport.js', 'passport-badges.js', 'passport-steps.js', 'passport-store.js', 'passport-core.js'])
+  for (const file of ['passport.js', 'passport-badges.js', 'passport-steps.js', 'passport-desk.js', 'zodiac-wheel.js', 'passport-store.js', 'passport-core.js'])
     assert.doesNotMatch(readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/, file);
 });
 
@@ -553,7 +578,7 @@ test('the grown-ups’ corner says what the device keeps, and every field of a p
   assert.match(page, /This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock\. Nothing else\./);
   assert.match(page, /Nothing is sent\. There is no account, no tracking and no advertising\./);
   // A new field in the passport must be one the corner's first sentence covers: change both together.
-  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'sound', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
 });
 
 test('Pip tells one approved story for each of the twelve animals, and says first that it is not about the child', () => {
@@ -627,4 +652,40 @@ test('an arriving pass is read as the plain age answer, a pass without an animal
   assert.deepEqual(readPass(wide), { age: 'kids' }, 'places outside the lists are dropped');
   const here = 'https://malign.me/';
   assert.equal(profileHop({ hash: '', kept: null, asked: false, here, adults: false, pass: true }).go, AGE_ANSWER + '?to=' + encodeURIComponent(here) + '&pass=1');
+});
+
+// ---------- how a passport is kept (owner, 30 Dec 2026) ----------
+import { SHARES, withShare } from '../crossroads/passport-core.js';
+import { shareKept } from '../crossroads/passport-store.js';
+import { animalIndex } from '../crossroads/zodiac-calendar.js';
+
+test('a grown-up may wish to share a passport, the young never, and the wish travels nowhere', () => {
+  const grown = newPassport({ lang: 'en', age: 'adults', name: [20, 20], animal: 4, element: 'water' }), child = newPassport({ lang: 'en', age: 'kids', name: [20, 20] });
+  assert.equal(grown.share, 'device', 'the private answer is the one picked to begin with');
+  assert.equal(withShare(grown, 'public').share, 'public');
+  assert.throws(() => withShare(grown, /** @type {any} */ ('everyone')), RangeError);
+  for (const age of /** @type {const} */ (['kids', 'teens'])) for (const share of SHARES) assert.equal(safePassport({ ...child, age, share })?.share, 'device');
+  assert.throws(() => withShare(child, 'partly'), RangeError);
+  const b = box();
+  assert.equal(shareKept('public', b), false, 'no passport, no wish');
+  keepPassport(grown, { salt: 'aa', lock: 'bb' }, b);
+  assert.equal(shareKept('partly', b), true);
+  assert.equal(keptPassport(b)?.passport.share, 'partly');
+  keepPassport(child, { salt: 'aa', lock: 'bb' }, b);
+  assert.equal(shareKept('public', b), false);
+  assert.equal(keptPassport(b)?.passport.share, 'device');
+  assert.deepEqual(Object.keys(readPass(packPass(passFor(withShare(grown, 'public'), 'adults'))) ?? {}).sort(), ['age', 'animal', 'name']);
+  assert.ok(!('share' in /** @type {object} */ (ledgerRecord(withShare(grown, 'public')))));
+});
+
+test('passport control shows the young no way to share, never the element, and Pip’s own sign is true', () => {
+  const desk = readFileSync(new URL('../crossroads/passport-desk.js', import.meta.url), 'utf8');
+  assert.match(desk, /export function shareCards\(passport\) \{\n  if \(isYoung\(passport\.age\)\) return \[\];/);
+  assert.doesNotMatch(desk, /\.element\b|localStorage/);
+  assert.match(desk, /Nothing is shared yet: the board is not open/);
+  // Pip was born on 1 January 2027, before Chinese New Year: still the year of the Fire Horse.
+  assert.equal(animalIndex(2027, 1, 1), 6);
+  assert.deepEqual(fromAge(0, { year: 2027, month: 1, day: 1 })?.signs.at(-1)?.element, 'fire');
+  const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
+  assert.match(home, /if \(!fresh \|\| !passport\) return;\n  fresh=false;/, 'once for a new passport');
 });
