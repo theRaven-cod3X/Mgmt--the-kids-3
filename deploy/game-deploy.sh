@@ -176,9 +176,12 @@ epoch_now() { /usr/bin/date -u +%s; }
 # commit that sets DAO_LIVE to true needs a DAO approval and the Charter's wait again, with no change on the server.
 # The commit must still be signed by a key in $SIGNERS_FILE: that check comes first and is not skipped.
 owner_release() {
-  local sha="$1"
+  local sha="$1" config
   [ "$OWNER_RELEASES" = 1 ] || return 1
-  "$GIT" --git-dir="$REPO_DIR" cat-file blob "$sha:public/config.js" 2>/dev/null | grep -qx 'export const DAO_LIVE = false;'
+  # The whole file first, then the search. In a pipe, grep -q stops at the line, git is cut off while it still writes,
+  # and "pipefail" would call that a "no": a release that then waits for a vote nobody has to hold.
+  config="$("$GIT" --git-dir="$REPO_DIR" cat-file blob "$sha:public/config.js" 2>/dev/null)" || return 1
+  grep -qx 'export const DAO_LIVE = false;' <<< "$config"
 }
 
 # The approval of a commit: "<ready> <tag> <kind>", where ready is the moment (seconds) it may go live, or nothing

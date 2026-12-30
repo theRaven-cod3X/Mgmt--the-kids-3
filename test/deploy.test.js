@@ -558,7 +558,8 @@ test('the fake game is fine', () => {
     const live = await serving();
     try {
       // The commit says DAO_LIVE is false, but the server has not opted in: the vote is still needed.
-      writeFileSync(config, 'export const DAO_LIVE = false;\n');
+      // Much text follows that line: whoever reads the file must not stop at the line and break off git's writing.
+      writeFileSync(config, 'export const DAO_LIVE = false;\n' + '// more settings\n'.repeat(20_000));
       const quiet = commit('owner-off', { approved: false });
       assert.match(deploy([]).out, /waits for a DAO approval/);
       assert.equal(await serving(), live);

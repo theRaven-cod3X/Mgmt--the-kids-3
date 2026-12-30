@@ -455,7 +455,7 @@ PY
 
 only_here() { [[ "$1" == 127.* ]]; }
 
-here() { ip -4 -o addr show 2> /dev/null | grep -qF " ${1%%:*}/"; }
+here() { grep -qF " ${1%%:*}/" <<< "$(ip -4 -o addr show 2> /dev/null)"; } # not a pipe: grep -q would cut ip off, and pipefail call that a no
 
 # peers changes how this node meets others in config.toml: "open ADDRESS", "add NODE ADDRESS" or "close".
 peers() {
