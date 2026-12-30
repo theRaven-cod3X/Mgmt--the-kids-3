@@ -975,6 +975,11 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     // Style attributes move the drawings; inline style sheets and inline scripts stay refused.
     assert.match(block, /style-src 'self'; style-src-attr 'unsafe-inline';/);
     assert.equal(block.match(/unsafe-inline/g)?.length, 1);
+    // Every page may send nothing. Only the worker of the passport's offline copy may ask, and only its own site.
+    assert.match(block, /@page not path \/sw\.js\n\s*@worker path \/sw\.js\n/);
+    assert.match(block, /header @page Content-Security-Policy "default-src 'self';[^"]*connect-src 'none'/);
+    assert.match(block, /header @worker Content-Security-Policy "default-src 'none'; connect-src 'self'"/);
+    assert.equal(block.match(/connect-src 'self'/g)?.length, 1);
     assert.match(block, /Permissions-Policy "camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\)"/);
     assert.doesNotMatch(block, /reverse_proxy|^\s*log\b/m);
     const fwd = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io www.malign.io" "malign.me malign.shop malign.tech"');

@@ -105,7 +105,10 @@ test('these pages keep nothing and send nothing', () => {
     // (garden-saves.js), the shell keeps the word night or cream after a tap on its moon and sun button, and Pip's
     // passport keeps the age group and, after the visitor chose a PIN, the passport (passport-store.js; owner, 27 Dec 2026)
     const words = name === 'playground/garden-saves.js' || name === 'crossroads/passport-store.js' || /^(crossroads|playground)\/shell\.js$/.test(name) ? [] : ['localStorage'];
-    for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import(']) {
+    // The passport's offline copy: offline.js starts the worker, and sw.js fetches malign.io's own public files for it.
+    // test/passport-offline.test.js holds both to that.
+    const may = name === 'crossroads/offline.js' ? 'serviceWorker' : name === 'crossroads/sw.js' ? 'fetch(' : '';
+    for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import('].filter((one) => one !== may)) {
       // a type in a /** comment */ names another file with import('…') and loads nothing
       const code = word === 'import(' ? text.replace(/\/\*\*[\s\S]*?\*\//g, '') : text;
       assert.equal(code.includes(word), false, `${name} uses ${word}`);

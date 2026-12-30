@@ -532,3 +532,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `/makers/` has the crossroads' content policy, because the drawings use inline style attributes. The rest of malign.me stays strict.
 - `scripts/layout.mjs` adds a second Tailwind block to `chamber.css`, `dao.css` and `project-guides.css`. Restore those files after running it.
 - `scripts/check-place-links.cjs` stops early: its test browser has no age group, so the pages send it to malign.io.
+
+## Pip's passport offline (30 Dec 2026)
+- `crossroads/sw.js` follows `public/sw.js` with three differences. Its list and version are written by `scripts/passport-offline.mjs`, so nobody has to remember a number. A page seen online is not put into the copy, so an offline page never mixes two releases. Languages used before come along to a new version.
+- A worker obeys the policy sent with its own file. malign.io sends `connect-src 'none'`, so `/sw.js` gets its own header in `deploy/vps-setup.sh`. Until that script has run on the server the installation fails quietly and the site works as before, online only.
+- The page may not fetch, so on a first visit it names its language to the worker with a message (`offline.js`).
+- `scripts/check-passport-offline.cjs` runs a real worker on `https://malign.io` mapped to this computer. Playwright's `waitForFunction` takes a promise for a yes; ask with `evaluate` in a loop.
+- Open: only Chromium was tried. The grown-ups' corner says "Nothing else" about what the device keeps; the owner may want it to mention the copy of the pages.

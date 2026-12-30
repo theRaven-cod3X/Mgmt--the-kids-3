@@ -21,6 +21,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 - GitHub runs no test by itself: every workflow is started by hand, because its minutes cost money. Run the tests on your own machine before you push, and add no `push`, `pull_request` or `schedule` trigger (`test/checks-claimed.test.js` checks this).
 - Type check: `npx tsc -p .` (or `npm run typecheck`): strict, 0 errors, no `any`, no `@ts-ignore`.
 - Translations: `node scripts/untranslated.mjs` must say 0 waiting; every `t()` sentence goes into all 34 other languages in `public/i18n.js`. Then run `node scripts/language-files.mjs`: browsers download one language at a time from the files it writes.
+- After changing a file in `crossroads/`: `node scripts/passport-offline.mjs` (the passport's offline copy; a test checks).
 - Run locally: `npm start`, then http://localhost:8080. Look at what you change at phone and desktop sizes.
 - After changing `docs/CHARTER.md`, `docs/TOKENOMICS.md` or `docs/CHAIN.md`: `node scripts/dao-book.mjs` (a new DAO book edition), then write its change note in `public/dao/editions.json`.
 

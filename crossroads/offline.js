@@ -1,0 +1,18 @@
+// Pip's passport without a connection: starts the worker (sw.js) that keeps a copy of malign.io's own pages in this
+// browser. Only for somebody who opens the passport page or has a passport here: for a visitor who is just passing by
+// no copy is kept. The passport itself stays where it was (passport-store.js); the worker is told one word, the page's
+// language, so that it can keep that language too. Nothing is sent about anybody.
+import { keptPassport } from './passport-store.js';
+
+async function start() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+    const { active } = await navigator.serviceWorker.ready, language = document.documentElement.lang;
+    if (language !== 'en') active?.postMessage(language);
+  } catch { /* a browser that keeps nothing still shows the page */ }
+}
+
+if (location.pathname.endsWith('/passport.html') || keptPassport()) void start();
+// A passport made on Mars, during Pip's introduction.
+else document.addEventListener('pip-passport', (event) => { if (/** @type {CustomEvent<unknown>} */ (event).detail === 'made') void start(); });
