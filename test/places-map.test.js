@@ -30,11 +30,12 @@ test('the five island selectors, destinations and return links work before the s
 test('each youth island offers only its own destinations and shared music and journey', () => {
   for (const [key, domain] of [['kids', 'malign.me'], ['teens', 'malign.tech']]) {
     const links = hrefs(parts.get(key));
-    assert.ok(links.includes('https://' + domain));
+    const home = key === 'kids' ? 'https://malign.tech/garden/' : 'https://' + domain; // every game lives on malign.tech
+    assert.ok(links.includes(home));
     assert.ok(links.includes('https://shop.' + domain));
     const local = ['#islands', 'music.html#view-' + key, key === 'kids' ? 'roadmap.html#kids-title' : 'roadmap.html#view-teens'];
     for (const link of links) {
-      if (local.includes(link)) continue;
+      if (local.includes(link) || link === home) continue;
       const target = new URL(link);
       assert.ok([domain, 'shop.' + domain, 'raven.' + domain].includes(target.hostname), link);
       assert.equal(target.protocol, 'https:');

@@ -214,7 +214,7 @@ test('Pip’s journey: a part for kids first, with no money or chain words, then
   assert.match(kids, /Pip is a little ghost/);
   assert.doesNotMatch(kids.replace(/<[^>]+>/g, ' '), /crypto|coin|wallet|token|chain|DAO|dukát|NFT|validator|money|price|buy/i);
   // the only place the kids' part points to is Pip's garden
-  assert.deepEqual([...page.slice(kidsAt, grownAt).matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['https://malign.me']);
+  assert.deepEqual([...page.slice(kidsAt, grownAt).matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['https://malign.tech/garden/']);
   assert.match(page, /Which animal comes next\?/);
 });
 

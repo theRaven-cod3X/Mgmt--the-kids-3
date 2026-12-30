@@ -279,6 +279,16 @@ test('age and shop links reach the right final page through real Caddy and Node'
   for (const file of ['passport.html', 'passport-store.js', 'age-answer.html', 'rooftop.html', 'index.html', 'crossroads.js']) {
     assert.equal((await send(new URL('https://malign.me/makers/' + file))).statusCode, 404, file);
   }
+  // The garden lives in a folder of the domain that holds every game. malign.me's front door carries kept worlds there.
+  const page = (/** @type {string} */ name) => readFileSync(join(root, 'playground', name));
+  for (const host of ['malign.tech', 'www.malign.tech']) for (const path of ['/garden/', '/de/garden/'])
+    assert.ok((await send(new URL('https://' + host + path))).body.equals(page('kids.html')), host + path);
+  for (const path of ['/garden', '/garden/kids.html', '/garden/index.html']) assert.equal((await send(new URL('https://malign.tech' + path))).headers.location, '/garden/', path);
+  for (const path of ['/', '/index.html', '/kids.html']) assert.ok((await send(new URL('https://malign.me' + path))).body.equals(page('garden-moved.html')), path);
+  assert.ok((await send(new URL('https://malign.tech/'))).body.equals(page('teens.html')), 'the workshop keeps its address');
+  for (const file of ['kids.js', 'garden-move.js', 'shell.js', 'words-de.js', 'night.css']) assert.ok((await send(new URL('https://malign.tech/garden/' + file))).body.equals(page(file)), file);
+  assert.ok((await send(new URL('https://malign.tech/garden/arcade-mail.js'))).body.equals(readFileSync(join(root, 'public/arcade-mail.js'))));
+  for (const file of ['teens.html', 'teens.js', 'kids-talk.html', 'community.html', 'shop.html', 'app.js']) assert.equal((await send(new URL('https://malign.tech/garden/' + file))).statusCode, 404, file);
   for (const path of ['/makers', '/makers/', '/muses']) {
     assert.equal((await send(new URL('https://malign.me' + path))).headers.location, '/makers/muses.html');
   }
@@ -339,7 +349,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
     assert.equal((await send(new URL(to))).statusCode, 200, to);
   }
   // An address may start with a language. It is the same file, the short links still work and nothing else opens up.
-  for (const [host, folder, home] of [['malign.io', 'crossroads', 'index'], ['malign.me', 'playground', 'kids'], ['malign.tech', 'playground', 'teens'],
+  for (const [host, folder, home] of [['malign.io', 'crossroads', 'index'], ['malign.me', 'playground', 'garden-moved'], ['malign.tech', 'playground', 'teens'],
     ['malign.shop', 'playground', 'shop'], ['shop.malign.me', 'playground', 'ideas'], ['shop.gameoflife.digital', 'playground', 'catalogue'],
     ['gameoflife.digital', 'public', 'index']]) {
     const base = 'https://' + host;

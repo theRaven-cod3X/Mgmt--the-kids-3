@@ -992,7 +992,9 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(all.stdout, /^malign\.tech, www\.malign\.tech \{$/m);
     const kids = all.stdout.slice(all.stdout.indexOf('malign.me, www.malign.me {'), all.stdout.indexOf('malign.tech, www.malign.tech {'));
     assert.match(kids, /root \* \/opt\/game\/current\/playground/);
-    assert.match(kids, /rewrite @home \/kids\.html/);
+    assert.match(kids, /rewrite @home \/garden-moved\.html/); // the garden's old front door
+    // without the teenagers' domain the garden stays on its own
+    assert.match(helper('render_caddyfile "gameoflife.digital" 8080 "malign.io" "" "malign.me"').stdout, /rewrite @home \/kids\.html/);
     assert.match(kids, /connect-src 'none'/); // the browser is told to allow no sending at all
     assert.match(kids, /style-src 'self';/);
     assert.equal(kids.match(/unsafe-inline/g)?.length, 1, 'only the makers’ folder times its drawings with style attributes');
@@ -1015,7 +1017,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     }
     const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'flags.js', 'pip-help.js', 'pip-help.css', 'screens.js', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'berkshire.woff2', 'book-covers.webp', 'words-*.js'];
     const hosts = {
-      'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.me, www.malign.me': ['garden-moved', 'og-kids.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
       'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'teens-talk.html', 'garden-saves.js', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
       'malign.shop, www.malign.shop': ['shop', 'og-shop.jpg'],
       'shop.malign.me': ['ideas', 'animals.js'],
@@ -1025,7 +1027,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     for (const [host, [page, ...assets]] of Object.entries(hosts)) {
       let block = blocks.get(host);
       assert.ok(block, host);
-      if (page === 'kids') {
+      if (page === 'garden-moved') {
         // The makers' pages, for every age, have their own folder and the crossroads' own policy. Nothing else of the
         // crossroads is reachable there, and the rest of the site keeps the stricter one.
         const makers = block.match(/\t@makers path (.+)\n\thandle @makers \{\n[\s\S]*?\n\t\}\n/);
@@ -1035,10 +1037,19 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         assert.match(makers[0], /connect-src 'none';.*form-action 'none'/);
         block = block.replace(makers[0], '');
       }
+      if (page === 'teens') {
+        // The garden's folder: its page, the files that page loads, and games 8 to 12. None of the pages that stay on malign.me.
+        const garden = block.match(/\t@garden_bare \{[\s\S]*?\t@garden_files path (.+)\n[\s\S]*?\t@garden_arcade path (.+)\n[\s\S]*?\n\t\}\n/);
+        assert.ok(garden, 'the garden’s folder');
+        assert.ok(garden[1].split(' ').every((file) => /^\/garden\/(?:words-\*\.js|[a-z0-9-]+\.(?:css|js|svg|woff2|webp|jpg))$/.test(file)), garden[1]);
+        assert.equal(garden[2].split(' ').length, 10);
+        assert.equal((garden[0].match(/\bfile_server\b/g) || []).length, 3);
+        block = block.replace(garden[0], '');
+      }
       assert.match(block, /connect-src 'none';.*form-action 'none'/, host);
       assert.doesNotMatch(block, /reverse_proxy|unsafe-inline|^\s*log\b/m, host);
       assert.ok(block.includes(`rewrite @home /${page}.html`), host);
-      assert.ok(block.includes(`@home path / /index.html${host.startsWith('shop.') ? ' /shop.html' : ''}\n`), host);
+      assert.ok(block.includes(`@home path / /index.html${host.startsWith('shop.') ? ' /shop.html' : page === 'garden-moved' ? ' /kids.html' : ''}\n`), host);
       assert.match(block, /handle @permitted \{\s+root \* \/opt\/game\/current\/playground\s+file_server\s+\}/);
       assert.match(block, /handle \{\s+respond 404\s+\}/, host);
       const allowed = block.match(/@permitted path (.+)/)[1].split(' ');
@@ -1056,7 +1067,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       if (page === 'catalogue') {
         assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js \/dao-cover\.jpg \/words-\*\.js\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
       } else assert.doesNotMatch(block, /catalogue|shop-adults/);
-      if (page === 'kids') {
+      if (page === 'garden-moved') {
         assert.match(block, /handle @library \{\s+root \* \/var\/lib\/game-library\/published\s+file_server/);
         const books = Object.keys(JSON.parse(readFileSync(path.join(REPO, 'tools/library/published.json'), 'utf8'))).sort();
         const pattern = block.match(/@library path_regexp library (.+)/)[1];
@@ -1072,7 +1083,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         ]) assert.doesNotMatch(bad, pdf);
       } else assert.doesNotMatch(block, /@library|game-library/);
       // The garden and the workshop also serve games 8 to 12: exactly ten plain files from the game's public folder.
-      if (page === 'kids' || page === 'teens') {
+      if (page === 'garden-moved' || page === 'teens') {
         const games = ['falling', 'beat', 'mail', 'comet', 'seed'].flatMap((id) => ['/arcade-' + id + '.js', '/arcade-' + id + '.css']);
         assert.deepEqual(block.match(/@arcade path (.+)/)[1].split(' ').sort(), games.sort(), host);
         assert.match(block, /handle @arcade \{\s+root \* \/opt\/game\/current\/public\s+file_server\s+\}/);
@@ -1081,9 +1092,9 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       // Two more for the page behind an address that leads nowhere: its style and script, and the page itself.
       assert.equal((block.match(/root \* \/opt\/game\/current\/not-found\n/g) || []).length, 2, host);
       assert.match(block, /@lost_files path \/not-found\.css \/not-found\.js\n/, host);
-      const servers = 2 + (page === 'kids' || page === 'catalogue' ? 2 : 1) + (page === 'kids' || page === 'teens' ? 1 : 0);
+      const servers = 2 + (page === 'garden-moved' || page === 'catalogue' ? 2 : 1) + (page === 'garden-moved' || page === 'teens' ? 1 : 0);
       assert.equal((block.match(/\bfile_server\b/g) || []).length, servers, 'no unrestricted file server');
-      if (page === 'kids' || page === 'teens') assert.ok(block.includes(`redir @go_shop "https://shop.${host.split(',')[0]}" 302`));
+      if (page === 'garden-moved' || page === 'teens') assert.ok(block.includes(`redir @go_shop "https://shop.${host.split(',')[0]}" 302`));
     }
     for (const alias of ['kids.malign.io', 'seniors.gameoflife.digital']) {
       const block = blocks.get(alias);
@@ -1098,7 +1109,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     const rendered = helper('render_caddyfile "gameoflife.digital" 8080 "malign.io" "" "malign.me www.malign.me" "malign.tech www.malign.tech" "malign.shop www.malign.shop" "shop.malign.me" "shop.malign.tech" "shop.gameoflife.digital"');
     assert.equal(rendered.status, 0, rendered.stderr);
     const blocks = new Map([...rendered.stdout.matchAll(/^([\w., -]+) \{\n([\s\S]*?)^\}$/gm)].map(([, host, block]) => [host, block]));
-    const pages = { 'malign.me, www.malign.me': 'kids', 'malign.tech, www.malign.tech': 'teens', 'malign.shop, www.malign.shop': 'shop', 'shop.malign.me': 'ideas', 'shop.malign.tech': 'ideas', 'shop.gameoflife.digital': 'catalogue' };
+    const pages = { 'malign.me, www.malign.me': 'garden-moved', 'malign.tech, www.malign.tech': 'teens', 'malign.shop, www.malign.shop': 'shop', 'shop.malign.me': 'ideas', 'shop.malign.tech': 'ideas', 'shop.gameoflife.digital': 'catalogue' };
     const loads = (file) => {
       // Type comments such as import('./arcade-types.js') load nothing, so comments are left out.
       const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
@@ -1127,6 +1138,17 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       }
       assert.ok(seen.size > 3, host);
     }
+    // The garden loads the same way from its folder.
+    const garden = new Set(blocks.get('malign.tech, www.malign.tech').match(/@garden_(?:files|arcade) path [^\n]+/g).flatMap((line) => line.split(' ').slice(2)));
+    const queue = loads(path.join(REPO, 'playground/kids.html')), seen = new Set();
+    while (queue.length) {
+      const file = queue.shift();
+      if (seen.has(file)) continue;
+      seen.add(file);
+      assert.ok(garden.has('/garden' + file), `the garden loads ${file} but its folder does not serve it`);
+      if (/\.(?:js|css)$/.test(file)) queue.push(...loads(path.join(REPO, file.startsWith('/arcade-') ? 'public' : 'playground', file)));
+    }
+    assert.ok(seen.size > 20);
   });
 
   test('the handover lists every configured host once and rejects conflicting roles', { skip: !has('python3') && 'needs python3' }, () => {

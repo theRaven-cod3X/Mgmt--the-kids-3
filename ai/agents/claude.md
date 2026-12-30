@@ -533,6 +533,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `scripts/layout.mjs` adds a second Tailwind block to `chamber.css`, `dao.css` and `project-guides.css`. Restore those files after running it.
 - `scripts/check-place-links.cjs` stops early: its test browser has no age group, so the pages send it to malign.io.
 
+## The garden at malign.tech/garden/ (30 Dec 2026)
+- The garden and the workshop share one site now, so the host no longer tells the age. Use `isGarden` or `siteView(host, classes, path)`.
+- Kept worlds cross from malign.me once, after the `#` (`garden-move.js`, `garden-moved.js`, `garden-saves.js`). malign.me deletes its copy only for the word it sent, so a made-up address cannot delete a world.
+- `scripts/wiki-sources/forum.txt` is a pinned copy of another repository's README. Leave its addresses alone.
+
 ## Pip's passport offline (30 Dec 2026)
 - `crossroads/sw.js` follows `public/sw.js` with three differences. Its list and version are written by `scripts/passport-offline.mjs`, so nobody has to remember a number. A page seen online is not put into the copy, so an offline page never mixes two releases. Languages used before come along to a new version.
 - A worker obeys the policy sent with its own file. malign.io sends `connect-src 'none'`, so `/sw.js` gets its own header in `deploy/vps-setup.sh`. Until that script has run on the server the installation fails quietly and the site works as before, online only.

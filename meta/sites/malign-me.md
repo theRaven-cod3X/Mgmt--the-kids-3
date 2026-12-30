@@ -12,7 +12,8 @@ Children under 13, often with a parent beside them. Pip’s garden offers local 
 
 | Page | File | What it does |
 | --- | --- | --- |
-| **Pip’s garden** | `playground/kids.html`, `kids.js`, `world.js` | Plant animal seeds, take turns, grow a board and collect stickers. A child can keep a world locally, forget it or save a world file. |
+| **Front page** | `playground/garden-moved.html`, `garden-moved.js` | Carries kept worlds and named planets to the garden's new address once, then opens it. Later the passport's home. |
+| **Pip’s garden**, now at `malign.tech/garden/` | `playground/kids.html`, `kids.js`, `world.js`, `garden-move.js` | Plant animal seeds, take turns, grow a board and collect stickers. A child can keep a world locally, forget it or save a world file. |
 | **Books** | `playground/pip-books.html` | The proposed same-origin cache serves 204 approved PDFs (two books and four age books, each in 32 languages, in cat and in dog; each age sees its own book and those for younger readers: 3 to 5, 6 to 8, 9 to 12, 13 to 17, 18 to 24, grown-ups and kids at heart) checked against `tools/library/published.json`. The books for readers of 18 and over have no file and no link to one here: the page shows their covers marked 18+ and the way through Mars, and a signed-in adult reads them on gameoflife.digital/books.html#pip-18. Readers contact only the garden. Private drafts stay outside the cache. |
 | **Pip needs help** | `playground/pip-help.js` | Pip in the corner, landed on Earth. Tapping him lists only Pip's own places: the garden, the idea box, the workshop. Always has *Not now*. |
 | **Community** | `playground/community.html`, `kids-talk.html` | Discuss a prompt away from the screen. The guardian question leads to *opening soon*. |

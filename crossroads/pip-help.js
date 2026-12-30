@@ -21,7 +21,7 @@ import { leave } from './screens.js';
 export const GAMES = Object.freeze({
   life: Object.freeze({ key: 'life', title: 'The Game of Life', line: 'Draw two patterns, make your prophecy, and play against Beep.', who: 'Adults, 18 and over', href: 'https://gameoflife.digital',
     cells: ['.#...', '..#..', '###..', '.....', '.....'] }),
-  garden: Object.freeze({ key: 'garden', title: 'Pip’s garden', line: 'Plant seeds and watch them grow.', who: 'For kids', href: 'https://malign.me',
+  garden: Object.freeze({ key: 'garden', title: 'Pip’s garden', line: 'Plant seeds and watch them grow.', who: 'For kids', href: 'https://malign.tech/garden/',
     cells: ['.#.#.', '#.#.#', '.###.', '..#..', '.###.'] }),
   workshop: Object.freeze({ key: 'workshop', title: 'Pip’s workshop', line: 'Draw a start, say how it ends, and let the rules decide.', who: 'For teenagers', href: 'https://malign.tech',
     cells: ['.#.#.', '#####', '.#.#.', '#####', '.#.#.'] }),
