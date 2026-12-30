@@ -14,13 +14,18 @@ export const AGES = [
 export const MAKERS = 'https://malign.me/makers/';
 /** @param {string} host @param {string} path */
 export const isMakers = (host, path) => /^(?:www\.)?malign\.me$/.test(host) && plainPath(path).startsWith('/makers/');
-/** A page's own name, without a language or the makers' folder in front. @param {string} path */
-export const stopPath = path => plainPath(path).replace(/^\/makers(?=\/)/, '');
+// Every game lives on malign.tech, so the garden is a folder there: malign.tech/garden/. The rest of that site is for
+// teenagers. The folder is the garden whatever the address says after it, and it always shows the kids' own view.
+export const GARDEN = 'https://malign.tech/garden/';
+/** @param {string} host @param {string} path */
+export const isGarden = (host, path) => /^(?:www\.)?malign\.tech$/.test(host) && /^\/garden(?:\/|$)/.test(plainPath(path));
+/** A page's own name, without a language, the makers' or the garden's folder in front. @param {string} path */
+export const stopPath = path => plainPath(path).replace(/^\/(?:makers|garden)(?=\/)/, '');
 
 /** @param {string} host @param {DOMTokenList} classes @param {string} [path] */
 export function siteView(host, classes, path = '/') {
   if (isMakers(host, path)) return '';
-  if (/(^|\.)malign\.me$/.test(host)) return 'kids';
+  if (/(^|\.)malign\.me$/.test(host) || isGarden(host, path)) return 'kids';
   if (/(^|\.)malign\.tech$/.test(host)) return 'teens';
   return classes.contains('kids') ? 'kids' : classes.contains('teens') ? 'teens' : '';
 }
@@ -77,7 +82,7 @@ export const MATCH = {
     youngadults: ['https://malign.io/#youngadults-earth', 'the patron of Earth through Mars'], adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'] },
   map: { kids: ['https://malign.io/map.html#kids', 'their island'], teens: ['https://malign.io/map.html#teens', 'their island'],
     youngadults: ['https://malign.io/map.html#youngadults', 'their island'], adults: ['https://malign.io/map.html#adults', 'their island'] },
-  home: { kids: ['https://malign.me', 'Pip’s garden'], teens: ['https://malign.tech', 'Pip’s workshop'],
+  home: { kids: ['https://malign.tech/garden/', 'Pip’s garden'], teens: ['https://malign.tech', 'Pip’s workshop'],
     youngadults: ['https://malign.io/#youngadults', 'Mars for young adults'], adults: ['https://malign.io/#adults', 'Mars for adults'] },
 };
 
@@ -158,7 +163,7 @@ export function destination(to) {
   if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
   if (/^\/(?:index\.html)?$/.test(at)) {
     if (host === 'malign.io') return 'Pip on Mars';
-    if (host === 'malign.me') return 'Pip’s garden';
+    if (host === 'malign.me' || isGarden(host, to.pathname)) return 'Pip’s garden';
     if (host === 'malign.tech') return 'Pip’s workshop';
     return host === 'malign.shop' ? 'Pip’s shop' : 'Pip’s idea box';
   }
@@ -205,11 +210,11 @@ export const LITTLE_GAMES = [
   { name: 'Flappy Rocket Bird', picture: 'flappy', href: 'https://malign.io/#build' },
   { name: 'Which animal comes next?', picture: 'zodiac', href: 'https://malign.io/roadmap.html#next-title' },
   { name: 'Pip’s signal from Mars', picture: 'signal', href: 'https://malign.io/music.html#signal' },
-  { name: 'Falling Garden', picture: 'falling', href: 'https://malign.me/#game-falling', teens: 'https://malign.tech/#game-falling' },
-  { name: 'Bonnie’s Beat', picture: 'beat', href: 'https://malign.me/#game-beat', teens: 'https://malign.tech/#game-beat' },
-  { name: 'Mars Mail', picture: 'mail', href: 'https://malign.me/#game-mail', teens: 'https://malign.tech/#game-mail' },
-  { name: 'Comet Curling', picture: 'comet', href: 'https://malign.me/#game-comet', teens: 'https://malign.tech/#game-comet' },
-  { name: 'One Seed of Life', picture: 'seed', href: 'https://malign.me/#game-seed', teens: 'https://malign.tech/#game-seed' },
+  { name: 'Falling Garden', picture: 'falling', href: 'https://malign.tech/garden/#game-falling', teens: 'https://malign.tech/#game-falling' },
+  { name: 'Bonnie’s Beat', picture: 'beat', href: 'https://malign.tech/garden/#game-beat', teens: 'https://malign.tech/#game-beat' },
+  { name: 'Mars Mail', picture: 'mail', href: 'https://malign.tech/garden/#game-mail', teens: 'https://malign.tech/#game-mail' },
+  { name: 'Comet Curling', picture: 'comet', href: 'https://malign.tech/garden/#game-comet', teens: 'https://malign.tech/#game-comet' },
+  { name: 'One Seed of Life', picture: 'seed', href: 'https://malign.tech/garden/#game-seed', teens: 'https://malign.tech/#game-seed' },
   { name: 'Puzzles', picture: 'puzzles', href: 'https://malign.tech/#stations-title' },
 ];
 

@@ -13,7 +13,7 @@ import { showStarAnimal } from './star-animal.js';
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
 const EVERY_PATH = [
-  { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#FFC85F', to: 'https://malign.me', place: 'Pip’s garden' },
+  { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#FFC85F', to: 'https://malign.tech/garden/', place: 'Pip’s garden' },
   { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#73E3B2', to: 'https://malign.tech', place: 'Pip’s workshop' },
   { key: 'youngadults', name: 'Young adults', who: '18 to 24', colour: '#FF9DB4', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
   { key: 'adults', name: 'Adults', who: '25 and over', colour: '#86CEFF', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
@@ -51,7 +51,7 @@ export const AIMS = {
 // Children's and teenagers' doors stay on their own sites, which have no leaderboard; only the grown-ups' lead to the game's.
 /** @type {Record<string, import('./homecoming.js').Doors>} */
 export const DOORS = {
-  kids: { game: 'https://malign.me/#landed-0', second: ['Balanced Family', 'family.html#view-kids'], games: 'https://malign.me/#games-title' },
+  kids: { game: 'https://malign.me/#landed-0', second: ['Balanced Family', 'family.html#view-kids'], games: 'https://malign.tech/garden/#games-title' },
   teens: { game: 'https://malign.tech/#landed-0', second: ['Twelve challenges', 'https://malign.tech/#stations-title'], games: 'https://malign.tech/#games-title' },
   youngadults: { game: 'https://gameoflife.digital/#play', second: ['Pip’s rooftop', 'https://malign.io/rooftop.html'], games: 'https://gameoflife.digital/#games', scores: 'https://gameoflife.digital/#leaderboard' },
   adults: { game: 'https://gameoflife.digital/#play', second: ['Leaderboard', 'https://gameoflife.digital/#leaderboard'], games: 'https://gameoflife.digital/#games', scores: 'https://gameoflife.digital/#leaderboard' },

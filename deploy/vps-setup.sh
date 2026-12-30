@@ -470,6 +470,40 @@ EOF_AUTHOR
   fi
 }
 
+# malign.tech/garden/: Pip's garden for kids, in a folder of the domain that holds every game. $1 lists its files as they
+# are named in playground/. The pages that stay on the kids' own domain are not among them.
+render_garden() {
+  local name list=""
+  for name in $1 /kids.js /garden-move.js; do
+    case "$name" in *.html|/pip-riddle.*) ;; *) list+=" /garden$name" ;; esac
+  done
+  cat << EOF_GARDEN
+	@garden_bare {
+		method GET HEAD
+		path /garden /garden/index.html /garden/kids.html
+	}
+	redir @garden_bare /garden/ 302
+	@garden path /garden/
+	handle @garden {
+		rewrite * /kids.html
+		root * /opt/game/current/playground
+		file_server
+	}
+	@garden_files path$list
+	handle @garden_files {
+		uri strip_prefix /garden
+		root * /opt/game/current/playground
+		file_server
+	}
+	@garden_arcade path /garden/arcade-falling.js /garden/arcade-falling.css /garden/arcade-beat.js /garden/arcade-beat.css /garden/arcade-mail.js /garden/arcade-mail.css /garden/arcade-comet.js /garden/arcade-comet.css /garden/arcade-seed.js /garden/arcade-seed.css
+	handle @garden_arcade {
+		uri strip_prefix /garden
+		root * /opt/game/current/public
+		file_server
+	}
+EOF_GARDEN
+}
+
 read_dao_alias() {
   DAO_ALIAS="${DAO_ALIAS:-$(read_setting "$CONF" DAO_ALIAS)}"
   DAO_ALIAS="${DAO_ALIAS:-0}"
@@ -890,7 +924,8 @@ EOF
     fi
   fi
   # Only the listed files are public on each host. A path or fragment never chooses an age.
-  local page site file extra home shop_target permitted age school key
+  local page site file extra home shop_target permitted age school key garden_files="" workshop="${6:-}"
+  workshop="${workshop%% *}"
   local shared="/playground.css /night.css /christmas.css /shell.js /shell.css /navigation.js /flags.js /pip-help.js /pip-help.css /screens.js /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /site-words.js /fredoka.woff2 /nunito.woff2 /berkshire.woff2 /book-covers.webp /words-*.js"
   local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
@@ -899,7 +934,10 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/og-kids.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-kids.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css"
+        # Every game lives on the teenagers' domain, so the garden does too (malign.tech/garden/). This front door carries
+        # the worlds kept here over once. Without that domain the garden stays here.
+        if [ -n "$workshop" ]; then file=garden-moved; home+=" /kids.html"; garden_files="$extra"; fi ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
         extra="/og-teens.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /teens-talk.html /garden-saves.js /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
@@ -984,6 +1022,7 @@ EOF
 	}
 EOF
     fi
+    if [ "$page" = teens ]; then render_garden "$shared ${garden_files:-}"; fi
     if [ "$page" = kids ]; then
       render_makers_pages "$raven"
       render_library_route

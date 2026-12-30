@@ -2175,7 +2175,7 @@ const pages = {
           el('div', { class: 'actions' }, [
             door(marsPage('', large), t('Help Pip land on Earth')),
             door(marsPage('family.html', large), '2+1 · ' + t('Family')),
-            door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')),
+            door(SITES.garden, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')),
             door(SITES.shop, t('Pip’s idea box')), door(marsPage('roadmap.html', large), t('See Pip’s journey')),
           ])),
         // The community home, for adults only: the forum and the wiki, where the Charter lives.

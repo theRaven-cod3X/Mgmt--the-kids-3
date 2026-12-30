@@ -532,3 +532,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `/makers/` has the crossroads' content policy, because the drawings use inline style attributes. The rest of malign.me stays strict.
 - `scripts/layout.mjs` adds a second Tailwind block to `chamber.css`, `dao.css` and `project-guides.css`. Restore those files after running it.
 - `scripts/check-place-links.cjs` stops early: its test browser has no age group, so the pages send it to malign.io.
+
+## The garden at malign.tech/garden/ (30 Dec 2026)
+- The garden and the workshop share one site now, so the host no longer tells the age. Use `isGarden` or `siteView(host, classes, path)`.
+- Kept worlds cross from malign.me once, after the `#` (`garden-move.js`, `garden-moved.js`, `garden-saves.js`). malign.me deletes its copy only for the word it sent, so a made-up address cannot delete a world.
+- `scripts/wiki-sources/forum.txt` is a pinned copy of another repository's README. Leave its addresses alone.
