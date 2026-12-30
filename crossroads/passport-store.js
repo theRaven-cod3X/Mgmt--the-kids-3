@@ -1,10 +1,12 @@
 // Where Pip's passport is kept: this browser's localStorage on malign.io, and nowhere else. Two things are kept.
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
-// after a pilot chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
+// after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
+// `pip.journey`, is there only when a grown-up asked the Journey of Life (bazi.js) to keep theirs. It is locked with a
+// password of their own (bazi-keep.js) and goes with its own button or with the last passport.
 import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
 
-const AGE = 'pip.age', PASSPORT = 'pip.passport';
+const AGE = 'pip.age', PASSPORT = 'pip.passport', JOURNEY = 'pip.journey';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
 /** A browser may refuse storage (private windows, settings): then nothing is kept and the page still works. @returns {Box | null} */
 const own = () => { try { return globalThis.localStorage || null; } catch { return null; } };
@@ -149,6 +151,20 @@ export function forget(box = own()) {
     const { pilots, flying } = keptPilots(box);
     pilots.splice(flying, 1);
     if (box && pilots.length) { keepPilots(box, pilots, 0); lockToYoungest(box); return; }
-    box?.removeItem(PASSPORT); box?.removeItem(AGE);
+    box?.removeItem(PASSPORT); box?.removeItem(AGE); box?.removeItem(JOURNEY);
   } catch { /* nothing was kept */ }
+}
+
+/** The grown-up's locked Journey of Life, as bazi-keep.js sealed it, or null. One for the device. @param {Box | null} [box] @returns {string | null} */
+export function keptJourney(box = own()) {
+  try { return isYoung(keptAge(box)) ? null : box?.getItem(JOURNEY) || null; } catch { return null; }
+}
+/** Keep a sealed journey; null removes it. Never kept on a device that flies as a child or a teenager, or whose age group is not known.
+ * @param {string | null} sealed @param {Box | null} [box] @returns {boolean} */
+export function keepJourney(sealed, box = own()) {
+  try {
+    if (!box || (sealed !== null && (!keptAge(box) || isYoung(keptAge(box))))) return false;
+    if (sealed === null) box.removeItem(JOURNEY); else box.setItem(JOURNEY, sealed);
+    return true;
+  } catch { return false; }
 }

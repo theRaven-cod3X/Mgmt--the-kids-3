@@ -1,0 +1,92 @@
+/* The Journey of Life (bazi.html). It stands on the passport's own look (.pp in passport.css). */
+.pp.bz { max-width: 46rem; margin-top: 1.4rem; scroll-margin-top: .6rem; }
+.bz.bz [hidden] { display: none; }
+.bz > button { margin-top: .7rem; }
+.bz > button:not(.go) { display: block; }
+.bz h3 { margin: 1.3rem 0 .4rem; font: 600 1.15rem/1.25 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.bz ul { margin: .3rem 0 .8rem; padding-inline-start: 1.2rem; }
+.bz .bz-soft { font-size: .95rem; opacity: .9; }
+.bz .bz-step { margin: 0 0 .3rem; font-weight: 800; font-size: .9rem; opacity: .85; }
+.bz label.bz-field { display: grid; gap: 4px; margin: .9rem 0; font-weight: 800; }
+.bz label.bz-field small { font-weight: 600; opacity: .9; }
+.bz :is(select, textarea, input:not([type="radio"])) { box-sizing: border-box; width: 100%; max-width: 24rem; border-radius: 12px; }
+.bz textarea { min-height: 7rem; max-width: none; padding: 10px 12px; border: 2px solid var(--pl-rule, #5b6bb5); background: var(--pl-well, #0f1638); color: inherit; font: 600 1.05rem/1.4 'Nunito', sans-serif; }
+.bz :is(textarea, summary, a):focus-visible { outline: 3px solid var(--vn-sea, #C3B1FF); outline-offset: 2px; }
+/* A date or time field keeps its ring while the small calendar button inside it has the focus. */
+.bz input:is([type="date"], [type="time"]):focus-within { outline: 3px solid var(--vn-sea, #C3B1FF); outline-offset: 2px; }
+.bz fieldset { margin: .8rem 0; padding: 0; border: 0; }
+.bz fieldset label { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; }
+.bz fieldset input[type="radio"] { flex: none; width: 24px; height: 24px; min-height: 0; margin: 0; accent-color: #FFCE63; }
+.bz .bz-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 1rem 0; }
+.bz .bz-row button { flex: 1 1 8rem; margin: 0; }
+.bz .pass-wheel { margin: .5rem auto 1rem; }
+
+/* The way around the screens: every name stays readable, on as many lines as it takes. */
+.bz-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1.2rem; }
+body.rv.rv[data-page] .bz-tabs button { min-height: 44px; padding: 6px 14px; border: 2px solid rgba(255, 255, 255, .5); border-radius: 14px; clip-path: none; background: #202964; color: #fff; font-size: .98rem; }
+body.rv.rv[data-page] .bz-tabs button[aria-current="page"] { border-color: #FFCE63; background: #FFCE63; color: #2A1638; }
+
+/* The pillars, on cream like the passport. */
+.bz ul.bz-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr)); gap: 10px; padding: 0; list-style: none; }
+.bz-pillar { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 10px 8px 12px; border: 3px solid var(--bz); border-top-width: 10px; border-radius: 14px; background: #FFF6E6; color: #35173F; text-align: center; overflow-wrap: anywhere; }
+.bz-pillar .bz-sign { font: 700 2.5rem/1.1 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif; }
+.bz-pillar small { font-weight: 800; }
+.bz-pillar .bz-animal { font-size: 1.9rem; line-height: 1.2; }
+.bz-pillar .bz-words { font-weight: 800; font-size: .95rem; }
+.bz-pillar .bz-hidden { width: 100%; margin-top: 6px; padding-top: 6px; border-top: 2px dashed #C9A58A; font-size: .84rem; line-height: 1.35; }
+.bz-pillar .bz-hidden span { display: block; }
+
+/* The five elements. */
+.bz-wheel { display: block; width: min(100%, 22rem); margin: 0 auto .6rem; }
+.bz-wheel circle { stroke: #FFF6E6; stroke-width: 3; }
+.bz-wheel text { text-anchor: middle; dominant-baseline: central; }
+.bz-wheel path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bz-wheel path.feeds { stroke: #86EFC6; stroke-width: 4; }
+.bz-wheel path.holds { stroke: #FFCE63; stroke-width: 2; stroke-dasharray: 5 5; }
+body.vn-cream .bz-wheel path.feeds { stroke: #1F8A5B; }
+body.vn-cream .bz-wheel path.holds { stroke: #8A5A00; }
+.bz ul.bz-bars { padding: 0; list-style: none; }
+.bz-bars li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 2px 12px; align-items: center; margin: 0 0 .7rem; }
+.bz-bars .bz-bar { height: 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 7px; background: linear-gradient(var(--bz), var(--bz)) no-repeat 0 0 / var(--long) 100%, rgba(127, 127, 160, .25); }
+[dir="rtl"] .bz-bars .bz-bar { background-position: right; }
+.bz-bars small { grid-column: 2; font-weight: 700; }
+
+/* One period: a year, a month, ten years. */
+.bz details.bz-period { margin: 0 0 10px; border: 2px solid rgba(255, 255, 255, .3); border-inline-start: 10px solid var(--bz); border-radius: 14px; background: rgba(32, 41, 100, .55); }
+body.vn-cream .bz details.bz-period { border-color: rgba(53, 23, 63, .35); border-inline-start-color: var(--bz); background: rgba(255, 246, 230, .85); }
+.bz-period > summary { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; min-height: 48px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.bz-period > summary::-webkit-details-marker { display: none; }
+.bz-period > summary .bz-animal { grid-row: 1 / span 2; font-size: 1.9rem; line-height: 1; }
+.bz-period > summary b { font: 600 1.15rem/1.25 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.bz-period > summary small { grid-column: 2; font-weight: 700; opacity: .92; }
+.bz-period > div { padding: 0 16px 12px; }
+.bz-period.now { box-shadow: 0 0 0 3px #FFCE63; }
+.bz details.bz-how { margin: 1rem 0; }
+.bz details.bz-how > summary { min-height: 44px; padding: 8px 0; font-weight: 800; cursor: pointer; }
+
+/* Sixty years, twelve in a row where there is room. */
+.bz ol.bz-sixty { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.1rem, 1fr)); gap: 6px; margin: .6rem 0 1rem; padding: 0; list-style: none; }
+body.rv.rv[data-page] .bz-sixty button { display: grid; justify-items: center; gap: 1px; width: 100%; min-height: 64px; padding: 6px 2px; border: 2px solid var(--bz); border-top-width: 7px; border-radius: 10px; clip-path: none; background: #17204F; color: #fff; font-size: .92rem; line-height: 1.15; }
+body.rv.rv[data-page] .bz-sixty button.own { background: #5A2F72; }
+body.rv.rv[data-page] .bz-sixty button.now { box-shadow: 0 0 0 3px #FFCE63; }
+body.rv.rv[data-page] .bz-sixty button[aria-pressed="true"] { background: #FFF6E6; color: #35173F; }
+.bz-sixty .bz-animal { font-size: 1.3rem; line-height: 1.1; }
+
+/* Two timelines beside each other. */
+.bz ol.bz-two { margin: 0; padding: 0; list-style: none; }
+.bz-two li { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 12px; }
+.bz-two .bz-year, .bz-two .bz-mission { grid-column: 1 / -1; margin: 0; }
+.bz-two .bz-year { font: 600 1.1rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.bz-two .bz-side { min-width: 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--bz); border-top-width: 8px; background: #FFF6E6; color: #35173F; font-weight: 700; overflow-wrap: anywhere; }
+.bz-two .bz-side small { display: block; font-weight: 800; opacity: .85; }
+.bz-two .bz-mission { padding: 8px 12px; border-radius: 12px; background: #DDF6E8; color: #0c2b20; font-weight: 800; }
+
+/* Badges. */
+.bz ul.bz-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 8px; padding: 0; list-style: none; }
+.bz-badges li { min-width: 0; padding: 10px 12px; border: 2px dashed rgba(255, 255, 255, .45); border-radius: 12px; overflow-wrap: anywhere; }
+body.vn-cream .bz-badges li { border-color: rgba(53, 23, 63, .5); }
+.bz-badges li.got { border: 3px solid var(--bz); background: #FFF6E6; color: #35173F; }
+.bz-badges b, .bz-badges small { display: block; }
+.bz-badges small { font-weight: 700; }
+.bz-badges a { display: inline-block; min-height: 32px; }
+@media (max-width: 24rem) { .bz-bars li { grid-template-columns: 1fr; } .bz-bars small { grid-column: 1; } }

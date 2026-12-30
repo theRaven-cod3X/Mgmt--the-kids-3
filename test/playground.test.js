@@ -67,6 +67,7 @@ const mapLinks = {
   'crossroads/community.html': [sharedRoad],
   'crossroads/family.html': [sharedRoad],
   'crossroads/passport.html': [sharedRoad],
+  'crossroads/bazi.html': [sharedRoad],
   'crossroads/age-answer.html': [sharedRoad],
   'playground/index.html': [sharedRoad],
   'playground/community.html': [sharedRoad],

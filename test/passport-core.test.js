@@ -192,7 +192,7 @@ test('nobody is asked for a birth date, and the passport page keeps and sends no
   assert.doesNotMatch(page, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
   for (const file of ['passport.js', 'passport-steps.js']) assert.doesNotMatch(readFileSync(new URL('../crossroads/' + file, import.meta.url), 'utf8'), /When were you born|type: 'date'|'Month'/, file);
   const store = readFileSync(new URL('../crossroads/passport-store.js', import.meta.url), 'utf8');
-  assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'"], 'only the age group and the passport are kept');
+  assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'", "'pip.journey'"], 'only the age group, the passport and a grown-up’s locked journey are kept');
 });
 
 test('a device that keeps a young age group is offered no grown-up path, door or part', () => {

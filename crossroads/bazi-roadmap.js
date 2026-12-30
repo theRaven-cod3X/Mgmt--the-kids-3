@@ -2,7 +2,7 @@
 // (bazi-chart.js); this file only turns them into ideas, which a player may use or ignore. A period never says what will
 // happen, what a person is like, or what they must do. A clash is a theme about adapting, never a warning or a penalty.
 // No sentence here is about health, death, money to be made, who to love or who should lead; test/bazi.test.js reads
-// them all. Nothing is kept or sent. The words are a first version, in English, and not on any page yet.
+// them all. Nothing is kept or sent. The owner said yes to these words on 30 Dec 2026: a change needs a new yes.
 import { termStart, solarMonth } from './bazi-sun.js';
 import { ELEMENTS, bond, branchOf, clash, dayPillar, harmonise, monthPillar, stemOf, yearPillar } from './bazi-signs.js';
 import { daYun } from './bazi-chart.js';

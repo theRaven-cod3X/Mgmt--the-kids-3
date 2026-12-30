@@ -1,0 +1,173 @@
+// Optional QA: node scripts/check-bazi.cjs [folder] with Playwright and Chromium. Local files only.
+// Walks through the Journey of Life (crossroads/bazi.html) on a phone and a desktop with a made-up birth: Pip's
+// questions, every screen, keeping it with a password, opening, exporting and deleting it, and what a child is shown.
+// With a folder it saves a picture of each screen there.
+const { strict: assert } = require('node:assert');
+const { existsSync, mkdirSync } = require('node:fs');
+const { join } = require('node:path');
+const { chromium } = require('playwright');
+
+const ROOT = join(__dirname, '..', 'crossroads'), folder = process.argv[2];
+const SCREENS = ['Four pillars', 'Five elements', 'Years', 'Months', 'Ten years', 'Sixty years', 'Pip’s roadmap', 'You and Pip', 'Badges', 'Journal', 'Settings'];
+
+async function visit(browser, width, height, age, look = '') {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'UTC', serviceWorkers: 'block' });
+  await context.addInitScript(([kept, theme]) => {
+    if (kept && !localStorage.getItem('pip.age')) localStorage.setItem('pip.age', kept);
+    if (theme !== 'cream') return;
+    localStorage.setItem('pip.christmas', `${new Date().getFullYear()}:off`);
+    localStorage.setItem('pip.theme', 'cream');
+  }, [age, look]);
+  const page = await context.newPage(), errors = [], asked = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url()), file = join(ROOT, url.pathname.slice(1) || 'index.html');
+    if (url.origin === 'https://pages.test' && existsSync(file)) return route.fulfill({ path: file });
+    asked.push(url.href);
+    return route.abort();
+  });
+  await page.goto('https://pages.test/bazi.html');
+  await page.locator('#bazi h2').waitFor();
+  if (look === 'cream') assert.ok(await page.evaluate(() => document.body.classList.contains('vn-cream') && !document.body.classList.contains('vn-night')));
+  if (look === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  const fits = async (name) => {
+    const [wide, small] = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, [...document.querySelectorAll('#bazi :is(button, select, summary)')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent)]);
+    assert.ok(wide <= 0, `${name} at ${width}: ${wide} pixels too wide`);
+    assert.deepEqual(small, [], `${name} at ${width}: too small to tap`);
+    if (folder) { mkdirSync(folder, { recursive: true }); await page.screenshot({ path: join(folder, `${width}-${age || 'nobody'}${look && '-' + look}-${name.replace(/\W+/g, '-')}.png`) }); }
+  };
+  const press = (name) => page.locator('#bazi').getByRole('button', { name, exact: true }).click();
+  const tab = (name) => page.locator('.bz-tabs').getByRole('button', { name, exact: true }).click();
+  return { context, page, fits, press, tab, done: async () => { assert.deepEqual(errors, []); assert.deepEqual(asked, [], 'nothing is asked from anywhere else'); await context.close(); } };
+}
+
+async function questions({ page, fits, press }) {
+  await fits('hello');
+  await press('Discover my birth chart');
+  await page.getByLabel('Date of birth').fill('1988-07-14');
+  await fits('date');
+  await press('Next');
+  await page.getByLabel('I don’t know it').check();
+  assert.equal(await page.getByLabel('Local time of birth').isVisible(), false);
+  await page.getByLabel('I know the time').check();
+  await page.getByLabel('Local time of birth').fill('14:20');
+  await fits('time');
+  await press('Next');
+  await page.locator('#bazi select').selectOption('Europe/Lisbon');
+  await fits('place');
+  await press('Next');
+  assert.equal(await page.getByLabel('The last day of the roadmap').isVisible(), false);
+  await page.getByText('Choices about the calculation').click();
+  await page.getByLabel('Ten-year cycles').selectOption('forward');
+  await fits('wishes');
+  await press('Show me');
+  await page.getByRole('button', { name: 'See my four pillars' }).waitFor();
+  await fits('reveal');
+  await press('See my four pillars');
+}
+
+async function walk(browser, width, height, look) {
+  const one = await visit(browser, width, height, 'adults', look);
+  await questions(one);
+  assert.match(await one.page.locator('.bz-pillars').innerText(), /戊\s*辰[\s\S]*己\s*未[\s\S]*庚\s*午[\s\S]*壬\s*午/);
+  for (const name of SCREENS) {
+    await one.tab(name);
+    assert.equal(await one.page.locator('#bazi h2').innerText(), name);
+    await one.fits(name);
+  }
+  await one.done();
+}
+
+/** From the first question to the chart with the keyboard alone: every stop shows where it is. */
+async function keyboard(browser) {
+  const { page, done } = await visit(browser, 390, 844, 'adults');
+  const reach = async (name) => {
+    for (let i = 0; i < 80; i++) {
+      await page.keyboard.press('Tab');
+      const [text, ring] = await page.evaluate(() => {
+        const at = /** @type {HTMLElement} */ (document.activeElement), look = getComputedStyle(at);
+        return [at.closest('#bazi') ? (at.labels?.[0]?.innerText || at.innerText || '').trim() : '', look.outlineStyle !== 'none' || look.boxShadow !== 'none'];
+      });
+      if (text) assert.ok(ring, `${text}: no visible focus`);
+      if (text.startsWith(name)) return;
+    }
+    assert.fail(`${name} is out of reach of the keyboard`);
+  };
+  const go = async (name) => { await reach(name); await page.keyboard.press('Enter'); };
+  await go('Discover my birth chart');
+  await reach('Date of birth');
+  await page.keyboard.type('14071988');
+  await go('Next');
+  await reach('I know the time');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await go('Next');
+  await page.locator('#bazi select').waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H2', 'each question takes the focus to its heading');
+  await done();
+}
+
+async function keeping(browser) {
+  const one = await visit(browser, 390, 844, 'adults'), { page, press, tab } = one;
+  await questions(one);
+  await tab('Settings');
+  await press('Keep my journey on this device');
+  await page.getByLabel('A password of your own').fill('secret-word');
+  await page.getByLabel('The same again').fill('secret-word');
+  await press('Lock and keep it');
+  await page.getByText('Your journey is kept on this device').waitFor();
+  await tab('Journal');
+  await page.locator('#bazi textarea').fill('A small note');
+  await press('Keep this note');
+  await page.getByText('Kept, and locked with your password.').waitFor();
+  assert.doesNotMatch(await page.evaluate(() => localStorage.getItem('pip.journey')), /1988|Lisbon|note/);
+  await page.reload();
+  await press('Open my kept journey');
+  await page.getByLabel('Your password').fill('another-word');
+  await press('Open');
+  await page.getByText('That password does not open this journey.').waitFor();
+  await page.getByLabel('Your password').fill('secret-word');
+  await press('Open');
+  await page.getByRole('heading', { name: 'Four pillars' }).waitFor();
+  await tab('Journal');
+  assert.equal(await page.locator('#bazi textarea').inputValue(), 'A small note');
+  await tab('Settings');
+  const file = page.waitForEvent('download');
+  await press('Save a copy as a file');
+  assert.equal((await file).suggestedFilename(), 'journey-of-life.json');
+  await press('Delete my kept journey');
+  await press('Yes, delete it');
+  assert.equal(await page.evaluate(() => localStorage.getItem('pip.journey')), null);
+  // A birthday under 18 is dropped, also on a grown-up's device.
+  await press('Discover my birth chart');
+  await page.getByLabel('Date of birth').fill('2015-05-05');
+  await press('Next');
+  await page.getByRole('heading', { name: 'That birthday is not a grown-up’s' }).waitFor();
+  await press('Back');
+  assert.equal(await page.getByLabel('Date of birth').inputValue(), '');
+  await one.done();
+}
+
+async function children(browser) {
+  for (const age of ['kids', 'teens', '']) {
+    const one = await visit(browser, 390, 844, age), { page, press } = one;
+    assert.equal(await page.getByRole('button', { name: 'Discover my birth chart' }).count(), 0, age);
+    await press('Pick an animal');
+    await one.fits('animals');
+    await press('Rat');
+    for (const name of await page.locator('.bz-tabs button').allInnerTexts()) {
+      assert.ok(!['Four pillars', 'Ten years', 'Journal'].includes(name), name);
+      await one.tab(name);
+      assert.equal(await page.locator('#bazi :is(input[type="date"]:visible, input[type="time"], input[type="password"], textarea)').count(), 0, name);
+    }
+    assert.equal(await page.evaluate(() => localStorage.getItem('pip.journey')), null);
+    await one.done();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  await Promise.all([walk(browser, 390, 844, ''), walk(browser, 1200, 900, ''), walk(browser, 320, 640, 'cream'), walk(browser, 360, 740, 'rtl'), keyboard(browser), keeping(browser), children(browser)]);
+  await browser.close();
+  console.log('The Journey of Life works on a phone, a desktop, by day, right to left and by keyboard.');
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -11,9 +11,14 @@ import { knownZone, moments, wallTime, zoneOffset } from '../crossroads/bazi-tim
 import { BRANCHES, ELEMENTS, STEMS, clash, controls, generates, harmonise, links, pillarAt, pillarOf, seasonOf, strength, tenGod, visibleCount, yearPillar } from '../crossroads/bazi-signs.js';
 import { CONVENTION, ENGINE_VERSION, birthChart, compareConventions, daYun, details, mayAskBirth, pillarsOf, traditionalDirection } from '../crossroads/bazi-chart.js';
 import { ELEMENT_THEMES, FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, monthPeriods, sharedMission, yearPeriods } from '../crossroads/bazi-roadmap.js';
+import { BADGES } from '../crossroads/bazi-badges.js';
+import { newJourney, safeJourney, seal, unseal } from '../crossroads/bazi-keep.js';
+import { PLACES } from '../crossroads/bazi-places.js';
+import { INTRO_STAMPS, STAMPS, newPassport } from '../crossroads/passport-core.js';
+import { forget, keepAge, keepJourney, keptJourney } from '../crossroads/passport-store.js';
 import { APP_BIRTH, APP_CHART, APP_MILESTONE, appChart, appRoadmap } from '../crossroads/bazi-app.js';
 
-const FILES = ['bazi-sun.js', 'bazi-time.js', 'bazi-signs.js', 'bazi-chart.js', 'bazi-roadmap.js', 'bazi-app.js'];
+const FILES = ['bazi-badges.js', 'bazi-places.js', 'bazi-sun.js', 'bazi-time.js', 'bazi-signs.js', 'bazi-chart.js', 'bazi-roadmap.js', 'bazi-app.js'];
 const MINUTE = 60_000, DAY = 86_400_000;
 const said = (chart) => pillarsOf(chart).map((one) => one.stem + one.branch).join(' ');
 const born = (date, localTime, more = {}) => ({ date, localTime, timeAccuracy: 'exact', timezone: 'Etc/GMT-8', ...more });
@@ -248,4 +253,74 @@ test('a birth date is asked of grown-ups alone, and the engine keeps and sends n
     assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|Storage|indexedDB|document|console|location|cookie|Math\.random|Date\.now|new Date\(\)/, file);
     assert.doesNotMatch(code, /from '(?!\.\/)/, `${file}: no package`);
   }
+});
+
+const box = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => void kept.set(key, String(value)), removeItem: (key) => void kept.delete(key) }; };
+
+test('a kept journey is sealed: nothing of it can be read without the password', async () => {
+  const journey = { ...newJourney(), birth: { date: '1977-07-07', localTime: '07:07', timeAccuracy: /** @type {const} */ ('exact'), timezone: 'Asia/Tokyo', longitude: 139.7 }, notes: { 'month-2027-01': 'A quiet note' } };
+  const sealed = await seal(journey, 'a long password');
+  assert.doesNotMatch(sealed, /1977|Tokyo|139|quiet|password/);
+  assert.deepEqual(await unseal(sealed, 'a long password'), journey);
+  assert.equal(await unseal(sealed, 'another password'), null);
+  assert.equal(await unseal('not a box', 'a long password'), null);
+  assert.notEqual(await seal(journey, 'a long password'), sealed, 'a new salt each time');
+  await assert.rejects(seal(journey, 'short'), RangeError);
+});
+
+test('a journey is kept for grown-ups only, and goes with its button or the last passport', () => {
+  for (const age of [null, 'kids', 'teens']) {
+    const store = box();
+    if (age) keepAge(age, { box: store });
+    assert.equal(keepJourney('sealed', store), false, String(age));
+    assert.equal(keptJourney(store), null);
+  }
+  const store = box();
+  keepAge('adults', { box: store });
+  assert.equal(keepJourney('sealed', store), true);
+  assert.equal(keptJourney(store), 'sealed');
+  assert.equal(keepJourney(null, store), true);
+  assert.equal(keptJourney(store), null);
+  keepJourney('sealed', store);
+  forget(store);
+  assert.equal(store.getItem('pip.journey'), null);
+  // A child takes the device: what is kept is not shown.
+  const family = box();
+  keepAge('adults', { box: family }); keepJourney('sealed', family); keepAge('kids', { box: family });
+  assert.equal(keptJourney(family), null);
+});
+
+test('a kept journey is read with care: what does not belong is dropped', () => {
+  assert.equal(safeJourney(null), null);
+  assert.equal(safeJourney({ v: 2 }), null);
+  const read = safeJourney({ v: 1, name: 'x', birth: { date: '1977-07-07', sex: 'x', longitude: 999 }, animal: 12, focus: 'toString', horizon: 5, look: 'x', direction: 'male', notes: { 'month-2027-01': 'yes', other: 'no', 'month-2027-02': 3 } });
+  assert.deepEqual(read, { ...newJourney(), birth: { date: '1977-07-07', timeAccuracy: 'unknown' }, notes: { 'month-2027-01': 'yes' } });
+});
+
+test('twenty badges, four for each element, all earned by playing and none by a birth chart', () => {
+  const fresh = newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), all = { ...fresh, stamps: STAMPS.filter((one) => one !== 'dao'), found: ['map'], met: [0, 1, 2, 3, 4, 5], mark: 'ffffffffffffffff' };
+  assert.deepEqual(Object.keys(BADGES), [...ELEMENTS]);
+  const badges = Object.values(BADGES).flat();
+  assert.equal(new Set(badges.map((one) => one.name)).size, 20);
+  for (const badge of badges) { assert.equal(badge.got(/** @type {any} */ (fresh)), false, badge.name); assert.equal(badge.got(/** @type {any} */ (all)), true, badge.name); }
+  // The animal and the element of a passport change nothing.
+  for (const badge of badges) assert.equal(badge.got(/** @type {any} */ ({ ...fresh, animal: 4, element: 'wood' })), false);
+  assert.ok(INTRO_STAMPS.length === 6);
+});
+
+test('every city has a time zone this device knows and a longitude near its clock', () => {
+  assert.ok(PLACES.length > 380);
+  for (const { zone, city, longitude } of PLACES) {
+    assert.ok(knownZone(zone) && city && Math.abs(longitude) <= 180, zone);
+    const far = Math.abs(zoneOffset(zone, Date.UTC(2020, 0, 15)) / 3_600_000 - longitude / 15) % 24;
+    assert.ok(Math.min(far, 24 - far) < 4, `${zone}: ${far} hours`);
+  }
+});
+
+test('the page asks for a birth date behind the age check, and nowhere stores or sends by itself', () => {
+  const page = readFileSync(new URL('../crossroads/bazi.js', import.meta.url), 'utf8');
+  assert.match(page, /const grown = mayAskBirth\(keptAge\(\)\)/);
+  assert.match(page, /\.\.\.\(grown \? \[press\('Discover my birth chart', askDate/);
+  assert.match(page, /if \(age < 18\) \{ asked = \{\}; input\.value = '';/);
+  assert.doesNotMatch(page, /localStorage|fetch\(|console/);
 });
