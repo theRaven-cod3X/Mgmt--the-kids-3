@@ -80,6 +80,13 @@ export const DATA_MAP = {
       erase: 'The player removes a score; erasing all results or the account removes them.',
       fields: { tag: ['link', 'the player\'s random tag'], game: ['none', 'which mini-game'], score: ['person', 'the best score'] },
     },
+    visitor_cards: {
+      purpose: 'One card on the visitors\' board, put there by a signed-in adult: what they ticked, under a username they chose or none. The board is closed until the owner opens it.', keptFor: UNTIL_ERASED,
+      erase: 'The adult deletes the card on the board\'s page; erasing all results or the account removes it.',
+      fields: { account_id: ['link', 'whose card it is, never shown'], name: ['person', 'the chosen username, or none on an anonymous card'], number: ['link', 'the board\'s own random number, shown after the username'],
+        key: ['link', 'the username and number as compared, so that no two cards look the same'], animal: ['person', 'the animal, when ticked'], stamps: ['person', 'the stamps, when ticked'],
+        stars: ['person', 'how many hidden stars were found, when ticked'], filled: ['none', 'the card\'s place in the order'] },
+    },
     player_ids: {
       purpose: 'Player numbers, handed out before a player exists and tied to their tag with the first shared game.', keptFor: UNTIL_ERASED,
       erase: 'Erasing the account removes the number; erasing results alone keeps it reserved for the account.',
@@ -252,7 +259,7 @@ export const DATA_MAP = {
  * Tables that hold something about a person, or a link to one, and that the code never erases on its own. Each is a
  * decision still to be made or confirmed by the owner, not a finding hidden in a sentence.
  */
-export const NO_LIMIT = Object.freeze(['life.mosaics', 'life.accounts', 'life.arcade_scores', 'life.player_ids', 'life.dao_profiles', 'life.moderation',
+export const NO_LIMIT = Object.freeze(['life.mosaics', 'life.accounts', 'life.arcade_scores', 'life.visitor_cards', 'life.player_ids', 'life.dao_profiles', 'life.moderation',
   'office.credentials', 'office.wallets', 'office.wallet_tags', 'office.tag_log', 'office.civic_community', 'office.civic_follow', 'office.civic_motion', 'office.civic_response']);
 
 /**

@@ -513,3 +513,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `field()` in `world-rules.js` knows every square life has been on (`seen`) and who came first to a watched one (`met`), also over the generations it leaves out. So a run that is skipped lights the same lanterns as one that is watched.
 - An 8 by 8 start that fills the board by itself (the Ox) loses a few squares, or its lanterns would light without a drawing.
 - Measured: patterns laid by chance light all lanterns of a board in 0 to 5 of 100 rounds from 32 squares on; a program that aims needs less than half of the squares.
+
+## The visitors' board (30 Dec 2026)
+- Built and closed. `BOARD_OPEN` is imported by the server from `crossroads/passport-core.js`; only tests pass `visitorsOpen`. The rule and what is left before opening are in `ai/RULES.md`.
+- `public/visitor-card.js` copies the passport's stamps, star count and username shape, because `public/` cannot import from `crossroads/`; `test/visitors-board.test.js` compares them.
+- `node scripts/check-visitors.cjs` opens the board on this computer only and walks through it in Chromium.
+- Element and animal together tell a birth year: a made-up name built from both must not reach the board.

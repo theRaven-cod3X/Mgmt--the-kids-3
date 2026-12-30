@@ -67,7 +67,7 @@ import { freeQuestions, questionDoor } from './ask-pip.js';
 import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, loadLanguage, switchLanguage, language, baseLanguage, dateLanguage, isAnimal } from './speak.js';
 import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, COUNTS, MOST, newFoe, held, together, pipAnswers, placeMatch, survival, squarePoints, matchResult, decidedBy, recordedStart } from './duel.js';
-import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT, ADULT_BOOKS_PLACE } from './config.js';
+import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT, VISITORS_PLACE, ADULT_BOOKS_PLACE } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { SCORE_GAMES } from './game-scores.js';
 import { STATIONS, stationWords, stationsMet, addToBook, seasonWords } from './stations.js';
@@ -735,7 +735,7 @@ function signedIn(me, r, how) {
   store.save();
   // Sent here by the forum, the wiki or the books for 18 and over to sign in first: back to where they asked.
   const back = sessionStorage.getItem('sso.return');
-  if (back && (back.startsWith(location.origin + '/sso.html') || back === location.origin + ADULT_BOOKS_PLACE)) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
+  if (back && (back.startsWith(location.origin + '/sso.html') || back === location.origin + ADULT_BOOKS_PLACE || back === location.origin + VISITORS_PLACE)) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
   render();
   focusAccount();
 }

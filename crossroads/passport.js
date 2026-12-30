@@ -1,7 +1,7 @@
 // Pip's passport page (passport.html): one question a screen. The rules are in passport-core.js and the keeping in
 // passport-store.js. The birth date lives only in the three boxes on the screen: it is read once, turned into an
 // animal, an element and an age group, and the boxes are emptied. Nothing on this page is sent.
-import { BOARD_OPEN, boardCard, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
+import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, addStamp, ledgerRecord, fromBirthDate, lockFor, nameWords, newPassport, opens, suggestNames, validPin } from './passport-core.js';
 import { MOST_PILOTS, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keepPassport, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
@@ -352,9 +352,12 @@ function board(passport) {
   }
   view.translate = false;
   view.setAttribute('aria-live', 'polite');
-  go.disabled = !BOARD_OPEN; // no sign-in and no board yet: the button shows where publishing will be
+  go.disabled = !BOARD_OPEN; // while the board is closed the button only shows where publishing will be
+  const shows = () => ({ animal: ticks.animal.checked, stamps: ticks.stamps.checked, stars: ticks.stars.checked });
+  // Open: the adults' page asks for the sign-in and the username. Only the ticked facts go with the visitor.
+  go.addEventListener('click', () => { const way = boardLink(passport, shows()); if (way) location.href = way; });
   function draw() {
-    const card = boardCard(passport, input.value, { animal: ticks.animal.checked, stamps: ticks.stamps.checked, stars: ticks.stars.checked });
+    const card = boardCard(passport, input.value, shows());
     view.hidden = !card;
     input.setAttribute('aria-invalid', String(!card && input.value.trim() !== ''));
     if (!card) return;
@@ -362,6 +365,7 @@ function board(passport) {
   }
   input.addEventListener('input', draw);
   draw();
+  if (BOARD_OPEN) return [make('h3', 'The visitors’ board', 'pp-ledger'), make('p', 'Choose what your card shows. On our page for grown-ups you sign in, pick a username or stay anonymous, and publish. You can delete your card there at any time.', 'pp-ledger'), picks, go].map((one) => { one.classList.add('pp-board'); return one; });
   return [make('h3', 'The visitors’ board', 'pp-ledger'), make('p', 'Grown-ups may one day sign in and put a card on our visitors’ board. Choose a username and what the card shows.', 'pp-ledger'), label, hint, picks, view,
     make('p', 'The board is not open yet, so nothing is sent or kept. Your number comes when you publish.', 'pp-ledger'), go].map((one) => { one.classList.add('pp-board'); return one; });
 }

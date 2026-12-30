@@ -1,0 +1,15 @@
+/* The visitors' board: the codes page's frame (codes.css) with a list of cards. */
+.visitors-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.visitors-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px; border: 2px solid var(--line); border-radius: 14px; }
+.visitors-card { flex: 1 1 200px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.visitors-card b { font-size: 18px; }
+.visitors-card span { display: block; line-height: 1.6; }
+.visitors-mine form, .visitors-mine #visitors-mine { display: flex; flex-direction: column; gap: 12px; }
+.visitors-mine fieldset { margin: 0; padding: 12px; border: 2px solid var(--line); border-radius: 14px; min-width: 0; }
+.visitors-mine :is(.pick, .visitors-tick), .visitors-report .visitors-tick { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.visitors-mine input[type="text"], .visitors-report select { min-height: 48px; width: 100%; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); }
+.visitors-report { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; }
+.visitors-mine [hidden] { display: none; }
+.codes-note.bad { color: var(--stop); }
+#visitors .codes-head .pl-land { margin-block: 10px 14px; }
+.visitors-mine .visitors-card { flex: none; }
