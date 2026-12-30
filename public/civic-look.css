@@ -91,7 +91,7 @@ body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page
 body[data-page="chamber"] { --civic-art: url(civic-chamber.avif); }
 body[data-page="dao"], body[data-page="office"], body[data-page="senate"], body[data-page="patrons"] { --civic-art: url(civic-temple.avif); }
 body[data-page="game-community"], body[data-page="forum"] { --civic-art: url(civic-village.avif); }
-body[data-page="game-books"], body[data-page="codes"], body[data-page="wiki"], body[data-page="guides"] { --civic-art: url(civic-library.avif); }
+body[data-page="game-books"], body[data-page="codes"], body[data-page="visitors"], body[data-page="wiki"], body[data-page="guides"] { --civic-art: url(civic-library.avif); }
 body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page="chamber"], [data-page="dao"], [data-page="guides"]) :is(main, .frame):has(.pl-land) .pl-land {
   inline-size: 100%;
   block-size: clamp(150px, 22vw, 260px);

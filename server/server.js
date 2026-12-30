@@ -10,6 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { N, replayCap, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { createInviteApi, exportInvite } from './invite-api.js';
+import { createVisitorsBoard, exportVisitorCard } from './visitors-board.js';
+import { BOARD_OPEN } from '../crossroads/passport-core.js';
 import { gamingProfile } from './gaming-profile.js';
 import { membershipProgress } from './dao-membership.js';
 import { createBallots } from './ballot-api.js';
@@ -91,6 +93,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {ReturnType<typeof createGoogleVerifier>} [google]
  * @property {ReturnType<typeof firebaseAccess>} [firebase]
  * @property {string} [notFoundPage] the page for an address with nothing behind it (default public/not-found.html)
+ * @property {boolean} [visitorsOpen] the visitors' board. Only the tests set it: the server follows BOARD_OPEN
  * @property {string} [accountSecret]
  * @property {string[]} [accountSecretsBefore] secrets that ACCOUNT_SECRET replaced, newest first (ACCOUNT_SECRET_OLD, with commas)
  * @property {string} [forumIdSecret] a lasting key for the numbers the forum and the wiki know players by (FORUM_ID_SECRET)
@@ -223,7 +226,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, notFoundPage, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', accountSecretsBefore = (process.env.ACCOUNT_SECRET_OLD || '').split(',').filter(Boolean), forumIdSecret = process.env.FORUM_ID_SECRET || '', chamberSecret = process.env.CHAMBER_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), pipCross = false, sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, visitorsOpen = BOARD_OPEN, notFoundPage, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', accountSecretsBefore = (process.env.ACCOUNT_SECRET_OLD || '').split(',').filter(Boolean), forumIdSecret = process.env.FORUM_ID_SECRET || '', chamberSecret = process.env.CHAMBER_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), pipCross = false, sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
@@ -469,6 +472,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   /** @param {Moderation} m */
   const moderate = async (m) => { await store.saveModeration(m); remember(await hiddenNow(), m); };
+  const visitors = createVisitorsBoard({ open: visitorsOpen, store, accounts, nicknames, hiddenNow, now, changing, tooMany, publish: daily(20), methodAllowed: accountMethodAllowed, adultBody, send });
   const reportDesk = createReportDesk({ store: theStore, hiddenNow, moderate, now });
   // Two reports of the same thing on the same day are told apart by a one-way code of the sender's network address and
   // the item, made with a key that lives in memory and is replaced at midnight UTC. The address itself is never kept, the
@@ -686,6 +690,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       } finally { if (a) changing.delete(a.subHash); }
     }
     if (parts[1] === 'invites') return invites(req, res, url);
+    if (parts[1] === 'visitors') return visitors.handle(req, res, url);
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (parts[1] === 'books' && parts[2] === 'adult') return adultBooks(req, res, parts);
@@ -1089,7 +1094,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       const scores = await store.arcadeScoresOf(a.id);
       const arcadeScores = Object.fromEntries(Object.entries(scores).filter(([game, score]) => validScore(game, score)));
-      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), planets: readPlanets(a.planets), ...await exportInvite(store, a, now()),
+      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), planets: readPlanets(a.planets), ...await exportInvite(store, a, now()), ...await exportVisitorCard(store, a.id),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile && profile.address === a.wallet ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: safePublicKey(profile.publicKey, profile.address), joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });
@@ -1178,7 +1183,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
 
     // ---------- reports: notice and action ----------
     // POST /api/reports { kind: 'world', id } or { kind: 'name', id } (the nickname shown with that game) or
-    //   { kind: 'name', handle } (as the leaderboard shows it), with reason, note (optional, at most 300 characters) and
+    //   { kind: 'name', handle } (as the leaderboard shows it) or { kind: 'name', visitor } (as the visitors' board does), with reason, note (optional, at most 300 characters) and
     //   goodFaith: true. Answers with a receipt: its number, and where it stands.
     // GET /api/reports/R-ABCD2345 → where one report stands. Anyone holding the number may ask; it says nothing else.
     // For the owner only (x-admin-token: ADMIN_TOKEN): GET /api/reports[?status=open|kept|removed] lists reports by item,
@@ -1202,7 +1207,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         } else if (kind === 'name' && typeof body.handle === 'string' && body.handle.length <= 80) {
           const row = (await store.leaderboard(20)).map((r) => boardRow(r, h)).find((r) => r.handle === body.handle && r.nickname);
           target = row ? row.nickname : null;
-        }
+        } else if (kind === 'name' && body.visitor !== undefined) target = await visitors.reported(body.visitor);
         if (!target) return send(res, 404, { error: 'There is nothing like that to report.' });
         if (!reportsAllowed(visitor(req)) || !reportsToday('all')) return send(res, 429, { error: `Many reports came from here today. Try again tomorrow, or write to ${PRIVACY_CONTACT.email}.` });
         const reporter = reporterCode(req, kind, target), open = await store.itemReports(kind, target);
@@ -1446,7 +1451,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return send(res, 404, { error: 'Not found.' });
   };
 
-  const files = createFiles({ root: ROOT, publicDir: PUBLIC, firebase, notFoundPage });
+  const files = createFiles({ root: ROOT, publicDir: PUBLIC, firebase, visitorsOpen, notFoundPage });
 
   const server = http.createServer((req, res) => {
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);

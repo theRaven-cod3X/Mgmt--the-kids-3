@@ -26,7 +26,8 @@ export function onArrival({ hash, looked, take, language = '' }) {
 if (globalThis.location && location.protocol === 'https:' && isGarden(location.hostname, location.pathname) &&
     !('leaving' in document.documentElement.dataset) && !/(?:^|[^u])bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) {
   const next = onArrival({ hash: location.hash, looked: lookedBack(), language: addressLanguage(), take: (hash) => unpackParcel(hash, (paper) => !!fromPaper(paper, KEYS)) });
-  const noted = lookBack(); // before leaving, so the question is asked once
+  const online = navigator.onLine !== false;
+  const noted = (!next.go || online) && lookBack(); // before leaving, so the question is asked once; offline it waits for another visit
   if (next.hash !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + next.hash);
-  if (next.go && noted && navigator.onLine !== false) location.replace(next.go);
+  if (next.go && noted) location.replace(next.go);
 }

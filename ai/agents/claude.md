@@ -537,3 +537,16 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The garden and the workshop share one site now, so the host no longer tells the age. Use `isGarden` or `siteView(host, classes, path)`.
 - Kept worlds cross from malign.me once, after the `#` (`garden-move.js`, `garden-moved.js`, `garden-saves.js`). malign.me deletes its copy only for the word it sent, so a made-up address cannot delete a world.
 - `scripts/wiki-sources/forum.txt` is a pinned copy of another repository's README. Leave its addresses alone.
+
+## Pip's passport offline (30 Dec 2026)
+- `crossroads/sw.js` follows `public/sw.js` with three differences. Its list and version are written by `scripts/passport-offline.mjs`, so nobody has to remember a number. A page seen online is not put into the copy, so an offline page never mixes two releases. Languages used before come along to a new version.
+- A worker obeys the policy sent with its own file. malign.io sends `connect-src 'none'`, so `/sw.js` gets its own header in `deploy/vps-setup.sh`. Until that script has run on the server the installation fails quietly and the site works as before, online only.
+- The page may not fetch, so on a first visit it names its language to the worker with a message (`offline.js`).
+- `scripts/check-passport-offline.cjs` runs a real worker on `https://malign.io` mapped to this computer. Playwright's `waitForFunction` takes a promise for a yes; ask with `evaluate` in a loop.
+- Open: only Chromium was tried. The grown-ups' corner says "Nothing else" about what the device keeps; the owner may want it to mention the copy of the pages.
+
+## The visitors' board (30 Dec 2026)
+- Built and closed. `BOARD_OPEN` is imported by the server from `crossroads/passport-core.js`; only tests pass `visitorsOpen`. The rule and what is left before opening are in `ai/RULES.md`.
+- `public/visitor-card.js` copies the passport's stamps, star count and username shape, because `public/` cannot import from `crossroads/`; `test/visitors-board.test.js` compares them.
+- `node scripts/check-visitors.cjs` opens the board on this computer only and walks through it in Chromium.
+- Element and animal together tell a birth year: a made-up name built from both must not reach the board.

@@ -2302,5 +2302,9 @@
  "Use 3 to 16 letters or numbers, and not your real name.": "3〜16文字の文字か数字をつかい、本名はつかわないでください。",
  "The board is not open yet, so nothing is sent or kept. Your number comes when you publish.": "ボードはまだひらいていないので、なにも送られず、保存もされません。番号は公開するときにもらえます。",
  "Sign in and publish": "サインインして公開",
- "My stamps": "わたしのスタンプ"
+ "My stamps": "わたしのスタンプ",
+ "Choose what your card shows. On our page for grown-ups you sign in, pick a username or stay anonymous, and publish. You can delete your card there at any time.": "カードに何を表示するか選んでください。大人向けのページでログインし、ユーザー名を選ぶか匿名のままで公開します。カードはそこでいつでも削除できます。",
+ "Your pattern": "きみのもよう",
+ "This picture grows from what you choose, draw and collect here. It is not your real fingerprint and reads nothing from your device.": "この絵は、ここでえらんだもの、かいたもの、あつめたものから育つよ。本物の指紋ではないし、この端末からは何も読み取らないよ。",
+ "Watch it grow": "育つところを見る"
 }

@@ -128,6 +128,7 @@ test('SQLite opens legacy games without backfilling metadata or altering fingerp
   const db = new DatabaseSync(dbPath);
   try {
     db.exec('DELETE FROM schema_changes'); // an older database holds no note of any numbered change
+    db.exec('DROP TABLE visitor_cards'); // and none of the tables that only a numbered change makes
     db.exec('ALTER TABLE mosaics DROP COLUMN world_facts');
     db.exec('ALTER TABLE mosaics DROP COLUMN profile_version');
     db.exec('ALTER TABLE accounts DROP COLUMN gaming_profile');

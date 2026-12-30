@@ -13,6 +13,7 @@
 //   accounts/{id}            registered players (Google sign-in): keyed hash of Google's account number, tag, number, human check
 //   account_subs/{subHash}   one account per Google account, created once
 //   sessions/{hash}          sign-in sessions, by the hash of the token
+//   visitor_cards/{account}  one card on the visitors' board per account, only what its owner ticked
 //   invites/{sender}         latest private invitation per account, code digest only
 //   reports/{R-ABCD2345}     reports of a world or a nickname (the DSA's notice and action); no network address, ever
 //   moderation/{kind-hash}   what happened to a reported item: hidden by reports, or kept or removed by the owner
@@ -20,6 +21,7 @@
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { readDeviceSummary } from '../device-summary.js';
 import { readPlanets } from '../../public/saved-planets.js';
+import { filledBy, visitorKeyOf, visitorNumber } from './visitor-cards.js';
 import { storedFacts } from '../world-measurements.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createHash, randomInt } from 'node:crypto';
@@ -100,8 +102,16 @@ const gameCounters = (g, sign) => ({
     ...(g.team ? { [`team_${g.team}_games`]: sign, [`team_${g.team}_wins`]: g.right ? sign : 0 } : {}) },
 });
 
+/** @param {import('../types.js').VisitorDoc} d @returns {import('../../public/visitor-card.js').VisitorCard} */
+const toVisitor = (d) => ({ name: d.name, number: d.number, animal: d.animal ?? undefined, stamps: d.stamps ?? undefined, stars: d.stars ?? undefined });
+
 /** @param {{ client: StoreClient }} options @returns {Store} */
 export function createFirestoreStore({ client }) {
+  /** @param {string} accountId */
+  const visitorPath = accountId => {
+    if (!/^[\w-]+$/.test(accountId)) throw new Error('Invalid card reference.');
+    return /** @type {const} */ (`visitor_cards/${accountId}`);
+  };
   /** @param {string} sender */
   const invitePath = sender => {
     if (!/^[\w-]+$/.test(sender)) throw new Error('Invalid invite reference.');
@@ -299,8 +309,11 @@ export function createFirestoreStore({ client }) {
           else {
             // Clear orphaned totals and player numbers even after a partial restore.
             // Bound these writes too, in case the tag has duplicate bindings.
-            const owners = (await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx }))
-              .filter(d => d.data.gaming_profile != null || d.data.device_summary != null || d.data.planets != null);
+            const holders = await client.query({ collection: 'accounts', where: [['tag', '==', tag]], tx });
+            for (const holder of keepArcade ? [] : holders.slice(0, batch)) {
+              if (await client.get(visitorPath(holder.id), { tx })) out.push({ path: visitorPath(holder.id), delete: true });
+            }
+            const owners = holders.filter(d => d.data.gaming_profile != null || d.data.device_summary != null || d.data.planets != null);
             const numbers = keepNumber ? [] : await client.query({ collection: 'player_ids', where: [['tag', '==', tag]], limit: batch + 1, tx });
             for (const owner of owners.slice(0, batch)) {
               out.push({ path: `accounts/${owner.id}`, set: { gaming_profile: null, device_summary: null, planets: null }, merge: true, exists: true });
@@ -360,6 +373,27 @@ export function createFirestoreStore({ client }) {
         if (count < 200) break;
       }
     },
+    async saveVisitorCard(accountId, { name, animal, stamps, stars }) {
+      const path = visitorPath(accountId);
+      return transaction(async (tx, out) => {
+        // Read in the same transaction: an account erased meanwhile leaves no card behind.
+        if (!await client.get(`accounts/${accountId}`, { tx })) throw new Error('The game account is unavailable.');
+        const before = (await client.get(path, { tx }))?.data;
+        let number = before?.number ?? visitorNumber(0);
+        for (let tries = 0; before?.key !== visitorKeyOf(name, number) &&
+          (tries === 0 || (await client.query({ collection: 'visitor_cards', where: [['key', '==', visitorKeyOf(name, number)]], limit: 1, tx })).length); tries++) number = visitorNumber(tries);
+        out.push({ path, set: { name, number, key: visitorKeyOf(name, number), animal: animal ?? null, stamps: stamps ?? null, stars: stars ?? null, filled: filledBy({ stamps, stars }) } });
+        return { name, number, animal, stamps, stars };
+      });
+    },
+    async visitorCards(limit) {
+      return (await client.query({ collection: 'visitor_cards', orderBy: [['filled', 'desc']], limit })).map(({ data }) => toVisitor(data));
+    },
+    async visitorCardOf(accountId) {
+      const doc = await client.get(visitorPath(accountId));
+      return doc ? toVisitor(doc.data) : null;
+    },
+    async removeVisitorCard(accountId) { await client.commit([{ path: visitorPath(accountId), delete: true }]); },
     async saveDeviceSummary(accountId, tag, summary) {
       const clean = readDeviceSummary(summary);
       if (summary !== null && !clean) throw new Error('Invalid device summary.');
@@ -660,7 +694,7 @@ export function createFirestoreStore({ client }) {
           if (incoming.length === 200) return false;
           const link = await client.get(`account_subs/${a.subHash}`, { tx });
           if (link?.data.account_id === id) out.push({ path: `account_subs/${a.subHash}`, delete: true });
-          out.push({ path: invitePath(id), delete: true }, { path: `accounts/${id}`, delete: true }, { path: `arcade_scores/${a.tag}`, delete: true });
+          out.push({ path: invitePath(id), delete: true }, { path: `accounts/${id}`, delete: true }, { path: `arcade_scores/${a.tag}`, delete: true }, { path: visitorPath(id), delete: true });
           return true;
         });
         if (done) return true;

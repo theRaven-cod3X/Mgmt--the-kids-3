@@ -870,7 +870,7 @@ EOF
     cross="$(printf '%s' "$3" | tr -s ' ' | sed 's/^ //; s/ $//; s/ /, /g')"
     cat << EOF
 
-# The crossroads: plain files only (Pip on Mars, four flight paths). No backend, no cookies, no storage.
+# The crossroads: plain files only (Pip on Mars, four flight paths). No backend, no cookies.
 $cross {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -878,7 +878,13 @@ $cross {
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy no-referrer
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	# No page here may send anything. Only the worker that keeps the passport's pages for offline use (crossroads/sw.js)
+	# may ask, and only this site, for the files it keeps.
+	@page not path /sw.js
+	@worker path /sw.js
+	header @page Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	header @worker Content-Security-Policy "default-src 'none'; connect-src 'self'"
+	header @worker Cache-Control no-cache
 	import languages
 EOF
     if [ "$raven" = 1 ]; then render_raven_stop crossroads; fi

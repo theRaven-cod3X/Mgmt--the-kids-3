@@ -4,6 +4,7 @@
 import { nameWords, opens, spokeAnother } from './passport-core.js';
 import { MOST_PILOTS, metKept, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
 import { ANIMAL_ART, earn, hideStar, isStamp, stampBook } from './passport-badges.js';
+import './offline.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
 const AGE = { kids: 'Kids', teens: 'Teenagers', youngadults: 'Young adults', adults: 'Adults' };

@@ -269,7 +269,7 @@ export const isAnimal = (value) => place(value, 12);
 export const isName = (value) => Array.isArray(value) && value.length === 2 && place(value[0], NAME_FIRST.length) && place(value[1], NAME_SECOND.length);
 
 const PASS = /^#pass-([A-Za-z0-9_-]{1,400})(?:~([\w-]{1,60}))?$/;
-const toUrl = (/** @type {string} */ text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const toUrl = (/** @type {string} */ text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromUrl = (/** @type {string} */ text) => atob(text.replace(/-/g, '+').replace(/_/g, '/'));
 
 /** Read an arriving boarding pass. Only known fields with known values pass: no text of any kind can ride along.

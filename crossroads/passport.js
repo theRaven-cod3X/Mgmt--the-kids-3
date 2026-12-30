@@ -1,7 +1,7 @@
 // Pip's passport page (passport.html): the passport behind its PIN. Making one is the same journey as on Mars
 // (passport-steps.js), and passport control (passport-desk.js) follows at once, because this page has no flight. The
 // rules are in passport-core.js and the keeping in passport-store.js. Nothing on this page is sent.
-import { BOARD_OPEN, boardCard, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
+import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
 import { MOST_PILOTS, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
@@ -12,6 +12,7 @@ const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youn
 import { passportDesk, shareCards } from './passport-desk.js';
 import { passportSteps } from './passport-steps.js';
 import { STAMP_ART, badgeSound, stampBook, treasureMap } from './passport-badges.js';
+import { pilotPattern } from './passport-pattern.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport')), maker = /** @type {HTMLElement} */ (document.getElementById('passport-make'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -72,6 +73,7 @@ function covers(passport, kept) {
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
       const shown = /** @type {HTMLElement | null} */ (root.querySelector('.pp-card'));
       if (shown) shown.dataset.cover = cover;
+      redraw(passport);
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'cover' }));
     }, 'pp-cover');
     one.dataset.cover = cover;
@@ -106,6 +108,7 @@ function drawing(passport, kept) {
     if (!markKept(mark)) return;
     passport.mark = mark;
     root.querySelector('.pp-card .pp-mark')?.replaceWith(markPicture(mark));
+    redraw(passport);
   };
   cells.forEach((on, i) => {
     const one = press('', () => { cells[i] = !cells[i]; one.setAttribute('aria-pressed', String(cells[i])); keep(); }, 'pp-cell');
@@ -116,6 +119,19 @@ function drawing(passport, kept) {
   });
   const clear = press('Clear', () => { cells.fill(false); for (const one of board.children) one.setAttribute('aria-pressed', 'false'); keep(); }, 'plain');
   return [title, board, clear];
+}
+
+/** The pattern on the page follows every choice at once. @param {import('./passport-core.js').Passport} passport @param {boolean} [grow] */
+function redraw(passport, grow = false) {
+  root.querySelector('.pp-pattern')?.replaceWith(pilotPattern(passport, { grow }));
+}
+
+/** The pilot's own pattern, drawn from their choices alone (passport-pattern.js). Nothing new is kept for it.
+ * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+function pattern(passport) {
+  return [make('h3', 'Your pattern', 'pp-cover-title'),
+    make('p', 'This picture grows from what you choose, draw and collect here. It is not your real fingerprint and reads nothing from your device.'),
+    /** @type {HTMLElement} */ (/** @type {unknown} */ (pilotPattern(passport))), press('Watch it grow', () => redraw(passport, true), 'plain')];
 }
 
 /** The sticker album: the twelve animals. A pilot's own animal is in it from the start; the others come from the
@@ -170,6 +186,7 @@ function wears(passport, kept) {
     const [icon, word] = WEAR[wear], one = press('', () => {
       if (!wearKept(wear)) return;
       passport.wear = wear;
+      redraw(passport);
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'wear' }));
     }, 'pp-wear');
@@ -260,7 +277,7 @@ function open(passport, kept = true) {
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 
@@ -297,9 +314,12 @@ function board(passport) {
   }
   view.translate = false;
   view.setAttribute('aria-live', 'polite');
-  go.disabled = !BOARD_OPEN; // no sign-in and no board yet: the button shows where publishing will be
+  go.disabled = !BOARD_OPEN; // while the board is closed the button only shows where publishing will be
+  const shows = () => ({ animal: ticks.animal.checked, stamps: ticks.stamps.checked, stars: ticks.stars.checked });
+  // Open: the adults' page asks for the sign-in and the username. Only the ticked facts go with the visitor.
+  go.addEventListener('click', () => { const way = boardLink(passport, shows()); if (way) location.href = way; });
   function draw() {
-    const card = boardCard(passport, input.value, { animal: ticks.animal.checked, stamps: ticks.stamps.checked, stars: ticks.stars.checked });
+    const card = boardCard(passport, input.value, shows());
     view.hidden = !card;
     input.setAttribute('aria-invalid', String(!card && input.value.trim() !== ''));
     if (!card) return;
@@ -307,6 +327,7 @@ function board(passport) {
   }
   input.addEventListener('input', draw);
   draw();
+  if (BOARD_OPEN) return [make('h3', 'The visitors’ board', 'pp-ledger'), make('p', 'Choose what your card shows. On our page for grown-ups you sign in, pick a username or stay anonymous, and publish. You can delete your card there at any time.', 'pp-ledger'), picks, go].map((one) => { one.classList.add('pp-board'); return one; });
   return [make('h3', 'The visitors’ board', 'pp-ledger'), make('p', 'Grown-ups may one day sign in and put a card on our visitors’ board. Choose a username and what the card shows.', 'pp-ledger'), label, hint, picks, view,
     make('p', 'The board is not open yet, so nothing is sent or kept. Your number comes when you publish.', 'pp-ledger'), go].map((one) => { one.classList.add('pp-board'); return one; });
 }
