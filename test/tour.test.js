@@ -9,7 +9,7 @@ import { ENGLISH } from '../scripts/page-words.mjs';
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
 const { screensFor, starsFor, waysFor } = await import('../crossroads/tour.js');
 const { GAMES } = await import('../crossroads/tour-games.js');
-const { TOYS } = await import('../crossroads/tour-toys.js');
+const { SKIES, TOYS } = await import('../crossroads/tour-toys.js');
 
 const read = (/** @type {string} */ file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const AGES = ['kids', 'teens', 'youngadults', 'adults'];
@@ -44,6 +44,16 @@ test('children and teenagers meet no grown-ups’ door, no Senate and no leaderb
     assert.equal(screens.length, young(age) ? 10 : 11, age);
     for (const { id } of screens) assert.ok(TOYS[id], id);
     for (const [, ways] of waysFor(visit(age))) for (const { to } of ways) if (to[0] === '#') assert.ok(screens.some(({ id }) => '#' + id === to), to);
+  }
+});
+
+test('seven stars make each picture, it starts at its lowest one, and Pip can say who is inside', () => {
+  assert.equal(SKIES.length, 3);
+  for (const { stars, art, say } of SKIES) {
+    assert.equal(stars.length, 7, say);
+    assert.ok(stars.slice(1).every(([, y]) => y < stars[0][1]), say);
+    assert.match(art, /^<svg x=/);
+    assert.ok(ENGLISH[say], say);
   }
 });
 
