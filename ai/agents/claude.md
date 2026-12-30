@@ -555,3 +555,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `#welcome` shares the doorstep's stage 0. `waitOn` must never call `fly(` (a test checks): the flight starts in the button's own click.
 - The shell colours every `h2` with a strong selector. Text on Pip's white bubble needs an id in its selector, or it turns pale gold.
 - Open: no native speaker has read the three new sentences in the 34 languages.
+
+## BaZi, the engine (30 Dec 2026)
+- The owner's specification asked for SvelteKit and TypeScript under `src/lib/bazi/`. The passport it follows is plain modules, so the engine is too: six flat files with JSDoc types. Flat, because `scripts/passport-offline.mjs` finds files by name only.
+- `bazi-sun.js` holds the 102 largest terms of VSOP87D for the Earth. Compared once with JPL's DE421 through Skyfield: at most 17 seconds off, 1900 to 2049. Compared with `lunar-javascript` 1.8.3: 20,000 random moments, both day boundaries, no difference in pillars, hidden stems, Ten Gods or ten-year cycles. Neither is a dependency; `test/bazi.test.js` keeps a sample of the values.
+- Conventions differ and change results: clock, mean solar or true solar time, midnight or 23:00. Default: mean solar where the longitude is known, midnight. `compareConventions` shows them all. The weights in `strength` are ours, not a tradition's.
+- Time zones come from `Intl`. Before 1970 a zone may carry its neighbour's history, so the chart says `old-timezone`.
+- Open: the pages (questionnaire, chart, wheel, timelines, journal), their sentences in 34 languages, a list of places for longitudes, achievements, whether a chart may be kept on the device, and the application's agreed birth time. The words in `bazi-roadmap.js` still need the owner's yes.
+- Open: the owner's milestone is 3 March 2030; `roadmap.js` ends with the handover on 25 April 2030. Both stand until the owner says otherwise.
