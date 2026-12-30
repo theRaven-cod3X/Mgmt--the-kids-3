@@ -597,3 +597,42 @@ test('the visitors’ board is for grown-ups only, shows only what was ticked, a
   assert.doesNotMatch(part, /fetch\(|sendBeacon|XMLHttpRequest|localStorage|Kept\(|keepPassport/);
   assert.match(part, /go\.disabled = !BOARD_OPEN/);
 });
+
+import { patternOf } from '../crossroads/passport-pattern.js';
+
+test('the pilot’s pattern comes from the pilot’s choices alone: the same ones draw it again, and any other one changes it', () => {
+  const plain = newPassport({ lang: 'en', age: 'kids', name: [0, 0] }), said = (/** @type {object} */ one) => JSON.stringify(patternOf(one));
+  assert.equal(said(plain), said({ ...plain }));
+  assert.equal(said({}), said(plain), 'an older or an unfinished passport still has a pattern');
+  const seen = new Set([said(plain)]);
+  let all = 1;
+  const other = (/** @type {object} */ change) => { seen.add(said({ ...plain, ...change })); all++; };
+  for (const cover of COVERS.slice(1)) other({ cover });
+  for (const wear of WEARS.slice(1)) other({ wear });
+  for (const stamp of STAMPS) other({ stamps: [stamp] });
+  for (const page of HIDDEN) other({ found: [page] });
+  for (let animal = 0; animal < 12; animal++) other({ met: [animal] });
+  for (let cell = 0; cell < 64; cell++) other({ mark: markOf(Array.from({ length: 64 }, (_, i) => i === cell)) });
+  assert.equal(seen.size, all, 'every single choice shows');
+  const mark = '8000f00000000f01';
+  assert.equal(markOf(patternOf({ mark }).rings.flat().map((piece) => piece.bold)), mark, 'two different badges never draw the same rings');
+});
+
+test('the pilot’s pattern stays inside its frame', () => {
+  for (const wear of WEARS) {
+    const { rings, dots } = patternOf({ wear, stamps: [...STAMPS], found: [...HIDDEN], met: Array.from({ length: 12 }, (_, i) => i) });
+    assert.equal(dots.length, STAMPS.length + HIDDEN.length + 12);
+    for (const n of [...rings.flat().flatMap(({ d }) => (d.match(/-?[\d.]+/g) || []).map(Number)), ...dots.flatMap(({ x, y }) => [x, y])]) assert.ok(Math.abs(n) <= 100, `${wear} ${n}`);
+  }
+});
+
+test('the pilot’s pattern tells no age, birth year, language or name, reads nothing of the device, and is neither kept nor sent', () => {
+  const one = newPassport({ lang: 'en', age: 'kids', name: [0, 0], animal: 4, element: 'water' });
+  const two = newPassport({ lang: 'sk', age: 'adults', name: [3, 14], animal: 9, element: 'fire' });
+  assert.deepEqual(patternOf(one), patternOf(two));
+  const read = (/** @type {string} */ file) => readFileSync(new URL(`../crossroads/${file}`, import.meta.url), 'utf8');
+  const code = read('passport-pattern.js').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(code, /navigator|screen|userAgent|canvas|getContext|matchMedia|Intl|Date|random|crypto|performance|window|globalThis|localStorage|sessionStorage|indexedDB|cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\/(?!www\.w3\.org)/);
+  for (const file of ['passport-menu.js', 'passport-badges.js', 'passport-core.js', 'passport-store.js', 'navigation.js', 'shell.js'])
+    assert.doesNotMatch(read(file), /passport-pattern|pilotPattern/, `${file}: the pattern shows the drawn badge, so it is behind the PIN only`);
+});

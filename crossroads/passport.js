@@ -10,6 +10,7 @@ const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', oran
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
 import { STAMP_ART, badgeSound, stampBook, treasureMap } from './passport-badges.js';
+import { pilotPattern } from './passport-pattern.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport'));
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {string} [text] @param {string} [cls] @returns {HTMLElementTagNameMap[K]} */
@@ -74,6 +75,7 @@ function covers(passport, kept) {
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
       const shown = /** @type {HTMLElement | null} */ (root.querySelector('.pp-card'));
       if (shown) shown.dataset.cover = cover;
+      redraw(passport);
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'cover' }));
     }, 'pp-cover');
     one.dataset.cover = cover;
@@ -108,6 +110,7 @@ function drawing(passport, kept) {
     if (!markKept(mark)) return;
     passport.mark = mark;
     root.querySelector('.pp-card .pp-mark')?.replaceWith(markPicture(mark));
+    redraw(passport);
   };
   cells.forEach((on, i) => {
     const one = press('', () => { cells[i] = !cells[i]; one.setAttribute('aria-pressed', String(cells[i])); keep(); }, 'pp-cell');
@@ -118,6 +121,19 @@ function drawing(passport, kept) {
   });
   const clear = press('Clear', () => { cells.fill(false); for (const one of board.children) one.setAttribute('aria-pressed', 'false'); keep(); }, 'plain');
   return [title, board, clear];
+}
+
+/** The pattern on the page follows every choice at once. @param {import('./passport-core.js').Passport} passport @param {boolean} [grow] */
+function redraw(passport, grow = false) {
+  root.querySelector('.pp-pattern')?.replaceWith(pilotPattern(passport, { grow }));
+}
+
+/** The pilot's own pattern, drawn from their choices alone (passport-pattern.js). Nothing new is kept for it.
+ * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
+function pattern(passport) {
+  return [make('h3', 'Your pattern', 'pp-cover-title'),
+    make('p', 'This picture grows from what you choose, draw and collect here. It is not your real fingerprint and reads nothing from your device.'),
+    /** @type {HTMLElement} */ (/** @type {unknown} */ (pilotPattern(passport))), press('Watch it grow', () => redraw(passport, true), 'plain')];
 }
 
 /** The sticker album: the twelve animals. A pilot's own animal is in it from the start; the others come from the
@@ -172,6 +188,7 @@ function wears(passport, kept) {
     const [icon, word] = WEAR[wear], one = press('', () => {
       if (!wearKept(wear)) return;
       passport.wear = wear;
+      redraw(passport);
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'wear' }));
     }, 'pp-wear');
@@ -315,7 +332,7 @@ function open(passport, kept = true) {
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...corner(), ...ledger(passport), ...board(passport));
 }
 
