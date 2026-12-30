@@ -174,7 +174,7 @@ function beat(box, { say }) {
   let song = 0, tune = songs[0];
   const notes = [262, 330, 392, 523], colours = ['#FFCC73', '#FF9DB4', '#7FE9D8', '#C9B8FF'];
   let at = 0;
-  box.innerHTML = `<div class="tour-dancer"><svg viewBox="-66 -52 150 104" aria-hidden="true">${puppyHead}</svg><span class="tour-guest" hidden>${PIP}</span><span class="tour-guest" hidden>${MUSE}</span></div><div><div class="tour-steps" aria-hidden="true">${'<i></i>'.repeat(tune.length)}</div><div class="tour-paws"></div></div>`;
+  box.innerHTML = `<div class="tour-dancer"><svg viewBox="-66 -52 150 104" aria-hidden="true">${puppyHead}</svg><span class="tour-guest" hidden>${PIP}</span><span class="tour-guest" hidden>${muse(292)}</span></div><div><div class="tour-steps" aria-hidden="true">${'<i></i>'.repeat(tune.length)}</div><div class="tour-paws"></div></div>`;
   const dog = find('.tour-dancer', box), row = find('.tour-paws', box), lamps = all('.tour-steps i', box), guests = all('.tour-guest', box);
   const paws = notes.map((note, i) => {
     const paw = make('button');
@@ -216,9 +216,13 @@ const FACES = [
   `<svg viewBox="536 180 136 128" aria-hidden="true">${sitter(false)}</svg>`,
   `<svg viewBox="-64 -50 136 128" aria-hidden="true"><g transform="translate(0 16)">${puppyHead}</g></svg>`,
 ];
-/** The Raven's biggest muse: the film's toy figure in other colours, with a star above. A drawing of nobody's real face,
- * and never a name (ai/RULES.md). */
-const MUSE = `<svg viewBox="664 150 152 158" aria-hidden="true">${sitter(true).replaceAll('#ff6b6b', '#8f7be0').replaceAll('#c9446a', '#6a55b8').replaceAll('#7a3340', '#4a2a3c')}<path fill="#FFCC73" d="M737 156h6v6h6v6h-6v6h-6v-6h-6v-6h6z"/></svg>`;
+/** The Raven's biggest muse: the film's toy figure in other colours, with really long brown hair (owner, 30 Dec 2026) and
+ * a star above. A drawing of nobody's real face, and never a name (ai/RULES.md). */
+const HAIR = [[-60, -20, 20, 136], [40, -20, 20, 136], [-56, 116, 16, 12], [40, 116, 16, 12]].map(([x, y, width, height]) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#7b4a2b"/>`).join('')
+  + [[-52, 8, 4, 100], [48, 8, 4, 100]].map(([x, y, width, height]) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#9a6238"/>`).join('');
+const muse = (/** @type {number} */ height) => `<svg viewBox="664 150 152 ${height}" aria-hidden="true">${sitter(true).replaceAll('#ff6b6b', '#8f7be0').replaceAll('#c9446a', '#6a55b8').replaceAll('#7a3340', '#7b4a2b')}<g transform="translate(740 249)">${HAIR}</g><path fill="#FFCC73" d="M737 156h6v6h6v6h-6v6h-6v-6h-6v-6h6z"/></svg>`;
+/** Their dog is brown. Bonnie keeps her own colours. */
+const THEIRS = `<svg viewBox="-60 -50 135 100" aria-hidden="true">${puppyHead.replaceAll('#ffbe72', '#a5683c').replaceAll('#904338', '#6a3b22').replaceAll('#fff1dc', '#ecd0a8')}</svg>`;
 const DOG = `<svg viewBox="-60 -50 135 100" aria-hidden="true">${puppyHead}</svg>`;
 const PIP = `<svg viewBox="-38 -60 76 100" aria-hidden="true">${pip(2.5)}</svg>`;
 /** A drawing placed inside another one. @param {string} art @param {number} x @param {number} y @param {number} width @param {number} height */
@@ -427,7 +431,7 @@ function books(box, { say, young, still }) {
  * only close the shape. @type {{ stars: number[][], corners: number[][], art: string, say: string }[]} */
 export const SKIES = [
   { stars: [[200, 232], [96, 150], [74, 74], [138, 38], [200, 86], [262, 38], [326, 74]], corners: [[304, 150]],
-    art: inside(MUSE, 104, 64, 112, 116) + inside(DOG, 192, 90, 112, 83), say: 'In the middle of the heart: the Raven’s biggest muse, and their dog.' },
+    art: inside(muse(236), 108, 60, 104, 161) + inside(THEIRS, 194, 92, 108, 80), say: 'In the middle of the heart: the Raven’s biggest muse, and their dog.' },
   { stars: [[110, 236], [156, 172], [156, 84], [200, 26], [244, 84], [244, 172], [290, 226]], corners: [],
     art: inside(PIP, 163, 84, 74, 98), say: 'A rocket, and Pip is on board!' },
   { stars: [[112, 236], [112, 136], [66, 132], [200, 30], [334, 132], [288, 136], [288, 226]], corners: [],

@@ -6,7 +6,7 @@
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = 'cea2d21dcc6e4854';
+const VERSION = 'a233c67b299779d6';
 const SHELL = [
   'alignment.js', 'arcade.css', 'arcade.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css',
   'crossroads.css', 'crossroads.js', 'doorstep.js', 'family-balance.js', 'family-round.js', 'family.css',
