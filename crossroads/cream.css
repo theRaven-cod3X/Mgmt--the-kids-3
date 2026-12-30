@@ -330,6 +330,7 @@ body.vn-cream .a-shelf h3 { color: #7A4B1E; }
 body.vn-cream .a-names li { background: #FFFCF4; color: #35173F; }
 body.vn-cream .a-listen-way a { border: 2px solid #DDB78D; color: #35173F; }
 body.vn-cream .a-listen-way a:hover { border-color: #FFAF00; }
+body.vn-cream.rv.rv[data-place][data-page="artists"] :is(main, .page) .a-entry h2 { color: #2E2416; }
 
 /* from pip-help.css */
 body.vn-cream .pip-help-ship:focus-visible { outline: 3px solid #2E73C9; }

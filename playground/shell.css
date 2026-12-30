@@ -686,6 +686,34 @@ body.rv.rv[data-place] #new-circle #keep-round { background: var(--pl-go); color
   @keyframes pl-rise { from { opacity: 0; translate: 0 190px; } }
   @keyframes pl-in { from { opacity: 0; translate: 0 22px; } }
 }
+/* From one page to the next on the same site: the bars stay where they are, the gold of the bar glides to the new place, and
+   the page between them melts into the next. A browser without view transitions opens the page as before. A flight and an
+   open menu cover the bars, so nothing is held then. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  body.rv.rv:not(.vn-larger):not(.vn-warping, .vn-arriving) .vn-top { view-transition-name: pip-top; }
+  body.rv.rv:not(.vn-larger):not(.vn-warping, .vn-arriving, :has(.pip-menu:popover-open)) :is(.vn-hud, nav.pip-sites) { view-transition-name: pip-bar; }
+  body.rv.rv:not(.vn-larger):not(.vn-warping, .vn-arriving, :has(.pip-menu:popover-open)) :is(.vn-hud .vn-stopbar, nav.pip-sites) > a[aria-current]:not(:has(+ a[aria-current])) { view-transition-name: pip-here; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(*) { animation-duration: .2s; animation-timing-function: cubic-bezier(.22, .8, .26, 1); }
+  ::view-transition-old(root) { animation-duration: .12s; }
+  ::view-transition-new(root) { animation-duration: .2s; }
+  ::view-transition-old(pip-top):not(:only-child), ::view-transition-old(pip-bar):not(:only-child) { display: none; }
+  ::view-transition-new(pip-top):not(:only-child), ::view-transition-new(pip-bar):not(:only-child) { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* What you press gives way under the finger, at once. */
+  body.rv.rv:not(.vn-larger) :is(.btn, .go-on, .entrance-go, .h-start, .toy-stop, .h-card, .p-card, .place-card, .m-card, .vn-tabs a, .vn-stopbar :is(a, button), .pip-sites > :is(a, button), .pip-shelf > a, .vn-places a, .vn-choose, .vn-theme):active:not(:disabled, [aria-disabled="true"]) { scale: .96; }
+  /* On a phone the cards of a long list rise into place as they are scrolled to. They can be read and pressed all the way. */
+  @media (max-width: 720px) {
+    @supports (animation-timeline: view()) {
+      body.rv.rv:not(.vn-larger) :is(.h-card, .p-card, .place-card, .m-card, .window-card, .community-grid > *) { animation: pl-card linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    }
+  }
+  @keyframes pl-card { from { opacity: .45; translate: 0 26px; } }
+}
+/* A title that takes the focus for a screen reader is not a control, so it wears no ring. */
+body.rv.rv[data-place] :is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
 @media (forced-colors: active) { html:has(> body[data-place]), body.rv.rv[data-place] { background: Canvas; } body.rv.rv[data-place] :is(.btn, .toy-stop, .pip-sites.pip-sites > a[aria-current]) { clip-path: none; border: 2px solid ButtonText; } }
 @media print { .pl-land { display: none; } }
 :root {
@@ -1117,6 +1145,9 @@ body.rv.rv[data-place] :is(.btn.go, .btn.primary, .go-on, .entrance-go) {
     white-space: nowrap;
   }
 }
+/* On a phone the age button takes two short lines, so Pip's name or ring always has its place beside it. */
+@media (max-width: 430px) { body.rv.rv[data-place]:not(.vn-larger) .vn-top .vn-choose { max-width: 6rem; min-width: 46px; font-size: .8rem; line-height: 1.12; } }
+@media (max-width: 355px) { body.rv.rv[data-place] .vn-top .vn-choose { max-width: 4.9rem; padding-inline: 5px; font-size: .78rem; line-height: 1.1; } body.rv.rv[data-place] .vn-top .vn-brand { flex: none; } }
 /* On the narrowest phones the five words of the bottom bar stay whole: "Passaporto" and "Διαβατήριο" need the room. */
 @media (max-width: 400px) { body.rv.rv .vn-hud .vn-stopbar :is(a, button) { padding-inline: 1px; font-size: .78rem; letter-spacing: -.01em; overflow-wrap: normal; word-break: normal; } }
 /* A device that keeps the age group kids or teenagers: the two grown-up ages and the grown-ups' doors are not there. */

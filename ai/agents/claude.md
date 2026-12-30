@@ -555,3 +555,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `#welcome` shares the doorstep's stage 0. `waitOn` must never call `fly(` (a test checks): the flight starts in the button's own click.
 - The shell colours every `h2` with a strong selector. Text on Pip's white bubble needs an id in its selector, or it turns pale gold.
 - Open: no native speaker has read the three new sentences in the 34 languages.
+
+## 30 December 2026: phones, page changes and touch
+
+Walked 45 pages and the whole intro at 320, 390, 844 × 390 and 768 px. Fixed: strips that covered a third of a phone held sideways
+(forum, guide, patrons, Senate, books, project guides), the DAO's name in dark ink on dark, titles touching their pictures, the
+dukát's title over its coin, Pip's ring under the age button at 320 px, a pale name on cream paper. Added: view transitions between
+pages, a press that gives way, cards that rise while scrolling (phones only). `scripts/check-flight.cjs` was already out of date
+(the garden's address and the passport step) and still is. Safari, Firefox and real phones have not been tried.

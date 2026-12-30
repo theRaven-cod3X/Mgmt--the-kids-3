@@ -140,7 +140,12 @@ const flagButton = el('button', { type: 'button', class: 'vn-theme vn-flag', 'ar
 let snow = null;
 function snowfall() {
   if (!document.querySelector('link[data-christmas]')) {
-    document.head.append(el('link', { rel: 'stylesheet', href: new URL('christmas.css', import.meta.url).href, 'data-christmas': '' }));
+    const dress = el('link', { rel: 'preload', as: 'style', href: new URL('christmas.css', import.meta.url).href, 'data-christmas': '' });
+    document.head.append(dress);
+    // A sheet still on its way when the page is first shown makes the browser give up the page's transition, so it
+    // is fetched at once and put on just after that moment. A hidden page has no such moment.
+    const put = () => dress.setAttribute('rel', 'stylesheet');
+    if (document.hidden) put(); else requestAnimationFrame(put);
   }
   if (snow) return;
   // Snow here and there: slow flakes, still when motion is turned down.

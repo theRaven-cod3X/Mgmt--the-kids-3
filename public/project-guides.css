@@ -163,7 +163,12 @@ footer { border-top: 1px solid var(--edge); padding: 1rem 0; }
 
 /* The library starts with the same mark as the other grown-ups' pages, and leaves the bottom of a phone to the places. */
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 850; }
-@media screen and (max-width: 720px) and (min-height: 481px) { .quick { display: none; } }
+/* On its side a phone is too short for a strip over the text: the ages wait at the end of the page. */
+@media screen and (max-width: 720px) and (min-height: 481px), screen and (max-height: 480px) { .quick { display: none; } }
+@media screen and (max-height: 480px) {
+  body:has(.views) { padding-bottom: 20px; }
+  body > .views { position: static; align-items: center; margin: 20px auto 0; }
+}
 
 /* The Raven look: storybook titles and a sky of living cells, as on every site. */
 @font-face { font-family: 'Berkshire Swash'; src: url(berkshire.woff2) format('woff2'); font-weight: 400; font-display: swap; }

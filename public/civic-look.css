@@ -353,6 +353,13 @@ body[data-place][data-page="account"] main #cancel:not([hidden]) { color: #fff; 
   body[data-place][data-page="chamber"] #chamber .hero-copy > .pl-land { grid-column: 2; grid-row: 1 / span 4; min-height: 100%; }
   body[data-place][data-page="chamber"] #chamber .hero-copy h1 { margin: 0; }
 }
+/* Room to breathe between the title, its picture and the first words on a phone. */
+@media (max-width: 720px) and (min-height: 481px) {
+  body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page="dao"], [data-page="chamber"], [data-page="guides"]) :is(main, .frame):has(.pl-land) .pl-land { margin-block: 12px 14px; }
+}
+@media (max-height: 480px) {
+  body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page="dao"], [data-page="chamber"], [data-page="guides"]):not(:has([data-reading])) :is(main, .frame):has(.pl-land) .pl-land { margin-block: 6px 10px; }
+}
 @media (max-width: 720px) {
   body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page="dao"], [data-page="chamber"], [data-page="guides"]) :is(main, .frame):has(.pl-land) .pl-land { block-size: clamp(138px, 39vw, 200px); }
   body[data-place][data-page]:is([data-page="senate"], [data-page="patrons"]) main .p-hero { padding-inline: 14px; }

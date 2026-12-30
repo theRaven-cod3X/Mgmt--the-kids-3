@@ -294,6 +294,7 @@ body.vn-xmas .a-shelf h3 { color: #7A4B1E; }
 body.vn-xmas .a-names li { background: #254632; color: #FFF6E2; }
 body.vn-xmas .a-listen-way a { border: 2px solid #528566; color: #FFF6E2; }
 body.vn-xmas .a-listen-way a:hover { border-color: #FFCE63; }
+body.vn-xmas.rv.rv[data-place][data-page="artists"] :is(main, .page) .a-entry h2 { color: #2E2416; }
 
 /* from pip-help.css */
 body.vn-xmas .pip-help-ship:focus-visible { outline: 3px solid #4BAC72; }

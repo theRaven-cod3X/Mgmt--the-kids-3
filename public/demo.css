@@ -285,6 +285,14 @@ html:has(.patrons) { scroll-padding-bottom: calc(86px + env(safe-area-inset-bott
   .demo-body:has(nav.pip-sites) .demo-views .views-panel { bottom: calc(var(--places-bar) + 12px); max-height: calc(100dvh - var(--places-bar) - 24px); }
 }
 
+/* A phone on its side is short: the ages and the way back wait at the end of the page there too, not in a strip over the text. */
+@media screen and (max-height: 480px) {
+  .demo-body:has(nav.pip-sites)::before, .demo-body:has(nav.pip-sites) .patrons::after { content: none; }
+  .demo-body:has(nav.pip-sites) :is(.views, .demo-back) { position: static; }
+  .demo-body:has(nav.pip-sites) > .views { align-items: center; margin: 20px auto 0; }
+  .demo-body.demo-body:has(nav.pip-sites) { padding-bottom: 20px; }
+}
+
 /* ---------- The guide is a page of paper in the library (Pip's lands, lands.css) ---------- */
 body[data-page="wiki"][data-place] .w-article { --pl-word: #2B1638; --pl-quiet: #574A72; --pl-hue: #61419A; --pl-raise: #F1E6D2; --pl-rule: #C9B48F; --ink: #2B1638; --soft: #574A72; --sea: #61419A; --paper: #F1E6D2; --sand: #F1E6D2; --line: #C9B48F; border: 0; border-radius: 0; background: #FFF8EA; color: #2B1638; clip-path: var(--pl-steps); margin-top: 12px; padding: 24px 18px; }
 body[data-page="wiki"][data-place] .w-article a { color: #61419A; }
