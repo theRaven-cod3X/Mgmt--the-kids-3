@@ -9,8 +9,17 @@ export const AGES = [
   { key: 'adults', icon: '🎮', name: 'Adults', who: '25 and over' },
 ];
 
-/** @param {string} host @param {DOMTokenList} classes */
-export function siteView(host, classes) {
+// The makers' pages (the muses) are for every age and live in one folder of malign.me: malign.me/makers/muses.html.
+// malign.me's other pages are the garden's own. The folder says nothing about age: it only says whose rules apply.
+export const MAKERS = 'https://malign.me/makers/';
+/** @param {string} host @param {string} path */
+export const isMakers = (host, path) => /^(?:www\.)?malign\.me$/.test(host) && plainPath(path).startsWith('/makers/');
+/** A page's own name, without a language or the makers' folder in front. @param {string} path */
+export const stopPath = path => plainPath(path).replace(/^\/makers(?=\/)/, '');
+
+/** @param {string} host @param {DOMTokenList} classes @param {string} [path] */
+export function siteView(host, classes, path = '/') {
+  if (isMakers(host, path)) return '';
   if (/(^|\.)malign\.me$/.test(host)) return 'kids';
   if (/(^|\.)malign\.tech$/.test(host)) return 'teens';
   return classes.contains('kids') ? 'kids' : classes.contains('teens') ? 'teens' : '';
@@ -23,7 +32,7 @@ const ageNow = key => key === 'seniors' ? 'adults' : key || '';
 /** @param {string} native @param {string} page @param {string} hash */
 export function viewFor(native, page, hash) {
   if (native) return native;
-  page = plainPath(page);
+  page = stopPath(page);
   const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|youngadults|adults|seniors)$/.exec(hash);
   if (carried) return ageNow(carried[1]);
   if (page === '/roadmap.html' && hash === '#kids-title') return 'kids';
@@ -64,7 +73,7 @@ export const MATCH = {
     youngadults: ['https://malign.io/#youngadults-guide', 'the guide through Mars'], adults: ['https://malign.io/#adults-guide', 'the guide through Mars'] },
   music: { kids: ['https://malign.io/music.html#view-kids', 'Pip’s music'], teens: ['https://malign.io/music.html#view-teens', 'Pip’s music'],
     youngadults: ['https://malign.io/#youngadults-music', 'the patron of music through Mars'], adults: ['https://malign.io/#adults-music', 'the patron of music through Mars'] },
-  earth: { kids: ['https://malign.io/muse-gaia.html#view-kids', 'Gaia’s story'], teens: ['https://malign.io/muse-gaia.html#view-teens', 'Gaia’s story'],
+  earth: { kids: ['https://malign.me/makers/muse-gaia.html#view-kids', 'Gaia’s story'], teens: ['https://malign.me/makers/muse-gaia.html#view-teens', 'Gaia’s story'],
     youngadults: ['https://malign.io/#youngadults-earth', 'the patron of Earth through Mars'], adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'] },
   map: { kids: ['https://malign.io/map.html#kids', 'their island'], teens: ['https://malign.io/map.html#teens', 'their island'],
     youngadults: ['https://malign.io/map.html#youngadults', 'their island'], adults: ['https://malign.io/map.html#adults', 'their island'] },
@@ -84,6 +93,7 @@ export function viewLink(href, view) {
     return to.href;
   }
   if (to.hash || to.protocol !== 'https:') return href;
+  if (isMakers(to.hostname, to.pathname)) { to.hash = `view-${view}`; return to.href; }
   const young = view === 'kids' || view === 'teens';
   if (to.hostname === 'malign.shop' && to.pathname === '/') return MATCH.shop[view][0];
   if (to.hostname !== 'malign.io') return href;
@@ -94,11 +104,11 @@ export function viewLink(href, view) {
 }
 
 /** Bigger and slower is a setting of the game, not an age. The game's links carry it as ?slow=1, and the shared pages
- * hand it on to each other and back to the game. The children's and teenagers' own sites never receive it.
+ * hand it on to each other and back to the game. The children's and teenagers' own pages never receive it.
  * @param {string} href Absolute address */
 export function largerLink(href) {
   const to = new URL(href);
-  if (!/^https:\/\/(?:malign\.io|(?:shop\.)?gameoflife\.digital)$/.test(to.origin)) return href;
+  if (!/^https:\/\/(?:malign\.io|(?:shop\.)?gameoflife\.digital)$/.test(to.origin) && !isMakers(to.hostname, to.pathname)) return href;
   to.searchParams.set('slow', '1');
   return to.href;
 }
@@ -143,7 +153,7 @@ export function destination(to) {
   if (to.protocol !== 'https:') return '';
   const ravenLabel = ravenFlight(to);
   if (ravenLabel) return ravenLabel;
-  const at = plainPath(to.pathname);
+  const at = stopPath(to.pathname);
   const host = to.hostname.replace(/^www\./, '');
   if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
   if (/^\/(?:index\.html)?$/.test(at)) {
@@ -223,7 +233,7 @@ export function stopPicture(title) {
 // A change of book or site, or a trip to a different stop, is a flight.
 /** @param {URL} from @param {URL} to */
 export function sameBook(from, to) {
-  const here = plainPath(from.pathname), there = plainPath(to.pathname);
+  const here = stopPath(from.pathname), there = stopPath(to.pathname);
   if (from.origin !== to.origin || here === there || to.search || to.username || to.password) return false;
   const collections = [/^\/hero(?:es|-[a-z-]+)\.html$/, /^\/muse(?:s|-[a-z-]+)\.html$/, /^\/(?:music|artists)\.html$/];
   return collections.some(book => book.test(here) && book.test(there));
@@ -320,14 +330,15 @@ export function ageHop({ hash, kept, asked, here }) {
  * none there is sent to malign.io to finish it (owner, 27 Dec 2026). Asked once a day, so malign.io stays the one place
  * that decides. On a page for adults a young answer goes back to Mars, as in ageHop.
  * The garden and the workshop ask for the boarding pass too (`pass`). malign.io sends it only when asked, so an older copy
- * of this file never gets an answer it cannot read.
- * @param {{ hash: string, kept: string | null, asked: boolean, here: string, adults: boolean, pass?: boolean }} now
+ * of this file never gets an answer it cannot read. The makers' pages are for everyone (`open`): they learn the age
+ * group, so a young device stays young there, but a visitor without a profile stays and reads.
+ * @param {{ hash: string, kept: string | null, asked: boolean, here: string, adults: boolean, pass?: boolean, open?: boolean }} now
  * @returns {{ keep: string | null, clean: boolean, back: string, go: string }} as ageHop */
-export function profileHop({ hash, kept, asked, here, adults, pass = false }) {
+export function profileHop({ hash, kept, asked, here, adults, pass = false, open = false }) {
   const found = HOP.exec(hash), answer = found?.[1] || '', back = found?.[2] ? '#' + found[2] : '';
-  if (answer === 'none') return { keep: '', clean: true, back, go: 'https://malign.io/' };
+  if (answer === 'none') return { keep: '', clean: true, back, go: open ? '' : 'https://malign.io/' };
   if (answer) return { keep: answer, clean: true, back, go: adults && (answer === 'kids' || answer === 'teens') ? 'https://malign.io/' : '' };
   // A young age kept on a page for adults is asked again on every visit: it never opens the page, and malign.io can lift it.
-  const settled = asked && kept && !(adults && (kept === 'kids' || kept === 'teens'));
+  const settled = asked && (kept || open) && !(adults && (kept === 'kids' || kept === 'teens'));
   return { keep: null, clean: false, back: '', go: settled ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) + (pass ? '&pass=1' : '') };
 }

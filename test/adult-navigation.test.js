@@ -182,7 +182,8 @@ test('five public shortcuts and the whole menu stay in order and retain only the
         assert.ok(whole.includes(host + '/' + name + '.html' + query), name);
       }
       assert.ok(whole.includes(project(slow) + '#' + stop) && whole.includes(project(slow) + 'author.html') && whole.includes(roadmapUrl(slow)));
-      assert.ok(!whole.some(url => /malign\.(?:me|tech|shop)/.test(url)));
+      // The muses are for every age, though they live on malign.me. No other page of a young site is in this menu.
+      assert.ok(!whole.some(url => /malign\.(?:me|tech|shop)/.test(url) && !url.startsWith('https://malign.me/makers/muses.html')));
     }
   }
   assert.deepEqual(GAMES, allGames().map(game => [game.id, game.title]), 'the menu lists the games of the shelf');

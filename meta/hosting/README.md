@@ -22,7 +22,7 @@ everything else behind it on the same machine.
 | forum.gameoflife.digital | adults | Discourse (Docker), sign-in through the game |
 | wiki.gameoflife.digital | adults | MediaWiki, sign-in through the game |
 | malign.io, www. | everyone: the crossroads | plain files (`crossroads/`) |
-| malign.me, www. | kids under 13 | plain files (`playground/kids.html`), keeps and sends nothing |
+| malign.me, www. | kids under 13; `/makers/` is for every age | plain files (`playground/kids.html`), keeps and sends nothing; `/makers/` serves the muses from `crossroads/`, and malign.io's old muse addresses forward there |
 | shop.malign.me | kids | the idea box only (`playground/ideas.html`), no link to adults |
 | malign.tech, www. | teenagers 13 to 17 | plain files (`playground/teens.html`) |
 | shop.malign.tech | teenagers | the idea box only (`playground/ideas.html`), no link to adults |

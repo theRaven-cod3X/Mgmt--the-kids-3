@@ -689,3 +689,26 @@ test('passport control shows the young no way to share, never the element, and P
   const home = readFileSync(new URL('../crossroads/crossroads.js', import.meta.url), 'utf8');
   assert.match(home, /if \(!fresh \|\| !passport\) return;\n  fresh=false;/, 'once for a new passport');
 });
+
+// ---------- the makers' pages on malign.me (malign.me/makers/) ----------
+import { isMakers, siteView, stopPath, destination, largerLink, viewLink as makersLink } from '../crossroads/navigation.js';
+
+test('the makers’ pages are for every age: they learn the kept age group, and send nobody away', () => {
+  const classes = /** @type {DOMTokenList} */ (/** @type {unknown} */ ({ contains: () => false })), here = 'https://malign.me/makers/muses.html';
+  const at = (/** @type {string} */ hash, /** @type {string | null} */ kept, asked = true) => profileHop({ hash, kept, asked, here, adults: false, open: true });
+  assert.equal(at('', null, false).go, AGE_ANSWER + '?to=' + encodeURIComponent(here), 'asked once a day');
+  assert.equal(at('#pip-age-none', null).go, '', 'a visitor without a profile stays and reads');
+  assert.equal(at('', '').go, '', 'and is not asked again on every page');
+  assert.equal(at('#pip-age-kids', null).keep, 'kids', 'a young device stays young here');
+  for (const path of ['/makers/muses.html', '/de/makers/muse-gaia.html']) {
+    assert.ok(isMakers('malign.me', path));
+    assert.equal(siteView('malign.me', classes, path), '');
+    assert.doesNotMatch(stopPath(path), /makers|de\//);
+    assert.equal(destination(new URL('https://malign.me' + path)), 'The muses');
+  }
+  for (const path of ['/', '/kids-talk.html', '/makers', '/pip-books.html']) assert.equal(siteView('malign.me', classes, path), 'kids', path);
+  for (const host of ['malign.tech', 'malign.io', 'malign.me.example']) assert.equal(isMakers(host, '/makers/muses.html'), false, host);
+  assert.equal(makersLink(here, 'teens'), here + '#view-teens');
+  assert.equal(largerLink(here), here + '?slow=1');
+  assert.equal(largerLink('https://malign.me/pip-books.html'), 'https://malign.me/pip-books.html', 'the garden’s own pages never get it');
+});

@@ -240,7 +240,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
       const alias = age + (shop ? '.malign.shop' : '.malign.io');
       const native = shop ? 'shop.' + home : home;
       for (const page of ['map', 'music', 'roadmap', 'heroes', 'muses']) {
-        await check(alias, page, 'https://malign.io/' + page + '.html#' + (page === 'map' ? view : 'view-' + view));
+        await check(alias, page, (page === 'muses' ? 'https://malign.me/makers/' : 'https://malign.io/') + page + '.html#' + (page === 'map' ? view : 'view-' + view));
       }
       const raven = 'raven.' + home;
       await check(alias, 'raven', 'https://' + raven + '/' + (young && shop ? '#ideas' : ''));
@@ -254,6 +254,38 @@ test('age and shop links reach the right final page through real Caddy and Node'
       assert.equal(refused.headers.location, undefined);
     }
   }
+  // The muses moved to malign.me/makers/. Their old addresses on malign.io forward, and carry nothing but the larger print.
+  for (const page of ['muses', 'muse-gaia', 'muse-odin']) {
+    for (const host of ['malign.io', 'www.malign.io']) await check(host, page, `https://malign.me/makers/${page}.html`);
+    await check('malign.me', 'makers/' + page, `https://malign.me/makers/${page}.html?unused=discard&slow=0`);
+    const larger = await send(new URL(`https://malign.io/${page}.html?slow=1&unused=1`));
+    assert.equal(larger.headers.location, `https://malign.me/makers/${page}.html?slow=1`);
+    assert.equal((await send(new URL(`https://malign.io/de/${page}.html`))).headers.location, `https://malign.me/makers/${page}.html`);
+  }
+  for (const file of ['words-de.js', 'christmas.css', 'shell.js', 'journey.css']) {
+    const served = await send(new URL('https://malign.me/makers/' + file));
+    assert.ok(served.body.equals(readFileSync(join(root, 'crossroads', file))), file + ' is the crossroads’ own');
+  }
+  assert.ok((await send(new URL('https://malign.me/words-de.js'))).body.equals(readFileSync(join(root, 'playground', 'words-de.js'))), 'the garden keeps its own words');
+  // Every file a muse's page asks for is there, and nothing else of the crossroads is.
+  for (const page of ['muses.html', 'muse-gaia.html']) {
+    const shown = await send(new URL('https://malign.me/makers/' + page));
+    assert.match(String(shown.headers['content-security-policy']), /style-src-attr 'unsafe-inline'; connect-src 'none'/);
+    for (const [, file] of shown.body.toString().matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|svg|html))"/g)) {
+      assert.equal((await send(new URL('https://malign.me/makers/' + file))).statusCode, 200, file);
+    }
+  }
+  assert.doesNotMatch(String((await send(new URL('https://malign.me/'))).headers['content-security-policy']), /unsafe-inline/);
+  for (const file of ['passport.html', 'passport-store.js', 'age-answer.html', 'rooftop.html', 'index.html', 'crossroads.js']) {
+    assert.equal((await send(new URL('https://malign.me/makers/' + file))).statusCode, 404, file);
+  }
+  for (const path of ['/makers', '/makers/', '/muses']) {
+    assert.equal((await send(new URL('https://malign.me' + path))).headers.location, '/makers/muses.html');
+  }
+  for (const path of ['/author', '/author/', '/author.html', '/de/author']) {
+    assert.equal((await send(new URL('https://malign.me' + path))).headers.location, 'https://raven.malign.me/author.html');
+  }
+  assert.equal((await send(new URL('https://malign.tech/makers/muses.html'))).statusCode, 404);
   for (const entrance of ['malign.io', 'www.malign.io', 'malign.shop', 'www.malign.shop']) {
     await check(entrance, 'books', 'https://malign.io/#books');
     await check(entrance, 'forum', 'https://malign.io/community.html');

@@ -24,7 +24,9 @@ export function youthDestination(route, age) {
  * the current section and explicit view choices alone.
  * @param {URL} to @param {string} origin */
 export function largerLink(to, origin) {
-  if (to.origin === SITES.crossroads && /^(?:#(?:view-)?adults)?$/.test(to.hash)) {
+  // The makers' pages on malign.me are for every age and take the larger print, as the crossroads do.
+  const makers = to.origin === SITES.kids && to.pathname.startsWith('/makers/');
+  if ((to.origin === SITES.crossroads || makers) && /^(?:#(?:view-)?adults)?$/.test(to.hash)) {
     to.searchParams.set('slow', '1');
     // The rooftop is the young adults' page: it stays theirs in larger print.
     if (plainPath(to.pathname) !== '/rooftop.html') to.hash = ['/', '/map.html'].includes(plainPath(to.pathname)) ? 'adults' : 'view-adults';

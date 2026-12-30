@@ -14,7 +14,7 @@ test('each route has a fixed destination and picture, independent of the fragmen
     ['https://malign.io/music.html#view-kids', 'Heart and Soul', '🎵'],
     ['https://malign.io/artists.html', 'To the artists', '🎵'],
     ['https://malign.io/family.html', 'Balanced Family', '💞'],
-    ['https://malign.io/muse-gaia.html', 'The muses', '✨'],
+    ['https://malign.me/makers/muse-gaia.html', 'The muses', '✨'],
     ['https://raven.malign.me/author.html#listen', 'About the author', '🪶'],
   ]) {
     const title = destination(new URL(url));

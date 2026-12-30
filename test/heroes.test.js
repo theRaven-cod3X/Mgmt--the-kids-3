@@ -80,17 +80,19 @@ test('the dedications all lead to music and patron links wait for an adult choic
   const music = read('crossroads/music.html');
   for (const [file, html] of Object.entries({ ...PAGES, 'music.html': music })) {
     assert.match(html, /PIP THE BOT LLM<\/title>/, file);
-    if (file !== 'music.html') assert.match(html, /href="music\.html"/, file);
+    if (file !== 'music.html') assert.match(html, file.startsWith('muse') ? /href="https:\/\/malign\.io\/music\.html"/ : /href="music\.html"/, file);
     // All gallery pages have a fixed, all-ages Raven roadmap. Only two link to a chapter of the public letter.
     const roadmap = '<a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>';
     assert.ok(html.includes(roadmap), file);
     const chapter = file === 'heroes.html' ? 'dedications' : file === 'music.html' ? 'listen' : '';
     const anchor = '<a href="https://raven.malign.io/author.html#' + chapter + '" data-raven-letter rel="noreferrer">';
     if (chapter) assert.ok(html.includes(anchor),file);
-    assert.doesNotMatch((chapter ? html.replace(anchor, '') : html).replace(roadmap, ''), /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
+    // The muses live on malign.me and the rest on malign.io, so a page may name the other site, by its fixed address only.
+    const rest = html.replace(/<a (class="h-card" )?href="https:\/\/malign\.(?:io\/(?:music|heroes|map)\.html|io\/#adults-earth|me\/makers\/muses\.html)"/g, '<a');
+    assert.doesNotMatch((chapter ? rest.replace(anchor, '') : rest).replace(roadmap, ''), /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
   }
   assert.match(music, /href="\.\/#adults-music"/);
-  assert.match(PAGES['muse-gaia.html'], /href="\.\/#adults-earth"/);
+  assert.match(PAGES['muse-gaia.html'], /href="https:\/\/malign\.io\/#adults-earth"/);
 });
 
 test('the forum’s and the guide’s demos: plain pages for adults that say they are demos, ask for nothing and send nothing', () => {
@@ -115,7 +117,10 @@ test('every muse has a page that says why, and the mythic ones get a letter from
     assert.equal(/A letter, from one myth to another/.test(html), !!m.mythic, m.key);
   }
   assert.deepEqual(MUSES.filter((m) => m.mythic).map((m) => m.key), ['odin', 'gaia']);
-  assert.match(PAGES['muses.html'], /href="music\.html"/);
+  assert.match(PAGES['muses.html'], /href="https:\/\/malign\.io\/music\.html"/);
+  for (const [file, html] of Object.entries(PAGES)) {
+    assert.ok(html.includes(`<meta property="og:url" content="https://malign.${file.startsWith('muse') ? 'me/makers' : 'io'}/${file}">`), file);
+  }
 });
 
 test('the forum’s demo has a room for every Senate seat and three ages; the guide is filled from the project’s sources', async () => {

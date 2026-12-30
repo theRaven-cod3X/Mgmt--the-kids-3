@@ -232,8 +232,8 @@ test('a trail of crumbs on pages under another, and pages in a row turn with the
   assert.match(js, /el\('nav', \{ class: 'vn-crumbs', 'aria-label': 'You are here' \}/);
   assert.match(js, /\[\['🌱 Pip’s garden', 'https:\/\/malign\.me'\], \['💬 Talk corner', ''\]\]/, 'the kids’ trail stays in the garden');
   assert.match(js, /e\.key === 'ArrowLeft'/);
-  assert.match(read('crossroads/muse-gaia.html'), /href="\.\/#adults-earth"/);
-  assert.match(read('public/patron-earth.html'), /href="https:\/\/malign\.io\/muse-gaia\.html"/, 'and back again');
+  assert.match(read('crossroads/muse-gaia.html'), /href="https:\/\/malign\.io\/#adults-earth"/);
+  assert.match(read('public/patron-earth.html'), /href="https:\/\/malign\.me\/makers\/muse-gaia\.html"/, 'and back again');
 });
 
 test('the patrons turn like a book and show their trail; the books get the view switch; the map’s drawer follows the island', () => {
@@ -408,7 +408,7 @@ test('Mars keeps the chosen topic across adult views and offers age-appropriate 
     community: ['https://malign.me/community.html', 'https://malign.tech/community.html'],
     guide: ['https://malign.io/map.html#kids', 'https://malign.io/map.html#teens'],
     music: ['https://malign.io/music.html#view-kids', 'https://malign.io/music.html#view-teens'],
-    earth: ['https://malign.io/muse-gaia.html#view-kids', 'https://malign.io/muse-gaia.html#view-teens'],
+    earth: ['https://malign.me/makers/muse-gaia.html#view-kids', 'https://malign.me/makers/muse-gaia.html#view-teens'],
   };
   assert.equal(marsTopic('#books'), 'books');
   assert.equal(viewFor('', '/', '#books'), '');
