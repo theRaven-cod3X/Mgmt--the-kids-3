@@ -37,8 +37,10 @@ async function visit(browser, width, height, age, look = '') {
     if (folder) { mkdirSync(folder, { recursive: true }); await page.screenshot({ path: join(folder, `${width}-${age || 'nobody'}${look && '-' + look}-${name.replace(/\W+/g, '-')}.png`) }); }
   };
   const press = (name) => page.locator('#bazi').getByRole('button', { name, exact: true }).click();
-  const tab = (name) => page.locator('.bz-tabs').getByRole('button', { name, exact: true }).click();
-  return { context, page, fits, press, tab, done: async () => { assert.deepEqual(errors, []); assert.deepEqual(asked, [], 'nothing is asked from anywhere else'); await context.close(); } };
+  const GROUPS = { Signs: ['Four pillars', 'Five elements'], Time: ['Years', 'Months', 'Ten years', 'Sixty years'], Pip: ['Pip’s roadmap', 'You and Pip'], Mine: ['Badges', 'Journal', 'Settings'] };
+  const group = (name) => page.locator('.bz-groups').getByRole('button', { name, exact: true }).click();
+  const tab = async (name) => { await group(Object.keys(GROUPS).find((one) => GROUPS[one].includes(name))); await page.locator('.bz-tabs').getByRole('button', { name, exact: true }).click(); };
+  return { context, page, fits, press, tab, group, done: async () => { assert.deepEqual(errors, []); assert.deepEqual(asked, [], 'nothing is asked from anywhere else'); await context.close(); } };
 }
 
 async function questions({ page, fits, press }) {
@@ -74,6 +76,18 @@ async function walk(browser, width, height, look) {
     await one.tab(name);
     assert.equal(await one.page.locator('#bazi h2').innerText(), name);
     await one.fits(name);
+    if (name === 'Months') { // A long screen: the four parts stay in reach, under the site's bar.
+      await one.page.evaluate(() => scrollBy(0, 500));
+      const [top, bar] = await one.page.evaluate(() => [document.querySelector('.bz-groups').getBoundingClientRect().top, document.querySelector('.vn-top').getBoundingClientRect().bottom]);
+      assert.ok(top >= bar - 1 && top < bar + 24, `the parts stand at ${top}, the bar ends at ${bar}`);
+    }
+    if (name === 'Sixty years') { // What a year says opens right under its row.
+      const year = one.page.locator('.bz-sixty button').nth(41);
+      await year.click();
+      const gap = await one.page.evaluate(() => document.querySelector('.bz-told').getBoundingClientRect().top - document.querySelector('.bz-sixty [aria-pressed="true"]').getBoundingClientRect().bottom);
+      assert.ok(gap >= 0 && gap < 30, `${gap} pixels away`);
+      await one.fits('Sixty years, one open');
+    }
   }
   await one.done();
 }
@@ -155,7 +169,10 @@ async function children(browser) {
     await press('Pick an animal');
     await one.fits('animals');
     await press('Rat');
-    for (const name of await page.locator('.bz-tabs button').allInnerTexts()) {
+    const names = [];
+    for (const part of await page.locator('.bz-groups button').allInnerTexts()) { await one.group(part); names.push(...await page.locator('.bz-tabs button').allInnerTexts()); }
+    assert.ok(names.includes('Years') && names.includes('Badges'));
+    for (const name of names) {
       assert.ok(!['Four pillars', 'Ten years', 'Journal'].includes(name), name);
       await one.tab(name);
       assert.equal(await page.locator('#bazi :is(input[type="date"]:visible, input[type="time"], input[type="password"], textarea)').count(), 0, name);

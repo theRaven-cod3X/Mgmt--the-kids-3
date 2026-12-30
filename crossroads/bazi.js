@@ -40,13 +40,15 @@ function press(text, act, cls = '') {
   one.addEventListener('click', act);
   return one;
 }
+const HELLO = 'Every journey begins somewhere';
 let moved = false;
 /** One screen replaces the last, and the heading takes the focus. @param {string} title @param {(Node | string)[]} parts */
 function show(title, ...parts) {
   const heading = make('h2', '', title);
   heading.tabIndex = -1;
   root.replaceChildren(heading, ...parts.map((part) => typeof part === 'string' ? make('p', '', part) : part));
-  // The first screen stands under the page's title; the next ones start at the top of the window.
+  // The first screen stands under the page's title and picture; the next ones have the window to themselves.
+  document.body.classList.toggle('bz-on', title !== HELLO);
   if (moved) { heading.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start', behavior: 'instant' }); }
   moved = true;
 }
@@ -109,7 +111,7 @@ function hello() {
   journey = newJourney();
   chart = null;
   const kept = keptJourney();
-  show('Every journey begins somewhere',
+  show(HELLO,
     grown ? 'Would you like to discover your symbolic birth chart and create your own roadmap?' : 'Would you like to pick an animal of the old calendar and see its roadmap?',
     make('p', 'note', 'This is an old story about time, for play. It does not know the future and it decides nothing. You do.'),
     ...(grown && kept ? [press('Open my kept journey', openKept, 'go')] : []),
@@ -265,18 +267,35 @@ function open() {
   const mine = chart !== null || journey.animal !== null;
   return /** @type {Screen[]} */ (Object.keys(SCREENS)).filter((one) => one === 'chart' || one === 'decades' ? chart !== null : one === 'journal' ? mine && grown : one === 'settings' || one === 'two' ? mine : true);
 }
+/** Eleven screens are too many names for a phone, so they stand in four groups. @type {readonly [string, readonly Screen[]][]} */
+const GROUPS = [['Signs', ['chart', 'elements']], ['Time', ['years', 'months', 'decades', 'sixty']], ['Pip', ['app', 'two']], ['Mine', ['badges', 'journal', 'settings']]];
+/** The screen each group was left on. @type {Record<string, Screen>} */
+const left = {};
 /** @param {Screen} screen */
 function hub(screen) {
-  const tabs = make('nav', 'bz-tabs');
-  tabs.setAttribute('aria-label', 'Screens of the journey');
-  for (const one of open()) {
-    const tab = press(SCREENS[one][0], () => hub(one));
-    if (one === screen) tab.setAttribute('aria-current', 'page');
-    tabs.append(tab);
+  const groups = make('nav', 'bz-groups'), tabs = make('nav', 'bz-tabs'), pager = make('nav', 'bz-pager'), can = open(), at = can.indexOf(screen);
+  groups.setAttribute('aria-label', 'Parts of the journey');
+  tabs.setAttribute('aria-label', 'Screens of this part');
+  pager.setAttribute('aria-label', 'The screen before and the next one');
+  for (const [name, all] of GROUPS) {
+    const inside = all.filter((one) => can.includes(one)), here = inside.includes(screen);
+    if (!inside.length) continue;
+    const group = press(name, () => hub(inside.includes(left[name]) ? left[name] : inside[0]));
+    groups.append(group);
+    if (!here) continue;
+    left[name] = screen;
+    group.setAttribute('aria-current', 'true');
+    for (const one of inside) {
+      const tab = press(SCREENS[one][0], () => hub(one));
+      if (one === screen) tab.setAttribute('aria-current', 'page');
+      tabs.append(tab);
+    }
   }
-  const [title, parts] = SCREENS[screen];
-  show(title, ...parts(), press('Start again', () => { asked = {}; password = ''; hello(); }, 'plain'));
-  root.prepend(tabs);
+  if (at > 0) pager.append(press(SCREENS[can[at - 1]][0], () => hub(can[at - 1]), 'bz-before'));
+  if (at < can.length - 1) pager.append(press(SCREENS[can[at + 1]][0], () => hub(can[at + 1]), 'bz-next'));
+  const [title, parts] = SCREENS[screen], again = screen === 'settings' || !can.includes('settings');
+  show(title, ...parts(), ...(again ? [press('Start again', () => { asked = {}; password = ''; hello(); }, 'plain')] : []), pager);
+  root.prepend(groups, tabs);
   root.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
@@ -356,7 +375,7 @@ function chartScreen() {
     ...(chart.alternatives.length ? [make('p', '', 'It could also be:'), alternatives] : []),
     ...linkList(chart),
     ...(others.length > 1 ? [make('h3', '', 'Other ways of counting'), make('p', '', 'Schools count time differently. This is what each way gives:'), agree] : [make('p', '', 'Every way of counting time that I know gives these same pillars.')]),
-    explain(chart, journey.birth), press('My five elements', () => hub('elements'), 'go')];
+    explain(chart, journey.birth)];
 }
 
 function elementScreen() {
@@ -369,7 +388,7 @@ function elementScreen() {
       const bar = picture('', 'bz-bar'), small = make('small');
       bar.style.setProperty('--long', `${facts.strength[element]}%`);
       small.append(make('span', '', 'Strength'), ' ', plain('span', `${facts.strength[element]}%`), ' · ', make('span', '', 'Signs you can see'), ' ', plain('span', String(facts.count[element])));
-      item.append(name, bar, small);
+      item.append(name, small, bar);
     } else {
       const words = make('span');
       words.append(make('span', '', 'feeds'), ' ', make('span', '', ELEMENT_NAME[generates(element)]), ' · ', make('span', '', 'holds'), ' ', make('span', '', ELEMENT_NAME[controls(element)]));
@@ -378,8 +397,7 @@ function elementScreen() {
     bars.append(item);
   }
   return [elementWheel(facts ? facts.strength : null), 'The solid arrows feed: wood, fire, earth, metal, water. The dashed ones hold. No element is better than another.', bars,
-    ...(facts ? [make('p', 'bz-soft', 'The number of signs is not the strength. Strength also counts the hidden stems and the season of birth, by weights that Pip chose. Other schools weigh differently.')] : []),
-    press('To the years', () => hub('years'), 'go')];
+    ...(facts ? [make('p', 'bz-soft', 'The number of signs is not the strength. Strength also counts the hidden stems and the season of birth, by weights that Pip chose. Other schools weigh differently.')] : [])];
 }
 
 /** What a period says. @param {RoadmapPeriod} one @param {(Node | string)[]} [extra] */
@@ -392,7 +410,7 @@ function period(one, extra = []) {
   if (one.granularity === 'year') title.append(plain('span', one.id.slice(5)), ' ');
   title.append(plain('span', one.pillar.stem + one.pillar.branch), ' ', pillarWords(one.pillar, journey.look));
   const when = make('small');
-  when.append(plain('span', dated ? day(one.start) : `${date(start)} – ${date(end)}`), ...(here ? [' · ', make('span', '', 'now')] : []));
+  when.append(plain('span', dated ? day(one.start) : `${date(start, { dateStyle: 'medium' })} – ${date(end, { dateStyle: 'medium' })}`), ...(here ? [' ', make('span', 'bz-now', 'now')] : []));
   head.append(picture(journey.look === 'signs' ? ELEMENT_ART[one.pillar.element] : animalFor(branch, one.pillar.animal, journey.look)[0], 'bz-animal'), title, when);
   one.themes.forEach((theme, i) => { if (i) themes.append(' · '); themes.append(make('b', '', theme)); });
   inside.append(themes, make('h3', '', 'What it invites'), list(one.opportunities), ...(one.challenges.length ? [make('h3', '', 'Something to practise'), list(one.challenges)] : []), make('h3', '', 'If you like, try'), list(one.suggestedActivities), ...extra);
@@ -432,13 +450,17 @@ function decadeScreen() {
 }
 
 function sixtyScreen() {
-  const first = 1984 + 60 * Math.floor((solarMonth(now).year - 1984) / 60), grid = make('ol', 'bz-sixty'), under = make('div'), own = chart ? chart.year.index : null;
+  const first = 1984 + 60 * Math.floor((solarMonth(now).year - 1984) / 60), grid = make('ol', 'bz-sixty'), under = make('li', 'bz-told'), own = chart ? chart.year.index : null;
   under.setAttribute('aria-live', 'polite');
   const pick = (/** @type {number} */ year, /** @type {HTMLElement} */ button) => {
     for (const other of grid.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
     const at = termStart(year, 0) + DAY, box = period(yearPeriods(at, at + DAY, reader(at))[0]);
     box.open = true;
     under.replaceChildren(box);
+    // It opens right under the row that was tapped, so nobody has to look for it.
+    under.remove();
+    const spot = /** @type {HTMLElement} */ (button.parentElement), inRow = [...grid.children].filter((one) => /** @type {HTMLElement} */ (one).offsetTop === spot.offsetTop);
+    inRow[inRow.length - 1].after(under);
   };
   for (let i = 0; i < 60; i++) {
     const year = first + i, pillar = yearPillar(year), branch = branchOf(pillar.branch).index, item = make('li'), button = press('', () => pick(year, button));
@@ -450,7 +472,7 @@ function sixtyScreen() {
     item.append(button);
     grid.append(item);
   }
-  return ['Ten stems and twelve branches meet again after sixty years. Tap a year.', ...(chart ? ['The purple one has the same sign as your birth year.'] : []), under, grid];
+  return ['Ten stems and twelve branches meet again after sixty years. Tap a year.', ...(chart ? ['The purple one has the same sign as your birth year.'] : []), grid];
 }
 
 function appScreen() {
