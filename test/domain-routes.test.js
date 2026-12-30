@@ -329,6 +329,15 @@ test('age and shop links reach the right final page through real Caddy and Node'
       assert.equal(refused.headers.location, undefined, base + path);
     }
   }
+  // The passport's offline copy: its worker may ask this site for files, and every page of malign.io still may send nothing.
+  const worker = await send(new URL('https://malign.io/sw.js'));
+  assert.equal(worker.statusCode, 200);
+  assert.equal(worker.headers['content-security-policy'], "default-src 'none'; connect-src 'self'");
+  assert.equal(worker.headers['cache-control'], 'no-cache');
+  for (const path of ['/', '/passport.html', '/de/passport.html', '/offline.js']) {
+    assert.match((await send(new URL('https://malign.io' + path))).headers['content-security-policy'], /^default-src 'self';.* connect-src 'none';/, path);
+  }
+  assert.equal((await send(new URL('https://malign.me/sw.js'))).statusCode, 404);
   assert.equal((await send(new URL('https://malign.me/de/dao.html'))).statusCode, 404);
   // An address that leads nowhere: every site answers with its own page and status 404. Files and API answers stay plain.
   for (const [host, page] of [['malign.io', 'crossroads'], ['malign.me', 'kids'], ['malign.tech', 'teens'], ['malign.shop', 'shop'], ['shop.malign.me', 'shop-kids'],

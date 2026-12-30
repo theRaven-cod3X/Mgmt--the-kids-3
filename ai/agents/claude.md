@@ -513,3 +513,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `field()` in `world-rules.js` knows every square life has been on (`seen`) and who came first to a watched one (`met`), also over the generations it leaves out. So a run that is skipped lights the same lanterns as one that is watched.
 - An 8 by 8 start that fills the board by itself (the Ox) loses a few squares, or its lanterns would light without a drawing.
 - Measured: patterns laid by chance light all lanterns of a board in 0 to 5 of 100 rounds from 32 squares on; a program that aims needs less than half of the squares.
+
+## Pip's passport offline (30 Dec 2026)
+- `crossroads/sw.js` follows `public/sw.js` with three differences. Its list and version are written by `scripts/passport-offline.mjs`, so nobody has to remember a number. A page seen online is not put into the copy, so an offline page never mixes two releases. Languages used before come along to a new version.
+- A worker obeys the policy sent with its own file. malign.io sends `connect-src 'none'`, so `/sw.js` gets its own header in `deploy/vps-setup.sh`. Until that script has run on the server the installation fails quietly and the site works as before, online only.
+- The page may not fetch, so on a first visit it names its language to the worker with a message (`offline.js`).
+- `scripts/check-passport-offline.cjs` runs a real worker on `https://malign.io` mapped to this computer. Playwright's `waitForFunction` takes a promise for a yes; ask with `evaluate` in a loop.
+- Open: only Chromium was tried. The grown-ups' corner says "Nothing else" about what the device keeps; the owner may want it to mention the copy of the pages.
