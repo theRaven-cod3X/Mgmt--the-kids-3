@@ -3,6 +3,8 @@
 // and sends nothing to it. The coins are test coins.
 //
 //   DUKAT_RPC_URL  the node's RPC on this computer, for example http://127.0.0.1:26657. Unset: nothing is asked.
+//
+// worlds() lists the chain's worlds for the community page (server/community.js).
 import { all, one, readFields, Writer } from './cosmos/proto.js';
 
 /** @typedef {import('./cosmos/proto.js').ProtoField} ProtoField */
@@ -18,6 +20,7 @@ const WORKSHOP = /^dukat-workshop-[A-Za-z0-9-]{1,40}$/;
 const NETWORK = 4; // validators; public/consensus.js, KEEPING.minValidators
 const QUIET_SECONDS = 60; // a block comes about every five seconds
 const PAGE = 30, PAGES = 5;
+const WORLD_PAGE = 100; // as many as the chain gives at once
 const BONDED = 3n;
 const EMPTY = Buffer.alloc(0);
 
@@ -59,13 +62,23 @@ const seconds = (fields, n) => { const v = one(fields, n); return typeof v === '
 const messages = (buf, n) => all(readFields(buf), n).filter(Buffer.isBuffer).map((b) => readFields(b));
 
 /**
+ * One world on the chain (tools/dukat-chain/proto/pip/mining/v1/mining.proto, message World).
+ * @typedef {{ id: string, owner: string, side: number, generations: number, players: number, growing: boolean,
+ *   lanterns: { world: number, won: number, rounds: number, land: number, stars: number } | null }} ChainWorld
+ */
+/** @param {ProtoField[]} w @returns {ChainWorld} */
+function worldOf(w) {
+  const game = one(w, 17), g = Buffer.isBuffer(game) ? readFields(game) : null, rounds = g ? all(g, 5).filter(Buffer.isBuffer) : [];
+  return { id: string(w, 1), owner: string(w, 2), side: seconds(w, 16) || 32 << Math.min(4, seconds(w, 3)), generations: seconds(w, 4), players: seconds(w, 6),
+    growing: one(w, 7) !== undefined,
+    lanterns: g && { world: seconds(g, 2), won: rounds.filter((r) => one(readFields(r), 4) === 1n).length, rounds: rounds.length, land: seconds(g, 6), stars: seconds(g, 7) } };
+}
+
+/**
  * @param {{ rpcUrl: string, fetch?: typeof globalThis.fetch, now?: () => number, cacheMs?: number, timeoutMs?: number }} o
  */
 export function createPracticeChain({ rpcUrl, fetch = globalThis.fetch, now = Date.now, cacheMs = 5_000, timeoutMs = 5_000 }) {
   const base = localRpc(rpcUrl);
-  /** @type {{ at: number, value: Promise<Row> } | null} */
-  let cache = null;
-
   /** @param {string} method @param {Row} [params] */
   async function rpc(method, params = {}) {
     const res = await fetch(base + '/', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
@@ -74,22 +87,42 @@ export function createPracticeChain({ rpcUrl, fetch = globalThis.fetch, now = Da
     return row(row(await res.json()).result);
   }
 
-  async function read() {
+  /** Questions about one block. @param {number} height @returns {(path: string, data?: Uint8Array) => Promise<Buffer>} */
+  const askAt = (height) => async (path, data = EMPTY) => {
+    const r = row((await rpc('abci_query', { path, data: Buffer.from(data).toString('hex'), height: String(height), prove: false })).response);
+    if (r.code || String(r.height) !== String(height)) throw new Error('The node could not answer.');
+    return Buffer.from(typeof r.value === 'string' ? r.value : '', 'base64');
+  };
+
+  async function head() {
     const status = await rpc('status');
     const sync = row(status.sync_info), chainId = row(status.node_info).network;
     const latest = Number(sync.latest_block_height), at = Date.parse(String(sync.latest_block_time));
     if (typeof chainId !== 'string' || !WORKSHOP.test(chainId)) throw new Error('This node does not run a workshop.');
     if (!Number.isSafeInteger(latest) || latest < 0 || !Number.isFinite(at)) throw new Error('Invalid status.');
     // The newest block may still be on its way into the state, so the block before it answers.
-    const height = latest - 1;
-    if (height < 1) return { chainId, started: false };
+    return { chainId, sync, at, height: latest - 1 };
+  }
 
-    /** @param {string} path @param {Uint8Array} [data] */
-    const ask = async (path, data = EMPTY) => {
-      const r = row((await rpc('abci_query', { path, data: Buffer.from(data).toString('hex'), height: String(height), prove: false })).response);
-      if (r.code || String(r.height) !== String(height)) throw new Error('The node could not answer.');
-      return Buffer.from(typeof r.value === 'string' ? r.value : '', 'base64');
-    };
+  /** Every world, up to the first 500, with its owner. @returns {Promise<{ worlds: ChainWorld[], more: boolean }>} */
+  async function readWorlds() {
+    const { height } = await head();
+    if (height < 1) return { worlds: [], more: false };
+    const ask = askAt(height);
+    /** @type {ChainWorld[]} */
+    const worlds = [];
+    for (let i = 0; i < PAGES; i++) {
+      const page = messages(await ask('/pip.mining.v1.Query/Worlds', new Writer().string(1, worlds.at(-1)?.id ?? null).finish()), 1);
+      worlds.push(...page.map(worldOf));
+      if (page.length < WORLD_PAGE) return { worlds, more: false };
+    }
+    return { worlds, more: true };
+  }
+
+  async function read() {
+    const { chainId, sync, at, height } = await head();
+    if (height < 1) return { chainId, started: false };
+    const ask = askAt(height);
     /** @param {string} name */
     const rule = async (name) => readFields(await ask('/pip.dukat.v1.Query/' + name));
     /** @param {string} contract @param {unknown} question */
@@ -164,17 +197,20 @@ export function createPracticeChain({ rpcUrl, fetch = globalThis.fetch, now = Da
     };
   }
 
-  return {
-    /** A snapshot at most `cacheMs` old; a failed read is not kept. @returns {Promise<Row>} */
-    snapshot() {
+  /** An answer at most `cacheMs` old; a failed read is not kept. @template T @param {() => Promise<T>} ask @returns {() => Promise<T>} */
+  function kept(ask) {
+    /** @type {{ at: number, value: Promise<T> } | null} */
+    let cache = null;
+    return () => {
       const t = now();
       if (cache && t - cache.at < cacheMs) return cache.value;
-      const value = read();
+      const value = ask();
       cache = { at: t, value };
       value.catch(() => { if (cache && cache.value === value) cache = null; });
       return value;
-    },
-  };
+    };
+  }
+  return { snapshot: kept(/** @type {() => Promise<Row>} */ (read)), worlds: kept(readWorlds) };
 }
 
 /** From the environment, or null when no node is named. @param {Record<string, string | undefined>} env */

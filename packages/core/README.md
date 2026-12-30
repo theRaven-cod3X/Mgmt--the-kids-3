@@ -15,6 +15,8 @@ the same code, so the two can never disagree.
 | `governance` | The Charter's rules as code |
 | `consensus` | Validators and what they check |
 | `reports` | Report reasons and limits |
+| `world-rules` | The lantern game's boards and rounds |
+| `world-seed` | The lantern game's codes, ground and lanterns |
 
 ## Rules for this package
 

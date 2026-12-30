@@ -18,7 +18,8 @@
         "dao",
         "office",
         "pip",
-        "storage"
+        "storage",
+        "worlds"
       ]
     },
     "accounts": {
@@ -66,6 +67,8 @@
     "worlds": {
       "about": "A world's file format, measured facts and preview",
       "files": [
+        "lantern-api.js",
+        "lantern-replay.js",
         "world-format.js",
         "world-measurements.js",
         "world-preview.js"
@@ -79,6 +82,7 @@
       "files": [
         "chain.js",
         "practice-chain.js",
+        "community.js",
         "eth.js",
         "wallets.js",
         "cosmos/client.js",

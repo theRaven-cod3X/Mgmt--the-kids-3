@@ -130,6 +130,9 @@ export const squaresFrom = (text, step = 0) => {
   const bytes = atob(text || ''), each = step > LAST_STEP ? 3 : 2;
   return Array.from({ length: bytes.length / each }, (_, i) => [...bytes.slice(each * i, each * i + each)].reduce((sum, c) => sum << 8 | c.charCodeAt(0), 0));
 };
+/** A finished game of six boards, or null while it is not finished. A world that went on past them keeps only its later
+ * rounds, so it is written down before. @param {{ world: number, past: readonly { drawn: number[], added: number[] }[], wide?: object | null }} state */
+export const gameAsText = ({ world, past, wide }) => (wide || past.length < STEPS.length ? null : { number: world, drawings: past.map(({ drawn, added }) => ({ drawn: squaresAsText(drawn), added: squaresAsText(added) })) });
 
 // ---------- the ground ----------
 // It is as wide as the last board, and every smaller board lies in its middle. Life leaves a mark for each half of a

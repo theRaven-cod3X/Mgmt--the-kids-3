@@ -11,7 +11,7 @@ import { publicKeyFor, addressOf, personalHash, signHash } from '../server/eth.j
 import { createOffice } from '../server/office.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
-import { lineageWeight, loadBookPasses, METADATA_FORMAT, newPass, NUMBERS_FORMAT, passHash, plainPass, RECORD_FORMAT, recordOf } from '../server/book-nfts.js';
+import { createBookNftApi, lineageWeight, loadBookPasses, METADATA_FORMAT, newPass, NUMBERS_FORMAT, passHash, plainPass, RECORD_FORMAT, recordOf } from '../server/book-nfts.js';
 import { BOOKS, CURRENT_BOOKS, editionContent } from '../public/config.js';
 import { BOOK_WORDS } from '../public/book-words.js';
 import { createBookShelf, PIP_BOOKS, PIP_PUZZLE, PIP_QUIZ_BOOK, readerAnswer } from '../server/book-shelf.js';
@@ -813,4 +813,36 @@ test('an NFT generated before its data was fixed gets it when the server starts,
     assert.equal(office.mints.prune('2999-01-01T00:00:00.000Z'), 1);
     assert.equal(office.mints.fixed(old.mint.token), null);
   } finally { await t.close(); }
+});
+
+test('the owner’s own code for each protected book opens that book for adults, asks no NFT, and rests after many wrong tries', async (ctx) => {
+  const { dir, files } = editions(ctx);
+  const codes = { maya: 'lamp 7', 'maya-2': 'sea-81', tayo: '5309' }, list = path.join(dir, 'list');
+  writeFileSync(list, Object.entries(codes).map(([key, code]) => `${passHash(code)} 0 ${key} own`).join('\n'));
+  const passes = loadBookPasses(list) ?? undefined;
+  for (const wrong of [`${passHash('x1')} 0 pip-omega own`, `${passHash('64')} 0 tayo own`, `${passHash('one')} 0 maya own\n${passHash('one')} 0 tayo own`]) {
+    writeFileSync(list, wrong);
+    assert.throws(() => loadBookPasses(list), wrong);
+  }
+  const t = await bookServer({ booksDir: dir, passes });
+  try {
+    const open = (/** @type {string} */ pass, more = {}) => t.call('POST', '/books/read', { pass, adult: true, ...more });
+    for (const [key, code] of Object.entries(codes)) assert.equal((await open(code, { book: key })).text, files[key].toString());
+    assert.equal((await open(codes.maya, { book: 'maya', adult: undefined })).body.reason, 'adult-only');
+    assert.deepEqual((await t.call('POST', '/books/unlock', { pass: codes.tayo, book: 'tayo', adult: true })).body, { book: 'tayo', readable: true, mintable: false });
+    assert.equal((await t.generate(ethWallet(), { pass: codes.tayo, book: 'tayo' })).status, 403, 'never an NFT');
+  } finally { await t.close(); }
+});
+
+test('after a hundred wrong tries an own code is refused like a wrong one', async (ctx) => {
+  const { dir } = editions(ctx);
+  let at = new Date('2026-12-26T10:59:00Z');
+  const handled = /** @type {any[]} */ ([]);
+  const api = createBookNftApi(/** @type {any} */ ({ office: createOffice({ dbPath: ':memory:' }), send: (/** @type {any} */ _, /** @type {number} */ status) => { handled.push(status); }, bodyOf: async (/** @type {any} */ q) => q.body, tooMany: () => false, now: () => at, passes: new Map([[passHash('5309'), { uses: 0, book: 'tayo', own: true }], [passHash(TAYO), { uses: 0, book: 'tayo' }]]), booksDir: dir }));
+  const open = async (/** @type {string} */ pass) => { await api(/** @type {any} */ ({ method: 'POST', body: { pass, adult: true } }), /** @type {any} */ ({}), ['api', 'books', 'unlock']); return handled.pop(); };
+  assert.equal(await open('5309'), 200);
+  for (let i = 0; i < 100; i++) await open('no' + i);
+  assert.deepEqual([await open('5309'), await open(TAYO)], [403, 200], 'a strong invitation still opens');
+  at = new Date('2026-12-26T11:00:00Z');
+  assert.equal(await open('5309'), 200);
 });

@@ -13,6 +13,8 @@ export const REPORT_KINDS = Object.freeze(['world', 'name']);
 // The reasons, in the order the game offers them. Their words are in app.js, where they are translated.
 /** @type {readonly string[]} */
 export const REPORT_REASONS = Object.freeze(['illegal', 'hateful', 'sexual', 'personal-data', 'spam', 'other']);
+// A shared lantern world. It is never hidden by reports: it is flagged as sensitive and shown after a warning.
+export const LANTERN_ID = /^W-[A-Z2-9]{8}$/;
 /** @type {readonly ReportStatus[]} */
 export const REPORT_STATUSES = Object.freeze(['open', 'kept', 'removed']);
 export const REPORT_NOTE_MAX = 300; // characters of the reporter's own words

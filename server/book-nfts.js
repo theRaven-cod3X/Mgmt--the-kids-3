@@ -57,7 +57,9 @@ export const sha256Hex = (text) => createHash('sha256').update(text, 'utf8').dig
 export const TOKEN = /^[0-9a-f]{32}$/;
 const CHALLENGE_MS = 5 * 60_000;
 const PASS_LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // the tags' 32 signs: no I, L, O or U
-const HASH_LINE = /^([0-9a-f]{64})(?:\s+(\d{1,6})(?:\s+([a-z0-9-]{1,40}))?)?\s*$/;
+const HASH_LINE = /^([0-9a-f]{64})(?:\s+(\d{1,6})(?:\s+([a-z0-9-]{1,40})(?:\s+(own))?)?)?\s*$/;
+/** So many wrong codes an hour, from everybody together, and the owner's own short codes rest until the next hour. */
+const WRONG_AN_HOUR = 100;
 
 /** A pass code as typed, made plain: capitals, no spaces or dashes, the look-alikes read as the signs they stand for. @param {unknown} text */
 export const plainPass = (text) => String(text ?? '').toUpperCase().replace(/[\s-]+/g, '').replace(/[IL]/g, '1').replace(/O/g, '0').replace(/U/g, 'V');
@@ -78,7 +80,8 @@ export function newPass(random = (/** @type {number} */ n) => randomBytes(n)) {
   return out.match(/.{5}/g)?.join('-') ?? out;
 }
 
-/** @typedef {{ uses: number, book: string | null }} Pass */
+/** `own`: a code the owner chose himself for reading one protected book. It never asks an NFT.
+ * @typedef {{ uses: number, book: string | null, own?: true }} Pass */
 /**
  * The access codes the server takes: SHA-256 → how many wallets each may serve (1 when the line says nothing, 0 for
  * no limit) and the book it opens (null: any book). Lines starting with # are notes. Anything that is not a hash, or
@@ -101,10 +104,11 @@ export function loadBookPasses(file) {
     if (passes.has(m[1])) throw new Error('Duplicate book invitation. Check the operator list.');
     // The riddle opened The Little Book of Pip until it became a book for 18 and over. A list from before still loads.
     if (m[1] === passHash(PIP_PUZZLE) && m[3] === 'pip-little') continue;
+    if (m[4] && (!needsEdition(m[3]) || quizKeys.has(m[1]))) throw new Error(`${file}: a code of the owner's own opens one protected book, and is never the answer to its riddle.`);
     if (quizKeys.has(m[1]) && !quizScope(m[1], m[3] || null, Number(m[2]))) {
       throw new Error('A public quiz can only open a limited run of its own book.');
     }
-    passes.set(m[1], { uses: m[2] === undefined ? 1 : Number(m[2]), book: m[3] || null });
+    passes.set(m[1], { uses: m[2] === undefined ? 1 : Number(m[2]), book: m[3] || null, ...(m[4] ? { own: true } : {}) });
   }
   return passes;
 }
@@ -258,7 +262,16 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
     res.end(text);
   };
   const shelf = createBookShelf(booksDir);
-  /** Only strong, title-specific invitations open protected editions. No user-controlled title or filename.
+  const wrong = { hour: '', count: 0 };
+  /** Counts a wrong code, or only looks. After too many, a right short code is refused like a wrong one until the next
+   * hour, so guessing tells nobody anything. @param {boolean} [miss] */
+  const tooManyWrong = (miss = false) => {
+    const hour = now().toISOString().slice(0, 13);
+    if (wrong.hour !== hour) { wrong.hour = hour; wrong.count = 0; }
+    if (miss) wrong.count++;
+    return wrong.count >= WRONG_AN_HOUR;
+  };
+  /** Only strong, title-specific invitations or the owner's own code open protected editions. No user-controlled title or filename.
    * @param {unknown} code @param {boolean} forMint @param {unknown} [asked] the book chosen on the page */
   const passOf = (code, forMint, asked) => {
     if (typeof code !== 'string' || code.length > 64 || !plainPass(code)) return { error: 'unknown' };
@@ -271,6 +284,10 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
     // A public answer is still correct when only personal invitations have been installed.
     // Reveal nothing about private passes, the file, the operator list or its remaining uses.
     if (!known && !forMint && quiz && code.trim() === readerAnswer(quizKeys.get(hash) || '')) return { error: 'closed' };
+    if (known?.own) {
+      return forMint || tooManyWrong() ? { error: 'unknown' } : { hash, uses: known.uses, book: known.book, quiz: false, own: true };
+    }
+    if (!known && !forMint) tooManyWrong(true);
     if (!known || (quiz && (!quizScope(hash, known.book, known.uses) ||
         !(puzzle || code.trim() === readerAnswer(known.book || ''))))) return { error: 'unknown' };
     if (!quiz && known.book && needsEdition(known.book) && !/^[0-9A-HJKMNP-TV-Z]{20}$/.test(plainPass(code))) {
@@ -313,8 +330,8 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
       if ((needsOwnCode(book.key) && known.book !== book.key) ||
           (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
-      if (known.quiz && !PIP_BOOKS.includes(book.key) && body.adult !== true) {
-        return send(res, 403, { reason: 'adult-only', error: 'Reader quizzes are for adults.' });
+      if (((known.quiz && !PIP_BOOKS.includes(book.key)) || known.own) && body.adult !== true) {
+        return send(res, 403, { reason: 'adult-only', error: known.own ? 'This book is for adults.' : 'Reader quizzes are for adults.' });
       }
       if (parts[2] === 'unlock') {
         const choice = await shelf.unlock(book.key, known.quiz);

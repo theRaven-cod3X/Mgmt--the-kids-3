@@ -7,7 +7,7 @@ import { officeView, officeCounts, dkt, reserveCoverage, endorsementCount, revie
 import { BOOKS } from './config.js';
 import { languageLabel } from './book-quiz.js';
 import { starRow } from './book-reviews.js';
-import { REPORT_STATEMENT_MAX } from './reports.js';
+import { LANTERN_ID, REPORT_STATEMENT_MAX } from './reports.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
 /** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
@@ -318,11 +318,13 @@ async function paintCalls(month) {
       h('td', { class: 'num', text: c.inputTokens === null ? '—' : `${c.inputTokens} / ${c.outputTokens}` }), h('td', { class: 'num', text: usd(c.cost ?? c.reserved) }), h('td', { text: c.outcome })]))),
   ])])];
 }
-/** @typedef {{ kind: 'world' | 'name', target: string, state: 'shown' | 'hidden' | 'kept' | 'removed', statement: string | null, world: { size: number, right: boolean, levels: string, big: string } | null }} Moderated */
+/** @typedef {{ kind: 'world' | 'name', target: string, state: 'shown' | 'hidden' | 'flagged' | 'kept' | 'removed', statement: string | null, world: { size: number, right: boolean, levels: string, big: string } | { ground: string, name: string | null } | null }} Moderated */
 /** @typedef {Moderated & { reporters: number, reports: { ref: string, reason: string, note: string | null, receivedAt: string }[] }} Reported */
 /** @typedef {Moderated & { since: string }} Decided */
 const REPORT_SAYS = /** @type {Record<string, string>} */ ({ illegal: 'illegal', hateful: 'hateful', sexual: 'sexual', 'personal-data': 'personal data', spam: 'spam', other: 'something else' });
-const STATE_SAYS = { shown: 'Still shown to everyone.', hidden: 'Hidden until you decide.', kept: 'You kept it earlier, so it is shown.', removed: 'Removed. Nobody sees it.' };
+const STATE_SAYS = { shown: 'Still shown to everyone.', hidden: 'Hidden until you decide.', flagged: 'Flagged as sensitive. People see it after a warning.', kept: 'You kept it earlier, so it is shown.', removed: 'Removed. Nobody sees it.' };
+// The finished ground of a lantern world (SOIL in shared-world.js).
+const SOIL = ['#0A1F38', '#12385C', '#5A5238', '#22593F', '#174632', '#454A5C', '#6A7488'];
 // The mosaic's five shades, as the gallery paints them (WIN and LOSE in app.js; test/office-view.test.js compares them).
 const SHADES = { won: ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'], lost: ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'] };
 
@@ -349,7 +351,8 @@ async function paintReports() {
     const problem = h('p', { class: 'office-note bad', role: 'alert' });
     const words = /** @type {HTMLTextAreaElement} */ (h('textarea', { rows: '2', maxlength: String(REPORT_STATEMENT_MAX) }));
     const row = h('div', { class: 'office-row' });
-    /** @param {'keep' | 'remove'} decision */
+    const lantern = LANTERN_ID.test(item.target);
+    /** @param {'keep' | 'flag' | 'remove'} decision */
     const decide = (decision) => async () => {
       if (row.hasAttribute('aria-busy')) return;
       if (decision === 'remove' && !words.value.trim()) { problem.textContent = 'Write a reason first. It is kept with the decision.'; words.focus(); return; }
@@ -357,9 +360,9 @@ async function paintReports() {
       problem.textContent = '';
       try {
         const now = await call('POST', '/office/reports', { kind: item.kind, target: item.target, decision, statement: words.value });
-        if (now.target !== item.target || now.state !== (decision === 'keep' ? 'kept' : 'removed')) throw new Error();
+        if (now.target !== item.target || now.state !== { keep: 'kept', flag: 'flagged', remove: 'removed' }[decision]) throw new Error();
         await panel('reports', 'Reports', paintReports);
-        byId('reports-status').textContent = `${name}: ${decision === 'keep' ? 'kept, and shown to everyone.' : 'removed. Nobody sees it now.'}`;
+        byId('reports-status').textContent = `${name}: ${{ keep: 'kept, and shown to everyone.', flag: 'stays flagged as sensitive. People see it after a warning.', remove: 'removed. Nobody sees it now.' }[decision]}`;
         byId('reports-waiting').focus();
       } catch {
         if (!row.isConnected) return;
@@ -368,13 +371,16 @@ async function paintReports() {
         problem.querySelector('button')?.focus();
       } finally { row.removeAttribute('aria-busy'); }
     };
-    if (waiting || item.state === 'removed') row.append(h('button', { type: 'button', class: 'btn', text: waiting ? 'Keep it' : 'Show it again', 'aria-label': `${waiting ? 'Keep' : 'Show again'}: ${name}`, onclick: decide('keep') }));
-    if (waiting || item.state === 'kept') row.append(h('button', { type: 'button', class: 'btn clay', text: 'Remove it', 'aria-label': `Remove: ${name}`, onclick: decide('remove') }));
-    const world = item.world, shades = world && (world.right ? SHADES.won : SHADES.lost);
+    if (waiting || item.state === 'removed' || item.state === 'flagged') row.append(h('button', { type: 'button', class: 'btn', text: waiting ? 'Keep it' : lantern ? 'Take the flag off' : 'Show it again', 'aria-label': `${waiting ? 'Keep' : lantern ? 'Take the flag off' : 'Show again'}: ${name}`, onclick: decide('keep') }));
+    if (lantern && (waiting || item.state !== 'flagged')) row.append(h('button', { type: 'button', class: 'btn', text: 'Flag as sensitive', 'aria-label': `Flag as sensitive: ${name}`, onclick: decide('flag') }));
+    if (waiting || item.state === 'kept' || item.state === 'flagged') row.append(h('button', { type: 'button', class: 'btn clay', text: 'Remove it', 'aria-label': `Remove: ${name}`, onclick: decide('remove') }));
+    const world = item.world, shades = world && 'levels' in world && (world.right ? SHADES.won : SHADES.lost);
     return h('article', { class: 'review-card' }, [
       h('h4', { dir: 'auto', text: name }),
-      world && shades ? h('div', { class: 'report-pictures' }, [cellPicture(world.big, [shades[0], shades[4]], 'The drawing'), cellPicture(world.levels, shades, 'The mosaic')])
+      world && 'ground' in world ? h('div', { class: 'report-pictures' }, [cellPicture(world.ground, SOIL, 'The finished land')])
+        : world && shades ? h('div', { class: 'report-pictures' }, [cellPicture(world.big, [shades[0], shades[4]], 'The drawing'), cellPicture(world.levels, shades, 'The mosaic')])
         : item.kind === 'world' ? h('p', { class: 'soft', text: 'Its maker has erased this world.' }) : null,
+      world && 'ground' in world && world.name ? h('p', { dir: 'auto', text: `Its maker calls it “${world.name}”.` }) : null,
       h('p', { text: STATE_SAYS[item.state] }),
       ...(waiting ? [h('p', { text: item.reporters === 1 ? 'Reported by one person:' : `Reported by ${item.reporters} people:` }),
         h('ul', { class: 'report-notes' }, item.reports.map((n) => h('li', { dir: 'auto', text: `${n.receivedAt.slice(0, 10)} · ${REPORT_SAYS[n.reason] || n.reason}${n.note ? ` · ${n.note}` : ''}` })))]
@@ -387,7 +393,7 @@ async function paintReports() {
   const cards = (list, all) => h('div', { class: 'review-cards' }, [...list.map(card), all > list.length ? h('p', { class: 'soft', text: `The first ${list.length} are here.` }) : null]);
   return [
     h('h2', { text: 'Reports' }),
-    h('p', { class: 'soft', text: 'Worlds and nicknames that visitors reported. Three different people hide one until you decide. The sender can see your decision by the report’s number, not your reason.' }),
+    h('p', { class: 'soft', text: 'Worlds and nicknames that visitors reported. Three different people hide one until you decide. A shared lantern world is flagged as sensitive instead, and shown after a warning. The sender can see your decision by the report’s number, not your reason.' }),
     said, head, cards(open, counts.open),
     counts.decided ? h('details', { class: 'review-shown' }, [h('summary', { text: `Decided: ${counts.decided}` }), cards(decided, counts.decided)]) : h('span'),
   ];

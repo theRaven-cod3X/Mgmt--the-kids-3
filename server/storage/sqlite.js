@@ -214,6 +214,13 @@ export function createSqliteStore({ dbPath }) {
     // old answers are overwritten in the file, not only unlinked.
     const have = db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
     for (const name of ['gender', 'country']) if (have.includes(name)) db.exec(`ALTER TABLE mosaics DROP COLUMN ${name}`);
+  } }, { title: 'lantern worlds that signed-in adults share, and who likes them', run: () => {
+    db.exec(`CREATE TABLE IF NOT EXISTS lantern_worlds (id TEXT PRIMARY KEY, tag TEXT NOT NULL, name TEXT, adult_name INTEGER NOT NULL DEFAULT 0, number INTEGER NOT NULL, land INTEGER NOT NULL, stars INTEGER NOT NULL, won INTEGER NOT NULL,
+        picture TEXT NOT NULL, created_at TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS lantern_worlds_tag ON lantern_worlds (tag, created_at DESC);
+      CREATE INDEX IF NOT EXISTS lantern_worlds_created ON lantern_worlds (created_at DESC);
+      CREATE TABLE IF NOT EXISTS lantern_likes (world_id TEXT NOT NULL REFERENCES lantern_worlds(id) ON DELETE CASCADE, tag TEXT NOT NULL, PRIMARY KEY (world_id, tag));
+      CREATE INDEX IF NOT EXISTS lantern_likes_tag ON lantern_likes (tag);`);
   } }]);
 
   const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, wallet, delete_hash, created_at,
@@ -226,6 +233,10 @@ export function createSqliteStore({ dbPath }) {
   };
   /** @type {<T>(work: () => T) => T} */
   const tx = (work) => { db.exec('BEGIN'); try { const out = work(); db.exec('COMMIT'); return out; } catch (error) { db.exec('ROLLBACK'); throw error; } };
+
+  /** @param {string} rest what follows FROM @param {(string | number)[]} values @returns {import('../types.js').LanternWorld[]} */
+  const lanterns = (rest, ...values) => /** @type {any[]} */ (db.prepare(`SELECT id, tag, name, adult_name AS adultName, number, land, stars, won, picture, created_at AS createdAt,
+    (SELECT COUNT(*) FROM lantern_likes WHERE world_id = lantern_worlds.id) AS likes FROM lantern_worlds ${rest}`).all(...values).map((r) => ({ ...r, adultName: r.adultName === 1 })));
 
   // Only game transactions own these counters. A concurrent login cannot overwrite them.
   /** @param {Game} g @param {1 | -1} sign @param {string} [accountId] */
@@ -294,12 +305,45 @@ export function createSqliteStore({ dbPath }) {
     async erasePlayer(tag, { keepNumber = false, keepArcade = false } = {}) {
       return tx(() => {
         const erased = Number(db.prepare('DELETE FROM mosaics WHERE player_tag = ?').run(tag).changes);
-        if (!keepArcade) db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
+        if (!keepArcade) {
+          db.prepare('DELETE FROM arcade_scores WHERE tag = ?').run(tag);
+          db.prepare('DELETE FROM lantern_likes WHERE tag = ? OR world_id IN (SELECT id FROM lantern_worlds WHERE tag = ?)').run(tag, tag);
+          db.prepare('DELETE FROM lantern_worlds WHERE tag = ?').run(tag);
+        }
         if (!keepNumber) db.prepare('DELETE FROM player_ids WHERE tag = ?').run(tag);
         db.prepare('UPDATE accounts SET gaming_profile = NULL, device_summary = NULL, planets = NULL WHERE tag = ?').run(tag);
         return erased;
       });
     },
+
+    // ---------- shared lantern worlds ----------
+    async saveLantern(w) {
+      return Number(db.prepare('INSERT OR IGNORE INTO lantern_worlds (id, tag, name, adult_name, number, land, stars, won, picture, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(w.id, w.tag, w.name, w.adultName ? 1 : 0, w.number, w.land, w.stars, w.won, w.picture, w.createdAt).changes) > 0;
+    },
+    async getLantern(id) { return lanterns('WHERE id = ?', id)[0] ?? null; },
+    async listLanterns(order, limit) { return lanterns(`ORDER BY ${order === 'likes' ? 'likes DESC, ' : ''}created_at DESC, id DESC LIMIT ?`, limit); },
+    async lanternsOf(tag) { return lanterns('WHERE tag = ? ORDER BY created_at DESC, id DESC', tag); },
+    async nameLantern(id, tag, name, adultName) {
+      const { changes } = db.prepare('UPDATE lantern_worlds SET name = ?, adult_name = ? WHERE id = ? AND tag = ?').run(name, adultName ? 1 : 0, id, tag);
+      return changes ? lanterns('WHERE id = ?', id)[0] ?? null : null;
+    },
+    async deleteLantern(id, tag) {
+      return tx(() => {
+        if (!db.prepare('SELECT 1 FROM lantern_worlds WHERE id = ? AND tag = ?').get(id, tag)) return false;
+        db.prepare('DELETE FROM lantern_likes WHERE world_id = ?').run(id);
+        db.prepare('DELETE FROM lantern_worlds WHERE id = ?').run(id);
+        return true;
+      });
+    },
+    async likeLantern(id, tag, on) {
+      return tx(() => {
+        if (!on) db.prepare('DELETE FROM lantern_likes WHERE world_id = ? AND tag = ?').run(id, tag);
+        else db.prepare('INSERT OR IGNORE INTO lantern_likes (world_id, tag) SELECT id, ? FROM lantern_worlds WHERE id = ?').run(tag, id);
+        return lanterns('WHERE id = ?', id)[0]?.likes ?? null;
+      });
+    },
+    async lanternLikesOf(tag) { return db.prepare('SELECT world_id FROM lantern_likes WHERE tag = ? ORDER BY world_id').all(tag).map((r) => String(r.world_id)); },
 
     async issueInvite(owner, playerNumber, invite) {
       // Unknown or ambiguous numbers produce an unredeemable board. The sender

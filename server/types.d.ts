@@ -88,14 +88,28 @@ export interface Report {
   decidedAt: string | null;
 }
 // What happened to a reported item: hidden by reports until the owner looks, then kept or removed by his decision.
+// A shared lantern world is flagged as sensitive instead of hidden, and stays to be seen.
 export interface Moderation {
   kind: 'world' | 'name';
   target: string;
-  state: 'hidden' | 'kept' | 'removed';
+  state: 'hidden' | 'flagged' | 'kept' | 'removed';
   since: string;
   statement: string | null; // the owner's reasons, for a decision
 }
 export interface ReportQuery { status?: 'open' | 'kept' | 'removed'; limit?: number }
+
+// A finished lantern game that a signed-in adult shared. The server worked out everything but the number.
+export interface LanternWorld {
+  id: string; // W-ABCD2345, made from the game itself
+  tag: string; // whose it is, never shown
+  name: string | null; // its maker's name for it
+  adultName: boolean; // that name is 18+: others get a made-up one until they ask for sensitive content
+  number: number; // the world it began with
+  land: number; stars: number; won: number;
+  picture: string; // its finished ground, 64 by 64, one digit a square
+  createdAt: string;
+  likes: number;
+}
 
 // ---------- totals ----------
 export interface LeaderRow { tag: string; wins: number; games: number; publicName: string | null; userId: string | null }
@@ -130,6 +144,18 @@ export interface Store {
   saveDeviceSummary(accountId: string, tag: string, summary: DeviceSummary | null): Promise<void>;
   /** Replace the private list of named planets for this account. */
   savePlanets(accountId: string, tag: string, planets: SavedPlanet[]): Promise<void>;
+  /** False when this very game is already shared. */
+  saveLantern(w: LanternWorld): Promise<boolean>;
+  getLantern(id: string): Promise<LanternWorld | null>;
+  listLanterns(order: 'new' | 'likes', limit: number): Promise<LanternWorld[]>;
+  lanternsOf(tag: string): Promise<LanternWorld[]>; // newest first
+  /** Names a player's own world, or takes its name away with null. The world then; null when it is not theirs. */
+  nameLantern(id: string, tag: string, name: string | null, adultName: boolean): Promise<LanternWorld | null>;
+  /** Takes a player's own world back, with every like it had. */
+  deleteLantern(id: string, tag: string): Promise<boolean>;
+  /** One like for each account. How many there are then; null when there is no such world. */
+  likeLantern(id: string, tag: string, on: boolean): Promise<number | null>;
+  lanternLikesOf(tag: string): Promise<string[]>;
   issueInvite(owner: Account, playerNumber: string, invite: Invite & { digest: string }): Promise<void>;
   revokeInvite(owner: Account, digest?: string): Promise<void>;
   acceptInvite(owner: Account, digest: string, now: () => Date): Promise<Invite | null>;
@@ -248,7 +274,10 @@ export type ReportDoc = {
 };
 export type ModerationDoc = { kind: string; target: string; state: string; since: string; statement?: string | null };
 
+export type LanternDoc = { id: string; tag: string; name: string | null; adult_name: boolean; number: number; land: number; stars: number; won: number; picture: string; created_at: string; likes: number };
+
 export interface Collections {
+  lantern_worlds: LanternDoc; lantern_likes: { world_id: string; tag: string };
   arcade_scores: Record<string, number>;
   invites: InviteDoc;
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;

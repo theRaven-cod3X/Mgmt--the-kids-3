@@ -5,7 +5,7 @@ import { BADGES, isFacts } from './traits.js';
 import { MAX_LEVEL, sizes } from './life.js';
 import { RULES } from './governance.js';
 import { ballotShapes } from './ballot.js';
-import { REPORT_REF, REPORT_STATUSES } from './reports.js';
+import { LANTERN_ID, REPORT_REF, REPORT_STATUSES } from './reports.js';
 import { validScore, isScoreGame, scoreFromEntry } from './game-scores.js';
 import { MOST_PLANETS, readPlanet } from './saved-planets.js';
 import { validInviteId, isInviteBoard } from './invite-code.js';
@@ -43,7 +43,7 @@ import { validInviteId, isInviteBoard } from './invite-code.js';
  * @typedef {{ mosaics: Mosaic[], next: string | null }} MosaicPage
  * @typedef {{ enabled: boolean, active: boolean, day: string, remaining: number, limit?: number, granted?: boolean, canGrant?: boolean }} PipCredits
  * @typedef {{ remaining?: number, fallback?: boolean, moderated?: 'care' | 'unkind', reply?: string | null, topic?: string, next?: string, voiceless?: { until: string | null } }} PipReply
- * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean, firebaseAuth?: boolean }} ServerConfig
+ * @typedef {{ turnstileSiteKey: string | null, googleClientId: string | null, accountsRequired: boolean, firebaseAuth?: boolean, sharedWorlds?: true }} ServerConfig
  * @typedef {{ verdict: string, proof: string | null }} HumanVerdict
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
  * @typedef {{ code: string, expiresAt: string }} AppCode A one-time code for the Android app (server/app-link.js)
@@ -201,7 +201,8 @@ export const SHAPES = {
     (w.receipt === undefined || (w.root !== null && isDayReceipt(w.receipt)))),
   saved: (a) => isMosaic(a) && isObject(a) && text(a.deleteToken) && TOKEN.test(/** @type {string} */ (a.deleteToken)) && textOrNull(a.pip, 400) && (a.facts === undefined || isFacts(a.facts)),
   page: (a) => isObject(a) && Array.isArray(a.mosaics) && a.mosaics.length <= 50 && a.mosaics.every(isMosaic) && textOrNull(a.next, 64),
-  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.firebaseAuth === undefined || a.firebaseAuth === true),
+  config: (a) => isObject(a) && textOrNull(a.turnstileSiteKey, 200) && textOrNull(a.googleClientId, 200) && typeof a.accountsRequired === 'boolean' && (a.sharedWorlds === undefined || a.sharedWorlds === true) && (a.firebaseAuth === undefined || a.firebaseAuth === true),
+  lantern: (a) => isObject(a) && text(a.id, 10) && LANTERN_ID.test(/** @type {string} */ (a.id)),
   verdict: (a) => isObject(a) && ['possibly-human', 'unverified', 'ai', 'unchecked'].includes(/** @type {string} */ (a.verdict)) && textOrNull(a.proof, 200),
   signIn: (a) => isObject(a) && text(a.session) && SESSION.test(/** @type {string} */ (a.session)) && text(a.expiresAt, 40) && text(a.tag) && PLAYER_TAG.test(/** @type {string} */ (a.tag))
     && text(a.userId) && PLAYER_NUMBER.test(/** @type {string} */ (a.userId)) && text(a.human, 20) && typeof a.created === 'boolean'
@@ -453,6 +454,9 @@ export const api = {
   savePlanet: (session, { seed, name }) => checked(call('/account/planets', { ...membership, method: 'PUT', headers: bearer(session), body: JSON.stringify({ seed, name }) }), 'planets'),
   /** @type {(session: string, seed: string) => Promise<{ planets: import('./saved-planets.js').SavedPlanet[] }>} */
   removePlanet: (session, seed) => checked(call('/account/planets?seed=' + encodeURIComponent(seed), { ...membership, method: 'DELETE', headers: bearer(session) }), 'planets'),
+  // A finished lantern game, shared on purpose. The server plays it again and keeps only what comes of it.
+  /** @type {(session: string, game: NonNullable<ReturnType<typeof import('./world-seed.js').gameAsText>>) => Promise<{ id: string }>} */
+  shareLantern: (session, game) => checked(call('/community/worlds', { ...membership, method: 'POST', headers: bearer(session), body: JSON.stringify({ adult: true, ...game }) }), 'lantern'),
   /** @type {(session: string, signal?: AbortSignal) => Promise<{ worlds: NftWorld[] }>} */
   nftProfile: (session, signal) => privateRead('/account/nft-profile', 'nftProfile', session, signal, undefined, 60000),
   /** @type {(session: string) => Promise<{ changed: number }>} */
