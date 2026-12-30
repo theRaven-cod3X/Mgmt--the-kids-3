@@ -199,6 +199,15 @@
     <ul class="vn-languages" id="doorstep-languages" translate="no" role="radiogroup" aria-labelledby="doorstep-line"></ul>
     <div class="doorstep-go"><button type="button" id="doorstep-play" translate="no">Play</button></div>
   </section>
+  <section class="crew doorstep tw:relative tw:justify-self-center tw:min-w-0" id="welcome" aria-labelledby="welcome-back" hidden>
+    <h2 class="ask bubble" id="welcome-back" tabindex="-1">Welcome back</h2>
+    <p class="doorstep-line">Shall we fly straight to Earth?</p>
+    <div class="doorstep-go"><button type="button" id="welcome-fly">Fly to Earth</button></div>
+    <div class="tools tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:sm:gap-4">
+      <button class="text-action" id="welcome-build" type="button">Build the rocket</button>
+      <button class="text-action" id="welcome-crew" type="button" hidden>Who’s flying?</button>
+    </div>
+  </section>
   <section class="workshop tw:relative tw:justify-self-center tw:min-w-0" id="workshop" aria-labelledby="plan" hidden>
     <h2 class="ask" id="plan" tabindex="-1">Help Pip build the <strong>Nikola Tesla</strong></h2>
     <div class="work-order">

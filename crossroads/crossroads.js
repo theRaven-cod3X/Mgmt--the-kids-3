@@ -8,6 +8,7 @@ import { doorstep } from './doorstep.js';
 import { keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 import { passportSteps, starsOf } from './passport-steps.js';
 import { openDesk } from './passport-desk.js';
+import { ageToTrust, nameWords } from './passport-core.js';
 import { showStarAnimal } from './star-animal.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
@@ -64,7 +65,7 @@ const larger = new URLSearchParams(location.search).get('slow') === '1';
 const sized = (/** @type {string} */ href) => larger ? largerLink(href) : href;
 const COUNT = 5; // Pip counts down from five.
 const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
-const skip=$('skip'), atHome=$('doorstep');
+const skip=$('skip'), atHome=$('doorstep'), greeting=$('welcome');
 const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
@@ -132,7 +133,9 @@ function markStage(/** @type {number} */ n) {
 }
 function stage(/** @type {number} */ n) {
   if (n===1) built=false;
-  atHome.hidden=n!==0;
+  const known=n===0 && welcome();
+  atHome.hidden=n!==0 || known;
+  greeting.hidden=!known;
   document.body.classList.toggle('at-home',n===0);
   if (n) closeDoor?.();
   $('workshop').hidden=n!==1;
@@ -148,6 +151,26 @@ function stage(/** @type {number} */ n) {
   landing.hidden=n!==3;
   markStage(n);
 }
+/** Pip knows the pilot whose passport is kept here: he greets them by their made-up name and offers the flight at once.
+ * @returns {boolean} whether there is such a pilot */
+function welcome() {
+  const kept=keptPassport();
+  if (!kept) return false;
+  $('welcome-back').textContent=`Welcome back, ${nameWords(kept.passport.name)}!`;
+  $('welcome-crew').hidden=keptPilots().pilots.length<2;
+  return true;
+}
+// The pilot's own tap starts this flight, with the rocket built and without the six questions. It goes where the younger
+// of the passport's and the device's age groups may go.
+$('welcome-fly').addEventListener('click',()=>{
+  const age=ageToTrust(keptAge(),keptPassport()?.passport.age), index=PATHS.findIndex((p)=>p.key===age);
+  if (index<0) { chooseCrew(); return; }
+  built=true;
+  fly(index,true);
+});
+$('welcome-build').addEventListener('click',()=>$('rebuild').click());
+// Another pilot of the family takes the seat in the passport menu, with their own PIN.
+$('welcome-crew').addEventListener('click',()=>{ const pass=document.querySelector('.vn-avatar'); if (pass instanceof HTMLElement) pass.click(); });
 function chooseCrew() {
   if (!location.hash || location.hash==='#build') location.hash='crew';
   else { reset(); ask.focus(); }
@@ -224,8 +247,8 @@ function openMenu(age) {
   addEventListener('hashchange',()=>setTimeout(show),{once:true});
   location.hash=age;
 }
-/** @param {number} index */
-function fly(index) {
+/** @param {number} index @param {boolean} [straight] a pilot Pip knows goes straight to the countdown */
+function fly(index,straight=false) {
   if (current>=0) return;
   stop();
   const p=PATHS[index];
@@ -244,6 +267,7 @@ function fly(index) {
   stage(3);
   landing.style.setProperty('--route-tint',p.colour);
   $('message').replaceChildren('Flying to ',aim[p.key][1]);
+  if (straight) { keepAge(p.key); launch(index); return; }
   asking=new AbortController();
   // Lift-off is when the device learns its age group (passport-store.js): with or without a passport, Pip's other
   // sites then know which places fit this device. A younger group always stays.
@@ -336,6 +360,13 @@ function waitOn(/** @type {Event | undefined} */ change=undefined) {
       aimAt(j, p.key==='adults' ? ['#adults', 'the adults path on Mars'] : ['#youngadults', 'the young adults path on Mars']);
     } else aimAt(j,stops?.[p.key] || [p.to,p.place]);
   });
+  // A pilot with a passport is greeted by name instead, also at an address with a language: that choice is made.
+  if (build && !location.hash && keptPassport()) {
+    pad.reset(calm(),false);
+    stage(0);
+    if (change) $('welcome-back').focus();
+    return;
+  }
   if (build && !location.hash && !addressLanguage()) {
     stage(0);
     closeDoor=doorstep({ question:$('how-are-you'), line:$('doorstep-line'), list:$('doorstep-languages'), play:/** @type {HTMLButtonElement} */ ($('doorstep-play')), now:document.documentElement.lang, still:calm });

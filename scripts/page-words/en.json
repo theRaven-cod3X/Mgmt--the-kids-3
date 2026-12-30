@@ -1398,6 +1398,15 @@
  "Build it again": [
   "crossroads/crossroads.js"
  ],
+ "Welcome back, {0}!": [
+  "crossroads/crossroads.js"
+ ],
+ "Shall we fly straight to Earth?": [
+  "crossroads/index.html"
+ ],
+ "Fly to Earth": [
+  "crossroads/index.html"
+ ],
  "Change age": [
   "crossroads/index.html",
   "crossroads/passport-steps.js"
@@ -8701,7 +8710,8 @@
   "crossroads/passport.js"
  ],
  "Welcome back": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/index.html"
  ],
  "Open my passport": [
   "crossroads/passport.js",

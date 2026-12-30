@@ -254,6 +254,12 @@ button { cursor: pointer; font: inherit; }
 .doorstep .bubble { position:relative; width:fit-content; max-width:100%; margin:0 auto 14px; padding:.5em .95em; border-radius:24px; background:#FFF9E6; color:#131A45; text-shadow:none; }
 .doorstep .bubble::before { content:''; position:absolute; bottom:calc(100% - 1px); left:clamp(22px,18%,84px); width:26px; height:18px; background:inherit; clip-path:polygon(0 100%,100% 100%,18% 0); }
 body.rv.rv #doorstep .bubble { font-size:min(2rem,6.9cqi); line-height:1.3; text-wrap:nowrap; white-space:nowrap; }
+/* The shell paints every heading gold, which nobody can read on Pip's white bubble. */
+body.rv.rv :is(#doorstep, #welcome) .bubble { color:#131A45; }
+/* A greeting by name may take two lines: no list moves under it. */
+body.rv.rv #welcome .bubble { font-size:min(2rem,6.9cqi); line-height:1.3; }
+#welcome .doorstep-go { position:static; }
+#welcome .tools { margin-top:10px; }
 .doorstep-line { margin:0 0 10px; color:var(--soft); font:600 1.05rem/1.25 var(--display); }
 .doorstep .vn-languages { text-align:start; hyphens:none; grid-template-columns:repeat(auto-fill,minmax(min(100%,8.4rem),1fr)); }
 .doorstep .vn-languages label { position:relative; box-sizing:border-box; min-height:50px; height:100%; padding:8px 12px; display:flex; align-items:center; gap:10px; clip-path:var(--pl-steps); background:var(--rv-card,var(--vn-sand)); cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
@@ -264,10 +270,10 @@ body.rv.rv #doorstep .bubble { font-size:min(2rem,6.9cqi); line-height:1.3; text
 .doorstep .vn-languages input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
 /* Play waits above the dock while the languages scroll behind it. */
 .doorstep-go { position:sticky; z-index:3; bottom:calc(var(--vn-hud) + 8px + env(safe-area-inset-bottom)); padding:14px 0 8px; }
-body.rv.rv #doorstep-play { display:block; width:min(100%,22rem); min-height:58px; margin:auto; padding:10px 24px 15px; border:0; border-radius:0; clip-path:var(--pl-steps); background:var(--pl-go); color:var(--pl-deep); box-shadow:inset 0 -5px 0 var(--pl-go-edge); font:850 1.25rem/1.2 Nunito,ui-rounded,system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
-body.rv.rv #doorstep-play:hover { background:var(--pl-go-lit); }
-body.rv.rv #doorstep-play:active { translate:0 2px; }
-body.rv.rv #doorstep-play:focus-visible { outline:3px solid currentColor; outline-offset:-7px; }
+body.rv.rv :is(#doorstep-play, #welcome-fly) { display:block; width:min(100%,22rem); min-height:58px; margin:auto; padding:10px 24px 15px; border:0; border-radius:0; clip-path:var(--pl-steps); background:var(--pl-go); color:var(--pl-deep); box-shadow:inset 0 -5px 0 var(--pl-go-edge); font:850 1.25rem/1.2 Nunito,ui-rounded,system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+body.rv.rv :is(#doorstep-play, #welcome-fly):hover { background:var(--pl-go-lit); }
+body.rv.rv :is(#doorstep-play, #welcome-fly):active { translate:0 2px; }
+body.rv.rv :is(#doorstep-play, #welcome-fly):focus-visible { outline:3px solid currentColor; outline-offset:-7px; }
 @media (max-width:359px) { .doorstep .vn-languages label { padding-inline:9px; gap:7px; font-size:.95rem; } }
 /* On a wide screen Pip stands left of the middle, so his words do too. */
 @media (min-width:64rem) {
@@ -279,9 +285,13 @@ body.rv.rv #doorstep-play:focus-visible { outline:3px solid currentColor; outlin
   .doorstep .vn-languages label { padding-inline:10px; gap:8px; }
   /* No room for a row above the dock: Play stands under Pip's house, beside the list, and never covers a language. */
   body.rv.rv #doorstep .bubble { margin-bottom:8px; }
-  .doorstep-go { width:36vw; margin:-48px 0 0; margin-inline-start:calc(max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) - 45vw - 12px); padding:0; }
-  body.rv.rv #doorstep-play { min-height:48px; padding:6px 18px 11px; font-size:1.1rem; }
+  #doorstep .doorstep-go { width:36vw; margin:-48px 0 0; margin-inline-start:calc(max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) - 45vw - 12px); padding:0; }
+  body.rv.rv :is(#doorstep-play, #welcome-fly) { min-height:48px; padding:6px 18px 11px; font-size:1.1rem; }
   .at-home .stage { align-self:start; height:calc(100dvh - 212px); min-height:104px; }
+  body.rv.rv #welcome .bubble { margin-bottom:4px; padding:.3em .8em; font-size:1.2rem; }
+  #welcome .doorstep-line { margin-bottom:4px; }
+  #welcome .doorstep-go { padding:0; }
+  #welcome .tools { margin-top:0; }
   .doorstep .bubble { margin-top:12px; }
   .doorstep .bubble::before { bottom:auto; top:44%; left:-17px; width:18px; height:16px; clip-path:polygon(100% 0,100% 100%,0 80%); }
 }
