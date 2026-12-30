@@ -81,7 +81,8 @@ export function birthChart(birth, wanted = {}) {
   /** Without a zone the moment may be half a day or more away. @type {{ instant: number, wall: number }[]} */
   const others = [];
   const add = (/** @type {number} */ at) => {
-    for (const instant of when(at)) others.push({ instant, wall: at });
+    // A clock never shows a time it jumps over: read what it showed at that moment.
+    for (const instant of when(at)) others.push({ instant, wall: zone ? instant + zoneOffset(zone, instant) : at });
     if (!zone) for (const shift of [-14, 12]) others.push({ instant: at + shift * HOUR, wall: at });
   };
   const instant = when(wall)[0];
@@ -114,7 +115,7 @@ export function birthChart(birth, wanted = {}) {
     for (const name of changed) notes.add(`${name}-may-differ`);
     if (changed.length) alternatives.set(key(pillars), pillars);
   };
-  if (!notes.has('clock-skipped')) others.forEach((one) => offer(read(one)));
+  others.forEach((one) => offer(read(one)));
   // The Sun crosses a boundary at a moment known to seconds, but a birth is written down to the minute.
   if (!unknown) for (const shift of [-5, 5]) {
     const near = solarMonth(instant + shift * MINUTE), here = solarMonth(instant);

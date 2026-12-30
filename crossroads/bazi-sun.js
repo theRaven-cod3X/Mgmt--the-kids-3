@@ -99,15 +99,20 @@ export const TERMS = Object.freeze(['立春 Li Chun', '雨水 Yu Shui', '惊蛰 
   '芒种 Mang Zhong', '夏至 Xia Zhi', '小暑 Xiao Shu', '大暑 Da Shu', '立秋 Li Qiu', '处暑 Chu Shu', '白露 Bai Lu', '秋分 Qiu Fen', '寒露 Han Lu', '霜降 Shuang Jiang',
   '立冬 Li Dong', '小雪 Xiao Xue', '大雪 Da Xue', '冬至 Dong Zhi', '小寒 Xiao Han', '大寒 Da Han']);
 
-/** The moment the Sun reaches a longitude nearest to a guess. @param {number} degrees @param {number} guess ms */
+/** The first millisecond at which the Sun has reached a longitude, near a guess. A period that starts there is the new one
+ * for `solarMonth` too. @param {number} degrees @param {number} guess ms */
 function reach(degrees, guess) {
+  const left = (/** @type {number} */ ms) => wrap(degrees - sunLongitude(ms) + 180) - 180;
   let at = guess;
   for (let i = 0; i < 12; i++) {
-    const off = wrap(degrees - sunLongitude(at) + 180) - 180;
+    const off = left(at);
     at += off / 360 * YEAR_DAYS * DAY;
-    if (Math.abs(off) < 1e-7) break;
+    if (Math.abs(off) < 1e-9) break;
   }
-  return Math.round(at);
+  at = Math.round(at);
+  while (left(at) > 0) at++;
+  while (left(at - 1) <= 0) at--;
+  return at;
 }
 
 /** When solar term `term` of the solar year that begins at Li Chun of `year` begins. Terms past 23 or below 0 run on

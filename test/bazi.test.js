@@ -62,6 +62,13 @@ test('the solar terms fall within half a minute of an independent ephemeris', ()
   for (const [year, term, at] of TERMS_DE421) assert.ok(Math.abs(termStart(year, term) - Date.parse(at)) < 30_000, `${year} term ${term}`);
   for (let year = 1899; year <= 2101; year += 7) for (let term = 0; term < 24; term++) assert.ok(termStart(year, term + 1) - termStart(year, term) > 14 * DAY, `${year} ${term}: the terms follow each other`);
   assert.equal(termStart(2026, 24), termStart(2027, 0));
+  // A boundary belongs to the month it begins, so a roadmap can go on from where another ended.
+  for (let year = 1900; year <= 2100; year += 4) for (let month = 0; month < 12; month++) {
+    const at = termStart(year, month * 2);
+    assert.deepEqual(solarMonth(at), { year, month }, `${year} month ${month}`);
+    assert.notDeepEqual(solarMonth(at - 1), { year, month });
+  }
+  assert.equal(yearPeriods(termStart(2029, 0), termStart(2029, 0) + DAY).length, 1);
 });
 
 test('the BaZi year turns at Li Chun: neither on 1 January nor at the Lunar New Year', () => {
@@ -95,6 +102,9 @@ test('historical zones and daylight saving: repeated, skipped and half-hour cloc
   assert.ok(skipped.uncertainty.includes('clock-skipped'));
   assert.equal(new Date(skipped.instant).toISOString(), '1987-04-05T07:30:00.000Z');
   assert.equal(skipped.hour.branch, '寅', 'the clock really showed 03:30');
+  const around = birthChart(born('1987-04-05', '02:30', { ...zone, timeAccuracy: 'approximate' }), { timeBasis: 'civil' });
+  assert.ok(around.uncertainty.includes('hour-may-differ'));
+  assert.deepEqual(around.alternatives.map((one) => one.hour?.branch), ['丑'], 'an hour earlier the clock showed 01:30');
   assert.ok(birthChart(born('1950-05-05', '12:00', { timezone: 'Europe/Prague' })).uncertainty.includes('old-timezone'));
   assert.equal(knownZone('Mars/Pip'), false);
 });
@@ -129,7 +139,7 @@ test('what is not known is said, and never made up', () => {
   const close = birthChart(born('2024-02-04', '16:25'));
   assert.ok(close.uncertainty.includes('near-solar-term') && close.uncertainty.includes('year-may-differ'));
   assert.ok(birthChart({ date: '1990-06-15', localTime: '12:00', timeAccuracy: 'exact' }).uncertainty.includes('no-timezone'));
-  for (const wrong of [born('1990-02-30', '12:00'), born('1990-02-20', '25:00'), born('1899-12-31', '12:00'), born('1990-02-20', '12:00', { timezone: 'Mars/Pip' }), born('1990-02-20', '12:00', { longitude: 200 }), born('1990-02-20', '12:00', { longitude: NaN })])
+  for (const wrong of [born('1990-02-30', '12:00'), born('1990-02-20', '25:00'), born('1899-12-31', '12:00'), born('0001-06-15', '12:00'), born('0094-06-15', '12:00'), born('1990-02-20', '12:00', { timezone: 'Mars/Pip' }), born('1990-02-20', '12:00', { longitude: 200 }), born('1990-02-20', '12:00', { longitude: NaN })])
     assert.throws(() => birthChart(/** @type {any} */ (wrong)), RangeError);
 });
 

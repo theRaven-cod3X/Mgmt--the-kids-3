@@ -30,11 +30,12 @@ export function zoneOffset(zone, ms) {
   return Date.UTC(year, month - 1, day, hour, minute, s) - second;
 }
 
-/** A date and a time as they stood on the wall, as if in Universal Time. Null when they are not real.
+/** A date and a time as they stood on the wall, as if in Universal Time. Null when they are not real, or before the year 100.
  * @param {string} date YYYY-MM-DD @param {string} time HH:MM */
 export function wallTime(date, time) {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date), t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
-  return d && t && validDate(+d[1], +d[2], +d[3]) ? Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1], +t[2]) : null;
+  // Date.UTC would read the years 1 to 99 as 1901 to 1999.
+  return d && t && +d[1] > 99 && validDate(+d[1], +d[2], +d[3]) ? Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1], +t[2]) : null;
 }
 
 /** Every moment at which a zone's clocks showed this wall time: usually one, two when clocks were put back, and none
