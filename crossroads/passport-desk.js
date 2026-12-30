@@ -63,10 +63,12 @@ export function shareCards(passport) {
   return [row, make('p', 'pass-note', 'Nothing is shared yet: the board is not open. I will ask you again before anything is sent.')];
 }
 
-/** The desk itself, without its heading. @param {import('./passport-core.js').Passport} passport @param {() => void} done */
-export function passportDesk(passport, done) {
+/** The desk itself, without its heading. @param {import('./passport-core.js').Passport} passport @param {boolean} saved
+ * false when the browser could not keep it: the kept passport is then another pilot's and is neither shown nor changed
+ * @param {() => void} done */
+export function passportDesk(passport, saved, done) {
   const desk = make('div', 'pass-desk'), pair = make('div', 'pass-pair'), said = make('p', 'pass-hello', '“Hello, Earth! This is my passport, and this is my friend’s.”'), go = make('button', 'pass-go', 'Stamp my passport');
-  const kept = keptPassport()?.passport, ways = kept ? shareCards(kept) : [];
+  const kept = saved ? keptPassport()?.passport : null, ways = kept ? shareCards(kept) : [];
   pair.append(pipPassport(), pilotPassport(passport));
   let stamped = false;
   go.addEventListener('click', () => {
@@ -92,7 +94,7 @@ export function openDesk(box, passport, signal) {
   dialog.dataset.place = 'mars';
   close.addEventListener('click', () => dialog.close());
   head.append(title, close);
-  dialog.append(head, passportDesk(passport, () => dialog.close()));
+  dialog.append(head, passportDesk(passport, true, () => dialog.close()));
   // Escape closes the desk and not the flight behind it.
   dialog.addEventListener('cancel', (event) => event.stopPropagation());
   dialog.addEventListener('close', () => { dialog.remove(); document.getElementById('home-title')?.focus({ preventScroll: true }); }, { once: true });

@@ -26,10 +26,10 @@ export function starsOf(animal) {
 /** @param {HTMLElement} panel the page's passport section
  * @param {string | null} age nothing for a pilot Pip does not know: the age in years gives the age group and the sign.
  *   An age group for a pilot who picked one by hand: no age is asked and there is no sign.
- * @param {{ done: (age: import('./passport-core.js').AgeGroup) => void, back: (how: 'visit' | 'pick') => void, rebuild?: () => void, wanted?: boolean, made?: (passport: import('./passport-core.js').Passport) => void }} options
+ * @param {{ done: (age: import('./passport-core.js').AgeGroup) => void, back: (how: 'visit' | 'pick') => void, rebuild?: () => void, wanted?: boolean, made?: (passport: import('./passport-core.js').Passport, kept: boolean) => void }} options
  *   done: on to Pip's questions and the flight, as this age group; back: pick the age group by hand, to visit without a
  *   passport or to make one; rebuild: the rocket again; wanted: the pilot has asked for a passport already;
- *   made: what follows a new passport on a page without a flight */
+ *   made: what follows a new passport on a page without a flight, and whether the browser kept it */
 export function passportSteps(panel, age, { done: onward, back, rebuild, wanted = false, made }) {
   const known = AGE_GROUPS.find((group) => group === age) || null, path = known || 'kids';
   const done = () => onward(draft.age);
@@ -265,9 +265,9 @@ export function passportSteps(panel, age, { done: onward, back, rebuild, wanted 
       let passport = addStamp(addStamp(newPassport({ lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(), age: draft.age, name: draft.name, animal: draft.animal, element: draft.element }), 'builder'), 'pilot');
       if (passport.animal !== null) passport = addStamp(passport, 'animal');
       const kept = keepPassport(passport, await lockFor(first), undefined, { add: true });
-      document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'made' }));
+      document.dispatchEvent(new CustomEvent('pip-passport', { detail: kept ? 'made' : 'unkept' }));
       first = typed = '';
-      if (made) made(passport); else ready(passport, kept);
+      if (made) made(passport, kept); else ready(passport, kept);
     }
     for (const digit of '123456789') keys.append(press(digit, () => key(digit), ''));
     keys.append(press('Clear', () => { typed = ''; said.textContent = ''; paint(); }, 'pass-wide'), press('0', () => key('0'), ''));

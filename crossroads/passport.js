@@ -224,11 +224,11 @@ function journey(age = null) {
     wanted: age !== null,
     done: start, // no passport after all
     back: (how) => how === 'visit' ? start() : askAge(),
-    made: (passport) => {
+    made: (passport, saved) => {
       keepAge(passport.age);
       const title = make('h2', 'Passport control on Earth', 'ask');
       title.tabIndex = -1;
-      maker.replaceChildren(title, passportDesk(passport, () => { const kept = keptPassport(); open(kept?.passport || passport, Boolean(kept)); }));
+      maker.replaceChildren(title, passportDesk(passport, saved, () => { const kept = saved ? keptPassport() : null; open(kept?.passport || passport, Boolean(kept)); }));
       title.focus({ preventScroll: true });
       scrollTo({ top: 0, behavior: 'instant' });
     },
@@ -261,7 +261,7 @@ function open(passport, kept = true) {
     ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
-    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), press('Forget me', () => sure(passport), 'leave'), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
+    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 
 /** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */
