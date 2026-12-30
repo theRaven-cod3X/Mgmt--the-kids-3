@@ -81,11 +81,12 @@ test('a site that holds an age group goes by the younger one, until a passport i
 
 test('a boarding pass carries only known values, and never the PIN, the stamps or any text', () => {
   const passport = addStamp(newPassport({ lang: 'cs', age: 'teens', name: [3, 7], animal: 4, element: 'water', look: 'cream' }), 'pilot');
-  const hash = packPass(passFor(passport, 2));
+  const hash = packPass(passFor(passport, 'teens'));
   assert.match(hash, /^#pass-[A-Za-z0-9_-]+$/);
-  assert.deepEqual(readPass(hash), { age: 'teens', lang: 'cs', animal: 4, element: 'water', name: [3, 7], look: 'cream', tune: 2 });
-  const sly = '#pass-' + Buffer.from(JSON.stringify({ age: 'kids', lang: 'en', name: 'Anna Example', note: '<script>', pin: '1234', stamps: ['pilot'], tune: 99, born: '2012-05-14' })).toString('base64url');
-  assert.deepEqual(readPass(sly), { age: 'kids', lang: 'en' });
+  assert.deepEqual(readPass(hash), { age: 'teens', animal: 4, name: [3, 7] });
+  assert.deepEqual(JSON.parse(Buffer.from(hash.slice(6), 'base64url').toString()), { age: 'teens', animal: 4, name: [3, 7] }, 'the element, which with the animal tells the birth year, is not even in the address');
+  const sly = '#pass-' + Buffer.from(JSON.stringify({ age: 'kids', lang: 'en', element: 'water', name: 'Anna Example', note: '<script>', pin: '1234', stamps: ['pilot'], tune: 99, born: '2012-05-14' })).toString('base64url');
+  assert.deepEqual(readPass(sly), { age: 'kids' });
   for (const bad of ['', '#pass-', '#pass-###', '#view-kids', '#pass-' + Buffer.from('{"age":"seniors"}').toString('base64url'), '#pass-' + Buffer.from('[1]').toString('base64url'), '#pass-' + 'A'.repeat(401)]) {
     assert.equal(readPass(bad), null, bad.slice(0, 20));
   }
@@ -524,7 +525,7 @@ test('a pilot’s own badge is 64 cells kept with the passport, and it never lea
   assert.equal(keptOne(box)?.passport.mark, 'ff000000000000ff');
   assert.equal(recordFor(withMark(newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), 'ff000000000000ff'))?.name, 'Comet Otter');
   assert.ok(!('mark' in /** @type {object} */ (recordFor(withMark(newPassport({ lang: 'en', age: 'adults', name: [0, 0] }), 'ff000000000000ff')))));
-  assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-core.js', import.meta.url), 'utf8').split('export function packPass')[1].split('export function readPass')[0], /mark/);
+  assert.deepEqual(readPass(packPass(passFor(withMark(passport, 'ff000000000000ff'), 'kids'))), { age: 'kids', name: [0, 0] }, 'nor in the boarding pass');
 });
 
 import { withMet } from '../crossroads/passport-core.js';
@@ -596,4 +597,34 @@ test('the visitors’ board is for grown-ups only, shows only what was ticked, a
   const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), part = page.split('function board(')[1].split('\nfunction ')[0];
   assert.doesNotMatch(part, /fetch\(|sendBeacon|XMLHttpRequest|localStorage|Kept\(|keepPassport/);
   assert.match(part, /go\.disabled = !BOARD_OPEN/);
+});
+
+// ---------- the boarding pass to the garden and the workshop ----------
+import { landPass } from '../crossroads/navigation.js';
+
+test('only the garden and the workshop get the animal and the made-up name, and only when they ask', () => {
+  const passport = newPassport({ lang: 'cs', age: 'adults', name: [3, 7], animal: 4, element: 'water' });
+  const ask = (/** @type {string} */ to, pass = '&pass=1') => '?to=' + encodeURIComponent(to) + pass;
+  for (const host of ['malign.me', 'malign.tech']) {
+    const back = new URL(ageAnswer(ask(`https://${host}/#games`), 'kids', passport) || '');
+    assert.equal(back.host, host);
+    assert.deepEqual(landPass(back.hash), { hash: '#pip-age-kids~games', pass: packPass({ age: 'kids', animal: 4, name: [3, 7] }) }, 'the age group is the one the device keeps, not the passport’s');
+    assert.equal(ageAnswer(ask(`https://${host}/`, ''), 'kids', passport), `https://${host}/#pip-age-kids`, 'an older copy of the site gets the answer it knows');
+    assert.equal(ageAnswer(ask(`https://${host}/`), 'kids', null), `https://${host}/#pip-age-kids`, 'just visiting');
+    assert.equal(ageAnswer(ask(`https://${host}/`), null, passport), `https://${host}/#pip-age-none`);
+    assert.equal(ageAnswer(ask(`https://${host}/#pass-abc`), 'kids', null), `https://${host}/#pip-age-kids`, 'an old pass is not carried along');
+  }
+  for (const host of PIP_HOSTS.filter((one) => !['malign.me', 'malign.tech'].includes(one)))
+    assert.equal(ageAnswer(ask(`https://${host}/`), 'adults', passport), `https://${host}/#pip-age-adults`, host);
+  assert.equal(ageAnswer(ask('https://example.com/'), 'adults', passport), null);
+});
+
+test('an arriving pass is read as the plain age answer, a pass without an animal still names its pilot, and anything else is left alone', () => {
+  assert.deepEqual(landPass(packPass({ age: 'teens', name: [0, 0] }) + '~landed-0'), { hash: '#pip-age-teens~landed-0', pass: packPass({ age: 'teens', name: [0, 0] }) });
+  assert.deepEqual(passFor({ animal: null, name: [0, 0] }, 'teens'), { age: 'teens', name: [0, 0] });
+  for (const hash of ['', '#games', '#pip-age-kids~games', '#pass-zzz', '#pass-']) assert.deepEqual(landPass(hash), { hash, pass: '' });
+  const wide = '#pass-' + Buffer.from(JSON.stringify({ age: 'kids', animal: 12, name: [NAME_FIRST.length, 0] })).toString('base64url');
+  assert.deepEqual(readPass(wide), { age: 'kids' }, 'places outside the lists are dropped');
+  const here = 'https://malign.me/';
+  assert.equal(profileHop({ hash: '', kept: null, asked: false, here, adults: false, pass: true }).go, AGE_ANSWER + '?to=' + encodeURIComponent(here) + '&pass=1');
 });

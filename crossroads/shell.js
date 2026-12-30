@@ -9,7 +9,7 @@ import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, marsTopic, profileHop, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { AGES, MATCH, marsTopic, landPass, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -72,19 +72,24 @@ const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try
 // the visitor goes to malign.io/age-answer.html and straight back, with the answer after the #. A device with no
 // profile is sent to malign.io to finish it. On the grown-ups' bookshop a young device goes back to Mars before the
 // page shows. malign.io hears the page alone: its query and # wait on this device, and are back in the address before
-// anything below reads it. Only on the real sites and online; a browser that keeps nothing is never sent anywhere.
+// anything below reads it. The garden and the workshop also bring back the boarding pass: the pilot's animal and
+// made-up name, kept here (pip.pass) until the next answer, and they ask again after a landing from Mars. Only on the real sites and online; a browser that keeps nothing is never sent anywhere.
 const PROFILE_HOSTS = ['malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech'];
 // A search engine's reader keeps nothing and would be sent to malign.io from every page, so it reads the page as it is.
 // Cubot is a make of phone, not a reader.
 const reader = /(?:^|[^u])bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent);
 if (!reader && (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname)))) {
-  const today = new Date().toISOString().slice(0, 10), asked = saved('pip.asked') === today;
-  const hop = profileHop({ hash: location.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop });
+  const today = new Date().toISOString().slice(0, 10), carries = /^malign\.(?:me|tech)$/.test(location.hostname);
+  // A pilot who lands from Mars may have made, changed or forgotten a passport there a moment ago: ask again.
+  const asked = saved('pip.asked') === today && !(carries && /^#landed-0\b/.test(location.hash));
+  const landed = carries ? landPass(location.hash) : { hash: location.hash, pass: '' };
+  const hop = profileHop({ hash: landed.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop, pass: carries });
   keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
   if (hop.keep !== null) keep(hop.keep, 'pip.age');
   if (hop.clean) {
     history.replaceState(null, '', location.pathname + (saved('pip.place') || location.search + hop.back));
     keep('', 'pip.place');
+    keep(landed.pass, 'pip.pass');
   }
   if (hop.go && navigator.onLine !== false && saved('pip.asked') === today) {
     if (!hop.clean) keep(location.search + location.hash, 'pip.place'); // until the answer is back, a moment later
@@ -181,7 +186,14 @@ if (location.hostname.replace(/^www\./, '') === 'malign.io' || location.pathname
   menu.src = 'passport-menu.js';
   document.head.append(menu);
 }
-const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
+// In the garden and the workshop the pilot who came with a boarding pass is greeted by it: the animal on the passport
+// button, and the made-up name in the bar at the top.
+const pilot = readPass(saved('pip.pass') || '');
+if (pilot && native) {
+  /** @type {HTMLElement} */ (avatarButton.firstChild).textContent = pilot.animal === undefined ? '🛸' : ['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖'][pilot.animal];
+}
+const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]]),
+  ...(pilot?.name && native ? [' ', el('span', { class: 'vn-traveller', translate: 'no', dir: 'ltr' }, [nameWords(pilot.name)])] : [])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact, flagButton, xmasButton, themeButton, avatarButton]),

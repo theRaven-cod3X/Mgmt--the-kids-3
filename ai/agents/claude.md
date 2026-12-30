@@ -513,3 +513,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `field()` in `world-rules.js` knows every square life has been on (`seen`) and who came first to a watched one (`met`), also over the generations it leaves out. So a run that is skipped lights the same lanterns as one that is watched.
 - An 8 by 8 start that fills the board by itself (the Ox) loses a few squares, or its lanterns would light without a drawing.
 - Measured: patterns laid by chance light all lanterns of a board in 0 to 5 of 100 rounds from 32 squares on; a program that aims needs less than half of the squares.
+
+## The boarding pass (30 Dec 2026)
+- The pass and the made-up names live in `navigation.js`, not in a file of their own: the hosting rules serve listed files only, and a missing import would stop the whole shell.
+- malign.io answers with a pass only when asked (`&pass=1`). A cached older garden would not understand `#pass-…` and would ask again for ever.
+- The first tab of the garden and the workshop hides `.play-intro`, so anything a pilot must see there belongs in the bar.
+- `node scripts/check-pass.cjs [folder]` flies the whole trip with three separate addresses in Chromium.
+- Open: an animal with a young age group still hints at a birth year. The owner decides whether that is fine between the three sites.

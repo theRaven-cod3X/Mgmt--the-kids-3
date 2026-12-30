@@ -5,6 +5,10 @@
 // The marker and the boarding pass name no person and carry no number of their own: they say an age group, never who.
 // No DOM, no storage and no network here: the page that uses this decides where to keep what these functions return.
 import { animalIndex, lunarNewYear, validDate } from './zodiac-calendar.js';
+import { NAME_FIRST, NAME_SECOND, isAnimal, isName, nameWords, packPass, passFor, readPass } from './navigation.js';
+
+// The made-up names and the boarding pass live in navigation.js, which the garden and the workshop have as well.
+export { NAME_FIRST, NAME_SECOND, nameWords, packPass, passFor, readPass };
 
 export const AGE_GROUPS = /** @type {const} */ (['kids', 'teens', 'youngadults', 'adults']);
 export const ELEMENTS = /** @type {const} */ (['wood', 'fire', 'earth', 'metal', 'water']);
@@ -19,17 +23,11 @@ export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', '
 /** @typedef {typeof AGE_GROUPS[number]} AgeGroup */
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
-/** A made-up name is two places in the lists below, never typed text. @typedef {[number, number]} Name */
+/** @typedef {import('./navigation.js').Name} Name */
 /** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], stamps: Stamp[] }} Passport */
-/** What flies from one of Pip's sites to the next, after the # of a link. @typedef {{ age: AgeGroup, lang?: string, animal?: number, element?: Element, name?: Name, look?: typeof LOOKS[number], tune?: number }} Pass */
-
-// Pip's made-up names: a sky word and a small animal. 16 × 16 names, so a name tells nothing about a person.
-export const NAME_FIRST = Object.freeze(['Comet', 'Meteor', 'Lunar', 'Solar', 'Starry', 'Cosmic', 'Misty', 'Sunny', 'Frosty', 'Cloudy', 'Breezy', 'Golden', 'Silver', 'Sparkly', 'Dreamy', 'Quiet']);
-export const NAME_SECOND = Object.freeze(['Otter', 'Fox', 'Owl', 'Hedgehog', 'Seal', 'Robin', 'Badger', 'Squirrel', 'Turtle', 'Dolphin', 'Sparrow', 'Lynx', 'Beaver', 'Heron', 'Mole', 'Stork']);
 
 const isAge = (/** @type {unknown} */ value) => AGE_GROUPS.includes(/** @type {AgeGroup} */ (value));
 const isElement = (/** @type {unknown} */ value) => ELEMENTS.includes(/** @type {Element} */ (value));
-const isAnimal = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) < 12;
 const isLang = (/** @type {unknown} */ value) => typeof value === 'string' && /^[a-z]{2}$/.test(value);
 /** What the star animal beside Pip wears. A choice for fun; it says nothing about its pilot. */
 export const WEARS = /** @type {const} */ (['none', 'hat', 'crown', 'star', 'heart']);
@@ -45,8 +43,6 @@ export const markCells = (mark) => [...(isMark(mark) ? mark : NO_MARK)].flatMap(
 export const markOf = (cells) => Array.from({ length: 16 }, (_, i) => [8, 4, 2, 1].reduce((sum, bit, j) => sum + (cells[i * 4 + j] ? bit : 0), 0).toString(16)).join('');
 const isCover = (/** @type {unknown} */ value) => COVERS.includes(/** @type {typeof COVERS[number]} */ (value));
 const isLook = (/** @type {unknown} */ value) => LOOKS.includes(/** @type {typeof LOOKS[number]} */ (value));
-/** @param {unknown} value @returns {value is Name} */
-const isName = (value) => Array.isArray(value) && value.length === 2 && value.every((n) => Number.isInteger(n) && n >= 0 && n < 16);
 
 /** Under 13, 13 to 17, 18 to 24, 25 and over. @param {number} years whole years @returns {AgeGroup | null} */
 export function ageGroupFor(years) {
@@ -71,16 +67,13 @@ export function fromBirthDate(year, month, day, today) {
   return { animal, element: ELEMENTS[Math.floor((((lunar - 4) % 10) + 10) % 10 / 2)], age };
 }
 
-/** @param {Name} name */
-export const nameWords = (name) => `${NAME_FIRST[name[0]]} ${NAME_SECOND[name[1]]}`;
-
 /** Three names to choose from. @param {() => number} [random] a number from 0 up to 1 @returns {Name[]} */
 export function suggestNames(random = Math.random) {
   /** @type {Name[]} */
   const out = [];
   while (out.length < 3) {
     /** @type {Name} */
-    const name = [Math.floor(random() * 16) % 16, Math.floor(random() * 16) % 16];
+    const name = [Math.floor(random() * NAME_FIRST.length) % NAME_FIRST.length, Math.floor(random() * NAME_SECOND.length) % NAME_SECOND.length];
     if (!out.some((one) => one[0] === name[0] || one[1] === name[1])) out.push(name);
   }
   return out;
@@ -212,46 +205,6 @@ export function ageToTrust(held, arriving, unlocked = false) {
   return unlocked ? b : AGE_GROUPS[Math.min(AGE_GROUPS.indexOf(a), AGE_GROUPS.indexOf(b))];
 }
 
-const PASS = /^#pass-([A-Za-z0-9_-]{1,400})$/;
-const toUrl = (/** @type {string} */ text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const fromUrl = (/** @type {string} */ text) => atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-
-/** The fragment that carries a visitor to the next site. It is never sent to a server. The PIN and the stamps stay behind.
- * @param {Pass} pass @returns {string} */
-export function packPass(pass) {
-  const safe = readPass('#pass-' + toUrl(JSON.stringify(pass)));
-  if (!safe) throw new RangeError('A boarding pass needs an age group.');
-  return '#pass-' + toUrl(JSON.stringify(safe));
-}
-
-/** Read an arriving boarding pass. Only known fields with known values pass: no text of any kind can ride along.
- * @param {string} hash location.hash @returns {Pass | null} */
-export function readPass(hash) {
-  const found = PASS.exec(hash);
-  if (!found) return null;
-  /** @type {Record<string, unknown>} */
-  let raw;
-  try { raw = JSON.parse(fromUrl(found[1])); } catch { return null; }
-  if (!raw || typeof raw !== 'object' || !isAge(raw.age)) return null;
-  /** @type {Pass} */
-  const pass = { age: /** @type {AgeGroup} */ (raw.age) };
-  if (isLang(raw.lang)) pass.lang = /** @type {string} */ (raw.lang);
-  if (isAnimal(raw.animal) && isElement(raw.element)) { pass.animal = /** @type {number} */ (raw.animal); pass.element = /** @type {Element} */ (raw.element); }
-  if (isName(raw.name)) pass.name = [raw.name[0], raw.name[1]];
-  if (isLook(raw.look)) pass.look = /** @type {typeof LOOKS[number]} */ (raw.look);
-  if (Number.isInteger(raw.tune) && /** @type {number} */ (raw.tune) >= 0 && /** @type {number} */ (raw.tune) < 16) pass.tune = /** @type {number} */ (raw.tune);
-  return pass;
-}
-
-/** @param {Passport} passport @param {number} [tune] the tune that is playing, if any @returns {Pass} */
-export function passFor(passport, tune) {
-  /** @type {Pass} */
-  const pass = { age: passport.age, lang: passport.lang, name: passport.name, look: passport.look };
-  if (passport.animal !== null && passport.element) { pass.animal = passport.animal; pass.element = passport.element; }
-  if (tune !== undefined) pass.tune = tune;
-  return pass;
-}
-
 // The PIN: four digits. Only a salted, slow fingerprint of it is kept, so the digits are not readable on the device.
 // It keeps family out of each other's passports. It is not a safe against someone who knows the browser's tools.
 const ROUNDS = 100_000;
@@ -288,14 +241,22 @@ export async function opens(pin, kept) {
 /** Pip's own sites: the only places malign.io tells the age group to. */
 export const PIP_HOSTS = ['malign.io', 'malign.me', 'malign.tech', 'malign.shop', 'shop.malign.me', 'shop.malign.tech', 'gameoflife.digital', 'shop.gameoflife.digital'];
 
+/** The garden and the workshop: the only two places that are also told the pilot's animal and made-up name, when they ask. */
+export const PASS_HOSTS = ['malign.me', 'malign.tech'];
+
 /** Where malign.io sends the visitor back to, with the age group it keeps. Null for any address that is not Pip's.
- * @param {string} search the answer page's own query (?to=…) @param {string | null} kept @returns {string | null} */
-export function ageAnswer(search, kept) {
+ * The garden and the workshop ask for the boarding pass (&pass=1): with a passport on the device they get the animal and
+ * the made-up name too. The age group is always the one the device keeps, never the passport's own, so it stays the youngest's.
+ * @param {string} search the answer page's own query (?to=…) @param {string | null} kept
+ * @param {Passport | null} [passport] the flying pilot's @returns {string | null} */
+export function ageAnswer(search, kept, passport = null) {
+  const asked = new URLSearchParams(search);
   let to;
-  try { to = new URL(new URLSearchParams(search).get('to') || ''); } catch { return null; }
+  try { to = new URL(asked.get('to') || ''); } catch { return null; }
   if (to.protocol !== 'https:' || !PIP_HOSTS.includes(to.hostname) || to.username || to.password || to.port) return null;
   // The place on the page the visitor was going to (#games) rides along after a ~, so the hop loses nothing.
   const was = /^#([\w-]{1,60})$/.exec(to.hash)?.[1];
-  to.hash = 'pip-age-' + (AGE_GROUPS.some((age) => age === kept) ? kept : 'none') + (was && !was.startsWith('pip-age-') ? '~' + was : '');
+  const age = AGE_GROUPS.find((one) => one === kept), place = was && !/^(?:pip-age|pass)-/.test(was) ? '~' + was : '';
+  to.hash = (age && passport && asked.get('pass') === '1' && PASS_HOSTS.includes(to.hostname) ? packPass(passFor(passport, age)) : 'pip-age-' + (age || 'none')) + place;
   return to.href;
 }

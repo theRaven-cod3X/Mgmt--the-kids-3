@@ -1144,6 +1144,9 @@ body.vn-young-device :is([data-age="youngadults"], [data-age="adults"], [data-gr
 .vn-pp-go:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .vn-pp-none { margin: 14px 0 0; text-align: center; }
 .vn-avatar { text-decoration: none; }
+/* The pilot who came with a boarding pass, in the bar of the garden and the workshop. */
+.vn-traveller { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #FFCE63; font: 600 .86rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; letter-spacing: 0; }
+@media (max-width: 430px) { .vn-names:has(.vn-traveller) .vn-status { display: none; } }
 .vn-pp-stamps li > a { display: grid; justify-items: center; gap: 4px; color: inherit; text-decoration: none; }
 .vn-pp-stamps li > a > span:first-child { display: grid; place-items: center; width: 46px; height: 46px; border: 2px dashed currentColor; border-radius: 50%; font-size: 1.35rem; filter: grayscale(1); }
 .vn-pp-stamps li:has(> a) { opacity: .72; }
