@@ -42,7 +42,11 @@ export function createVisitorsBoard({ open, store, accounts, nicknames, hiddenNo
    * @returns {Promise<VisitorCard[]>} */
   async function cards() {
     const { names } = await hiddenNow();
-    return (await store.visitorCards(2 * VISITORS_SHOWN)).filter((card) => card.name === null || !names.has(nameKey(card.name))).slice(0, VISITORS_SHOWN).map(shown);
+    // Hidden cards take places in the storage too: read further down until the board is full or there are no more.
+    for (let limit = 2 * VISITORS_SHOWN; ; limit *= 2) {
+      const found = await store.visitorCards(limit), seen = found.filter((card) => card.name === null || !names.has(nameKey(card.name)));
+      if (seen.length >= VISITORS_SHOWN || found.length < limit) return seen.slice(0, VISITORS_SHOWN).map(shown);
+    }
   }
   /** @param {unknown} asked @returns {Promise<{ name: string } | { reason: string }>} */
   async function checked(asked) {
@@ -51,7 +55,9 @@ export function createVisitorsBoard({ open, store, accounts, nicknames, hiddenNo
     if (saysYoung(name, now().getUTCFullYear())) return { reason: 'young' };
     if ((await hiddenNow()).names.has(nameKey(name))) return { reason: 'reported' };
     const verdict = await nicknames.check(name);
-    return verdict.ok ? { name } : { reason: verdict.reason || 'rude' };
+    if (!verdict.ok) return { reason: verdict.reason || 'rude' };
+    // It shortens a long name before it reads it. Only a name that was read whole goes on the board.
+    return verdict.name === name ? { name } : { reason: 'long' };
   }
 
   return {

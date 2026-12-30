@@ -7,6 +7,7 @@ import { VISITOR_STAMPS, VISITOR_STARS, factsFrom, readFacts, saysYoung, suggest
 import { createServer } from '../server/server.js';
 import { createFirestoreClient } from '../server/firestore-rest.js';
 import { createFirestoreStore } from '../server/storage/firestore.js';
+import { visitorKeyOf } from '../server/storage/visitor-cards.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { memoryFirestore, startFakeFirestore } from './support/fake-firestore.js';
 import { pipOptions, pipSignIn } from './support/pip-session.js';
@@ -114,6 +115,10 @@ test('a username is checked: its shape, kindness, the game’s own names, contac
     assert.equal(said.reason, reason, name);
     assert.ok(visitorName(said.suggestion), 'a friendly suggestion that fits');
   }
+  // The nickname check reads the first 20 characters only: a name it did not read whole is refused.
+  const marks = 'a\u035c\u035c\u035c'.repeat(7) + 'fuck';
+  assert.ok(visitorName(marks));
+  assert.equal((await put(await signIn(), { name: marks }, 422)).reason, 'long');
   const ok = await signIn();
   for (const name of ['Ľubica', 'น้ำใจ', 'Raven1984', 'Kidderminster', 'Owl18']) assert.equal((await put(ok, { name })).card.name, name.normalize('NFC'));
   assert.equal((await send(null, '/visitors')).cards.length, 1);
@@ -149,6 +154,22 @@ test('a username can be reported, and one the owner removed is neither shown nor
   await send(null, '/reports/decisions', 'POST', { kind: 'name', target: 'Raven', decision: 'remove', statement: 'A real name.' }, 200, { 'x-admin-token': 'a'.repeat(32) });
   assert.deepEqual((await send(null, '/visitors')).cards, [nobody]);
   assert.equal((await put(await signIn(), { name: 'RAVEN' }, 422)).reason, 'reported');
+});
+
+test('a card named Visitor and an anonymous one never share a number', () => {
+  assert.equal(visitorKeyOf('Visitor', 1234), visitorKeyOf(null, 1234));
+  assert.notEqual(visitorKeyOf('Raven', 1234), visitorKeyOf(null, 1234));
+});
+
+for (const kind of ['sqlite', 'firestore']) test(kind + ': hidden cards do not push the others off the board', async (t) => {
+  const { put, signIn, send, store } = await setup(t, kind);
+  const { card } = await put(await signIn(), { name: 'Raven' });
+  const many = Array.from({ length: 450 }, (_, i) => ({ name: 'Sneaky', number: 1000 + i, stars: 5 }));
+  const real = store.visitorCards, asked = [];
+  store.visitorCards = async (limit) => { asked.push(limit); return [...many, ...await real.call(store, limit)].slice(0, limit); };
+  await send(null, '/reports/decisions', 'POST', { kind: 'name', target: 'Sneaky', decision: 'remove', statement: 'Rude.' }, 200, { 'x-admin-token': 'a'.repeat(32) });
+  assert.deepEqual((await send(null, '/visitors')).cards, [card]);
+  assert.ok(asked.length < 6, 'and it stops when there are no more cards');
 });
 
 test('the link from the passport carries ticked known values after the #, never a name, and nothing for the young', () => {

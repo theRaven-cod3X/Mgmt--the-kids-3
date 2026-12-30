@@ -20,7 +20,7 @@ const KEEP = 'visitors.card';
 const REASONS = [['personal-data', 'Someone’s real name or personal data'], ['hateful', 'Hateful'], ['sexual', 'Sexual'], ['illegal', 'Illegal'], ['spam', 'Advertising or spam'], ['young', 'Someone under 18'], ['other', 'Something else']];
 /** @type {Record<string, string>} */
 const REFUSED = {
-  shape: 'Use 3 to 16 letters or numbers.', young: 'That username sounds like someone under 18, and this board is for adults only.',
+  shape: 'Use 3 to 16 letters or numbers.', long: 'That username is too long. Try a shorter one.', young: 'That username sounds like someone under 18, and this board is for adults only.',
   contact: 'Leave out phone numbers, addresses and other contact details.', reserved: 'That username would look like the game or its staff.',
   reported: 'That username was reported and is not shown.', short: 'Use at least 3 letters or numbers.',
 };
