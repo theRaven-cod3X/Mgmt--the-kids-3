@@ -229,6 +229,63 @@ export function sameBook(from, to) {
   return collections.some(book => book.test(here) && book.test(there));
 }
 
+// ---------- the boarding pass ----------
+// Pip's made-up names: a sky word and a small animal. They are
+// chosen by chance, so a name tells nothing about a person. New words go at the end: a kept name is a place in the list.
+export const NAME_FIRST = Object.freeze(['Comet', 'Meteor', 'Lunar', 'Solar', 'Starry', 'Cosmic', 'Misty', 'Sunny', 'Frosty', 'Cloudy', 'Breezy', 'Golden', 'Silver', 'Sparkly', 'Dreamy', 'Quiet']);
+export const NAME_SECOND = Object.freeze(['Otter', 'Fox', 'Owl', 'Hedgehog', 'Seal', 'Robin', 'Badger', 'Squirrel', 'Turtle', 'Dolphin', 'Sparrow', 'Lynx', 'Beaver', 'Heron', 'Mole', 'Stork']);
+/** A made-up name is two places in the lists above, never typed text. @typedef {[number, number]} Name */
+/** What flies from malign.io to the garden and the workshop, after the # of the address: an age group, one of twelve
+ * animals and a made-up name. @typedef {{ age: 'kids' | 'teens' | 'youngadults' | 'adults', animal?: number, name?: Name }} Pass */
+/** @param {Name} name */
+export const nameWords = (name) => `${NAME_FIRST[name[0]]} ${NAME_SECOND[name[1]]}`;
+const place = (/** @type {unknown} */ value, /** @type {number} */ size) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) < size;
+/** Rat 0 to Pig 11. @param {unknown} value @returns {value is number} */
+export const isAnimal = (value) => place(value, 12);
+/** @param {unknown} value @returns {value is Name} */
+export const isName = (value) => Array.isArray(value) && value.length === 2 && place(value[0], NAME_FIRST.length) && place(value[1], NAME_SECOND.length);
+
+const PASS = /^#pass-([A-Za-z0-9_-]{1,400})(?:~([\w-]{1,60}))?$/;
+const toUrl = (/** @type {string} */ text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromUrl = (/** @type {string} */ text) => atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+
+/** Read an arriving boarding pass. Only known fields with known values pass: no text of any kind can ride along.
+ * @param {string} hash location.hash @returns {Pass | null} */
+export function readPass(hash) {
+  const found = PASS.exec(hash);
+  if (!found) return null;
+  /** @type {Record<string, unknown>} */
+  let raw;
+  try { raw = JSON.parse(fromUrl(found[1])); } catch { return null; }
+  const age = raw && typeof raw === 'object' ? AGES.find((one) => one.key === raw.age)?.key : undefined;
+  if (!age) return null;
+  /** @type {Pass} */
+  const pass = { age: /** @type {Pass['age']} */ (age) };
+  if (isAnimal(raw.animal)) pass.animal = raw.animal;
+  if (isName(raw.name)) pass.name = [raw.name[0], raw.name[1]];
+  return pass;
+}
+
+/** The fragment that carries a visitor to the next site. It is never sent to a server.
+ * @param {Pass} pass @returns {string} */
+export function packPass(pass) {
+  const safe = readPass('#pass-' + toUrl(JSON.stringify(pass)));
+  if (!safe) throw new RangeError('A boarding pass needs an age group.');
+  return '#pass-' + toUrl(JSON.stringify(safe));
+}
+
+/** What a passport puts on the pass. The PIN, the stamps, the drawing, the language and the element stay behind: the
+ * element and the animal together would tell the birth year.
+ * @param {{ animal: number | null, name: Name }} passport @param {Pass['age']} age the age group the device keeps @returns {Pass} */
+export const passFor = ({ animal, name }, age) => ({ age, name, ...(animal === null ? {} : { animal }) });
+
+/** An arriving pass, as the plain age answer that profileHop reads and the pass to keep on this site. Any other
+ * address comes back as it is, with no pass. @param {string} hash @returns {{ hash: string, pass: string }} */
+export function landPass(hash) {
+  const pass = readPass(hash), was = PASS.exec(hash)?.[2];
+  return pass ? { hash: '#pip-age-' + pass.age + (was ? '~' + was : ''), pass: packPass(pass) } : { hash, pass: '' };
+}
+
 // ---------- the age hop (owner's aim, 27 Dec 2026: a child cannot stumble onto a page for adults) ----------
 // A browser keeps each site's storage apart, so malign.io's age group is unknown on Pip's other sites. A page for
 // adults therefore asks malign.io once a day: it sends the visitor to malign.io/age-answer.html, which sends them
@@ -254,13 +311,15 @@ export function ageHop({ hash, kept, asked, here }) {
 /** Pip's other sites (the garden, the workshop, the shops): the profile is made on malign.io, so a device that has
  * none there is sent to malign.io to finish it (owner, 27 Dec 2026). Asked once a day, so malign.io stays the one place
  * that decides. On a page for adults a young answer goes back to Mars, as in ageHop.
- * @param {{ hash: string, kept: string | null, asked: boolean, here: string, adults: boolean }} now
+ * The garden and the workshop ask for the boarding pass too (`pass`). malign.io sends it only when asked, so an older copy
+ * of this file never gets an answer it cannot read.
+ * @param {{ hash: string, kept: string | null, asked: boolean, here: string, adults: boolean, pass?: boolean }} now
  * @returns {{ keep: string | null, clean: boolean, back: string, go: string }} as ageHop */
-export function profileHop({ hash, kept, asked, here, adults }) {
+export function profileHop({ hash, kept, asked, here, adults, pass = false }) {
   const found = HOP.exec(hash), answer = found?.[1] || '', back = found?.[2] ? '#' + found[2] : '';
   if (answer === 'none') return { keep: '', clean: true, back, go: 'https://malign.io/' };
   if (answer) return { keep: answer, clean: true, back, go: adults && (answer === 'kids' || answer === 'teens') ? 'https://malign.io/' : '' };
   // A young age kept on a page for adults is asked again on every visit: it never opens the page, and malign.io can lift it.
   const settled = asked && kept && !(adults && (kept === 'kids' || kept === 'teens'));
-  return { keep: null, clean: false, back: '', go: settled ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) };
+  return { keep: null, clean: false, back: '', go: settled ? '' : AGE_ANSWER + '?to=' + encodeURIComponent(here) + (pass ? '&pass=1' : '') };
 }
