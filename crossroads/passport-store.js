@@ -2,7 +2,9 @@
 // malign.me/makers/, where its page lives; passport-trip.js keeps the two alike. Two things are kept.
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
-// after a pilot chose a PIN. Nothing here is sent, no date is kept, and *Forget me* removes both.
+// after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
+// `pip.journey`, is there only when a grown-up asked the Journey of Life (bazi.js) to keep theirs. It is locked with a
+// password of their own (bazi-keep.js) and goes with its own button or with the last passport.
 import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport', TRIP = 'pip.trip', JOURNEY = 'pip.journey';
@@ -181,8 +183,22 @@ export function forget(box = own()) {
     const [gone] = pilots.splice(flying, 1);
     seatChanged(box, gone?.salt);
     if (box && pilots.length) { keepPilots(box, pilots, 0); lockToYoungest(box); return; }
-    box?.removeItem(PASSPORT); box?.removeItem(AGE);
+    box?.removeItem(PASSPORT); box?.removeItem(AGE); box?.removeItem(JOURNEY);
   } catch { /* nothing was kept */ }
+}
+
+/** The grown-up's locked Journey of Life, as bazi-keep.js sealed it, or null. One for the device. @param {Box | null} [box] @returns {string | null} */
+export function keptJourney(box = own()) {
+  try { return isYoung(keptAge(box)) ? null : box?.getItem(JOURNEY) || null; } catch { return null; }
+}
+/** Keep a sealed journey; null removes it. Never kept on a device that flies as a child or a teenager, or whose age group is not known.
+ * @param {string | null} sealed @param {Box | null} [box] @returns {boolean} */
+export function keepJourney(sealed, box = own()) {
+  try {
+    if (!box || (sealed !== null && (!keptAge(box) || isYoung(keptAge(box))))) return false;
+    if (sealed === null) box.removeItem(JOURNEY); else box.setItem(JOURNEY, sealed);
+    return true;
+  } catch { return false; }
 }
 
 // ---------- two copies become one ----------

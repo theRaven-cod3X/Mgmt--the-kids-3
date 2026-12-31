@@ -104,7 +104,8 @@
   "playground/pip-help.js",
   "playground/pip-riddle.js",
   "playground/shell.js",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "crossroads/bazi.js"
  ],
  "Bump! Two hearts left. Pip raises the shield.": [
   "crossroads/arcade.js"
@@ -1029,7 +1030,8 @@
   "playground/kids.html",
   "playground/teens.html",
   "shop-adults/catalogue.js",
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "crossroads/bazi.js"
  ],
  "Nikola Tesla": [
   "crossroads/arcade.js",
@@ -3109,8 +3111,6 @@
   "crossroads/muses.html",
   "crossroads/muses.js",
   "crossroads/navigation.js",
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
   "crossroads/season.js",
@@ -3374,14 +3374,16 @@
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/bazi-signs.js"
  ],
  "Ox": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/bazi-signs.js"
  ],
  "Tiger": [
   "crossroads/passport-steps.js",
@@ -3391,7 +3393,8 @@
   "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Rabbit": [
   "crossroads/passport-steps.js",
@@ -3401,7 +3404,8 @@
   "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Dragon": [
   "crossroads/passport-steps.js",
@@ -3411,7 +3415,8 @@
   "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Snake": [
   "crossroads/passport-steps.js",
@@ -3423,7 +3428,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  ": Pip is here": [
   "crossroads/journey.js",
@@ -3441,7 +3447,8 @@
   "playground/animals.js",
   "playground/season.js",
   "playground/shell.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Goat": [
   "crossroads/journey.js",
@@ -3454,7 +3461,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Monkey": [
   "crossroads/passport-steps.js",
@@ -3466,7 +3474,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Rooster": [
   "crossroads/passport-steps.js",
@@ -3478,21 +3487,24 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/bazi-signs.js"
  ],
  "Dog": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/bazi-signs.js"
  ],
  "Pig": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/bazi-signs.js"
  ],
  "Which zodiac animal are you?": [
   "crossroads/roadmap.html",
@@ -4429,7 +4441,8 @@
   "crossroads/journey.js",
   "crossroads/roadmap.js",
   "crossroads/zodiac-calendar.js",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "crossroads/bazi.js"
  ],
  "Vietnamese": [
   "crossroads/journey.js",
@@ -4443,7 +4456,8 @@
  ],
  "Cat": [
   "crossroads/roadmap.js",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/bazi-art.js"
  ],
  "Sheep": [
   "crossroads/roadmap.js"
@@ -4596,7 +4610,8 @@
   "playground/ideas.js",
   "playground/kids.js",
   "playground/season.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/bazi.js"
  ],
  "Month": [
   "crossroads/journey.js",
@@ -4607,12 +4622,14 @@
   "crossroads/zodiac-calendar.js",
   "crossroads/zodiac-game.js",
   "playground/season.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/bazi.js"
  ],
  "Day": [
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "crossroads/bazi.js"
  ],
  "Choose a year from 1900 to {0}.": [
   "crossroads/zodiac-game.js"
@@ -4740,7 +4757,8 @@
  "Pick an animal": [
   "crossroads/map.html",
   "playground/ideas.html",
-  "playground/ideas.js"
+  "playground/ideas.js",
+  "crossroads/bazi.js"
  ],
  "Make a postcard": [
   "playground/community.html",
@@ -4773,7 +4791,8 @@
  "Start again": [
   "playground/ideas.html",
   "crossroads/tour-toys.js",
-  "crossroads/family.html"
+  "crossroads/family.html",
+  "crossroads/bazi.js"
  ],
  "My postcard": [
   "playground/ideas.html"
@@ -7020,7 +7039,8 @@
   "playground/kids.html",
   "playground/teens.html",
   "crossroads/tour-toys.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "crossroads/bazi.js"
  ],
  "Your own garden": [
   "playground/kids.html"
@@ -7532,7 +7552,8 @@
  "Pip": [
   "crossroads/tour.js",
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/bazi.js"
  ],
  "Beep": [
   "crossroads/tour.js",
@@ -7858,7 +7879,8 @@
   "playground/pip-books.html"
  ],
  "Back": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "crossroads/bazi.js"
  ],
  "Chapters": [
   "playground/pip-books.html"
@@ -8442,7 +8464,8 @@
  ],
  "You and Pip": [
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/bazi.js"
  ],
  "lantern": [
   "playground/kids.html",
@@ -8629,7 +8652,8 @@
  ],
  "Make my passport": [
   "crossroads/passport-steps.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/bazi.js"
  ],
  "Just visiting": [
   "crossroads/passport-steps.js"
@@ -8665,19 +8689,23 @@
  ],
  "Wood": [
   "crossroads/passport-steps.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/bazi-art.js"
  ],
  "Fire": [
   "crossroads/passport-steps.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/bazi-art.js"
  ],
  "Metal": [
   "crossroads/passport-steps.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/bazi-art.js"
  ],
  "Water": [
   "crossroads/passport-steps.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/bazi-art.js"
  ],
  "PIN": [
   "crossroads/passport-steps.js",
@@ -8747,7 +8775,8 @@
  ],
  "Builder": [
   "crossroads/passport.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/bazi-badges.js"
  ],
  "My animal": [
   "crossroads/passport.js",
@@ -8771,7 +8800,8 @@
   "crossroads/passport.html"
  ],
  "Back to Mars": [
-  "crossroads/passport.html"
+  "crossroads/passport.html",
+  "crossroads/bazi.html"
  ],
  "Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.": [
   "crossroads/passport-steps.js"
@@ -9033,5 +9063,1084 @@
  ],
  "Watch it grow": [
   "crossroads/passport.js"
+ ],
+ "An old calendar, five elements and a roadmap for play. The player chooses the journey.": [
+  "crossroads/bazi.html"
+ ],
+ "Nothing on this page is sent.": [
+  "crossroads/bazi.html"
+ ],
+ "Every journey begins somewhere": [
+  "crossroads/bazi.js"
+ ],
+ "Would you like to discover your symbolic birth chart and create your own roadmap?": [
+  "crossroads/bazi.js"
+ ],
+ "Would you like to pick an animal of the old calendar and see its roadmap?": [
+  "crossroads/bazi.js"
+ ],
+ "Open my kept journey": [
+  "crossroads/bazi.js"
+ ],
+ "Discover my birth chart": [
+  "crossroads/bazi.js"
+ ],
+ "Only show Pip’s roadmap": [
+  "crossroads/bazi.js"
+ ],
+ "A birth chart needs a birth date, so Pip asks only grown-ups. Open a grown-up’s passport first.": [
+  "crossroads/bazi.js"
+ ],
+ "Date of birth": [
+  "crossroads/bazi.js"
+ ],
+ "In the calendar we use every day.": [
+  "crossroads/bazi.js"
+ ],
+ "When were you born?": [
+  "crossroads/bazi.js"
+ ],
+ "I use it to find your four pillars, here on your device.": [
+  "crossroads/bazi.js"
+ ],
+ "Please choose a real day from 1900 until today.": [
+  "crossroads/bazi.js"
+ ],
+ "Birth charts here are for people of 18 and over. Pick an animal together instead. The date is already forgotten.": [
+  "crossroads/bazi.js"
+ ],
+ "Local time of birth": [
+  "crossroads/bazi.js"
+ ],
+ "As the clock on the wall showed it.": [
+  "crossroads/bazi.js"
+ ],
+ "I know the time": [
+  "crossroads/bazi.js"
+ ],
+ "I know it roughly, within an hour": [
+  "crossroads/bazi.js"
+ ],
+ "I don’t know it": [
+  "crossroads/bazi.js"
+ ],
+ "Do you know your time of birth?": [
+  "crossroads/bazi.js"
+ ],
+ "Without a time there is no hour pillar. I never make one up.": [
+  "crossroads/bazi.js"
+ ],
+ "Please choose one of the three.": [
+  "crossroads/bazi.js"
+ ],
+ "Please write the time.": [
+  "crossroads/bazi.js"
+ ],
+ "Longitude, if you know a better one": [
+  "crossroads/bazi.js"
+ ],
+ "Degrees east of Greenwich. West is a minus number.": [
+  "crossroads/bazi.js"
+ ],
+ "Where were you born?": [
+  "crossroads/bazi.js"
+ ],
+ "Please choose a city, or skip this.": [
+  "crossroads/bazi.js"
+ ],
+ "A longitude is a number from -180 to 180.": [
+  "crossroads/bazi.js"
+ ],
+ "I would rather not say": [
+  "crossroads/bazi.js"
+ ],
+ "What would you like to look at first?": [
+  "crossroads/bazi.js"
+ ],
+ "Nothing special": [
+  "crossroads/bazi.js"
+ ],
+ "How far should the roadmap go?": [
+  "crossroads/bazi.js"
+ ],
+ "One year": [
+  "crossroads/bazi.js"
+ ],
+ "Sixty years": [
+  "crossroads/bazi.js"
+ ],
+ "Until a day I choose": [
+  "crossroads/bazi.js"
+ ],
+ "Which animals should I show?": [
+  "crossroads/bazi.js"
+ ],
+ "Vietnamese, with a cat and a buffalo": [
+  "crossroads/bazi.js"
+ ],
+ "No animals, only the signs": [
+  "crossroads/bazi.js"
+ ],
+ "Leave them out": [
+  "crossroads/bazi.js"
+ ],
+ "Forward": [
+  "crossroads/bazi.js"
+ ],
+ "In reverse": [
+  "crossroads/bazi.js"
+ ],
+ "Show both": [
+  "crossroads/bazi.js"
+ ],
+ "By the old rule, for a man": [
+  "crossroads/bazi.js"
+ ],
+ "By the old rule, for a woman": [
+  "crossroads/bazi.js"
+ ],
+ "Which time counts?": [
+  "crossroads/bazi.js"
+ ],
+ "A sundial’s time": [
+  "crossroads/bazi.js"
+ ],
+ "When does a day begin?": [
+  "crossroads/bazi.js"
+ ],
+ "At midnight": [
+  "crossroads/bazi.js"
+ ],
+ "At 23:00, with the hour of the Rat": [
+  "crossroads/bazi.js"
+ ],
+ "When does a year begin?": [
+  "crossroads/bazi.js"
+ ],
+ "At Li Chun, early in February": [
+  "crossroads/bazi.js"
+ ],
+ "At the Lunar New Year": [
+  "crossroads/bazi.js"
+ ],
+ "Choices about the calculation": [
+  "crossroads/bazi.js"
+ ],
+ "Schools differ. If you are not sure, leave these as they are.": [
+  "crossroads/bazi.js"
+ ],
+ "Please choose a day after today.": [
+  "crossroads/bazi.js"
+ ],
+ "How shall I draw your roadmap?": [
+  "crossroads/bazi.js"
+ ],
+ "Everything here can be changed later.": [
+  "crossroads/bazi.js"
+ ],
+ "Show me": [
+  "crossroads/bazi.js"
+ ],
+ "Any one you like. It does not have to be the animal of your birth year.": [
+  "crossroads/bazi.js"
+ ],
+ "Your year": [
+  "crossroads/bazi.js"
+ ],
+ "See my four pillars": [
+  "crossroads/bazi.js"
+ ],
+ "Four pillars": [
+  "crossroads/bazi.js"
+ ],
+ "Five elements": [
+  "crossroads/bazi.js"
+ ],
+ "Years": [
+  "crossroads/bazi.js"
+ ],
+ "Months": [
+  "crossroads/bazi.js"
+ ],
+ "Pip’s roadmap": [
+  "crossroads/bazi.js"
+ ],
+ "Badges": [
+  "crossroads/bazi.js"
+ ],
+ "Journal": [
+  "crossroads/bazi.js"
+ ],
+ "Settings": [
+  "crossroads/bazi.js"
+ ],
+ "Signs": [
+  "crossroads/bazi.js"
+ ],
+ "Mine": [
+  "crossroads/bazi.js"
+ ],
+ "Parts of the journey": [
+  "crossroads/bazi.js"
+ ],
+ "Screens of this part": [
+  "crossroads/bazi.js"
+ ],
+ "Without a place I cannot know the exact moment. I looked a day around it.": [
+  "crossroads/bazi.js"
+ ],
+ "Without a longitude I used the clock on the wall.": [
+  "crossroads/bazi.js"
+ ],
+ "A new solar month began within five minutes of this time.": [
+  "crossroads/bazi.js"
+ ],
+ "Before 1970 the history of some clocks is not complete. The hour may be off.": [
+  "crossroads/bazi.js"
+ ],
+ "Hour": [
+  "crossroads/bazi.js"
+ ],
+ "Harmony of two": [
+  "crossroads/bazi.js"
+ ],
+ "Opposite signs": [
+  "crossroads/bazi.js"
+ ],
+ "Harmony of three": [
+  "crossroads/bazi.js"
+ ],
+ "Half a harmony of three": [
+  "crossroads/bazi.js"
+ ],
+ "Harmony of the stems": [
+  "crossroads/bazi.js"
+ ],
+ "How the pillars meet": [
+  "crossroads/bazi.js"
+ ],
+ "Opposite signs are a theme about adapting, not bad news.": [
+  "crossroads/bazi.js"
+ ],
+ "Without a time I counted from midday.": [
+  "crossroads/bazi.js"
+ ],
+ "It began on, in Universal Time:": [
+  "crossroads/bazi.js"
+ ],
+ "Version of the calculation:": [
+  "crossroads/bazi.js"
+ ],
+ "How did Pip work this out?": [
+  "crossroads/bazi.js"
+ ],
+ "What I am not sure about": [
+  "crossroads/bazi.js"
+ ],
+ "It could also be:": [
+  "crossroads/bazi.js"
+ ],
+ "Other ways of counting": [
+  "crossroads/bazi.js"
+ ],
+ "Schools count time differently. This is what each way gives:": [
+  "crossroads/bazi.js"
+ ],
+ "Every way of counting time that I know gives these same pillars.": [
+  "crossroads/bazi.js"
+ ],
+ "Strength": [
+  "crossroads/bazi.js"
+ ],
+ "Signs you can see": [
+  "crossroads/bazi.js"
+ ],
+ "feeds": [
+  "crossroads/bazi.js",
+  "crossroads/bazi-art.js"
+ ],
+ "holds": [
+  "crossroads/bazi.js",
+  "crossroads/bazi-art.js"
+ ],
+ "now": [
+  "crossroads/bazi.js"
+ ],
+ "What it invites": [
+  "crossroads/bazi.js"
+ ],
+ "Something to practise": [
+  "crossroads/bazi.js"
+ ],
+ "If you like, try": [
+  "crossroads/bazi.js"
+ ],
+ "Each year begins at Li Chun, when the Sun reaches the same place in early February. These are ideas for play. Take what you like.": [
+  "crossroads/bazi.js"
+ ],
+ "Solar months follow the Sun, so they begin around the 4th to the 9th of our months.": [
+  "crossroads/bazi.js"
+ ],
+ "You left them out. Shall I show them?": [
+  "crossroads/bazi.js"
+ ],
+ "Show both directions": [
+  "crossroads/bazi.js"
+ ],
+ "Without an exact time and place the start can be off by some months.": [
+  "crossroads/bazi.js"
+ ],
+ "What Pip’s makers think about": [
+  "crossroads/bazi.js"
+ ],
+ "Pip’s application has a birthday too:": [
+  "crossroads/bazi.js"
+ ],
+ "An application is born nowhere, so we agreed on midnight in Universal Time. That is a choice, not a fact.": [
+  "crossroads/bazi.js"
+ ],
+ "A year for play": [
+  "crossroads/bazi.js"
+ ],
+ "Pip’s application": [
+  "crossroads/bazi.js"
+ ],
+ "A mission for both, if you like:": [
+  "crossroads/bazi.js"
+ ],
+ "You earn these by playing, never by your birth chart. Everybody can earn all twenty.": [
+  "crossroads/bazi.js"
+ ],
+ "You earn these by playing with a passport. Everybody can earn all twenty.": [
+  "crossroads/bazi.js"
+ ],
+ "Earned": [
+  "crossroads/bazi.js"
+ ],
+ "One question for each solar month. Write as much or as little as you like. Pip does not read it.": [
+  "crossroads/bazi.js"
+ ],
+ "Keep this note": [
+  "crossroads/bazi.js"
+ ],
+ "Kept, and locked with your password.": [
+  "crossroads/bazi.js"
+ ],
+ "Your note stays until you close this page. To keep it, lock your journey in the settings.": [
+  "crossroads/bazi.js"
+ ],
+ "Use these": [
+  "crossroads/bazi.js"
+ ],
+ "Correct my birth details": [
+  "crossroads/bazi.js"
+ ],
+ "Your data": [
+  "crossroads/bazi.js"
+ ],
+ "Your journey is kept on this device, locked with your password.": [
+  "crossroads/bazi.js"
+ ],
+ "Nothing is kept now. When you close this page, everything you wrote here is gone.": [
+  "crossroads/bazi.js"
+ ],
+ "Your birth details are never sent, never shown to others and never given to an AI.": [
+  "crossroads/bazi.js"
+ ],
+ "Keep this one instead of the old one": [
+  "crossroads/bazi.js"
+ ],
+ "Keep my journey on this device": [
+  "crossroads/bazi.js"
+ ],
+ "Save a copy as a file": [
+  "crossroads/bazi.js"
+ ],
+ "Delete my kept journey": [
+  "crossroads/bazi.js"
+ ],
+ "A password of your own": [
+  "crossroads/bazi.js"
+ ],
+ "At least 8 characters.": [
+  "crossroads/bazi.js"
+ ],
+ "Lock and keep it": [
+  "crossroads/bazi.js"
+ ],
+ "Please use at least 8 characters.": [
+  "crossroads/bazi.js"
+ ],
+ "Keep my journey": [
+  "crossroads/bazi.js"
+ ],
+ "It is kept in this browser only: your birth details, your choices and your journal, locked with your password. You can delete it at any time.": [
+  "crossroads/bazi.js"
+ ],
+ "Nobody can reset this password, Pip neither. If you forget it, the kept journey cannot be opened.": [
+  "crossroads/bazi.js"
+ ],
+ "Your password": [
+  "crossroads/bazi.js"
+ ],
+ "Your kept journey": [
+  "crossroads/bazi.js"
+ ],
+ "Delete your kept journey?": [
+  "crossroads/bazi.js"
+ ],
+ "Your birth details, your choices and your journal are removed from this device. This cannot be undone.": [
+  "crossroads/bazi.js"
+ ],
+ "Yes, delete it": [
+  "crossroads/bazi.js"
+ ],
+ "Buffalo": [
+  "crossroads/bazi-art.js"
+ ],
+ "Yang": [
+  "crossroads/bazi-art.js"
+ ],
+ "Yin": [
+  "crossroads/bazi-art.js"
+ ],
+ "Growth": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Creation, exploration, learning": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Start one small thing and give it a name.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Explore a game you have not opened yet.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Expression": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Creativity, activity, challenges": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Draw a pattern as bright as you like.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Stability": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Construction, community, foundations": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Build a pattern that stays still.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Help somebody with something they are building.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Refinement": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Logic, craftsmanship, quality": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Solve a puzzle in fewer squares.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Adaptability": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Knowledge, strategy, communication": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Read about something you wondered about.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Look at a problem from the other side of the board.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Company": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "A theme of doing things side by side.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Leaving room for other ideas.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Making": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "A theme of showing what you make.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Finishing one thing before the next.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "A theme of looking after what you have.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Choosing what matters and letting the rest wait.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Shape": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "A theme of rules and good habits.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Keeping it playful when the rules are strict.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Learning": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "A theme of learning and taking help.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Personal development": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Write down one thing you would like to try.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Relationships": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Play one round together with somebody.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Creativity": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Make something nobody asked for.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Career": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Write down one skill you enjoy using.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Community": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Explain something you know in two sentences.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Financial organisation": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Sort one drawer or folder of papers.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "General balance": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Leave one evening without a plan.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "What would you like to see grow?": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "What did you enjoy showing to somebody?": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "What are you glad is still there?": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "What became better when you made it simpler?": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "What did you see differently this time?": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Harmony": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Your animal and this one are old friends in the stories. A good excuse to play as a team.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Adapting": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Your animal and this one stand across the wheel from each other. Try a puzzle that asks you to change your plan.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "In step with your decade": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Creative building mission": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Bright pattern festival": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Build something that lasts": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Fewest squares challenge": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Story and strategy evening": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Logic and strategy puzzle": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Community gardening challenge": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Creative problem-solving challenge": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Construction and refinement mission": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Establish and nurture": [
+  "crossroads/bazi-app.js"
+ ],
+ "Core application architecture": [
+  "crossroads/bazi-app.js"
+ ],
+ "Pip’s welcome": [
+  "crossroads/bazi-app.js"
+ ],
+ "User creation": [
+  "crossroads/bazi-app.js"
+ ],
+ "Personal roadmap engine": [
+  "crossroads/bazi-app.js"
+ ],
+ "Accessibility": [
+  "crossroads/bazi-app.js"
+ ],
+ "Community foundations": [
+  "crossroads/bazi-app.js"
+ ],
+ "Privacy-first profiles": [
+  "crossroads/bazi-app.js"
+ ],
+ "Shared design system": [
+  "crossroads/bazi-app.js"
+ ],
+ "Experiment and explore": [
+  "crossroads/bazi-app.js"
+ ],
+ "New games": [
+  "crossroads/bazi-app.js"
+ ],
+ "Experimental mechanics": [
+  "crossroads/bazi-app.js"
+ ],
+ "Modular game architecture": [
+  "crossroads/bazi-app.js"
+ ],
+ "Creative tools": [
+  "crossroads/bazi-app.js"
+ ],
+ "Better talks with Pip": [
+  "crossroads/bazi-app.js"
+ ],
+ "Content made by the community": [
+  "crossroads/bazi-app.js"
+ ],
+ "Refine and master": [
+  "crossroads/bazi-app.js"
+ ],
+ "Performance": [
+  "crossroads/bazi-app.js"
+ ],
+ "Security hardening": [
+  "crossroads/bazi-app.js"
+ ],
+ "Interface consistency": [
+  "crossroads/bazi-app.js"
+ ],
+ "Documentation": [
+  "crossroads/bazi-app.js"
+ ],
+ "Game balancing": [
+  "crossroads/bazi-app.js"
+ ],
+ "Accessibility improvements": [
+  "crossroads/bazi-app.js"
+ ],
+ "Less needless complexity": [
+  "crossroads/bazi-app.js"
+ ],
+ "Protect and consolidate": [
+  "crossroads/bazi-app.js"
+ ],
+ "Community governance": [
+  "crossroads/bazi-app.js"
+ ],
+ "Sustainable infrastructure": [
+  "crossroads/bazi-app.js"
+ ],
+ "Long-term maintenance": [
+  "crossroads/bazi-app.js"
+ ],
+ "Community stewardship": [
+  "crossroads/bazi-app.js"
+ ],
+ "Community and accessibility": [
+  "crossroads/bazi-app.js"
+ ],
+ "Knowledge and intelligent systems": [
+  "crossroads/bazi-app.js"
+ ],
+ "Infrastructure and sustainability": [
+  "crossroads/bazi-app.js"
+ ],
+ "Exploration and expansion": [
+  "crossroads/bazi-app.js"
+ ],
+ "Cooperation and harmony": [
+  "crossroads/bazi-app.js"
+ ],
+ "Architectural transformation": [
+  "crossroads/bazi-app.js"
+ ],
+ "Strategic refinement": [
+  "crossroads/bazi-app.js"
+ ],
+ "Renewed momentum": [
+  "crossroads/bazi-app.js"
+ ],
+ "Explorer": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Find a hidden star.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Gardener": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Grow a pattern in the Game of Life.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Creator": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Draw a badge of your own.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Apprentice": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Answer Pip’s six questions.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Innovator": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Performer": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Play Bonnie’s Beat.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Challenger": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Fly the rocket to the end.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Spark": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Join the seven stars of an animal.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Build the rocket.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Steward": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Play Balanced Family.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Collaborator": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Visit Pip’s heroes.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Foundation Keeper": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Earn all six stamps of the first flight.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Strategist": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Find out which animal comes next.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Craftsman": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Puzzle Master": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Play the quiz on the landing tour.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Guardian": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Lock the hatch with a PIN.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Scholar": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Open the books on the landing tour.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Navigator": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Land on Earth.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Storyteller": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Fly in another language.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Knowledge Keeper": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Meet six animals in the zodiac game.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Companion": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Friendly rival": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Easy expression": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Bold expression": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Chance resources": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Steady resources": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Challenge": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Structure": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Unusual learning": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Support and learning": [
+  "crossroads/bazi-signs.js"
+ ],
+ "Open the Journey of Life": [
+  "crossroads/passport.js"
+ ],
+ "A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.": [
+  "crossroads/passport.js"
+ ],
+ "The Journey of Life": [
+  "crossroads/bazi.html",
+  "crossroads/passport.js"
+ ],
+ "This is an old story about time, for play. It does not know the future and it decides nothing. You do.": [
+  "crossroads/bazi.js"
+ ],
+ "That birthday is not a grown-up’s": [
+  "crossroads/bazi.js"
+ ],
+ "The nearest city on this list": [
+  "crossroads/bazi.js"
+ ],
+ "The city gives the clock of that time, summer time included, and how far the Sun was from it.": [
+  "crossroads/bazi.js"
+ ],
+ "Three years": [
+  "crossroads/bazi.js"
+ ],
+ "Twelve years": [
+  "crossroads/bazi.js"
+ ],
+ "The last day of the roadmap": [
+  "crossroads/bazi.js"
+ ],
+ "Ten-year cycles": [
+  "crossroads/bazi.js"
+ ],
+ "The Sun’s time, evened out": [
+  "crossroads/bazi.js"
+ ],
+ "The clock on the wall": [
+  "crossroads/bazi.js"
+ ],
+ "Ten years": [
+  "crossroads/bazi.js"
+ ],
+ "Time": [
+  "crossroads/bazi.js"
+ ],
+ "The screen before and the next one": [
+  "crossroads/bazi.js"
+ ],
+ "The time is not known, so there is no hour pillar.": [
+  "crossroads/bazi.js"
+ ],
+ "The time is rough, so I looked an hour to each side.": [
+  "crossroads/bazi.js"
+ ],
+ "The clocks were put back that night and this time came twice. I used the first.": [
+  "crossroads/bazi.js"
+ ],
+ "The clocks jumped over this time that night. I used what they showed next.": [
+  "crossroads/bazi.js"
+ ],
+ "The year pillar could be another one.": [
+  "crossroads/bazi.js"
+ ],
+ "The month pillar could be another one.": [
+  "crossroads/bazi.js"
+ ],
+ "The day pillar could be another one.": [
+  "crossroads/bazi.js"
+ ],
+ "The hour pillar could be another one.": [
+  "crossroads/bazi.js"
+ ],
+ "The Day Master": [
+  "crossroads/bazi.js"
+ ],
+ "The clock on the wall:": [
+  "crossroads/bazi.js"
+ ],
+ "That clock was ahead of Universal Time by, in hours:": [
+  "crossroads/bazi.js"
+ ],
+ "The moment in Universal Time:": [
+  "crossroads/bazi.js"
+ ],
+ "The longitude moves the Sun’s time by, in minutes:": [
+  "crossroads/bazi.js"
+ ],
+ "The sundial adds, in minutes:": [
+  "crossroads/bazi.js"
+ ],
+ "The time I used for the day and the hour:": [
+  "crossroads/bazi.js"
+ ],
+ "The Sun stood at, in degrees:": [
+  "crossroads/bazi.js"
+ ],
+ "That is in the solar month that begins with:": [
+  "crossroads/bazi.js"
+ ],
+ "The month’s stem follows from the year, and the hour’s stem from the day. The days run through the cycle of sixty without a break.": [
+  "crossroads/bazi.js"
+ ],
+ "The day begins at 23:00": [
+  "crossroads/bazi.js"
+ ],
+ "The year begins at the Lunar New Year": [
+  "crossroads/bazi.js"
+ ],
+ "The upper sign of your day is the Day Master. The roadmap is told from its side.": [
+  "crossroads/bazi.js"
+ ],
+ "The solid arrows feed: wood, fire, earth, metal, water. The dashed ones hold. No element is better than another.": [
+  "crossroads/bazi.js"
+ ],
+ "The number of signs is not the strength. Strength also counts the hidden stems and the season of birth, by weights that Pip chose. Other schools weigh differently.": [
+  "crossroads/bazi.js"
+ ],
+ "The years after these are in the calendar of sixty years.": [
+  "crossroads/bazi.js"
+ ],
+ "Today": [
+  "crossroads/bazi.js"
+ ],
+ "The next twelve months": [
+  "crossroads/bazi.js"
+ ],
+ "Tradition also tells life in cycles of ten years. Their start is counted from your birth to the nearest solar month, three days for a year.": [
+  "crossroads/bazi.js"
+ ],
+ "Ten stems and twelve branches meet again after sixty years. Tap a year.": [
+  "crossroads/bazi.js"
+ ],
+ "The purple one has the same sign as your birth year.": [
+  "crossroads/bazi.js"
+ ],
+ "The signs give each year a colour. Safety, privacy and what players need always come first.": [
+  "crossroads/bazi.js"
+ ],
+ "The first milestone on the way:": [
+  "crossroads/bazi.js"
+ ],
+ "Two clocks, each with its own way. Where their elements meet, there is something to do together.": [
+  "crossroads/bazi.js"
+ ],
+ "This browser would not keep it.": [
+  "crossroads/bazi.js"
+ ],
+ "The file is not locked. It holds your birth details and your journal, so keep it somewhere safe.": [
+  "crossroads/bazi.js"
+ ],
+ "The same again": [
+  "crossroads/bazi.js"
+ ],
+ "The two are not the same.": [
+  "crossroads/bazi.js"
+ ],
+ "That password does not open this journey.": [
+  "crossroads/bazi.js"
+ ],
+ "Try a puzzle one step harder than usual.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Take something you made and leave out one part.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Tending": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Trying it out, not only reading about it.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Thank somebody whose work you use.": [
+  "crossroads/bazi-roadmap.js"
+ ],
+ "Technical innovation": [
+  "crossroads/bazi-app.js"
+ ],
+ "Trust and safety": [
+  "crossroads/bazi-app.js"
+ ],
+ "Transparent rules": [
+  "crossroads/bazi-app.js"
+ ],
+ "Try Pip’s small games.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "Try the shop’s game on the landing tour.": [
+  "crossroads/bazi-badges.js"
+ ],
+ "earth": [
+  "crossroads/bazi-art.js",
+  "crossroads/passport.js",
+  "crossroads/passport-steps.js"
  ]
 }

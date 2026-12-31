@@ -556,6 +556,15 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The shell colours every `h2` with a strong selector. Text on Pip's white bubble needs an id in its selector, or it turns pale gold.
 - Open: no native speaker has read the three new sentences in the 34 languages.
 
+## BaZi, the engine (30 Dec 2026)
+- The owner's specification asked for SvelteKit and TypeScript under `src/lib/bazi/`. The passport it follows is plain modules, so the engine is too: six flat files with JSDoc types. Flat, because `scripts/passport-offline.mjs` finds files by name only.
+- `bazi-sun.js` holds the 102 largest terms of VSOP87D for the Earth. Compared once with JPL's DE421 through Skyfield: at most 17 seconds off, 1900 to 2049. Compared with `lunar-javascript` 1.8.3: 20,000 random moments, both day boundaries, no difference in pillars, hidden stems, Ten Gods or ten-year cycles. Neither is a dependency; `test/bazi.test.js` keeps a sample of the values.
+- Conventions differ and change results: clock, mean solar or true solar time, midnight or 23:00. Default: mean solar where the longitude is known, midnight. `compareConventions` shows them all. The weights in `strength` are ours, not a tradition's.
+- Time zones come from `Intl`. Before 1970 a zone may carry its neighbour's history, so the chart says `old-timezone`.
+- The page (`bazi.html`) has one function for each screen in `bazi.js`. `node scripts/check-bazi.cjs` walks through it on a phone and a desktop. `zone.tab` gives one city for each time zone, so a birthplace needs no lookup.
+- The owner said yes to the words of `bazi-roadmap.js` on 30 Dec 2026. On 31 Dec 2026 also to the page, its 34 languages and the link from the passport. Open: the application's agreed birth time, and native speakers have not read the translations.
+- 3 March 2030 is a milestone on the way; the handover on 25 April 2030 in `roadmap.js` stays the end (owner, 30 Dec 2026).
+
 ## 30 December 2026: phones, page changes and touch
 
 Walked 45 pages and the whole intro at 320, 390, 844 × 390 and 768 px. Fixed: strips that covered a third of a phone held sideways

@@ -80,6 +80,10 @@ body.rv.rv[data-page] .pp-wears .pp-wear[aria-pressed="true"] { border-color: #F
 .pp-stop.got text, .pp-stop.next text { opacity: 1; filter: none; }
 .pp-stop.next circle { fill: #5A2415; stroke: #FFCE63; stroke-width: 3; stroke-dasharray: none; }
 .pp-cross { stroke: #FF5A5A; stroke-width: 5; stroke-linecap: round; }
+/* The way to the Journey of Life looks like the page's own buttons. */
+.pp-journey { padding-bottom: 14px; }
+.pp a.pp-journey-way { display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; margin-top: 6px; padding: 10px 18px; background: #79E8BE; color: #0c2b20; font: 600 1.05rem/1.25 'Fredoka', 'Nunito', sans-serif; text-decoration: none; clip-path: var(--pl-steps); }
+.pp a.pp-journey-way:focus-visible { outline: 3px solid var(--vn-sea, #C3B1FF); outline-offset: -4px; }
 a.pp-stop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.vn-larger) .pp-stop.next circle { animation: pp-next 1.6s ease-in-out infinite alternate; }

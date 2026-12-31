@@ -2,10 +2,11 @@
 // (passport-steps.js), and passport control (passport-desk.js) follows at once, because this page has no flight. The
 // rules are in passport-core.js and the keeping in passport-store.js. Nothing on this page is sent.
 import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
-import { MOST_PILOTS, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
-const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
+// The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
+const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'earth', metal: 'Metal', water: 'Water' };
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
@@ -51,7 +52,7 @@ function card(passport) {
   sign.setAttribute('aria-hidden', 'true');
   words.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (markPicture(passport.mark))), make('b', nameWords(passport.name)));
   const line = make('small');
-  if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
+  if (passport.element) line.append(make('span', ELEMENT[passport.element], 'pp-element'), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
   words.append(line);
   stamps.append(...stampBook(passport));
@@ -277,15 +278,23 @@ function sharing(passport, kept) {
 function open(passport, kept = true) {
   show('Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    ...album(passport), ...story(passport),
+    ...journeyDoor(), ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 
+/** Where a passport leads: the old calendar and a roadmap for play. Every age may go; only grown-ups are asked for a birth date there. @returns {HTMLElement[]} */
+function journeyDoor() {
+  const box = make('div', '', 'passport pp-journey'), way = make('a', 'Open the Journey of Life', 'pp-journey-way');
+  way.href = 'bazi.html';
+  box.append(make('p', 'An old calendar, five elements and a roadmap for play. The player chooses the journey.'), way);
+  return [make('h3', 'The Journey of Life', 'pp-cover-title'), box];
+}
+
 /** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */
 function corner() {
-  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.', 'The age is used once to find the animal and the age group. It is never kept.', 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.'].map((line) => make('p', line, 'pp-ledger pp-corner'))];
+  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.', 'The age is used once to find the animal and the age group. It is never kept.', 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.', ...(keptJourney() ? ['A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.'] : [])].map((line) => make('p', line, 'pp-ledger pp-corner'))];
 }
 
 /** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.
