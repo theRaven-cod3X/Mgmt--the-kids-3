@@ -122,6 +122,12 @@ body.rv.rv[data-page] .bz-sixty button[aria-pressed="true"] { background: #FFF6E
 .bz-two .bz-side { min-width: 0; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--bz); border-top-width: 8px; background: #FFF6E6; color: #35173F; font-weight: 700; overflow-wrap: anywhere; }
 .bz-two .bz-side small { display: block; font-weight: 800; opacity: .85; }
 .bz-two .bz-mission { padding: 8px 12px; border-radius: 12px; background: #DDF6E8; color: #0c2b20; font-weight: 800; }
+/* The way to a real game: the same small picture as in the menu, and the game's name. */
+.bz a.bz-game { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; margin-top: 8px; padding: 6px 16px 6px 8px; border-radius: 12px; background: #0c2b20; color: #fff; font: 600 1.05rem/1.25 'Fredoka', 'Nunito', ui-rounded, sans-serif; text-decoration: none; }
+.bz-game > span:first-child { flex: none; width: 34px; height: 34px; }
+.bz-game svg { display: block; width: 100%; height: 100%; }
+.bz-game > span:last-child { min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.bz a.bz-game:focus-visible { outline: 3px solid #C3B1FF; outline-offset: 3px; }
 
 /* Badges. */
 .bz ul.bz-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 8px; padding: 0; list-style: none; }

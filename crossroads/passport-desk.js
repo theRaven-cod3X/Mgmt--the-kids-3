@@ -4,7 +4,7 @@
 // that theirs stays here and see no other way. The same two passports open the making of one (passport-steps.js).
 import { SHARES, isYoung, nameWords } from './passport-core.js';
 import { keptPassport, shareKept } from './passport-store.js';
-import { ANIMAL_ART } from './passport-badges.js';
+import { ANIMAL_ART, journeyWay } from './passport-badges.js';
 import { pip } from './film-art.js';
 import { cheer, make } from './tour-kit.js';
 
@@ -65,8 +65,8 @@ export function shareCards(passport) {
 
 /** The desk itself, without its heading. @param {import('./passport-core.js').Passport} passport @param {boolean} saved
  * false when the browser could not keep it: the kept passport is then another pilot's and is neither shown nor changed
- * @param {() => void} done */
-export function passportDesk(passport, saved, done) {
+ * @param {() => void} done @param {boolean} [offer] after the stamp Pip offers the Journey of Life too */
+export function passportDesk(passport, saved, done, offer = false) {
   const desk = make('div', 'pass-desk'), pair = make('div', 'pass-pair'), said = make('p', 'pass-hello', '“Hello, Earth! This is my passport, and this is my friend’s.”'), go = make('button', 'pass-go', 'Stamp my passport');
   const kept = saved ? keptPassport()?.passport : null, ways = kept ? shareCards(kept) : [];
   pair.append(pipPassport(), pilotPassport(passport));
@@ -77,6 +77,7 @@ export function passportDesk(passport, saved, done) {
     pair.classList.add('stamped');
     said.textContent = 'Welcome to Earth!';
     go.textContent = 'Go on';
+    if (offer) go.after(make('p', 'pass-hello', 'Would you like to see the Journey of Life now? You can also do it later.'), journeyWay('pass-journey'));
     cheer();
   });
   said.setAttribute('role', 'status');
@@ -94,7 +95,7 @@ export function openDesk(box, passport, signal) {
   dialog.dataset.place = 'mars';
   close.addEventListener('click', () => dialog.close());
   head.append(title, close);
-  dialog.append(head, passportDesk(passport, true, () => dialog.close()));
+  dialog.append(head, passportDesk(passport, true, () => dialog.close(), true));
   // Escape closes the desk and not the flight behind it.
   dialog.addEventListener('cancel', (event) => event.stopPropagation());
   dialog.addEventListener('close', () => { dialog.remove(); document.getElementById('home-title')?.focus({ preventScroll: true }); }, { once: true });

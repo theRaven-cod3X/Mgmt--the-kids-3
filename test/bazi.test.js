@@ -10,8 +10,9 @@ import { equationOfTime, solarMonth, termStart } from '../crossroads/bazi-sun.js
 import { knownZone, moments, wallTime, zoneOffset } from '../crossroads/bazi-time.js';
 import { BRANCHES, ELEMENTS, STEMS, clash, controls, generates, harmonise, links, pillarAt, pillarOf, seasonOf, strength, tenGod, visibleCount, yearPillar } from '../crossroads/bazi-signs.js';
 import { CONVENTION, ENGINE_VERSION, birthChart, compareConventions, daYun, details, mayAskBirth, pillarsOf, traditionalDirection } from '../crossroads/bazi-chart.js';
-import { ELEMENT_THEMES, FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, monthPeriods, sharedMission, yearPeriods } from '../crossroads/bazi-roadmap.js';
+import { ELEMENT_THEMES, FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, missionGame, monthPeriods, sharedMission, yearPeriods } from '../crossroads/bazi-roadmap.js';
 import { BADGES } from '../crossroads/bazi-badges.js';
+import { GAME_PICTURES } from '../crossroads/navigation.js';
 import { newJourney, safeJourney, seal, unseal } from '../crossroads/bazi-keep.js';
 import { PLACES } from '../crossroads/bazi-places.js';
 import { INTRO_STAMPS, STAMPS, newPassport } from '../crossroads/passport-core.js';
@@ -235,6 +236,24 @@ test('two timelines share a mission in either order, or none', () => {
   assert.equal(sharedMission('water', 'metal'), 'Logic and strategy puzzle');
   assert.equal(sharedMission('metal', 'water'), 'Logic and strategy puzzle');
   assert.equal(sharedMission('wood', 'metal'), null);
+});
+
+test('every mission opens a game that is there, and a child’s stays on the sites for children', () => {
+  const pages = (/** @type {string} */ name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+  const arcade = pages('playground/youth-arcade.js');
+  for (const own of ELEMENTS) for (const app of ELEMENTS) for (const child of [true, false]) {
+    const game = missionGame(own, app, child), pair = `${own} ${app}`;
+    assert.equal(Boolean(game), Boolean(sharedMission(own, app)), pair);
+    assert.deepEqual(game, missionGame(app, own, child), pair);
+    if (!game) continue;
+    assert.ok(GAME_PICTURES[game.picture], pair);
+    assert.doesNotMatch(game.way, /gameoflife/, pair);
+    const inArcade = /^https:\/\/malign\.tech\/(garden\/)?#game-(\w+)$/.exec(game.way);
+    if (inArcade) { assert.equal(Boolean(inArcade[1]), child, pair); assert.ok(arcade.includes(`id: '${inArcade[2]}'`), pair); continue; }
+    if (game.way.startsWith('https:')) { assert.equal(game.way, 'https://malign.tech/#stations-title'); assert.equal(child, false, pair); assert.ok(pages('playground/teens.html').includes('id="stations-title"')); continue; }
+    const [page, part] = game.way.split('#');
+    assert.ok(pages('crossroads/' + page).length && (!part || part === 'build' || pages('crossroads/' + page).includes(`id="${part}"`)), game.way);
+  }
 });
 
 test('no sentence of the roadmap predicts, frightens, commands or judges', () => {

@@ -684,7 +684,8 @@
   "crossroads/shell.js",
   "playground/navigation.js",
   "playground/shell.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "The seesaw leans to {0}.": [
   "crossroads/family.js"
@@ -1395,7 +1396,8 @@
  "Build the rocket": [
   "crossroads/crossroads.js",
   "crossroads/index.html",
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Build it again": [
   "crossroads/crossroads.js"
@@ -1428,7 +1430,8 @@
   "crossroads/next-animal.js",
   "crossroads/roadmap.html",
   "crossroads/zodiac-game.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Pip’s music": [
   "crossroads/index.html",
@@ -1441,7 +1444,8 @@
   "crossroads/music.html",
   "crossroads/navigation.js",
   "playground/navigation.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Artist dedications": [
   "crossroads/index.html"
@@ -3344,7 +3348,8 @@
   "crossroads/roadmap.html",
   "playground/navigation.js",
   "playground/pip-help.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Solve the puzzles at my twelve stations, in the workshop.": [
   "crossroads/pip-help.js",
@@ -5295,7 +5300,8 @@
   "playground/kids.html",
   "playground/teens.html",
   "playground/youth-arcade.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Match four seeds. Plant 24 pairs.": [
   "playground/kids.html",
@@ -5320,7 +5326,8 @@
   "playground/kids.html",
   "playground/teens.html",
   "playground/youth-arcade.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Turn the paths to connect Mars and Earth.": [
   "playground/kids.html",
@@ -5342,7 +5349,8 @@
   "playground/kids.html",
   "playground/teens.html",
   "playground/youth-arcade.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "crossroads/bazi-roadmap.js"
  ],
  "Plant one seed to keep life going.": [
   "playground/kids.html",
@@ -8869,6 +8877,12 @@
  "I will show both our passports when we land.": [
   "crossroads/passport-steps.js"
  ],
+ "If you like, I will also show you the Journey of Life on Earth.": [
+  "crossroads/passport-steps.js"
+ ],
+ "Would you like to see the Journey of Life now? You can also do it later.": [
+  "crossroads/passport-desk.js"
+ ],
  "Passport control on Earth": [
   "crossroads/passport-desk.js",
   "crossroads/passport.js"
@@ -9071,7 +9085,8 @@
   "crossroads/passport.js"
  ],
  "An old calendar, five elements and a roadmap for play. The player chooses the journey.": [
-  "crossroads/bazi.html"
+  "crossroads/bazi.html",
+  "crossroads/tour.js"
  ],
  "Nothing on this page is sent.": [
   "crossroads/bazi.html"
@@ -9955,14 +9970,16 @@
   "crossroads/bazi-signs.js"
  ],
  "Open the Journey of Life": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-badges.js"
  ],
  "A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.": [
   "crossroads/passport.js"
  ],
  "The Journey of Life": [
   "crossroads/bazi.html",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/tour.js"
  ],
  "This is an old story about time, for play. It does not know the future and it decides nothing. You do.": [
   "crossroads/bazi.js"

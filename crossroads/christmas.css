@@ -98,6 +98,7 @@ body.vn-xmas .pass-slide { accent-color: #FFCE63; }
 body.vn-xmas .pass-booklet { border: 2px solid #FFCE63; background: #FFF6E6; color: #35173F; box-shadow: 0 4px #C58D39; }
 body.vn-xmas .pass-booklet small { color: #634A62; }
 body.vn-xmas .pass-landed { border: 3px double #1F8A5B; background: #DDF6E8; }
+body.vn-xmas .pass-journey { border: 2px solid #79E8BE; }
 body.vn-xmas #passport-make .assembly i { border: 1px solid #90AF9C; background: #426F54; }
 body.vn-xmas #passport-make .assembly i.ready { background: #FFCE63; }
 body.vn-xmas #passport-make .assembly i.fitted { background: #85f5c2; }

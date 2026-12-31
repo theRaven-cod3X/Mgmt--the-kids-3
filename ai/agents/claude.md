@@ -562,7 +562,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Conventions differ and change results: clock, mean solar or true solar time, midnight or 23:00. Default: mean solar where the longitude is known, midnight. `compareConventions` shows them all. The weights in `strength` are ours, not a tradition's.
 - Time zones come from `Intl`. Before 1970 a zone may carry its neighbour's history, so the chart says `old-timezone`.
 - The page (`bazi.html`) has one function for each screen in `bazi.js`. `node scripts/check-bazi.cjs` walks through it on a phone and a desktop. `zone.tab` gives one city for each time zone, so a birthplace needs no lookup.
-- The owner said yes to the words of `bazi-roadmap.js` on 30 Dec 2026. On 31 Dec 2026 also to the page, its 34 languages and the link from the passport. Open: the application's agreed birth time, and native speakers have not read the translations.
+- The owner said yes to the words of `bazi-roadmap.js` on 30 Dec 2026. On 31 Dec 2026 also to the page, its 34 languages and the link from the passport. The missions' games are the addresses of `LITTLE_GAMES` in `navigation.js` and the family game (owner's choice of 31 Dec 2026). `check-flight.cjs` was already out of date on main (it still expects the garden at malign.me) and stops before it reaches the tour. Open: the application's agreed birth time, and native speakers have not read the translations.
 - 3 March 2030 is a milestone on the way; the handover on 25 April 2030 in `roadmap.js` stays the end (owner, 30 Dec 2026).
 
 ## 30 December 2026: phones, page changes and touch

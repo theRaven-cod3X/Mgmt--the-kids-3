@@ -220,6 +220,9 @@ body.rv.rv #tour :is(.tour-index, .tour-todo, .tour-won) :is(a, button) { displa
 .tour-index small { display: block; color: var(--pl-quiet); font-weight: 650; }
 .tour-thumb { flex: none; width: 72px; height: 52px; clip-path: var(--pl-steps); background: var(--pl-land) 52% 100% / calc(288 * 1.5px) calc(64 * 1.5px) var(--pl-dusk); image-rendering: pixelated; }
 .tour-end { align-content: start; padding-bottom: calc(66 * var(--sq)); }
+.tour-life { display: grid; justify-items: center; gap: 8px; max-width: 34rem; text-align: center; }
+#tour .tour-life h4 { margin: 0; font-size: 1.35rem; }
+#tour .tour-life p { margin: 0; color: var(--pl-quiet); text-wrap: balance; }
 .tour-end .tour-index { width: 100%; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 18px; padding: 0; max-width: 980px; }
 .tour-end .tour-index :is(.tour-thumb, small) { display: none; }
 body.rv.rv #tour .tour-end .tour-index :is(a, button) { min-height: 44px; }
