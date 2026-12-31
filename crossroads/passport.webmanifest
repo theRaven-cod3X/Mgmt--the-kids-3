@@ -1,0 +1,42 @@
+{
+  "id": "/makers/passport.html",
+  "name": "Pip’s passport",
+  "short_name": "Passport",
+  "description": "Your passport from Pip, kept on this device.",
+  "lang": "en",
+  "start_url": "/makers/passport.html",
+  "scope": "/makers/",
+  "display": "standalone",
+  "background_color": "#131A45",
+  "theme_color": "#131A45",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "app-passport-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-passport-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "app-passport-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-passport-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

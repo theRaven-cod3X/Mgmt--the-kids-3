@@ -524,6 +524,8 @@ if (places) {
 }
 for (const button of [compact, viewButton, ...browsers]) button.addEventListener('click', () => { opener = button; openView(true); });
 document.body.prepend(top); document.body.append(hud, scrim);
+// Pip on the home screen: a line at the end of the menu. A server with an older list of files has no install.js yet.
+if (!bookshop) document.head.append(el('script', { type: 'module', src: 'install.js' }));
 // Keep the tributes independently accessible from the crossroads.
 if (home) {
   const there = new Set(links.map((a) => a.getAttribute('href')));
