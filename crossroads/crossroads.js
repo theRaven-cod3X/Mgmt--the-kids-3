@@ -388,7 +388,7 @@ function waitOn(/** @type {Event | undefined} */ change=undefined) {
   }
   if (build && !location.hash && !addressLanguage()) {
     stage(0);
-    closeDoor=doorstep({ question:$('how-are-you'), row:$('door-row'), line:$('doorstep-line'), list:$('doorstep-languages'), play:/** @type {HTMLButtonElement} */ ($('doorstep-play')), now:document.documentElement.lang, still:calm });
+    closeDoor=doorstep({ question:$('how-are-you'), row:$('door-row'), line:$('doorstep-line'), flag:$('doorstep-flag'), more:$('doorstep-more'), list:$('doorstep-languages'), play:/** @type {HTMLButtonElement} */ ($('doorstep-play')), now:document.documentElement.lang, still:calm });
     if (change) $('how-are-you').focus();
     return;
   }

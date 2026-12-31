@@ -1,5 +1,5 @@
-// Pip's doorstep, the first screen on Mars: Pip is at home, says hello and asks how you are, with every language
-// below. Choosing one marks it, and Play starts. The words live here and not in the word files, because they are said in each
+// Pip's doorstep, the first screen on Mars: Pip is at home, says one hello in the visitor's own language, and one big
+// button starts the game in it. The other languages wait behind one flag (owner's card, 31 Dec 2026). Choosing one marks it. The words live here and not in the word files, because they are said in each
 // language before the page speaks it. This file keeps nothing: shell.js keeps the choice (pip.language).
 import { FLAG_NAMES, languageFlag } from './flags.js';
 import { answerTo } from './door-words.js';
@@ -52,13 +52,13 @@ export function write(where, text, code) {
 
 /** Fills the doorstep. Choosing a language only marks it, and Pip says hello in it. Play is what starts the journey.
  * Returns what to call when Pip's door closes.
- * @param {{ question: HTMLElement, row: HTMLElement, line: HTMLElement, list: HTMLElement, play: HTMLButtonElement, now: string, still: () => boolean }} door */
-export function doorstep({ question, row, line, list, play, now, still }) {
+ * @param {{ question: HTMLElement, row: HTMLElement, line: HTMLElement, flag: HTMLElement, more: HTMLElement, list: HTMLElement, play: HTMLButtonElement, now: string, still: () => boolean }} door */
+export function doorstep({ question, row, line, flag, more, list, play, now, still }) {
   const order = doorstepOrder(now, navigator.languages ?? [navigator.language]);
-  let chosen = now, timer = 0;
+  let chosen = now;
   /** What the visitor told Pip last; his words then answer it. @type {Parameters<typeof answerTo>[1] | null} */
   let told = null;
-  const rest = () => { clearTimeout(timer); write(question, told ? answerTo(chosen, told) : GREETINGS[chosen], chosen); };
+  const rest = () => { write(question, told ? answerTo(chosen, told) : GREETINGS[chosen], chosen); };
   const door = pipDoor({ row, language: now, still, say: what => { told = what; question.setAttribute('aria-live', 'polite'); rest(); } });
   /** @param {string} code */
   const choose = code => {
@@ -66,24 +66,41 @@ export function doorstep({ question, row, line, list, play, now, still }) {
     rest();
     write(line, CHOOSE[code], code);
     write(play, PLAY[code], code);
+    flag.innerHTML = `<span class="vn-flag-picture" aria-hidden="true">${languageFlag(code)}</span><bdi></bdi>`;
+    /** @type {HTMLElement} */ (flag.lastElementChild).textContent = FLAG_NAMES[code];
+    flag.setAttribute('aria-label', `${CHOOSE[code]}: ${FLAG_NAMES[code]}`);
+    flag.lang = code;
     door.speak(code);
   };
+  /** @param {boolean} on */
+  function open(on) {
+    more.hidden = !on;
+    flag.setAttribute('aria-expanded', String(on));
+    if (on) { list.querySelector('input:checked')?.scrollIntoView({ block: 'nearest' }); more.scrollIntoView({ block: 'nearest', behavior: still() ? 'instant' : 'smooth' }); }
+    else flag.focus({ preventScroll: true });
+  }
+  more.hidden = true;
+  flag.setAttribute('aria-expanded', 'false');
+  flag.onclick = () => open(more.hidden);
   list.replaceChildren(...order.map(code => {
     const item = Object.assign(document.createElement('li'), { role: 'none' }), label = document.createElement('label'), pick = document.createElement('input');
-    const flag = document.createElement('span'), name = document.createElement('bdi');
+    const picture = document.createElement('span'), name = document.createElement('bdi');
     pick.type = 'radio';
     pick.name = 'doorstep-language';
     pick.value = code;
     pick.checked = code === now;
     pick.autocomplete = 'off'; // a way back here marks what the page speaks, not an older choice
     pick.addEventListener('change', () => choose(code));
+    // A tap chooses and folds the list away; the arrow keys go through it, and Enter folds it.
+    pick.addEventListener('click', ({ detail }) => { if (detail) { choose(code); open(false); } });
+    pick.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === 'Escape') { event.preventDefault(); open(false); } });
     label.lang = code;
     label.dataset.language = code;
-    flag.className = 'vn-flag-picture';
-    flag.setAttribute('aria-hidden', 'true');
-    flag.innerHTML = languageFlag(code);
+    picture.className = 'vn-flag-picture';
+    picture.setAttribute('aria-hidden', 'true');
+    picture.innerHTML = languageFlag(code);
     name.textContent = FLAG_NAMES[code];
-    label.append(pick, flag, name);
+    label.append(pick, picture, name);
     item.append(label);
     return item;
   }));
@@ -92,14 +109,5 @@ export function doorstep({ question, row, line, list, play, now, still }) {
     document.dispatchEvent(new CustomEvent('pip-language', { detail: chosen }));
   };
   choose(now);
-  // Hello in a few languages, under five seconds in all, and then the visitor's own again.
-  const round = still() ? [] : order.slice(1, 4);
-  const next = () => {
-    const code = round.shift();
-    if (!code) { rest(); return; }
-    write(question, GREETINGS[code], code);
-    timer = window.setTimeout(next, 1100);
-  };
-  if (round.length) timer = window.setTimeout(next, 1400);
   return () => { rest(); door.close(); };
 }
