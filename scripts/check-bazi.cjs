@@ -81,6 +81,11 @@ async function walk(browser, width, height, look) {
       const [top, bar] = await one.page.evaluate(() => [document.querySelector('.bz-groups').getBoundingClientRect().top, document.querySelector('.vn-top').getBoundingClientRect().bottom]);
       assert.ok(top >= bar - 1 && top < bar + 24, `the parts stand at ${top}, the bar ends at ${bar}`);
     }
+    if (name === 'You and Pip') { // Every mission leads to a game.
+      const missions = await one.page.locator('.bz-mission').count();
+      assert.ok(missions > 0);
+      assert.equal(await one.page.locator('.bz-mission a.bz-game[href]').count(), missions);
+    }
     if (name === 'Sixty years') { // What a year says opens right under its row.
       const year = one.page.locator('.bz-sixty button').nth(41);
       await year.click();
@@ -176,6 +181,9 @@ async function children(browser) {
       assert.ok(!['Four pillars', 'Ten years', 'Journal'].includes(name), name);
       await one.tab(name);
       assert.equal(await page.locator('#bazi :is(input[type="date"]:visible, input[type="time"], input[type="password"], textarea)').count(), 0, name);
+      const ways = await page.locator('#bazi a.bz-game').evaluateAll((all) => all.map((a) => a.href));
+      if (name === 'Years') assert.ok(ways.length > 0);
+      for (const way of ways) assert.doesNotMatch(way, age === 'teens' ? /gameoflife/ : /gameoflife|malign\.tech\/#/, name);
     }
     assert.equal(await page.evaluate(() => localStorage.getItem('pip.journey')), null);
     await one.done();

@@ -87,6 +87,7 @@ async function tour(page, age) {
   const ids = ['life', 'games', 'beat', 'family', 'quiz', 'journey', 'shop', 'books', 'heroes', ...(young ? [] : ['dao']), 'music', 'end'];
   assert.deepEqual(await page.locator('.tour-screen').evaluateAll(all => all.map(el => el.id.slice(5))), ids);
   if (young) assert.equal(await page.locator('#arcade a').evaluateAll(all => all.filter(a => /gameoflife/.test(a.href)).length), 0, 'no way to the adults’ game');
+  assert.equal(await page.locator('#tour-end .tour-life a[href^="bazi.html"]').count(), 1, 'Pip offers the Journey of Life to every age');
   await page.locator('#onward').press('Enter');
   await page.locator('#tour-life-title:focus').waitFor();
   const count = page.locator('.tour-count span');

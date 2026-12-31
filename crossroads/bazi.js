@@ -8,11 +8,11 @@ import { BADGES } from './bazi-badges.js';
 import { birthChart, compareConventions, daYun, details, mayAskBirth, traditionalDirection } from './bazi-chart.js';
 import { SHORTEST, MOST_WORDS, newJourney, safeJourney, seal, unseal } from './bazi-keep.js';
 import { PLACES } from './bazi-places.js';
-import { FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, monthPeriods, sharedMission, yearPeriods } from './bazi-roadmap.js';
+import { FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, missionGame, monthPeriods, sharedMission, yearPeriods } from './bazi-roadmap.js';
 import { BRANCHES, ELEMENTS, branchOf, controls, generates, stemOf, yearPillar } from './bazi-signs.js';
 import { TERMS, YEAR_DAYS, equationOfTime, solarMonth, sunLongitude, termStart } from './bazi-sun.js';
 import { zoneOffset } from './bazi-time.js';
-import { marsPage } from './navigation.js';
+import { GAME_PICTURES, marsPage } from './navigation.js';
 import { isYoung } from './passport-core.js';
 import { keepJourney, keptAge, keptJourney, keptPassport } from './passport-store.js';
 import { make as build } from './tour-kit.js';
@@ -54,6 +54,18 @@ function show(title, ...parts) {
   moved = true;
 }
 const row = (/** @type {Node[]} */ ...parts) => { const one = make('div', 'bz-row'); one.append(...parts); return one; };
+/** Pages of the passport's own home are beside this one; the others stay on malign.io. @param {string} way */
+const address = (way) => /^(?:https:|(?:passport|music|heroes)\.)/.test(way) ? way : marsPage(way);
+/** The way to a real game for two elements that meet, or for one alone. @param {Element} own @param {Element} app @returns {HTMLElement[]} */
+function gameWay(own, app) {
+  const game = missionGame(own, app, !grown && keptAge() !== 'teens');
+  if (!game) return [];
+  const way = make('a', 'bz-game'), art = make('span');
+  art.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GAME_PICTURES[game.picture]}</g></svg>`;
+  way.href = address(game.way);
+  way.append(art, make('span', '', game.name));
+  return [way];
+}
 /** @param {readonly string[]} items */
 const list = (items) => { const one = make('ul'); one.append(...items.map((item) => make('li', '', item))); return one; };
 /** A line of words with a fact in it: a date, a number, a sign. @param {string} words @param {string} fact */
@@ -414,7 +426,7 @@ function period(one, extra = []) {
   when.append(plain('span', dated ? day(one.start) : `${date(start, { dateStyle: 'medium' })} – ${date(end, { dateStyle: 'medium' })}`), ...(here ? [' ', make('span', 'bz-now', 'now')] : []));
   head.append(picture(journey.look === 'signs' ? ELEMENT_ART[one.pillar.element] : animalFor(branch, one.pillar.animal, journey.look)[0], 'bz-animal'), title, when);
   one.themes.forEach((theme, i) => { if (i) themes.append(' · '); themes.append(make('b', '', theme)); });
-  inside.append(themes, make('h3', '', 'What it invites'), list(one.opportunities), ...(one.challenges.length ? [make('h3', '', 'Something to practise'), list(one.challenges)] : []), make('h3', '', 'If you like, try'), list(one.suggestedActivities), ...extra);
+  inside.append(themes, make('h3', '', 'What it invites'), list(one.opportunities), ...(one.challenges.length ? [make('h3', '', 'Something to practise'), list(one.challenges)] : []), make('h3', '', 'If you like, try'), list(one.suggestedActivities), ...gameWay(one.pillar.element, one.pillar.element), ...extra);
   box.append(head, inside);
   return box;
 }
@@ -494,7 +506,7 @@ function twoScreen() {
     mine.append(make('small', '', 'You'), picture(ELEMENT_ART[element]), ' ', make('span', 'pp-element', ELEMENT_NAME[element]), make('br'), make('span', '', yearPeriods(at, at + 1, reader(at))[0].themes[1] || 'A year for play'));
     pips.append(make('small', '', 'Pip’s application'), picture(ELEMENT_ART[one.pillar.element]), ' ', make('span', 'pp-element', ELEMENT_NAME[one.pillar.element]), make('br'), make('span', '', one.product.theme));
     item.append(plain('p', one.id.slice(5), 'bz-year'), mine, pips);
-    if (mission) { const both = make('p', 'bz-mission'); both.append(make('span', '', 'A mission for both, if you like:'), ' ', make('span', '', mission)); item.append(both); }
+    if (mission) { const both = make('p', 'bz-mission'); both.append(make('span', '', 'A mission for both, if you like:'), ' ', make('span', '', mission), ...gameWay(element, one.pillar.element)); item.append(both); }
     box.append(item);
   }
   return ['Two clocks, each with its own way. Where their elements meet, there is something to do together.', box];
@@ -514,7 +526,7 @@ function badgeScreen() {
       name.append(...(got ? [picture('★ ')] : []), make('span', '', badge.name));
       item.append(name);
       if (got) item.append(make('small', '', 'Earned'));
-      else { const way = make('a', '', badge.how); way.href = /^(?:passport|music|heroes)\./.test(badge.way) ? badge.way : marsPage(badge.way); item.append(way); }
+      else { const way = make('a', '', badge.how); way.href = address(badge.way); item.append(way); }
       box.append(item);
     }
     parts.push(title, box);

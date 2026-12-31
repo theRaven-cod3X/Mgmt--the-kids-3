@@ -286,7 +286,7 @@ export function passportSteps(panel, age, { done: onward, back, rebuild, wanted 
     book.append(who, stamps);
     cheer();
     celebrate();
-    show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, make('p', 'pass-note', 'I will show both our passports when we land.'), row(press('On to the flight', done)));
+    show(4, 'Your passport is ready', kept ? 'It is kept in this browser only. You find it under Passport.' : 'This browser would not keep it, so it lasts until you close this page.', book, make('p', 'pass-note', 'I will show both our passports when we land.'), ...(kept ? [make('p', 'pass-note', 'If you like, I will also show you the Journey of Life on Earth.')] : []), row(press('On to the flight', done)));
   }
 
   if (known && wanted) name(); else kind();

@@ -133,3 +133,28 @@ export function sharedMission(own, app) {
   const [a, b] = [own, app].sort((x, y) => ELEMENTS.indexOf(x) - ELEMENTS.indexOf(y));
   return MISSIONS[`${a} ${b}`] || null;
 }
+
+const GARDEN = 'https://malign.tech/garden/#game-', WORKSHOP = 'https://malign.tech/#game-';
+/** @typedef {{ name: string, way: string, picture: string }} Game its name, its address and its small picture in navigation.js */
+/** Every mission is a game that is there. A way without a site in front belongs to malign.io. The five of the arcade have a
+ * gentler round in the garden; the twelve puzzles are in the workshop, so a child gets another game for those.
+ * @type {Readonly<Record<string, readonly [name: string, picture: string, way: string, child?: readonly [string, string, string]]>>} */
+const MISSION_GAMES = Object.freeze({
+  'wood wood': ['Build the rocket', 'flappy', 'index.html#build'],
+  'fire fire': ['Pip’s signal from Mars', 'signal', 'music.html#signal'],
+  'earth earth': ['One Seed of Life', 'seed', ''],
+  'metal metal': ['Puzzles', 'puzzles', 'https://malign.tech/#stations-title', ['One Seed of Life', 'seed', '']],
+  'water water': ['Balanced Family', 'family', 'family.html'],
+  'metal water': ['Which animal comes next?', 'zodiac', 'roadmap.html#next-title'],
+  'wood earth': ['Falling Garden', 'falling', ''],
+  'fire water': ['Mars Mail', 'mail', ''],
+  'earth metal': ['Puzzles', 'puzzles', 'https://malign.tech/#stations-title', ['Falling Garden', 'falling', '']],
+});
+/** The game that a mission opens, or null where there is no mission. Whoever's age is not known gets the child's.
+ * @param {Element} own @param {Element} app @param {boolean} child @returns {Game | null} */
+export function missionGame(own, app, child) {
+  const [a, b] = [own, app].sort((x, y) => ELEMENTS.indexOf(x) - ELEMENTS.indexOf(y)), all = MISSION_GAMES[`${a} ${b}`];
+  if (!all) return null;
+  const [name, picture, way] = child && all[3] || all;
+  return { name, picture, way: way || (child ? GARDEN : WORKSHOP) + picture };
+}

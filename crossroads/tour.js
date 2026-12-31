@@ -4,7 +4,7 @@
 import { pip } from './film-art.js';
 import { canvasIn, controls, picture, TOYS } from './tour-toys.js';
 import { GAMES, startGame } from './tour-games.js';
-import { earn, isStamp, passportCard } from './passport-badges.js';
+import { earn, isStamp, journeyWay, passportCard } from './passport-badges.js';
 import { openGoodbye } from './goodbye.js';
 import { burst, cheer, heart, isLoud, make, rocket, setLoud, squares, star } from './tour-kit.js';
 
@@ -231,7 +231,10 @@ export function openTour(root, scroller, visit) {
   const book = make('div', 'tour-passport');
   const showBook = () => { const card = passportCard(); book.replaceChildren(...(card ? [card] : [])); };
   showBook();
-  end.append(endLand, endTitle, book, bye(), directory());
+  // The old calendar and the roadmap for play are there for every age, with or without a passport.
+  const journey = make('div', 'tour-life');
+  journey.append(make('h4', '', 'The Journey of Life'), make('p', '', 'An old calendar, five elements and a roadmap for play. The player chooses the journey.'), journeyWay('tour-btn go'));
+  end.append(endLand, endTitle, book, journey, bye(), directory());
   root.append(end, menu.dialog, tree.dialog, game.dialog);
 
   const watcher = new IntersectionObserver((entries) => {

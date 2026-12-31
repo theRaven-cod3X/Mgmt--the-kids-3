@@ -126,6 +126,7 @@
 .pass-pair { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem; width:100%; }
 .pass-desk { display:grid; justify-items:center; gap:.9rem; padding:1rem 14px; text-align:center; }
 .pass-desk h3 { margin:.4rem 0 0; font:600 1.3rem/1.2 var(--display); color:var(--gold); }
+.pass-journey { display:inline-flex; align-items:center; justify-content:center; min-height:48px; box-sizing:border-box; padding:.5em 1.3em; border:2px solid #79E8BE; border-radius:21px; color:inherit; font:600 1.05rem/1.2 var(--display); text-decoration:none; }
 .pass-hello { margin:0; font:500 1.1rem/1.35 var(--display); text-wrap:balance; }
 .pass-ways small { font-size:.88rem; font-weight:600; opacity:.9; }
 @media (max-width:560px) {

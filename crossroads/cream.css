@@ -108,6 +108,7 @@ body.vn-cream .pass-booklet { border: 2px solid #FFAF00; background: #FFF6E6; co
 body.vn-cream .pass-booklet small { color: #634A62; }
 body.vn-cream .pass-landed { border: 3px double #DDB78D; background: #DDF6E8; }
 body.vn-cream .pass-desk h3 { color: #8A5000; }
+body.vn-cream .pass-journey { border: 2px solid #25DA95; }
 body.vn-cream #passport-make .assembly i { border: 1px solid #DDB78D; background: #F3E7D8; }
 body.vn-cream #passport-make .assembly i.ready { background: #FFCE63; }
 body.vn-cream #passport-make .assembly i.fitted { background: #85f5c2; }

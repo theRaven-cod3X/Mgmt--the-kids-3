@@ -101,6 +101,13 @@ export function passportCard() {
   return book;
 }
 
+/** Pip's offer on Earth: the Journey of Life (bazi.html), for every age and only when it is tapped. @param {string} cls */
+export function journeyWay(cls) {
+  const way = make('a', cls, 'Open the Journey of Life');
+  /** @type {HTMLAnchorElement} */ (way).href = 'bazi.html' + (new URLSearchParams(location.search).get('slow') === '1' ? '?slow=1' : '');
+  return way;
+}
+
 /** Five short notes, made on the device. Nothing is fetched. A browser plays them only after a tap on the page: before the
  * first tap they are left out, or it would hold them back and play all five at once with the next sound. */
 export function badgeSound() {
