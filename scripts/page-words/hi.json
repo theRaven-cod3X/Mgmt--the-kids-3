@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "आपने एक छिपा हुआ तारा ढूँढ लिया!",
  "Draw your own badge": "अपना बैज खुद बनाएँ",
  "Sticker album": "स्टिकर एल्बम",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "यह डिवाइस एक गढ़ा हुआ नाम, एक जानवर और उसका तत्व, एक आयु वर्ग, बैज, यहाँ आपने जो चुना और बनाया, और एक PIN ताला रखता है। और कुछ नहीं।",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "यह डिवाइस एक गढ़ा हुआ नाम, एक जानवर और उसका तत्व, एक आयु वर्ग, बैज, आपके पकड़े हुए उपहार, यहाँ आपने जो चुना और बनाया, और एक PIN ताला रखता है। और कुछ नहीं।",
  "Nothing is sent. There is no account, no tracking and no advertising.": "कुछ भी भेजा नहीं जाता। न कोई खाता है, न ट्रैकिंग, न विज्ञापन।",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN एक परदा है, तिजोरी नहीं। जो कंप्यूटर जानता है और जिसके पास यह डिवाइस है, वह रखी हुई चीज़ें पढ़ सकता है।",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "परिवार का हर सदस्य अपने PIN के साथ एक पासपोर्ट रख सकता है। “ताला लगाएँ” सबसे छोटे पायलट को फिर सीट पर बैठा देता है।",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "पारदर्शी नियम",
  "Try Pip’s small games.": "Pip के छोटे खेल आज़माइए।",
  "Try the shop’s game on the landing tour.": "लैंडिंग की सैर में दुकान का खेल आज़माइए।",
- "earth": "मिट्टी"
+ "earth": "मिट्टी",
+ "Say goodbye": "अलविदा कहें",
+ "Goodbye!": "अलविदा!",
+ "Good night! Thank you for playing with me.": "शुभ रात्रि! मेरे साथ खेलने के लिए धन्यवाद।",
+ "Goodbye! Thank you for playing with me.": "अलविदा! मेरे साथ खेलने के लिए धन्यवाद।",
+ "A window is lit for everything you played on this visit.": "इस बार आपने जो कुछ खेला, उस हर चीज़ के लिए एक खिड़की रोशन है।",
+ "Hold your thumb here": "अपना अंगूठा यहाँ दबाए रखें",
+ "This is only a button. Pip reads nothing from your finger.": "यह सिर्फ़ एक बटन है। Pip आपकी उंगली से कुछ नहीं पढ़ता।",
+ "Your print is ready. It grew from what you played.": "आपकी छाप तैयार है। यह आपके खेल से बनी है।",
+ "Keep playing": "खेलते रहें",
+ "Save my picture": "मेरी तस्वीर सहेजें",
+ "Leave and forget me": "जाएँ और मुझे भूल जाएँ",
+ "This device forgets your age group. This cannot be undone.": "यह डिवाइस आपका आयु वर्ग भूल जाएगा। इसे वापस नहीं किया जा सकता।",
+ "You are forgotten on this device.": "यह डिवाइस आपको भूल चुका है।"
 }

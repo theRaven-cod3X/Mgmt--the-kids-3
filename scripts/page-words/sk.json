@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Našiel si skrytú hviezdu!",
  "Draw your own badge": "Nakresli si vlastný odznak",
  "Sticker album": "Album nálepiek",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Toto zariadenie si uchováva vymyslené meno, zviera a jeho živel, vekovú skupinu, odznaky, to, čo si si tu vybral a nakreslil, a zámok s PIN-om. Nič iné.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Toto zariadenie si uchováva vymyslené meno, zviera a jeho živel, vekovú skupinu, odznaky, chytené darčeky, to, čo si si tu vybral a nakreslil, a zámok s PIN-om. Nič iné.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Nič sa neodosiela. Nie je tu žiadny účet, žiadne sledovanie ani reklama.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN je záves, nie trezor. Kto sa vyzná v počítačoch a má toto zariadenie, mohol by si uložené prečítať.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Každý člen rodiny môže mať pas s vlastným PIN-om. „Zamknúť“ posadí späť do kresla najmladšieho pilota.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Jasné pravidlá",
  "Try Pip’s small games.": "Vyskúšaj Pipove malé hry.",
  "Try the shop’s game on the landing tour.": "Vyskúšaj hru obchodu na pristávacej ceste.",
- "earth": "Zem"
+ "earth": "Zem",
+ "Say goodbye": "Rozlúčiť sa",
+ "Goodbye!": "Ahoj!",
+ "Good night! Thank you for playing with me.": "Dobrú noc! Ďakujem, že si sa so mnou hral.",
+ "Goodbye! Thank you for playing with me.": "Ahoj! Ďakujem, že si sa so mnou hral.",
+ "A window is lit for everything you played on this visit.": "Za všetko, čo si si pri tejto návšteve zahral, svieti jedno okno.",
+ "Hold your thumb here": "Podrž tu palec",
+ "This is only a button. Pip reads nothing from your finger.": "Je to len tlačidlo. Pip z tvojho prsta nič nečíta.",
+ "Your print is ready. It grew from what you played.": "Tvoj odtlačok je hotový. Vyrástol z toho, čo si si zahral.",
+ "Keep playing": "Hrať ďalej",
+ "Save my picture": "Uložiť môj obrázok",
+ "Leave and forget me": "Odísť a zabudnúť na mňa",
+ "This device forgets your age group. This cannot be undone.": "Toto zariadenie zabudne tvoju vekovú skupinu. Nedá sa to vrátiť.",
+ "You are forgotten on this device.": "Toto zariadenie na teba zabudlo."
 }

@@ -13,7 +13,7 @@ const HZ = 120, INTERVAL = 2.2 * HZ, RADIUS = 19, HEIGHT = 400, SHIELD = 1.4, RE
 /** @typedef {{id: number, x: number, y: number}} Gift */
 /** @typedef {{x: number, y: number, vy: number, lives: number, passed: number, total: number,
  * shield: number, progress: number, status: 'playing' | 'won' | 'crashed', rocks: Rock[],
- * caught: number, gifts: Gift[]}} Flight */
+ * caught: number, got: number[], gifts: Gift[]}} Flight got: which presents were caught, by number */
 
 /** @param {number} [pathIndex] @param {number} [width] Width of the view in a 400-unit-high sky. */
 export function createRun(pathIndex = 0, width = 720) {
@@ -25,7 +25,7 @@ export function createRun(pathIndex = 0, width = 720) {
   const finish = INTERVAL * course.length + clearance;
   /** @type {Flight} */
   const state = { x, y: 200, vy: 0, lives: 3, passed: 0, total: course.length, shield: 0,
-    progress: 0, status: 'playing', rocks: [], caught: 0, gifts: [] };
+    progress: 0, status: 'playing', rocks: [], caught: 0, got: [], gifts: [] };
   const gates = course.map((middle, i) => {
     const gap = 90 - i * 2;
     /** @type {Rock[]} */
@@ -56,7 +56,7 @@ export function createRun(pathIndex = 0, width = 720) {
       if (gift.taken) continue;
       gift.x = x + (gift.at - ticks) * speed / HZ;
       if (gift.x < -30 || gift.x > width + 30) continue;
-      if (ticks && (gift.x - x) ** 2 + (gift.y - state.y) ** 2 <= REACH ** 2) { gift.taken = true; state.caught++; }
+      if (ticks && (gift.x - x) ** 2 + (gift.y - state.y) ** 2 <= REACH ** 2) { gift.taken = true; state.caught++; state.got.push(gift.id); }
       else state.gifts.push({ id: gift.id, x: gift.x, y: gift.y });
     }
   }

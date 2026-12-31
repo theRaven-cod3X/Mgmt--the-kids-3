@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Gizli bir yıldız buldun!",
  "Draw your own badge": "Kendi rozetini çiz",
  "Sticker album": "Çıkartma albümü",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Bu cihaz uydurma bir ad, bir hayvan ve elementi, bir yaş grubu, rozetler, burada seçip çizdiklerin ve bir PIN kilidi saklar. Başka hiçbir şey saklamaz.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Bu cihaz uydurma bir ad, bir hayvan ve elementi, bir yaş grubu, rozetler, yakaladığın hediyeler, burada seçip çizdiklerin ve bir PIN kilidi saklar. Başka hiçbir şey saklamaz.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Hiçbir şey gönderilmez. Hesap, izleme ve reklam yoktur.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN bir perdedir, kasa değil. Bilgisayardan anlayan ve bu cihaza sahip biri saklananları okuyabilir.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Her aile üyesinin kendi PIN’i olan bir pasaportu olabilir. “Kilitle” en genç pilotu yeniden koltuğa oturtur.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Açık kurallar",
  "Try Pip’s small games.": "Pip’in küçük oyunlarını dene.",
  "Try the shop’s game on the landing tour.": "İniş turunda dükkânın oyununu dene.",
- "earth": "Toprak"
+ "earth": "Toprak",
+ "Say goodbye": "Hoşça kal de",
+ "Goodbye!": "Hoşça kal!",
+ "Good night! Thank you for playing with me.": "İyi geceler! Benimle oynadığın için teşekkürler.",
+ "Goodbye! Thank you for playing with me.": "Hoşça kal! Benimle oynadığın için teşekkürler.",
+ "A window is lit for everything you played on this visit.": "Bu ziyarette oynadığın her şey için bir pencere yanıyor.",
+ "Hold your thumb here": "Başparmağını burada tut",
+ "This is only a button. Pip reads nothing from your finger.": "Bu sadece bir düğme. Pip parmağından hiçbir şey okumaz.",
+ "Your print is ready. It grew from what you played.": "İzin hazır. Oynadıklarından büyüdü.",
+ "Keep playing": "Oynamaya devam et",
+ "Save my picture": "Resmimi kaydet",
+ "Leave and forget me": "Çık ve beni unut",
+ "This device forgets your age group. This cannot be undone.": "Bu cihaz yaş grubunu unutur. Bu geri alınamaz.",
+ "You are forgotten on this device.": "Bu cihaz seni unuttu."
 }

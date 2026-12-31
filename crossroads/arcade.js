@@ -3,6 +3,7 @@ import { createRun } from './meteor-run.js';
 import { homecoming, openDoors } from './homecoming.js';
 import { openTour } from './tour.js';
 import { earn } from './passport-badges.js';
+import { giftsKept } from './passport-store.js';
 
 // The round is always played, and Skip flight goes straight to the landing on Earth. The only way out of it is a door
 // on the landing screen or Back to Mars.
@@ -112,8 +113,9 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
     if (!skipped) earn('flyer'); // the flight was flown to its end, bumpy or not
     earn('landed'); // before the tour, whose last screen shows the stamps
+    giftsKept(run.state.got); // small squares in the pilot's pattern
     tour?.stop();
-    tour=openTour($('tour'),box,{age,still,larger,doors,stops,signal:controls.signal,leave:back,menu});
+    tour=openTour($('tour'),box,{age,still,larger,doors,stops,gifts:run.state.got,signal:controls.signal,leave:back,menu});
     radio.textContent=won?'You guided the Nikola Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); control(box,controls.signal); }
   }
@@ -232,7 +234,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     const s=run.state;
     const hit=high===obstacle();
     if (hit) s.lives--;
-    else { s.passed++; s.caught++; } // the clear path has the present on it
+    else { s.got.push(s.passed); s.passed++; s.caught++; } // the clear path has the present on it
     score();
     if (!s.lives || s.passed===s.total) {
       s.status=s.lives?'won':'crashed';

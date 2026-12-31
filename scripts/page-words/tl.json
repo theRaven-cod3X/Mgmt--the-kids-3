@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Nakakita ka ng nakatagong bituin!",
  "Draw your own badge": "Iguhit ang sarili mong badge",
  "Sticker album": "Album ng mga sticker",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Itinatago ng device na ito ang isang gawa-gawang pangalan, isang hayop at ang elemento nito, isang pangkat ng edad, ang mga badge, ang pinili at iginuhit mo rito, at isang PIN na kandado. Wala nang iba.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Itinatago ng device na ito ang isang gawa-gawang pangalan, isang hayop at ang elemento nito, isang pangkat ng edad, ang mga badge, ang mga regalong nasalo mo, ang pinili at iginuhit mo rito, at isang PIN na kandado. Wala nang iba.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Walang ipinapadala. Walang account, walang pagsubaybay at walang patalastas.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Ang PIN ay kurtina, hindi kaha de yero. Ang marunong sa computer na may hawak ng device na ito ay maaaring makabasa ng nakatago.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Bawat miyembro ng pamilya ay maaaring magkaroon ng pasaporte na may sariling PIN. Ibinabalik ng “I-lock” sa upuan ang pinakabatang piloto.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Malinaw na mga tuntunin",
  "Try Pip’s small games.": "Subukan ang maliliit na laro ni Pip.",
  "Try the shop’s game on the landing tour.": "Subukan ang laro ng tindahan sa paglilibot sa paglapag.",
- "earth": "Lupa"
+ "earth": "Lupa",
+ "Say goodbye": "Magpaalam",
+ "Goodbye!": "Paalam!",
+ "Good night! Thank you for playing with me.": "Magandang gabi! Salamat sa pakikipaglaro sa akin.",
+ "Goodbye! Thank you for playing with me.": "Paalam! Salamat sa pakikipaglaro sa akin.",
+ "A window is lit for everything you played on this visit.": "May isang bintanang nakailaw para sa bawat nilaro mo sa pagbisitang ito.",
+ "Hold your thumb here": "Idiin dito ang hinlalaki mo",
+ "This is only a button. Pip reads nothing from your finger.": "Button lang ito. Walang binabasa si Pip sa daliri mo.",
+ "Your print is ready. It grew from what you played.": "Handa na ang marka mo. Lumago ito mula sa mga nilaro mo.",
+ "Keep playing": "Maglaro pa",
+ "Save my picture": "I-save ang larawan ko",
+ "Leave and forget me": "Umalis at kalimutan ako",
+ "This device forgets your age group. This cannot be undone.": "Kakalimutan ng device na ito ang pangkat ng edad mo. Hindi na ito mababawi.",
+ "You are forgotten on this device.": "Nakalimutan ka na ng device na ito."
 }

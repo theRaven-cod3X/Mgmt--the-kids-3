@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "یک ستارهٔ پنهان پیدا کردی!",
  "Draw your own badge": "نشان خودت را بکش",
  "Sticker album": "آلبوم برچسب‌ها",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "این دستگاه یک نام ساختگی، یک حیوان و عنصر آن، یک گروه سنی، نشان‌ها، آنچه اینجا انتخاب کرده‌ای و کشیده‌ای و یک قفل PIN را نگه می‌دارد. نه چیز دیگری.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "این دستگاه یک نام ساختگی، یک حیوان و عنصر آن، یک گروه سنی، نشان‌ها، هدیه‌هایی که گرفته‌ای، آنچه اینجا انتخاب کرده‌ای و کشیده‌ای و یک قفل PIN را نگه می‌دارد. نه چیز دیگری.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "هیچ چیزی فرستاده نمی‌شود. نه حسابی هست، نه ردیابی و نه تبلیغ.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN یک پرده است، نه گاوصندوق. کسی که از رایانه سر در می‌آورد و این دستگاه را دارد می‌تواند آنچه نگه داشته شده را بخواند.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "هر عضو خانواده می‌تواند گذرنامه‌ای با PIN خودش داشته باشد. «قفل کن» کوچک‌ترین خلبان را دوباره روی صندلی می‌نشاند.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "قاعده‌های شفاف",
  "Try Pip’s small games.": "بازی‌های کوچک Pip را امتحان کن.",
  "Try the shop’s game on the landing tour.": "بازی فروشگاه را در گشت فرود امتحان کن.",
- "earth": "خاک"
+ "earth": "خاک",
+ "Say goodbye": "خداحافظی کن",
+ "Goodbye!": "خداحافظ!",
+ "Good night! Thank you for playing with me.": "شب بخیر! ممنون که با من بازی کردی.",
+ "Goodbye! Thank you for playing with me.": "خداحافظ! ممنون که با من بازی کردی.",
+ "A window is lit for everything you played on this visit.": "برای هر چیزی که در این دیدار بازی کردی، یک پنجره روشن است.",
+ "Hold your thumb here": "انگشت شستت را اینجا نگه دار",
+ "This is only a button. Pip reads nothing from your finger.": "این فقط یک دکمه است. Pip هیچ چیزی از انگشتت نمی‌خواند.",
+ "Your print is ready. It grew from what you played.": "نقش تو آماده است. از آنچه بازی کردی رشد کرد.",
+ "Keep playing": "ادامهٔ بازی",
+ "Save my picture": "تصویرم را ذخیره کن",
+ "Leave and forget me": "برو و مرا فراموش کن",
+ "This device forgets your age group. This cannot be undone.": "این دستگاه گروه سنی‌ات را فراموش می‌کند. این کار برگشت‌پذیر نیست.",
+ "You are forgotten on this device.": "این دستگاه تو را فراموش کرده است."
 }

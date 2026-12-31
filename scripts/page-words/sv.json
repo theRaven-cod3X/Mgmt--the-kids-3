@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Du hittade en gömd stjärna!",
  "Draw your own badge": "Rita ditt eget märke",
  "Sticker album": "Klistermärkesalbum",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Den här enheten sparar ett påhittat namn, ett djur och dess element, en åldersgrupp, märkena, det du har valt och ritat här och ett PIN-lås. Inget annat.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Den här enheten sparar ett påhittat namn, ett djur och dess element, en åldersgrupp, märkena, presenterna du fångade, det du har valt och ritat här och ett PIN-lås. Inget annat.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Inget skickas. Det finns inget konto, ingen spårning och ingen reklam.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN-koden är en gardin, inte ett kassaskåp. Någon som kan datorer och har den här enheten skulle kunna läsa det som sparas.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Varje familjemedlem kan ha ett pass med egen PIN-kod. ”Lås” sätter den yngsta piloten tillbaka i sätet.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Tydliga regler",
  "Try Pip’s small games.": "Prova Pips små spel.",
  "Try the shop’s game on the landing tour.": "Prova butikens spel på landningsturen.",
- "earth": "Jord"
+ "earth": "Jord",
+ "Say goodbye": "Säg hejdå",
+ "Goodbye!": "Hejdå!",
+ "Good night! Thank you for playing with me.": "God natt! Tack för att du lekte med mig.",
+ "Goodbye! Thank you for playing with me.": "Hejdå! Tack för att du lekte med mig.",
+ "A window is lit for everything you played on this visit.": "Ett fönster lyser för allt du spelade under det här besöket.",
+ "Hold your thumb here": "Håll tummen här",
+ "This is only a button. Pip reads nothing from your finger.": "Det här är bara en knapp. Pip läser inte av något från ditt finger.",
+ "Your print is ready. It grew from what you played.": "Ditt avtryck är klart. Det växte fram ur det du spelade.",
+ "Keep playing": "Fortsätt spela",
+ "Save my picture": "Spara min bild",
+ "Leave and forget me": "Gå och glöm mig",
+ "This device forgets your age group. This cannot be undone.": "Den här enheten glömmer din åldersgrupp. Det går inte att ångra.",
+ "You are forgotten on this device.": "Du är bortglömd på den här enheten."
 }

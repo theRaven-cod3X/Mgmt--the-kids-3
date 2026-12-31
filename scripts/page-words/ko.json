@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "숨은 별을 찾았어!",
  "Draw your own badge": "나만의 배지를 그려 봐",
  "Sticker album": "스티커 앨범",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "이 기기는 지어낸 이름, 동물과 그 오행, 나이 그룹, 배지, 여기서 고르고 그린 것, 그리고 PIN 잠금만 보관합니다. 그 밖에는 없습니다.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "이 기기는 지어낸 이름, 동물과 그 오행, 나이 그룹, 배지, 잡은 선물, 여기서 고르고 그린 것, 그리고 PIN 잠금만 보관합니다. 그 밖에는 없습니다.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "아무것도 보내지 않습니다. 계정도, 추적도, 광고도 없습니다.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN은 커튼이지 금고가 아닙니다. 컴퓨터를 잘 알고 이 기기를 가진 사람은 보관된 내용을 읽을 수 있습니다.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "가족 구성원마다 자기 PIN이 있는 여권을 가질 수 있습니다. ‘잠그기’은 가장 어린 조종사를 다시 자리에 앉힙니다.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "투명한 규칙",
  "Try Pip’s small games.": "Pip의 작은 게임을 해 봐.",
  "Try the shop’s game on the landing tour.": "착륙 여행에서 가게의 게임을 해 봐.",
- "earth": "흙"
+ "earth": "흙",
+ "Say goodbye": "작별 인사하기",
+ "Goodbye!": "안녕!",
+ "Good night! Thank you for playing with me.": "잘 자! 나랑 놀아 줘서 고마워.",
+ "Goodbye! Thank you for playing with me.": "안녕! 나랑 놀아 줘서 고마워.",
+ "A window is lit for everything you played on this visit.": "이번에 와서 논 것마다 창문이 하나씩 켜져 있어요.",
+ "Hold your thumb here": "엄지손가락을 여기에 대고 있어요",
+ "This is only a button. Pip reads nothing from your finger.": "이건 그냥 버튼이에요. Pip은 손가락에서 아무것도 읽지 않아요.",
+ "Your print is ready. It grew from what you played.": "나만의 무늬가 완성됐어요. 내가 논 것들로 자라났어요.",
+ "Keep playing": "계속 놀기",
+ "Save my picture": "내 그림 저장",
+ "Leave and forget me": "나가고 나를 잊기",
+ "This device forgets your age group. This cannot be undone.": "이 기기가 나이 그룹을 잊어요. 되돌릴 수 없어요.",
+ "You are forgotten on this device.": "이 기기가 나를 잊었어요."
 }

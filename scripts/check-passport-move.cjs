@@ -134,6 +134,23 @@ async function run() {
     await context.close();
     console.log('Forget me on the new page forgets on malign.io as well.');
 
+    // The goodbye on Mars forgets at home as well, at once.
+    ({ context, page } = await device());
+    await page.goto(MARS + '/map.html');
+    await pilot(page);
+    await page.goto(MARS + '/passport.html');
+    await arrive(page, HOME + '/passport.html');
+    await open(page);
+    await page.goto(MARS + '/map.html');
+    assert.ok('pip.passport' in await kept(context, HOME));
+    await page.evaluate(async () => (await import('/goodbye.js')).openGoodbye(document.body, { played: [], stamps: [], gifts: [], still: true, signal: new AbortController().signal }));
+    await page.getByRole('button', { name: 'Leave and forget me' }).click();
+    await page.getByRole('button', { name: 'Yes, forget me' }).click();
+    await arrive(page, HOME + '/passport.html');
+    for (const site of [MARS, HOME]) { const all = await kept(context, site); assert.ok(!('pip.passport' in all) && !('pip.age' in all), site + JSON.stringify(Object.keys(all))); }
+    await context.close();
+    console.log('Leaving from the goodbye on malign.io forgets on malign.me as well.');
+
     // 6. A new passport made at home, by a teenager in Czech on a wide screen, is known on Mars. A reader without one keeps nothing.
     ({ context, page } = await device({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ' }));
     await page.goto(HOME + '/heroes.html');

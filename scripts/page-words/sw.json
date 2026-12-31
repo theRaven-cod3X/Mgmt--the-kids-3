@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Umepata nyota iliyofichwa!",
  "Draw your own badge": "Chora beji yako mwenyewe",
  "Sticker album": "Albamu ya vibandiko",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Kifaa hiki huhifadhi jina la kubuni, mnyama na elementi yake, kundi la umri, beji, ulichochagua na kuchora hapa, na kufuli ya PIN. Hakuna kingine.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Kifaa hiki huhifadhi jina la kubuni, mnyama na elementi yake, kundi la umri, beji, zawadi ulizodaka, ulichochagua na kuchora hapa, na kufuli ya PIN. Hakuna kingine.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Hakuna kinachotumwa. Hakuna akaunti, ufuatiliaji wala matangazo.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN ni pazia, si kasha la chuma. Mtu anayejua kompyuta na mwenye kifaa hiki angeweza kusoma kilichohifadhiwa.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Kila mwanafamilia anaweza kuwa na pasipoti yenye PIN yake. “Funga” humrudisha rubani mdogo zaidi kwenye kiti.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Kanuni zilizo wazi",
  "Try Pip’s small games.": "Jaribu michezo midogo ya Pip.",
  "Try the shop’s game on the landing tour.": "Jaribu mchezo wa duka kwenye ziara ya kutua.",
- "earth": "Udongo"
+ "earth": "Udongo",
+ "Say goodbye": "Sema kwaheri",
+ "Goodbye!": "Kwaheri!",
+ "Good night! Thank you for playing with me.": "Usiku mwema! Asante kwa kucheza nami.",
+ "Goodbye! Thank you for playing with me.": "Kwaheri! Asante kwa kucheza nami.",
+ "A window is lit for everything you played on this visit.": "Dirisha moja linawaka kwa kila kitu ulichocheza katika ziara hii.",
+ "Hold your thumb here": "Shikilia kidole gumba hapa",
+ "This is only a button. Pip reads nothing from your finger.": "Hiki ni kitufe tu. Pip hasomi chochote kutoka kwenye kidole chako.",
+ "Your print is ready. It grew from what you played.": "Alama yako iko tayari. Imekua kutokana na ulichocheza.",
+ "Keep playing": "Endelea kucheza",
+ "Save my picture": "Hifadhi picha yangu",
+ "Leave and forget me": "Ondoka na unisahau",
+ "This device forgets your age group. This cannot be undone.": "Kifaa hiki kitasahau kundi lako la umri. Hili haliwezi kutenduliwa.",
+ "You are forgotten on this device.": "Kifaa hiki kimekusahau."
 }

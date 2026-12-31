@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Löysit piilotetun tähden!",
  "Draw your own badge": "Piirrä oma merkkisi",
  "Sticker album": "Tarra-albumi",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Tämä laite säilyttää keksityn nimen, eläimen ja sen elementin, ikäryhmän, merkit, sen mitä valitsit ja piirsit täällä, sekä PIN-lukon. Ei muuta.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Tämä laite säilyttää keksityn nimen, eläimen ja sen elementin, ikäryhmän, merkit, nappaamasi lahjat, sen mitä valitsit ja piirsit täällä, sekä PIN-lukon. Ei muuta.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Mitään ei lähetetä. Ei ole tiliä, seurantaa eikä mainoksia.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN on verho, ei kassakaappi. Tietokoneita tunteva, jolla on tämä laite, voisi lukea tallennetun.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Jokaisella perheenjäsenellä voi olla passi omalla PIN-koodilla. ”Lukitse” palauttaa nuorimman lentäjän istuimelle.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Selkeät säännöt",
  "Try Pip’s small games.": "Kokeile Pipin pieniä pelejä.",
  "Try the shop’s game on the landing tour.": "Kokeile kaupan peliä laskeutumiskierroksella.",
- "earth": "Maa"
+ "earth": "Maa",
+ "Say goodbye": "Sano heippa",
+ "Goodbye!": "Heippa!",
+ "Good night! Thank you for playing with me.": "Hyvää yötä! Kiitos, että leikit kanssani.",
+ "Goodbye! Thank you for playing with me.": "Heippa! Kiitos, että leikit kanssani.",
+ "A window is lit for everything you played on this visit.": "Yksi ikkuna loistaa jokaisesta asiasta, jota pelasit tällä käynnillä.",
+ "Hold your thumb here": "Pidä peukaloa tässä",
+ "This is only a button. Pip reads nothing from your finger.": "Tämä on vain nappi. Pip ei lue sormestasi mitään.",
+ "Your print is ready. It grew from what you played.": "Jälkesi on valmis. Se kasvoi siitä, mitä pelasit.",
+ "Keep playing": "Jatka pelaamista",
+ "Save my picture": "Tallenna kuvani",
+ "Leave and forget me": "Lähde ja unohda minut",
+ "This device forgets your age group. This cannot be undone.": "Tämä laite unohtaa ikäryhmäsi. Tätä ei voi perua.",
+ "You are forgotten on this device.": "Tämä laite on unohtanut sinut."
 }

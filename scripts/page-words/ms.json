@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Anda menemui bintang tersembunyi!",
  "Draw your own badge": "Lukis lencana anda sendiri",
  "Sticker album": "Album pelekat",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Peranti ini menyimpan nama rekaan, seekor haiwan dan unsurnya, kumpulan umur, lencana, apa yang anda pilih dan lukis di sini, dan kunci PIN. Tiada yang lain.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Peranti ini menyimpan nama rekaan, seekor haiwan dan unsurnya, kumpulan umur, lencana, hadiah yang anda tangkap, apa yang anda pilih dan lukis di sini, dan kunci PIN. Tiada yang lain.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Tiada apa yang dihantar. Tiada akaun, tiada penjejakan dan tiada iklan.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN ialah tirai, bukan peti besi. Seseorang yang mahir komputer dan memegang peranti ini boleh membaca apa yang disimpan.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Setiap ahli keluarga boleh mempunyai pasport dengan PIN sendiri. “Kunci” meletakkan semula juruterbang termuda di tempat duduk.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Peraturan yang telus",
  "Try Pip’s small games.": "Cuba permainan kecil Pip.",
  "Try the shop’s game on the landing tour.": "Cuba permainan kedai dalam lawatan pendaratan.",
- "earth": "Tanah"
+ "earth": "Tanah",
+ "Say goodbye": "Ucapkan selamat tinggal",
+ "Goodbye!": "Selamat tinggal!",
+ "Good night! Thank you for playing with me.": "Selamat malam! Terima kasih kerana bermain dengan saya.",
+ "Goodbye! Thank you for playing with me.": "Selamat tinggal! Terima kasih kerana bermain dengan saya.",
+ "A window is lit for everything you played on this visit.": "Satu tingkap menyala untuk setiap perkara yang anda main dalam lawatan ini.",
+ "Hold your thumb here": "Tahan ibu jari anda di sini",
+ "This is only a button. Pip reads nothing from your finger.": "Ini hanya butang. Pip tidak membaca apa-apa daripada jari anda.",
+ "Your print is ready. It grew from what you played.": "Cap anda sudah siap. Ia membesar daripada apa yang anda main.",
+ "Keep playing": "Terus bermain",
+ "Save my picture": "Simpan gambar saya",
+ "Leave and forget me": "Keluar dan lupakan saya",
+ "This device forgets your age group. This cannot be undone.": "Peranti ini melupakan kumpulan umur anda. Ini tidak boleh dibuat asal.",
+ "You are forgotten on this device.": "Peranti ini telah melupakan anda."
 }

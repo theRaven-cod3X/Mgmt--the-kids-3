@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "เธอเจอดาวที่ซ่อนอยู่แล้ว!",
  "Draw your own badge": "วาดเหรียญตราของเธอเอง",
  "Sticker album": "อัลบั้มสติกเกอร์",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "อุปกรณ์นี้เก็บชื่อที่แต่งขึ้น สัตว์และธาตุของมัน กลุ่มอายุ เหรียญตรา สิ่งที่เธอเลือกและวาดที่นี่ และล็อก PIN ไม่มีอย่างอื่น",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "อุปกรณ์นี้เก็บชื่อที่แต่งขึ้น สัตว์และธาตุของมัน กลุ่มอายุ เหรียญตรา ของขวัญที่เธอรับได้ สิ่งที่เธอเลือกและวาดที่นี่ และล็อก PIN ไม่มีอย่างอื่น",
  "Nothing is sent. There is no account, no tracking and no advertising.": "ไม่มีการส่งอะไรออกไป ไม่มีบัญชี ไม่มีการติดตาม และไม่มีโฆษณา",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN เป็นม่าน ไม่ใช่ตู้นิรภัย คนที่รู้เรื่องคอมพิวเตอร์และมีอุปกรณ์นี้อาจอ่านสิ่งที่เก็บไว้ได้",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "สมาชิกแต่ละคนในครอบครัวมีหนังสือเดินทางพร้อม PIN ของตัวเองได้ “ล็อก” จะให้นักบินที่อายุน้อยที่สุดกลับมานั่งที่นั่ง",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "กฎที่โปร่งใส",
  "Try Pip’s small games.": "ลองเล่นเกมเล็ก ๆ ของ Pip",
  "Try the shop’s game on the landing tour.": "ลองเล่นเกมของร้านในทัวร์ลงจอด",
- "earth": "ดิน"
+ "earth": "ดิน",
+ "Say goodbye": "บอกลา",
+ "Goodbye!": "ลาก่อน!",
+ "Good night! Thank you for playing with me.": "ราตรีสวัสดิ์! ขอบคุณที่เล่นกับฉัน",
+ "Goodbye! Thank you for playing with me.": "ลาก่อน! ขอบคุณที่เล่นกับฉัน",
+ "A window is lit for everything you played on this visit.": "มีหน้าต่างหนึ่งบานสว่างให้กับทุกอย่างที่เธอเล่นในครั้งนี้",
+ "Hold your thumb here": "แตะนิ้วโป้งค้างไว้ตรงนี้",
+ "This is only a button. Pip reads nothing from your finger.": "นี่เป็นแค่ปุ่ม Pip ไม่ได้อ่านอะไรจากนิ้วของเธอ",
+ "Your print is ready. It grew from what you played.": "ลายของเธอเสร็จแล้ว มันเติบโตจากสิ่งที่เธอเล่น",
+ "Keep playing": "เล่นต่อ",
+ "Save my picture": "บันทึกรูปของฉัน",
+ "Leave and forget me": "ออกและลืมฉัน",
+ "This device forgets your age group. This cannot be undone.": "อุปกรณ์นี้จะลืมกลุ่มอายุของเธอ และย้อนกลับไม่ได้",
+ "You are forgotten on this device.": "อุปกรณ์นี้ลืมเธอแล้ว"
 }

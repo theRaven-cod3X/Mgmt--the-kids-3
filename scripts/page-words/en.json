@@ -4977,6 +4977,7 @@
   "playground/ideas.js"
  ],
  "Pip couldn’t make the picture. You can try again.": [
+  "crossroads/goodbye.js",
   "playground/ideas.js"
  ],
  "Your postcard is ready. Save it here or show it to a grown-up.": [
@@ -8747,15 +8748,19 @@
   "crossroads/passport.js"
  ],
  "Forget your passport?": [
+  "crossroads/goodbye.js",
   "crossroads/passport.js"
  ],
  "Your name, your animal and your stamps are removed from this device. This cannot be undone.": [
+  "crossroads/goodbye.js",
   "crossroads/passport.js"
  ],
  "Keep my passport": [
+  "crossroads/goodbye.js",
   "crossroads/passport.js"
  ],
  "Yes, forget me": [
+  "crossroads/goodbye.js",
   "crossroads/passport.js"
  ],
  "Welcome back": [
@@ -8800,8 +8805,9 @@
   "crossroads/passport.html"
  ],
  "Back to Mars": [
-  "crossroads/passport.html",
-  "crossroads/bazi.html"
+  "crossroads/bazi.html",
+  "crossroads/goodbye.js",
+  "crossroads/passport.html"
  ],
  "Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.": [
   "crossroads/passport-steps.js"
@@ -8971,7 +8977,7 @@
  "Sticker album": [
   "crossroads/passport.js"
  ],
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": [
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": [
   "crossroads/passport.js"
  ],
  "Nothing is sent. There is no account, no tracking and no advertising.": [
@@ -10142,5 +10148,44 @@
   "crossroads/bazi-art.js",
   "crossroads/passport.js",
   "crossroads/passport-steps.js"
+ ],
+ "Say goodbye": [
+  "crossroads/tour.js"
+ ],
+ "Goodbye!": [
+  "crossroads/goodbye.js"
+ ],
+ "Good night! Thank you for playing with me.": [
+  "crossroads/goodbye.js"
+ ],
+ "Goodbye! Thank you for playing with me.": [
+  "crossroads/goodbye.js"
+ ],
+ "A window is lit for everything you played on this visit.": [
+  "crossroads/goodbye.js"
+ ],
+ "Hold your thumb here": [
+  "crossroads/goodbye.js"
+ ],
+ "This is only a button. Pip reads nothing from your finger.": [
+  "crossroads/goodbye.js"
+ ],
+ "Your print is ready. It grew from what you played.": [
+  "crossroads/goodbye.js"
+ ],
+ "Keep playing": [
+  "crossroads/goodbye.js"
+ ],
+ "Save my picture": [
+  "crossroads/goodbye.js"
+ ],
+ "Leave and forget me": [
+  "crossroads/goodbye.js"
+ ],
+ "This device forgets your age group. This cannot be undone.": [
+  "crossroads/goodbye.js"
+ ],
+ "You are forgotten on this device.": [
+  "crossroads/goodbye.js"
  ]
 }
