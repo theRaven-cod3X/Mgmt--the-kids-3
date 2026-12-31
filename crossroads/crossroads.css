@@ -250,6 +250,13 @@ button { cursor: pointer; font: inherit; }
 .at-home #house { opacity:1; }
 .at-home :is(#rocket, #tracks, #tool, .pad, .board) { visibility:hidden; }
 .at-home .words :is(.hello, .journey) { display:none; }
+/* Pip's birthday (party-day.js): lights on his house, and one way to the party above the hello. */
+#house .party-lights { display:none; stroke-width:2.5; }
+.birthday #house .party-lights { display:inline; }
+.party-way { display:none; }
+.at-home .party-way:not([hidden]) { display:flex; align-items:center; gap:12px; width:fit-content; max-width:min(100% - var(--side)*2,34rem); justify-self:center; box-sizing:border-box; min-height:52px; margin:0 0 12px; padding:6px 18px; border-radius:18px; background:#FFCE63; color:#131A45; font:600 1.05rem/1.25 var(--display); text-decoration:none; }
+.party-way:hover span { text-decoration:underline; text-underline-offset:3px; }
+.party-way svg { flex:none; width:34px; height:34px; }
 /* The hello stays on one line in every language: a second line would push the list down under a finger on its way. */
 .doorstep { container-type:inline-size; }
 .doorstep .bubble { position:relative; width:fit-content; max-width:100%; margin:0 auto 14px; padding:.5em .95em; border-radius:24px; background:#FFF9E6; color:#131A45; text-shadow:none; }

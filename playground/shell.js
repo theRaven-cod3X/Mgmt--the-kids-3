@@ -56,6 +56,7 @@ function currentStop() {
   if (bookshop) return ['Pip’s bookshop', '', '📚'];
   if (cls.contains('shop')) return [native ? 'Pip’s idea box' : 'Pip’s shop', 'https://malign.shop', '🛍️'];
   if (cls.contains('community')) return ['Pip’s community', '', '💬'];
+  if (page === '/party.html') return ['Pip’s birthday party', 'https://malign.io/party.html', '🎂'];
   if (page === '/rooftop.html') return ['Pip’s rooftop', 'https://malign.io/rooftop.html', '🌇'];
   if (family) return ['Balanced Family', FAMILY, '💞'];
   if (page === '/game-night.html') return ['Family game night', 'https://malign.io/game-night.html', '🎲'];
@@ -500,6 +501,8 @@ if (places) {
 }
 for (const button of [compact, viewButton, ...browsers]) button.addEventListener('click', () => { opener = button; openView(true); });
 document.body.prepend(top); document.body.append(hud, scrim);
+// Pip on the home screen: a line at the end of the menu. A server with an older list of files has no install.js yet.
+if (!bookshop) document.head.append(el('script', { type: 'module', src: 'install.js' }));
 // Keep the tributes independently accessible from the crossroads.
 if (home) {
   const there = new Set(links.map((a) => a.getAttribute('href')));

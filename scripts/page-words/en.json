@@ -97,6 +97,7 @@
  ],
  "Open": [
   "crossroads/arcade.js",
+  "crossroads/bazi.js",
   "crossroads/music.html",
   "crossroads/pip-help.js",
   "crossroads/shell.js",
@@ -104,8 +105,7 @@
   "playground/pip-help.js",
   "playground/pip-riddle.js",
   "playground/shell.js",
-  "shop-adults/catalogue.js",
-  "crossroads/bazi.js"
+  "shop-adults/catalogue.js"
  ],
  "Bump! Two hearts left. Pip raises the shield.": [
   "crossroads/arcade.js"
@@ -160,10 +160,10 @@
  "Enter": [
   "crossroads/arcade.js",
   "crossroads/beat.js",
+  "crossroads/tour-toys.js",
   "crossroads/zodiac-game.js",
   "playground/garden-board.js",
-  "playground/life-toy.js",
-  "crossroads/tour-toys.js"
+  "playground/life-toy.js"
  ],
  "PIP the Bot LLM": [
   "crossroads/artists.html",
@@ -440,14 +440,14 @@
   "crossroads/music.js",
   "crossroads/navigation.js",
   "crossroads/shell.js",
+  "crossroads/tour-toys.js",
   "playground/kids.html",
   "playground/kids.js",
   "playground/life-toy.js",
   "playground/navigation.js",
   "playground/shell.js",
   "playground/teens.html",
-  "playground/teens.js",
-  "crossroads/tour-toys.js"
+  "playground/teens.js"
  ],
  "Stop the round at once": [
   "crossroads/beat.js"
@@ -677,15 +677,15 @@
   "crossroads/family-round.js"
  ],
  "Balanced Family": [
+  "crossroads/bazi-roadmap.js",
   "crossroads/family.html",
   "crossroads/index.html",
   "crossroads/map.html",
   "crossroads/navigation.js",
   "crossroads/shell.js",
-  "playground/navigation.js",
-  "playground/shell.js",
   "crossroads/tour.js",
-  "crossroads/bazi-roadmap.js"
+  "playground/navigation.js",
+  "playground/shell.js"
  ],
  "The seesaw leans to {0}.": [
   "crossroads/family.js"
@@ -817,10 +817,10 @@
  ],
  "Undo": [
   "crossroads/family.html",
-  "playground/kids.html",
-  "playground/teens.html",
+  "crossroads/family.js",
   "crossroads/tour-toys.js",
-  "crossroads/family.js"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "a child": [
   "crossroads/family-round.js",
@@ -914,9 +914,9 @@
   "crossroads/music.html",
   "crossroads/navigation.js",
   "crossroads/shell.js",
+  "crossroads/tour.js",
   "playground/navigation.js",
-  "playground/shell.js",
-  "crossroads/tour.js"
+  "playground/shell.js"
  ],
  "⭐ Unsung Heroes": [
   "crossroads/hero-cz.html",
@@ -1011,6 +1011,7 @@
  ],
  "Next": [
   "crossroads/alignment.js",
+  "crossroads/bazi.js",
   "crossroads/hero-cz.html",
   "crossroads/hero-eu.html",
   "crossroads/hero-musk.html",
@@ -1029,10 +1030,9 @@
   "crossroads/music.html",
   "crossroads/zodiac-game.js",
   "playground/kids.html",
-  "playground/teens.html",
-  "shop-adults/catalogue.js",
   "playground/pip-books.html",
-  "crossroads/bazi.js"
+  "playground/teens.html",
+  "shop-adults/catalogue.js"
  ],
  "Nikola Tesla": [
   "crossroads/arcade.js",
@@ -1394,10 +1394,10 @@
   "crossroads/crossroads.js"
  ],
  "Build the rocket": [
+  "crossroads/bazi-roadmap.js",
   "crossroads/crossroads.js",
   "crossroads/index.html",
-  "crossroads/passport-steps.js",
-  "crossroads/bazi-roadmap.js"
+  "crossroads/passport-steps.js"
  ],
  "Build it again": [
   "crossroads/crossroads.js"
@@ -1425,13 +1425,13 @@
   "crossroads/index.html"
  ],
  "Which animal comes next?": [
+  "crossroads/bazi-roadmap.js",
   "crossroads/index.html",
   "crossroads/map.html",
   "crossroads/next-animal.js",
   "crossroads/roadmap.html",
-  "crossroads/zodiac-game.js",
   "crossroads/tour-games.js",
-  "crossroads/bazi-roadmap.js"
+  "crossroads/zodiac-game.js"
  ],
  "Pip’s music": [
   "crossroads/index.html",
@@ -1439,13 +1439,13 @@
   "playground/navigation.js"
  ],
  "Pip’s signal from Mars": [
+  "crossroads/bazi-roadmap.js",
   "crossroads/beat.js",
   "crossroads/index.html",
   "crossroads/music.html",
   "crossroads/navigation.js",
-  "playground/navigation.js",
   "crossroads/tour-games.js",
-  "crossroads/bazi-roadmap.js"
+  "playground/navigation.js"
  ],
  "Artist dedications": [
   "crossroads/index.html"
@@ -1474,10 +1474,10 @@
   "crossroads/music.html",
   "crossroads/navigation.js",
   "crossroads/shell.js",
+  "crossroads/tour.js",
   "playground/navigation.js",
   "playground/shell.js",
-  "shop-adults/catalogue.js",
-  "crossroads/tour.js"
+  "shop-adults/catalogue.js"
  ],
  "The Raven’s letter": [
   "crossroads/index.html"
@@ -1491,8 +1491,8 @@
   "crossroads/crossroads.js",
   "crossroads/index.html",
   "crossroads/navigation.js",
-  "playground/navigation.js",
-  "crossroads/tour-games.js"
+  "crossroads/tour-games.js",
+  "playground/navigation.js"
  ],
  "Tap to fly": [
   "crossroads/arcade.js",
@@ -1516,12 +1516,12 @@
   "crossroads/arcade.js",
   "crossroads/index.html",
   "crossroads/shell.js",
+  "crossroads/tour-toys.js",
   "playground/kids.html",
   "playground/kids.js",
   "playground/shell.js",
   "playground/teens.html",
-  "playground/teens.js",
-  "crossroads/tour-toys.js"
+  "playground/teens.js"
  ],
  "Step by step": [
   "crossroads/index.html"
@@ -1529,11 +1529,12 @@
  "Play again": [
   "crossroads/index.html",
   "crossroads/music.js",
+  "crossroads/tour.js",
   "playground/kids.html",
+  "playground/pip-riddle.js",
   "playground/teens.html",
   "playground/youth-arcade.js",
-  "crossroads/tour.js",
-  "playground/pip-riddle.js"
+  "crossroads/game-night.js"
  ],
  "Mars to Earth": [
   "crossroads/index.html",
@@ -1541,10 +1542,10 @@
   "crossroads/map.html",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
-  "playground/pip-help.js",
-  "playground/teens.html",
   "crossroads/tour-toys.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/pip-help.js",
+  "playground/teens.html"
  ],
  "Choose a rocket part": [
   "crossroads/index.html"
@@ -1617,10 +1618,10 @@
  "Pip’s games": [
   "crossroads/crossroads.js",
   "crossroads/index.html",
+  "crossroads/tour.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour.js"
+  "playground/youth-arcade.js"
  ],
  "18+ · Slower": [
   "crossroads/crossroads.js",
@@ -1745,9 +1746,9 @@
   "crossroads/muses.html",
   "crossroads/navigation.js",
   "crossroads/shell.js",
+  "crossroads/tour.js",
   "playground/navigation.js",
-  "playground/shell.js",
-  "crossroads/tour.js"
+  "playground/shell.js"
  ],
  "Pick an island. Where shall we fly?": [
   "crossroads/map.html"
@@ -1859,8 +1860,8 @@
   "crossroads/map.html"
  ],
  "Share hearts in Pip’s 2 + 1 game on one screen": [
-  "crossroads/map.html",
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/map.html"
  ],
  "The forum and the guide, behind a grown-up’s question": [
   "crossroads/map.html"
@@ -2010,9 +2011,9 @@
   "crossroads/map.html"
  ],
  "The bookshop": [
+  "crossroads/crossroads.js",
   "crossroads/map.html",
-  "playground/shop.html",
-  "crossroads/crossroads.js"
+  "playground/shop.html"
  ],
  "Choose an island": [
   "crossroads/map.html"
@@ -2558,7 +2559,8 @@
   "playground/kids.js",
   "playground/season.js",
   "playground/shell.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/game-night.js"
  ],
  "Slower practice": [
   "crossroads/beat.js",
@@ -2948,10 +2950,10 @@
   "playground/pip-help.js"
  ],
  "Help Pip feel at home on Earth": [
+  "crossroads/journey.js",
   "crossroads/pip-help.js",
-  "playground/pip-help.js",
   "crossroads/roadmap.html",
-  "crossroads/journey.js"
+  "playground/pip-help.js"
  ],
  "You are here: keep playing": [
   "crossroads/pip-help.js",
@@ -2962,9 +2964,9 @@
   "playground/pip-help.js"
  ],
  "Play with me": [
+  "crossroads/family.js",
   "crossroads/pip-help.js",
-  "playground/pip-help.js",
-  "crossroads/family.js"
+  "playground/pip-help.js"
  ],
  "Or make something for me": [
   "crossroads/pip-help.js",
@@ -3343,13 +3345,13 @@
   "playground/pip-help.js"
  ],
  "Puzzles": [
+  "crossroads/bazi-roadmap.js",
   "crossroads/navigation.js",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
-  "playground/navigation.js",
-  "playground/pip-help.js",
   "crossroads/tour-games.js",
-  "crossroads/bazi-roadmap.js"
+  "playground/navigation.js",
+  "playground/pip-help.js"
  ],
  "Solve the puzzles at my twelve stations, in the workshop.": [
   "crossroads/pip-help.js",
@@ -3375,22 +3377,23 @@
   "playground/pip-help.js"
  ],
  "Rat": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html",
-  "crossroads/bazi-signs.js"
+  "playground/ideas.html"
  ],
  "Ox": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html",
-  "crossroads/bazi-signs.js"
+  "playground/ideas.html"
  ],
  "Tiger": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
@@ -3399,9 +3402,10 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "crossroads/night-games.js"
  ],
  "Rabbit": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
@@ -3410,9 +3414,10 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "crossroads/night-games.js"
  ],
  "Dragon": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
@@ -3420,10 +3425,10 @@
   "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "playground/stations.js"
  ],
  "Snake": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
@@ -3433,14 +3438,14 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "playground/stations.js"
  ],
  ": Pip is here": [
   "crossroads/journey.js",
   "crossroads/roadmap.html"
  ],
  "Horse": [
+  "crossroads/bazi-signs.js",
   "crossroads/journey.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
@@ -3453,9 +3458,10 @@
   "playground/season.js",
   "playground/shell.js",
   "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "crossroads/night-games.js"
  ],
  "Goat": [
+  "crossroads/bazi-signs.js",
   "crossroads/journey.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
@@ -3466,10 +3472,10 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "playground/stations.js"
  ],
  "Monkey": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
@@ -3480,9 +3486,10 @@
   "playground/ideas.html",
   "playground/season.js",
   "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "crossroads/night-games.js"
  ],
  "Rooster": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
@@ -3492,24 +3499,25 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js",
-  "crossroads/bazi-signs.js"
+  "playground/stations.js"
  ],
  "Dog": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
   "playground/ideas.html",
-  "crossroads/bazi-signs.js"
+  "crossroads/night-games.js"
  ],
  "Pig": [
+  "crossroads/bazi-signs.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
   "playground/ideas.html",
-  "crossroads/bazi-signs.js"
+  "crossroads/night-games.js"
  ],
  "Which zodiac animal are you?": [
   "crossroads/roadmap.html",
@@ -3663,7 +3671,8 @@
  ],
  "Goal": [
   "crossroads/journey.js",
-  "crossroads/roadmap.html"
+  "crossroads/roadmap.html",
+  "crossroads/classroom.html"
  ],
  "Say in one sentence what the game is: draw two patterns, prophesy whether life goes on, and let Conway’s rules decide.": [
   "crossroads/roadmap.html",
@@ -4443,11 +4452,11 @@
   "crossroads/roadmap.js"
  ],
  "Chinese": [
+  "crossroads/bazi.js",
   "crossroads/journey.js",
   "crossroads/roadmap.js",
   "crossroads/zodiac-calendar.js",
-  "crossroads/zodiac-game.js",
-  "crossroads/bazi.js"
+  "crossroads/zodiac-game.js"
  ],
  "Vietnamese": [
   "crossroads/journey.js",
@@ -4460,9 +4469,9 @@
   "crossroads/roadmap.js"
  ],
  "Cat": [
+  "crossroads/bazi-art.js",
   "crossroads/roadmap.js",
-  "crossroads/tour-toys.js",
-  "crossroads/bazi-art.js"
+  "crossroads/tour-toys.js"
  ],
  "Sheep": [
   "crossroads/roadmap.js"
@@ -4602,6 +4611,7 @@
   "crossroads/zodiac-game.js"
  ],
  "Year": [
+  "crossroads/bazi.js",
   "crossroads/journey.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
@@ -4615,10 +4625,10 @@
   "playground/ideas.js",
   "playground/kids.js",
   "playground/season.js",
-  "playground/shell.js",
-  "crossroads/bazi.js"
+  "playground/shell.js"
  ],
  "Month": [
+  "crossroads/bazi.js",
   "crossroads/journey.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
@@ -4627,14 +4637,13 @@
   "crossroads/zodiac-calendar.js",
   "crossroads/zodiac-game.js",
   "playground/season.js",
-  "playground/shell.js",
-  "crossroads/bazi.js"
+  "playground/shell.js"
  ],
  "Day": [
+  "crossroads/bazi.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
-  "crossroads/zodiac-game.js",
-  "crossroads/bazi.js"
+  "crossroads/zodiac-game.js"
  ],
  "Choose a year from 1900 to {0}.": [
   "crossroads/zodiac-game.js"
@@ -4690,12 +4699,12 @@
   "playground/teens.html"
  ],
  "Done": [
+  "crossroads/alignment.js",
+  "crossroads/family.js",
   "crossroads/journey.js",
   "crossroads/roadmap.js",
-  "crossroads/zodiac-game.js",
   "crossroads/tour.js",
-  "crossroads/alignment.js",
-  "crossroads/family.js"
+  "crossroads/zodiac-game.js"
  ],
  "You won": [
   "crossroads/zodiac-game.js",
@@ -4703,9 +4712,9 @@
   "playground/teens.html"
  ],
  "Score": [
+  "crossroads/tour.js",
   "crossroads/zodiac-game.js",
-  "playground/youth-arcade.js",
-  "crossroads/tour.js"
+  "playground/youth-arcade.js"
  ],
  "Replay": [
   "crossroads/beat.js",
@@ -4714,8 +4723,8 @@
   "playground/shell.js"
  ],
  "Yes, you’re right.": [
-  "crossroads/zodiac-game.js",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/zodiac-game.js"
  ],
  "Pick a question to discuss with someone beside you. There’s no need to type an answer.": [
   "playground/community.html"
@@ -4749,21 +4758,21 @@
   "crossroads/navigation.js",
   "crossroads/pip-help.js",
   "crossroads/shell.js",
+  "crossroads/tour.js",
   "playground/ideas.html",
   "playground/ideas.js",
   "playground/navigation.js",
   "playground/pip-help.js",
-  "playground/shell.js",
-  "crossroads/tour.js"
+  "playground/shell.js"
  ],
  "Draw an animal card. Your picture stays on this device.": [
   "playground/ideas.html"
  ],
  "Pick an animal": [
+  "crossroads/bazi.js",
   "crossroads/map.html",
   "playground/ideas.html",
-  "playground/ideas.js",
-  "crossroads/bazi.js"
+  "playground/ideas.js"
  ],
  "Make a postcard": [
   "playground/community.html",
@@ -4780,8 +4789,8 @@
   "playground/ideas.html"
  ],
  "Draw your idea. Tap the squares.": [
-  "playground/ideas.html",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/ideas.html"
  ],
  "My idea in a few words": [
   "playground/ideas.html"
@@ -4794,10 +4803,10 @@
   "playground/ideas.js"
  ],
  "Start again": [
-  "playground/ideas.html",
-  "crossroads/tour-toys.js",
+  "crossroads/bazi.js",
   "crossroads/family.html",
-  "crossroads/bazi.js"
+  "crossroads/tour-toys.js",
+  "playground/ideas.html"
  ],
  "My postcard": [
   "playground/ideas.html"
@@ -4881,13 +4890,13 @@
   "playground/shop.html"
  ],
  "Open the books": [
-  "playground/shop.html",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "playground/shop.html"
  ],
  "Draw an idea for Pip": [
-  "playground/ideas.html",
   "crossroads/tour-toys.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/ideas.html"
  ],
  "Pick an animal sticker, draw your idea and save the card. It stays on this device.": [
   "playground/ideas.html"
@@ -5238,7 +5247,8 @@
   "playground/kids.html",
   "playground/life-toy.js",
   "playground/shell.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/classroom.js"
  ],
  "Four friends. They never move.": [
   "playground/kids.html",
@@ -5250,7 +5260,8 @@
   "playground/life-toy.js",
   "playground/teens.html",
   "playground/teens.js",
-  "playground/welcome.js"
+  "playground/welcome.js",
+  "crossroads/classroom.js"
  ],
  "Three in a row. It flips, and flips back.": [
   "playground/kids.html",
@@ -5260,7 +5271,8 @@
  "Glider": [
   "playground/kids.html",
   "playground/life-toy.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/classroom.js"
  ],
  "Five squares that walk across the board.": [
   "playground/kids.html",
@@ -5298,11 +5310,11 @@
   "playground/youth-arcade.js"
  ],
  "Falling Garden": [
+  "crossroads/bazi-roadmap.js",
+  "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour-games.js",
-  "crossroads/bazi-roadmap.js"
+  "playground/youth-arcade.js"
  ],
  "Match four seeds. Plant 24 pairs.": [
   "playground/kids.html",
@@ -5310,25 +5322,25 @@
   "playground/youth-arcade.js"
  ],
  "Bonnie’s Beat": [
+  "crossroads/tour-games.js",
+  "crossroads/tour.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour-games.js",
-  "crossroads/tour.js"
+  "playground/youth-arcade.js"
  ],
  "Tap the glowing paw": [
+  "crossroads/tour-games.js",
+  "crossroads/tour-toys.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour-toys.js",
-  "crossroads/tour-games.js"
+  "playground/youth-arcade.js"
  ],
  "Mars Mail": [
+  "crossroads/bazi-roadmap.js",
+  "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour-games.js",
-  "crossroads/bazi-roadmap.js"
+  "playground/youth-arcade.js"
  ],
  "Turn the paths to connect Mars and Earth.": [
   "playground/kids.html",
@@ -5336,10 +5348,10 @@
   "playground/youth-arcade.js"
  ],
  "Comet Curling": [
+  "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour-games.js"
+  "playground/youth-arcade.js"
  ],
  "Pull back and release": [
   "playground/kids.html",
@@ -5347,11 +5359,11 @@
   "playground/youth-arcade.js"
  ],
  "One Seed of Life": [
+  "crossroads/bazi-roadmap.js",
+  "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js",
-  "crossroads/tour-games.js",
-  "crossroads/bazi-roadmap.js"
+  "playground/youth-arcade.js"
  ],
  "Plant one seed to keep life going.": [
   "playground/kids.html",
@@ -5544,9 +5556,9 @@
   "playground/pip-riddle.js"
  ],
  "Pip for Cats and Dogs": [
+  "crossroads/tour-toys.js",
   "playground/pip-books.html",
-  "shop-adults/catalogue.js",
-  "crossroads/tour-toys.js"
+  "shop-adults/catalogue.js"
  ],
  "Joke book · English PDF": [
   "shop-adults/catalogue.js"
@@ -5655,9 +5667,9 @@
   "playground/pip-riddle.js"
  ],
  "Open the wide end towards the bigger number.": [
-  "playground/pip-riddle.js",
   "crossroads/tour-toys.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/pip-riddle.js"
  ],
  "Pip’s Shop": [
   "playground/shop.html"
@@ -6030,8 +6042,8 @@
   "playground/teens.html"
  ],
  "Twelve challenges": [
-  "playground/teens.html",
-  "crossroads/crossroads.js"
+  "crossroads/crossroads.js",
+  "playground/teens.html"
  ],
  "Learn how it works": [
   "playground/teens.html"
@@ -6236,10 +6248,10 @@
  ],
  "R-pentomino": [
   "crossroads/music.js",
+  "crossroads/tour-toys.js",
   "playground/kids.html",
   "playground/life-toy.js",
-  "playground/teens.html",
-  "crossroads/tour-toys.js"
+  "playground/teens.html"
  ],
  "Only five squares, and a very long story.": [
   "playground/life-toy.js",
@@ -6417,10 +6429,10 @@
   "shop-adults/catalogue.js"
  ],
  "Pip and the Not-So-Scary AI": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js",
   "crossroads/tour-toys.js",
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "shop-adults/catalogue.html",
+  "shop-adults/catalogue.js"
  ],
  "A picture book that shows children an AI is nothing to be afraid of.": [
   "shop-adults/catalogue.html",
@@ -6451,10 +6463,10 @@
   "shop-adults/catalogue.js"
  ],
  "The Little Book of Pip": [
+  "crossroads/tour-toys.js",
   "playground/pip-books.html",
   "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js",
-  "crossroads/tour-toys.js"
+  "shop-adults/catalogue.js"
  ],
  "Pip’s story for children, read aloud with a grown-up. 65 pages.": [
   "shop-adults/catalogue.html",
@@ -7046,11 +7058,11 @@
   "playground/teens.html"
  ],
  "You": [
-  "playground/kids.html",
-  "playground/teens.html",
+  "crossroads/bazi.js",
   "crossroads/tour-toys.js",
   "crossroads/tour.js",
-  "crossroads/bazi.js"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Your own garden": [
   "playground/kids.html"
@@ -7077,9 +7089,9 @@
   "playground/teens.html"
  ],
  "Eraser": [
+  "crossroads/tour-toys.js",
   "playground/kids.html",
-  "playground/teens.html",
-  "crossroads/tour-toys.js"
+  "playground/teens.html"
  ],
  "Move the board": [
   "playground/kids.html",
@@ -7295,7 +7307,8 @@
   "crossroads/questions.js"
  ],
  "Ask a grown-up first": [
-  "crossroads/questions.js"
+  "crossroads/questions.js",
+  "crossroads/classroom.html"
  ],
  "Close the game": [
   "crossroads/questions.js"
@@ -7546,24 +7559,24 @@
   "crossroads/tour-toys.js"
  ],
  "Mom": [
-  "crossroads/tour-toys.js",
   "crossroads/family.html",
-  "crossroads/family.js"
+  "crossroads/family.js",
+  "crossroads/tour-toys.js"
  ],
  "Dad": [
-  "crossroads/tour-toys.js",
   "crossroads/family.html",
-  "crossroads/family.js"
+  "crossroads/family.js",
+  "crossroads/tour-toys.js"
  ],
  "Bonnie": [
   "crossroads/tour-toys.js",
   "crossroads/tour.js"
  ],
  "Pip": [
+  "crossroads/bazi.js",
   "crossroads/tour.js",
   "playground/kids.html",
-  "playground/teens.html",
-  "crossroads/bazi.js"
+  "playground/teens.html"
  ],
  "Beep": [
   "crossroads/tour.js",
@@ -7656,8 +7669,8 @@
   "crossroads/tour.js"
  ],
  "Game of Life": [
-  "crossroads/tour.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/tour.js"
  ],
  "Draw with your finger, or drop a glider.": [
   "crossroads/tour.js"
@@ -7669,12 +7682,6 @@
   "crossroads/tour.js"
  ],
  "Give hearts until everyone has given and received the same number.": [
-  "crossroads/tour.js"
- ],
- "All 42 questions, in six chapters. No answer is wrong.": [
-  "crossroads/tour.js"
- ],
- "Choose a chapter.": [
   "crossroads/tour.js"
  ],
  "Twelve stations, one little rocket. Fly along or tap a station.": [
@@ -7711,12 +7718,12 @@
   "crossroads/tour.js"
  ],
  "{0} of 3 hearts left": [
+  "crossroads/alignment.js",
+  "crossroads/questions.js",
+  "crossroads/tour-games.js",
   "crossroads/tour-kit.js",
   "crossroads/tour-toys.js",
-  "crossroads/tour-games.js",
-  "crossroads/tour.js",
-  "crossroads/alignment.js",
-  "crossroads/questions.js"
+  "crossroads/tour.js"
  ],
  "Next star at {0}": [
   "crossroads/tour.js"
@@ -7769,12 +7776,14 @@
  ],
  "Red": [
   "crossroads/passport.js",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/classroom.html"
  ],
  "Green": [
   "crossroads/passport.js",
   "crossroads/tour-toys.js",
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "crossroads/classroom.html"
  ],
  "Blue": [
   "crossroads/passport.js",
@@ -7889,8 +7898,8 @@
   "playground/pip-books.html"
  ],
  "Back": [
-  "playground/pip-books.html",
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "playground/pip-books.html"
  ],
  "Chapters": [
   "playground/pip-books.html"
@@ -8209,10 +8218,10 @@
   "playground/teens.html"
  ],
  "Pip’s rooftop": [
-  "crossroads/rooftop.html",
+  "crossroads/crossroads.js",
   "crossroads/map.html",
-  "crossroads/tour.js",
-  "crossroads/crossroads.js"
+  "crossroads/rooftop.html",
+  "crossroads/tour.js"
  ],
  "the young adults path on Mars": [
   "crossroads/crossroads.js"
@@ -8233,9 +8242,9 @@
   "crossroads/rooftop.html"
  ],
  "Together": [
+  "crossroads/passport-badges.js",
   "crossroads/passport.js",
-  "crossroads/rooftop.html",
-  "crossroads/passport-badges.js"
+  "crossroads/rooftop.html"
  ],
  "Draw a world, say how it ends, and try to beat Pip": [
   "crossroads/rooftop.html"
@@ -8476,9 +8485,9 @@
   "playground/teens.html"
  ],
  "You and Pip": [
+  "crossroads/bazi.js",
   "playground/kids.html",
-  "playground/teens.html",
-  "crossroads/bazi.js"
+  "playground/teens.html"
  ],
  "lantern": [
   "playground/kids.html",
@@ -8664,9 +8673,9 @@
   "crossroads/passport.js"
  ],
  "Make my passport": [
+  "crossroads/bazi.js",
   "crossroads/passport-steps.js",
-  "crossroads/passport.js",
-  "crossroads/bazi.js"
+  "crossroads/passport.js"
  ],
  "Just visiting": [
   "crossroads/passport-steps.js"
@@ -8701,37 +8710,37 @@
   "crossroads/passport-steps.js"
  ],
  "Wood": [
+  "crossroads/bazi-art.js",
   "crossroads/passport-steps.js",
-  "crossroads/passport.js",
-  "crossroads/bazi-art.js"
+  "crossroads/passport.js"
  ],
  "Fire": [
+  "crossroads/bazi-art.js",
   "crossroads/passport-steps.js",
-  "crossroads/passport.js",
-  "crossroads/bazi-art.js"
+  "crossroads/passport.js"
  ],
  "Metal": [
+  "crossroads/bazi-art.js",
   "crossroads/passport-steps.js",
-  "crossroads/passport.js",
-  "crossroads/bazi-art.js"
+  "crossroads/passport.js"
  ],
  "Water": [
+  "crossroads/bazi-art.js",
   "crossroads/passport-steps.js",
-  "crossroads/passport.js",
-  "crossroads/bazi-art.js"
+  "crossroads/passport.js"
  ],
  "PIN": [
+  "crossroads/passport-menu.js",
   "crossroads/passport-steps.js",
-  "crossroads/passport.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport.js"
  ],
  "Make a passport": [
-  "crossroads/passport.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
  ],
  "You can play everything without a passport.": [
-  "crossroads/passport.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
  ],
  "This device flies as": [
   "crossroads/crossroads.js",
@@ -8741,20 +8750,20 @@
   "crossroads/passport.js"
  ],
  "Skip. I will pick my age group": [
-  "crossroads/passport.js",
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "Your passport": [
-  "crossroads/passport.js",
   "crossroads/passport-badges.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
  ],
  "It is kept in this browser only.": [
   "crossroads/passport.js"
  ],
  "Lock": [
-  "crossroads/passport.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
  ],
  "Forget me": [
   "crossroads/passport.js"
@@ -8776,36 +8785,36 @@
   "crossroads/passport.js"
  ],
  "Welcome back": [
-  "crossroads/passport.js",
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/passport.js"
  ],
  "Open my passport": [
-  "crossroads/passport.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
  ],
  "That PIN does not open this passport.": [
-  "crossroads/passport.js",
-  "crossroads/passport-menu.js"
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
  ],
  "I forgot my PIN": [
   "crossroads/passport.js"
  ],
  "Builder": [
-  "crossroads/passport.js",
+  "crossroads/bazi-badges.js",
   "crossroads/passport-badges.js",
-  "crossroads/bazi-badges.js"
+  "crossroads/passport.js"
  ],
  "My animal": [
-  "crossroads/passport.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/passport.js"
  ],
  "Pilot": [
-  "crossroads/passport.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/passport.js"
  ],
  "Landed": [
-  "crossroads/passport.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/passport.js"
  ],
  "Pip’s passport": [
   "crossroads/passport.html"
@@ -9381,12 +9390,12 @@
   "crossroads/bazi.js"
  ],
  "feeds": [
-  "crossroads/bazi.js",
-  "crossroads/bazi-art.js"
+  "crossroads/bazi-art.js",
+  "crossroads/bazi.js"
  ],
  "holds": [
-  "crossroads/bazi.js",
-  "crossroads/bazi-art.js"
+  "crossroads/bazi-art.js",
+  "crossroads/bazi.js"
  ],
  "now": [
   "crossroads/bazi.js"
@@ -9974,8 +9983,8 @@
   "crossroads/bazi-signs.js"
  ],
  "Open the Journey of Life": [
-  "crossroads/passport.js",
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "crossroads/passport.js"
  ],
  "A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.": [
   "crossroads/passport.js"
@@ -10167,8 +10176,8 @@
  ],
  "earth": [
   "crossroads/bazi-art.js",
-  "crossroads/passport.js",
-  "crossroads/passport-steps.js"
+  "crossroads/passport-steps.js",
+  "crossroads/passport.js"
  ],
  "Say goodbye": [
   "crossroads/tour.js"
@@ -10220,9 +10229,631 @@
   "crossroads/home-print.js"
  ],
  "Save our picture": [
-  "crossroads/home-print.js"
+  "crossroads/home-print.js",
+  "crossroads/game-night.js"
  ],
  "The picture you save has no names and no animals.": [
   "crossroads/home-print.js"
+ ],
+ "On your home screen": [
+  "crossroads/install.js",
+  "playground/install.js"
+ ],
+ "Put Pip on the home screen": [
+  "crossroads/install.js",
+  "playground/install.js"
+ ],
+ "Tap Share, then Add to Home Screen.": [
+  "crossroads/install.js",
+  "playground/install.js"
+ ],
+ "An AI offers to help you with something hard. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Try it together": [
+  "crossroads/questions.js"
+ ],
+ "Keep it far away": [
+  "crossroads/questions.js"
+ ],
+ "I help best when you stay the captain.": [
+  "crossroads/questions.js"
+ ],
+ "An AI wins a game against you. What do you think?": [
+  "crossroads/questions.js"
+ ],
+ "AI is better at everything": [
+  "crossroads/questions.js"
+ ],
+ "Good game! How did it do that?": [
+  "crossroads/questions.js"
+ ],
+ "Soon it will beat us all": [
+  "crossroads/questions.js"
+ ],
+ "I can win a board game and still trip over a cable.": [
+  "crossroads/questions.js"
+ ],
+ "An AI tells you something surprising. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Believe it at once": [
+  "crossroads/questions.js"
+ ],
+ "Check it somewhere else": [
+  "crossroads/questions.js"
+ ],
+ "Never believe an AI": [
+  "crossroads/questions.js"
+ ],
+ "I am often right and sometimes wrong. Checking tells you which.": [
+  "crossroads/questions.js"
+ ],
+ "A talking robot moves in next door. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Give it my house key": [
+  "crossroads/questions.js"
+ ],
+ "Say hello and ask what it does": [
+  "crossroads/questions.js"
+ ],
+ "Hide under the bed": [
+  "crossroads/questions.js"
+ ],
+ "A hello is a good start. Keys can wait until you know someone.": [
+  "crossroads/questions.js"
+ ],
+ "An AI says it is your friend. What do you think?": [
+  "crossroads/questions.js"
+ ],
+ "I need no other friends": [
+  "crossroads/questions.js"
+ ],
+ "Nice to chat, and I have people too": [
+  "crossroads/questions.js"
+ ],
+ "It must be a trick": [
+  "crossroads/questions.js"
+ ],
+ "I love to chat. Hugs are better from people.": [
+  "crossroads/questions.js"
+ ],
+ "An AI could drive the school bus. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "Great, no driver needed": [
+  "crossroads/questions.js"
+ ],
+ "Test it well, with a person on board": [
+  "crossroads/questions.js"
+ ],
+ "Never let it on the road": [
+  "crossroads/questions.js"
+ ],
+ "Big jobs need many tests, and a person who can step in.": [
+  "crossroads/questions.js"
+ ],
+ "A robot wants to cook dinner tonight. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "I won’t even look": [
+  "crossroads/questions.js"
+ ],
+ "I’ll taste it first": [
+  "crossroads/questions.js"
+ ],
+ "No robot in my kitchen!": [
+  "crossroads/questions.js"
+ ],
+ "Good cooks taste as they go. A robot should let you.": [
+  "crossroads/questions.js"
+ ],
+ "Who should be able to switch an AI off?": [
+  "crossroads/questions.js"
+ ],
+ "Nobody, it knows best": [
+  "crossroads/questions.js"
+ ],
+ "People, whenever they need to": [
+  "crossroads/questions.js"
+ ],
+ "Switch them all off today": [
+  "crossroads/questions.js"
+ ],
+ "I like having an off button. It makes me easier to trust.": [
+  "crossroads/questions.js"
+ ],
+ "An AI makes a mistake. What now?": [
+  "crossroads/questions.js"
+ ],
+ "Trust it anyway": [
+  "crossroads/questions.js"
+ ],
+ "Tell it, and check the next answer": [
+  "crossroads/questions.js"
+ ],
+ "Never use it again": [
+  "crossroads/questions.js"
+ ],
+ "Everyone makes mistakes, me too. Good helpers want to hear about them.": [
+  "crossroads/questions.js"
+ ],
+ "An AI asks for your secret password. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Tell it, what could happen?": [
+  "crossroads/questions.js"
+ ],
+ "Say no, and carry on": [
+  "crossroads/questions.js"
+ ],
+ "Never touch a computer again": [
+  "crossroads/questions.js"
+ ],
+ "Keep your password to yourself. A good AI never needs it.": [
+  "crossroads/questions.js"
+ ],
+ "A friend is scared of AI. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "“There is nothing to worry about”": [
+  "crossroads/questions.js"
+ ],
+ "“Let’s find out together”": [
+  "crossroads/questions.js"
+ ],
+ "“You should be. Hide!”": [
+  "crossroads/questions.js"
+ ],
+ "Being scared is all right. Looking together makes it smaller.": [
+  "crossroads/questions.js"
+ ],
+ "What will a world with AI be like?": [
+  "crossroads/questions.js"
+ ],
+ "Perfect, all by itself": [
+  "crossroads/questions.js"
+ ],
+ "As good as we make it together": [
+  "crossroads/questions.js"
+ ],
+ "Robots will take over": [
+  "crossroads/questions.js"
+ ],
+ "The future is not finished yet. You can help to draw it.": [
+  "crossroads/questions.js"
+ ],
+ "A good balance": [
+  "crossroads/alignment.js"
+ ],
+ "No fear of AI": [
+  "crossroads/alignment.js"
+ ],
+ "Fear of AI": [
+  "crossroads/alignment.js"
+ ],
+ "Show my smiley": [
+  "crossroads/alignment.js"
+ ],
+ "Play the whole quiz": [
+  "crossroads/alignment.js"
+ ],
+ "Every answer moves your smiley.": [
+  "crossroads/alignment.js"
+ ],
+ "You are not afraid of AI. I like your courage! Check me now and then, because I can be wrong.": [
+  "crossroads/alignment.js"
+ ],
+ "You use AI and you check it too. That is where I feel at home.": [
+  "crossroads/alignment.js"
+ ],
+ "AI feels a little scary to you. That is all right. Ask questions, and look at it together with someone you trust.": [
+  "crossroads/alignment.js"
+ ],
+ "This is only about today’s answers. Nothing is kept.": [
+  "crossroads/alignment.js"
+ ],
+ "Twelve questions move your smiley, and 42 more wait in six chapters. No answer is wrong.": [
+  "crossroads/tour.js"
+ ],
+ "Play the whole quiz, or choose a chapter.": [
+  "crossroads/tour.js"
+ ],
+ "Misaligned": [
+  "crossroads/alignment.js"
+ ],
+ "Aligned": [
+  "crossroads/alignment.js"
+ ],
+ "Maligned": [
+  "crossroads/alignment.js"
+ ],
+ "Pip’s birthday party": [
+  "crossroads/map.html",
+  "crossroads/navigation.js",
+  "crossroads/party.html",
+  "crossroads/shell.js",
+  "playground/navigation.js",
+  "playground/shell.js"
+ ],
+ "Blow out the candles on a cake of living squares": [
+  "crossroads/map.html"
+ ],
+ "It is Pip’s birthday. Come to the party!": [
+  "crossroads/index.html"
+ ],
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": [
+  "crossroads/party.html"
+ ],
+ "Birthday cake": [
+  "crossroads/party.html"
+ ],
+ "Tap the cake and its squares wake up.": [
+  "crossroads/party.html"
+ ],
+ "Light the candles again": [
+  "crossroads/party.html"
+ ],
+ "Seven candles for one wish. Tap each one to blow it out.": [
+  "crossroads/party.js"
+ ],
+ "Candles left: {0}": [
+  "crossroads/party.js"
+ ],
+ "Candle {0}": [
+  "crossroads/party.js"
+ ],
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": [
+  "crossroads/party.js"
+ ],
+ "Pip in the classroom · PIP the Bot LLM": [
+  "crossroads/classroom.html"
+ ],
+ "Pip in the classroom": [
+  "crossroads/classroom.html",
+  "crossroads/map.html",
+  "crossroads/shell.js",
+  "playground/shell.js",
+  "shop-adults/catalogue.html"
+ ],
+ "Five lessons of 20 minutes, for a teacher and a class. No pupil names, no accounts and nothing to buy.": [
+  "crossroads/classroom.html"
+ ],
+ "Before you start": [
+  "crossroads/classroom.html"
+ ],
+ "The lessons suit pupils of about 7 to 12. You need the printed pages, pencils and scissors. A screen helps, but every lesson works without one.": [
+  "crossroads/classroom.html"
+ ],
+ "Never type a pupil’s name, photo or voice into a game or an AI. Use animals or table numbers.": [
+  "crossroads/classroom.html"
+ ],
+ "No internet in the classroom? Print the pages, or keep them on this device beforehand.": [
+  "crossroads/classroom.html"
+ ],
+ "Print the whole kit": [
+  "crossroads/classroom.html"
+ ],
+ "Keep it on this device": [
+  "crossroads/classroom.html"
+ ],
+ "Wake the square": [
+  "crossroads/classroom.html",
+  "crossroads/night-games.js"
+ ],
+ "Pupils find out that simple rules can make surprising pictures.": [
+  "crossroads/classroom.html"
+ ],
+ "You need": [
+  "crossroads/classroom.html"
+ ],
+ "One sheet for every two pupils": [
+  "crossroads/classroom.html"
+ ],
+ "5 minutes": [
+  "crossroads/classroom.html"
+ ],
+ "Nine pupils stand in a square, three by three. Some raise a hand: they are awake. The pupil in the middle counts the raised hands around.": [
+  "crossroads/classroom.html"
+ ],
+ "10 minutes": [
+  "crossroads/classroom.html"
+ ],
+ "Explain the rule. An awake square stays awake with two or three friends. A sleeping square wakes up with exactly three. Pairs solve the sheet.": [
+  "crossroads/classroom.html"
+ ],
+ "Compare the answers. Where two pairs disagree, count the friends together.": [
+  "crossroads/classroom.html"
+ ],
+ "To talk about": [
+  "crossroads/classroom.html"
+ ],
+ "Who decides what the picture becomes: the squares, the rule or you?": [
+  "crossroads/classroom.html"
+ ],
+ "Print this lesson": [
+  "crossroads/classroom.html"
+ ],
+ "Which sleeping squares wake up? Count the bright friends around each one, corners too, and mark it with a cross.": [
+  "crossroads/classroom.html"
+ ],
+ "Patterns that stay, blink and walk": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils predict a step, check it and correct themselves.": [
+  "crossroads/classroom.html"
+ ],
+ "Draw a line of three squares on the board. Everybody guesses what it becomes, then you count it together.": [
+  "crossroads/classroom.html"
+ ],
+ "Pairs draw the next step of each pattern. One counts the friends, the other draws, then they swap.": [
+  "crossroads/classroom.html"
+ ],
+ "Let the walking pattern go one more step. If you have a screen, try the same patterns in Pip’s garden.": [
+  "crossroads/classroom.html"
+ ],
+ "Was your first guess right? What helped you to find a mistake?": [
+  "crossroads/classroom.html"
+ ],
+ "Draw what each pattern looks like after one step.": [
+  "crossroads/classroom.html"
+ ],
+ "A robot that guesses": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils know that an AI makes guesses from what people wrote, and that it can be wrong.": [
+  "crossroads/classroom.html"
+ ],
+ "One set of cards for every group": [
+  "crossroads/classroom.html"
+ ],
+ "Say: I am an AI, finish my sentence. The cat sits on the… Collect the answers. Everybody guessed from sentences they had heard before.": [
+  "crossroads/classroom.html"
+ ],
+ "Groups cut out the cards and sort them: ask a person, ask an AI and check, or ask both. There is more than one good answer.": [
+  "crossroads/classroom.html"
+ ],
+ "Each group shows one card that was hard to place and says why.": [
+  "crossroads/classroom.html"
+ ],
+ "How can you check what an AI tells you?": [
+  "crossroads/classroom.html"
+ ],
+ "Ask a person": [
+  "crossroads/classroom.html"
+ ],
+ "Ask an AI and check": [
+  "crossroads/classroom.html"
+ ],
+ "Ask both": [
+  "crossroads/classroom.html"
+ ],
+ "What is the longest river in the world?": [
+  "crossroads/classroom.html"
+ ],
+ "Is my friend sad today?": [
+  "crossroads/classroom.html"
+ ],
+ "Write a funny poem about a cat.": [
+  "crossroads/classroom.html"
+ ],
+ "My tummy hurts. What should I do?": [
+  "crossroads/classroom.html"
+ ],
+ "What does a whale eat?": [
+  "crossroads/classroom.html"
+ ],
+ "Is this photo real?": [
+  "crossroads/classroom.html"
+ ],
+ "What stays private": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils can say what never belongs on the internet without a grown-up.": [
+  "crossroads/classroom.html"
+ ],
+ "Ask: who may know your favourite colour? Who may know where you live? Show it with your arms: wide open for everybody, close to you for people you trust.": [
+  "crossroads/classroom.html"
+ ],
+ "Groups sort the cards: fine to share, keep it private, or ask a grown-up first.": [
+  "crossroads/classroom.html"
+ ],
+ "Practise one sentence together: No, I will ask a grown-up first. Say it quietly, loudly and like a robot.": [
+  "crossroads/classroom.html"
+ ],
+ "Whom would you tell if somebody online asked you a strange question?": [
+  "crossroads/classroom.html"
+ ],
+ "Fine to share": [
+  "crossroads/classroom.html"
+ ],
+ "Keep it private": [
+  "crossroads/classroom.html"
+ ],
+ "My favourite colour": [
+  "crossroads/classroom.html"
+ ],
+ "My home address": [
+  "crossroads/classroom.html"
+ ],
+ "A drawing of a dragon": [
+  "crossroads/classroom.html"
+ ],
+ "A photo of my friend": [
+  "crossroads/classroom.html"
+ ],
+ "My password": [
+  "crossroads/classroom.html"
+ ],
+ "The name of my school": [
+  "crossroads/classroom.html"
+ ],
+ "One picture together": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils see that a big picture needs everybody’s part.": [
+  "crossroads/classroom.html"
+ ],
+ "The six pieces of the sheet and coloured pencils": [
+  "crossroads/classroom.html"
+ ],
+ "Make six groups. Each gets one piece and does not know what the whole picture will be.": [
+  "crossroads/classroom.html"
+ ],
+ "Groups colour their squares by number. Whoever finishes early helps another group.": [
+  "crossroads/classroom.html"
+ ],
+ "Put the pieces together on the wall, from A to F. The class finds a title for the picture.": [
+  "crossroads/classroom.html"
+ ],
+ "What would be missing without your piece?": [
+  "crossroads/classroom.html"
+ ],
+ "Colour each square by its number.": [
+  "crossroads/classroom.html"
+ ],
+ "Dark blue": [
+  "crossroads/classroom.html"
+ ],
+ "White": [
+  "crossroads/classroom.html"
+ ],
+ "Yellow": [
+  "crossroads/classroom.html"
+ ],
+ "Brown": [
+  "crossroads/classroom.html"
+ ],
+ "Answers for the teacher": [
+  "crossroads/classroom.html"
+ ],
+ "Sheet 1: the squares with a cross wake up. Sheet 2: each pattern after one step.": [
+  "crossroads/classroom.html"
+ ],
+ "Most cards have more than one good answer. But a tummy ache needs a person, and an address, a password and the name of the school stay private.": [
+  "crossroads/classroom.html"
+ ],
+ "Family game night · PIP the Bot LLM": [
+  "crossroads/game-night.html"
+ ],
+ "Family game night": [
+  "crossroads/game-night.html",
+  "crossroads/map.html",
+  "crossroads/family.html",
+  "crossroads/shell.js",
+  "playground/shell.js",
+  "shop-adults/catalogue.html"
+ ],
+ "Three short games, one phone and one picture that you make together.": [
+  "crossroads/game-night.html"
+ ],
+ "Three short games, one phone and one picture that you make together": [
+  "crossroads/map.html"
+ ],
+ "Five lessons of 20 minutes, with pages to print": [
+  "crossroads/map.html"
+ ],
+ "Animal charades": [
+  "crossroads/night-games.js"
+ ],
+ "Only you may look. Play this animal without a word. The others guess.": [
+  "crossroads/night-games.js"
+ ],
+ "Copy the stars": [
+  "crossroads/night-games.js"
+ ],
+ "Look at the stars for as long as you like. Then light the same squares.": [
+  "crossroads/night-games.js"
+ ],
+ "One is different": [
+  "crossroads/night-games.js"
+ ],
+ "Tap the one that is different.": [
+  "crossroads/night-games.js"
+ ],
+ "How many stars?": [
+  "crossroads/night-games.js"
+ ],
+ "Count the stars, then tap the number.": [
+  "crossroads/night-games.js"
+ ],
+ "A sleeping square wakes up when exactly three friends touch it. Corners count too. Which one wakes up?": [
+  "crossroads/night-games.js"
+ ],
+ "Clap it back": [
+  "crossroads/night-games.js"
+ ],
+ "Big circle: clap. Small circle: tap your knees. Do it once, and then everybody does it together.": [
+  "crossroads/night-games.js"
+ ],
+ "How many of you are playing?": [
+  "crossroads/game-night.js"
+ ],
+ "Sit together with one phone. Everybody is an animal tonight, so nobody needs to write a name.": [
+  "crossroads/game-night.js"
+ ],
+ "Pip picked three games": [
+  "crossroads/game-night.js"
+ ],
+ "Everybody plays each game once. Every turn lights a part of one picture, and nobody can lose.": [
+  "crossroads/game-night.js"
+ ],
+ "Pick others": [
+  "crossroads/game-night.js"
+ ],
+ "Game {0} of 3:": [
+  "crossroads/game-night.js"
+ ],
+ "Pass the phone to": [
+  "crossroads/game-night.js"
+ ],
+ "That is me": [
+  "crossroads/game-night.js"
+ ],
+ "You made it together!": [
+  "crossroads/game-night.js"
+ ],
+ "Every square was lit by one of you.": [
+  "crossroads/game-night.js"
+ ],
+ "Another animal": [
+  "crossroads/game-night.js"
+ ],
+ "They got it!": [
+  "crossroads/game-night.js"
+ ],
+ "I am ready": [
+  "crossroads/game-night.js"
+ ],
+ "Show me again": [
+  "crossroads/game-night.js"
+ ],
+ "Not that one. You can look again.": [
+  "crossroads/game-night.js"
+ ],
+ "That one has a twin. Look again.": [
+  "crossroads/game-night.js"
+ ],
+ "Point at each star and count out loud.": [
+  "crossroads/game-night.js"
+ ],
+ "Count the bright squares around it. It needs exactly three.": [
+  "crossroads/game-night.js"
+ ],
+ "Let me hear it": [
+  "crossroads/game-night.js"
+ ],
+ "We did it!": [
+  "crossroads/game-night.js"
+ ],
+ "After one step": [
+  "crossroads/classroom.js"
+ ],
+ "Done. This page now opens on this device without internet.": [
+  "crossroads/classroom.js"
+ ],
+ "This browser cannot keep the page. Print it instead.": [
+  "crossroads/classroom.js"
  ]
 }

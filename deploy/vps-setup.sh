@@ -468,7 +468,7 @@ EOF_MOVED
 # folder of their own, because their words and Christmas look differ from the garden's files of the same name.
 render_makers_pages() {
   cat << 'EOF_MAKERS'
-	@makers path /makers/muses.html /makers/muse-*.html /makers/journey.css /makers/heroes.css /makers/cream.css /makers/christmas.css /makers/shell.js /makers/shell.css /makers/navigation.js /makers/flags.js /makers/pip-help.js /makers/pip-help.css /makers/screens.js /makers/season.js /makers/read-aloud.js /makers/site-words.js /makers/words-*.js /makers/ring.svg /makers/wolf.svg /makers/fredoka.woff2 /makers/nunito.woff2 /makers/berkshire.woff2 /makers/passport.html /makers/home-print.js /makers/star-animal.js /makers/home-print.css /makers/knock.js /makers/picture.js /makers/bazi.html /makers/bazi.js /makers/bazi.css /makers/bazi-*.js /makers/music.html /makers/artists.html /makers/heroes.html /makers/hero-*.html /makers/passport-trip.html /makers/artists.css /makers/artists.js /makers/beat.js /makers/film-art.js /makers/flight.svg /makers/heroes.js /makers/music.css /makers/music.js /makers/offline.js /makers/passport-badges.js /makers/passport-core.js /makers/passport-desk.js /makers/passport-menu.js /makers/passport-pattern.js /makers/passport-steps.css /makers/passport-steps.js /makers/passport-store.js /makers/passport-trip-page.js /makers/passport-trip.js /makers/passport.css /makers/passport.js /makers/tour-kit.js /makers/zodiac-calendar.js /makers/zodiac-wheel.js
+	@makers path /makers/muses.html /makers/muse-*.html /makers/journey.css /makers/heroes.css /makers/cream.css /makers/christmas.css /makers/shell.js /makers/install.js /makers/passport.webmanifest /makers/app-passport-192.png /makers/app-passport-512.png /makers/shell.css /makers/navigation.js /makers/flags.js /makers/pip-help.js /makers/pip-help.css /makers/screens.js /makers/season.js /makers/read-aloud.js /makers/site-words.js /makers/words-*.js /makers/ring.svg /makers/wolf.svg /makers/fredoka.woff2 /makers/nunito.woff2 /makers/berkshire.woff2 /makers/passport.html /makers/home-print.js /makers/star-animal.js /makers/home-print.css /makers/knock.js /makers/picture.js /makers/bazi.html /makers/bazi.js /makers/bazi.css /makers/bazi-*.js /makers/music.html /makers/artists.html /makers/heroes.html /makers/hero-*.html /makers/passport-trip.html /makers/artists.css /makers/artists.js /makers/beat.js /makers/film-art.js /makers/flight.svg /makers/heroes.js /makers/music.css /makers/music.js /makers/offline.js /makers/passport-badges.js /makers/passport-core.js /makers/passport-desk.js /makers/passport-menu.js /makers/passport-pattern.js /makers/passport-steps.css /makers/passport-steps.js /makers/passport-store.js /makers/passport-trip-page.js /makers/passport-trip.js /makers/passport.css /makers/passport.js /makers/tour-kit.js /makers/zodiac-calendar.js /makers/zodiac-wheel.js
 	handle @makers {
 		# Their drawings time each cell with a style attribute, so these pages keep the crossroads' own policy.
 		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -972,7 +972,7 @@ EOF
   # Only the listed files are public on each host. A path or fragment never chooses an age.
   local page site file extra home shop_target permitted age school key garden_files="" workshop="${6:-}"
   workshop="${workshop%% *}"
-  local shared="/playground.css /night.css /christmas.css /shell.js /shell.css /navigation.js /flags.js /pip-help.js /pip-help.css /screens.js /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /read-aloud.js /site-words.js /fredoka.woff2 /nunito.woff2 /berkshire.woff2 /book-covers.webp /words-*.js"
+  local shared="/playground.css /night.css /christmas.css /shell.js /install.js /shell.css /navigation.js /flags.js /pip-help.js /pip-help.css /screens.js /ring.svg /wolf.svg /flight.svg /season.js /life-toy.js /read-aloud.js /site-words.js /fredoka.woff2 /nunito.woff2 /berkshire.woff2 /book-covers.webp /words-*.js"
   local community="/community.html /community.js /community-page.js"
   for page in kids teens shop shop-kids shop-teens shop-adults; do
     home="/ /index.html"
@@ -980,13 +980,13 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/og-kids.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css"
+        extra="/og-kids.jpg /garden.webmanifest /app-garden-192.png /app-garden-512.png /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css"
         # Every game lives on the teenagers' domain, so the garden does too (malign.tech/garden/). This front door carries
         # the worlds kept here over once. Without that domain the garden stays here.
         if [ -n "$workshop" ]; then file=garden-moved; home+=" /kids.html"; garden_files="$extra"; fi ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/og-teens.jpg /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /teens-talk.html /garden-saves.js /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-teens.jpg /workshop.webmanifest /app-workshop-192.png /app-workshop-512.png /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /teens-talk.html /garden-saves.js /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
       shop) names="${7:-}"; file=shop; extra="/og-shop.jpg" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi
