@@ -8,7 +8,7 @@
 import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
-import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
+import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, inLanguage, languageFlag, languageServed, plainPath } from './flags.js';
 import { AGES, MATCH, isGarden, isMakers, looksToMars, isPassportHome, tripStart, MAKERS, stopPath, marsTopic, landPass, isMark, packMarks, readMarks, marksTrip, AGE_ANSWER, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
@@ -234,8 +234,9 @@ const PLAYED = { garden: ['🌱', 'Garden'], workshop: ['🔧', 'Workshop'], wor
 if (pilot?.name && native) {
   const { name } = pilot;
   document.addEventListener('pip-played', (event) => {
-    const mark = /** @type {CustomEvent<unknown>} */ (event).detail, got = readMarks(saved('pip.marks') || '')?.got || [];
-    if (!isMark(mark) || got.includes(mark)) return;
+    const mark = /** @type {CustomEvent<unknown>} */ (event).detail, was = readMarks(saved('pip.marks') || ''), got = was && String(was.name) === String(name) ? was.got : [];
+    // Another pilot may have landed in a newer tab: this one's games are nobody's then.
+    if (!isMark(mark) || got.includes(mark) || String(readPass(saved('pip.pass') || '')?.name) !== String(name)) return;
     keep(packMarks(name, [...got, mark]), 'pip.marks');
     if (!readMarks(saved('pip.marks') || '')?.got.includes(mark)) return; // a browser that keeps nothing
     keep('1', 'pip.marks.new');
@@ -247,7 +248,7 @@ if (pilot?.name && native) {
   });
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || !(event.target instanceof Element) || navigator.onLine === false) return;
-    const link = event.target.closest('a[href]'), way = link instanceof HTMLAnchorElement && !link.target && saved('pip.marks.new') ? marksTrip(saved('pip.marks') || '', link.href) : '';
+    const link = event.target.closest('a[href]'), way = link instanceof HTMLAnchorElement && !link.target && saved('pip.marks.new') ? marksTrip(saved('pip.marks') || '', inLanguage(link.href)) : '';
     if (!way) return;
     event.preventDefault();
     event.stopImmediatePropagation();

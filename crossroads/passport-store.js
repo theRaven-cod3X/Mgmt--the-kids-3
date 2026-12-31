@@ -131,12 +131,12 @@ export function stampKept(stamp, box = own()) {
 }
 
 /** The marks that the garden or the workshop brings home (age-answer.js). They go to the pilot of that name, whoever flies
- * now, and to nobody when that passport was forgotten. @param {import('./navigation.js').Name} name @param {readonly string[]} marks @param {Box | null} [box] @returns {boolean} */
+ * now, and to nobody when that passport was forgotten or two share the name. @param {import('./navigation.js').Name} name @param {readonly string[]} marks @param {Box | null} [box] @returns {boolean} */
 export function marksKept(name, marks, box = own()) {
   try {
     const { pilots, flying } = keptPilots(box), same = (/** @type {Kept | undefined} */ one) => one?.passport.name[0] === name[0] && one.passport.name[1] === name[1];
-    const pilot = same(pilots[flying]) ? flying : pilots.findIndex(same);
-    if (!box || pilot < 0) return false;
+    const pilot = pilots.findIndex(same);
+    if (!box || pilot < 0 || pilots.filter(same).length > 1) return false; // two of one name: better no stamp than the wrong pilot's
     pilots[pilot] = { ...pilots[pilot], passport: withMarks(pilots[pilot].passport, marks) };
     keepPilots(box, pilots, flying);
     return true;

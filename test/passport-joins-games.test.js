@@ -51,6 +51,9 @@ test('marks become stamps in the passport of that name, and never in a brotherâ€
   assert.equal(keptPilots(mine).flying, seat, 'the pilot who flies keeps the seat');
   assert.equal(marksKept([9, 9], ['garden'], mine), false, 'a forgotten pilot gets nothing');
   assert.equal(marksKept([4, 7], ['garden'], null), false);
+  keepPassport(passport(), lock(3), mine, { add: true });
+  assert.equal(marksKept([4, 7], ['seed'], mine), false, 'two pilots of one name: neither gets the otherâ€™s stamp');
+  assert.ok(!pilots().some((one) => one.passport.away.includes('seed')));
 });
 
 test('the new stamps stay out of the boarding pass and of what a grown-up shares', () => {

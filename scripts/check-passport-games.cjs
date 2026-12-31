@@ -17,6 +17,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, deviceScaleFactor: pictures ? 2 : 1, acceptDownloads: true, ...options }), asked = [];
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
+      url.pathname = url.pathname.replace(/^\/[a-z]{2}\//, '/'); // the server takes the language off
       asked.push(route.request().url());
       const garden = url.hostname === 'malign.tech' && url.pathname.startsWith('/garden/'), folder = { 'malign.io': 'crossroads', 'malign.tech': 'playground', 'malign.me': 'playground' }[url.hostname];
       if (!folder) return route.abort();
@@ -71,12 +72,19 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   assert.match(await page.locator('#hang-world').getAttribute('href'), /^https:\/\/malign\.io\/passport\.html#hang-[0-9a-f]{64}$/);
   assert.equal(await page.evaluate(() => localStorage.getItem('pip.marks')), '#marks-10100010-4-7', 'a finished step is the garden’s stamp');
   one.asked.length = 0;
-  await page.evaluate(() => { const a = document.createElement('a'); a.href = 'https://malign.io/passport.html'; a.id = 'way'; a.textContent = 'x'; document.body.prepend(a); a.click(); });
-  await page.waitForURL(/malign\.io\/passport\.html/);
+  // A tab of another pilot, left open: its games are nobody's.
+  await page.evaluate(() => { const [pass, marks] = ['pip.pass', 'pip.marks'].map((key) => localStorage.getItem(key));
+    localStorage.setItem('pip.pass', '#pass-' + btoa(JSON.stringify({ age: 'kids', name: [5, 8] })).replace(/=/g, ''));
+    document.dispatchEvent(new CustomEvent('pip-played', { detail: 'seed' }));
+    if (localStorage.getItem('pip.marks') !== marks) throw new Error('A stamp for the wrong pilot.');
+    localStorage.setItem('pip.pass', pass); });
+  await page.evaluate(() => { history.replaceState(null, '', '/de/garden/'); const a = document.createElement('a'); a.href = 'https://malign.io/passport.html'; a.id = 'way'; a.textContent = 'x'; document.body.prepend(a); a.click(); });
+  await page.waitForURL('https://malign.io/de/passport.html');
   let [mine] = await kept(page);
-  assert.deepEqual([mine.passport.away, mine.passport.stamps], [['garden', 'comet'], ['builder', 'pilot', 'life']]);
+  assert.deepEqual([mine.passport.away, mine.passport.stamps], [['garden', 'comet'], ['builder', 'pilot', 'life', 'words']]);
   for (const url of one.asked) assert.doesNotMatch(url.split('#')[0], /marks|10100010/, 'no server sees the marks');
 
+  await page.evaluate(() => localStorage.setItem('pip.language', 'en')); // back to English for the rest
   // 2. A world from the garden, the cabin and the lanterns.
   await page.goto('about:blank');
   await page.goto('https://malign.io/passport.html#hang-' + world);
