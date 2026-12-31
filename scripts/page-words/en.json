@@ -3458,6 +3458,7 @@
   "playground/season.js",
   "playground/shell.js",
   "playground/stations.js",
+  "crossroads/goat-year.js",
   "crossroads/night-games.js"
  ],
  "Goat": [
@@ -3472,7 +3473,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/goat-year.js"
  ],
  "Monkey": [
   "crossroads/bazi-signs.js",
@@ -8207,7 +8209,8 @@
  ],
  "Close": [
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/goat-year.js"
  ],
  "Row {0}, column {1}": [
   "playground/kids.html",
@@ -9992,7 +9995,8 @@
  "The Journey of Life": [
   "crossroads/bazi.html",
   "crossroads/passport.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "crossroads/bazi-poster.js"
  ],
  "This is an old story about time, for play. It does not know the future and it decides nothing. You do.": [
   "crossroads/bazi.js"
@@ -10554,6 +10558,72 @@
  ],
  "Tap one square for each beat. Pip plays your melody when you fly and when you say goodbye.": [
   "crossroads/passport.js"
+ ],
+ "The town where you were born": [
+  "crossroads/bazi.js"
+ ],
+ "Type the first letters. The list is searched on your device, and your town is never sent.": [
+  "crossroads/bazi.js"
+ ],
+ "No town here begins like that. Try another spelling, or choose the nearest city below.": [
+  "crossroads/bazi.js"
+ ],
+ "The list of towns could not be loaded. Choose the nearest city below.": [
+  "crossroads/bazi.js"
+ ],
+ "My town is not on the list": [
+  "crossroads/bazi.js"
+ ],
+ "Please tap your town in the list, or skip this.": [
+  "crossroads/bazi.js"
+ ],
+ "Print my roadmap": [
+  "crossroads/bazi.js"
+ ],
+ "One sheet to hang up, with room for your notes. Your birth date is not on it.": [
+  "crossroads/bazi.js"
+ ],
+ "Show the sign of each year": [
+  "crossroads/bazi.js"
+ ],
+ "Print": [
+  "crossroads/bazi.js"
+ ],
+ "This roadmap belongs to": [
+  "crossroads/bazi-poster.js"
+ ],
+ "Room for notes": [
+  "crossroads/bazi-poster.js"
+ ],
+ "The Year of the Goat": [
+  "crossroads/goat-year.js"
+ ],
+ "Say goodbye to the horse": [
+  "crossroads/goat-year.js"
+ ],
+ "What a fast year that was! Thank you for riding with me. Now I will rest for a while.": [
+  "crossroads/goat-year.js"
+ ],
+ "Goat, my light is yours. Take good care of our friends.": [
+  "crossroads/goat-year.js"
+ ],
+ "Welcome the goat": [
+  "crossroads/goat-year.js"
+ ],
+ "Hello! I walk slowly, and nobody is left behind. Shall we make something beautiful together?": [
+  "crossroads/goat-year.js"
+ ],
+ "Happy New Year!": [
+  "crossroads/goat-year.js"
+ ],
+ "The Lunar New Year is on 6 February 2027.": [
+  "crossroads/goat-year.js"
+ ],
+ "The goat has arrived in the garden! It is the first seed, if you want to plant it.": [
+  "playground/kids.js"
+ ],
+ "These are ideas for play. Take what you like.": [
+  "crossroads/bazi-poster.js"
  ],
  "Pip in the classroom · PIP the Bot LLM": [
   "crossroads/classroom.html"

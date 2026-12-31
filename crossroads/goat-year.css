@@ -1,0 +1,37 @@
+/* The Year of the Goat on Mars (goat-year.js): lanterns over the house, and the scene where the horse says goodbye. */
+.gy-string svg { display: block; width: 100%; height: auto; }
+.gy-sky { position: absolute; z-index: 1; inset: -4px 0 auto; max-width: 560px; margin-inline: auto; pointer-events: none; }
+body.rv.rv .gy-door { position: absolute; z-index: 2; bottom: 14px; right: max(12px, calc(50% - 340px)); display: flex; align-items: center; gap: 6px; max-width: 11rem; min-height: 48px; padding: 4px 14px 4px 8px; border: 2px solid #FFCE63; border-radius: 16px; background: #7A1730; color: #fff; font: 600 1rem/1.15 'Fredoka', 'Nunito', sans-serif; text-align: start; cursor: pointer; }
+.gy-door .gy-light { flex: none; width: 22px; height: 36px; }
+body.rv.rv :is(.gy-door, .gy-go, .gy-close):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.gy-scene { box-sizing: border-box; width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 14px 16px 16px; border: 4px solid #FFCE63; border-radius: 18px; background: #2A1240; color: #FFF6E6; text-align: center; }
+.gy-scene::backdrop { background: rgba(10, 8, 34, .8); }
+.gy-scene h2 { margin: 6px 0 10px; color: #FFCE63; font: 400 1.9rem/1.1 'Berkshire Swash', 'Fredoka', serif; }
+.gy-scene h2:focus { outline: none; }
+.gy-stage { position: relative; overflow: hidden; height: clamp(170px, 38dvh, 270px); border-radius: 12px; background: linear-gradient(#17204F, #4B2A6B 62%, #BA4060 62.2%, #7C2B4E); }
+.gy-stage > div:not(.gy-string), .gy-pip { position: absolute; bottom: 12%; }
+.gy-horse, .gy-goat { width: 34%; max-width: 150px; }
+.gy-horse > svg:first-child, .gy-goat > svg:first-child { display: block; width: 100%; }
+.gy-stage .gy-light { position: absolute; top: 34%; right: -14%; width: 24%; }
+.gy-pip { left: 50%; width: 19%; max-width: 78px; translate: -50% 0; }
+.gy-horse { right: 7%; }
+.gy-goat { left: 5%; opacity: 0; }
+.gy-goat .gy-light { opacity: 0; }
+.gy-gone .gy-horse .gy-light { opacity: 0; }
+.gy-gone .gy-horse { opacity: 0; }
+.gy-here .gy-goat, .gy-here .gy-goat .gy-light { opacity: 1; }
+.gy-said { min-height: 4.6em; margin: 12px 0; font: 700 1.1rem/1.4 'Nunito', sans-serif; text-wrap: balance; }
+.gy-said b { display: block; color: #FFCE63; }
+.gy-small { margin: 12px 0 0; font-size: .92rem; font-weight: 600; }
+body.rv.rv .gy-go { min-height: 50px; min-width: min(17rem, 100%); padding: 8px 20px; border: 0; border-radius: 16px; background: #FFCE63; color: #2A1638; font: 600 1.15rem/1.2 'Fredoka', 'Nunito', sans-serif; cursor: pointer; }
+body.rv.rv .gy-close { float: inline-end; min-height: 44px; padding: 4px 14px; border: 2px solid #FFCE63; border-radius: 12px; background: none; color: #FFF6E6; font: 600 1rem/1.2 'Fredoka', 'Nunito', sans-serif; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .gy-swing { animation: gy-swing 3.4s ease-in-out infinite alternate; }
+  .gy-swing:nth-child(even) { animation-delay: -1.7s; }
+  .gy-horse { transition: translate 1.5s ease-in 1s, opacity .4s 2.2s; animation: gy-trot .5s ease-in-out infinite alternate; }
+  .gy-gone .gy-horse { translate: 180% 0; }
+  .gy-goat { translate: -160% 0; transition: translate 1.5s ease-out, opacity .2s; }
+  .gy-here .gy-goat { translate: 0 0; }
+}
+@keyframes gy-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes gy-trot { from { transform: translateY(0); } to { transform: translateY(-5px); } }
