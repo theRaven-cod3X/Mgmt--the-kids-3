@@ -6,7 +6,7 @@
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = 'e9a625f86ace8af2';
+const VERSION = 'fc75ee45edbd0f5f';
 const SHELL = [
   'alignment.js', 'arcade.css', 'arcade.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',
   'bazi-keep.js', 'bazi-places.js', 'bazi-roadmap.js', 'bazi-signs.js', 'bazi-sun.js', 'bazi-time.js', 'bazi.css',

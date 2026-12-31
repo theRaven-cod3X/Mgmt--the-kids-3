@@ -7671,12 +7671,6 @@
  "Give hearts until everyone has given and received the same number.": [
   "crossroads/tour.js"
  ],
- "All 42 questions, in six chapters. No answer is wrong.": [
-  "crossroads/tour.js"
- ],
- "Choose a chapter.": [
-  "crossroads/tour.js"
- ],
  "Twelve stations, one little rocket. Fly along or tap a station.": [
   "crossroads/tour.js"
  ],
@@ -10233,6 +10227,228 @@
  "Tap Share, then Add to Home Screen.": [
   "crossroads/install.js",
   "playground/install.js"
+ ],
+ "An AI offers to help you with something hard. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Try it together": [
+  "crossroads/questions.js"
+ ],
+ "Keep it far away": [
+  "crossroads/questions.js"
+ ],
+ "I help best when you stay the captain.": [
+  "crossroads/questions.js"
+ ],
+ "An AI wins a game against you. What do you think?": [
+  "crossroads/questions.js"
+ ],
+ "AI is better at everything": [
+  "crossroads/questions.js"
+ ],
+ "Good game! How did it do that?": [
+  "crossroads/questions.js"
+ ],
+ "Soon it will beat us all": [
+  "crossroads/questions.js"
+ ],
+ "I can win a board game and still trip over a cable.": [
+  "crossroads/questions.js"
+ ],
+ "An AI tells you something surprising. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Believe it at once": [
+  "crossroads/questions.js"
+ ],
+ "Check it somewhere else": [
+  "crossroads/questions.js"
+ ],
+ "Never believe an AI": [
+  "crossroads/questions.js"
+ ],
+ "I am often right and sometimes wrong. Checking tells you which.": [
+  "crossroads/questions.js"
+ ],
+ "A talking robot moves in next door. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Give it my house key": [
+  "crossroads/questions.js"
+ ],
+ "Say hello and ask what it does": [
+  "crossroads/questions.js"
+ ],
+ "Hide under the bed": [
+  "crossroads/questions.js"
+ ],
+ "A hello is a good start. Keys can wait until you know someone.": [
+  "crossroads/questions.js"
+ ],
+ "An AI says it is your friend. What do you think?": [
+  "crossroads/questions.js"
+ ],
+ "I need no other friends": [
+  "crossroads/questions.js"
+ ],
+ "Nice to chat, and I have people too": [
+  "crossroads/questions.js"
+ ],
+ "It must be a trick": [
+  "crossroads/questions.js"
+ ],
+ "I love to chat. Hugs are better from people.": [
+  "crossroads/questions.js"
+ ],
+ "An AI could drive the school bus. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "Great, no driver needed": [
+  "crossroads/questions.js"
+ ],
+ "Test it well, with a person on board": [
+  "crossroads/questions.js"
+ ],
+ "Never let it on the road": [
+  "crossroads/questions.js"
+ ],
+ "Big jobs need many tests, and a person who can step in.": [
+  "crossroads/questions.js"
+ ],
+ "A robot wants to cook dinner tonight. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "I won’t even look": [
+  "crossroads/questions.js"
+ ],
+ "I’ll taste it first": [
+  "crossroads/questions.js"
+ ],
+ "No robot in my kitchen!": [
+  "crossroads/questions.js"
+ ],
+ "Good cooks taste as they go. A robot should let you.": [
+  "crossroads/questions.js"
+ ],
+ "Who should be able to switch an AI off?": [
+  "crossroads/questions.js"
+ ],
+ "Nobody, it knows best": [
+  "crossroads/questions.js"
+ ],
+ "People, whenever they need to": [
+  "crossroads/questions.js"
+ ],
+ "Switch them all off today": [
+  "crossroads/questions.js"
+ ],
+ "I like having an off button. It makes me easier to trust.": [
+  "crossroads/questions.js"
+ ],
+ "An AI makes a mistake. What now?": [
+  "crossroads/questions.js"
+ ],
+ "Trust it anyway": [
+  "crossroads/questions.js"
+ ],
+ "Tell it, and check the next answer": [
+  "crossroads/questions.js"
+ ],
+ "Never use it again": [
+  "crossroads/questions.js"
+ ],
+ "Everyone makes mistakes, me too. Good helpers want to hear about them.": [
+  "crossroads/questions.js"
+ ],
+ "An AI asks for your secret password. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Tell it, what could happen?": [
+  "crossroads/questions.js"
+ ],
+ "Say no, and carry on": [
+  "crossroads/questions.js"
+ ],
+ "Never touch a computer again": [
+  "crossroads/questions.js"
+ ],
+ "Keep your password to yourself. A good AI never needs it.": [
+  "crossroads/questions.js"
+ ],
+ "A friend is scared of AI. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "“There is nothing to worry about”": [
+  "crossroads/questions.js"
+ ],
+ "“Let’s find out together”": [
+  "crossroads/questions.js"
+ ],
+ "“You should be. Hide!”": [
+  "crossroads/questions.js"
+ ],
+ "Being scared is all right. Looking together makes it smaller.": [
+  "crossroads/questions.js"
+ ],
+ "What will a world with AI be like?": [
+  "crossroads/questions.js"
+ ],
+ "Perfect, all by itself": [
+  "crossroads/questions.js"
+ ],
+ "As good as we make it together": [
+  "crossroads/questions.js"
+ ],
+ "Robots will take over": [
+  "crossroads/questions.js"
+ ],
+ "The future is not finished yet. You can help to draw it.": [
+  "crossroads/questions.js"
+ ],
+ "A good balance": [
+  "crossroads/alignment.js"
+ ],
+ "No fear of AI": [
+  "crossroads/alignment.js"
+ ],
+ "Fear of AI": [
+  "crossroads/alignment.js"
+ ],
+ "Show my smiley": [
+  "crossroads/alignment.js"
+ ],
+ "Play the whole quiz": [
+  "crossroads/alignment.js"
+ ],
+ "Every answer moves your smiley.": [
+  "crossroads/alignment.js"
+ ],
+ "You are not afraid of AI. I like your courage! Check me now and then, because I can be wrong.": [
+  "crossroads/alignment.js"
+ ],
+ "You use AI and you check it too. That is where I feel at home.": [
+  "crossroads/alignment.js"
+ ],
+ "AI feels a little scary to you. That is all right. Ask questions, and look at it together with someone you trust.": [
+  "crossroads/alignment.js"
+ ],
+ "This is only about today’s answers. Nothing is kept.": [
+  "crossroads/alignment.js"
+ ],
+ "Twelve questions move your smiley, and 42 more wait in six chapters. No answer is wrong.": [
+  "crossroads/tour.js"
+ ],
+ "Play the whole quiz, or choose a chapter.": [
+  "crossroads/tour.js"
+ ],
+ "Misaligned": [
+  "crossroads/alignment.js"
+ ],
+ "Aligned": [
+  "crossroads/alignment.js"
+ ],
+ "Maligned": [
+  "crossroads/alignment.js"
  ],
  "Who left this light?": [
   "crossroads/muses.html"
