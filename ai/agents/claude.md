@@ -596,6 +596,21 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - The server script runs only by hand, so a release can meet an older list. That is why `home-print.js` is a script of its own in `passport.html` that calls `passport.js` with an event, and the button stays hidden without it (`import()` is forbidden by a test); the passport itself still opens.
 - Open: the owner's yes to the five sentences, native readers for 34 languages, Safari, Firefox and real phones.
 
+## The birthday party (31 Dec 2026)
+- `party.html` is a page of its own, because the map, the offline copy and the language addresses then work by themselves. `film-art.js` has the family's room; `lights` and `parcel` are now exported from `homecoming-art.js`.
+- The map hides the party's stop before 1 January 2027 by the visitor's clock, so a release the day before shows nothing.
+- Open: the owner's yes to the eleven sentences, native readers for 34 languages, Safari, Firefox and real phones.
+## Pip on the home screen and the speakers' page (31 Dec 2026)
+- `install.js` is a script of its own that `shell.js` adds, for the same reason as `home-print.js`: an older server list leaves the menu as it was. It also adds the manifest link, so no page names a manifest in its HTML.
+- `node scripts/check-words.mjs <commit> "<round>"` writes the next round for `check-words.html`. Do it after fixes or many new sentences. Round 1 counts from 8d875a2.
+- Look at both: `node scripts/check-install.cjs [folder for pictures]`.
+- Open: the owner's yes to three sentences, a real Android phone and iPhone. On an iPhone an installed page may not see a passport made in Safari.
+
+## The quiz's smiley (31 Dec 2026)
+- `STANDS` in `questions.js` keeps each question's answers in one order: no fear, balance, fear. The page turns the order on screen, so never sort or shuffle them in the file.
+- The twelve took the place of the age-specific six before the flight; those are still in the 42 chapter questions on the tour.
+- Open: the owner's yes to the twelve questions and to that swap, native readers for 34 languages, Safari, Firefox and real phones. The short AI quiz of the grown-ups' game (`public/scene-quiz.js`) has no smiley.
+
 ## More ways to play (31 Dec 2026)
 - `hunt.js` and `friend-puzzle.js` are scripts of their own, and their sections stay `hidden` until they run: the server's file lists change only when `deploy/vps-setup.sh` is run by hand, and without the new files the rest of the page must still work.
 - Colours fixed on purpose (printed cards, puzzle squares) live in `youth-arcade.css`: `scripts/themes.mjs` recolours everything in `playground.css`.

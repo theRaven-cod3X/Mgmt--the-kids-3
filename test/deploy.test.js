@@ -1016,10 +1016,10 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     for (const entrance of ['malign.io', 'malign.shop, www.malign.shop']) {
       assert.match(blocks.get(entrance), /redir @go_books "https:\/\/malign\.io\/#books" 302/);
     }
-    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'flags.js', 'pip-help.js', 'pip-help.css', 'screens.js', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'berkshire.woff2', 'book-covers.webp', 'words-*.js'];
+    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'install.js', 'shell.css', 'navigation.js', 'flags.js', 'pip-help.js', 'pip-help.css', 'screens.js', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'berkshire.woff2', 'book-covers.webp', 'words-*.js'];
     const hosts = {
-      'malign.me, www.malign.me': ['garden-moved', 'og-kids.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css', 'hunt.js', 'qr.js'],
-      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'teens-talk.html', 'garden-saves.js', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css', 'friend-puzzle.js'],
+      'malign.me, www.malign.me': ['garden-moved', 'og-kids.jpg', 'garden.webmanifest', 'app-garden-192.png', 'app-garden-512.png', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css', 'hunt.js', 'qr.js'],
+      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'workshop.webmanifest', 'app-workshop-192.png', 'app-workshop-512.png', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'nickname.js', 'handle.js', 'life.js', 'duel.js', 'teens-talk.html', 'garden-saves.js', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css', 'friend-puzzle.js'],
       'malign.shop, www.malign.shop': ['shop', 'og-shop.jpg'],
       'shop.malign.me': ['ideas', 'animals.js'],
       'shop.malign.tech': ['ideas', 'animals.js'],
@@ -1033,7 +1033,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         // crossroads is reachable there, and the rest of the site keeps the stricter one.
         const makers = block.match(/\t@makers path (.+)\n\thandle @makers \{\n[\s\S]*?\n\t\}\n/);
         assert.ok(makers, 'the makers’ folder');
-        assert.ok(makers[1].split(' ').every((file) => /^\/makers\/(?:muses\.html|muse-\*\.html|(?:passport|music|artists|heroes|hero-\*|bazi|passport-trip)\.html|bazi-\*\.js|words-\*\.js|[a-z-]+\.(?:css|js|svg|woff2))$/.test(file)), makers[1]);
+        assert.ok(makers[1].split(' ').every((file) => /^\/makers\/(?:muses\.html|muse-\*\.html|(?:passport|music|artists|heroes|hero-\*|bazi|passport-trip)\.html|bazi-\*\.js|words-\*\.js|[a-z-]+\.(?:css|js|svg|woff2|webmanifest)|app-passport-(?:192|512)\.png)$/.test(file)), makers[1]);
         assert.doesNotMatch(makers[1], /age-answer|crossroads|rooftop|sw\.js/);
         const served = makers[1].split(' ').map((file) => new RegExp('^' + file.replace(/\./g, '\\.').replace('*', '[\\w-]+') + '$'));
         assert.deepEqual(shell(HOME_PAGES).filter((file) => !served.some((one) => one.test('/makers/' + file))), [], 'one file missing here and the worker keeps nothing');
@@ -1047,7 +1047,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         // The garden's folder: its page, the files that page loads, and games 8 to 12. None of the pages that stay on malign.me.
         const garden = block.match(/\t@garden_bare \{[\s\S]*?\t@garden_files path (.+)\n[\s\S]*?\t@garden_arcade path (.+)\n[\s\S]*?\n\t\}\n/);
         assert.ok(garden, 'the garden’s folder');
-        assert.ok(garden[1].split(' ').every((file) => /^\/garden\/(?:words-\*\.js|[a-z0-9-]+\.(?:css|js|svg|woff2|webp|jpg))$/.test(file)), garden[1]);
+        assert.ok(garden[1].split(' ').every((file) => /^\/garden\/(?:words-\*\.js|[a-z0-9-]+\.(?:css|js|svg|woff2|webp|jpg|webmanifest)|app-garden-(?:192|512)\.png)$/.test(file)), garden[1]);
         assert.equal(garden[2].split(' ').length, 10);
         assert.equal((garden[0].match(/\bfile_server\b/g) || []).length, 3);
         block = block.replace(garden[0], '');
