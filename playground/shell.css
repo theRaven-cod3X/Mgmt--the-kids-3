@@ -1146,7 +1146,7 @@ body.rv.rv[data-place] :is(.btn.go, .btn.primary, .go-on, .entrance-go) {
   }
 }
 /* On a phone the age button takes two short lines, so Pip's name or ring always has its place beside it. */
-@media (max-width: 430px) { body.rv.rv[data-place]:not(.vn-larger) .vn-top .vn-choose { max-width: 6rem; min-width: 46px; font-size: .8rem; line-height: 1.12; } }
+@media (max-width: 430px) { body.rv.rv[data-place]:not(.vn-larger) .vn-top .vn-choose { max-width: 6rem; min-width: 46px; font-size: .8rem; line-height: 1.12; text-wrap: balance; } }
 @media (max-width: 355px) { body.rv.rv[data-place] .vn-top .vn-choose { max-width: 4.9rem; padding-inline: 5px; font-size: .78rem; line-height: 1.1; } body.rv.rv[data-place] .vn-top .vn-brand { flex: none; } }
 /* On the narrowest phones the five words of the bottom bar stay whole: "Passaporto" and "Διαβατήριο" need the room. */
 @media (max-width: 400px) { body.rv.rv .vn-hud .vn-stopbar :is(a, button) { padding-inline: 1px; font-size: .78rem; letter-spacing: -.01em; overflow-wrap: normal; word-break: normal; } }
