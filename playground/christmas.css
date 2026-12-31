@@ -63,6 +63,7 @@ body.vn-xmas .five-stops > :nth-child(5) { background: #356147; color: #E58AA8; 
 body.vn-xmas .cover { background: #A4CDB4 url("book-covers.webp") no-repeat calc(var(--c) * 20%) calc(var(--r) * 20%) / 600% 600%; }
 body.vn-xmas .window-read a:is(:hover, :focus-visible) { background: #356147; }
 body.vn-xmas .window-card .activity-art { background: #356147; }
+body.vn-xmas .goat-here { border: 2px solid #FFCE63; background: #E8859E; color: #fff; }
 
 /* from pip-riddle.css */
 body.vn-xmas .books .book[href]:hover, body.vn-xmas .books .book:focus-visible { background: #356147; }

@@ -110,7 +110,12 @@ test('these pages keep nothing and send nothing', () => {
     const words = name === 'playground/garden-saves.js' || name === 'crossroads/passport-store.js' || /^(crossroads|playground)\/shell\.js$/.test(name) ? [] : ['localStorage'];
     // The passport's offline copy: offline.js starts the worker, and sw.js fetches malign.io's own public files for it.
     // test/passport-offline.test.js holds both to that.
-    const may = name === 'crossroads/offline.js' ? 'serviceWorker' : name === 'crossroads/sw.js' ? 'fetch(' : '';
+    // bazi-find.js loads one file, the site's own list of towns, only when a grown-up is asked for a birthplace.
+    const may = name === 'crossroads/offline.js' ? 'serviceWorker' : name === 'crossroads/sw.js' ? 'fetch(' : name === 'crossroads/bazi-find.js' ? 'import(' : '';
+    if (may === 'import(') {
+      assert.deepEqual(text.match(/\bimport\([^)]*\)/g), ['import(FILE)']);
+      assert.deepEqual(text.match(/\bFILE = .*/g), ["FILE = './bazi-towns' + '.js';"], 'only its own list, by a fixed name');
+    }
     for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import('].filter((one) => one !== may)) {
       // a type in a /** comment */ names another file with import('…') and loads nothing
       const code = word === 'import(' ? text.replace(/\/\*\*[\s\S]*?\*\//g, '') : text;
