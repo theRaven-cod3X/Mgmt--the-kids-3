@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Pip’s words · PIP the Bot LLM</title>
+<meta name="description" content="For grown-ups who speak one of Pip’s languages: read his newest sentences and mark the odd ones. Nothing is sent.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PIP the Bot LLM">
+<meta property="og:title" content="Check Pip’s words · PIP the Bot LLM">
+<meta property="og:description" content="For grown-ups who speak one of Pip’s languages: read his newest sentences and mark the odd ones. Nothing is sent.">
+<meta property="og:url" content="https://malign.io/check-words.html">
+<meta property="og:image" content="https://malign.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip on Mars with his rocket, choosing where to land on Earth">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#131A45">
+<link rel="icon" href="wolf.svg" type="image/svg+xml">
+<link rel="stylesheet" href="check-words.css">
+</head>
+<body>
+<main id="main">
+  <h1>Check Pip’s words</h1>
+  <p>This page is for grown-ups who speak one of Pip’s languages well. A computer translated these sentences. Please read them and mark the ones that sound odd.</p>
+  <ol class="steps">
+    <li>Choose your language.</li>
+    <li>Tap a sentence that sounds wrong or strange, and write it better if you like.</li>
+    <li>Copy your notes and give them to whoever asked you to help.</li>
+  </ol>
+  <p>Pip talks to children, so his words should be warm and simple. Marks like {0} stand for a name or a number: please keep them. You don’t have to finish: one part already helps.</p>
+  <div class="choose">
+    <label>Your language <select id="language"><option value="">Choose…</option></select></label>
+    <label>Part <select id="part" disabled></select></label>
+  </div>
+  <p id="says" role="status"></p>
+  <ol id="sentences"></ol>
+  <section id="notes" hidden aria-labelledby="notes-title">
+    <h2 id="notes-title">Your notes</h2>
+    <p>Nothing you write here is sent or kept. Your notes are gone when you close or reload this page, so copy them first. Please leave your name out.</p>
+    <textarea id="report" readonly rows="8" aria-labelledby="notes-title"></textarea>
+    <button type="button" id="copy">Copy my notes</button>
+    <p id="copied" role="status"></p>
+  </section>
+  <p class="foot"><a href="./">To Pip on Mars</a> · <a href="https://raven.malign.io/roadmap.html" rel="noreferrer">Roadmap</a></p>
+</main>
+<div id="bar" hidden><a href="#notes" id="count"></a></div>
+<script type="module" src="check-words.js"></script>
+</body>
+</html>

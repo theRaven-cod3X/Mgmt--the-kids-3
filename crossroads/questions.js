@@ -2,6 +2,7 @@
 // adults and two for adults. Every question is suitable for every age, so the whole quiz can be read by anyone. Each has
 // three answers, mostly two sides and a middle one, and no answer is wrong: what Pip says is about the question, never
 // about the person. Nothing is scored, kept or sent.
+// Beside them stand the twelve questions that move the smiley (STANDS), two for each chapter and the same for every age.
 
 /** @typedef {{ ask: string, answers: string[], say: string | string[] }} Question what Pip says to every answer, or one line for each */
 /** @typedef {{ name: string, sign: string, kids: Question[], teens: Question[], youngadults: Question[], adults: Question[] }} Chapter */
@@ -162,12 +163,44 @@ export const CHAPTERS = [
     ] },
 ];
 
-/** Six questions for the launch, one from each chapter, for the pilot's age. A second flight brings the other six. Young
- * adults have six of their own, and share the adults' for the second flight.
- * @param {string} age @param {number} [flight] @returns {Question[]} */
-export function sixFor(age, flight = 0) {
-  const who = age === 'kids' || age === 'teens' ? age : age === 'youngadults' && flight % 2 === 0 ? age : 'adults';
-  return CHAPTERS.map((chapter) => chapter[who][flight % 2]);
+/** Twelve questions about living with AI, two from each chapter in turn. The three answers always stand in the same order
+ * here: no fear of AI, a balance, fear of AI. The page shows them in changing order (alignment.js).
+ * @type {readonly Question[]} */
+export const STANDS = [
+  q('An AI offers to help you with something hard. What do you do?', ['Let it do everything', 'Try it together', 'Keep it far away'],
+    'I help best when you stay the captain.'),
+  q('An AI wins a game against you. What do you think?', ['AI is better at everything', 'Good game! How did it do that?', 'Soon it will beat us all'],
+    'I can win a board game and still trip over a cable.'),
+  q('An AI tells you something surprising. What do you do?', ['Believe it at once', 'Check it somewhere else', 'Never believe an AI'],
+    'I am often right and sometimes wrong. Checking tells you which.'),
+  q('A talking robot moves in next door. What do you do?', ['Give it my house key', 'Say hello and ask what it does', 'Hide under the bed'],
+    'A hello is a good start. Keys can wait until you know someone.'),
+  q('An AI says it is your friend. What do you think?', ['I need no other friends', 'Nice to chat, and I have people too', 'It must be a trick'],
+    'I love to chat. Hugs are better from people.'),
+  q('An AI could drive the school bus. What do you say?', ['Great, no driver needed', 'Test it well, with a person on board', 'Never let it on the road'],
+    'Big jobs need many tests, and a person who can step in.'),
+  q('A robot wants to cook dinner tonight. What do you say?', ['I won’t even look', 'I’ll taste it first', 'No robot in my kitchen!'],
+    'Good cooks taste as they go. A robot should let you.'),
+  q('Who should be able to switch an AI off?', ['Nobody, it knows best', 'People, whenever they need to', 'Switch them all off today'],
+    'I like having an off button. It makes me easier to trust.'),
+  q('An AI makes a mistake. What now?', ['Trust it anyway', 'Tell it, and check the next answer', 'Never use it again'],
+    'Everyone makes mistakes, me too. Good helpers want to hear about them.'),
+  q('An AI asks for your secret password. What do you do?', ['Tell it, what could happen?', 'Say no, and carry on', 'Never touch a computer again'],
+    'Keep your password to yourself. A good AI never needs it.'),
+  q('A friend is scared of AI. What do you say?', ['“There is nothing to worry about”', '“Let’s find out together”', '“You should be. Hide!”'],
+    'Being scared is all right. Looking together makes it smaller.'),
+  q('What will a world with AI be like?', ['Perfect, all by itself', 'As good as we make it together', 'Robots will take over'],
+    'The future is not finished yet. You can help to draw it.'),
+];
+/** The six for a flight, one from each chapter. The next flight brings the other six. @param {number} [flight] */
+export const sixFor = (flight = 0) => STANDS.slice(flight % 2 * 6, flight % 2 * 6 + 6);
+
+/** Where the smiley stands: -2 and -1 are misaligned (no fear of AI), 0 is aligned, 1 and 2 are maligned (fear of AI).
+ * Every answer moves it one step of the whole way, so it reaches an end only when all answers lean the same way.
+ * @param {number} sum the answers so far, each -1, 0 or 1 @param {number} count how many questions there are */
+export function moodOf(sum, count) {
+  const far = Math.abs(sum) * 3;
+  return far >= count * 2 ? Math.sign(sum) * 2 : far > count ? Math.sign(sum) : 0;
 }
 /** The six questions of one chapter. @param {number} index */
 export const chapterQuestions = (index) => { const { kids, teens, youngadults, adults } = CHAPTERS[index]; return [...kids, ...teens, ...youngadults, ...adults]; };
