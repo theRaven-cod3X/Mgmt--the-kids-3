@@ -15,8 +15,8 @@ const MARS = 'https://malign.io/';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // A sentence about the DAO or the dukát: shell.js hides it from kids and teenagers.
 const grown = (/** @type {string | undefined} */ s) => (s ? `\n      <p data-grown>${esc(s)}</p>` : '');
-/** @param {{ name: string, title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, body: string }} page */
-const page = ({ name, title, description, collection, gallery, body }) => `<!doctype html>
+/** @param {{ name: string, title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, script?: string, body: string }} page */
+const page = ({ name, title, description, collection, gallery, script, body }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -59,7 +59,7 @@ ${body}
     </footer>
   </main>
 </div>
-<script type="module" src="shell.js"></script>
+<script type="module" src="shell.js"></script>${script ? `\n<script type="module" src="${script}"></script>` : ''}
 </body>
 </html>
 `;
@@ -76,7 +76,7 @@ const living = HEROES.filter((h) => !h.memory), reached = living.filter((h) => h
 export const PAGES = {};
 PAGES['heroes.html'] = page({
   name: 'heroes.html',
-  collection: 'heroes', gallery: true, title: 'Unsung Heroes',
+  collection: 'heroes', gallery: true, script: 'heart-post.js', title: 'Unsung Heroes',
   description: 'Seven dedications from the maker of PIP THE BOT LLM. Nobody named here takes part in the game or stands behind it.',
   body: `    <header class="j-top">
       <p class="h-kicker">Seven dedications ${constellation()}</p>
@@ -85,6 +85,10 @@ PAGES['heroes.html'] = page({
       <p class="lead">${esc(LEAD)}</p>
       <a class="h-start" href="hero-${HEROES[0].key}.html">Read in order <span aria-hidden="true">→</span></a>
     </header>
+    <section class="h-play" id="post" aria-labelledby="post-title" hidden>
+      <h2 id="post-title">Deliver the hearts</h2>
+      <p>Tap a symbol, and Pip carries a heart to it.</p>
+    </section>
     <ol class="h-grid" role="list" aria-label="Choose a dedication">
 ${HEROES.map((h, i) => `      <li><a class="h-card ${stateOf(h)}" href="hero-${h.key}.html" style="--i:${i}"><span class="h-number" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${artSvg(h, 'h-art small', true)}<b>${esc(h.who)}</b><small>${esc(h.title)}</small><span class="h-state">${STATE[stateOf(h)]}</span><span class="h-arrow" aria-hidden="true">›</span></a></li>`).join('\n')}
     </ol>
@@ -128,7 +132,7 @@ const own = MUSES.filter((m) => !m.page);
 const museHref = (m) => m.page ? MARS + m.page : `muse-${m.key}.html`;
 PAGES['muses.html'] = page({
   name: 'muses.html',
-  collection: 'muses', title: 'The muses',
+  collection: 'muses', script: 'muse-light.js', title: 'The muses',
   description: 'Meet the muses who inspired PIP THE BOT LLM. Each has a dedication and a symbol drawn in cells.',
   body: `    <header class="j-top">
       <p class="h-kicker">Who inspires the game</p>
@@ -136,6 +140,10 @@ PAGES['muses.html'] = page({
       <div class="pl-land" aria-hidden="true"></div>
       <p class="lead">Meet the people, stories and places that gave the maker of PIP THE BOT LLM the idea for the game.</p>
     </header>
+    <section class="h-play" id="light" aria-labelledby="light-title" hidden>
+      <h2 id="light-title">Who left this light?</h2>
+      <p>A picture lights up a few squares at a time. Which muse does it belong to?</p>
+    </section>
     <ol class="h-grid">
 ${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
     </ol>
