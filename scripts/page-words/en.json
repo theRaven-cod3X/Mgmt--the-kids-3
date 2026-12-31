@@ -8135,7 +8135,10 @@
   "playground/pip-riddle.js"
  ],
  "Read it to me": [
-  "playground/pip-riddle.js"
+  "crossroads/read-aloud.js",
+  "playground/pip-riddle.js",
+  "playground/read-aloud.js",
+  "shop-adults/catalogue.html"
  ],
  "That was fun! More books are waiting for you.": [
   "playground/pip-riddle.js"

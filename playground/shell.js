@@ -208,6 +208,11 @@ themeButton.addEventListener('click', () => {
 });
 xmasButton.addEventListener('click', () => { keepXmas(!xmas); paint(saved() === 'cream'); });
 cls.add('has-shell');
+// Read it to me (read-aloud.js). A script of its own: a server whose list does not name the file yet loses that button alone.
+const reads = document.createElement('script');
+reads.type = 'module';
+reads.src = 'read-aloud.js';
+document.head.append(reads);
 // The passport button: a way to the passport page. On malign.io and in its home on malign.me, where the passport is kept, passport-menu.js takes it
 // over: it shows the pilot's animal and opens the passport with its stamps in place.
 const avatarButton = el('a', { class: 'vn-theme vn-avatar', href: PASSPORT, 'aria-label': 'Passport', 'data-tip': 'Passport' }, [el('span', { 'aria-hidden': 'true' }, ['🪪'])]);
