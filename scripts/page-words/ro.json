@@ -2769,5 +2769,16 @@
  "Play the whole quiz, or choose a chapter.": "Joacă tot testul sau alege un capitol.",
  "Misaligned": "Misaligned",
  "Aligned": "Aligned",
- "Maligned": "Maligned"
+ "Maligned": "Maligned",
+ "Pip’s birthday party": "Petrecerea lui Pip",
+ "Blow out the candles on a cake of living squares": "Suflă în lumânările de pe un tort din pătrățele vii",
+ "It is Pip’s birthday. Come to the party!": "E ziua lui Pip. Vino la petrecere!",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "Jocul meu și cu mine ne-am născut în aceeași zi: 1 ianuarie 2027. Bonnie ne-a făcut un tort din pătrățele vii.",
+ "Birthday cake": "Tort aniversar",
+ "Tap the cake and its squares wake up.": "Atinge tortul și pătrățelele lui se trezesc.",
+ "Light the candles again": "Aprinde din nou lumânările",
+ "Seven candles for one wish. Tap each one to blow it out.": "Șapte lumânări pentru o dorință. Atinge-le pe rând ca să le stingi.",
+ "Candles left: {0}": "Lumânări rămase: {0}",
+ "Candle {0}": "Lumânarea {0}",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "La mulți ani nouă, tuturor! Ți-ai pus o dorință? Nu trebuie să mi-o spui."
 }

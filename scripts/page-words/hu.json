@@ -2769,5 +2769,16 @@
  "Play the whole quiz, or choose a chapter.": "Játszd le az egész kvízt, vagy válassz egy fejezetet.",
  "Misaligned": "Misaligned",
  "Aligned": "Aligned",
- "Maligned": "Maligned"
+ "Maligned": "Maligned",
+ "Pip’s birthday party": "Pip születésnapi bulija",
+ "Blow out the candles on a cake of living squares": "Fújd el a gyertyákat egy élő négyzetekből készült tortán",
+ "It is Pip’s birthday. Come to the party!": "Pipnek születésnapja van. Gyere a buliba!",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "A játékom és én ugyanazon a napon születtünk: 2027. január 1-jén. Bonnie élő négyzetekből sütött nekünk tortát.",
+ "Birthday cake": "Születésnapi torta",
+ "Tap the cake and its squares wake up.": "Koppints a tortára, és felébrednek a négyzetei.",
+ "Light the candles again": "Gyújtsd meg újra a gyertyákat",
+ "Seven candles for one wish. Tap each one to blow it out.": "Hét gyertya egy kívánsághoz. Koppints mindegyikre, hogy elfújd.",
+ "Candles left: {0}": "Hátralévő gyertyák: {0}",
+ "Candle {0}": "{0}. gyertya",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "Boldog születésnapot mindannyiunknak! Kívántál valamit? Nem kell elárulnod."
 }

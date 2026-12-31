@@ -2769,5 +2769,16 @@
  "Play the whole quiz, or choose a chapter.": "เล่นควิซทั้งหมด หรือเลือกหนึ่งบท",
  "Misaligned": "Misaligned",
  "Aligned": "Aligned",
- "Maligned": "Maligned"
+ "Maligned": "Maligned",
+ "Pip’s birthday party": "งานวันเกิดของ Pip",
+ "Blow out the candles on a cake of living squares": "เป่าเทียนบนเค้กที่ทำจากช่องที่มีชีวิต",
+ "It is Pip’s birthday. Come to the party!": "วันนี้วันเกิดของ Pip มางานเลี้ยงกันนะ!",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "เกมของเราและเราเกิดวันเดียวกัน คือ 1 มกราคม 2027 Bonnie อบเค้กจากช่องที่มีชีวิตให้เรา",
+ "Birthday cake": "เค้กวันเกิด",
+ "Tap the cake and its squares wake up.": "แตะเค้ก แล้วช่องต่าง ๆ จะตื่นขึ้นมา",
+ "Light the candles again": "จุดเทียนอีกครั้ง",
+ "Seven candles for one wish. Tap each one to blow it out.": "เทียนเจ็ดเล่มสำหรับหนึ่งคำอธิษฐาน แตะทีละเล่มเพื่อเป่าให้ดับ",
+ "Candles left: {0}": "เทียนที่เหลือ: {0}",
+ "Candle {0}": "เทียนเล่มที่ {0}",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "สุขสันต์วันเกิดพวกเราทุกคน! อธิษฐานหรือยัง ไม่ต้องบอกเราก็ได้นะ"
 }

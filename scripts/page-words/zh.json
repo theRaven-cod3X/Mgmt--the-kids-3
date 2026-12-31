@@ -2769,5 +2769,16 @@
  "Play the whole quiz, or choose a chapter.": "玩完整的测验，或选择一个章节。",
  "Misaligned": "Misaligned",
  "Aligned": "Aligned",
- "Maligned": "Maligned"
+ "Maligned": "Maligned",
+ "Pip’s birthday party": "Pip 的生日派对",
+ "Blow out the candles on a cake of living squares": "吹灭活方格蛋糕上的蜡烛",
+ "It is Pip’s birthday. Come to the party!": "今天是 Pip 的生日。来参加派对吧！",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "我和我的游戏是同一天生日：2027 年 1 月 1 日。Bonnie 用活着的方格给我们烤了一个蛋糕。",
+ "Birthday cake": "生日蛋糕",
+ "Tap the cake and its squares wake up.": "点一点蛋糕，方格就会醒来。",
+ "Light the candles again": "重新点亮蜡烛",
+ "Seven candles for one wish. Tap each one to blow it out.": "七支蜡烛，一个愿望。点一下每支蜡烛，把它吹灭。",
+ "Candles left: {0}": "还剩蜡烛：{0}",
+ "Candle {0}": "蜡烛 {0}",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "祝我们大家生日快乐！你许愿了吗？不用告诉我。"
 }

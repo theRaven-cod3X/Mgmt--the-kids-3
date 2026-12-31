@@ -2769,5 +2769,16 @@
  "Play the whole quiz, or choose a chapter.": "Spiel das ganze Quiz oder wähl ein Kapitel.",
  "Misaligned": "Misaligned",
  "Aligned": "Aligned",
- "Maligned": "Maligned"
+ "Maligned": "Maligned",
+ "Pip’s birthday party": "Pips Geburtstagsfeier",
+ "Blow out the candles on a cake of living squares": "Puste die Kerzen auf einem Kuchen aus lebenden Feldern aus",
+ "It is Pip’s birthday. Come to the party!": "Pip hat Geburtstag. Komm zur Feier!",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "Mein Spiel und ich haben am selben Tag Geburtstag: am 1. Januar 2027. Bonnie hat uns einen Kuchen aus lebenden Feldern gebacken.",
+ "Birthday cake": "Geburtstagskuchen",
+ "Tap the cake and its squares wake up.": "Tippe auf den Kuchen, und seine Felder wachen auf.",
+ "Light the candles again": "Kerzen wieder anzünden",
+ "Seven candles for one wish. Tap each one to blow it out.": "Sieben Kerzen für einen Wunsch. Tippe jede an, um sie auszupusten.",
+ "Candles left: {0}": "Noch brennende Kerzen: {0}",
+ "Candle {0}": "Kerze {0}",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "Alles Gute zum Geburtstag uns allen! Hast du dir etwas gewünscht? Du musst es mir nicht verraten."
 }
