@@ -79,15 +79,17 @@ if (language) {
   part.append(...PARTS.map((one, i) => new Option(`${one.title} (${one.sentences.length})`, String(i))));
   language.addEventListener('change', async () => {
     const code = language.value;
-    part.disabled = !code;
+    part.disabled = $('notes').hidden = $('bar').hidden = true; // no parts to choose until this language's own words are here
     list.replaceChildren();
-    if (!code) { $('says').textContent = ''; $('notes').hidden = $('bar').hidden = true; return; }
+    $('says').textContent = '';
+    if (!code) return;
     try {
       const said = await load(code);
       if (language.value !== code) return; // another language was chosen meanwhile
       words = said;
+      part.disabled = false;
       show();
-    } catch { $('says').textContent = 'This language did not load. Please choose it again.'; }
+    } catch { if (language.value === code) $('says').textContent = 'This language did not load. Please choose it again.'; }
   });
   part.addEventListener('change', show);
   $('copy').addEventListener('click', async () => {

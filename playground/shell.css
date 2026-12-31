@@ -864,7 +864,7 @@ body.rv.rv .vn-view { background: var(--pl-ground); border: 0; border-radius: 0;
 body.rv.rv .vn-view-head { background: var(--pl-ground); }
 body.rv.rv .vn-view :is(.vn-places a, .vn-install > :is(button, p), .vn-view-age, .vn-view-close) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-card); box-shadow: none; color: var(--rv-paper); }
 body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
-body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):hover { background: var(--rv-raise); }
+body.rv.rv .vn-view :is(.vn-places a, .vn-install > button, .vn-view-age, .vn-view-close):hover { background: var(--rv-raise); }
 body.rv.rv .vn-view :is(.vn-places a, .vn-view-age)[aria-current] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
 body.rv.rv .vn-view .vn-view-age[aria-current] :is(b, small, .vn-view-to) { color: var(--rv-ink); }
 /* Every link has its little picture in a stepped square: dark behind a game's own drawing, pale behind a place's. */
@@ -1094,7 +1094,7 @@ body.rv.rv[data-place] :is(.vn-view, .vn-credits, .vn-roll-window, .pip-help-dia
   clip-path: none;
   box-shadow: inset 0 0 0 1px var(--vn-border), var(--vn-shadow);
 }
-body.rv.rv[data-place] :is(.vn-view .vn-places a, .vn-view .vn-view-age, .vn-view .vn-view-close, .vn-credits button, .vn-credits-open, .vn-onward, .vn-intro-skip) {
+body.rv.rv[data-place] :is(.vn-view .vn-places a, .vn-view .vn-install > :is(button, p), .vn-view .vn-view-age, .vn-view .vn-view-close, .vn-credits button, .vn-credits-open, .vn-onward, .vn-intro-skip) {
   border-radius: var(--vn-button);
   clip-path: none;
   box-shadow: inset 0 0 0 1px var(--vn-border);

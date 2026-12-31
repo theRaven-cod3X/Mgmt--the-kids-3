@@ -53,6 +53,10 @@ const site = (folder, names) => new Promise((done) => {
     assert.equal(await page.evaluate(() => window.held), true, 'no banner of the browser');
     await menu(page);
     await picture(page, `menu-${app}`);
+    // The keyboard's outline sits inside the button, where no stepped shape can cut it away.
+    await page.keyboard.press('Tab');
+    await page.locator('.vn-install button').focus();
+    assert.ok(await page.locator('.vn-install button').evaluate((button) => parseFloat(getComputedStyle(button).outlineOffset) < 0), `${app}: the keyboard's outline can be seen`);
     await page.getByRole('button', { name: 'Put Pip on the home screen' }).click();
     assert.equal(await page.evaluate(() => window.asked), true);
     assert.equal(await page.locator('.vn-install').isHidden(), true, 'asked once');
@@ -82,6 +86,15 @@ const site = (folder, names) => new Promise((done) => {
   await page.locator('#sentences b[lang=ar]').first().waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 320);
   assert.equal(await page.locator('#notes').isHidden(), true, 'every language has its own notes');
+  // A language that does not load leaves no parts to choose, so nobody marks another language's words under its name.
+  await page.route('**/check-words-de.js', (route) => route.abort());
+  await page.selectOption('#language', 'de');
+  await page.getByText('This language did not load.').waitFor();
+  assert.equal(await page.locator('#part').isDisabled(), true);
+  assert.equal(await page.locator('#sentences li').count(), 0);
+  await page.selectOption('#language', 'cs');
+  await page.locator('#sentences b[lang=cs]').first().waitFor();
+  assert.equal(await page.locator('#part').isDisabled(), false);
   await context.close();
   assert.deepEqual(errors, []);
   await browser.close();
