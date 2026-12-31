@@ -691,6 +691,8 @@ body.rv.rv[data-place] #new-circle #keep-round { background: var(--pl-go); color
    open menu cover the bars, so nothing is held then. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
+  /* Bigger and slower is calm too: nothing is held, so the next page is simply there. boot.js and shell.js say the same as a page is left. */
+  :root:is(.slow, .calm, .large) { view-transition-name: none; }
   body.rv.rv:not(.vn-larger):not(.vn-warping, .vn-arriving) .vn-top { view-transition-name: pip-top; }
   body.rv.rv:not(.vn-larger):not(.vn-warping, .vn-arriving, :has(.pip-menu:popover-open)) :is(.vn-hud, nav.pip-sites) { view-transition-name: pip-bar; }
   body.rv.rv:not(.vn-larger):not(.vn-warping, .vn-arriving, :has(.pip-menu:popover-open)) :is(.vn-hud .vn-stopbar, nav.pip-sites) > a[aria-current]:not(:has(+ a[aria-current])) { view-transition-name: pip-here; }

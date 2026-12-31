@@ -141,4 +141,9 @@ async function hop() {
   } catch { return false; } // no real connection, or a browser that keeps nothing: play without the hop
 }
 
+// Bigger and slower moves nothing: a page left in it, or for it, does not melt into the next (lands.css).
+if (typeof document !== 'undefined') addEventListener('pageswap', (event) => {
+  const next = event.activation?.entry?.url;
+  if (document.documentElement.matches('.slow, .calm') || (next && new URL(next).searchParams.get('slow') === '1')) event.viewTransition?.skipTransition();
+});
 if (typeof document !== 'undefined') hop().then((leaving) => { if (!leaving) start(); });

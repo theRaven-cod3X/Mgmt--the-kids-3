@@ -35,6 +35,11 @@ const bookshop = !native && cls.contains('bookshop');
 const shopView = bookshop ? 'adults' : '';
 // Bigger and slower, the game's own setting, arrives as ?slow=1 on the shared pages and in the bookshop.
 const larger = !native && new URLSearchParams(location.search).get('slow') === '1';
+// It moves nothing, so a page left in it, or for it, does not melt into the next (lands.css).
+addEventListener('pageswap', (event) => {
+  const next = event.activation?.entry?.url;
+  if (larger || (next && new URL(next).searchParams.get('slow') === '1')) event.viewTransition?.skipTransition();
+});
 const sized = (/** @type {string} */ href) => larger ? largerLink(href) : href;
 const family = page === '/family.html';
 function currentStop() {
