@@ -286,7 +286,7 @@ function fly(index,straight=false) {
   asking=new AbortController();
   // Lift-off is when the device learns its age group (passport-store.js): with or without a passport, Pip's other
   // sites then know which places fit this device. A younger group always stays.
-  beforeFlight(p.key,{signal:asking.signal, back:backToPaths, done:()=>{ asking=undefined; keepAge(p.key); launch(index); }});
+  beforeFlight({signal:asking.signal, back:backToPaths, done:()=>{ asking=undefined; keepAge(p.key); launch(index); }});
 }
 /** @param {number} index */
 function launch(index) {
