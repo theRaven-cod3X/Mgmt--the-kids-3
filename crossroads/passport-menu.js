@@ -60,6 +60,7 @@ function crew() {
     list.append(item);
   });
   if (pilots.length < MOST_PILOTS) { const add = make('a', '', 'Make a passport'); add.href = 'passport.html#new'; tools.append(add); }
+  if (pilots.length > 1) { const home = make('a', '', 'Our home print'); home.href = 'passport.html#home'; tools.append(home); }
   const ages = ['kids', 'teens', 'youngadults', 'adults'], youngest = Math.min(...pilots.map((kept) => ages.indexOf(kept.passport.age)));
   if (pilots.length > 1 && ages.indexOf(keptAge() || 'kids') > youngest) {
     const lock = make('button', '', 'Lock');

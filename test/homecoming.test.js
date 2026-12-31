@@ -102,3 +102,20 @@ test('the knock lives in the passport and nowhere else', async () => {
   forget(device);
   assert.deepEqual([keptKnock(device), kept.size], [0, 0]);
 });
+
+test('the home print has a ring for everybody, and its picture names nobody', async () => {
+  const { homePicture, homeRings } = await import('../crossroads/home-print.js');
+  const all = /** @type {const} */ ([['purple', 'hat', 181], ['green', 'none', 0], ['red', 'crown', 73], ['blue', 'heart', 17], ['orange', 'star', 255], ['blue', 'none', 5]])
+    .map(([cover, wear, knock], i) => ({ cover, wear, knock, animal: i, name: /** @type {[number, number]} */ ([i, i + 1]), age: 'kids', element: 'water', stamps: ['builder'], mark: 'f'.repeat(16) }));
+  for (let many = 2; many <= all.length; many++) {
+    const family = all.slice(0, many), rings = homeRings(family);
+    assert.equal(rings.length, many);
+    assert.equal(rings.reduce((sum, { pieces }) => sum + pieces.length, 0), 12 * 8, 'the print is whole for every family');
+    assert.ok(rings.every(({ pieces }) => pieces.length >= 16));
+    assert.doesNotMatch(homePicture(family), /<text|<image|href|hp-sign|NaN|undefined/);
+    // Another animal, name, age, element, stamp or badge gives the same picture.
+    assert.equal(homePicture(family), homePicture(family.map(({ cover, wear, knock }) => ({ cover, wear, knock }))));
+  }
+  assert.doesNotMatch(read('crossroads/home-print.js'), /localStorage|sessionStorage|fetch\(|\.(?:age|element|stamps|mark|found|met)\b/);
+  assert.doesNotMatch(read('crossroads/passport.js'), /from '\.\/home-print\.js'/, 'an older server list must not break the passport');
+});

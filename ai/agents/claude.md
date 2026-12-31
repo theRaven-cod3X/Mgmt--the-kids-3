@@ -590,3 +590,8 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 ## Pip's door (31 Dec 2026)
 - The door's words are in `door-words.js`, not in the word files: they are said before the page speaks a language. An answer must fit one line at 320 px (`check-door.cjs` measures all 35 languages), or the language list moves under a finger.
 - The weather is drawn inside `#house`, so the house's bounding box grows with it. In a check, click a path of the house, not the group.
+
+## The home print (31 Dec 2026)
+- A new file that the passport page loads must also be in the `@makers path` list of `deploy/vps-setup.sh`, or the page breaks on malign.me and its worker keeps nothing. `test/deploy.test.js` now compares the two lists.
+- The server script runs only by hand, so a release can meet an older list. That is why `home-print.js` is a script of its own in `passport.html` that calls `passport.js` with an event, and the button stays hidden without it (`import()` is forbidden by a test); the passport itself still opens.
+- Open: the owner's yes to the five sentences, native readers for 34 languages, Safari, Firefox and real phones.

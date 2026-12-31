@@ -4983,6 +4983,7 @@
  ],
  "Pip couldn’t make the picture. You can try again.": [
   "crossroads/goodbye.js",
+  "crossroads/home-print.js",
   "playground/ideas.js"
  ],
  "Your postcard is ready. Save it here or show it to a grown-up.": [
@@ -10204,5 +10205,21 @@
  ],
  "You are forgotten on this device.": [
   "crossroads/goodbye.js"
+ ],
+ "Our home print": [
+  "crossroads/passport-menu.js",
+  "crossroads/passport.js"
+ ],
+ "Every pilot on this device has a ring in this house. Tap yours.": [
+  "crossroads/passport.js"
+ ],
+ "Everybody is home!": [
+  "crossroads/home-print.js"
+ ],
+ "Save our picture": [
+  "crossroads/home-print.js"
+ ],
+ "The picture you save has no names and no animals.": [
+  "crossroads/home-print.js"
  ]
 }
