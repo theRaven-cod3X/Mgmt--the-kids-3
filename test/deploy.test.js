@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { HOME_PAGES, shell } from '../scripts/passport-offline.mjs';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DEPLOY = path.join(REPO, 'deploy', 'game-deploy.sh');
@@ -1034,6 +1035,8 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         assert.ok(makers, 'the makers’ folder');
         assert.ok(makers[1].split(' ').every((file) => /^\/makers\/(?:muses\.html|muse-\*\.html|(?:passport|music|artists|heroes|hero-\*|bazi|passport-trip)\.html|bazi-\*\.js|words-\*\.js|[a-z-]+\.(?:css|js|svg|woff2))$/.test(file)), makers[1]);
         assert.doesNotMatch(makers[1], /age-answer|crossroads|rooftop|sw\.js/);
+        const served = makers[1].split(' ').map((file) => new RegExp('^' + file.replace(/\./g, '\\.').replace('*', '[\\w-]+') + '$'));
+        assert.deepEqual(shell(HOME_PAGES).filter((file) => !served.some((one) => one.test('/makers/' + file))), [], 'one file missing here and the worker keeps nothing');
         assert.match(makers[0], /connect-src 'none';.*form-action 'none'/);
         block = block.replace(makers[0], '');
         const worker = block.match(/\t@makers_worker path \/makers\/sw\.js\n\thandle @makers_worker \{\n[\s\S]*?\n\t\}\n/);

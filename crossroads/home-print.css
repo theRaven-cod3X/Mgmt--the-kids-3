@@ -1,0 +1,26 @@
+/* The family's home print (home-print.js): a house with a ring for each pilot, and a button for everybody. */
+/* Small enough that the first buttons are seen with it. */
+.hp-house { width: min(100%, 25rem, max(15rem, 38dvh)); margin: 0 auto; }
+.hp-house svg { display: block; width: 100%; height: auto; }
+.hp-ring { transition: opacity .2s; }
+.hp-house svg:has(.hp-ring.lit):not(.whole) .hp-ring:not(.lit) { opacity: .4; }
+.hp-ring path.now { stroke-width: var(--now); }
+.hp-heart { opacity: .28; }
+.whole .hp-heart { opacity: 1; }
+.hp-pilots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; margin-top: 10px; }
+.pp button.hp-pilot { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border: 0; border-inline-start: 10px solid var(--ink); background: #FFF6E6; color: #35173F; text-align: start; }
+.pp button.hp-pilot:hover { background: #FFE9B8; }
+.hp-pilot span { font-size: 1.5rem; line-height: 1; }
+.hp-pilot b { overflow-wrap: anywhere; }
+.pp p.hp-note { min-height: 1.5em; margin: 10px 0 0; text-align: center; font: 600 1.25rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.pp p.hp-small { text-align: center; font-size: .95rem; opacity: .9; }
+.pp .pp-home-way { display: block; margin-inline: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .hp-ring { animation: hp-grow .5s ease-out backwards; animation-delay: calc((5 - var(--turn)) * 90ms); }
+  .hp-sign.lit .hp-hop { animation: hp-hop .3s ease-out 2; }
+  .whole .hp-heart { transform-box: fill-box; transform-origin: center; animation: hp-beat .5s ease-in-out 4 alternate; }
+}
+@keyframes hp-grow { from { opacity: 0; transform: scale(.7); } }
+@keyframes hp-hop { 40% { transform: translateY(-7px); } }
+@keyframes hp-beat { to { transform: scale(1.35); } }
+@media print { .hp-pilots, .hp-note, .hp-small { display: none; } }

@@ -9,6 +9,7 @@ import { INK, openChoices, patternOf, pilotPattern } from './passport-pattern.js
 import { forget, keptKnock, keptPassport, keptTrip } from './passport-store.js';
 import { HOME, tripStart } from './navigation.js';
 import { BEATS, has, playKnock } from './knock.js';
+import { savePicture } from './picture.js';
 
 const WIDE = 960, HIGH = 420, LAYERS = 10, PACE = 240;
 const NIGHT = ['#0a1130', '#101a45', '#18265c', '#223472', '#314785', '#4a6199', '#6f86b5'];
@@ -48,16 +49,6 @@ export function goodbyePicture(played, choices) {
     <g transform="translate(480 690) scale(2)"><path fill="#FFF6E6" stroke="${ink}" stroke-width="3" d="M-120-120H120V120H-120z"/>
     <g fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">${rings.flat().map(({ d, bold }) => `<path stroke-width="${bold ? 5 : 1.4}" d="${d}"/>`).join('')}</g>
     ${dots.map(({ kind, x, y }) => kind === 'gift' ? `<path fill="${colour.gift}" d="M${x - 4} ${y - 4}h8v8h-8z"/>` : `<circle cx="${x}" cy="${y}" r="${kind === 'stamp' ? 4.5 : 3}" fill="${colour[kind]}"/>`).join('')}</g></svg>`;
-}
-
-/** @param {string} drawing @returns {Promise<Blob>} */
-async function png(drawing) {
-  const image = new Image(), canvas = document.createElement('canvas');
-  image.src = 'data:image/svg+xml,' + encodeURIComponent(drawing);
-  await image.decode();
-  canvas.width = canvas.height = 1080;
-  /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')).drawImage(image, 0, 0, 1080, 1080);
-  return new Promise((done, fail) => canvas.toBlob((blob) => blob ? done(blob) : fail(new Error('no picture')), 'image/png'));
 }
 
 /** @param {HTMLElement} root @param {{ played: boolean[], stamps: import('./passport-core.js').Stamp[], gifts: number[], still: boolean, signal: AbortSignal }} visit
@@ -136,9 +127,7 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
   stay.addEventListener('click', () => dialog.close());
   save.addEventListener('click', async () => {
     try {
-      const link = make('a'), address = URL.createObjectURL(await png(goodbyePicture(played, choices)));
-      Object.assign(link, { href: address, download: 'pip-goodbye.png' }).click();
-      setTimeout(() => URL.revokeObjectURL(address), 60_000);
+      await savePicture(goodbyePicture(played, choices), 'pip-goodbye.png');
     } catch { note.textContent = 'Pip couldn’t make the picture. You can try again.'; }
   });
   leave.addEventListener('click', sure);

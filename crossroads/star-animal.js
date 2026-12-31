@@ -42,7 +42,7 @@ function svg(tag, attrs) {
 
 /** One animal in cells, with what it wears above its head: the middle of the drawing's first row for ten of the twelve.
  * @param {number} animal 0 to 11 @param {string} wear @param {string} colour */
-function figure(animal, wear, colour) {
+export function figure(animal, wear, colour) {
   const rows = STAR_ANIMALS[animal], one = svg('g', {}), d = cells(rows), worn = wear in WEAR_ART ? WEAR_ART[/** @type {keyof typeof WEAR_ART} */ (wear)] : null;
   one.append(svg('path', { d, fill: 'none', stroke: '#101D3F', 'stroke-width': '5', 'stroke-linejoin': 'round' }), svg('path', { d, fill: colour }));
   if (worn) {

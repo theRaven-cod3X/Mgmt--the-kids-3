@@ -167,6 +167,22 @@ async function run() {
     await context.close();
     console.log('A visitor with an age group and no passport is forgotten on both sites too.');
 
+    // The way to the family's home print, opened on Mars, ends in the house at home with everybody in it.
+    ({ context, page } = await device());
+    await page.goto(MARS + '/map.html');
+    await pilot(page);
+    await pilot(page, { name: [1, 2], animal: 8, age: 'kids' }, true);
+    await page.reload();
+    await page.locator('.vn-avatar').click();
+    await page.getByRole('link', { name: 'Our home print' }).click();
+    await page.locator('.hp-pilot').nth(1).waitFor();
+    assert.ok(page.url().startsWith(HOME + '/passport.html'), page.url());
+    const taken = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save our picture' }).click();
+    assert.equal((await taken).suggestedFilename(), 'pip-home.png');
+    await context.close();
+    console.log('The home print opens from Mars and saves its picture at home.');
+
     // 6. A new passport made at home, by a teenager in Czech on a wide screen, is known on Mars. A reader without one keeps nothing.
     ({ context, page } = await device({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ' }));
     await page.goto(HOME + '/heroes.html');

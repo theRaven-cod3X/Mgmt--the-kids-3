@@ -280,7 +280,7 @@ function open(passport, kept = true) {
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     ...journeyDoor(), ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'), ...homeWay(),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 
@@ -349,7 +349,30 @@ function sure(passport) {
     press('Keep my passport', () => passport ? open(passport) : start(), 'go'), press('Yes, forget me', () => { forget(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'forgotten' })); if (!tellMars()) start(); }, 'leave'));
 }
 
+/** The home print, for a device with two pilots or more. It opens without a PIN and shows nothing that needs one. A child
+ * alone is not told that others are missing. @returns {HTMLElement[]} the way to it */
+// home-print.js is a script of its own on this page and calls when it is there. So the passport still opens on a server
+// whose list of files (deploy/vps-setup.sh) is older than this page, only without the way to the home print.
+/** @type {typeof import('./home-print.js').homePrint | undefined} */
+let homePrint;
+function homeWay() {
+  if (keptPilots().pilots.length < 2) return [];
+  const way = press('Our home print', home, 'plain pp-home-way');
+  way.hidden = !homePrint;
+  return [way];
+}
+function home() {
+  if (homePrint) show('Our home print', 'Every pilot on this device has a ring in this house. Tap yours.', ...homePrint(keptPilots().pilots.map(({ passport }) => passport)), press('Back', start, 'plain'));
+}
+document.addEventListener('pip-home-print', (event) => {
+  homePrint = /** @type {CustomEvent} */ (event).detail;
+  if (document.documentElement.dataset.leaving !== undefined) return;
+  for (const way of document.querySelectorAll('.pp-home-way')) /** @type {HTMLElement} */ (way).hidden = false;
+  if (location.hash === '#home') start();
+});
+
 function start() {
+  if (location.hash === '#home' && homePrint) { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length > 1) return home(); }
   // Another pilot of the family: the passport button's "Make a passport" comes here to add one beside the others.
   if (location.hash === '#new') { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length < MOST_PILOTS) return journey(); }
   const kept = keptPassport();
@@ -368,9 +391,9 @@ function start() {
       keepAge(kept.passport.age, { unlocked: true });
       open(kept.passport);
     }, 'go'),
-    press('I forgot my PIN', () => sure(null), 'plain'));
+    press('I forgot my PIN', () => sure(null), 'plain'), ...homeWay());
 }
 
 if (document.documentElement.dataset.leaving === undefined) start(); // else the page is on its way to malign.io and back (shell.js)
 // The same link on this very page changes the address only.
-addEventListener('hashchange', () => { if (location.hash === '#new') start(); });
+addEventListener('hashchange', () => { if (location.hash === '#new' || location.hash === '#home') start(); });
