@@ -12,6 +12,7 @@ import { passportSteps, starsOf } from './passport-steps.js';
 import { openDesk } from './passport-desk.js';
 import { ageToTrust, nameWords } from './passport-core.js';
 import { showStarAnimal } from './star-animal.js';
+import { isBirthday } from './party-day.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
@@ -71,6 +72,8 @@ const skip=$('skip'), atHome=$('doorstep'), greeting=$('welcome');
 const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
+// On Pip's birthday his house has lights, and the first screen invites to the party (party.html).
+if (isBirthday()) { document.body.classList.add('birthday'); $('party-way').hidden=false; }
 // Pip greets by the visitor's own clock. The page's Hello stays from late evening until morning, and without scripts.
 const HELLOS = { morning: 'Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
   afternoon: 'Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',

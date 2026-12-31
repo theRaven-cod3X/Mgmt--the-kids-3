@@ -185,6 +185,7 @@ export function destination(to) {
   if (/^\/(?:kids|teens)-talk\.html$/.test(at)) return 'Pip’s talk corner';
   switch (at) {
     case '/rooftop.html': return 'Pip’s rooftop';
+    case '/party.html': return 'Pip’s birthday party';
     case '/family.html': return 'Balanced Family';
     case '/music.html': return 'Heart and Soul';
     case '/artists.html': return 'To the artists';
