@@ -5,7 +5,7 @@
 // (garden-saves.js), or saved as a file to open on a friend's device. Nothing is sent.
 import { SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
 import { ANIMALS, cellsOf, fromYear, animalSvg, drawSticker } from './animals.js';
-import { seasonLine, yearOf } from './season.js';
+import { seasonLine, today, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
 import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter, canRun, population, toPaper, fromPaper } from './world.js';
 import { keptWorlds, keepWorld, forgetWorld, MAX_KEPT } from './garden-saves.js';
@@ -19,6 +19,13 @@ const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) =>
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 $('pip').innerHTML = PIP;
 $('season').textContent = seasonLine();
+// The first two weeks of the Year of the Goat, until the Lantern Festival (crossroads/goat-year.js has the scene on Mars).
+if (today() >= '2027-02-06' && today() <= '2027-02-20') {
+  const goat = document.createElement('p');
+  goat.className = 'goat-here';
+  goat.innerHTML = '<span aria-hidden="true">🏮</span> <span>The goat has arrived in the garden! It is the first seed, if you want to plant it.</span> <span aria-hidden="true">🏮</span>';
+  $('season').after(goat);
+}
 mountHelp({ audience: 'kids', here: 'garden' }); // Pip, just landed, asks for help: a kids' page lists only Pip's own places
 const says = $('says'), play = $('play'), growButton = $('grow'), progress = $('progress');
 const year = yearOf();

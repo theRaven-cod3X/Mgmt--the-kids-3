@@ -1157,3 +1157,5 @@ body.rv.has-shell[data-page] .pip-questions .pip-topic[open] > summary { color: 
     text-align: start;
   }
 }
+/* the Year of the Goat, from 6 to 20 February 2027 (kids.js) */
+.goat-here { margin: 10px 0; padding: 10px 14px; border: 2px solid #FFCE63; border-radius: 14px; background: #7A1730; color: #fff; font-weight: 800; }

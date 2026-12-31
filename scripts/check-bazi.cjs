@@ -55,7 +55,9 @@ async function questions({ page, fits, press }) {
   await page.getByLabel('Local time of birth').fill('14:20');
   await fits('time');
   await press('Next');
-  await page.locator('#bazi select').selectOption('Europe/Lisbon');
+  await page.getByLabel('The town where you were born').fill('Lisboa');
+  await page.locator('.bz-towns button').first().click();
+  assert.equal(await page.locator('#bazi select').inputValue(), 'Europe/Lisbon');
   await fits('place');
   await press('Next');
   assert.equal(await page.getByLabel('The last day of the roadmap').isVisible(), false);
@@ -94,7 +96,57 @@ async function walk(browser, width, height, look) {
       await one.fits('Sixty years, one open');
     }
   }
+  await one.tab('Years');
+  await one.press('Print my roadmap');
+  await one.fits('print');
+  const sheet = await one.page.locator('.bz-poster').innerText();
+  assert.doesNotMatch(sheet, /1988|Lisbo|14:20|[甲-癸]/, 'neither the birth nor a sign is on the sheet');
+  await one.page.getByLabel('Show the sign of each year').check();
+  assert.match(await one.page.locator('.bz-poster').innerText(), /[甲-癸]/);
+  if (width === 1200) assert.equal((await one.page.pdf({ format: 'A4', printBackground: true })).toString('latin1').match(/\/Type \/Page\b/g)?.length, 1, 'one sheet of paper');
   await one.done();
+}
+
+/** A town goes with its own clock and longitude, also for somebody who turns back halfway. */
+async function townAgain(browser) {
+  const { page, press, context } = await visit(browser, 390, 844, 'adults');
+  const town = page.getByLabel('The town where you were born'), at = async () => [await town.inputValue(), await page.locator('#bazi select').inputValue(), await page.locator('#bazi details input').inputValue()];
+  const pick = async (typed) => { await town.fill(typed); await page.locator('.bz-towns button').first().click(); };
+  const back = async () => { await press('Back'); await press('Next'); await town.waitFor(); };
+  await press('Discover my birth chart');
+  await page.getByLabel('Date of birth').fill('1988-07-14');
+  await press('Next');
+  await page.getByLabel('I don’t know it').check();
+  await press('Next');
+  await pick('lisboa');
+  await back();
+  assert.deepEqual(await at(), ['', '', ''], 'nothing is half kept');
+  await pick('lisboa');
+  const lisbon = await at();
+  await press('Next');
+  await press('Back');
+  assert.deepEqual(await at(), lisbon);
+  await pick('tokyo');
+  assert.equal((await at())[1], 'Asia/Tokyo');
+  await back();
+  assert.deepEqual(await at(), lisbon, 'the town that was taken over, with its own place');
+  await context.close();
+}
+
+/** Without a connection the towns are missing, and the short list of cities is there instead. */
+async function noTowns(browser) {
+  const { page, press, context } = await visit(browser, 390, 844, 'adults');
+  await page.route('**/bazi-towns.js', (route) => route.abort());
+  await press('Discover my birth chart');
+  await page.getByLabel('Date of birth').fill('1988-07-14');
+  await press('Next');
+  await page.getByLabel('I don’t know it').check();
+  await press('Next');
+  await page.getByText('The list of towns could not be loaded.').waitFor();
+  await page.locator('#bazi select').selectOption('Europe/Lisbon');
+  await press('Next');
+  await page.getByRole('heading', { name: 'How shall I draw your roadmap?' }).waitFor();
+  await context.close();
 }
 
 /** From the first question to the chart with the keyboard alone: every stop shows where it is. */
@@ -121,7 +173,7 @@ async function keyboard(browser) {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await go('Next');
-  await page.locator('#bazi select').waitFor();
+  await page.getByLabel('The town where you were born').waitFor();
   assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H2', 'each question takes the focus to its heading');
   await done();
 }
@@ -215,7 +267,7 @@ async function language(browser, code) {
   await press('Discover my birth chart');
   await page.locator('#bazi input[type="date"]').fill('1988-07-14'); await look('date'); await press('Next');
   await page.locator('#bazi input[type="radio"]').nth(1).check(); await page.locator('#bazi input[type="time"]').fill('14:20'); await look('time'); await press('Next');
-  await page.locator('#bazi select').first().selectOption('Europe/Lisbon'); await look('place'); await press('Next');
+  await page.locator('#bazi input[type="search"]').fill('lisbo'); await page.locator('.bz-towns button').first().click(); await page.evaluate(() => { document.querySelector('#bazi details').open = true; }); await look('place'); await press('Next');
   await page.locator('#bazi details summary').click(); await look('wishes'); await press('Show me');
   await page.getByRole('button', { name: said('See my four pillars') }).waitFor(); await look('reveal'); await press('See my four pillars');
   for (let part = 0; part < 4; part++) {
@@ -226,7 +278,8 @@ async function language(browser, code) {
       await look(`${part}${i}`);
     }
   }
-  await press('Keep my journey on this device'); await look('keep');
+  await press('Keep my journey on this device'); await look('keep'); await press('Back');
+  await page.locator('.bz-groups button').nth(1).click(); await page.locator('.bz-tabs button').first().click(); await press('Print my roadmap'); await page.locator('.bz-check input').check(); await look('print');
   const missing = await page.evaluate(() => [...globalThis.pipWordsMissing || []].filter((text) => text !== 'Raven'));
   await context.close();
   return [...errors, ...wrong, ...missing.map((text) => 'in English: ' + text)].map((what) => `${code}: ${what}`);
@@ -240,7 +293,7 @@ async function languages(browser) {
 
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([walk(browser, 390, 844, ''), walk(browser, 1200, 900, ''), walk(browser, 320, 640, 'cream'), walk(browser, 360, 740, 'rtl'), keyboard(browser), keeping(browser), children(browser)]);
+  await Promise.all([walk(browser, 390, 844, ''), walk(browser, 1200, 900, ''), walk(browser, 320, 640, 'cream'), walk(browser, 360, 740, 'rtl'), keyboard(browser), keeping(browser), noTowns(browser), townAgain(browser), children(browser)]);
   await languages(browser);
   await browser.close();
   console.log('The Journey of Life works on a phone, a desktop, by day, right to left, by keyboard and in every language.');

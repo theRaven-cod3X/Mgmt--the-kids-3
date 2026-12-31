@@ -15,9 +15,16 @@ import { BADGES } from '../crossroads/bazi-badges.js';
 import { GAME_PICTURES } from '../crossroads/navigation.js';
 import { newJourney, safeJourney, seal, unseal } from '../crossroads/bazi-keep.js';
 import { PLACES } from '../crossroads/bazi-places.js';
+import { findTowns, plainName, readTowns } from '../crossroads/bazi-find.js';
+import TOWNS from '../crossroads/bazi-towns.js';
+import { YEARS } from '../crossroads/season.js';
 import { INTRO_STAMPS, STAMPS, newPassport } from '../crossroads/passport-core.js';
 import { forget, keepAge, keepJourney, keptJourney } from '../crossroads/passport-store.js';
 import { APP_BIRTH, APP_CHART, APP_MILESTONE, appChart, appRoadmap } from '../crossroads/bazi-app.js';
+
+// The scene's little tunes ask the browser once whether to keep still.
+Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
+const { FROM, UNTIL, isGoatTime } = await import('../crossroads/goat-year.js');
 
 const FILES = ['bazi-badges.js', 'bazi-places.js', 'bazi-sun.js', 'bazi-time.js', 'bazi-signs.js', 'bazi-chart.js', 'bazi-roadmap.js', 'bazi-app.js'];
 const MINUTE = 60_000, DAY = 86_400_000;
@@ -254,6 +261,30 @@ test('every mission opens a game that is there, and a child’s stays on the sit
     const [page, part] = game.way.split('#');
     assert.ok(pages('crossroads/' + page).length && (!part || part === 'build' || pages('crossroads/' + page).includes(`id="${part}"`)), game.way);
   }
+});
+
+test('a town is found on the device by its own name or another one, with the right clock', () => {
+  const towns = readTowns(TOWNS), first = (/** @type {string} */ typed) => { const [one] = findTowns(towns, typed); return one && [one.name, one.country, one.zone, Math.round(one.longitude)]; };
+  assert.ok(towns.length > 30_000);
+  for (const { zone, longitude, names, keys } of towns) {
+    assert.ok(PLACES.some((place) => place.zone === zone), zone);
+    assert.ok(Math.abs(longitude) <= 180 && names.every(Boolean) && keys.every(Boolean), names[0]);
+  }
+  assert.deepEqual(first('lisboa'), ['Lisbon', 'PT', 'Europe/Lisbon', -9]);
+  for (const typed of ['München', 'munchen', 'Munich', 'Мюнхен', 'ミュンヘン']) assert.deepEqual(first(typed), ['Munich', 'DE', 'Europe/Berlin', 12], typed);
+  assert.equal(findTowns(towns, 'springfield').length > 3, true);
+  assert.deepEqual([findTowns(towns, 'x'), findTowns(towns, ''), findTowns(towns, 'zzqx')], [[], [], []]);
+  assert.equal(plainName(' Łódź-Ø '), 'lodzo');
+  const find = readFileSync(new URL('../crossroads/bazi-find.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(find, /fetch\(|XMLHttp|sendBeacon|localStorage|sessionStorage/);
+  assert.doesNotMatch(readFileSync(new URL('../crossroads/sw.js', import.meta.url), 'utf8'), /bazi-towns/, 'the big list is not part of the offline copy');
+});
+
+test('the goat arrives with the Lunar New Year and stays until the Lantern Festival', () => {
+  assert.equal(FROM, YEARS.find(({ animal }) => animal === 'Goat')?.from);
+  assert.deepEqual(['2027-02-05', FROM, UNTIL, '2027-02-21'].map(isGoatTime), [false, true, true, false]);
+  assert.ok(readFileSync(new URL('../playground/kids.js', import.meta.url), 'utf8').includes(`today() >= '${FROM}' && today() <= '${UNTIL}'`), 'the garden keeps the same days');
+  assert.doesNotMatch(readFileSync(new URL('../crossroads/goat-year.js', import.meta.url), 'utf8'), /localStorage|sessionStorage|fetch\(|XMLHttp/);
 });
 
 test('no sentence of the roadmap predicts, frightens, commands or judges', () => {
