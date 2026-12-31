@@ -154,8 +154,8 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
     go.addEventListener('click', () => {
       forget();
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'forgotten' }));
-      // malign.me keeps the same passport once the two sites have met: it is told at once, and ends on its passport page.
-      if (own && keptTrip()?.theirs && navigator.onLine !== false && location.origin === 'https://malign.io') { location.replace(tripStart(HOME + 'passport.html')); return; }
+      // malign.me keeps the same passport or age group once the two sites have met: it is told at once, and ends on its passport page.
+      if (keptTrip()?.theirs && navigator.onLine !== false && location.origin === 'https://malign.io') { location.replace(tripStart(HOME + 'passport.html')); return; }
       const back = make('button', 'tour-btn', 'Back to Mars'), again = () => location.replace(location.pathname + location.search);
       back.addEventListener('click', again);
       dialog.addEventListener('close', again); // the page behind still shows who was here

@@ -259,6 +259,7 @@ export function keepBook(book, box = own()) {
     if (!box || !trip) return false;
     keepPilots(box, book.pilots, Math.max(0, book.pilots.findIndex(({ salt }) => salt === book.flying)));
     if (book.age) box.setItem(AGE, book.age); else box.removeItem(AGE);
+    if (!book.age && !book.pilots.length) box.removeItem(JOURNEY); // the last pilot was forgotten on the other site: the journey goes too, as in forget()
     return keepTrip({ ...trip, seat: book.seat, last: book.seat, gone: book.gone }, box);
   } catch { return false; }
 }
