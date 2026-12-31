@@ -6,7 +6,7 @@
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = 'f25054a6d18580a5';
+const VERSION = '72e93e1ad70bccd8';
 const SHELL = [
   'alignment.js', 'arcade.css', 'arcade.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',
   'bazi-keep.js', 'bazi-places.js', 'bazi-roadmap.js', 'bazi-signs.js', 'bazi-sun.js', 'bazi-time.js', 'bazi.css',
@@ -14,27 +14,28 @@ const SHELL = [
   'crossroads.js', 'door-words.js', 'doorstep.js', 'family-balance.js', 'family-round.js', 'family.css',
   'family.html', 'family.js', 'film-art.css', 'film-art.js', 'flags.js', 'flight.svg', 'fredoka.woff2',
   'goodbye.css', 'goodbye.js', 'heroes.css', 'heroes.html', 'heroes.js', 'home-print.css', 'home-print.js',
-  'homecoming-art.js', 'homecoming.css', 'homecoming.js', 'index.html', 'journey-now.js', 'journey.css',
-  'journey.js', 'knock.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js', 'music.css',
-  'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js', 'passport-badges.js',
-  'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js', 'passport-steps.css',
-  'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html', 'passport-trip.js',
-  'passport.css', 'passport.html', 'passport.js', 'picture.js', 'pip-door.css', 'pip-door.js', 'pip-help.css',
-  'pip-help.js', 'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'screens.js', 'season.js', 'shell.css',
-  'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js', 'tour-toys.js', 'tour.css',
-  'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js', 'zodiac.css',
+  'homecoming-art.js', 'homecoming.css', 'homecoming.js', 'index.html', 'install.js', 'journey-now.js',
+  'journey.css', 'journey.js', 'knock.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js',
+  'music.css', 'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js',
+  'passport-badges.js', 'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js',
+  'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html',
+  'passport-trip.js', 'passport.css', 'passport.html', 'passport.js', 'picture.js', 'pip-door.css', 'pip-door.js',
+  'pip-help.css', 'pip-help.js', 'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'screens.js',
+  'season.js', 'shell.css', 'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js',
+  'tour-toys.js', 'tour.css', 'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js',
+  'zodiac.css',
 ];
 const HOME = [
   'artists.css', 'artists.html', 'artists.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',
   'bazi-keep.js', 'bazi-places.js', 'bazi-roadmap.js', 'bazi-signs.js', 'bazi-sun.js', 'bazi-time.js', 'bazi.css',
   'bazi.html', 'bazi.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css', 'film-art.js', 'flags.js',
   'flight.svg', 'fredoka.woff2', 'heroes.css', 'heroes.html', 'heroes.js', 'home-print.css', 'home-print.js',
-  'journey.css', 'knock.js', 'music.css', 'music.html', 'music.js', 'navigation.js', 'nunito.woff2', 'offline.js',
-  'passport-badges.js', 'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js',
-  'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html',
-  'passport-trip.js', 'passport.css', 'passport.html', 'passport.js', 'picture.js', 'pip-help.js', 'ring.svg',
-  'screens.js', 'season.js', 'shell.css', 'shell.js', 'site-words.js', 'star-animal.js', 'tour-kit.js', 'wolf.svg',
-  'zodiac-calendar.js', 'zodiac-wheel.js',
+  'install.js', 'journey.css', 'knock.js', 'music.css', 'music.html', 'music.js', 'navigation.js', 'nunito.woff2',
+  'offline.js', 'passport-badges.js', 'passport-core.js', 'passport-desk.js', 'passport-menu.js',
+  'passport-pattern.js', 'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport-trip-page.js',
+  'passport-trip.html', 'passport-trip.js', 'passport.css', 'passport.html', 'passport.js', 'picture.js',
+  'pip-help.js', 'ring.svg', 'screens.js', 'season.js', 'shell.css', 'shell.js', 'site-words.js', 'star-animal.js',
+  'tour-kit.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-wheel.js',
 ];
 // The passport and its neighbours moved to malign.me/makers/. malign.io forwards their addresses there, and then it keeps no copy.
 const MOVED = /^\/(?:passport|music|heroes)\.html$/, AWAY = 'https://malign.me/makers';
