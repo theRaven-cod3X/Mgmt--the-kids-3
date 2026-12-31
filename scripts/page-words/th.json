@@ -2780,5 +2780,21 @@
  "Seven candles for one wish. Tap each one to blow it out.": "เทียนเจ็ดเล่มสำหรับหนึ่งคำอธิษฐาน แตะทีละเล่มเพื่อเป่าให้ดับ",
  "Candles left: {0}": "เทียนที่เหลือ: {0}",
  "Candle {0}": "เทียนเล่มที่ {0}",
- "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "สุขสันต์วันเกิดพวกเราทุกคน! อธิษฐานหรือยัง ไม่ต้องบอกเราก็ได้นะ"
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "สุขสันต์วันเกิดพวกเราทุกคน! อธิษฐานหรือยัง ไม่ต้องบอกเราก็ได้นะ",
+ "Who left this light?": "ใครทิ้งแสงนี้ไว้",
+ "A picture lights up a few squares at a time. Which muse does it belong to?": "ภาพจะสว่างขึ้นทีละไม่กี่ช่อง เป็นของแรงบันดาลใจไหนนะ",
+ "More light": "ขอแสงเพิ่ม",
+ "Give me a clue": "ขอคำใบ้หน่อย",
+ "Open this muse’s page": "เปิดหน้าของแรงบันดาลใจนี้",
+ "Another light": "แสงอื่น",
+ "Not this one. Here is a little more light.": "ไม่ใช่อันนี้ นี่แสงอีกนิดนะ",
+ "You found it! This light belongs to:": "เจอแล้ว! แสงนี้เป็นของ:",
+ "Deliver the hearts": "ส่งหัวใจ",
+ "Tap a symbol, and Pip carries a heart to it.": "แตะสัญลักษณ์ แล้ว Pip จะนำหัวใจไปให้",
+ "Every symbol has a heart now. The real hearts are still on their way.": "ตอนนี้ทุกสัญลักษณ์มีหัวใจแล้ว หัวใจจริงยังอยู่ระหว่างทาง",
+ "Bedtime with Pip": "เข้านอนกับ Pip",
+ "A quiet corner with a slow lullaby. It ends by itself.": "มุมเงียบ ๆ กับเพลงกล่อมเด็กช้า ๆ จบเองได้",
+ "Good night.": "ราตรีสวัสดิ์",
+ "Your own melody": "ทำนองของเธอเอง",
+ "Tap one square for each beat. Pip plays your melody when you fly and when you say goodbye.": "แตะหนึ่งช่องต่อหนึ่งจังหวะ Pip จะเล่นทำนองของเธอตอนบินและตอนบอกลา"
 }

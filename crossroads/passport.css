@@ -146,3 +146,11 @@ body.vn-cream .pp p.pp-board-card { border-color: #8A5A00; background: rgba(255,
 @keyframes pp-grow { from { opacity: 0; transform: scale(.6) rotate(-25deg); } }
 @media (prefers-reduced-motion: reduce) { .pp-pattern.grow g { animation: none; } }
 @media print { .pp-pattern { display: none; } }
+/* The pilot's own melody: sixteen beats from left to right, in two rows of eight on a phone. */
+.pp-tune { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px 3px; width: min(100%, 22rem); margin-bottom: .6rem; direction: ltr; }
+.pp-tune > div { display: grid; gap: 3px; border-radius: 6px; }
+.pp-tune > .now { outline: 3px solid #fff; outline-offset: 1px; }
+body.rv.rv[data-page] .pp-tune .pp-cell { height: 28px; min-height: 0; padding: 0; border: 2px solid rgba(255, 255, 255, .4); border-radius: 5px; clip-path: none; background: #17204F; cursor: pointer; }
+body.rv.rv[data-page] .pp-tune .pp-cell[aria-pressed="true"] { border-color: #FFCE63; background: #FFCE63; }
+body.rv.rv[data-page] .pp-tune .pp-cell:focus-visible { position: relative; z-index: 1; outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 7px #17204F; }
+@media (min-width: 760px) { .pp-tune { grid-template-columns: repeat(16, 1fr); width: min(100%, 40rem); } }

@@ -2780,5 +2780,21 @@
  "Seven candles for one wish. Tap each one to blow it out.": "願いごと一つに、ろうそく七本。一本ずつタップして吹き消そう。",
  "Candles left: {0}": "残りのろうそく：{0}",
  "Candle {0}": "ろうそく {0}",
- "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "みんな、お誕生日おめでとう！願いごとはした？ぼくに言わなくていいよ。"
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "みんな、お誕生日おめでとう！願いごとはした？ぼくに言わなくていいよ。",
+ "Who left this light?": "この光をのこしたのはだれ？",
+ "A picture lights up a few squares at a time. Which muse does it belong to?": "絵が数マスずつ光っていくよ。どのミューズのものかな？",
+ "More light": "もっと光を",
+ "Give me a clue": "ヒントをちょうだい",
+ "Open this muse’s page": "このミューズのページをひらく",
+ "Another light": "べつの光",
+ "Not this one. Here is a little more light.": "これじゃないよ。もう少し光をどうぞ。",
+ "You found it! This light belongs to:": "見つけたね！この光の持ち主は：",
+ "Deliver the hearts": "ハートをとどけよう",
+ "Tap a symbol, and Pip carries a heart to it.": "マークをタップすると、Pip がハートをとどけるよ。",
+ "Every symbol has a heart now. The real hearts are still on their way.": "ぜんぶのマークにハートがとどいたよ。ほんもののハートは、まだ旅のとちゅう。",
+ "Bedtime with Pip": "Pip とおやすみ",
+ "A quiet corner with a slow lullaby. It ends by itself.": "ゆっくりした子守歌が流れる、しずかな場所。ひとりでに終わるよ。",
+ "Good night.": "おやすみなさい。",
+ "Your own melody": "じぶんのメロディー",
+ "Tap one square for each beat. Pip plays your melody when you fly and when you say goodbye.": "1 拍ごとにマスを 1 つタップしてね。飛ぶときと、さよならのときに Pip が演奏するよ。"
 }
