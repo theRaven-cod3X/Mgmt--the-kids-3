@@ -4,7 +4,9 @@ import { beforeFlight } from './alignment.js';
 import { playRound } from './arcade.js';
 import { MATCH, largerLink, marsTopic, viewFor } from './navigation.js';
 import { addressLanguage, inLanguage } from './flags.js';
-import { doorstep } from './doorstep.js';
+import { doorstep, write } from './doorstep.js';
+import { answerTo } from './door-words.js';
+import { pipDoor } from './pip-door.js';
 import { keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 import { passportSteps, starsOf } from './passport-steps.js';
 import { openDesk } from './passport-desk.js';
@@ -137,7 +139,8 @@ function stage(/** @type {number} */ n) {
   atHome.hidden=n!==0 || known;
   greeting.hidden=!known;
   document.body.classList.toggle('at-home',n===0);
-  if (n) closeDoor?.();
+  closeDoor?.();
+  closeDoor=undefined;
   $('workshop').hidden=n!==1;
   // A pilot Pip does not know is asked for a passport first (passport-steps.js): the age in years turns the zodiac
   // wheel, gives the age group and the star animal on this device and is forgotten. Skipping it, or just visiting,
@@ -156,9 +159,21 @@ function stage(/** @type {number} */ n) {
 function welcome() {
   const kept=keptPassport();
   if (!kept) return false;
+  // Pip's last answer at the door was in one language already; the greeting is the page's to translate.
+  for (const name of ['translate','lang','dir','style']) $('welcome-back').removeAttribute(name);
   $('welcome-back').textContent=`Welcome back, ${nameWords(kept.passport.name)}!`;
   $('welcome-crew').hidden=keptPilots().pilots.length<2;
   return true;
+}
+/** The door for a pilot whom Pip knows: he shows the knock they share, and his answers take the place of the greeting. */
+function knownDoor() {
+  const bubble=$('welcome-back'), language=document.documentElement.lang || 'en';
+  closeDoor=pipDoor({ row:$('welcome-row'), language, still:calm, say:(what)=>{
+    bubble.setAttribute('aria-live','polite');
+    bubble.style.minHeight ||= bubble.offsetHeight+'px'; // a shorter answer moves nothing under a finger
+    if (what) { bubble.translate=false; write(bubble,answerTo(language,what),language); return; }
+    welcome();
+  } }).close;
 }
 // The pilot's own tap starts this flight, with the rocket built and without the six questions. It goes where the younger
 // of the passport's and the device's age groups may go.
@@ -364,12 +379,13 @@ function waitOn(/** @type {Event | undefined} */ change=undefined) {
   if (build && !location.hash && keptPassport()) {
     pad.reset(calm(),false);
     stage(0);
+    knownDoor();
     if (change) $('welcome-back').focus();
     return;
   }
   if (build && !location.hash && !addressLanguage()) {
     stage(0);
-    closeDoor=doorstep({ question:$('how-are-you'), line:$('doorstep-line'), list:$('doorstep-languages'), play:/** @type {HTMLButtonElement} */ ($('doorstep-play')), now:document.documentElement.lang, still:calm });
+    closeDoor=doorstep({ question:$('how-are-you'), row:$('door-row'), line:$('doorstep-line'), list:$('doorstep-languages'), play:/** @type {HTMLButtonElement} */ ($('doorstep-play')), now:document.documentElement.lang, still:calm });
     if (change) $('how-are-you').focus();
     return;
   }

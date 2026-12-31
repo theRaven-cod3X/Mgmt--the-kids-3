@@ -28,7 +28,7 @@ export const SHARES = /** @type {const} */ (['device', 'partly', 'public']);
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** @typedef {import('./navigation.js').Name} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], share: Share, stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, share: Share, stamps: Stamp[] }} Passport */
 
 const OLD_WORDS = 16, ELEMENT_WORDS = 8, ANIMAL_WORDS = 3;
 /** Which element and which animal the two words of a name are in the style of. They are drawn from the whole wheel, so
@@ -45,6 +45,8 @@ const isWear = (/** @type {unknown} */ value) => WEARS.includes(/** @type {typeo
 export const HIDDEN = /** @type {const} */ (['index', 'map', 'music', 'roadmap', 'heroes']);
 /** The presents that float on the flight to Earth (meteor-run.js). A caught one is kept as its number, 0 to 6, nothing else. */
 export const GIFTS = 7;
+/** The secret knock with Pip (knock.js): eight beats, on or off, as a number from 1 to 255; 0 is none yet. It opens nothing. */
+const isKnock = (/** @type {unknown} */ value) => Number.isInteger(value) && Number(value) >= 0 && Number(value) < 256;
 /** A pilot's own badge: 8 by 8 cells, on or off, as 16 hex digits. Drawn on the device and never sent anywhere. */
 export const NO_MARK = '0000000000000000';
 const isMark = (/** @type {unknown} */ value) => typeof value === 'string' && /^[0-9a-f]{16}$/.test(value);
@@ -126,6 +128,7 @@ export function safePassport(value) {
     sound: one.sound === true, // five notes for a new stamp: off until its pilot turns it on
     met: Array.from({ length: 12 }, (_, animal) => animal).filter((animal) => Array.isArray(one.met) && one.met.includes(animal)),
     gifts: Array.from({ length: GIFTS }, (_, gift) => gift).filter((gift) => Array.isArray(one.gifts) && one.gifts.includes(gift)),
+    knock: isKnock(one.knock) ? Number(one.knock) : 0,
     mark: isMark(one.mark) ? /** @type {string} */ (one.mark) : NO_MARK,
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
     share: isShare(one.share) && !isYoung(one.age) ? /** @type {Share} */ (one.share) : 'device',
@@ -156,6 +159,12 @@ export function withMet(passport, animal) {
 export function withGifts(passport, gifts) {
   if (!gifts.every((gift) => Number.isInteger(gift) && gift >= 0 && gift < GIFTS)) throw new RangeError('No such present.');
   return gifts.every((gift) => passport.gifts.includes(gift)) ? passport : { ...passport, gifts: [...new Set([...passport.gifts, ...gifts])].sort((a, b) => a - b) };
+}
+
+/** @param {Passport} passport @param {number} knock @returns {Passport} */
+export function withKnock(passport, knock) {
+  if (!isKnock(knock)) throw new RangeError('A knock has eight beats.');
+  return { ...passport, knock };
 }
 
 /** @param {Passport} passport @param {string} mark @returns {Passport} */

@@ -41,3 +41,8 @@ body.rv.rv #arcade .bye-acts .tour-btn { width: 100%; }
 body.vn-larger .bye-wave, body.vn-larger .bye-stamp { animation: none; }
 @keyframes bye-wave { from { transform: rotate(-20deg); } to { transform: rotate(16deg); } }
 @keyframes bye-stamp { from { opacity: 0; scale: 2.4; } }
+/* The secret knock, as Pip gives it back on the window: eight beats. */
+.bye-knock { display: flex; gap: 7px; }
+.bye-knock i { width: 12px; height: 12px; background: currentColor; opacity: .25; }
+.bye-knock i.on { background: #FFCE63; opacity: 1; }
+.bye-knock i.now { background: #FFFFFF; opacity: 1; }

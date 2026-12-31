@@ -1,0 +1,56 @@
+/* Pip's door on the first screen (pip-door.js): four kinds of weather for "How are you?", the door, and the sky over Mars. */
+.door-row { display: flex; justify-content: center; gap: 8px; margin: 0 auto 10px; }
+body.rv.rv .door-row button { box-sizing: border-box; flex: 0 1 60px; min-width: 44px; min-height: 48px; height: 48px; padding: 4px 6px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: #1F3364; box-shadow: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+body.rv.rv .door-row button:hover { background: #2B4680; }
+body.rv.rv .door-row button[aria-pressed=true] { background: #3D63B8; box-shadow: inset 0 -4px 0 #FFCE63; }
+body.rv.rv .door-row button:active { translate: 0 2px; }
+body.rv.rv .door-row button:focus-visible { outline: 3px solid #FFF6D6; outline-offset: -5px; }
+body.rv.rv .door-row .door-knock { margin-inline-start: 10px; }
+.door-row svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+#welcome .bubble { align-content: center; }
+
+/* The house can be knocked on as well. */
+.at-home #house { pointer-events: auto; cursor: pointer; }
+:is(#weather-back, #weather-front, #knock-lamps) { pointer-events: none; }
+/* The eight beats are lamps on the roof. */
+#knock-lamps path { fill: #6B1F38; opacity: 0; }
+#house:has(#knock-lamps .on) #knock-lamps path { opacity: 1; }
+#house #knock-lamps path.on { fill: #FFCE63; }
+#house #knock-lamps path.now { fill: #FFFFFF; }
+
+/* The sky answers the visitor's weather. */
+.at-home[data-weather=sun] #space { background: radial-gradient(ellipse 62% 50% at 26% 50%, #FFB45C8c, #FF8A5C40 55%, transparent); }
+.at-home[data-weather=cloud] #space { background: radial-gradient(ellipse 70% 50% at 32% 50%, #9FB2E05c, transparent); }
+.at-home[data-weather=rain] #space { background: radial-gradient(ellipse 70% 50% at 32% 50%, #3E7FB870, transparent); }
+.at-home[data-weather=stars] #space { background: radial-gradient(ellipse 70% 50% at 32% 50%, #7A5CE05c, transparent); }
+
+@media (min-width: 540px) and (max-height: 485px) {
+  .door-row { margin-bottom: 6px; }
+  body.rv.rv .door-row button { min-height: 44px; height: 44px; }
+}
+/* A small phone keeps a whole row of languages in sight. */
+@media (max-width: 539px) and (max-height: 620px) {
+  .door-row, .doorstep-line { margin-bottom: 5px; }
+  body.rv.rv .door-row button { min-height: 44px; height: 44px; }
+  body.rv.rv #doorstep .bubble { margin-bottom: 8px; padding-block: .3em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .w-sun path { animation: door-turn 16s linear infinite; }
+  body:not(.vn-larger) .w-drift { animation: door-drift 5s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .w-rain { animation: door-rain .7s linear infinite; }
+  body:not(.vn-larger) .w-shine path { animation: door-shine 1.6s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .w-shine path:nth-child(even) { animation-delay: -.9s; }
+  body:not(.vn-larger) .w-comet { animation: door-comet 3.4s ease-in infinite; }
+  body:not(.vn-larger) #house.knocked #weather-back ~ path { animation: door-shake .16s ease-in-out; }
+}
+@keyframes door-turn { to { transform: rotate(360deg); } }
+@keyframes door-drift { from { transform: translateX(-8px); } to { transform: translateX(10px); } }
+@keyframes door-rain { to { stroke-dashoffset: -36; } }
+@keyframes door-shine { from { opacity: .35; } to { opacity: 1; } }
+@keyframes door-comet { 0%, 70% { opacity: 0; transform: translate(60px, -31px); } 78% { opacity: 1; } 100% { opacity: 0; transform: translate(-90px, 47px); } }
+@keyframes door-shake { 50% { transform: translateY(3px); } }
+@media (forced-colors: active) {
+  body.rv.rv .door-row button { border: 2px solid ButtonText; clip-path: none; }
+  body.rv.rv .door-row button[aria-pressed=true] { border: 4px solid Highlight; }
+}

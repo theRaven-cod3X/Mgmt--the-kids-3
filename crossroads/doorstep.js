@@ -2,6 +2,8 @@
 // below. Choosing one marks it, and Play starts. The words live here and not in the word files, because they are said in each
 // language before the page speaks it. This file keeps nothing: shell.js keeps the choice (pip.language).
 import { FLAG_NAMES, languageFlag } from './flags.js';
+import { answerTo } from './door-words.js';
+import { pipDoor } from './pip-door.js';
 
 /** @type {Readonly<Record<string, string>>} */
 export const GREETINGS = Object.freeze({
@@ -41,25 +43,30 @@ export function doorstepOrder(now, asked) {
   return [...new Set([now, ...likely, 'en', ...Object.keys(FLAG_NAMES)])].filter(code => Object.hasOwn(FLAG_NAMES, code));
 }
 
+/** Pip says something in one language. @param {HTMLElement} where @param {string} text @param {string} code */
+export function write(where, text, code) {
+  where.textContent = text;
+  where.lang = code;
+  where.dir = RTL.includes(code) ? 'rtl' : 'ltr';
+}
+
 /** Fills the doorstep. Choosing a language only marks it, and Pip says hello in it. Play is what starts the journey.
  * Returns what to call when Pip's door closes.
- * @param {{ question: HTMLElement, line: HTMLElement, list: HTMLElement, play: HTMLButtonElement, now: string, still: () => boolean }} door */
-export function doorstep({ question, line, list, play, now, still }) {
+ * @param {{ question: HTMLElement, row: HTMLElement, line: HTMLElement, list: HTMLElement, play: HTMLButtonElement, now: string, still: () => boolean }} door */
+export function doorstep({ question, row, line, list, play, now, still }) {
   const order = doorstepOrder(now, navigator.languages ?? [navigator.language]);
   let chosen = now, timer = 0;
-  /** @param {HTMLElement} where @param {string} text @param {string} code */
-  const write = (where, text, code) => {
-    where.textContent = text;
-    where.lang = code;
-    where.dir = RTL.includes(code) ? 'rtl' : 'ltr';
-  };
-  const rest = () => { clearTimeout(timer); write(question, GREETINGS[chosen], chosen); };
+  /** What the visitor told Pip last; his words then answer it. @type {Parameters<typeof answerTo>[1] | null} */
+  let told = null;
+  const rest = () => { clearTimeout(timer); write(question, told ? answerTo(chosen, told) : GREETINGS[chosen], chosen); };
+  const door = pipDoor({ row, language: now, still, say: what => { told = what; question.setAttribute('aria-live', 'polite'); rest(); } });
   /** @param {string} code */
   const choose = code => {
     chosen = code;
     rest();
     write(line, CHOOSE[code], code);
     write(play, PLAY[code], code);
+    door.speak(code);
   };
   list.replaceChildren(...order.map(code => {
     const item = Object.assign(document.createElement('li'), { role: 'none' }), label = document.createElement('label'), pick = document.createElement('input');
@@ -94,5 +101,5 @@ export function doorstep({ question, line, list, play, now, still }) {
     timer = window.setTimeout(next, 1100);
   };
   if (round.length) timer = window.setTimeout(next, 1400);
-  return rest;
+  return () => { rest(); door.close(); };
 }

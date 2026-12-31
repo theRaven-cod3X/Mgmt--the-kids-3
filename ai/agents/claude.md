@@ -586,3 +586,7 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - malign.io allows `img-src 'self' data:` only: a picture for a canvas must be a `data:` address, never `blob:`.
 - A trip that ends on malign.io does not tell malign.me the outcome; forgetting on Mars therefore ends on malign.me's passport page.
 - Open: the owner's yes to the new sentences, native readers for 34 languages, Safari, Firefox and real phones.
+
+## Pip's door (31 Dec 2026)
+- The door's words are in `door-words.js`, not in the word files: they are said before the page speaks a language. An answer must fit one line at 320 px (`check-door.cjs` measures all 35 languages), or the language list moves under a finger.
+- The weather is drawn inside `#house`, so the house's bounding box grows with it. In a check, click a path of the house, not the group.
