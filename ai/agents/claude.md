@@ -595,3 +595,8 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - A new file that the passport page loads must also be in the `@makers path` list of `deploy/vps-setup.sh`, or the page breaks on malign.me and its worker keeps nothing. `test/deploy.test.js` now compares the two lists.
 - The server script runs only by hand, so a release can meet an older list. That is why `home-print.js` is a script of its own in `passport.html` that calls `passport.js` with an event, and the button stays hidden without it (`import()` is forbidden by a test); the passport itself still opens.
 - Open: the owner's yes to the five sentences, native readers for 34 languages, Safari, Firefox and real phones.
+
+## The quiz's smiley (31 Dec 2026)
+- `STANDS` in `questions.js` keeps each question's answers in one order: no fear, balance, fear. The page turns the order on screen, so never sort or shuffle them in the file.
+- The twelve took the place of the age-specific six before the flight; those are still in the 42 chapter questions on the tour.
+- Open: the owner's yes to the twelve questions and to that swap, native readers for 34 languages, Safari, Firefox and real phones. The short AI quiz of the grown-ups' game (`public/scene-quiz.js`) has no smiley.
