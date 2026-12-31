@@ -264,6 +264,11 @@ body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c
 body.vn-cream .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-name, .path-who, .path-place, .arrow) { color: #35173F; }
 body.vn-cream.rv.rv[data-page="music"] .m-actions :is(button, #tap-start).busy { background: #A8324A; color: #FFFFFF; }
 body.vn-cream.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
+/* Bedtime with Pip stays dark on cream pages too: it is there to go to sleep by. */
+body.vn-cream.rv.rv.vn-cream .m-bed, body.vn-cream.rv.rv.vn-cream .m-bed::backdrop { background: #0a0e22; color: #9aa3c9; }
+body.vn-cream.rv.rv.vn-cream .m-bed-sky i { background: #c9b27a; }
+body.vn-cream.rv.rv.vn-cream .m-bed h2 { color: #9aa3c9; }
+body.vn-cream.rv.rv.vn-cream .m-bed button { border-color: #39426e; background: #10152f; color: #9aa3c9; }
 `;
 const NIGHT_HAND = `
 /* By hand: the brief's Night tokens on Mars' sky. */

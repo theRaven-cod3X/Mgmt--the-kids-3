@@ -213,6 +213,13 @@ body.vn-cream .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { ba
 body.vn-cream.rv.rv[data-page="music"] .m-grid span.on { background: #FF5F7E; }
 body.vn-cream.rv.rv[data-page="music"] .m-actions button.busy { background: #A8324A; color: #35173F; }
 body.vn-cream.rv.rv[data-page="music"] .m-tap-heart:not(.glow) { color: color-mix(in srgb, #9C0421 45%, var(--pl-well)); }
+body.vn-cream.rv.rv .m-invite.m-night { border-color: #DDB78D; background: linear-gradient(120deg, #FFF6E6, #FFFCF4); }
+body.vn-cream .m-bed { background: #FFF6E6; color: #374064; }
+body.vn-cream .m-bed::backdrop { background: #FFF6E6; }
+body.vn-cream .m-bed-sky i { background: #CCB681; }
+body.vn-cream.rv.rv .m-bed h2 { color: #374064; }
+body.vn-cream.rv.rv .m-bed button { border: 1px solid #DDB78D; background: #FFF6E6; color: #374064; }
+body.vn-cream .m-bed button:focus-visible { outline: 2px solid #DDB78D; }
 
 /* from heroes.css */
 body.vn-cream.heroes main a:focus-visible, body.vn-cream .heroes main a:focus-visible { outline: 3px solid #DDB78D; }
@@ -244,6 +251,16 @@ body.vn-cream.h-reader .h-index { border: 2px solid #3561CA; background: #F4E7D7
 }
 body.vn-cream.rv.rv[data-page="dedication"] .h-stage { background: linear-gradient(90deg, #FBF8F475 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), linear-gradient(#FBF8F475 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), var(--pl-land) 0 100% / calc(288 * var(--pl-sq)) calc(64 * var(--pl-sq)) repeat-x; }
 body.vn-cream.rv.rv[data-page="dedication"] .h-stage figcaption { background: #FFF6E6; color: #35173F; }
+body.vn-cream .h-play:not([hidden]) { background: radial-gradient(circle at 50% 30%, #F4E7D7, #FFF6E6 72%); color: #35173F; }
+body.vn-cream.rv.rv .h-play > :is(h2, p) { color: #35173F; }
+body.vn-cream.rv.rv .h-play .h-clue { color: #986A04; }
+body.vn-cream.rv.rv .h-play :is(.h-acts, .h-names) > * { border: 2px solid #DDB78D; background: #FFFCF4; color: #35173F; }
+body.vn-cream.rv.rv .h-play .h-names > .yes { border-color: #26D991; background: #FFFCF4; }
+body.vn-cream.rv.rv .h-play .h-acts > .go { border-color: #26D991; background: #7DE8BD; color: #10264A; }
+body.vn-cream .h-light rect.dark { fill: #323E76; }
+body.vn-cream.rv.rv .h-post .h-stop { border: 2px solid #DDB78D; background: #FFF6E6; }
+body.vn-cream.rv.rv .h-post .h-stop[aria-pressed="true"] { border-color: #FF0032; }
+body.vn-cream .h-play :is(button, a):focus-visible { outline: 3px solid #DDB78D; }
 
 /* from family.css */
 body.vn-cream.family { background: #FFF6E6; color: #35173F; --ink: #1E2344; --gold: #FFCE63; --faint: #35173F; }
@@ -383,3 +400,8 @@ body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c
 body.vn-cream .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-name, .path-who, .path-place, .arrow) { color: #35173F; }
 body.vn-cream.rv.rv[data-page="music"] .m-actions :is(button, #tap-start).busy { background: #A8324A; color: #FFFFFF; }
 body.vn-cream.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
+/* Bedtime with Pip stays dark on cream pages too: it is there to go to sleep by. */
+body.vn-cream.rv.rv.vn-cream .m-bed, body.vn-cream.rv.rv.vn-cream .m-bed::backdrop { background: #0a0e22; color: #9aa3c9; }
+body.vn-cream.rv.rv.vn-cream .m-bed-sky i { background: #c9b27a; }
+body.vn-cream.rv.rv.vn-cream .m-bed h2 { color: #9aa3c9; }
+body.vn-cream.rv.rv.vn-cream .m-bed button { border-color: #39426e; background: #10152f; color: #9aa3c9; }
