@@ -4,6 +4,7 @@
 import { nameWords, opens, spokeAnother } from './passport-core.js';
 import { MOST_PILOTS, metKept, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
 import { ANIMAL_ART, earn, hideStar, isStamp, stampBook } from './passport-badges.js';
+import { carryHome } from './passport-trip.js';
 import './offline.js';
 
 const ANIMAL = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
@@ -105,6 +106,7 @@ export function openPassportMenu(button) {
   title.focus();
 }
 
+carryHome(); // on malign.me: a link back to Mars takes the changes along
 // Take over the bar's passport button, once the shell has drawn it.
 const button = /** @type {HTMLAnchorElement | null} */ (document.querySelector('.vn-top .vn-avatar'));
 if (button) {

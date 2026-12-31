@@ -3,6 +3,7 @@
 // A stamp is earned once and never lost; staying away costs nothing. Everything stays in the passport on this device
 // (passport-store.js): nothing here is sent, counted against anyone or timed. No list of taps is kept, only the stamp.
 // A visitor without a passport earns nothing and is told nothing.
+import { marsPage } from './navigation.js';
 import { HIDDEN, INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
 import { foundKept, keptPassport, stampKept } from './passport-store.js';
 import { SCALE, make, tone } from './tour-kit.js';
@@ -31,6 +32,8 @@ export function stampRow(got, list = STAMPS) {
 
 /** Where the game of a stamp is played in full; the others are on Mars and in the landing tour. */
 export const STAMP_WAY = Object.freeze(/** @type {Partial<Record<import('./passport-core.js').Stamp, string>>} */ ({ family: 'family.html', music: 'music.html', beat: 'music.html#tap', journey: 'roadmap.html#next-title', heroes: 'heroes.html', words: 'index.html' }));
+/** @param {import('./passport-core.js').Stamp} stamp */
+const wayTo = (stamp) => { const way = STAMP_WAY[stamp] || 'index.html#build'; return /^(?:music|heroes)\./.test(way) ? way : marsPage(way); };
 
 const MEDAL = { bronze: ['🥉', 'Bronze'], silver: ['🥈', 'Silver'], gold: ['🥇', 'Gold'] };
 
@@ -47,7 +50,7 @@ export function treasureMap(passport) {
   const next = list.find((stamp) => !passport.stamps.includes(stamp));
   list.forEach((stamp, i) => {
     const [icon, word] = STAMP_ART[stamp], [x, y] = at[i], earned = passport.stamps.includes(stamp);
-    const stop = svg(earned ? 'g' : 'a', { class: earned ? 'pp-stop got' : stamp === next ? 'pp-stop next' : 'pp-stop', 'aria-label': word, ...(earned ? { role: 'img' } : { href: STAMP_WAY[stamp] || 'index.html#build' }) });
+    const stop = svg(earned ? 'g' : 'a', { class: earned ? 'pp-stop got' : stamp === next ? 'pp-stop next' : 'pp-stop', 'aria-label': word, ...(earned ? { role: 'img' } : { href: wayTo(stamp) }) });
     stop.append(svg('circle', { cx: String(x), cy: String(y), r: '22' }), svg('text', { x: String(x), y: String(y), 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': '22', 'aria-hidden': 'true' }, icon));
     if (stamp === next) stop.append(svg('path', { class: 'pp-cross', d: `M${x + 12} ${y - 30}l12 12m0 -12l-12 12`, fill: 'none' }));
     map.append(stop);
@@ -65,7 +68,7 @@ export function stampBook(passport) {
     const [icon, word] = STAMP_ART[stamp], earned = got.includes(stamp), one = make('li', earned ? 'got' : ''), mark = make('span', '', icon), inner = earned ? make('button') : make('a');
     mark.setAttribute('aria-hidden', 'true');
     inner.append(mark, make('span', '', word));
-    if (inner instanceof HTMLAnchorElement) inner.href = STAMP_WAY[stamp] || 'index.html#build';
+    if (inner instanceof HTMLAnchorElement) inner.href = wayTo(stamp);
     // An earned stamp is a toy: a tap stamps it down again.
     else if (inner instanceof HTMLButtonElement) { inner.type = 'button'; inner.addEventListener('click', () => { inner.classList.remove('thump'); void inner.offsetWidth; inner.classList.add('thump'); }); }
     one.append(inner);

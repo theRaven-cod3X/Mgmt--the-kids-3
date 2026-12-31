@@ -54,7 +54,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 // The adult bookshop's whole menu, the same rooms as the game's own.
 const BOOKSHOP = ['#leaderboard', 'forum.html', 'wiki.html', 'chamber.html', 'senate.html', 'patrons.html', 'dao.html#treasury', 'tokenomics.html', 'dao.html#wallet', 'office.html'].map(path => 'https://gameoflife.digital/' + path);
-const ALLOWED = [...BOOKSHOP, 'https://malign.tech/garden/', 'https://malign.me/kids-talk.html', 'https://malign.me/community.html', 'https://malign.me/makers/muses.html', 'https://malign.io/#adults-earth', 'https://malign.io/heroes.html', 'https://malign.io/map.html', 'https://malign.io/rooftop.html', 'https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#adults-books', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
+const ALLOWED = [...BOOKSHOP, 'https://malign.tech/garden/', 'https://malign.me/kids-talk.html', 'https://malign.me/community.html', 'https://malign.me/makers/muses.html', 'https://malign.io/#adults-earth', 'https://malign.io/#adults-music', 'https://malign.io/heroes.html', 'https://malign.io/map.html', 'https://malign.io/rooftop.html', 'https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#adults-books', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
   'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://gameoflife.digital/dao.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
@@ -69,6 +69,7 @@ const mapLinks = {
   'crossroads/passport.html': [sharedRoad],
   'crossroads/bazi.html': [sharedRoad],
   'crossroads/age-answer.html': [sharedRoad],
+  'crossroads/passport-trip.html': [sharedRoad],
   'playground/index.html': [sharedRoad],
   'playground/community.html': [sharedRoad],
   'playground/ideas.html': [sharedRoad],

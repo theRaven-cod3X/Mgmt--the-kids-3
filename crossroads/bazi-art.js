@@ -7,7 +7,8 @@ import { make } from './tour-kit.js';
 
 /** @typedef {import('./bazi-signs.js').Element} Element */
 /** @typedef {import('./bazi-signs.js').Pillar} Pillar */
-export const ELEMENT_NAME = Object.freeze({ wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' });
+// The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
+export const ELEMENT_NAME = Object.freeze({ wood: 'Wood', fire: 'Fire', earth: 'earth', metal: 'Metal', water: 'Water' });
 export const COLOUR = Object.freeze({ wood: '#4FA86B', fire: '#E2664A', earth: '#C99A45', metal: '#A9B4C6', water: '#4C93D6' });
 const VIETNAMESE = Object.freeze(/** @type {Record<string, [string, string]>} */ ({ Ox: ['🐃', 'Buffalo'], Rabbit: ['🐈', 'Cat'] }));
 /** @typedef {import('./bazi-keep.js').Journey['look']} Look */
@@ -33,7 +34,7 @@ export function picture(text, cls = '') {
 export function pillarWords(pillar, look) {
   const line = make('span', 'bz-words'), words = [pillar.polarity === 'yang' ? 'Yang' : 'Yin', ELEMENT_NAME[pillar.element]];
   if (look !== 'signs') words.push(animalFor(branchOf(pillar.branch).index, pillar.animal, look)[1]);
-  words.forEach((word, i) => { if (i) line.append(' · '); line.append(make('span', '', word)); });
+  words.forEach((word, i) => { if (i) line.append(' · '); line.append(make('span', word === ELEMENT_NAME[pillar.element] ? 'pp-element' : '', word)); });
   return line;
 }
 

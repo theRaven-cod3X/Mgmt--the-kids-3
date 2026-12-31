@@ -57,7 +57,7 @@ export const REFLECTIONS = Object.freeze({
 /** @param {Granularity} granularity @param {string} id @param {string} start @param {string} end @param {Pillar} pillar @param {Reader} reader @returns {RoadmapPeriod} */
 function period(granularity, id, start, end, pillar, reader) {
   const { chart, decade, focus } = reader, element = ELEMENT_THEMES[pillar.element], branch = branchOf(pillar.branch).index;
-  const themes = [element.domain], opportunities = [`${element.focus}.`], challenges = [], suggestedActivities = [...element.activities];
+  const themes = [element.domain], opportunities = [element.focus], challenges = [], suggestedActivities = [...element.activities];
   if (chart) {
     const own = BOND_THEMES[bond(stemOf(chart.dayMaster).element, pillar.element)];
     themes.push(own.theme);

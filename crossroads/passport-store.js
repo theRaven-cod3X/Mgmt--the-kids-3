@@ -1,4 +1,5 @@
-// Where Pip's passport is kept: this browser's localStorage on malign.io, and nowhere else. Two things are kept.
+// Where Pip's passport is kept: this browser's localStorage on malign.io, where the introduction makes it, and on
+// malign.me/makers/, where its page lives; passport-trip.js keeps the two alike. Two things are kept.
 // `pip.age` is the age group alone, kept with or without a passport, so that a child who crosses to another of Pip's
 // sites is never shown a page meant for adults. `pip.passport` is the passports of the family's pilots, each with its PIN's salted lock, kept only
 // after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
@@ -6,10 +7,34 @@
 // password of their own (bazi-keep.js) and goes with its own button or with the last passport.
 import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
 
-const AGE = 'pip.age', PASSPORT = 'pip.passport', JOURNEY = 'pip.journey';
+const AGE = 'pip.age', PASSPORT = 'pip.passport', TRIP = 'pip.trip', JOURNEY = 'pip.journey';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
 /** A browser may refuse storage (private windows, settings): then nothing is kept and the page still works. @returns {Box | null} */
 const own = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+
+// ---------- what the two sites have to tell each other ----------
+/** Kept only once malign.io and malign.me/makers/ have met: this site's own key pair and the other's public key; how
+ * often the age group or the pilot in the seat changed here (`seat`), and that number at the last meeting (`last`); the
+ * random salts of passports forgotten here, until the other site has forgotten them too; and the trip under way.
+ * @typedef {{ mine: { open: string, shut: JsonWebKey }, theirs: string, seat: number, last: number, gone: string[], word: string, to: string, round: number, print: string }} Trip */
+/** @param {Box | null} [box] @returns {Trip | null} */
+export function keptTrip(box = own()) {
+  try {
+    const trip = JSON.parse(box?.getItem(TRIP) || 'null');
+    return trip && typeof trip === 'object' && typeof trip.mine?.open === 'string' && Array.isArray(trip.gone) ? trip : null;
+  } catch { return null; }
+}
+/** @param {Trip} trip @param {Box | null} [box] @returns {boolean} */
+export function keepTrip(trip, box = own()) {
+  try { if (!box) return false; box.setItem(TRIP, JSON.stringify(trip)); return true; } catch { return false; }
+}
+/** @param {Box | null} [box] */
+export function dropTrip(box = own()) { try { box?.removeItem(TRIP); } catch { /* nothing was kept */ } }
+/** @param {Box | null} box @param {string} [gone] the salt of a passport that was just forgotten */
+function seatChanged(box, gone) {
+  const trip = keptTrip(box);
+  if (trip) keepTrip({ ...trip, seat: trip.seat + 1, gone: gone && !trip.gone.includes(gone) ? [...trip.gone, gone] : trip.gone }, box);
+}
 
 /** @param {Box | null} [box] @returns {import('./passport-core.js').AgeGroup | null} */
 export function keptAge(box = own()) {
@@ -19,18 +44,20 @@ export function keptAge(box = own()) {
 /** Keep the age group. A younger one always wins, unless a passport was just opened with its PIN.
  * @param {unknown} age @param {{ unlocked?: boolean, box?: Box | null }} [how] @returns {import('./passport-core.js').AgeGroup | null} what is kept now */
 export function keepAge(age, { unlocked = false, box = own() } = {}) {
-  const now = ageToTrust(keptAge(box), age, unlocked);
-  try { if (now) box?.setItem(AGE, now); } catch { /* nothing is kept */ }
+  const was = keptAge(box), now = ageToTrust(was, age, unlocked);
+  try { if (now) box?.setItem(AGE, now); if (now !== was) seatChanged(box); } catch { /* nothing is kept */ }
   return now;
 }
 
-/** @typedef {{ passport: import('./passport-core.js').Passport, salt: string, lock: string }} Kept */
+/** `turn` counts what the pilot chose for the passport (cover, badge and so on) since the two sites met: the later choice stays.
+ * @typedef {{ passport: import('./passport-core.js').Passport, salt: string, lock: string, turn?: number }} Kept */
 /** A family shares a device: up to six pilots keep a passport here, each behind its own PIN, and one of them is flying. */
 export const MOST_PILOTS = 6;
 /** @param {unknown} one @returns {Kept | null} */
-function safeKept(one) {
+export function safeKept(one) {
   const kept = /** @type {Record<string, unknown> | null} */ (one && typeof one === 'object' ? one : null), passport = safePassport(kept?.passport);
-  return kept && passport && typeof kept.salt === 'string' && typeof kept.lock === 'string' ? { passport, salt: kept.salt, lock: kept.lock } : null;
+  return kept && passport && typeof kept.salt === 'string' && typeof kept.lock === 'string'
+    ? { passport, salt: kept.salt, lock: kept.lock, ...(Number.isInteger(kept.turn) && Number(kept.turn) > 0 ? { turn: Number(kept.turn) } : {}) } : null;
 }
 /** Every passport kept on this device and which of them is flying. A device from before keeps one passport: it is the crew of one.
  * @param {Box | null} [box] @returns {{ pilots: Kept[], flying: number }} */
@@ -55,15 +82,18 @@ export function keptPassport(box = own()) {
 
 /** Keep a passport: the flying pilot's own, or with `add` a new pilot's, who then flies.
  * @param {import('./passport-core.js').Passport} passport @param {{ salt: string, lock: string }} lock from lockFor @param {Box | null} [box]
- * @param {{ add?: boolean }} [how] @returns {boolean} whether it was kept */
-export function keepPassport(passport, { salt, lock }, box = own(), { add = false } = {}) {
+ * @param {{ add?: boolean, chose?: boolean }} [how] chose: the pilot chose something for it @returns {boolean} whether it was kept */
+export function keepPassport(passport, { salt, lock }, box = own(), { add = false, chose = false } = {}) {
   const safe = safePassport(passport);
   if (!safe || !box) return false;
   try {
-    const { pilots, flying } = keptPilots(box), one = { passport: safe, salt, lock };
+    const { pilots, flying } = keptPilots(box), turn = (pilots.find((other) => other.salt === salt)?.turn || 0) + (chose && keptTrip(box) ? 1 : 0);
+    /** @type {Kept} */
+    const one = { passport: safe, salt, lock, ...(turn ? { turn } : {}) };
     if (!add && pilots.length) { pilots[flying] = one; keepPilots(box, pilots, flying); return true; }
     if (pilots.length >= MOST_PILOTS) return false;
     keepPilots(box, [...pilots, one], pilots.length);
+    seatChanged(box);
     return true;
   } catch { return false; }
 }
@@ -74,6 +104,7 @@ export function flyAs(pilot, box = own()) {
     const { pilots } = keptPilots(box);
     if (!box || !pilots[pilot]) return false;
     keepPilots(box, pilots, pilot);
+    seatChanged(box);
     return true;
   } catch { return false; }
 }
@@ -102,25 +133,25 @@ export function stampKept(stamp, box = own()) {
 /** A new cover for the kept passport, under the same lock. @param {typeof import('./passport-core.js').COVERS[number]} cover @param {Box | null} [box] @returns {boolean} */
 export function coverKept(cover, box = own()) {
   const kept = keptPassport(box);
-  return kept ? keepPassport(withCover(kept.passport, cover), kept, box) : false;
+  return kept ? keepPassport(withCover(kept.passport, cover), kept, box, { chose: true }) : false;
 }
 
 /** What the star animal wears, kept with the passport under the same lock. @param {typeof import('./passport-core.js').WEARS[number]} wear @param {Box | null} [box] @returns {boolean} */
 export function wearKept(wear, box = own()) {
   const kept = keptPassport(box);
-  return kept ? keepPassport(withWear(kept.passport, wear), kept, box) : false;
+  return kept ? keepPassport(withWear(kept.passport, wear), kept, box, { chose: true }) : false;
 }
 
 /** Keep whether a new stamp plays its five notes. @param {boolean} sound @param {Box | null} [box] @returns {boolean} */
 export function soundKept(sound, box = own()) {
   const kept = keptPassport(box);
-  return kept ? keepPassport(withSound(kept.passport, sound), kept, box) : false;
+  return kept ? keepPassport(withSound(kept.passport, sound), kept, box, { chose: true }) : false;
 }
 
 /** How a grown-up wants the passport kept. It is a wish, kept here; nothing is sent. @param {import('./passport-core.js').Share} share @param {Box | null} [box] @returns {boolean} */
 export function shareKept(share, box = own()) {
   const kept = keptPassport(box);
-  return kept && (share === 'device' || !isYoung(kept.passport.age)) ? keepPassport(withShare(kept.passport, share), kept, box) : false;
+  return kept && (share === 'device' || !isYoung(kept.passport.age)) ? keepPassport(withShare(kept.passport, share), kept, box, { chose: true }) : false;
 }
 
 /** Keep a found star with the passport. @param {string} page @param {Box | null} [box] @returns {boolean} whether it is new and was kept */
@@ -133,7 +164,7 @@ export function foundKept(page, box = own()) {
 /** The pilot's own badge, kept with the passport under the same lock. @param {string} mark @param {Box | null} [box] @returns {boolean} */
 export function markKept(mark, box = own()) {
   const kept = keptPassport(box);
-  return kept ? keepPassport(withMark(kept.passport, mark), kept, box) : false;
+  return kept ? keepPassport(withMark(kept.passport, mark), kept, box, { chose: true }) : false;
 }
 
 /** Keep a met animal in the sticker album. @param {number} animal @param {Box | null} [box] @returns {boolean} whether it is new and was kept */
@@ -149,7 +180,8 @@ export function metKept(animal, box = own()) {
 export function forget(box = own()) {
   try {
     const { pilots, flying } = keptPilots(box);
-    pilots.splice(flying, 1);
+    const [gone] = pilots.splice(flying, 1);
+    seatChanged(box, gone?.salt);
     if (box && pilots.length) { keepPilots(box, pilots, 0); lockToYoungest(box); return; }
     box?.removeItem(PASSPORT); box?.removeItem(AGE); box?.removeItem(JOURNEY);
   } catch { /* nothing was kept */ }
@@ -165,6 +197,75 @@ export function keepJourney(sealed, box = own()) {
   try {
     if (!box || (sealed !== null && (!keptAge(box) || isYoung(keptAge(box))))) return false;
     if (sealed === null) box.removeItem(JOURNEY); else box.setItem(JOURNEY, sealed);
+    return true;
+  } catch { return false; }
+}
+
+// ---------- two copies become one ----------
+/** All that one site keeps, as it travels to the other. @typedef {{ age: import('./passport-core.js').AgeGroup | null, seat: number, pilots: Kept[], flying: string, gone: string[] }} Book */
+/** @param {Box | null} [box] @returns {Book} */
+export function keptBook(box = own()) {
+  const { pilots, flying } = keptPilots(box), trip = keptTrip(box);
+  return { age: keptAge(box), seat: trip?.seat || 0, pilots, flying: pilots[flying]?.salt || '', gone: trip?.gone || [] };
+}
+/** Read an arriving book. What is not part of one is dropped; anything else is null. @param {unknown} value @returns {Book | null} */
+export function safeBook(value) {
+  const one = /** @type {Record<string, unknown> | null} */ (value && typeof value === 'object' ? value : null);
+  if (!one || !Array.isArray(one.pilots) || !Array.isArray(one.gone) || !Number.isSafeInteger(one.seat) || Number(one.seat) < 0) return null;
+  return {
+    age: ageToTrust(one.age, null), seat: Number(one.seat), flying: typeof one.flying === 'string' ? one.flying : '',
+    pilots: one.pilots.flatMap((kept) => { const safe = safeKept(kept); return safe ? [safe] : []; }).slice(0, MOST_PILOTS),
+    gone: one.gone.filter((salt) => typeof salt === 'string' && /^[0-9a-f]{32}$/.test(salt)).slice(0, 60),
+  };
+}
+
+/** One pilot's two copies: every stamp, star and sticker of both, and the choices of the copy that was changed later.
+ * @param {Kept} mine @param {Kept} theirs @returns {Kept} */
+function samePilot(mine, theirs) {
+  const later = (theirs.turn || 0) > (mine.turn || 0) ? theirs : mine, a = mine.passport, b = theirs.passport;
+  const passport = safePassport({ ...later.passport, stamps: [...a.stamps, ...b.stamps], found: [...a.found, ...b.found], met: [...a.met, ...b.met] });
+  return passport ? { ...later, passport } : mine;
+}
+
+/** The two sites' books as one. No passport is dropped, except one that its pilot forgot on either site. Who flies, and the
+ * age group, come from the site where that changed since they last met; when both changed, or none, the younger age
+ * group stays. So a passport opened with its PIN counts on both sites, and nothing else ever makes a device older.
+ * @param {Book} mine @param {Book} theirs @param {number} [last] both sites' `seat` when they last met @returns {Book} */
+export function oneBook(mine, theirs, last = 0) {
+  const gone = new Set([...mine.gone, ...theirs.gone]);
+  const pilots = mine.pilots.filter(({ salt }) => !gone.has(salt)).map((one) => { const other = theirs.pilots.find(({ salt }) => salt === one.salt); return other ? samePilot(one, other) : one; });
+  // A crew is at most six. A seventh stays where it was made: this site cannot take it, and says nothing about it.
+  for (const one of theirs.pilots) if (pilots.length < MOST_PILOTS && !gone.has(one.salt) && !pilots.some(({ salt }) => salt === one.salt)) pilots.push(one);
+  const here = mine.seat > last, there = theirs.seat > last, sure = here !== there;
+  const age = sure ? (here ? mine : theirs).age : ageToTrust(mine.age, theirs.age);
+  const aboard = (/** @type {string} */ salt) => pilots.some((one) => one.salt === salt) ? salt : '';
+  const youngest = [...pilots].sort((a, b) => AGE_GROUPS.indexOf(a.passport.age) - AGE_GROUPS.indexOf(b.passport.age))[0]?.salt || '';
+  const flying = (sure ? aboard((here ? mine : theirs).flying) : here && mine.flying !== theirs.flying ? youngest : aboard(mine.flying) || aboard(theirs.flying)) || youngest;
+  // A forgotten salt is remembered only until the other site has no passport under it either.
+  return { age, seat: Math.max(mine.seat, theirs.seat), pilots, flying, gone: mine.gone.filter((salt) => theirs.pilots.some((one) => one.salt === salt)) };
+}
+
+/** Keep the one book on this site. @param {Book} book @param {Box | null} [box] @returns {boolean} */
+export function keepBook(book, box = own()) {
+  try {
+    const trip = keptTrip(box);
+    if (!box || !trip) return false;
+    keepPilots(box, book.pilots, Math.max(0, book.pilots.findIndex(({ salt }) => salt === book.flying)));
+    if (book.age) box.setItem(AGE, book.age); else box.removeItem(AGE);
+    return keepTrip({ ...trip, seat: book.seat, last: book.seat, gone: book.gone }, box);
+  } catch { return false; }
+}
+
+/** A grown-up's locked Journey of Life (bazi.js) moves house once instead of being kept twice. It is one sealed text and is
+ * never read here. @param {Box | null} [box] @returns {string} */
+export const sealedJourney = (box = own()) => { try { return box?.getItem(JOURNEY) || ''; } catch { return ''; } };
+/** @param {string} sealed '' removes it @param {Box | null} [box] @returns {boolean} */
+export function moveJourney(sealed, box = own()) {
+  try {
+    if (!box) return false;
+    if (!sealed) { box.removeItem(JOURNEY); return true; }
+    if (sealed.length > 200_000 || box.getItem(JOURNEY) || !keptAge(box) || isYoung(keptAge(box))) return false;
+    box.setItem(JOURNEY, sealed);
     return true;
   } catch { return false; }
 }

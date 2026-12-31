@@ -425,6 +425,9 @@ render_shared_stops() {
 
 # The makers' pages moved from the crossroads to one folder of the kids' domain (malign.me/makers/). Old addresses
 # forward there. A browser keeps the # part by itself, and only ?slow=1 is carried on: nothing else a visitor typed.
+# The passport and the pages whose stamps it holds live there too. from=mars tells them that the visitor was on malign.io a
+# moment ago, so the passport kept there is fetched first (crossroads/passport-trip.js, on the device alone). A release
+# from before the move cannot fetch it, so without that file these pages stay on malign.io.
 render_makers_moved() {
   cat << EOF_MOVED
 	@makers_large {
@@ -438,14 +441,34 @@ render_makers_moved() {
 		path_regexp makers ^/(muses|muse-[a-z]+)\.html$
 	}
 	redir @makers_moved https://$1/makers/{re.makers.1}.html 302
+	@home_large {
+		method GET HEAD
+		path_regexp home ^/(passport|music|artists|heroes|hero-[a-z]+|bazi)\.html$
+		file {
+			root /opt/game/current/crossroads
+			try_files /passport-trip.html
+		}
+		query slow=1
+	}
+	redir @home_large https://$1/makers/{re.home.1}.html?slow=1&from=mars 302
+	@home_moved {
+		method GET HEAD
+		path_regexp home ^/(passport|music|artists|heroes|hero-[a-z]+|bazi)\.html$
+		file {
+			root /opt/game/current/crossroads
+			try_files /passport-trip.html
+		}
+	}
+	redir @home_moved https://$1/makers/{re.home.1}.html?from=mars 302
 EOF_MOVED
 }
 
-# malign.me/makers/: pages about who and what is behind the game, for every age. They are files of the crossroads, in a
+# malign.me/makers/: pages about who and what is behind the game, for every age, and Pip's passport with the music, the
+# artists and the heroes. They are files of the crossroads, in a
 # folder of their own, because their words and Christmas look differ from the garden's files of the same name.
 render_makers_pages() {
   cat << 'EOF_MAKERS'
-	@makers path /makers/muses.html /makers/muse-*.html /makers/journey.css /makers/heroes.css /makers/cream.css /makers/christmas.css /makers/shell.js /makers/shell.css /makers/navigation.js /makers/flags.js /makers/pip-help.js /makers/pip-help.css /makers/screens.js /makers/season.js /makers/site-words.js /makers/words-*.js /makers/ring.svg /makers/wolf.svg /makers/fredoka.woff2 /makers/nunito.woff2 /makers/berkshire.woff2
+	@makers path /makers/muses.html /makers/muse-*.html /makers/journey.css /makers/heroes.css /makers/cream.css /makers/christmas.css /makers/shell.js /makers/shell.css /makers/navigation.js /makers/flags.js /makers/pip-help.js /makers/pip-help.css /makers/screens.js /makers/season.js /makers/site-words.js /makers/words-*.js /makers/ring.svg /makers/wolf.svg /makers/fredoka.woff2 /makers/nunito.woff2 /makers/berkshire.woff2 /makers/passport.html /makers/bazi.html /makers/bazi.js /makers/bazi.css /makers/bazi-*.js /makers/music.html /makers/artists.html /makers/heroes.html /makers/hero-*.html /makers/passport-trip.html /makers/artists.css /makers/artists.js /makers/beat.js /makers/film-art.js /makers/flight.svg /makers/heroes.js /makers/music.css /makers/music.js /makers/offline.js /makers/passport-badges.js /makers/passport-core.js /makers/passport-desk.js /makers/passport-menu.js /makers/passport-pattern.js /makers/passport-steps.css /makers/passport-steps.js /makers/passport-store.js /makers/passport-trip-page.js /makers/passport-trip.js /makers/passport.css /makers/passport.js /makers/tour-kit.js /makers/zodiac-calendar.js /makers/zodiac-wheel.js
 	handle @makers {
 		# Their drawings time each cell with a style attribute, so these pages keep the crossroads' own policy.
 		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -453,6 +476,23 @@ render_makers_pages() {
 		root * /opt/game/current/crossroads
 		file_server
 	}
+	# The worker that keeps the passport's pages for offline use, under the same rules as malign.io's own. Pages with a
+	# language in front (/de/makers/) are outside its folder, so it may answer for the site; it leaves every other page alone.
+	@makers_worker path /makers/sw.js
+	handle @makers_worker {
+		header Content-Security-Policy "default-src 'none'; connect-src 'self'"
+		header Cache-Control no-cache
+		header Service-Worker-Allowed /
+		uri strip_prefix /makers
+		root * /opt/game/current/crossroads
+		file_server
+	}
+	# Their neighbours that stay on Mars.
+	@makers_mars {
+		method GET HEAD
+		path_regexp mars ^/makers/(index|family|map|roadmap|rooftop|community)\.html$
+	}
+	redir @makers_mars https://malign.io/{re.mars.1}.html 302
 	@makers_home {
 		method GET HEAD
 		path /makers /makers/ /muses

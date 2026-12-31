@@ -29,6 +29,6 @@ const PRODUCT = Object.freeze({
 export function appRoadmap(until) {
   return yearPeriods(appChart().instant, until).map((one) => {
     const { domain, focus } = ELEMENT_THEMES[one.pillar.element];
-    return { ...one, product: PRODUCT[Number(one.id.slice(5))] || { theme: domain, work: [`${focus}.`] } };
+    return { ...one, product: PRODUCT[Number(one.id.slice(5))] || { theme: domain, work: [focus] } };
   });
 }

@@ -11,7 +11,8 @@ import { ANIMAL_ART, INTRO_STAMPS, stampRow } from './passport-badges.js';
 import { ANIMAL_NAMES, pipPassport } from './passport-desk.js';
 import { ELEMENT_ART, zodiacWheel } from './zodiac-wheel.js';
 
-const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
+// The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
+const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'earth', metal: 'Metal', water: 'Water' };
 const STARS = 7;
 const ns = 'http://www.w3.org/2000/svg';
 
@@ -146,7 +147,7 @@ export function passportSteps(panel, age, { done: onward, back, rebuild, wanted 
       icon.setAttribute('aria-hidden', 'true');
       round.el.classList.remove('asking');
       round.hub.replaceChildren(make('span', 'pass-won', ANIMAL_ART[animal]));
-      called.append(icon, make('b', '', ELEMENT[element]), ' ', make('b', '', ANIMAL_NAMES[animal]));
+      called.append(icon, make('b', 'pp-element', ELEMENT[element]), ' ', make('b', '', ANIMAL_NAMES[animal]));
       title.textContent = 'This is your animal';
       line.textContent = 'I keep the sign and the age group, not your age.';
       under.replaceChildren(called, row(press('Go on', stars)));

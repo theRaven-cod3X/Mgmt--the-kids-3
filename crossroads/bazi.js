@@ -12,6 +12,7 @@ import { FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, monthPerio
 import { BRANCHES, ELEMENTS, branchOf, controls, generates, stemOf, yearPillar } from './bazi-signs.js';
 import { TERMS, YEAR_DAYS, equationOfTime, solarMonth, sunLongitude, termStart } from './bazi-sun.js';
 import { zoneOffset } from './bazi-time.js';
+import { marsPage } from './navigation.js';
 import { isYoung } from './passport-core.js';
 import { keepJourney, keptAge, keptJourney, keptPassport } from './passport-store.js';
 import { make as build } from './tour-kit.js';
@@ -383,7 +384,7 @@ function elementScreen() {
   for (const element of ELEMENTS) {
     const item = make('li'), name = make('b');
     item.style.setProperty('--bz', COLOUR[element]);
-    name.append(picture(ELEMENT_ART[element]), ' ', make('span', '', ELEMENT_NAME[element]));
+    name.append(picture(ELEMENT_ART[element]), ' ', make('span', 'pp-element', ELEMENT_NAME[element]));
     if (facts) {
       const bar = picture('', 'bz-bar'), small = make('small');
       bar.style.setProperty('--long', `${facts.strength[element]}%`);
@@ -391,7 +392,7 @@ function elementScreen() {
       item.append(name, small, bar);
     } else {
       const words = make('span');
-      words.append(make('span', '', 'feeds'), ' ', make('span', '', ELEMENT_NAME[generates(element)]), ' · ', make('span', '', 'holds'), ' ', make('span', '', ELEMENT_NAME[controls(element)]));
+      words.append(make('span', '', 'feeds'), ' ', make('span', 'pp-element', ELEMENT_NAME[generates(element)]), ' · ', make('span', '', 'holds'), ' ', make('span', 'pp-element', ELEMENT_NAME[controls(element)]));
       item.append(name, words);
     }
     bars.append(item);
@@ -490,8 +491,8 @@ function twoScreen() {
     const element = decade ? decade.element : chart ? stemOf(chart.dayMaster).element : BRANCHES[journey.animal ?? 0].element, mission = sharedMission(element, one.pillar.element);
     mine.style.setProperty('--bz', COLOUR[element]);
     pips.style.setProperty('--bz', COLOUR[one.pillar.element]);
-    mine.append(make('small', '', 'You'), picture(ELEMENT_ART[element]), ' ', make('span', '', ELEMENT_NAME[element]), make('br'), make('span', '', yearPeriods(at, at + 1, reader(at))[0].themes[1] || 'A year for play'));
-    pips.append(make('small', '', 'Pip’s application'), picture(ELEMENT_ART[one.pillar.element]), ' ', make('span', '', ELEMENT_NAME[one.pillar.element]), make('br'), make('span', '', one.product.theme));
+    mine.append(make('small', '', 'You'), picture(ELEMENT_ART[element]), ' ', make('span', 'pp-element', ELEMENT_NAME[element]), make('br'), make('span', '', yearPeriods(at, at + 1, reader(at))[0].themes[1] || 'A year for play'));
+    pips.append(make('small', '', 'Pip’s application'), picture(ELEMENT_ART[one.pillar.element]), ' ', make('span', 'pp-element', ELEMENT_NAME[one.pillar.element]), make('br'), make('span', '', one.product.theme));
     item.append(plain('p', one.id.slice(5), 'bz-year'), mine, pips);
     if (mission) { const both = make('p', 'bz-mission'); both.append(make('span', '', 'A mission for both, if you like:'), ' ', make('span', '', mission)); item.append(both); }
     box.append(item);
@@ -506,14 +507,14 @@ function badgeScreen() {
   if (!passport) { const way = make('a', '', 'Make my passport'); way.href = 'passport.html'; parts.push(way); }
   for (const element of ELEMENTS) {
     const title = make('h3'), box = make('ul', 'bz-badges');
-    title.append(picture(ELEMENT_ART[element]), ' ', make('span', '', ELEMENT_NAME[element]));
+    title.append(picture(ELEMENT_ART[element]), ' ', make('span', 'pp-element', ELEMENT_NAME[element]));
     for (const badge of BADGES[element]) {
       const got = passport !== null && badge.got(passport), item = make('li', got ? 'got' : ''), name = make('b');
       item.style.setProperty('--bz', COLOUR[element]);
       name.append(...(got ? [picture('★ ')] : []), make('span', '', badge.name));
       item.append(name);
       if (got) item.append(make('small', '', 'Earned'));
-      else { const way = make('a', '', badge.how); way.href = badge.way; item.append(way); }
+      else { const way = make('a', '', badge.how); way.href = /^(?:passport|music|heroes)\./.test(badge.way) ? badge.way : marsPage(badge.way); item.append(way); }
       box.append(item);
     }
     parts.push(title, box);

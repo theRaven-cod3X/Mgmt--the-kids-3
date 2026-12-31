@@ -25,7 +25,7 @@ test('every shelved artist has a unique key and verified official links, and no 
 test('the public journal shows names by genre with no external links or players', () => {
   const html = read('crossroads/artists.html'), js = read('crossroads/artists.js');
   assert.match(html, /<h2 id="shelves-title">On my shelves<\/h2>/);
-  assert.match(html, /href="\.\/#adults-music"/);
+  assert.match(html, /href="https:\/\/malign\.io\/#adults-music"/);
   assert.doesNotMatch(html + js, /<iframe|<audio|<video|<embed|youtube|spotify|soundcloud/i);
   assert.match(js, /published: true, emblem: SAUL/, 'SAUL keeps the first dedication');
   assert.match(html, /Nobody named here takes part in it or stands behind it\./);

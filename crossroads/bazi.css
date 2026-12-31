@@ -29,8 +29,8 @@ body.bz-on .pp.bz { margin-top: 1rem; }
 .bz .pass-wheel { margin: .5rem auto 1rem; }
 
 /* The way around: four parts that stay in reach, the screens of one part under them, and the next screen at the end. */
-.bz-groups { position: sticky; z-index: 5; top: calc(var(--vn-top, 0px) + 6px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 4px; border: 2px solid #5B6BB5; border-radius: 18px; background: #17204F; box-shadow: 0 6px 18px rgba(8, 12, 40, .35); }
-body.rv.rv[data-page] .bz-groups button { min-width: 0; min-height: 46px; margin: 0; padding: 4px 6px; border: 0; border-radius: 13px; clip-path: none; background: none; color: #fff; font-size: 1.05rem; overflow-wrap: anywhere; }
+.bz-groups { position: sticky; z-index: 5; top: calc(var(--vn-top, 0px) + 6px); display: flex; gap: 4px; margin: 0; padding: 4px; border: 2px solid #5B6BB5; border-radius: 18px; background: #17204F; box-shadow: 0 6px 18px rgba(8, 12, 40, .35); }
+body.rv.rv[data-page] .bz-groups button { flex: 1 1 4.2rem; min-width: min-content; min-height: 46px; margin: 0; padding: 4px 5px; border: 0; border-radius: 13px; clip-path: none; background: none; color: #fff; font-size: 1.05rem; overflow-wrap: normal; }
 body.rv.rv[data-page] .bz-groups button[aria-current] { background: #FFCE63; color: #2A1638; }
 .bz-tabs { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 8px 0 1.1rem; border-bottom: 2px solid rgba(127, 137, 190, .45); }
 body.rv.rv[data-page] .bz-tabs button { flex: 0 1 auto; min-height: 46px; margin: 0 0 -2px; padding: 6px 11px; border: 0; border-bottom: 4px solid transparent; border-radius: 0; clip-path: none; background: none; color: inherit; font-size: 1rem; }

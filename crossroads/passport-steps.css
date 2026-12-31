@@ -153,3 +153,6 @@
 #passport-make .assembly i.fitted { background:#85f5c2; }
 #passport-make .text-action { min-height:44px; padding:4px; border:0; background:none; color:inherit; font-size:.94rem; text-decoration:underline; text-underline-offset:.2em; }
 .passport .pass-cards button { text-wrap:balance; }
+/* An element's name, also where a language file has it in small letters. */
+.pp-element { display: inline-block; }
+.pp-element::first-letter { text-transform: uppercase; }

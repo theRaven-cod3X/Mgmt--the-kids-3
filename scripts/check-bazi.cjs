@@ -3,7 +3,7 @@
 // questions, every screen, keeping it with a password, opening, exporting and deleting it, and what a child is shown.
 // With a folder it saves a picture of each screen there.
 const { strict: assert } = require('node:assert');
-const { existsSync, mkdirSync } = require('node:fs');
+const { existsSync, mkdirSync, readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
 
@@ -182,9 +182,58 @@ async function children(browser) {
   }
 }
 
+/** Every screen in one of the other languages on the smallest phone: nothing stays in English and nothing runs out of the page. */
+async function language(browser, code) {
+  const words = JSON.parse(readFileSync(join(__dirname, 'page-words', code + '.json'), 'utf8')), said = (name) => words[name] || name;
+  const context = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'UTC', serviceWorkers: 'block' });
+  await context.addInitScript(() => { localStorage.setItem('pip.age', 'adults'); });
+  const page = await context.newPage(), errors = [], wrong = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/*', (route) => { const file = join(ROOT, new URL(route.request().url()).pathname.replace(`/${code}/`, '/').slice(1)); return existsSync(file) ? route.fulfill({ path: file }) : route.abort(); });
+  await page.goto(`https://pages.test/${code}/bazi.html`);
+  await page.locator('#bazi h2').getByText(said('Every journey begins somewhere'), { exact: true }).waitFor();
+  const look = async (name) => {
+    await page.waitForTimeout(60);
+    const out = await page.evaluate(() => [...document.querySelectorAll('#bazi *')].filter((e) => { const box = e.getBoundingClientRect(); return e.checkVisibility() && !e.closest('svg') && box.width > 1 && (box.right > innerWidth + 1 || box.left < -1); }).map((e) => e.className + ' ' + (e.textContent || '').slice(0, 40)));
+    if (out.length || await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wrong.push(`${name} too wide: ${out.slice(0, 3)}`);
+    // A long word cut off inside its own button, and Latin sentences in the page's own part.
+    const cut = await page.evaluate(() => [...document.querySelectorAll('#bazi :is(button, a, p, h2, h3, li, label, summary, td, th)')].filter((e) => e.checkVisibility() && e.clientWidth && e.scrollWidth > e.clientWidth + 1).map((e) => (e.textContent || '').slice(0, 40)));
+    if (cut.length) wrong.push(`${name} cut: ${cut.slice(0, 3).join(' / ')}`);
+    if (folder) await page.screenshot({ path: join(folder, `${code}-${name.replace(/\W+/g, '-')}.png`), fullPage: true });
+  };
+  if (folder) mkdirSync(folder, { recursive: true });
+  const press = (name) => page.locator('#bazi').getByRole('button', { name: said(name), exact: true }).first().click();
+  await look('hello');
+  await press('Discover my birth chart');
+  await page.locator('#bazi input[type="date"]').fill('1988-07-14'); await look('date'); await press('Next');
+  await page.locator('#bazi input[type="radio"]').nth(1).check(); await page.locator('#bazi input[type="time"]').fill('14:20'); await look('time'); await press('Next');
+  await page.locator('#bazi select').first().selectOption('Europe/Lisbon'); await look('place'); await press('Next');
+  await page.locator('#bazi details summary').click(); await look('wishes'); await press('Show me');
+  await page.getByRole('button', { name: said('See my four pillars') }).waitFor(); await look('reveal'); await press('See my four pillars');
+  for (let part = 0; part < 4; part++) {
+    await page.locator('.bz-groups button').nth(part).click();
+    for (let i = 0, many = await page.locator('.bz-tabs button').count(); i < Math.max(many, 1); i++) {
+      if (many) await page.locator('.bz-tabs button').nth(i).click();
+      await page.evaluate(() => { for (const more of document.querySelectorAll('#bazi details')) more.open = true; });
+      await look(`${part}${i}`);
+    }
+  }
+  await press('Keep my journey on this device'); await look('keep');
+  const missing = await page.evaluate(() => [...globalThis.pipWordsMissing || []].filter((text) => text !== 'Raven'));
+  await context.close();
+  return [...errors, ...wrong, ...missing.map((text) => 'in English: ' + text)].map((what) => `${code}: ${what}`);
+}
+
+async function languages(browser) {
+  const codes = readdirSync(join(__dirname, 'page-words')).map((file) => file.slice(0, -5)).filter((code) => code !== 'en'), found = [];
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let code = codes.shift(); code; code = codes.shift()) found.push(...await language(browser, code)); }));
+  assert.equal(found.join('\n'), '');
+}
+
 (async () => {
   const browser = await chromium.launch();
   await Promise.all([walk(browser, 390, 844, ''), walk(browser, 1200, 900, ''), walk(browser, 320, 640, 'cream'), walk(browser, 360, 740, 'rtl'), keyboard(browser), keeping(browser), children(browser)]);
+  await languages(browser);
   await browser.close();
-  console.log('The Journey of Life works on a phone, a desktop, by day, right to left and by keyboard.');
+  console.log('The Journey of Life works on a phone, a desktop, by day, right to left, by keyboard and in every language.');
 })().catch((e) => { console.error(e); process.exit(1); });

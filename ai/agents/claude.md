@@ -562,7 +562,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Conventions differ and change results: clock, mean solar or true solar time, midnight or 23:00. Default: mean solar where the longitude is known, midnight. `compareConventions` shows them all. The weights in `strength` are ours, not a tradition's.
 - Time zones come from `Intl`. Before 1970 a zone may carry its neighbour's history, so the chart says `old-timezone`.
 - The page (`bazi.html`) has one function for each screen in `bazi.js`. `node scripts/check-bazi.cjs` walks through it on a phone and a desktop. `zone.tab` gives one city for each time zone, so a birthplace needs no lookup.
-- The owner said yes to the words of `bazi-roadmap.js` on 30 Dec 2026. The page's own sentences still wait for a yes; then: 34 languages, a link from the passport, `bazi.html` in `scripts/passport-offline.mjs`, and the application's agreed birth time.
+- The owner said yes to the words of `bazi-roadmap.js` on 30 Dec 2026. On 31 Dec 2026 also to the page, its 34 languages and the link from the passport. Open: the application's agreed birth time, and native speakers have not read the translations.
 - 3 March 2030 is a milestone on the way; the handover on 25 April 2030 in `roadmap.js` stays the end (owner, 30 Dec 2026).
 
 ## 30 December 2026: phones, page changes and touch
@@ -572,3 +572,11 @@ Walked 45 pages and the whole intro at 320, 390, 844 × 390 and 768 px. Fixed: s
 dukát's title over its coin, Pip's ring under the age button at 320 px, a pale name on cream paper. Added: view transitions between
 pages, a press that gives way, cards that rise while scrolling (phones only). `scripts/check-flight.cjs` was already out of date
 (the garden's address and the passport step) and still is. Safari, Firefox and real phones have not been tried.
+
+## The passport's move to malign.me (31 December 2026)
+- Links still name malign.io; only the server forwards. So a release without `deploy/vps-setup.sh` breaks nothing, and the pages
+  must keep working at both addresses. In the makers' folder a link to Mars needs its whole address (`marsPage`).
+- `scripts/check-passport-move.cjs` runs both sites on one local https server, before and after the server's rules, with real workers.
+- A visitor who has nothing kept gets no key: `passport-trip.js` drops it. A passport made on malign.me then has no trip yet, and the
+  first link to Mars must still carry it. The browser check found that, not the unit tests.
+- Open: `og:url` of these pages still names malign.io. Safari and Firefox have not been tried.

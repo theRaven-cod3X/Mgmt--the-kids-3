@@ -3111,8 +3111,6 @@
   "crossroads/muses.html",
   "crossroads/muses.js",
   "crossroads/navigation.js",
-  "crossroads/passport-steps.js",
-  "crossroads/passport.js",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
   "crossroads/season.js",
@@ -3130,8 +3128,7 @@
   "playground/teens-talk.html",
   "playground/teens.html",
   "playground/teens.js",
-  "playground/youth-arcade.js",
-  "crossroads/bazi-art.js"
+  "playground/youth-arcade.js"
  ],
  "01 Rat: verified. Identify the opportunity and define the problem.": [
   "crossroads/roadmap.html"
@@ -10140,5 +10137,10 @@
  ],
  "Try the shop’s game on the landing tour.": [
   "crossroads/bazi-badges.js"
+ ],
+ "earth": [
+  "crossroads/bazi-art.js",
+  "crossroads/passport.js",
+  "crossroads/passport-steps.js"
  ]
 }

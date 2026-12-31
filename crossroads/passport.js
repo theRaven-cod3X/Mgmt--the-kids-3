@@ -5,12 +5,15 @@ import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK,
 import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
-const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
+// The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
+const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'earth', metal: 'Metal', water: 'Water' };
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
 import { passportDesk, shareCards } from './passport-desk.js';
+import { marsPage } from './navigation.js';
 import { passportSteps } from './passport-steps.js';
+import { tellMars } from './passport-trip.js';
 import { STAMP_ART, badgeSound, stampBook, treasureMap } from './passport-badges.js';
 import { pilotPattern } from './passport-pattern.js';
 
@@ -49,7 +52,7 @@ function card(passport) {
   sign.setAttribute('aria-hidden', 'true');
   words.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (markPicture(passport.mark))), make('b', nameWords(passport.name)));
   const line = make('small');
-  if (passport.element) line.append(make('span', ELEMENT[passport.element]), ' ', make('span', animal), ' · ');
+  if (passport.element) line.append(make('span', ELEMENT[passport.element], 'pp-element'), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
   words.append(line);
   stamps.append(...stampBook(passport));
@@ -145,7 +148,7 @@ function album(passport) {
     list.append(one);
   });
   const way = make('a', 'Pip’s zodiac game', 'pp-album-way');
-  way.href = 'roadmap.html#zodiac';
+  way.href = marsPage('roadmap.html#zodiac');
   return ANIMALS.every((_, animal) => animal === passport.animal || passport.met.includes(animal)) ? [title, list] : [title, list, way];
 }
 
@@ -229,7 +232,7 @@ function flying() {
   if (!age) return [];
   const line = make('p');
   line.append(make('span', 'This device flies as'), ': ', make('b', AGE[age][0]));
-  return [line, press('Forget this', () => { forget(); hello(); }, 'plain')];
+  return [line, press('Forget this', () => { forget(); if (!tellMars()) hello(); }, 'plain')];
 }
 
 /** The journey that makes a passport, as on Mars. Another pilot of the family gets one beside the others.
@@ -278,7 +281,7 @@ function open(passport, kept = true) {
     ...journeyDoor(), ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
-    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
+    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 
 /** Where a passport leads: the old calendar and a roadmap for play. Every age may go; only grown-ups are asked for a birth date there. @returns {HTMLElement[]} */
@@ -343,7 +346,7 @@ function board(passport) {
 /** @param {import('./passport-core.js').Passport | null} passport the open passport to go back to, or none from the PIN screen */
 function sure(passport) {
   show('Forget your passport?', 'Your name, your animal and your stamps are removed from this device. This cannot be undone.',
-    press('Keep my passport', () => passport ? open(passport) : start(), 'go'), press('Yes, forget me', () => { forget(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'forgotten' })); start(); }, 'leave'));
+    press('Keep my passport', () => passport ? open(passport) : start(), 'go'), press('Yes, forget me', () => { forget(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'forgotten' })); if (!tellMars()) start(); }, 'leave'));
 }
 
 function start() {
@@ -368,6 +371,6 @@ function start() {
     press('I forgot my PIN', () => sure(null), 'plain'));
 }
 
-start();
+if (document.documentElement.dataset.leaving === undefined) start(); // else the page is on its way to malign.io and back (shell.js)
 // The same link on this very page changes the address only.
 addEventListener('hashchange', () => { if (location.hash === '#new') start(); });
