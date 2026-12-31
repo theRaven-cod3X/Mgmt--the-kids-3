@@ -186,6 +186,13 @@ body.vn-xmas .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { bac
 body.vn-xmas.rv.rv[data-page="music"] .m-grid span.on { background: #FF5F7E; }
 body.vn-xmas.rv.rv[data-page="music"] .m-actions button.busy { background: #A8324A; color: #FFF; }
 body.vn-xmas.rv.rv[data-page="music"] .m-tap-heart:not(.glow) { color: color-mix(in srgb, #FF5F7E 45%, var(--pl-well)); }
+body.vn-xmas.rv.rv .m-invite.m-night { border-color: #649176; background: linear-gradient(120deg, #172D20, #2E503C); }
+body.vn-xmas .m-bed { background: #0F1D15; color: #A6BDAF; }
+body.vn-xmas .m-bed::backdrop { background: #0F1D15; }
+body.vn-xmas .m-bed-sky i { background: #c9b27a; }
+body.vn-xmas.rv.rv .m-bed h2 { color: #A6BDAF; }
+body.vn-xmas.rv.rv .m-bed button { border: 1px solid #436450; background: #16291E; color: #A6BDAF; }
+body.vn-xmas .m-bed button:focus-visible { outline: 2px solid #A6BDAF; }
 
 /* from heroes.css */
 body.vn-xmas.heroes main a:focus-visible, body.vn-xmas .heroes main a:focus-visible { outline: 3px solid #C4ECD4; }
@@ -214,6 +221,16 @@ body.vn-xmas.h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F;
 }
 body.vn-xmas.rv.rv[data-page="dedication"] .h-stage { background: linear-gradient(90deg, #0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), linear-gradient(#0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), var(--pl-land) 0 100% / calc(288 * var(--pl-sq)) calc(64 * var(--pl-sq)) repeat-x; }
 body.vn-xmas.rv.rv[data-page="dedication"] .h-stage figcaption { background: #12291B; color: #FFF9EC; }
+body.vn-xmas .h-play:not([hidden]) { background: radial-gradient(circle at 50% 30%, #3B694D, #1D3C29 72%); color: #FFF9EC; }
+body.vn-xmas.rv.rv .h-play > :is(h2, p) { color: #FFF9EC; }
+body.vn-xmas.rv.rv .h-play .h-clue { color: #FFCE63; }
+body.vn-xmas.rv.rv .h-play :is(.h-acts, .h-names) > * { border: 2px solid #99BDA7; background: #284E37; color: #FFF9EC; }
+body.vn-xmas.rv.rv .h-play .h-names > .yes { border-color: #7DE8BD; background: #1c5a4a; }
+body.vn-xmas.rv.rv .h-play .h-acts > .go { border-color: #7DE8BD; background: #7DE8BD; color: #1B3F29; }
+body.vn-xmas .h-light rect.dark { fill: #99BDA7; }
+body.vn-xmas.rv.rv .h-post .h-stop { border: 2px solid #649176; background: #173121; }
+body.vn-xmas.rv.rv .h-post .h-stop[aria-pressed="true"] { border-color: #FF7F98; }
+body.vn-xmas .h-play :is(button, a):focus-visible { outline: 3px solid #fff; }
 
 /* from family.css */
 body.vn-xmas.family { background: #1D3C29; color: #FFF9E6; --ink: #253D2F; --gold: #FFCE63; --faint: #DAEFE2; }

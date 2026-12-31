@@ -1,8 +1,8 @@
 // Pip's passport page (passport.html): the passport behind its PIN. Making one is the same journey as on Mars
 // (passport-steps.js), and passport control (passport-desk.js) follows at once, because this page has no flight. The
 // rules are in passport-core.js and the keeping in passport-store.js. Nothing on this page is sent.
-import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
-import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, NO_TUNE, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
+import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, tuneKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 // The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
@@ -11,6 +11,7 @@ const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', oran
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
 import { passportDesk, shareCards } from './passport-desk.js';
+import { NOTES, playTune, sing } from './knock.js';
 import { marsPage } from './navigation.js';
 import { passportSteps } from './passport-steps.js';
 import { tellMars } from './passport-trip.js';
@@ -122,6 +123,48 @@ function drawing(passport, kept) {
   });
   const clear = press('Clear', () => { cells.fill(false); for (const one of board.children) one.setAttribute('aria-pressed', 'false'); keep(); }, 'plain');
   return [title, board, clear];
+}
+
+/** Draw your own melody: sixteen beats with one of five notes each, or a rest. It is kept with the passport on this device,
+ * and plays at the lift-off (crossroads.js) and at the goodbye (goodbye.js).
+ * @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
+function melody(passport, kept) {
+  if (!kept) return [];
+  const board = make('div', '', 'pp-tune'), notes = [...passport.tune].map(Number), row = make('div', '', 'pp-wears');
+  let hush = () => {}, playing = false;
+  board.setAttribute('role', 'group');
+  board.setAttribute('aria-label', 'Your own melody');
+  const columns = notes.map((_, beat) => {
+    const column = make('div');
+    for (let note = NOTES; note > 0; note--) {
+      const one = press('', () => { hush(); notes[beat] = notes[beat] === note ? 0 : note; sing(notes[beat]); keep(); }, 'pp-cell');
+      one.translate = false;
+      one.setAttribute('aria-label', `${beat + 1} · ${note}`);
+      column.append(one);
+    }
+    board.append(column);
+    return column;
+  });
+  const paint = () => columns.forEach((column, beat) => [...column.children].forEach((one, i) => one.setAttribute('aria-pressed', String(notes[beat] === NOTES - i))));
+  const play = press('Play', () => {
+    if (playing) { hush(); return; }
+    playing = true;
+    play.textContent = 'Stop';
+    hush = playTune(notes.join(''), (beat) => {
+      columns.forEach((column, i) => column.classList.toggle('now', i === beat));
+      if (beat < 0) { playing = false; play.textContent = 'Play'; }
+    });
+  }, 'plain'), clear = press('Clear', () => { hush(); notes.fill(0); keep(); }, 'plain');
+  function keep() {
+    const tune = notes.join('');
+    if (tuneKept(tune)) passport.tune = tune;
+    play.disabled = clear.disabled = tune === NO_TUNE;
+    paint();
+  }
+  play.disabled = clear.disabled = passport.tune === NO_TUNE;
+  paint();
+  row.append(play, clear);
+  return [make('h3', 'Your own melody', 'pp-cover-title'), make('p', 'Tap one square for each beat. Pip plays your melody when you fly and when you say goodbye.'), board, row];
 }
 
 /** The pattern on the page follows every choice at once. @param {import('./passport-core.js').Passport} passport @param {boolean} [grow] */
@@ -280,7 +323,7 @@ function open(passport, kept = true) {
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     ...journeyDoor(), ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'), ...homeWay(),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...melody(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'), ...homeWay(),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 

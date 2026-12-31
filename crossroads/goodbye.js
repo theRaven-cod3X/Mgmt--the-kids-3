@@ -6,9 +6,9 @@
 import { S, glow, hills, house, pip, puppyHead, sheet, sky } from './film-art.js';
 import { SCALE, cheer, heart, make, tone } from './tour-kit.js';
 import { INK, openChoices, patternOf, pilotPattern } from './passport-pattern.js';
-import { forget, keptKnock, keptPassport, keptTrip } from './passport-store.js';
+import { forget, keptKnock, keptPassport, keptTrip, keptTune } from './passport-store.js';
 import { HOME, tripStart } from './navigation.js';
-import { BEATS, has, playKnock } from './knock.js';
+import { BEATS, has, playKnock, playTune } from './knock.js';
 import { ship } from './homecoming-art.js';
 import { savePicture } from './picture.js';
 
@@ -110,6 +110,7 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
   // Every press adds at least one ring, so short taps get there too. Letting go loses nothing.
   function press() {
     held = true;
+    hush(); // the rings sing for themselves
     if (still) { whole(); return; }
     rest();
     grow();
@@ -174,4 +175,5 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
   root.append(dialog);
   dialog.showModal();
   title.focus({ preventScroll: true });
+  hush = playTune(keptTune()); // the pilot's own melody, if they drew one
 }
