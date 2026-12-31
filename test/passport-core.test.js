@@ -192,7 +192,7 @@ test('nobody is asked for a birth date, and the passport page keeps and sends no
   assert.doesNotMatch(page, /localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
   for (const file of ['passport.js', 'passport-steps.js']) assert.doesNotMatch(readFileSync(new URL('../crossroads/' + file, import.meta.url), 'utf8'), /When were you born|type: 'date'|'Month'/, file);
   const store = readFileSync(new URL('../crossroads/passport-store.js', import.meta.url), 'utf8');
-  assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'"], 'only the age group and the passport are kept');
+  assert.deepEqual([...new Set(store.match(/'pip\.[a-z]+'/g))], ["'pip.age'", "'pip.passport'", "'pip.trip'", "'pip.journey'"], 'the age group, the passport, a grown-up’s sealed journey, and what the passport’s two sites need to stay alike');
 });
 
 test('a device that keeps a young age group is offered no grown-up path, door or part', () => {
@@ -330,7 +330,7 @@ test('Mars tells a young device which age group it keeps and where to change it,
   assert.match(home, /if \(youngDevice\) \{\n  const note = document\.createElement\('a'\)[\s\S]{0,400}note\.href = 'passport\.html';[\s\S]{0,300}'This device flies as'/);
   for (const site of ['crossroads', 'playground']) {
     const shell = readFileSync(new URL(`../${site}/shell.js`, import.meta.url), 'utf8');
-    const found = /const reader = \/(.+)\/i\.test\(navigator\.userAgent\);\nif \(!reader && \(bookshop \|\| /.exec(shell);
+    const found = /const reader = \/(.+)\/i\.test\(navigator\.userAgent\);[\s\S]*?\n} else if \(!reader && \(bookshop \|\| /.exec(shell);
     assert.ok(found, site);
     const reader = new RegExp(found[1], 'i');
     for (const agent of ['Mozilla/5.0 (compatible; Googlebot/2.1)', 'Mozilla/5.0 (compatible; bingbot/2.0)', 'Baiduspider/2.0', 'bot']) assert.match(agent, reader);
@@ -501,7 +501,8 @@ test('a medal comes at a third, two thirds and all of the stamps, and the treasu
   assert.deepEqual([0, 5, 6, 10, 11, 15, 16].map((got) => medalFor(got, 16)), [null, null, 'bronze', 'bronze', 'silver', 'silver', 'gold']);
   assert.deepEqual([5, 6, 11, 12, 17].map((got) => medalFor(got, 17)), [null, 'bronze', 'bronze', 'silver', 'gold']);
   const badges = readFileSync(new URL('../crossroads/passport-badges.js', import.meta.url), 'utf8');
-  assert.match(badges, /href: STAMP_WAY\[stamp\] \|\| 'index\.html#build'/);
+  assert.match(badges, /href: wayTo\(stamp\)/);
+  assert.match(badges, /const way = STAMP_WAY\[stamp\] \|\| 'index\.html#build';/);
   assert.match(readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8'), /body:not\(\.vn-larger\) \.pp-stop\.next circle \{ animation/);
 });
 
@@ -570,7 +571,7 @@ test('the sticker album keeps the number of an animal met in the zodiac game, ne
   assert.equal(metKept(4, box), false);
   assert.ok(!('met' in /** @type {object} */ (recordFor(withMet(passport, 4)))));
   assert.match(readFileSync(new URL('../crossroads/zodiac-game.js', import.meta.url), 'utf8'), /new CustomEvent\('pip-met', \{ detail: animal \}\)/);
-  assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /way\.href = 'roadmap\.html#zodiac'/, 'the album leads to the game itself: the page shows one screen at a time');
+  assert.match(readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), /way\.href = marsPage\('roadmap\.html#zodiac'\)/, 'the album leads to the game itself: the page shows one screen at a time');
 });
 
 test('the grown-ups’ corner says what the device keeps, and every field of a passport is covered by its words', () => {

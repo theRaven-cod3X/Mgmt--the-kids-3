@@ -563,3 +563,11 @@ Walked 45 pages and the whole intro at 320, 390, 844 × 390 and 768 px. Fixed: s
 dukát's title over its coin, Pip's ring under the age button at 320 px, a pale name on cream paper. Added: view transitions between
 pages, a press that gives way, cards that rise while scrolling (phones only). `scripts/check-flight.cjs` was already out of date
 (the garden's address and the passport step) and still is. Safari, Firefox and real phones have not been tried.
+
+## The passport's move to malign.me (31 December 2026)
+- Links still name malign.io; only the server forwards. So a release without `deploy/vps-setup.sh` breaks nothing, and the pages
+  must keep working at both addresses. In the makers' folder a link to Mars needs its whole address (`marsPage`).
+- `scripts/check-passport-move.cjs` runs both sites on one local https server, before and after the server's rules, with real workers.
+- A visitor who has nothing kept gets no key: `passport-trip.js` drops it. A passport made on malign.me then has no trip yet, and the
+  first link to Mars must still carry it. The browser check found that, not the unit tests.
+- Open: `og:url` of these pages still names malign.io. Safari and Firefox have not been tried.

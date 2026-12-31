@@ -50,7 +50,7 @@ ${body}
     <nav class="h-also" aria-label="Also in Pip’s sky">
       <a href="${collection === 'muses' ? MARS : ''}music.html">🎵 Music for SAUL</a>
       ${collection === 'muses' ? `<a href="${MARS}heroes.html">⭐ Unsung Heroes</a>` : `<a href="${MAKERS}muses.html">✨ The muses</a>`}
-      <a href="${collection === 'muses' ? MARS : ''}map.html">🗺️ Pip’s map</a>
+      <a href="${collection === 'muses' ? MARS : 'https://malign.io/'}map.html">🗺️ Pip’s map</a>
       <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>${collection === 'heroes' && gallery ? '\n      <a href="https://raven.malign.io/author.html#dedications" data-raven-letter rel="noreferrer">A letter from the author</a>' : ''}
     </nav>
     <footer class="j-foot">

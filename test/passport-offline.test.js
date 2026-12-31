@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { PAGES, shell, source } from '../scripts/passport-offline.mjs';
+import { HOME_PAGES, PAGES, shell, source } from '../scripts/passport-offline.mjs';
 import { FLAG_NAMES } from '../crossroads/flags.js';
 import { HIDDEN } from '../crossroads/passport-core.js';
 
@@ -12,13 +12,13 @@ const read = (name) => readFileSync(file(name), 'utf8');
 const origin = 'https://malign.io';
 
 /** A browser's worker and Cache Storage, with malign.io behind it. `device` is shared by two versions of the worker. */
-function worker({ text = read('sw.js'), device = new Map() } = {}) {
-  const handlers = {}, asked = [], state = { offline: false, broken: '', full: false };
+function worker({ text = read('sw.js'), device = new Map(), origin = 'https://malign.io', folder = '/', moved = false } = {}) {
+  const handlers = {}, asked = [], state = { offline: false, broken: '', full: false, moved };
   let active = false;
   const context = {
     URL, Response,
     self: {
-      location: { origin }, addEventListener(type, act) { handlers[type] = act; },
+      location: { origin, pathname: folder + 'sw.js' }, addEventListener(type, act) { handlers[type] = act; },
       async skipWaiting() { active = true; }, clients: { async claim() {} },
     },
     caches: {
@@ -38,6 +38,8 @@ function worker({ text = read('sw.js'), device = new Map() } = {}) {
       const url = new URL(request.url || request, origin);
       asked.push({ url: url.href, options });
       if (state.offline) throw new Error('Offline');
+      // malign.io once its server forwards the passport and its neighbours to malign.me/makers/.
+      if (state.moved && /^\/(?:passport|music|heroes)\.html$/.test(url.pathname)) return { ok: false, status: 0, type: 'opaqueredirect', redirected: false, headers: new Headers() };
       const ok = url.pathname !== state.broken;
       const response = { ok, status: ok ? 200 : 503, type: 'basic', redirected: false, headers: new Headers(), body: 'live ' + url.pathname, clone: () => response };
       return response;
@@ -164,7 +166,7 @@ test('the worker only reads malign.io’s own listed files, and never touches th
     assert.equal(one.visit(path), undefined, path);
   }
   assert.equal(one.visit('/passport.html', { method: 'POST' }), undefined);
-  for (const name of ['sw.js', 'offline.js']) assert.doesNotMatch(read(name), /localStorage|indexedDB|sendBeacon|method:|body:|https?:|pip\.age|importScripts/, name);
+  for (const name of ['sw.js', 'offline.js']) assert.doesNotMatch(read(name).replace("AWAY = 'https://malign.me/makers'", ''), /localStorage|indexedDB|sendBeacon|method:|body:|https?:|pip\.age|importScripts/, name);
 });
 
 test('the copy is made only for somebody who opens or has a passport', () => {
@@ -174,4 +176,33 @@ test('the copy is made only for somebody who opens or has a passport', () => {
   assert.equal(code.match(/postMessage\(/g).length, 1);
   assert.match(code, /language = document\.documentElement\.lang;[\s\S]*postMessage\(language\)/);
   assert.doesNotMatch(code, /fetch\(/);
+});
+
+test('malign.me/makers/ keeps the passport and its neighbours in its own folder, and nothing of the garden or of Mars', async () => {
+  const one = worker({ origin: 'https://malign.me', folder: '/makers/' });
+  await one.trigger('install');
+  await one.trigger('activate');
+  await one.trigger('message', { data: 'cs' });
+  one.state.offline = true;
+  for (const name of shell(HOME_PAGES)) assert.equal(await one.visit('/makers/' + name), 'live /makers/' + name);
+  for (const path of ['/makers/passport.html#new', '/de/makers/passport.html', '/makers/passport.html?slow=1']) assert.equal(await one.visit(path), 'live /makers/passport.html');
+  assert.equal(await one.visit('/makers/words-cs.js'), 'live /makers/words-cs.js');
+  for (const path of ['/', '/passport.html', '/words-cs.js', '/kids-talk.html', '/makers/', '/makers/index.html', '/makers/muses.html', '/shell.js']) assert.equal(one.visit(path), undefined, path);
+  assert.match(read('offline.js'), /register\('\/makers\/sw\.js', \{ scope: '\/', updateViaCache: 'none' \}\)/);
+});
+
+test('before the server forwards the passport malign.io keeps it offline, and afterwards an offline visitor is sent to its new home', async () => {
+  const before = worker();
+  await before.trigger('install');
+  assert.ok(before.kept().has('/passport.html'));
+  const after = worker({ text: nextVersion(), device: before.device, moved: true });
+  await after.trigger('install');
+  await after.trigger('activate');
+  assert.ok(after.active(), 'a page that moved does not hold back the copy');
+  assert.ok(!after.kept().has('/passport.html') && after.kept().has('/family.html'));
+  assert.equal((await after.visit('/passport.html')).type, 'opaqueredirect', 'online the browser follows the server');
+  after.state.offline = true;
+  const sent = await after.visit('/passport.html#new');
+  assert.equal(sent.status, 302);
+  assert.equal(sent.headers.get('location'), 'https://malign.me/makers/passport.html');
 });

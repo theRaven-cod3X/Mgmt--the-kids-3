@@ -14,6 +14,19 @@ export const AGES = [
 export const MAKERS = 'https://malign.me/makers/';
 /** @param {string} host @param {string} path */
 export const isMakers = (host, path) => /^(?:www\.)?malign\.me$/.test(host) && plainPath(path).startsWith('/makers/');
+// Pip's passport lives there too, with the pages whose stamps and stars it holds: the music, the artists and the heroes,
+// and the grown-ups' Journey of Life. malign.io forwards their old addresses here with ?from=mars.
+export const HOME = MAKERS;
+/** @param {string} host @param {string} path */
+export const isPassportHome = (host, path) => host === 'malign.me' && isMakers(host, path) && /^\/(?:passport|music|artists|heroes|hero-[a-z]+|bazi)\.html$/.test(stopPath(path));
+/** Whether a page of the passport's home first fetches what malign.io keeps: on arrival from there, and once a day.
+ * @param {{ host: string, path: string, search: string, day: string | null, today: string }} now */
+export const looksToMars = ({ host, path, search, day, today }) => isPassportHome(host, path) && (day !== today || new URLSearchParams(search).get('from') === 'mars');
+/** A page that stays on malign.io, named from any page of the crossroads' files. In the makers' folder it needs its whole address.
+ * @param {string} name such as roadmap.html#zodiac */
+export const marsPage = (name) => globalThis.location && isMakers(location.hostname, location.pathname) ? 'https://malign.io/' + name : name;
+/** The page of the trip, with the way back. The # part is read by passport-trip.js on this device. @param {string} to */
+export const tripStart = (to) => HOME + 'passport-trip.html#go-' + toUrl(JSON.stringify({ to }));
 // Every game lives on malign.tech, so the garden is a folder there: malign.tech/garden/. The rest of that site is for
 // teenagers. The folder is the garden whatever the address says after it, and it always shows the kids' own view.
 export const GARDEN = 'https://malign.tech/garden/';

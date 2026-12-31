@@ -1,5 +1,6 @@
 // The same Caddy configuration the installer writes, served only on loopback. A redirect is
 // successful only if it resolves to the intended page and that page really renders.
+import { HOME_PAGES, shell } from '../scripts/passport-offline.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -192,7 +193,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   async function check(host, page, expected, method = 'GET') {
     const start = 'https://' + host + '/' + page + '.html';
     let url = new URL(start + '?unused=discard&slow=0');
-    for (let hops = 0; hops <= 2; hops++) {
+    for (let hops = 0; hops <= 3; hops++) {
       const res = await send(url, method);
       assert.equal(res.headers['set-cookie'], undefined);
       if (res.statusCode === 200) {
@@ -203,9 +204,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
       }
       assert.equal(res.statusCode, 302, url.href);
       assert.equal(res.headers['referrer-policy'], 'no-referrer');
+      const { hash } = url;
       url = new URL(res.headers.location);
+      if (!url.hash) url.hash = hash; // as a browser does
       assert.equal(url.protocol, 'https:');
-      assert.ok(!url.search || url.search === '?slow=1', url.href);
+      assert.ok(!url.search || url.search === '?slow=1' || /^https:\/\/malign\.me\/makers\/[\w-]+\.html\?from=mars$/.test(url.origin + url.pathname + url.search), url.href);
     }
     assert.fail('Too many hops from ' + start);
   }
@@ -240,7 +243,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
       const alias = age + (shop ? '.malign.shop' : '.malign.io');
       const native = shop ? 'shop.' + home : home;
       for (const page of ['map', 'music', 'roadmap', 'heroes', 'muses']) {
-        await check(alias, page, (page === 'muses' ? 'https://malign.me/makers/' : 'https://malign.io/') + page + '.html#' + (page === 'map' ? view : 'view-' + view));
+        await check(alias, page, (['map', 'roadmap'].includes(page) ? 'https://malign.io/' : 'https://malign.me/makers/') + page + (['music', 'heroes'].includes(page) ? '.html?from=mars#' : '.html#') + (page === 'map' ? view : 'view-' + view));
       }
       const raven = 'raven.' + home;
       await check(alias, 'raven', 'https://' + raven + '/' + (young && shop ? '#ideas' : ''));
@@ -267,8 +270,21 @@ test('age and shop links reach the right final page through real Caddy and Node'
     assert.ok(served.body.equals(readFileSync(join(root, 'crossroads', file))), file + ' is the crossroads’ own');
   }
   assert.ok((await send(new URL('https://malign.me/words-de.js'))).body.equals(readFileSync(join(root, 'playground', 'words-de.js'))), 'the garden keeps its own words');
+  // The passport, the music, the artists and the heroes moved there too, and are told that the visitor comes from Mars.
+  for (const page of ['passport', 'music', 'artists', 'heroes', 'hero-cz']) {
+    for (const host of ['malign.io', 'www.malign.io']) await check(host, page, `https://malign.me/makers/${page}.html?from=mars`);
+    assert.equal((await send(new URL(`https://malign.io/${page}.html?slow=1&unused=1`))).headers.location, `https://malign.me/makers/${page}.html?slow=1&from=mars`);
+    assert.equal((await send(new URL(`https://malign.me/de/makers/${page}.html`))).statusCode, 200);
+  }
+  for (const page of ['index', 'family', 'map', 'roadmap']) assert.equal((await send(new URL(`https://malign.me/makers/${page}.html`))).headers.location, `https://malign.io/${page}.html`);
+  // Both stops of the passport's trip answer in place, and every file of the offline copy is there.
+  for (const at of ['https://malign.io/', 'https://malign.me/makers/']) assert.equal((await send(new URL(at + 'passport-trip.html'))).statusCode, 200, at);
+  const homeWorker = await send(new URL('https://malign.me/makers/sw.js'));
+  assert.equal(homeWorker.headers['content-security-policy'], "default-src 'none'; connect-src 'self'");
+  assert.equal(homeWorker.headers['service-worker-allowed'], '/');
+  for (const file of shell(HOME_PAGES)) assert.equal((await send(new URL('https://malign.me/makers/' + file))).statusCode, 200, file);
   // Every file a muse's page asks for is there, and nothing else of the crossroads is.
-  for (const page of ['muses.html', 'muse-gaia.html']) {
+  for (const page of ['muses.html', 'muse-gaia.html', 'passport.html', 'hero-cz.html']) {
     const shown = await send(new URL('https://malign.me/makers/' + page));
     assert.match(String(shown.headers['content-security-policy']), /style-src-attr 'unsafe-inline'; connect-src 'none'/);
     for (const [, file] of shown.body.toString().matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|svg|html))"/g)) {
@@ -276,7 +292,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
     }
   }
   assert.doesNotMatch(String((await send(new URL('https://malign.me/'))).headers['content-security-policy']), /unsafe-inline/);
-  for (const file of ['passport.html', 'passport-store.js', 'age-answer.html', 'rooftop.html', 'index.html', 'crossroads.js']) {
+  for (const file of ['age-answer.html', 'age-answer.js', 'rooftop.css', 'crossroads.js', 'tour.js', 'nothing.html']) {
     assert.equal((await send(new URL('https://malign.me/makers/' + file))).statusCode, 404, file);
   }
   // The garden lives in a folder of the domain that holds every game. malign.me's front door carries kept worlds there.
@@ -301,11 +317,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
     await check(entrance, 'forum', 'https://malign.io/community.html');
     await check(entrance, 'wiki', 'https://malign.io/map.html');
   }
-  await check('seniors.gameoflife.digital', 'music', 'https://malign.io/music.html#view-adults', 'HEAD');
+  await check('seniors.gameoflife.digital', 'music', 'https://malign.me/makers/music.html?from=mars#view-adults', 'HEAD');
   await check('www.malign.me', 'map', 'https://malign.io/map.html#kids');
-  await check('www.malign.tech', 'music', 'https://malign.io/music.html#view-teens');
+  await check('www.malign.tech', 'music', 'https://malign.me/makers/music.html?from=mars#view-teens');
   await check('www.gameoflife.digital', 'shop', 'https://shop.gameoflife.digital/');
-  await check('spare.example', 'music', 'https://malign.io/music.html');
+  await check('spare.example', 'music', 'https://malign.me/makers/music.html?from=mars');
   for (const host of ['kids.malign.io', 'seniors.malign.shop', 'spare.example']) {
     for (const encoded of ['%3F', '%23', '%253F', '%5C']) {
       const result = await send(new URL('https://' + host + '/music.html' + encoded + 'sample'));
@@ -346,7 +362,9 @@ test('age and shop links reach the right final page through real Caddy and Node'
     const larger = await send(new URL('https://gameoflife.digital/' + page + '.html?slow=1'));
     assert.equal(larger.statusCode, 302, page);
     assert.equal(larger.headers.location, to);
-    assert.equal((await send(new URL(to))).statusCode, 200, to);
+    const shown = await send(new URL(to));
+    if (page === 'music') assert.equal(shown.headers.location, 'https://malign.me/makers/music.html?slow=1&from=mars');
+    else assert.equal(shown.statusCode, 200, to);
   }
   // An address may start with a language. It is the same file, the short links still work and nothing else opens up.
   for (const [host, folder, home] of [['malign.io', 'crossroads', 'index'], ['malign.me', 'playground', 'garden-moved'], ['malign.tech', 'playground', 'teens'],
@@ -376,7 +394,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   assert.equal(worker.statusCode, 200);
   assert.equal(worker.headers['content-security-policy'], "default-src 'none'; connect-src 'self'");
   assert.equal(worker.headers['cache-control'], 'no-cache');
-  for (const path of ['/', '/passport.html', '/de/passport.html', '/offline.js']) {
+  for (const path of ['/', '/family.html', '/de/family.html', '/offline.js']) {
     assert.match((await send(new URL('https://malign.io' + path))).headers['content-security-policy'], /^default-src 'self';.* connect-src 'none';/, path);
   }
   assert.equal((await send(new URL('https://malign.me/sw.js'))).statusCode, 404);

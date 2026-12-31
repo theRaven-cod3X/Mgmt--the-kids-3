@@ -1,12 +1,12 @@
-// Pip's passport without a connection. This worker keeps a closed set of malign.io's own public files, the same for
-// everybody, in this browser. It never reads the passport, and it only asks malign.io for those files: nothing about
-// the visitor is sent. offline.js starts it, and only for somebody who opens or has a passport.
+// Pip's passport without a connection. This worker keeps a closed set of its own site's public files, the same for
+// everybody, in this browser: on malign.io the pages of Mars, on malign.me/makers/ the passport and its neighbours. It
+// never reads the passport, and it only asks its own site for those files: nothing about the visitor is sent. offline.js starts it, and only for somebody who opens or has a passport.
 // The network comes first, so a visitor who is online always sees today's pages.
 /// <reference path="../public/types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = '45b4043bb83b9904';
+const VERSION = '4ca7d23b28985839';
 const SHELL = [
   'alignment.js', 'arcade.css', 'arcade.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css',
   'crossroads.css', 'crossroads.js', 'doorstep.js', 'family-balance.js', 'family-round.js', 'family.css',
@@ -15,26 +15,40 @@ const SHELL = [
   'journey-now.js', 'journey.css', 'journey.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js',
   'music.css', 'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js',
   'passport-badges.js', 'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js',
-  'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport.css', 'passport.html', 'passport.js',
-  'pip-help.css', 'pip-help.js', 'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'screens.js',
-  'season.js', 'shell.css', 'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js',
-  'tour-toys.js', 'tour.css', 'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js',
-  'zodiac.css',
+  'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html',
+  'passport-trip.js', 'passport.css', 'passport.html', 'passport.js', 'pip-help.css', 'pip-help.js',
+  'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'screens.js', 'season.js', 'shell.css', 'shell.js',
+  'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js', 'tour-toys.js', 'tour.css', 'tour.js',
+  'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js', 'zodiac.css',
 ];
+const HOME = [
+  'artists.css', 'artists.html', 'artists.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css',
+  'film-art.js', 'flags.js', 'flight.svg', 'fredoka.woff2', 'heroes.css', 'heroes.html', 'heroes.js',
+  'journey.css', 'music.css', 'music.html', 'music.js', 'navigation.js', 'nunito.woff2', 'offline.js',
+  'passport-badges.js', 'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js',
+  'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html',
+  'passport-trip.js', 'passport.css', 'passport.html', 'passport.js', 'pip-help.js', 'ring.svg', 'screens.js',
+  'season.js', 'shell.css', 'shell.js', 'site-words.js', 'tour-kit.js', 'wolf.svg', 'zodiac-calendar.js',
+  'zodiac-wheel.js',
+];
+// The passport and its neighbours moved to malign.me/makers/. malign.io forwards their addresses there, and then it keeps no copy.
+const MOVED = /^\/(?:passport|music|heroes)\.html$/, AWAY = 'https://malign.me/makers';
+const BASE = scope.location.pathname.startsWith('/makers/') ? '/makers' : '';
 const NAME = 'pip-passport-', CACHE = NAME + VERSION;
 // One language is a big file, so only the ones used on this device are kept.
-const LANGUAGE = /^\/words-[a-z]{2}\.js$/;
+const LANGUAGE = BASE ? /^\/makers\/words-[a-z]{2}\.js$/ : /^\/words-[a-z]{2}\.js$/;
 // The languages an address can start with, as in flags.js. /de/passport.html is the same file as /passport.html.
 const ADDRESS = /^\/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)(?=\/)/;
-const files = new Set(['/', ...SHELL.map((file) => '/' + file)]);
+const files = new Set(BASE ? HOME.map((file) => BASE + '/' + file) : ['/', ...SHELL.map((file) => '/' + file)]);
 
 /** @param {Response} response */
 const publicFile = (response) => response.ok && response.type === 'basic' && !response.redirected && response.status !== 206 &&
   !/\b(?:no-store|private)\b/i.test(response.headers.get('cache-control') || '');
 
-/** Ask malign.io for one of its files and keep it. @param {Cache} cache @param {string} path */
+/** Ask the site for one of its files and keep it. @param {Cache} cache @param {string} path */
 async function keep(cache, path) {
-  const file = await fetch(path, { cache: 'reload', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
+  const file = await fetch(path, { cache: 'reload', credentials: 'omit', redirect: 'manual', referrerPolicy: 'no-referrer' });
+  if (!BASE && file.type === 'opaqueredirect' && MOVED.test(path)) return;
   if (!publicFile(file)) throw new Error('A public file of the passport is unavailable.');
   await cache.put(path, file);
 }
@@ -73,7 +87,7 @@ scope.addEventListener('activate', (event) => {
 
 // A first visit loaded its language before this worker was there, so the page names it once (offline.js).
 scope.addEventListener('message', (event) => {
-  const path = `/words-${event.data}.js`;
+  const path = `${BASE}/words-${event.data}.js`;
   if (typeof event.data !== 'string' || !LANGUAGE.test(path)) return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
@@ -92,7 +106,7 @@ scope.addEventListener('fetch', (event) => {
       // Checked with the server every time, so that a file changed today is not taken from the browser's own cache.
       fresh = await fetch(request, { cache: 'no-cache' });
     } catch {
-      return (await (await caches.open(CACHE)).match(path)) || Response.error();
+      return (await (await caches.open(CACHE)).match(path)) || (!BASE && MOVED.test(path) ? Response.redirect(AWAY + path + url.search) : Response.error());
     }
     // The files of the list are kept together, once for each version, so an offline page never mixes two versions.
     if (language && !url.search && path === url.pathname && publicFile(fresh)) {
