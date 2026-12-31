@@ -102,3 +102,20 @@ test('the small games wear the colours of the place they open in', () => {
   assert.match(css, /\.kids :is\(\.youth-game, \.yg-card\)/);
   assert.doesNotMatch(css, /border-radius: (?!0)/);
 });
+
+test('one page melts into the next in under a quarter of a second, never with reduced motion or behind a flight', () => {
+  for (const sheet of ['crossroads/shell.css', 'playground/shell.css', 'public/lands.css']) {
+    const css = read(sheet), from = css.indexOf('@media screen and (prefers-reduced-motion: no-preference) {\n  @view-transition { navigation: auto; }');
+    assert.ok(from > 0, sheet);
+    assert.equal(css.split('@view-transition').length, 2, sheet + ' asks for it once, inside that rule');
+    const block = css.slice(from, css.indexOf('\n}', from));
+    for (const [, seconds] of block.matchAll(/animation-duration: (\.\d+)s/g)) assert.ok(Number(seconds) < .25, sheet);
+    assert.match(block, /:root:is\(\.slow, \.calm, \.large\) \{ view-transition-name: none; \}/, sheet + ' holds nothing in Bigger and slower');
+    for (const line of block.split('\n').filter(l => l.includes('view-transition-name: pip-'))) assert.match(line, /:not\(\.vn-warping, \.vn-arriving/, sheet);
+  }
+  for (const script of ['public/boot.js', 'crossroads/shell.js', 'playground/shell.js']) {
+    assert.match(read(script), /'pageswap'[\s\S]{0,300}get\('slow'\) === '1'\)\) event\.viewTransition\?\.skipTransition\(\)/, script + ' keeps Bigger and slower still');
+  }
+  // A Christmas sheet still loading at the first picture would call the change off, so it is put on after it.
+  assert.match(read('crossroads/shell.js'), /rel: 'preload', as: 'style', href: new URL\('christmas\.css'/);
+});

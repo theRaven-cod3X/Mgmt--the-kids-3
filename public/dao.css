@@ -451,10 +451,10 @@ select { width:100%; min-width:0; font:inherit; border:1px solid var(--muted);bo
 @media (prefers-color-scheme: light) {
   .side { color: #35173F; background: linear-gradient(160deg, #FFE9CC, #f6efdf 66%, #FFE9CC); border-inline-end: 2px solid #EBCBA4; }
   .side a:hover { background: #1E234412; }
-  .side .brand { color: #35173F; border-bottom-color: #1E234424; }
+  .side .brand { color: var(--pl-word); border-bottom-color: #1E234424; }
   .side span { color: #634A62; }
   .side nav a[aria-current] { color: #35173F; background: #ffdb97; box-shadow: inset 3px 0 #e39b1c; }
-  .side .return { color: #8a5a00; }
+  .side .return { color: var(--pl-hue); }
   #browse:not([hidden]) { color: #35173F; background: #ffffff; border-color: #1E234450; }
   #sections span { border-top-color: #1E23442e; }
 }

@@ -166,6 +166,9 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 - **A turn has a direction.** `turnPage()` with `head('back' | 'forward' | 'jump')`: a slide in the direction of
   travel, a fade for a jump, **never longer than a quarter of a second**. On Pip's sites the heroes, muses and patrons
   turn like a book with the arrow keys or a swipe (`shell.js`, `public/turn.js`), mirrored in right-to-left languages.
+- **From page to page on one site** the bars stay and the page between them melts into the next in .2 s (`@view-transition` in
+  `scripts/lands.css`, which writes it to every site). Two things on one page must never share a `view-transition-name`, and a
+  stylesheet a script adds must wait for the first picture (`snowfall` in `shell.js`): either one calls the change off.
 - **One question a screen, and choosing is not going.** Answers are picture cards or four squares; going on is only
   ever the bar's arrows. Never put a *Next* or *Continue* button inside a page again.
 - **Calm mode.** Everything honours `prefers-reduced-motion`: no opening, no flight (the link just opens), no rolling
