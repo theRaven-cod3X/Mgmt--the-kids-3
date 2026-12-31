@@ -6,8 +6,9 @@
 import { S, glow, hills, house, pip, puppyHead, sheet, sky } from './film-art.js';
 import { SCALE, cheer, heart, make, tone } from './tour-kit.js';
 import { INK, openChoices, patternOf, pilotPattern } from './passport-pattern.js';
-import { forget, keptPassport, keptTrip } from './passport-store.js';
+import { forget, keptKnock, keptPassport, keptTrip } from './passport-store.js';
 import { HOME, tripStart } from './navigation.js';
+import { BEATS, has, playKnock } from './knock.js';
 
 const WIDE = 960, HIGH = 420, LAYERS = 10, PACE = 240;
 const NIGHT = ['#0a1130', '#101a45', '#18265c', '#223472', '#314785', '#4a6199', '#6f86b5'];
@@ -81,6 +82,12 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
   note.setAttribute('role', 'status');
   glass.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (print)), hint);
   let grown = 0, timer = 0, held = false;
+  // The knock that the pilot taught Pip at his door: once the print is ready, Pip knocks it on the window.
+  const knock = keptKnock(), lamps = make('div', 'bye-knock');
+  let wait = 0, hush = () => {};
+  lamps.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < BEATS; i++) lamps.append(make('i', has(knock, i) ? 'on' : ''));
+  const quiet = () => { clearTimeout(wait); hush(); };
   function paint() { layers.forEach((layer) => layer.classList.toggle('on', Number(/** @type {SVGElement} */ (layer).style.getPropertyValue('--turn')) < grown)); }
   function rest() { clearInterval(timer); timer = 0; }
   function whole() {
@@ -98,6 +105,7 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
     glass.setAttribute('aria-label', 'Your print is ready. It grew from what you played.');
     note.textContent = 'Your print is ready. It grew from what you played.';
     cheer();
+    if (knock) wait = window.setTimeout(() => { hush = playKnock(knock, (beat) => [...lamps.children].forEach((lamp, i) => lamp.classList.toggle('now', i === beat))); }, 900);
   }
   function grow() {
     if (grown >= LAYERS) return;
@@ -135,11 +143,12 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
   });
   leave.addEventListener('click', sure);
   acts.append(stay, save, leave);
-  const all = [scene, said, ...(played.some(Boolean) ? [make('p', 'bye-lit', 'A window is lit for everything you played on this visit.')] : []), glass, note, acts];
+  const all = [scene, said, ...(played.some(Boolean) ? [make('p', 'bye-lit', 'A window is lit for everything you played on this visit.')] : []), glass, note, ...(knock ? [lamps] : []), acts];
 
   /** @param {string} heading @param {string} words @param {...HTMLElement} buttons */
   function say(heading, words, ...buttons) {
     rest();
+    quiet();
     const row = make('div', 'tour-acts bye-acts');
     row.append(...buttons);
     title.textContent = heading;
@@ -169,7 +178,7 @@ export function openGoodbye(root, { played, stamps, gifts, still, signal }) {
   body.append(...all);
   dialog.append(head, body);
   dialog.addEventListener('cancel', (event) => event.stopPropagation()); // Escape closes the goodbye, not the landing
-  dialog.addEventListener('close', () => { rest(); dialog.remove(); }, { once: true });
+  dialog.addEventListener('close', () => { rest(); quiet(); dialog.remove(); }, { once: true });
   signal.addEventListener('abort', () => { if (dialog.open) dialog.close(); }, { once: true });
   root.append(dialog);
   dialog.showModal();

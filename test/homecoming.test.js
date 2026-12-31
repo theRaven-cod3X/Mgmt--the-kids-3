@@ -64,3 +64,41 @@ test('the goodbye comes only when asked, leaving is as easy as staying, and noth
   for (const text of words) assert.ok(code.includes(text), text);
   assert.doesNotMatch(words.join(' '), /come back|tomorrow|miss you|sad/i);
 });
+
+test('a knock keeps eight beats and never the moment of a tap, and it opens nothing', async () => {
+  const { BEAT, BEATS, beatOf } = await import('../crossroads/knock.js');
+  assert.deepEqual([0, BEAT * .4, BEAT * .6, BEAT * 7.9, -5].map(beatOf), [0, 0, 1, BEATS - 1, 0]);
+  const door = read('crossroads/pip-door.js'), all = door + read('crossroads/knock.js') + read('crossroads/door-words.js');
+  assert.doesNotMatch(all, /localStorage|sessionStorage|fetch\(|XMLHttp|sendBeacon|pressure|clientX|clientY|radiusX|touches/);
+  assert.equal([...door.matchAll(/performance\.now/g)].length, 1);
+  assert.match(door, /knockKept\(knock\)/);
+  assert.doesNotMatch(read('crossroads/passport-store.js') + read('crossroads/passport-core.js'), /weather/i, 'a feeling is never kept');
+  for (const file of ['passport-pattern.js', 'navigation.js', 'passport-desk.js']) assert.doesNotMatch(read('crossroads/' + file), /\.knock\b/, file);
+});
+
+test('Pip answers at his door in every language of the doorstep, and never asks for a feeling', async () => {
+  const { DOOR_LANGUAGES, WEATHERS, answerTo, nameOf } = await import('../crossroads/door-words.js'), { GREETINGS } = await import('../crossroads/doorstep.js');
+  assert.deepEqual([...DOOR_LANGUAGES].sort(), Object.keys(GREETINGS).sort());
+  const kinds = /** @type {const} */ ([...WEATHERS, 'knock']);
+  for (const code of DOOR_LANGUAGES) {
+    const words = kinds.flatMap((what) => [nameOf(code, what), answerTo(code, what)]);
+    assert.ok(words.every((word) => word && word.length < 34), code);
+    assert.equal(new Set(words).size, 10, code);
+    if (code !== 'en') assert.ok(kinds.every((what) => answerTo(code, what) !== answerTo('en', what)), code);
+  }
+});
+
+test('the knock lives in the passport and nowhere else', async () => {
+  const { forget, keepPassport, keptKnock, knockKept } = await import('../crossroads/passport-store.js'), { newPassport, safePassport } = await import('../crossroads/passport-core.js');
+  const kept = new Map(), device = { getItem: (/** @type {string} */ k) => kept.get(k) ?? null, setItem(/** @type {string} */ k, /** @type {string} */ v) { kept.set(k, v); }, removeItem(/** @type {string} */ k) { kept.delete(k); } };
+  assert.equal(knockKept(11, device), false);
+  assert.equal(kept.size, 0, 'without a passport nothing is kept');
+  const passport = newPassport({ lang: 'en', age: 'kids', name: [1, 2] });
+  keepPassport(passport, { salt: 'a'.repeat(32), lock: 'b'.repeat(64) }, device);
+  assert.equal(keptKnock(device), 0);
+  assert.ok(knockKept(11, device));
+  assert.equal(keptKnock(device), 11);
+  for (const bad of [-1, 256, 1.5, '7', null]) assert.equal(safePassport({ ...passport, knock: bad })?.knock, 0);
+  forget(device);
+  assert.deepEqual([keptKnock(device), kept.size], [0, 0]);
+});
