@@ -7,11 +7,13 @@ import { addressLanguage, inLanguage } from './flags.js';
 import { doorstep, write } from './doorstep.js';
 import { answerTo } from './door-words.js';
 import { pipDoor } from './pip-door.js';
-import { keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { playTune } from './knock.js';
+import { keepAge, keptAge, keptPassport, keptPilots, keptTune } from './passport-store.js';
 import { passportSteps, starsOf } from './passport-steps.js';
 import { openDesk } from './passport-desk.js';
 import { ageToTrust, nameWords } from './passport-core.js';
 import { showStarAnimal } from './star-animal.js';
+import { isBirthday } from './party-day.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
@@ -71,6 +73,8 @@ const skip=$('skip'), atHome=$('doorstep'), greeting=$('welcome');
 const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
+// On Pip's birthday his house has lights, and the first screen invites to the party (party.html).
+if (isBirthday()) { document.body.classList.add('birthday'); $('party-way').hidden=false; }
 // Pip greets by the visitor's own clock. The page's Hello stays from late evening until morning, and without scripts.
 const HELLOS = { morning: 'Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
   afternoon: 'Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
@@ -89,6 +93,8 @@ const icons = [
 let current=-1, waiting=-1, built=false, offered=false, dated=false, wanted=false, fresh=false, frame=0, timer=0, generation=0;
 /** @type {(() => void) | undefined} */
 let stopRound;
+/** Quiets the pilot's own melody, which plays from the countdown to the lift-off. */
+let hush = () => {};
 /** Quiets Pip's greeting. @type {(() => void) | undefined} */
 let closeDoor;
 /** Pip's questions before the flight, while they are open. @type {AbortController | undefined} */
@@ -202,6 +208,7 @@ function stop() {
   cancelAnimationFrame(frame);
   clearTimeout(timer);
   pad.count(0);
+  hush();
   asking?.abort();
   asking=undefined;
   stopRound?.();
@@ -293,6 +300,7 @@ function launch(index) {
   const id=generation;
   pad.start(index);
   if (calm()) { game(); return; }
+  hush=playTune(keptTune());
   // The launch happens at the top of the page: keep the rocket and its countdown in view.
   skip.focus({preventScroll:true});
   scrollTo({top:0,behavior:'instant'});

@@ -236,3 +236,35 @@ body.rv.has-shell[data-page="heroes"] .j-main :is(.h-start, .h-arrow, .h-also a)
   clip-path: none;
   border-radius: var(--vn-button);
 }
+
+/* ---------- Two small games: who left this light (muses.html) and the hearts (heroes.html) ---------- */
+.h-play:not([hidden]) { max-width: 640px; margin: 18px auto 26px; padding: 18px 16px; border-radius: 20px; background: radial-gradient(circle at 50% 30%, #2d3777, #131a45 72%); color: #FFF9EC; text-align: center; }
+body.rv.rv .h-play > :is(h2, p) { margin: 0 0 8px; color: #FFF9EC; }
+.h-play [hidden] { display: none !important; }
+body.rv.rv .h-play > .h-said { min-height: 1.6em; margin: 16px 0 0; }
+body.rv.rv .h-play .h-clue { color: #FFCE63; }
+.h-acts, .h-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.h-names { display: grid; grid-template-columns: 1fr 1fr; }
+body.rv.rv .h-play :is(.h-acts, .h-names) > * { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 16px; border: 2px solid #8794cf; border-radius: 12px; background: #1d2659; color: #FFF9EC; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+body.rv.rv .h-play .h-names > :disabled { opacity: .5; cursor: default; }
+body.rv.rv .h-play .h-names > .yes { opacity: 1; border-color: #7DE8BD; background: #1c5a4a; }
+body.rv.rv .h-play .h-acts > .go { border-color: #7DE8BD; background: #7DE8BD; color: #10264A; }
+.h-light { width: min(220px, 56vw); margin: 8px auto; }
+.h-light rect { transition: opacity .5s; }
+.h-art.h-glow rect { animation: none; }
+.h-light rect.dark { opacity: .07; fill: #8794cf; }
+.h-post { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; direction: ltr; }
+body.rv.rv .h-post .h-stop { position: relative; min-width: 0; min-height: 48px; padding: 6px; border: 2px solid #56639f; border-radius: 14px; background: #0f1539; clip-path: none; cursor: pointer; }
+body.rv.rv .h-post .h-stop[aria-pressed="true"] { border-color: #FF7F98; cursor: default; }
+body.rv.rv.rv .h-post .h-stop > svg { display: block; width: 100%; min-width: 0; max-width: 88px; height: auto; margin: auto; padding: 0; background: none; }
+.h-mark { position: absolute; inset-block-end: -6px; inset-inline-end: -4px; width: 26px; opacity: 0; transition: opacity .3s .3s; }
+.h-stop[aria-pressed="true"] .h-mark { opacity: 1; }
+.h-post .tour-bit { position: absolute; z-index: 3; width: 22px; pointer-events: none; animation: h-fly .9s ease-out both; }
+.h-post .tour-bit svg { display: block; width: 100%; }
+@keyframes h-fly { to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); } }
+.h-home { position: relative; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+.h-pip { position: relative; display: block; width: min(56px, 90%); transition: transform .45s cubic-bezier(.3, .8, .4, 1); }
+.h-pip svg:last-child { position: absolute; inset-block-end: -4px; inset-inline-start: 50%; width: 45%; }
+.h-play :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .h-pip, .h-mark, .h-light rect { transition: none; } }
+.vn-larger .h-pip { transition: none; }

@@ -598,6 +598,10 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - The server script runs only by hand, so a release can meet an older list. That is why `home-print.js` is a script of its own in `passport.html` that calls `passport.js` with an event, and the button stays hidden without it (`import()` is forbidden by a test); the passport itself still opens.
 - Open: the owner's yes to the five sentences, native readers for 34 languages, Safari, Firefox and real phones.
 
+## The birthday party (31 Dec 2026)
+- `party.html` is a page of its own, because the map, the offline copy and the language addresses then work by themselves. `film-art.js` has the family's room; `lights` and `parcel` are now exported from `homecoming-art.js`.
+- The map hides the party's stop before 1 January 2027 by the visitor's clock, so a release the day before shows nothing.
+- Open: the owner's yes to the eleven sentences, native readers for 34 languages, Safari, Firefox and real phones.
 ## Pip on the home screen and the speakers' page (31 Dec 2026)
 - `install.js` is a script of its own that `shell.js` adds, for the same reason as `home-print.js`: an older server list leaves the menu as it was. It also adds the manifest link, so no page names a manifest in its HTML.
 - `node scripts/check-words.mjs <commit> "<round>"` writes the next round for `check-words.html`. Do it after fixes or many new sentences. Round 1 counts from 8d875a2.
