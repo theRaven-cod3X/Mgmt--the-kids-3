@@ -27,14 +27,14 @@ const present = (paper, ribbon, w = 48, h = 40) => sheet(4).rect(-w / 2, -h, w, 
   .shape([0, -h, -18, -h - 16, -22, -h - 4], ribbon).shape([0, -h, 18, -h - 16, 22, -h - 4], ribbon).svg(true);
 const PAPER = [['#ff5f7e', '#ffe9b0'], ['#3fc1cf', '#fff1dc'], ['#ffd166', '#d9487d'], ['#8a5fd0', '#7fe9d8'], ['#58c47c', '#ff6b6b'], ['#ff9a4d', '#fff1dc'], ['#4fa8e8', '#ffd166']];
 /** @param {number} n */
-const parcel = n => present(PAPER[n % 7][0], PAPER[n % 7][1], n % 3 === 1 ? 40 : 48, n % 2 ? 32 : 44);
+export const parcel = n => present(PAPER[n % 7][0], PAPER[n % 7][1], n % 3 === 1 ? 40 : 48, n % 2 ? 32 : 44);
 
 /** Pip's red hat, for his head at the size pip(2.5) or pip(4) draws it. @param {number} size */
 const hat = size => sheet(size).shape([-30, -26, 30, -26, 22, -48, 40, -64, 4, -68, -18, -52], '#e0304f').shape([22, -48, 40, -64, 4, -68, 14, -52], '#b91f40')
   .rect(-34, -32, 68, 10, '#fff').disc(42, -60, 9, 9, '#fff').svg(true);
 
 /** A string of small lights. @param {number} from @param {number} to @param {number} y @param {number} sag @param {number} count */
-function lights(from, to, y, sag, count) {
+export function lights(from, to, y, sag, count) {
   const wire = sheet(4), at = (/** @type {number} */ t) => y + sag * (1 - (2 * (t * 3 % 1) - 1) ** 2);
   for (let i = 0; i <= 160; i++) wire.rect(from + (to - from) * i / 160, at(i / 160), 6, 4, '#173a34');
   return wire.svg() + draw(count, i => {

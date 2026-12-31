@@ -56,6 +56,7 @@ function currentStop() {
   if (bookshop) return ['Pip’s bookshop', '', '📚'];
   if (cls.contains('shop')) return [native ? 'Pip’s idea box' : 'Pip’s shop', 'https://malign.shop', '🛍️'];
   if (cls.contains('community')) return ['Pip’s community', '', '💬'];
+  if (page === '/party.html') return ['Pip’s birthday party', 'https://malign.io/party.html', '🎂'];
   if (page === '/rooftop.html') return ['Pip’s rooftop', 'https://malign.io/rooftop.html', '🌇'];
   if (family) return ['Balanced Family', FAMILY, '💞'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];

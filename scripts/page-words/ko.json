@@ -2694,5 +2694,16 @@
  "Every pilot on this device has a ring in this house. Tap yours.": "이 기기의 조종사는 모두 이 집에 고리가 하나씩 있어요. 내 고리를 눌러 보세요.",
  "Everybody is home!": "모두 집에 왔어요!",
  "Save our picture": "우리 그림 저장하기",
- "The picture you save has no names and no animals.": "저장한 그림에는 이름도 동물도 없습니다."
+ "The picture you save has no names and no animals.": "저장한 그림에는 이름도 동물도 없습니다.",
+ "Pip’s birthday party": "Pip의 생일 파티",
+ "Blow out the candles on a cake of living squares": "살아 있는 네모로 만든 케이크의 촛불을 꺼 봐",
+ "It is Pip’s birthday. Come to the party!": "오늘은 Pip의 생일이야. 파티에 놀러 와!",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "내 게임과 나는 같은 날 태어났어. 2027년 1월 1일이야. Bonnie가 살아 있는 네모로 케이크를 구워 줬어.",
+ "Birthday cake": "생일 케이크",
+ "Tap the cake and its squares wake up.": "케이크를 탭하면 네모들이 깨어나.",
+ "Light the candles again": "촛불 다시 켜기",
+ "Seven candles for one wish. Tap each one to blow it out.": "소원 하나에 초 일곱 개. 하나씩 탭해서 꺼 봐.",
+ "Candles left: {0}": "남은 초: {0}",
+ "Candle {0}": "초 {0}",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "우리 모두 생일 축하해! 소원 빌었어? 나한테 말하지 않아도 돼."
 }

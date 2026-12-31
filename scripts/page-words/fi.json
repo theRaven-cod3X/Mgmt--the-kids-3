@@ -2694,5 +2694,16 @@
  "Every pilot on this device has a ring in this house. Tap yours.": "Jokaisella tämän laitteen pilotilla on rengas tässä talossa. Napauta omaasi.",
  "Everybody is home!": "Kaikki ovat kotona!",
  "Save our picture": "Tallenna kuvamme",
- "The picture you save has no names and no animals.": "Tallennetussa kuvassa ei ole nimiä eikä eläimiä."
+ "The picture you save has no names and no animals.": "Tallennetussa kuvassa ei ole nimiä eikä eläimiä.",
+ "Pip’s birthday party": "Pipin syntymäpäiväjuhlat",
+ "Blow out the candles on a cake of living squares": "Puhalla kynttilät elävistä ruuduista tehdyssä kakussa",
+ "It is Pip’s birthday. Come to the party!": "Pipillä on syntymäpäivä. Tule juhliin!",
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": "Pelini ja minä synnyimme samana päivänä: 1. tammikuuta 2027. Bonnie leipoi meille kakun elävistä ruuduista.",
+ "Birthday cake": "Syntymäpäiväkakku",
+ "Tap the cake and its squares wake up.": "Napauta kakkua, niin sen ruudut heräävät.",
+ "Light the candles again": "Sytytä kynttilät uudelleen",
+ "Seven candles for one wish. Tap each one to blow it out.": "Seitsemän kynttilää yhtä toivetta varten. Napauta jokaista, niin se sammuu.",
+ "Candles left: {0}": "Kynttilöitä jäljellä: {0}",
+ "Candle {0}": "Kynttilä {0}",
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": "Hyvää syntymäpäivää meille kaikille! Toivoitko jotain? Sinun ei tarvitse kertoa sitä minulle."
 }

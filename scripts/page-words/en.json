@@ -10221,5 +10221,43 @@
  ],
  "The picture you save has no names and no animals.": [
   "crossroads/home-print.js"
+ ],
+ "Pip’s birthday party": [
+  "crossroads/map.html",
+  "crossroads/navigation.js",
+  "crossroads/party.html",
+  "crossroads/shell.js",
+  "playground/navigation.js",
+  "playground/shell.js"
+ ],
+ "Blow out the candles on a cake of living squares": [
+  "crossroads/map.html"
+ ],
+ "It is Pip’s birthday. Come to the party!": [
+  "crossroads/index.html"
+ ],
+ "My game and I were born on the same day: 1 January 2027. Bonnie baked us a cake of living squares.": [
+  "crossroads/party.html"
+ ],
+ "Birthday cake": [
+  "crossroads/party.html"
+ ],
+ "Tap the cake and its squares wake up.": [
+  "crossroads/party.html"
+ ],
+ "Light the candles again": [
+  "crossroads/party.html"
+ ],
+ "Seven candles for one wish. Tap each one to blow it out.": [
+  "crossroads/party.js"
+ ],
+ "Candles left: {0}": [
+  "crossroads/party.js"
+ ],
+ "Candle {0}": [
+  "crossroads/party.js"
+ ],
+ "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": [
+  "crossroads/party.js"
  ]
 }
