@@ -1,0 +1,46 @@
+/* Pip's birthday party (party.js): Bonnie's room in the film's squares, and the cake in front of it. */
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+body[data-page="party"] .j-main { max-width: 720px; margin: auto; text-align: center; overflow-wrap: anywhere; }
+body.rv.rv[data-page="party"] h1 { font-size: clamp(1.7rem, 8vw, 3.2rem); text-wrap: balance; }
+body[data-page="party"] .lead { margin: 6px auto 12px; max-width: 34em; font-weight: 700; }
+.party-room { overflow: hidden; border-radius: var(--vn-radius); }
+.party-room svg { display: block; width: 100%; height: auto; filter: brightness(.6) saturate(.85); }
+.party-on .party-room svg { filter: none; }
+#party-said { min-height: 3em; margin: 10px auto 0; max-width: 30em; font-weight: 800; font-size: 1.1rem; line-height: 1.4; }
+.cake { position: relative; direction: ltr; width: min(100%, 440px, max(280px, 39vh)); margin: 0 auto; }
+.cake > svg { display: block; width: 100%; height: auto; overflow: visible; cursor: pointer; touch-action: manipulation; }
+.cake .top { fill: #e26a93; }
+.cake .low { fill: #8a5fd0; }
+.cake .top.on { fill: #fff3c8; }
+.cake .low.on { fill: #ffd166; }
+.cake .dish { fill: #cfdafa; }
+body[data-page="party"] .cake .candle { position: absolute; width: 14.28%; height: 30%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; clip-path: none; cursor: pointer; touch-action: manipulation; }
+body[data-page="party"] .cake .candle:focus-visible { outline: 3px solid currentColor; outline-offset: -2px; }
+.candle svg { display: block; width: 100%; height: 100%; }
+.candle .smoke, .candle.out .lit { opacity: 0; }
+.party-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 16px; }
+.party-acts :is(a, button) { display: inline-flex; align-items: center; min-height: 48px; }
+.party-acts [hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .party-room svg { transition: filter 1.4s; }
+  body:not(.vn-larger) .candle .lit { transform-origin: 15px 21px; animation: party-light 1.3s ease-in-out infinite alternate; }
+  body:not(.vn-larger) .candle:nth-child(odd) .lit { animation-delay: -.6s; }
+  body:not(.vn-larger) .candle.out .lit { animation: none; }
+  body:not(.vn-larger) .candle.out .smoke { animation: party-smoke 1.4s ease-out; }
+}
+@keyframes party-light { from { transform: scale(.92, .86); } to { transform: scale(1.06, 1.1); } }
+@keyframes party-smoke { from { opacity: .9; transform: translateY(6px); } to { opacity: 0; transform: translateY(-8px); } }
+/* On a short phone the picture keeps its lower half, so that the candles are on the first screen. */
+@media (max-height: 740px) and (max-width: 59.99em) { .party-room { height: 120px; display: flex; align-items: flex-end; } }
+@media (min-width: 60em), (orientation: landscape) and (max-height: 500px) {
+  body.rv.rv[data-page="party"] .j-page { max-width: 1120px; }
+  body.rv.rv[data-page="party"] .j-main { max-width: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 32px; }
+  body[data-page="party"] .j-main > * { grid-column: 2; }
+  body[data-page="party"] .j-main > :is(.vn-crumbs, .j-top, .j-foot) { grid-column: 1 / -1; }
+  body[data-page="party"] .j-main > .party-room { grid-column: 1; grid-row: 2 / span 6; align-self: start; height: auto; display: block; }
+}
+/* The stars that fly when the last candle is out (burst in tour-kit.js). */
+.cake .tour-bit { position: absolute; width: 22px; pointer-events: none; animation: party-star 1.1s ease-out forwards; }
+.cake .tour-bit svg { display: block; width: 100%; height: auto; }
+@keyframes party-star { to { transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); opacity: 0; } }

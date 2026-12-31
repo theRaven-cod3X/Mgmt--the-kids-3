@@ -2,8 +2,11 @@
 // document, including the routes through Mars. The map never opens a destination for you.
 import { seasonLine } from './season.js';
 import { viewFor } from './navigation.js';
+import { partyOpen } from './party-day.js';
 
 /** @type {HTMLElement} */ (document.getElementById('season')).textContent = seasonLine();
+// The first party begins on Pip's birthday, and its door stays on the map from then on.
+/** @type {HTMLElement} */ (document.getElementById('party-stop')).hidden = !partyOpen();
 const islands = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.m-island')]);
 const picks = /** @type {HTMLAnchorElement[]} */ ([...document.querySelectorAll('.m-pick a')]);
 
