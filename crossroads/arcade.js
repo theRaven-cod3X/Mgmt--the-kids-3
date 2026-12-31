@@ -141,7 +141,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     if (assisted) { touchdown(); return; }
     const {x,y}=run.state, start=performance.now();
     const from={x:width-88+run.state.progress*28, y:123-run.state.progress*21, k:.37+run.state.progress*.52};
-    radio.textContent=won?'Earth ahead! Pip is coming in to land.':'Pip spots a soft hill. “Hold on to your antennae!”';
+    radio.textContent=won?'The light is close! Pip is coming in to land.':'Pip spots a soft hill. “Hold on to your antennae!”';
     $('shield').style.opacity='0';
     function dive(/** @type {number} */ now) {
       const t=Math.min(1,Math.max(0,(now-start)/1300)), near=t*t*(3-2*t), k=from.k+near*near*5;
