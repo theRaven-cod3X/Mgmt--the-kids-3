@@ -120,6 +120,14 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, has
     await row.locator('[data-weather=cloud]').tap();
     await page.clock.runFor(300);
     assert.equal(await bubble.innerText(), hello);
+    // An answer that was still showing does not leave the next greeting in English.
+    await row.locator('[data-weather=rain]').tap();
+    await page.locator('#welcome-build').tap();
+    await page.locator('#workshop').waitFor();
+    await page.goBack();
+    await bubble.waitFor();
+    await page.clock.runFor(300);
+    assert.equal(await bubble.innerText(), hello);
     await done();
   };
   const fits = (/** @type {{ width: number, height: number }} */ viewport) => async () => { // every answer in every language, on one line

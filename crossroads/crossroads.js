@@ -159,6 +159,8 @@ function stage(/** @type {number} */ n) {
 function welcome() {
   const kept=keptPassport();
   if (!kept) return false;
+  // Pip's last answer at the door was in one language already; the greeting is the page's to translate.
+  for (const name of ['translate','lang','dir','style']) $('welcome-back').removeAttribute(name);
   $('welcome-back').textContent=`Welcome back, ${nameWords(kept.passport.name)}!`;
   $('welcome-crew').hidden=keptPilots().pilots.length<2;
   return true;
@@ -170,7 +172,6 @@ function knownDoor() {
     bubble.setAttribute('aria-live','polite');
     bubble.style.minHeight ||= bubble.offsetHeight+'px'; // a shorter answer moves nothing under a finger
     if (what) { bubble.translate=false; write(bubble,answerTo(language,what),language); return; }
-    for (const name of ['translate','lang','dir']) bubble.removeAttribute(name);
     welcome();
   } }).close;
 }
