@@ -186,6 +186,8 @@ export function destination(to) {
   switch (at) {
     case '/rooftop.html': return 'Pip’s rooftop';
     case '/family.html': return 'Balanced Family';
+    case '/game-night.html': return 'Family game night';
+    case '/classroom.html': return 'Pip in the classroom';
     case '/music.html': return 'Heart and Soul';
     case '/artists.html': return 'To the artists';
     case '/roadmap.html': return 'Pip’s journey';
@@ -239,6 +241,7 @@ const pictures = new Map([
   ['Pip’s journey', '🧭'], ['Pip’s map', '🗺️'], ['Pip’s community', '💬'],
   ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'],
   ['Heart and Soul', '🎵'], ['To the artists', '🎵'], ['Music for SAUL', '🎵'], ['Pip’s little books', '📚'], ['Balanced Family', '💞'],
+  ['Family game night', '🎲'], ['Pip in the classroom', '🏫'],
   ['Roadmap', '🧭'], ['Raven map', '🗺️'], ['About the author', '🪶'],
 ]);
 

@@ -58,6 +58,8 @@ function currentStop() {
   if (cls.contains('community')) return ['Pip’s community', '', '💬'];
   if (page === '/rooftop.html') return ['Pip’s rooftop', 'https://malign.io/rooftop.html', '🌇'];
   if (family) return ['Balanced Family', FAMILY, '💞'];
+  if (page === '/game-night.html') return ['Family game night', 'https://malign.io/game-night.html', '🎲'];
+  if (page === '/classroom.html') return ['Pip in the classroom', 'https://malign.io/classroom.html', '🏫'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.me/makers/muses.html', '✨'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', GALLERY, '⭐'];

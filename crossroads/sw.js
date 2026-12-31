@@ -6,17 +6,18 @@
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = '9c37edfbccd24914';
+const VERSION = '5fbdc58a42df41bd';
 const SHELL = [
   'alignment.js', 'arcade.css', 'arcade.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',
   'bazi-keep.js', 'bazi-places.js', 'bazi-roadmap.js', 'bazi-signs.js', 'bazi-sun.js', 'bazi-time.js', 'bazi.css',
-  'bazi.html', 'bazi.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css', 'crossroads.css',
-  'crossroads.js', 'door-words.js', 'doorstep.js', 'family-balance.js', 'family-round.js', 'family.css',
-  'family.html', 'family.js', 'film-art.css', 'film-art.js', 'flags.js', 'flight.svg', 'fredoka.woff2',
-  'goodbye.css', 'goodbye.js', 'heroes.css', 'heroes.html', 'heroes.js', 'home-print.css', 'home-print.js',
-  'homecoming-art.js', 'homecoming.css', 'homecoming.js', 'index.html', 'journey-now.js', 'journey.css',
-  'journey.js', 'knock.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js', 'music.css',
-  'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js', 'passport-badges.js',
+  'bazi.html', 'bazi.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'classroom.css', 'classroom.html',
+  'classroom.js', 'cream.css', 'crossroads.css', 'crossroads.js', 'door-words.js', 'doorstep.js',
+  'family-balance.js', 'family-round.js', 'family.css', 'family.html', 'family.js', 'film-art.css', 'film-art.js',
+  'flags.js', 'flight.svg', 'fredoka.woff2', 'game-night.css', 'game-night.html', 'game-night.js', 'goodbye.css',
+  'goodbye.js', 'heroes.css', 'heroes.html', 'heroes.js', 'home-print.css', 'home-print.js', 'homecoming-art.js',
+  'homecoming.css', 'homecoming.js', 'index.html', 'journey-now.js', 'journey.css', 'journey.js', 'knock.js',
+  'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js', 'music.css', 'music.html', 'music.js',
+  'navigation.js', 'next-animal.js', 'night-games.js', 'nunito.woff2', 'offline.js', 'passport-badges.js',
   'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js', 'passport-steps.css',
   'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html', 'passport-trip.js',
   'passport.css', 'passport.html', 'passport.js', 'picture.js', 'pip-door.css', 'pip-door.js', 'pip-help.css',
