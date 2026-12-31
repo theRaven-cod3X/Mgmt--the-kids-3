@@ -180,10 +180,10 @@ function colourStep(sides, was, now, out, n, three) {
  * @property {() => Uint8Array} seen 1 for every square that was alive in any generation so far
  * @property {{ gen: number, cell: number }[]} met for each watched square, when life first came to it and whose it was; cell 0 while nobody did
  */
-/** @param {Uint8Array} start @param {number} [color] the player's colour; 0 when nobody asks whose squares they are @param {readonly number[]} [watch] squares to keep an eye on @returns {Field} */
-export function field(start, color = 0, watch = []) {
+/** @param {Uint8Array} start @param {number} [color] the player's colour; 0 when nobody asks whose squares they are @param {readonly number[]} [watch] squares to keep an eye on @param {boolean} [every] follow every colour apart, square by square: slower, for two friends on a board of up to 64 @returns {Field} */
+export function field(start, color = 0, watch = [], every = false) {
   const n = Math.sqrt(start.length), met = watch.map((i) => ({ gen: 0, cell: start[i] }));
-  if (n < 32) {
+  if (n < 32 || every) {
     let now = start;
     const been = start.map((v) => (v ? 1 : 0));
     const f = { gen: 0, met, run: (/** @type {number} */ k) => { for (; k > 0; k--) {

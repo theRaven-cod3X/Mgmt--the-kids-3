@@ -168,6 +168,12 @@
     <p class="pip-games-note">Five little games from Pip’s trip to Earth. Each one opens in its own window and keeps nothing.</p>
     <div id="pip-games"><noscript><p>These games need JavaScript.</p></noscript></div>
   </section>
+  <!-- Six printed cards around the house (hunt.js). It shows itself once its script runs. -->
+  <section class="hunt" data-screen="games" aria-labelledby="hunt-title" hidden>
+    <h2 id="hunt-title"><span aria-hidden="true">🗝️</span> Pip’s treasure hunt at home</h2>
+    <p>Six cards hide around your home. Each one opens a small task, and the last one opens the treasure. Ask a grown-up to print them.</p>
+    <div id="treasure-hunt"></div>
+  </section>
   <p class="grown">For grown-ups: this page sends nothing. There is nothing to sign up for and nothing to buy. A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device: the board, the friends’ animals and the stickers, never a name. “Forget” takes it away. Pictures and world files are made on this device and saved only where your child saves them.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
@@ -186,5 +192,6 @@
 <script type="module" src="kids.js"></script>
 <script type="module" src="our-world.js"></script>
 <script type="module" src="youth-arcade.js"></script>
+<script type="module" src="hunt.js"></script>
 </body>
 </html>

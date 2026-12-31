@@ -595,3 +595,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - A new file that the passport page loads must also be in the `@makers path` list of `deploy/vps-setup.sh`, or the page breaks on malign.me and its worker keeps nothing. `test/deploy.test.js` now compares the two lists.
 - The server script runs only by hand, so a release can meet an older list. That is why `home-print.js` is a script of its own in `passport.html` that calls `passport.js` with an event, and the button stays hidden without it (`import()` is forbidden by a test); the passport itself still opens.
 - Open: the owner's yes to the five sentences, native readers for 34 languages, Safari, Firefox and real phones.
+
+## More ways to play (31 Dec 2026)
+- `hunt.js` and `friend-puzzle.js` are scripts of their own, and their sections stay `hidden` until they run: the server's file lists change only when `deploy/vps-setup.sh` is run by hand, and without the new files the rest of the page must still work.
+- Colours fixed on purpose (printed cards, puzzle squares) live in `youth-arcade.css`: `scripts/themes.mjs` recolours everything in `playground.css`.
+- A new sentence of `shared-world.js` needs its words twice: `public/way-words.js` for the game and `scripts/page-words/` for the garden and workshop.
+- Open: the owner's yes to Beep's lines (`BEEP_SPEAKS`), native readers for 34 languages, Safari, Firefox, a real printer and real phones.

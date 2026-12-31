@@ -8,6 +8,7 @@ import { copyFileSync } from 'node:fs';
 const WALLET = 'tools/dukat-chain/cmd/dukat-wallet/page/rules';
 /** Each shared file and the folders that carry a copy. @type {Record<string, string[]>} */
 export const SHARED_FILES = {
+  'qr.js': ['playground'],
   'flags.js': ['crossroads', 'playground'],
   'film-art.js': ['crossroads'],
   'film-art.css': ['crossroads'],
