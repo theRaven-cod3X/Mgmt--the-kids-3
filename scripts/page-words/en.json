@@ -92,9 +92,6 @@
  "Pip spots a soft hill. “Hold on to your antennae!”": [
   "crossroads/arcade.js"
  ],
- "Earth ahead! Pip is coming in to land.": [
-  "crossroads/arcade.js"
- ],
  "Open": [
   "crossroads/arcade.js",
   "crossroads/bazi.js",
@@ -1352,9 +1349,6 @@
   "crossroads/index.html",
   "crossroads/shell.js",
   "playground/shell.js"
- ],
- "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/index.html"
  ],
  "Build": [
   "crossroads/crossroads.js",
@@ -5258,6 +5252,7 @@
   "playground/teens.html"
  ],
  "Glider": [
+  "crossroads/rocket-paint.js",
   "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
@@ -6767,15 +6762,6 @@
  "That is all twelve: the whole journey, from the Rat to the Pig.": [
   "playground/teens.js"
  ],
- "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/crossroads.js"
- ],
- "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/crossroads.js"
- ],
- "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/crossroads.js"
- ],
  "On my shelves": [
   "crossroads/artists.js"
  ],
@@ -6854,9 +6840,11 @@
  ],
  "Star": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/youth-arcade.js"
  ],
  "Sun": [
+  "crossroads/rocket-paint.js",
   "playground/youth-arcade.js"
  ],
  "Lane": [
@@ -6867,6 +6855,7 @@
  ],
  "Heart": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/youth-arcade.js"
  ],
  "A gift is on its way": [
@@ -7100,12 +7089,6 @@
   "crossroads/arcade.js"
  ],
  "Crash landing!": [
-  "crossroads/homecoming.js"
- ],
- "Someone heard the bump": [
-  "crossroads/homecoming.js"
- ],
- "Bonnie the dog is at the window. She has been waiting for Christmas.": [
   "crossroads/homecoming.js"
  ],
  "Merry Christmas, Bonnie!": [
@@ -7763,15 +7746,18 @@
  ],
  "Red": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js"
  ],
  "Green": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js",
   "playground/pip-riddle.js"
  ],
  "Blue": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js"
  ],
  "Yes": [
@@ -8053,6 +8039,7 @@
  ],
  "Orange": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/pip-riddle.js"
  ],
  "Orange, like the dust on Mars!": [
@@ -8060,6 +8047,7 @@
  ],
  "Purple": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/pip-riddle.js"
  ],
  "Purple is red and blue. Try again!": [
@@ -8965,7 +8953,8 @@
   "crossroads/passport.js"
  ],
  "Crown": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/rocket-paint.js"
  ],
  "Treasure map": [
   "crossroads/passport.js"
@@ -10487,5 +10476,38 @@
  ],
  "Happy birthday to all of us! Did you make a wish? You don’t have to tell me.": [
   "crossroads/party.js"
+ ],
+ "Hello, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/index.html"
+ ],
+ "Good morning, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/crossroads.js"
+ ],
+ "Good afternoon, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/crossroads.js"
+ ],
+ "Good evening, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/crossroads.js"
+ ],
+ "The light is close! Pip is coming in to land.": [
+  "crossroads/arcade.js"
+ ],
+ "Who lit the light?": [
+  "crossroads/homecoming.js"
+ ],
+ "It was Bonnie the dog! She put a light in her window, so that Pip could find the way.": [
+  "crossroads/homecoming.js"
+ ],
+ "Paint your rocket": [
+  "crossroads/index.html"
+ ],
+ "Choose a flag": [
+  "crossroads/index.html"
+ ],
+ "No flag": [
+  "crossroads/rocket-paint.js"
+ ],
+ "Ready to fly": [
+  "crossroads/index.html"
  ]
 }

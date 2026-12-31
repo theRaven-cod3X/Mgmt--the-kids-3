@@ -139,6 +139,7 @@ export function launchpad(paths, onReady) {
       step.classList.toggle('ready',i===n);
     });
     byId('blueprint').style.opacity=n<3?'1':'0';
+    byId('rocket-flag').style.opacity=n<3?'0':'1';
     if (n<3 && buttons.some(el=>el===installed)) buttons.find(el=>!el.disabled)?.focus({preventScroll:true});
     pieces.forEach((el,i) => { el.style.opacity=i<n?'1':'0'; el.removeAttribute('transform'); });
     byId('tool').removeAttribute('transform');

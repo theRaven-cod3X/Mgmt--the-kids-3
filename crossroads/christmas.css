@@ -39,6 +39,7 @@ body.vn-xmas .path:is(:hover, :focus-visible, .waiting, .chosen) .path-place { b
 body.vn-xmas .foot { color: #C7DFD1; }
 body.vn-xmas .foot a { color: #E8F6EE; }
 body.vn-xmas .foot .family-link { color: #FFE299; }
+body.vn-xmas.rv.rv .paint-row button { background: var(--rv-card,#2A583C); }
 body.vn-xmas .at-home .party-way:not([hidden]) { background: #FFCE63; color: #1D3C29; }
 body.vn-xmas .doorstep .bubble { background: #FFF9E6; color: #1D3C29; }
 body.vn-xmas.rv.rv :is(#doorstep, #welcome) .bubble { color: #1D3C29; }

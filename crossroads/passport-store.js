@@ -5,7 +5,7 @@
 // after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
 // `pip.journey`, is there only when a grown-up asked the Journey of Life (bazi.js) to keep theirs. It is locked with a
 // password of their own (bazi-keep.js) and goes with its own button or with the last passport.
-import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withGifts, withKnock, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withGifts, withKnock, withMark, withMet, withRocket, withShare, withSound, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport', TRIP = 'pip.trip', JOURNEY = 'pip.journey';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -181,6 +181,13 @@ export function giftsKept(gifts, box = own()) {
   return keepPassport(withGifts(kept.passport, gifts), kept, box);
 }
 
+/** The flying pilot's rocket: its paint and its flag; the first of both without one. @param {Box | null} [box] @returns {[number, number]} */
+export const keptRocket = (box = own()) => keptPassport(box)?.passport.rocket || [0, 0];
+/** Keep the rocket with the passport. Without a passport nothing is kept. @param {[number, number]} rocket @param {Box | null} [box] @returns {boolean} */
+export function rocketKept(rocket, box = own()) {
+  const kept = keptPassport(box);
+  return kept ? kept.passport.rocket.join() === rocket.join() || keepPassport(withRocket(kept.passport, rocket), kept, box, { chose: true }) : false;
+}
 /** The knock that the flying pilot shares with Pip (knock.js); 0 without one. @param {Box | null} [box] @returns {number} */
 export const keptKnock = (box = own()) => keptPassport(box)?.passport.knock || 0;
 /** Keep a new knock with the passport. Without a passport nothing is kept. @param {number} knock @param {Box | null} [box] @returns {boolean} */

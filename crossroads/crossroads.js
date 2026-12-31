@@ -13,6 +13,7 @@ import { openDesk } from './passport-desk.js';
 import { ageToTrust, nameWords } from './passport-core.js';
 import { showStarAnimal } from './star-animal.js';
 import { isBirthday } from './party-day.js';
+import { paintShop, rocketChanged, wearPaint } from './rocket-paint.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
@@ -69,15 +70,15 @@ const sized = (/** @type {string} */ href) => larger ? largerLink(href) : href;
 const COUNT = 5; // Pip counts down from five.
 const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
 const skip=$('skip'), atHome=$('doorstep'), greeting=$('welcome');
-const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
+const pad=launchpad(PATHS,()=>{ built=true; paintStep(true); $('paint-title').focus({preventScroll:true}); scrollTo({top:0,behavior:'instant'}); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
 // On Pip's birthday his house has lights, and the first screen invites to the party (party.html).
 if (isBirthday()) { document.body.classList.add('birthday'); $('party-way').hidden=false; }
 // Pip greets by the visitor's own clock. The page's Hello stays from late evening until morning, and without scripts.
-const HELLOS = { morning: 'Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
-  afternoon: 'Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.',
-  evening: 'Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.' };
+const HELLOS = { morning: 'Good morning, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?',
+  afternoon: 'Good afternoon, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?',
+  evening: 'Good evening, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?' };
 const hour = new Date().getHours();
 const hello = hour >= 5 && hour < 12 ? HELLOS.morning : hour >= 12 && hour < 18 ? HELLOS.afternoon : hour >= 18 && hour < 22 ? HELLOS.evening : '';
 if (hello) $('hello').textContent = hello;
@@ -117,6 +118,7 @@ function friend(hop=false) {
 friend();
 document.addEventListener('pip-passport',(event)=>{
   friend(true);
+  rocketChanged();
   if (/** @type {CustomEvent<unknown>} */ (event).detail==='made') fresh=true;
 });
 /** Passport control after the landing, once for a passport made in this visit: Pip shows his own and the pilot's.
@@ -136,7 +138,16 @@ function markStage(/** @type {number} */ n) {
     else el.removeAttribute('aria-current');
   });
 }
+/** The last step in the workshop: the finished rocket gets a colour and a flag (rocket-paint.js). @param {boolean} on */
+function paintStep(on) {
+  if (on) paintShop({ colours:$('paint-colours'), flags:$('paint-flags') });
+  $('paint').hidden=!on;
+  $('plan').hidden=$('build').hidden=on;
+}
+$('paint-done').addEventListener('click',()=>chooseCrew());
+wearPaint();
 function stage(/** @type {number} */ n) {
+  paintStep(false);
   if (n===1) built=false;
   const known=n===0 && welcome();
   atHome.hidden=n!==0 || known;

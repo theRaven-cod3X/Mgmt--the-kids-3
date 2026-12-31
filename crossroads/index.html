@@ -37,7 +37,7 @@
   <header class="words" id="words">
     <p class="kicker">Pip the Bot is here to help.</p>
     <h1>Pip’s Universe</h1>
-    <p class="hello" id="hello">Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.</p>
+    <p class="hello" id="hello">Hello, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?</p>
     <ol class="journey tw:flex tw:items-center tw:justify-center" aria-label="Mars to Earth">
       <li aria-current="step"><b>1</b> Build</li>
       <li><b>2</b> Age</li>
@@ -95,6 +95,7 @@
             <circle r="17" fill="#B5BFEB"/><path d="M7-15A17 17 0 0 1-12 12Q10 10 7-15" fill="#848CC1"/>
             <circle cx="-5" cy="-5" r="4" fill="#8896CB"/><circle cx="2" cy="3" r="2" fill="#8A97CD"/>
           </g>
+          <g transform="translate(50 26)"><g class="far-light"><circle r="17" fill="#FFCF61" opacity=".35"/><circle r="9" fill="#FFCF61" opacity=".7"/><use href="#glint" color="#FFFDE0" transform="scale(1.5)"/></g></g>
         </g>
         <g id="crater">
           <ellipse rx="23" ry="7" fill="#FFAF74"/><ellipse cy="-2" rx="22" ry="6" fill="#B04552"/>
@@ -168,6 +169,7 @@
             <path fill="#52C2EE" fill-opacity=".12" d="M60 4 Q22 40 26 109 Q4 120 5 168 L31 146 L40 151 L40 165 L80 165 L80 151 L89 146 L115 168 Q116 120 94 109 Q98 40 60 4Z"/>
             <path d="M31 45Q60 52 89 45 M33 147Q60 158 87 147"/><circle cx="60" cy="77" r="24"/>
           </g>
+          <g data-rocket-flag="standing" class="part" id="rocket-flag"></g>
           <use href="flight.svg#jet" id="jetpack"/>
           <use href="flight.svg#engine" class="part" id="fins"/>
           <use href="flight.svg#cabin" class="part" id="hull"/>
@@ -233,6 +235,12 @@
       <button class="tw:relative tw:flex tw:flex-col tw:sm:flex-row tw:items-center tw:justify-center tw:gap-1 tw:sm:gap-3 tw:min-w-0" type="button" data-part="2">
         <svg viewBox="16 -18 88 88" aria-hidden="true"><use href="flight.svg#nose"/></svg>Nose
       </button>
+    </div>
+    <div id="paint" hidden>
+      <h2 class="ask" id="paint-title" tabindex="-1">Paint your rocket</h2>
+      <div class="paint-row" id="paint-colours" role="group" aria-labelledby="paint-title"></div>
+      <div class="paint-row" id="paint-flags" role="group" aria-label="Choose a flag"></div>
+      <button type="button" id="paint-done">Ready to fly</button>
     </div>
   </section>
   <section class="crew tw:relative tw:justify-self-center tw:min-w-0" id="crew-panel" aria-labelledby="crew-title" hidden>
@@ -323,6 +331,7 @@
       <g id="runner">
         <circle id="shield" r="41" fill="#70F3FF33" stroke="#72F8FF" stroke-width="3"/>
         <g transform="scale(.34) translate(-60 -82)">
+          <g data-rocket-flag="lying"></g>
           <use href="flight.svg#jet" id="runner-jet"/>
           <use href="flight.svg#engine"/><use href="flight.svg#cabin"/>
           <use href="flight.svg#nose"/><use href="flight.svg#pilot" id="runner-pilot"/>

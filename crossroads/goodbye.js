@@ -9,6 +9,7 @@ import { INK, openChoices, patternOf, pilotPattern } from './passport-pattern.js
 import { forget, keptKnock, keptPassport, keptTrip } from './passport-store.js';
 import { HOME, tripStart } from './navigation.js';
 import { BEATS, has, playKnock } from './knock.js';
+import { ship } from './homecoming-art.js';
 import { savePicture } from './picture.js';
 
 const WIDE = 960, HIGH = 420, LAYERS = 10, PACE = 240;
@@ -36,6 +37,7 @@ export function street(played) {
   front.rect(360, 156, 240, 162, '#ffd9a0').rect(372, 168, 216, 138, '#ffc16b').rect(360, 318, 240, 12, '#fff');
   hills(front, [0, WIDE], (x) => 384 + 9 * Math.sin(x * .011 + 1), '#e2eafc', '#ffffff', '#c5d2f2');
   return `${sky(NIGHT, 300)}<use href="#fa-moon" x="150" y="84"/>${back.svg()}${homes.svg()}${lights.join('')}${front.svg()}
+    <g transform="translate(690 344) scale(.5)">${ship()}</g>
     <svg x="372" y="168" width="216" height="138" viewBox="0 0 216 138"><g transform="translate(56 86) scale(1.1)"><g class="bye-wave">${sheet(4).shape([31, 0, 31, 12, 44, 6, 60, -20, 52, -24, 40, -6], '#f6f3ff').svg(true)}</g>${pip(4)}</g><g transform="translate(168 108) scale(.8)">${puppyHead}</g></svg>`;
 }
 

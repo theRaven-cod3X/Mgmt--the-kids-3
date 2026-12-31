@@ -20,6 +20,7 @@ async function assemble(page) {
     await page.locator('[data-part="' + part + '"]').press('Enter');
     await page.clock.runFor(550);
   }
+  await page.locator('#paint-done').press('Enter');
 }
 // Six questions before the flight: the countdown counts questions, never seconds, and Skip is always there.
 async function questions(page, skip = true) {
@@ -68,7 +69,7 @@ async function land(page, skip = false) {
   if (skip) await page.locator('#home-skip').press('Enter');
   else {
     await page.locator('#home-next').press('Enter');
-    assert.equal(await page.locator('#home-title').textContent(), 'Someone heard the bump');
+    assert.equal(await page.locator('#home-title').textContent(), 'Who lit the light?');
     await page.locator('#home-back').press('Enter');
     assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!');
     await page.locator('#home-next').press('Enter');

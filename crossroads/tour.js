@@ -5,6 +5,7 @@ import { pip } from './film-art.js';
 import { canvasIn, controls, picture, TOYS } from './tour-toys.js';
 import { GAMES, startGame } from './tour-games.js';
 import { earn, isStamp, journeyWay, passportCard } from './passport-badges.js';
+import { inPaint } from './rocket-paint.js';
 import { openGoodbye } from './goodbye.js';
 import { burst, cheer, heart, isLoud, make, rocket, setLoud, squares, star } from './tour-kit.js';
 
@@ -167,7 +168,7 @@ export function openTour(root, scroller, visit) {
   me.innerHTML = pipHead;
   me.append(where);
   rail.setAttribute('aria-label', 'Explore');
-  rail.innerHTML = rocket;
+  rail.innerHTML = inPaint(rocket);
   bar.append(me, sound, treeButton, more, leave, rail);
   root.append(bar);
 

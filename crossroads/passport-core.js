@@ -28,7 +28,7 @@ export const SHARES = /** @type {const} */ (['device', 'partly', 'public']);
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** @typedef {import('./navigation.js').Name} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, share: Share, stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, rocket: [number, number], share: Share, stamps: Stamp[] }} Passport */
 
 const OLD_WORDS = 16, ELEMENT_WORDS = 8, ANIMAL_WORDS = 3;
 /** Which element and which animal the two words of a name are in the style of. They are drawn from the whole wheel, so
@@ -45,6 +45,8 @@ const isWear = (/** @type {unknown} */ value) => WEARS.includes(/** @type {typeo
 export const HIDDEN = /** @type {const} */ (['index', 'map', 'music', 'roadmap', 'heroes']);
 /** The presents that float on the flight to Earth (meteor-run.js). A caught one is kept as its number, 0 to 6, nothing else. */
 export const GIFTS = 7;
+/** The rocket's paint and flag (rocket-paint.js): the places of both in their lists. */
+const isRocket = (/** @type {unknown} */ value) => Array.isArray(value) && value.length === 2 && Number.isInteger(value[0]) && value[0] >= 0 && value[0] < 5 && Number.isInteger(value[1]) && value[1] >= 0 && value[1] < 6;
 /** The secret knock with Pip (knock.js): eight beats, on or off, as a number from 1 to 255; 0 is none yet. It opens nothing. */
 const isKnock = (/** @type {unknown} */ value) => Number.isInteger(value) && Number(value) >= 0 && Number(value) < 256;
 /** A pilot's own badge: 8 by 8 cells, on or off, as 16 hex digits. Drawn on the device and never sent anywhere. */
@@ -129,6 +131,7 @@ export function safePassport(value) {
     met: Array.from({ length: 12 }, (_, animal) => animal).filter((animal) => Array.isArray(one.met) && one.met.includes(animal)),
     gifts: Array.from({ length: GIFTS }, (_, gift) => gift).filter((gift) => Array.isArray(one.gifts) && one.gifts.includes(gift)),
     knock: isKnock(one.knock) ? Number(one.knock) : 0,
+    rocket: isRocket(one.rocket) ? /** @type {[number, number]} */ ([.../** @type {number[]} */ (one.rocket)]) : [0, 0],
     mark: isMark(one.mark) ? /** @type {string} */ (one.mark) : NO_MARK,
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
     share: isShare(one.share) && !isYoung(one.age) ? /** @type {Share} */ (one.share) : 'device',
@@ -165,6 +168,12 @@ export function withGifts(passport, gifts) {
 export function withKnock(passport, knock) {
   if (!isKnock(knock)) throw new RangeError('A knock has eight beats.');
   return { ...passport, knock };
+}
+
+/** @param {Passport} passport @param {[number, number]} rocket @returns {Passport} */
+export function withRocket(passport, rocket) {
+  if (!isRocket(rocket)) throw new RangeError('No such paint or flag.');
+  return { ...passport, rocket: [rocket[0], rocket[1]] };
 }
 
 /** @param {Passport} passport @param {string} mark @returns {Passport} */
