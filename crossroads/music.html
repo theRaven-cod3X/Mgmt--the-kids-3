@@ -72,6 +72,11 @@
       <span><b>Play the beat</b><small>Predict Pip’s signal from Mars, then tap the heart in time. No score, no timer to beat.</small></span>
       <span class="m-invite-go" aria-hidden="true">→</span>
     </a>
+    <button class="m-invite m-night" data-screen="listen" id="bedtime" type="button" hidden>
+      <span class="m-invite-heart" aria-hidden="true">🌙</span>
+      <span><b>Bedtime with Pip</b><small>A quiet corner with a slow lullaby. It ends by itself.</small></span>
+      <span class="m-invite-go" aria-hidden="true">→</span>
+    </button>
     <p class="m-how" data-screen="listen">Pip the Bot plays a tiny Game of Life on your device. Each column is a beat. The bright cells pick the notes. After sixteen beats the cells change, and so does the tune.</p>
     <details class="m-signal" data-screen="signal" id="signal">
       <summary>
@@ -173,5 +178,6 @@
 <script type="module" src="shell.js"></script>
 <script type="module" src="music.js"></script>
 <script type="module" src="beat.js"></script>
+<script type="module" src="bedtime.js"></script>
 </body>
 </html>
