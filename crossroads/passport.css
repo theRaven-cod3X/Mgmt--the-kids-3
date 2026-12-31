@@ -1,6 +1,6 @@
 /* Pip's passport (passport.html): one question a screen, in the look of Pip's lands. */
 .pp { max-width: 34rem; margin: 0 auto 2rem; }
-.pp h2 { margin: 0 0 .4rem; font: 600 1.45rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; color: var(--pl-hue, #FFCC73); }
+.pp h2 { margin: 1.1rem 0 .4rem; font: 600 1.45rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; color: var(--pl-hue, #FFCC73); }
 .pp p { margin: .4rem 0; }
 .pp-steps { display: flex; gap: 6px; margin: 0 0 1rem; padding: 0; list-style: none; }
 .pp-steps li { flex: 1; height: 6px; background: var(--pl-rule, #3a4890); }

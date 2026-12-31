@@ -564,3 +564,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The page (`bazi.html`) has one function for each screen in `bazi.js`. `node scripts/check-bazi.cjs` walks through it on a phone and a desktop. `zone.tab` gives one city for each time zone, so a birthplace needs no lookup.
 - The owner said yes to the words of `bazi-roadmap.js` on 30 Dec 2026. The page's own sentences still wait for a yes; then: 34 languages, a link from the passport, `bazi.html` in `scripts/passport-offline.mjs`, and the application's agreed birth time.
 - 3 March 2030 is a milestone on the way; the handover on 25 April 2030 in `roadmap.js` stays the end (owner, 30 Dec 2026).
+
+## 30 December 2026: phones, page changes and touch
+
+Walked 45 pages and the whole intro at 320, 390, 844 × 390 and 768 px. Fixed: strips that covered a third of a phone held sideways
+(forum, guide, patrons, Senate, books, project guides), the DAO's name in dark ink on dark, titles touching their pictures, the
+dukát's title over its coin, Pip's ring under the age button at 320 px, a pale name on cream paper. Added: view transitions between
+pages, a press that gives way, cards that rise while scrolling (phones only). `scripts/check-flight.cjs` was already out of date
+(the garden's address and the passport step) and still is. Safari, Firefox and real phones have not been tried.

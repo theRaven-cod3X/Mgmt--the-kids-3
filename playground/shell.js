@@ -35,6 +35,11 @@ const bookshop = !native && cls.contains('bookshop');
 const shopView = bookshop ? 'adults' : '';
 // Bigger and slower, the game's own setting, arrives as ?slow=1 on the shared pages and in the bookshop.
 const larger = !native && new URLSearchParams(location.search).get('slow') === '1';
+// It moves nothing, so a page left in it, or for it, does not melt into the next (lands.css).
+addEventListener('pageswap', (event) => {
+  const next = event.activation?.entry?.url;
+  if (larger || (next && new URL(next).searchParams.get('slow') === '1')) event.viewTransition?.skipTransition();
+});
 const sized = (/** @type {string} */ href) => larger ? largerLink(href) : href;
 const family = page === '/family.html';
 function currentStop() {
@@ -140,7 +145,12 @@ const flagButton = el('button', { type: 'button', class: 'vn-theme vn-flag', 'ar
 let snow = null;
 function snowfall() {
   if (!document.querySelector('link[data-christmas]')) {
-    document.head.append(el('link', { rel: 'stylesheet', href: new URL('christmas.css', import.meta.url).href, 'data-christmas': '' }));
+    const dress = el('link', { rel: 'preload', as: 'style', href: new URL('christmas.css', import.meta.url).href, 'data-christmas': '' });
+    document.head.append(dress);
+    // A sheet still on its way when the page is first shown makes the browser give up the page's transition, so it
+    // is fetched at once and put on just after that moment. A hidden page has no such moment.
+    const put = () => dress.setAttribute('rel', 'stylesheet');
+    if (document.hidden) put(); else requestAnimationFrame(put);
   }
   if (snow) return;
   // Snow here and there: slow flakes, still when motion is turned down.

@@ -57,6 +57,8 @@ body:is([data-page="wiki"], [data-page="forum"], [data-page="tokenomics"], [data
 }
 @media (max-height: 480px) {
   body:has([data-reading]) .pl-land { height: 24px; }
+  /* The dukát's coin stands under its title, not behind it. */
+  body[data-page="tokenomics"][data-place]:has([data-reading]) .pl-land { height: 36px; overflow: clip; }
   body[data-place]:has([data-reading]) main :is(.pip-sites, .dk-kick, .kicker, .reading-map, .reading-grid, #read-action, #browse) { margin-block: 4px; }
   body[data-place]:has([data-reading]) main h1:has(+ .pl-land) { font-size: 1.8rem; }
 }

@@ -275,10 +275,18 @@ function sharing(passport, kept) {
 function open(passport, kept = true) {
   show('Your passport', card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    ...album(passport), ...story(passport),
+    ...journeyDoor(), ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
     ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
+}
+
+/** Where a passport leads: the old calendar and a roadmap for play. Every age may go; only grown-ups are asked for a birth date there. @returns {HTMLElement[]} */
+function journeyDoor() {
+  const box = make('div', '', 'passport pp-journey'), way = make('a', 'Open the Journey of Life', 'pp-journey-way');
+  way.href = 'bazi.html';
+  box.append(make('p', 'An old calendar, five elements and a roadmap for play. The player chooses the journey.'), way);
+  return [make('h3', 'The Journey of Life', 'pp-cover-title'), box];
 }
 
 /** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */

@@ -6,20 +6,21 @@
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = 'e8c7a05b6d1deb5a';
+const VERSION = '66678ed388a3a912';
 const SHELL = [
-  'alignment.js', 'arcade.css', 'arcade.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css',
-  'crossroads.css', 'crossroads.js', 'doorstep.js', 'family-balance.js', 'family-round.js', 'family.css',
-  'family.html', 'family.js', 'film-art.css', 'film-art.js', 'flags.js', 'flight.svg', 'fredoka.woff2',
-  'heroes.css', 'heroes.html', 'heroes.js', 'homecoming-art.js', 'homecoming.css', 'homecoming.js', 'index.html',
-  'journey-now.js', 'journey.css', 'journey.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js',
-  'music.css', 'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js',
-  'passport-badges.js', 'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js',
-  'passport-steps.css', 'passport-steps.js', 'passport-store.js', 'passport.css', 'passport.html', 'passport.js',
-  'pip-help.css', 'pip-help.js', 'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'screens.js',
-  'season.js', 'shell.css', 'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js',
-  'tour-toys.js', 'tour.css', 'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js',
-  'zodiac.css',
+  'alignment.js', 'arcade.css', 'arcade.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',
+  'bazi-keep.js', 'bazi-places.js', 'bazi-roadmap.js', 'bazi-signs.js', 'bazi-sun.js', 'bazi-time.js', 'bazi.css',
+  'bazi.html', 'bazi.js', 'beat.js', 'berkshire.woff2', 'christmas.css', 'cream.css', 'crossroads.css',
+  'crossroads.js', 'doorstep.js', 'family-balance.js', 'family-round.js', 'family.css', 'family.html', 'family.js',
+  'film-art.css', 'film-art.js', 'flags.js', 'flight.svg', 'fredoka.woff2', 'heroes.css', 'heroes.html',
+  'heroes.js', 'homecoming-art.js', 'homecoming.css', 'homecoming.js', 'index.html', 'journey-now.js',
+  'journey.css', 'journey.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js', 'music.css',
+  'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js', 'passport-badges.js',
+  'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js', 'passport-steps.css',
+  'passport-steps.js', 'passport-store.js', 'passport.css', 'passport.html', 'passport.js', 'pip-help.css',
+  'pip-help.js', 'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'screens.js', 'season.js', 'shell.css',
+  'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js', 'tour-toys.js', 'tour.css',
+  'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js', 'zodiac.css',
 ];
 const NAME = 'pip-passport-', CACHE = NAME + VERSION;
 // One language is a big file, so only the ones used on this device are kept.

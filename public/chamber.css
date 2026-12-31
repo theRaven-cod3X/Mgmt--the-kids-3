@@ -365,3 +365,6 @@ body[data-page="chamber"][data-place] summary:focus-visible { outline: 3px solid
 body[data-page="chamber"][data-place] .panel select { background: var(--pl-press); }
 body[data-page="chamber"][data-place] dialog { border: 0; border-radius: 0; background: var(--pl-raise); }
 @media (min-width: 45.01rem) and (min-height: 30.01rem) { body[data-page="chamber"][data-place] dialog { clip-path: var(--pl-steps); } }
+/* Fingers and phones: a taller way home, and a language list that does not make an iPhone zoom in. */
+body[data-page="chamber"][data-place] .brand { min-height: 44px; }
+@media (pointer: coarse) { body[data-page="chamber"][data-place] .language { font-size: 1rem; } }

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../crossroads/', import.meta.url), WORKER = new URL('sw.js', ROOT);
 /** The passport, and the pages where its stamps and hidden stars are earned. Never a page for grown-ups only. */
-export const PAGES = ['index.html', 'passport.html', 'family.html', 'heroes.html', 'map.html', 'music.html', 'roadmap.html'];
+export const PAGES = ['index.html', 'passport.html', 'bazi.html', 'family.html', 'heroes.html', 'map.html', 'music.html', 'roadmap.html'];
 
 /** The files of malign.io that one file names. @param {string} file @param {string} text @returns {string[]} */
 function named(file, text) {

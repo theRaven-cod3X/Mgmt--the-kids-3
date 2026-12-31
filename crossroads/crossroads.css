@@ -144,7 +144,7 @@ button { cursor: pointer; font: inherit; }
   .words h1 { font-size:clamp(1.82rem,8.2vw,2.6rem); }
   .words h1::after, .words h1::before { display:none; }
   .journey { margin-top:.78rem; }
-  .journey li { font-size:clamp(.74rem,3.4vw,.94rem); gap:.26em; }
+  .journey li { font-size:clamp(.75rem,3.4vw,.94rem); gap:.26em; }
   .journey li+li::before { width:clamp(8px,4.4vw,21px); margin-inline:.45em .2em; }
   #build button { padding:10px 5px; font-size:1.05rem; border-radius:16px; }
   .text-action { font-size:.875rem; }
@@ -189,6 +189,7 @@ button { cursor: pointer; font: inherit; }
   body:not(.vn-larger) .boost #jetpack { animation: burn .12s ease-in-out infinite alternate; transform-origin: 60px 160px; }
 }
 @keyframes twinkle { 50% { opacity: .23; } }
+@keyframes pip-bob { 50% { translate: 0 -7px; } }
 @keyframes march { to { stroke-dashoffset: -30; } }
 @keyframes burn { to { transform: scaleY(1.23); } }
 @media (forced-colors: active) { .path, .tools button { border-color: ButtonText; } .path .arrow { color: ButtonText; } }
@@ -301,6 +302,7 @@ body.rv.rv :is(#doorstep-play, #welcome-fly):focus-visible { outline:3px solid c
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   body:not(.vn-larger) :is(.workshop,.crew,#landing):not([hidden]) { animation: pad-arrive .2s ease-out; }
   body:not(.vn-larger) .assembly i { transition: background-color .18s, border-color .18s; }
+  body:not(.vn-larger) #pip { animation: pip-bob 2.4s ease-in-out 2; }
   body:not(.vn-larger) #build button:disabled::after { animation: fit-part .23s ease-out; }
   body:not(.vn-larger) .journey [aria-current] b { animation: fit-part .26s ease-out; }
 }
