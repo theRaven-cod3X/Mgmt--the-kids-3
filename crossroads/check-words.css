@@ -1,0 +1,30 @@
+/* The speakers' page (check-words.html): plain, large and quiet, because it is for reading. */
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #131a45; color: #fff9e6; font: 600 17px/1.5 Nunito, ui-rounded, system-ui, sans-serif; }
+main { max-width: 44rem; margin: auto; padding: 24px max(16px, env(safe-area-inset-right)) 110px max(16px, env(safe-area-inset-left)); }
+h1, h2, button { font-family: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; }
+h1 { font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.1; margin: 0 0 12px; }
+h2 { font-size: 1.5rem; margin: 28px 0 6px; }
+a { color: #ffce63; }
+.steps { padding-inline-start: 1.4em; }
+.choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; margin: 20px 0; }
+label { display: grid; gap: 4px; }
+select, textarea, button { width: 100%; min-height: 48px; border: 0; border-radius: 6px; padding: 10px 12px; font-size: 17px; }
+select, textarea { background: #fff9e6; color: #1b1f45; font-family: inherit; font-weight: 600; }
+button { cursor: pointer; background: #7de8bd; color: #10264a; font-weight: 600; }
+select:disabled { opacity: .5; }
+:focus-visible { outline: 3px solid #fff6d6; outline-offset: 3px; }
+#sentences { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#sentences li { background: #1f2a63; border-radius: 8px; border: 2px solid transparent; }
+#sentences li.odd { border-color: #ffce63; }
+#sentences button { display: block; background: none; color: inherit; text-align: start; font: inherit; padding: 12px 14px; }
+#sentences small { display: block; color: #cfdafa; font-size: 15px; text-align: left; direction: ltr; }
+#sentences b { display: block; font-size: 1.15rem; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+#sentences label { padding: 0 14px 14px; }
+#bar { position: fixed; inset: auto 0 0; background: #0c1236; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+#bar a { display: inline-block; padding: 10px; font-weight: 800; }
+.foot { margin-top: 32px; }
+[hidden] { display: none !important; }

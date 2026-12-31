@@ -1,0 +1,42 @@
+{
+  "id": "/garden/",
+  "name": "Pip’s garden",
+  "short_name": "Garden",
+  "description": "Plant little animals and watch a world grow.",
+  "lang": "en",
+  "start_url": "/garden/",
+  "scope": "/garden/",
+  "display": "standalone",
+  "background_color": "#0A2230",
+  "theme_color": "#0A2230",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "app-garden-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-garden-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "app-garden-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-garden-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

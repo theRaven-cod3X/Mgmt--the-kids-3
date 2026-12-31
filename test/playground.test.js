@@ -70,6 +70,7 @@ const mapLinks = {
   'crossroads/party.html': [sharedRoad],
   'crossroads/bazi.html': [sharedRoad],
   'crossroads/age-answer.html': [sharedRoad],
+  'crossroads/check-words.html': [sharedRoad],
   'crossroads/passport-trip.html': [sharedRoad],
   'playground/index.html': [sharedRoad],
   'playground/community.html': [sharedRoad],

@@ -600,3 +600,8 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `party.html` is a page of its own, because the map, the offline copy and the language addresses then work by themselves. `film-art.js` has the family's room; `lights` and `parcel` are now exported from `homecoming-art.js`.
 - The map hides the party's stop before 1 January 2027 by the visitor's clock, so a release the day before shows nothing.
 - Open: the owner's yes to the eleven sentences, native readers for 34 languages, Safari, Firefox and real phones.
+## Pip on the home screen and the speakers' page (31 Dec 2026)
+- `install.js` is a script of its own that `shell.js` adds, for the same reason as `home-print.js`: an older server list leaves the menu as it was. It also adds the manifest link, so no page names a manifest in its HTML.
+- `node scripts/check-words.mjs <commit> "<round>"` writes the next round for `check-words.html`. Do it after fixes or many new sentences. Round 1 counts from 8d875a2.
+- Look at both: `node scripts/check-install.cjs [folder for pictures]`.
+- Open: the owner's yes to three sentences, a real Android phone and iPhone. On an iPhone an installed page may not see a passport made in Safari.
