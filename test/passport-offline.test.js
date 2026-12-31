@@ -169,9 +169,9 @@ test('the worker only reads malign.io’s own listed files, and never touches th
   for (const name of ['sw.js', 'offline.js']) assert.doesNotMatch(read(name).replace("AWAY = 'https://malign.me/makers'", ''), /localStorage|indexedDB|sendBeacon|method:|body:|https?:|pip\.age|importScripts/, name);
 });
 
-test('the copy is made only for somebody who opens or has a passport', () => {
+test('the copy is made only for somebody who opens or has a passport, or put Pip on the home screen', () => {
   const code = read('offline.js');
-  assert.match(code, /^if \(location\.pathname\.endsWith\('\/passport\.html'\) \|\| keptPassport\(\)\) void start\(\);$/m);
+  assert.match(code, /^if \(location\.pathname\.endsWith\('\/passport\.html'\) \|\| keptPassport\(\) \|\| matchMedia\('\(display-mode: standalone\)'\)\.matches\) void start\(\);$/m);
   assert.match(code, /detail === 'made'\) void start\(\)/);
   assert.equal(code.match(/postMessage\(/g).length, 1);
   assert.match(code, /language = document\.documentElement\.lang;[\s\S]*postMessage\(language\)/);

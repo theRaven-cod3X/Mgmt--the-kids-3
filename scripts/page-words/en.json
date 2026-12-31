@@ -10221,5 +10221,17 @@
  ],
  "The picture you save has no names and no animals.": [
   "crossroads/home-print.js"
+ ],
+ "On your home screen": [
+  "crossroads/install.js",
+  "playground/install.js"
+ ],
+ "Put Pip on the home screen": [
+  "crossroads/install.js",
+  "playground/install.js"
+ ],
+ "Tap Share, then Add to Home Screen.": [
+  "crossroads/install.js",
+  "playground/install.js"
  ]
 }
