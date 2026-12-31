@@ -76,9 +76,9 @@ test('the three names are of three elements and three animals of the wheel, and 
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], gifts: [], knock: 0, share: 'device', stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], gifts: [], knock: 0, share: 'device', stamps: [], away: [], worlds: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'gifts', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'away', 'cover', 'element', 'found', 'gifts', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear', 'worlds']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [NAME_FIRST.length, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -577,9 +577,10 @@ test('the sticker album keeps the number of an animal met in the zodiac game, ne
 test('the grown-ups’ corner says what the device keeps, and every field of a passport is covered by its words', () => {
   const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8');
   assert.match(page, /This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, your knock, what you chose and drew here, and a PIN lock\. Nothing else\./);
+  assert.match(page, /The stamps of the garden and the workshop and the pictures in the cabin are kept with it\./);
   assert.match(page, /Nothing is sent\. There is no account, no tracking and no advertising\./);
   // A new field in the passport must be one the corner's first sentence covers: change both together.
-  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'gifts', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'away', 'cover', 'element', 'found', 'gifts', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear', 'worlds']);
 });
 
 test('Pip tells one approved story for each of the twelve animals, and says first that it is not about the child', () => {

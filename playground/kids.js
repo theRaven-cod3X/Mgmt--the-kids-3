@@ -7,7 +7,7 @@ import { SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
 import { ANIMALS, cellsOf, fromYear, animalSvg, drawSticker } from './animals.js';
 import { seasonLine, yearOf } from './season.js';
 import { mountHelp } from './pip-help.js';
-import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter, canRun, population, toPaper, fromPaper } from './world.js';
+import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter, canRun, population, toPaper, fromPaper, worldPicture } from './world.js';
 import { keptWorlds, keepWorld, forgetWorld, MAX_KEPT } from './garden-saves.js';
 import { GARDEN_DEMO, cellsFrom, nextGeneration, miniBoard } from './welcome.js';
 /** @typedef {ReturnType<typeof newWorld>} World a world, as world.js makes it */
@@ -67,6 +67,10 @@ function show() {
   growButton.hidden = !world.done || world.stage >= LAST;
   $('bring-back').hidden = !aside;
   $('keep-here').hidden = !world.done || !!keptId; // a step is over: keeping it is one tap away, beside the board
+  // A pilot who came with a boarding pass can hang the finished step in the passport's cabin. Only the small picture goes, after the #.
+  const cabin = /** @type {HTMLAnchorElement} */ ($('hang-world')), picture = world.done && document.querySelector('.vn-traveller') ? worldPicture(world) : '';
+  cabin.hidden = !picture;
+  if (picture) cabin.href = 'https://malign.io/passport.html#hang-' + picture;
   if (finishHere) (growButton.hidden ? $('board') : growButton).focus({ preventScroll: true });
   paintPlayers();
   paintStickers();
@@ -91,6 +95,7 @@ function advance() {
   if (result === 'empty') { pause(); says.textContent = 'The garden is empty now. Plant some more seeds and wake it up again!'; return; }
   if (result === 'done') {
     pause();
+    document.dispatchEvent(new CustomEvent('pip-played', { detail: 'garden' })); // a stamp for the passport (shell.js)
     says.textContent = world.stage >= LAST
       ? `Your world is finished: ${sizeWords(world.size)}, after ${generationsWord(world.lived)}! Save a picture, keep it, or start a new one.`
       : `Step ${world.stage + 1} is done! Tap “Grow the world” to make it bigger.`;

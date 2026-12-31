@@ -242,6 +242,7 @@ $('check').addEventListener('click', () => {
   const { ok, said: words } = answer;
   if (ok) {
     solved.add(chosen.id);
+    document.dispatchEvent(new CustomEvent('pip-played', { detail: 'workshop' })); // a stamp for the passport (shell.js)
     const b = /** @type {HTMLButtonElement} */ (buttons.get(chosen.id));
     b.classList.add('is-solved');
   }

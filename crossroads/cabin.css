@@ -1,0 +1,25 @@
+/* Pip's cabin on the passport page (cabin.js), and the two screens that move a passport to another phone. */
+.cb-room { position: relative; overflow: hidden; border: 3px solid #FFCE63; background: #A05F43; direction: ltr; }
+.cb-room > svg { display: block; width: 100%; height: auto; }
+body.rv.rv[data-page] .pp button.cb-lane { position: absolute; inset: auto 0 0; height: 32%; min-height: 48px; padding: 0; border: 0; background: none; clip-path: none; }
+body.rv.rv[data-page] .pp button.cb-lane:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.cb-walk { position: absolute; inset-block-end: 14%; left: 52%; width: 14%; }
+.cb-room.home .cb-walk { left: 60%; inset-block-end: 55%; animation: none; } /* at the board, on the chair of its own */
+.cb-hop { display: block; }
+.cb-hop svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pp-cabin details { margin-top: 10px; }
+.pp-cabin summary { display: flex; align-items: center; min-height: 48px; font-weight: 800; cursor: pointer; }
+.pp-cabin summary::after { content: '▾'; margin-inline-start: .4em; }
+.pp-cabin details[open] summary::after { transform: rotate(180deg); }
+.cb-worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cb-worlds svg { display: block; width: 100%; box-sizing: border-box; padding: 6px; background: #FFFAEE; border: 3px solid #2A1638; }
+.pp-field { display: grid; gap: 4px; margin-top: 12px; font-weight: 800; }
+.pp .pp-field input { width: 100%; box-sizing: border-box; font-size: 1.05rem; }
+.pp p.pp-hint { margin-top: 4px; font-size: .95rem; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .cb-room:not(.home) .cb-walk { animation: cb-walk 26s ease-in-out infinite; }
+  body:not(.vn-larger) .cb-hop.now { animation: cb-hop .5s ease-out; }
+}
+@keyframes cb-walk { 0%, 12% { left: 24%; } 45%, 60% { left: 72%; } 95%, 100% { left: 24%; } }
+@keyframes cb-hop { 40% { transform: translateY(-45%); } }
+@media print { .pp-cabin { display: none; } }

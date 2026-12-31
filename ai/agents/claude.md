@@ -595,3 +595,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - A new file that the passport page loads must also be in the `@makers path` list of `deploy/vps-setup.sh`, or the page breaks on malign.me and its worker keeps nothing. `test/deploy.test.js` now compares the two lists.
 - The server script runs only by hand, so a release can meet an older list. That is why `home-print.js` is a script of its own in `passport.html` that calls `passport.js` with an event, and the button stays hidden without it (`import()` is forbidden by a test); the passport itself still opens.
 - Open: the owner's yes to the five sentences, native readers for 34 languages, Safari, Firefox and real phones.
+
+## The passport joins all games (31 Dec 2026)
+- `cabin.js` and `passport-move.js` are scripts of their own that call `passport.js` with an event, for the same reason as `home-print.js`.
+- `our-world.js` tells of a finished round through `onState` of `sharedWorld`, so `shared-world.js` needs no change.
+- `check-passport-games.cjs` plays the whole way: a mark, a picture, the lanterns, the file on a second device. It must serve malign.me too, because the garden asks there for older worlds.
+- Open: the owner's yes to the new sentences, native readers for 34 languages, Safari, Firefox, real phones and a real buzz.

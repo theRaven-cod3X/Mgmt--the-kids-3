@@ -33,6 +33,21 @@ export function newWorld(players = []) {
   return { stage: 0, size, cells: new Uint8Array(size * size), counts: new Uint16Array(size * size), lived: 0, gen: 0, done: false, players: players.slice(0, MAX_PLAYERS), stickers: [] };
 }
 
+/** A world as a small picture for Pip's cabin: 16 by 16 cells, alive or not, as 64 hex digits. A small world is drawn
+ * larger; in a big one a cell stands for a few squares and is on where most of the life is. An empty world has none.
+ * @param {{ size: number, cells: ArrayLike<number> }} world @returns {string} */
+export function worldPicture({ size, cells }) {
+  const many = new Array(256).fill(0), wide = size / 16;
+  for (let i = 0; i < 256; i++) {
+    const x = i % 16 * wide, y = Math.floor(i / 16) * wide;
+    for (let b = Math.floor(y); b < y + wide; b++) for (let a = Math.floor(x); a < x + wide; a++) if (cells[b * size + a]) many[i]++;
+  }
+  const seen = many.filter(Boolean), least = seen.reduce((sum, n) => sum + n, 0) / (seen.length || 1);
+  const on = many.map((n) => n > 0 && n >= least);
+  if (!seen.length) return '';
+  return Array.from({ length: 64 }, (_, i) => [8, 4, 2, 1].reduce((sum, bit, j) => sum + (on[i * 4 + j] ? bit : 0), 0).toString(16)).join('');
+}
+
 /** @param {ArrayLike<number>} cells @returns {number} */
 export function population(cells) {
   let p = 0;

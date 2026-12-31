@@ -5,7 +5,7 @@
 // after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
 // `pip.journey`, is there only when a grown-up asked the Journey of Life (bazi.js) to keep theirs. It is locked with a
 // password of their own (bazi-keep.js) and goes with its own button or with the last passport.
-import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withGifts, withKnock, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withGifts, withKnock, withMark, withMarks, withMet, withWorld, withoutWorld, withShare, withSound, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport', TRIP = 'pip.trip', JOURNEY = 'pip.journey';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -130,6 +130,50 @@ export function stampKept(stamp, box = own()) {
   return keepPassport(addStamp(kept.passport, stamp), kept, box);
 }
 
+/** The marks that the garden or the workshop brings home (age-answer.js). They go to the pilot of that name, whoever flies
+ * now, and to nobody when that passport was forgotten. @param {import('./navigation.js').Name} name @param {readonly string[]} marks @param {Box | null} [box] @returns {boolean} */
+export function marksKept(name, marks, box = own()) {
+  try {
+    const { pilots, flying } = keptPilots(box), same = (/** @type {Kept | undefined} */ one) => one?.passport.name[0] === name[0] && one.passport.name[1] === name[1];
+    const pilot = same(pilots[flying]) ? flying : pilots.findIndex(same);
+    if (!box || pilot < 0) return false;
+    pilots[pilot] = { ...pilots[pilot], passport: withMarks(pilots[pilot].passport, marks) };
+    keepPilots(box, pilots, flying);
+    return true;
+  } catch { return false; }
+}
+
+/** Hang a world from the garden in the flying pilot's cabin. @param {string} world @param {Box | null} [box] @returns {'kept' | 'full' | 'no'} */
+export function worldKept(world, box = own()) {
+  const kept = keptPassport(box);
+  if (!kept) return 'no';
+  const hung = withWorld(kept.passport, world);
+  return !hung ? 'full' : hung === kept.passport || keepPassport(hung, kept, box, { chose: true }) ? 'kept' : 'no';
+}
+/** @param {string} world @param {Box | null} [box] @returns {boolean} */
+export function worldGone(world, box = own()) {
+  const kept = keptPassport(box);
+  return kept ? keepPassport(withoutWorld(kept.passport, world), kept, box, { chose: true }) : false;
+}
+
+/** A passport from a saved file (passport-move.js) takes the seat, behind its own PIN as before. One that is here already
+ * keeps the stamps of both. The device's age group never rises by it. @param {Kept} one @param {Box | null} [box] @returns {'kept' | 'full' | 'no'} */
+export function bringPassport(one, box = own()) {
+  try {
+    const safe = safeKept(one), { pilots } = keptPilots(box);
+    if (!box || !safe) return 'no';
+    let pilot = pilots.findIndex(({ salt }) => salt === safe.salt);
+    if (pilot >= 0) pilots[pilot] = samePilot(pilots[pilot], safe);
+    else if (pilots.length >= MOST_PILOTS) return 'full';
+    else pilot = pilots.push(safe) - 1;
+    keepPilots(box, pilots, pilot);
+    const trip = keptTrip(box);
+    if (trip) keepTrip({ ...trip, seat: trip.seat + 1, gone: trip.gone.filter((salt) => salt !== safe.salt) }, box); // forgotten here once, and wanted back
+    keepAge(safe.passport.age, { box });
+    return 'kept';
+  } catch { return 'no'; }
+}
+
 /** A new cover for the kept passport, under the same lock. @param {typeof import('./passport-core.js').COVERS[number]} cover @param {Box | null} [box] @returns {boolean} */
 export function coverKept(cover, box = own()) {
   const kept = keptPassport(box);
@@ -238,7 +282,7 @@ export function safeBook(value) {
  * @param {Kept} mine @param {Kept} theirs @returns {Kept} */
 function samePilot(mine, theirs) {
   const later = (theirs.turn || 0) > (mine.turn || 0) ? theirs : mine, a = mine.passport, b = theirs.passport;
-  const passport = safePassport({ ...later.passport, stamps: [...a.stamps, ...b.stamps], found: [...a.found, ...b.found], met: [...a.met, ...b.met], gifts: [...a.gifts, ...b.gifts], knock: later.passport.knock || a.knock || b.knock });
+  const passport = safePassport({ ...later.passport, stamps: [...a.stamps, ...b.stamps], away: [...a.away, ...b.away], found: [...a.found, ...b.found], met: [...a.met, ...b.met], gifts: [...a.gifts, ...b.gifts], knock: later.passport.knock || a.knock || b.knock });
   return passport ? { ...later, passport } : mine;
 }
 

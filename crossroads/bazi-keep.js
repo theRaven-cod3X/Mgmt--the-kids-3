@@ -53,18 +53,23 @@ async function keyFrom(password, salt) {
   const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ROUNDS }, raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-/** @param {Journey} journey @param {string} password @returns {Promise<string>} */
-export async function seal(journey, password) {
+/** Lock anything that JSON can write down. The passport's file (passport-move.js) uses the same lock.
+ * @param {unknown} what @param {string} password @returns {Promise<string>} */
+export async function sealAny(what, password) {
   if (password.length < SHORTEST) throw new RangeError('The password is too short.');
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const locked = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFrom(password, salt), new TextEncoder().encode(JSON.stringify(journey)));
+  const locked = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFrom(password, salt), new TextEncoder().encode(JSON.stringify(what)));
   return JSON.stringify({ v: 1, salt: text(salt), iv: text(iv), sealed: text(new Uint8Array(locked)) });
 }
-/** @param {string} sealed @param {string} password @returns {Promise<Journey | null>} null for a wrong password or a broken box */
-export async function unseal(sealed, password) {
+/** @param {Journey} journey @param {string} password @returns {Promise<string>} */
+export const seal = (journey, password) => sealAny(journey, password);
+/** @param {string} sealed @param {string} password @returns {Promise<unknown>} null for a wrong password or a broken box */
+export async function unsealAny(sealed, password) {
   try {
     const box = JSON.parse(sealed);
     const open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, await keyFrom(password, bytes(box.salt)), bytes(box.sealed));
-    return safeJourney(JSON.parse(new TextDecoder().decode(open)));
+    return JSON.parse(new TextDecoder().decode(open));
   } catch { return null; }
 }
+/** @param {string} sealed @param {string} password @returns {Promise<Journey | null>} */
+export const unseal = async (sealed, password) => safeJourney(await unsealAny(sealed, password));

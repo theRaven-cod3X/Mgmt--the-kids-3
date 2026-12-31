@@ -16,4 +16,6 @@ const menu = () => {
   open.className = 'btn'; open.href = '#' + practice; open.textContent = own.textContent;
   return [open];
 };
-place.append(sharedWorld({ view, calm, menu, shelf: planetShelf }).el);
+// A round played to its end is a stamp for the passport (shell.js), whoever won it.
+const onState = (/** @type {{ mode: string }} */ { mode }) => { if (mode === 'result') document.dispatchEvent(new CustomEvent('pip-played', { detail: 'world' })); };
+place.append(sharedWorld({ view, calm, menu, shelf: planetShelf, onState }).el);
