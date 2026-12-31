@@ -9,12 +9,17 @@ import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, isGarden, isMakers, stopPath, marsTopic, landPass, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { AGES, MATCH, isGarden, isMakers, looksToMars, isPassportHome, tripStart, MAKERS, stopPath, marsTopic, landPass, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
-const MUSIC = 'https://malign.io/music.html';
-const ARTISTS = 'https://malign.io/artists.html';
-const GALLERY = 'https://malign.io/heroes.html';
+// The passport, the music, the artists and the heroes live on malign.me/makers/. malign.io forwards their addresses there,
+// so a link from any other page stays as it was and works before and after the server's rules change. These pages name each
+// other directly.
+const stop = isPassportHome(location.hostname, location.pathname) ? MAKERS : 'https://malign.io/';
+const MUSIC = stop + 'music.html';
+const ARTISTS = stop + 'artists.html';
+const GALLERY = stop + 'heroes.html';
+const PASSPORT = stop + 'passport.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const PLACES = [
   ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']], [ARTISTS, '🎧', 'Artists'],
@@ -86,7 +91,19 @@ const PROFILE_HOSTS = ['malign.me', 'malign.tech', 'malign.shop', 'shop.malign.m
 // A search engine's reader keeps nothing and would be sent to malign.io from every page, so it reads the page as it is.
 // Cubot is a make of phone, not a reader.
 const reader = /(?:^|[^u])bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent);
-if (!reader && (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname)))) {
+const passportHome = isPassportHome(location.hostname, location.pathname);
+if (passportHome) {
+  // The passport's home asks malign.io for the whole passport instead, sealed (passport-trip.js): on arrival from there and
+  // once a day. The trip starts on a page of its own and comes back to this one.
+  const today = new Date().toISOString().slice(0, 10), now = { host: location.hostname, path: location.pathname, search: location.search, day: saved('pip.trip.day'), today };
+  const go = !reader && looksToMars(now) && navigator.onLine !== false, slow = new URLSearchParams(location.search).get('slow') === '1' ? '?slow=1' : '';
+  if (location.search !== slow) history.replaceState(history.state, '', location.pathname + slow + location.hash);
+  if (go) keep(today, 'pip.trip.day');
+  if (go && saved('pip.trip.day') === today) {
+    document.documentElement.dataset.leaving = '';
+    location.replace(tripStart(location.href));
+  }
+} else if (!reader && (bookshop || (location.protocol === 'https:' && PROFILE_HOSTS.includes(location.hostname)))) {
   const today = new Date().toISOString().slice(0, 10), carries = /^malign\.(?:me|tech)$/.test(location.hostname);
   // A pilot who lands from Mars may have made, changed or forgotten a passport there a moment ago: ask again.
   const asked = saved('pip.asked') === today && !(carries && /^#landed-0\b/.test(location.hash));
@@ -191,10 +208,10 @@ themeButton.addEventListener('click', () => {
 });
 xmasButton.addEventListener('click', () => { keepXmas(!xmas); paint(saved() === 'cream'); });
 cls.add('has-shell');
-// The passport button: a way to the passport page. On malign.io, where the passport is kept, passport-menu.js takes it
+// The passport button: a way to the passport page. On malign.io and in its home on malign.me, where the passport is kept, passport-menu.js takes it
 // over: it shows the pilot's animal and opens the passport with its stamps in place.
-const avatarButton = el('a', { class: 'vn-theme vn-avatar', href: 'https://malign.io/passport.html', 'aria-label': 'Passport', 'data-tip': 'Passport' }, [el('span', { 'aria-hidden': 'true' }, ['🪪'])]);
-if (location.hostname.replace(/^www\./, '') === 'malign.io' || location.pathname.includes('/crossroads/')) {
+const avatarButton = el('a', { class: 'vn-theme vn-avatar', href: PASSPORT, 'aria-label': 'Passport', 'data-tip': 'Passport' }, [el('span', { 'aria-hidden': 'true' }, ['🪪'])]);
+if (passportHome || location.hostname.replace(/^www\./, '') === 'malign.io' || location.pathname.includes('/crossroads/')) {
   const menu = document.createElement('script');
   menu.type = 'module';
   menu.src = 'passport-menu.js';

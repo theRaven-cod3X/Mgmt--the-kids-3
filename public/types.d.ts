@@ -73,7 +73,7 @@ interface ExtendableMessageEvent extends ExtendableEvent {
   readonly data: unknown;
 }
 interface ServiceWorkerGlobalScope {
-  readonly location: { readonly origin: string };
+  readonly location: { readonly origin: string; readonly pathname: string };
   readonly clients: { claim(): Promise<void> };
   skipWaiting(): Promise<void>;
   addEventListener(type: 'install' | 'activate', listener: (event: ExtendableEvent) => void): void;

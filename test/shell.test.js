@@ -112,7 +112,7 @@ test('credits keep their order and can be read, paused, replayed or closed witho
 
 test('the last credit invites readers to an existing Heroes stop and keeps youth credits link-free', () => {
   const js = read('crossroads/shell.js'), css = read('crossroads/shell.css');
-  assert.match(js, /const GALLERY = 'https:\/\/malign\.io\/heroes\.html'/);
+  assert.match(js, /const GALLERY = stop \+ 'heroes\.html'/);
   assert.match(js, /const heroStop = !native && links\.find\(a => a\.href === GALLERY\)/);
   const roll = js.slice(js.indexOf('const ROLL'), js.indexOf('// ---------- the visitor\'s language'));
   assert.match(roll, /Beep: …I bet the other way\.[\s\S]*const invitation = heroStop && el\('a'/);
@@ -210,7 +210,7 @@ test('Explore offers the kids’ bookshelf once and removes the shortcut when th
 
 test('Music is a real link in every view and returns to Play without starting a tune', () => {
   const shell = read('crossroads/shell.js');
-  assert.match(shell, /const MUSIC = 'https:\/\/malign\.io\/music\.html'/);
+  assert.match(shell, /const stop = isPassportHome\(location\.hostname, location\.pathname\) \? MAKERS : 'https:\/\/malign\.io\/';\nconst MUSIC = stop \+ 'music\.html'/);
   const action = shell.slice(shell.indexOf('const music = '), shell.indexOf('const explore = '));
   assert.match(action, /el\('a', \{ class: 'vn-music', href: MUSIC/);
   assert.match(action, /document\.getElementById\('play'\)\?\.focus\(\)/);

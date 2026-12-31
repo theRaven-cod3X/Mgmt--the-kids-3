@@ -88,10 +88,10 @@ test('the dedications all lead to music and patron links wait for an adult choic
     const anchor = '<a href="https://raven.malign.io/author.html#' + chapter + '" data-raven-letter rel="noreferrer">';
     if (chapter) assert.ok(html.includes(anchor),file);
     // The muses live on malign.me and the rest on malign.io, so a page may name the other site, by its fixed address only.
-    const rest = html.replace(/<a (class="h-card" )?href="https:\/\/malign\.(?:io\/(?:music|heroes|map)\.html|io\/#adults-earth|me\/makers\/muses\.html)"/g, '<a');
+    const rest = html.replace(/<a (class="h-card" )?href="https:\/\/malign\.(?:io\/(?:music|heroes|map)\.html|io\/#adults-(?:earth|music)|me\/makers\/muses\.html)"/g, '<a');
     assert.doesNotMatch((chapter ? rest.replace(anchor, '') : rest).replace(roadmap, ''), /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
   }
-  assert.match(music, /href="\.\/#adults-music"/);
+  assert.match(music, /href="https:\/\/malign\.io\/#adults-music"/);
   assert.match(PAGES['muse-gaia.html'], /href="https:\/\/malign\.io\/#adults-earth"/);
 });
 
