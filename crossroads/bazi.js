@@ -191,8 +191,10 @@ function askPlace() {
   const { label: far, input } = field('Longitude, if you know a better one', 'number', { step: '0.01', min: '-180', max: '180', value: asked.longitude === undefined ? '' : String(asked.longitude) }, 'Degrees east of Greenwich. West is a minus number.');
   const byHand = more('My town is not on the list', label, far), source = plain('p', 'GeoNames · CC BY 4.0', 'bz-soft bz-source');
   none.setAttribute('role', 'status');
+  // Only Next takes the answer over, the town's name together with its clock and longitude.
+  let picked = townTyped;
   byHand.open = Boolean(asked.timezone && !townTyped);
-  select.addEventListener('change', () => { const place = PLACES.find((one) => one.zone === select.value); input.value = place ? String(place.longitude) : ''; town.value = townTyped = ''; found.replaceChildren(); });
+  select.addEventListener('change', () => { const place = PLACES.find((one) => one.zone === select.value); input.value = place ? String(place.longitude) : ''; town.value = picked = ''; found.replaceChildren(); });
   /** @type {import('./bazi-find.js').Entry[] | null} */
   let towns = null;
   function look() {
@@ -202,7 +204,7 @@ function askPlace() {
       const item = make('li'), button = press('', () => {
         select.value = one.zone;
         input.value = String(one.longitude);
-        town.value = townTyped = one.name;
+        town.value = picked = one.name;
         said.textContent = '';
         for (const other of found.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
       });
@@ -213,14 +215,15 @@ function askPlace() {
     }));
   }
   // Another word in the field: the place picked before no longer counts.
-  town.addEventListener('input', () => { townTyped = ''; select.value = ''; input.value = ''; look(); });
-  allTowns().then((all) => { towns = all; if (!townTyped) look(); }, () => { near.hidden = source.hidden = true; byHand.open = true; none.textContent = 'The list of towns could not be loaded. Choose the nearest city below.'; });
+  town.addEventListener('input', () => { picked = ''; select.value = ''; input.value = ''; look(); });
+  allTowns().then((all) => { towns = all; if (!picked) look(); }, () => { near.hidden = source.hidden = true; byHand.open = true; none.textContent = 'The list of towns could not be loaded. Choose the nearest city below.'; });
   show('Where were you born?', steps(2), 'The city gives the clock of that time, summer time included, and how far the Sun was from it.', near, found, none, byHand, said,
     row(press('Back', askTime), press('Next', () => {
       if (!select.value) { said.textContent = town.value.trim() && !near.hidden ? 'Please tap your town in the list, or skip this.' : 'Please choose a city, or skip this.'; (near.hidden ? select : town).focus(); return; }
       const longitude = input.value === '' ? undefined : Number(input.value);
       if (longitude !== undefined && !(Math.abs(longitude) <= 180)) { said.textContent = 'A longitude is a number from -180 to 180.'; byHand.open = true; input.focus(); return; }
       asked.timezone = select.value;
+      townTyped = picked;
       if (longitude === undefined) delete asked.longitude; else asked.longitude = longitude;
       askWishes();
     }, 'go')),

@@ -107,6 +107,32 @@ async function walk(browser, width, height, look) {
   await one.done();
 }
 
+/** A town goes with its own clock and longitude, also for somebody who turns back halfway. */
+async function townAgain(browser) {
+  const { page, press, context } = await visit(browser, 390, 844, 'adults');
+  const town = page.getByLabel('The town where you were born'), at = async () => [await town.inputValue(), await page.locator('#bazi select').inputValue(), await page.locator('#bazi details input').inputValue()];
+  const pick = async (typed) => { await town.fill(typed); await page.locator('.bz-towns button').first().click(); };
+  const back = async () => { await press('Back'); await press('Next'); await town.waitFor(); };
+  await press('Discover my birth chart');
+  await page.getByLabel('Date of birth').fill('1988-07-14');
+  await press('Next');
+  await page.getByLabel('I don’t know it').check();
+  await press('Next');
+  await pick('lisboa');
+  await back();
+  assert.deepEqual(await at(), ['', '', ''], 'nothing is half kept');
+  await pick('lisboa');
+  const lisbon = await at();
+  await press('Next');
+  await press('Back');
+  assert.deepEqual(await at(), lisbon);
+  await pick('tokyo');
+  assert.equal((await at())[1], 'Asia/Tokyo');
+  await back();
+  assert.deepEqual(await at(), lisbon, 'the town that was taken over, with its own place');
+  await context.close();
+}
+
 /** Without a connection the towns are missing, and the short list of cities is there instead. */
 async function noTowns(browser) {
   const { page, press, context } = await visit(browser, 390, 844, 'adults');
@@ -267,7 +293,7 @@ async function languages(browser) {
 
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([walk(browser, 390, 844, ''), walk(browser, 1200, 900, ''), walk(browser, 320, 640, 'cream'), walk(browser, 360, 740, 'rtl'), keyboard(browser), keeping(browser), noTowns(browser), children(browser)]);
+  await Promise.all([walk(browser, 390, 844, ''), walk(browser, 1200, 900, ''), walk(browser, 320, 640, 'cream'), walk(browser, 360, 740, 'rtl'), keyboard(browser), keeping(browser), noTowns(browser), townAgain(browser), children(browser)]);
   await languages(browser);
   await browser.close();
   console.log('The Journey of Life works on a phone, a desktop, by day, right to left, by keyboard and in every language.');
