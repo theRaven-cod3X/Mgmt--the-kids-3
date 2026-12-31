@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Találtál egy rejtett csillagot!",
  "Draw your own badge": "Rajzold meg a saját jelvényed",
  "Sticker album": "Matricaalbum",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Ez az eszköz egy kitalált nevet, egy állatot és az elemét, egy korcsoportot, a jelvényeket, azt, amit itt választottál és rajzoltál, és egy PIN-zárat őriz. Semmi mást.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Ez az eszköz egy kitalált nevet, egy állatot és az elemét, egy korcsoportot, a jelvényeket, az elkapott ajándékokat, azt, amit itt választottál és rajzoltál, és egy PIN-zárat őriz. Semmi mást.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Semmit sem küldünk el. Nincs fiók, nincs követés és nincs reklám.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "A PIN függöny, nem páncélszekrény. Aki ért a számítógépekhez és nála van ez az eszköz, elolvashatja, amit őriz.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Minden családtagnak lehet útlevele saját PIN-kóddal. A „Lezárás” a legfiatalabb pilótát ülteti vissza az ülésbe.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Átlátható szabályok",
  "Try Pip’s small games.": "Próbáld ki Pip kis játékait.",
  "Try the shop’s game on the landing tour.": "Próbáld ki a bolt játékát a leszállási körúton.",
- "earth": "Föld"
+ "earth": "Föld",
+ "Say goodbye": "Búcsúzás",
+ "Goodbye!": "Viszlát!",
+ "Good night! Thank you for playing with me.": "Jó éjszakát! Köszönöm, hogy velem játszottál.",
+ "Goodbye! Thank you for playing with me.": "Viszlát! Köszönöm, hogy velem játszottál.",
+ "A window is lit for everything you played on this visit.": "Mindenért, amivel most játszottál, világít egy ablak.",
+ "Hold your thumb here": "Tartsd itt a hüvelykujjad",
+ "This is only a button. Pip reads nothing from your finger.": "Ez csak egy gomb. Pip semmit sem olvas le az ujjadról.",
+ "Your print is ready. It grew from what you played.": "Kész a lenyomatod. Abból nőtt, amivel játszottál.",
+ "Keep playing": "Játék tovább",
+ "Save my picture": "A képem mentése",
+ "Leave and forget me": "Kilépés és felejts el",
+ "This device forgets your age group. This cannot be undone.": "Ez az eszköz elfelejti a korcsoportodat. Ezt nem lehet visszavonni.",
+ "You are forgotten on this device.": "Ez az eszköz elfelejtett téged."
 }

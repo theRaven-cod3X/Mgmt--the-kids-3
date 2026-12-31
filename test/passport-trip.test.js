@@ -224,6 +224,21 @@ test('a grown-upâ€™s sealed journey moves once and unread, and never to a childâ
   assert.equal(young[MARS].getItem('pip.journey'), sealed, 'it stays where it was');
 });
 
+test('forgetting the last pilot, or an age group alone, on Mars also takes the journey kept on Earth', async () => {
+  for (const made of [true, false]) {
+    const sites = world(), { [MARS]: mars, [EARTH]: earth } = sites;
+    keepAge('adults', { box: mars });
+    if (made) keepPassport(passport({ age: 'adults' }), lock(1), mars);
+    await travel(sites);
+    earth.setItem('pip.journey', '{"v":1,"sealed":"abc"}');
+    await travel(sites);
+    assert.ok(earth.getItem('pip.journey'), 'a trip alone takes nothing');
+    forget(mars);
+    await travel(sites);
+    for (const site of [mars, earth]) for (const key of ['pip.age', 'pip.passport', 'pip.journey']) assert.equal(site.getItem(key), null, key);
+  }
+});
+
 test('two full crews lose nobody', () => {
   const crew = (from) => ({ age: null, seat: 0, flying: '', gone: [], pilots: Array.from({ length: 6 }, (_, i) => ({ passport: passport(), ...lock(from + i) })) });
   assert.deepEqual(oneBook(crew(1), crew(20)).pilots.map((one) => one.salt), crew(1).pilots.map((one) => one.salt));

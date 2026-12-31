@@ -5,10 +5,11 @@ import { pip } from './film-art.js';
 import { canvasIn, controls, picture, TOYS } from './tour-toys.js';
 import { GAMES, startGame } from './tour-games.js';
 import { earn, isStamp, passportCard } from './passport-badges.js';
+import { openGoodbye } from './goodbye.js';
 import { burst, cheer, heart, isLoud, make, rocket, setLoud, squares, star } from './tour-kit.js';
 
 /** @typedef {{ age: string, still: boolean, larger?: boolean, doors: import('./homecoming.js').Doors, stops: Record<string, string>, signal: AbortSignal,
- *   leave: () => void, menu: () => void }} Visit stops: the full pages that have a different address for each age */
+ *   leave: () => void, menu: () => void, gifts?: number[] }} Visit gifts: the presents caught on this flight; stops: the full pages that have a different address for each age */
 /** to: a screen (#id) or an address; place: the land in its picture @typedef {{ name: string, to: string, place: string }} Way */
 /** @typedef {{ id: string, name: string, place: string, title: string, text: string, say: string, ways: [string, string][] }} Screen */
 
@@ -130,7 +131,19 @@ export function openTour(root, scroller, visit) {
   }
   const site = make('button', 'tour-btn', 'Menu');
   site.addEventListener('click', visit.menu);
-  menu.dialog.append(directory(), site);
+  const bye = () => {
+    const button = make('button', 'tour-btn', 'Say goodbye');
+    button.addEventListener('click', goodbye);
+    return button;
+  };
+  const row = make('div', 'tour-acts');
+  row.append(site, bye());
+  menu.dialog.append(directory(), row);
+  /** Only ever opened by the pilot's own tap (goodbye.js). */
+  function goodbye() {
+    if (menu.dialog.open) menu.dialog.close();
+    openGoodbye(root, { played: screens.map(({ id }) => hung.has(id)), stamps: [...hung].filter(isStamp), gifts: visit.gifts || [], still, signal: scope.signal });
+  }
   function explore() { menu.dialog.showModal(); menu.dialog.scrollTop = 0; }
 
   // ---------- the bar ----------
@@ -218,7 +231,7 @@ export function openTour(root, scroller, visit) {
   const book = make('div', 'tour-passport');
   const showBook = () => { const card = passportCard(); book.replaceChildren(...(card ? [card] : [])); };
   showBook();
-  end.append(endLand, endTitle, book, directory());
+  end.append(endLand, endTitle, book, bye(), directory());
   root.append(end, menu.dialog, tree.dialog, game.dialog);
 
   const watcher = new IntersectionObserver((entries) => {

@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Tu as trouvé une étoile cachée !",
  "Draw your own badge": "Dessine ton propre badge",
  "Sticker album": "Album d’autocollants",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Cet appareil garde un nom inventé, un animal et son élément, une tranche d’âge, les badges, ce que tu as choisi et dessiné ici, et un verrou à code PIN. Rien d’autre.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Cet appareil garde un nom inventé, un animal et son élément, une tranche d’âge, les badges, les cadeaux que tu as attrapés, ce que tu as choisi et dessiné ici, et un verrou à code PIN. Rien d’autre.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Rien n’est envoyé. Il n’y a ni compte, ni suivi, ni publicité.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Le code PIN est un rideau, pas un coffre-fort. Quelqu’un qui s’y connaît en ordinateurs et qui a cet appareil pourrait lire ce qui est gardé.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Chaque membre de la famille peut avoir un passeport avec son propre code PIN. « Verrouiller » remet le plus jeune pilote aux commandes.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Règles transparentes",
  "Try Pip’s small games.": "Essaie les petits jeux de Pip.",
  "Try the shop’s game on the landing tour.": "Essaie le jeu de la boutique pendant le parcours d’atterrissage.",
- "earth": "Terre"
+ "earth": "Terre",
+ "Say goodbye": "Dire au revoir",
+ "Goodbye!": "Au revoir !",
+ "Good night! Thank you for playing with me.": "Bonne nuit ! Merci d’avoir joué avec moi.",
+ "Goodbye! Thank you for playing with me.": "Au revoir ! Merci d’avoir joué avec moi.",
+ "A window is lit for everything you played on this visit.": "Une fenêtre est allumée pour chaque chose à laquelle tu as joué pendant cette visite.",
+ "Hold your thumb here": "Garde ton pouce ici",
+ "This is only a button. Pip reads nothing from your finger.": "Ce n’est qu’un bouton. Pip ne lit rien sur ton doigt.",
+ "Your print is ready. It grew from what you played.": "Ton empreinte est prête. Elle a grandi avec ce que tu as joué.",
+ "Keep playing": "Continuer à jouer",
+ "Save my picture": "Enregistrer mon image",
+ "Leave and forget me": "Partir et m’oublier",
+ "This device forgets your age group. This cannot be undone.": "Cet appareil oublie ta tranche d’âge. C’est irréversible.",
+ "You are forgotten on this device.": "Cet appareil t’a oublié."
 }

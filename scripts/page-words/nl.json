@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Je hebt een verborgen ster gevonden!",
  "Draw your own badge": "Teken je eigen badge",
  "Sticker album": "Stickeralbum",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Dit apparaat bewaart een verzonnen naam, een dier en zijn element, een leeftijdsgroep, de badges, wat je hier hebt gekozen en getekend, en een pincodeslot. Verder niets.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Dit apparaat bewaart een verzonnen naam, een dier en zijn element, een leeftijdsgroep, de badges, de cadeautjes die je ving, wat je hier hebt gekozen en getekend, en een pincodeslot. Verder niets.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Er wordt niets verstuurd. Er is geen account, geen tracking en geen reclame.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "De pincode is een gordijn, geen kluis. Iemand die verstand heeft van computers en dit apparaat heeft, kan lezen wat bewaard is.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Elk gezinslid kan een paspoort met een eigen pincode hebben. ‘Op slot’ zet de jongste piloot terug in de stoel.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Duidelijke regels",
  "Try Pip’s small games.": "Probeer Pips kleine spelletjes.",
  "Try the shop’s game on the landing tour.": "Probeer het spel van de winkel tijdens de landingstocht.",
- "earth": "Aarde"
+ "earth": "Aarde",
+ "Say goodbye": "Dag zeggen",
+ "Goodbye!": "Dag!",
+ "Good night! Thank you for playing with me.": "Welterusten! Bedankt dat je met me speelde.",
+ "Goodbye! Thank you for playing with me.": "Dag! Bedankt dat je met me speelde.",
+ "A window is lit for everything you played on this visit.": "Voor alles wat je bij dit bezoek speelde, brandt er een raam.",
+ "Hold your thumb here": "Houd je duim hier",
+ "This is only a button. Pip reads nothing from your finger.": "Dit is alleen een knop. Pip leest niets af van je vinger.",
+ "Your print is ready. It grew from what you played.": "Je afdruk is klaar. Hij groeide uit wat je speelde.",
+ "Keep playing": "Verder spelen",
+ "Save my picture": "Mijn plaatje bewaren",
+ "Leave and forget me": "Weggaan en mij vergeten",
+ "This device forgets your age group. This cannot be undone.": "Dit apparaat vergeet je leeftijdsgroep. Dit kan niet ongedaan worden gemaakt.",
+ "You are forgotten on this device.": "Je bent vergeten op dit apparaat."
 }

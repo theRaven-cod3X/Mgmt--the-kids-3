@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Βρήκες ένα κρυμμένο αστέρι!",
  "Draw your own badge": "Ζωγράφισε το δικό σου σήμα",
  "Sticker album": "Άλμπουμ αυτοκόλλητων",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Αυτή η συσκευή κρατά ένα φανταστικό όνομα, ένα ζώο και το στοιχείο του, μια ηλικιακή ομάδα, τα σήματα, όσα διάλεξες και ζωγράφισες εδώ και ένα κλείδωμα PIN. Τίποτε άλλο.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Αυτή η συσκευή κρατά ένα φανταστικό όνομα, ένα ζώο και το στοιχείο του, μια ηλικιακή ομάδα, τα σήματα, τα δώρα που έπιασες, όσα διάλεξες και ζωγράφισες εδώ και ένα κλείδωμα PIN. Τίποτε άλλο.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Τίποτα δεν στέλνεται. Δεν υπάρχει λογαριασμός, παρακολούθηση ή διαφήμιση.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Το PIN είναι κουρτίνα, όχι χρηματοκιβώτιο. Όποιος ξέρει από υπολογιστές και έχει αυτή τη συσκευή θα μπορούσε να διαβάσει όσα φυλάσσονται.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Κάθε μέλος της οικογένειας μπορεί να έχει διαβατήριο με δικό του PIN. Το «Κλείδωμα» ξαναβάζει στη θέση τον μικρότερο πιλότο.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Διαφανείς κανόνες",
  "Try Pip’s small games.": "Δοκίμασε τα μικρά παιχνίδια του Pip.",
  "Try the shop’s game on the landing tour.": "Δοκίμασε το παιχνίδι του μαγαζιού στην περιήγηση προσγείωσης.",
- "earth": "Γη"
+ "earth": "Γη",
+ "Say goodbye": "Πες αντίο",
+ "Goodbye!": "Αντίο!",
+ "Good night! Thank you for playing with me.": "Καληνύχτα! Ευχαριστώ που έπαιξες μαζί μου.",
+ "Goodbye! Thank you for playing with me.": "Αντίο! Ευχαριστώ που έπαιξες μαζί μου.",
+ "A window is lit for everything you played on this visit.": "Ένα παράθυρο είναι φωτισμένο για καθετί που έπαιξες σε αυτή την επίσκεψη.",
+ "Hold your thumb here": "Κράτα εδώ τον αντίχειρά σου",
+ "This is only a button. Pip reads nothing from your finger.": "Είναι μόνο ένα κουμπί. Ο Pip δεν διαβάζει τίποτα από το δάχτυλό σου.",
+ "Your print is ready. It grew from what you played.": "Το αποτύπωμά σου είναι έτοιμο. Μεγάλωσε από όσα έπαιξες.",
+ "Keep playing": "Συνέχισε το παιχνίδι",
+ "Save my picture": "Αποθήκευσε την εικόνα μου",
+ "Leave and forget me": "Φύγε και ξέχασέ με",
+ "This device forgets your age group. This cannot be undone.": "Αυτή η συσκευή ξεχνά την ηλικιακή σου ομάδα. Αυτό δεν αναιρείται.",
+ "You are forgotten on this device.": "Αυτή η συσκευή σε ξέχασε."
 }

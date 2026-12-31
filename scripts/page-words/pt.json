@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Encontraste uma estrela escondida!",
  "Draw your own badge": "Desenha o teu próprio emblema",
  "Sticker album": "Álbum de autocolantes",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Este dispositivo guarda um nome inventado, um animal e o seu elemento, um grupo etário, os emblemas, o que escolheste e desenhaste aqui e um cadeado com PIN. Mais nada.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Este dispositivo guarda um nome inventado, um animal e o seu elemento, um grupo etário, os emblemas, os presentes que apanhaste, o que escolheste e desenhaste aqui e um cadeado com PIN. Mais nada.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Nada é enviado. Não há conta, nem rastreio, nem publicidade.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "O PIN é uma cortina, não um cofre. Alguém que perceba de computadores e tenha este dispositivo poderia ler o que está guardado.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Cada membro da família pode ter um passaporte com o seu próprio PIN. «Trancar» volta a sentar o piloto mais novo.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Regras transparentes",
  "Try Pip’s small games.": "Experimenta os pequenos jogos do Pip.",
  "Try the shop’s game on the landing tour.": "Experimenta o jogo da loja no percurso de aterragem.",
- "earth": "Terra"
+ "earth": "Terra",
+ "Say goodbye": "Dizer adeus",
+ "Goodbye!": "Adeus!",
+ "Good night! Thank you for playing with me.": "Boa noite! Obrigado por brincares comigo.",
+ "Goodbye! Thank you for playing with me.": "Adeus! Obrigado por brincares comigo.",
+ "A window is lit for everything you played on this visit.": "Há uma janela acesa por cada coisa que jogaste nesta visita.",
+ "Hold your thumb here": "Mantém o polegar aqui",
+ "This is only a button. Pip reads nothing from your finger.": "Isto é só um botão. O Pip não lê nada do teu dedo.",
+ "Your print is ready. It grew from what you played.": "A tua impressão está pronta. Cresceu com o que jogaste.",
+ "Keep playing": "Continuar a jogar",
+ "Save my picture": "Guardar a minha imagem",
+ "Leave and forget me": "Sair e esquecer-me",
+ "This device forgets your age group. This cannot be undone.": "Este dispositivo esquece o teu grupo etário. Não se pode desfazer.",
+ "You are forgotten on this device.": "Este dispositivo esqueceu-te."
 }

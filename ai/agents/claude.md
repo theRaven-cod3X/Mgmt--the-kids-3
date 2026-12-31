@@ -580,3 +580,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - A visitor who has nothing kept gets no key: `passport-trip.js` drops it. A passport made on malign.me then has no trip yet, and the
   first link to Mars must still carry it. The browser check found that, not the unit tests.
 - Open: `og:url` of these pages still names malign.io. Safari and Firefox have not been tried.
+
+## The goodbye (31 Dec 2026)
+- `goodbye.js` may be seen without the PIN, so its print is `openChoices`: no drawn badge, no animals met (the album starts with the pilot's own).
+- malign.io allows `img-src 'self' data:` only: a picture for a canvas must be a `data:` address, never `blob:`.
+- A trip that ends on malign.io does not tell malign.me the outcome; forgetting on Mars therefore ends on malign.me's passport page.
+- Open: the owner's yes to the new sentences, native readers for 34 languages, Safari, Firefox and real phones.

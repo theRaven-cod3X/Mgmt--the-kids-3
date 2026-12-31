@@ -141,6 +141,7 @@ body.vn-cream .pp p.pp-board-card { border-color: #8A5A00; background: rgba(255,
 .pp-pattern circle { fill: var(--pp-cover); }
 .pp-pattern circle.pp-dot-star { fill: #E39B1C; }
 .pp-pattern circle.pp-dot-animal { fill: #8A2F5C; }
+.pp-pattern path.pp-dot-gift { fill: #1F8A5B; stroke: none; }
 .pp-pattern.grow g { animation: pp-grow .45s ease-out both; animation-delay: calc(var(--turn) * 110ms); }
 @keyframes pp-grow { from { opacity: 0; transform: scale(.6) rotate(-25deg); } }
 @media (prefers-reduced-motion: reduce) { .pp-pattern.grow g { animation: none; } }

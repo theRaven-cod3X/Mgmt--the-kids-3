@@ -5,7 +5,7 @@
 // after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
 // `pip.journey`, is there only when a grown-up asked the Journey of Life (bazi.js) to keep theirs. It is locked with a
 // password of their own (bazi-keep.js) and goes with its own button or with the last passport.
-import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
+import { AGE_GROUPS, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withGifts, withMark, withMet, withShare, withSound, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport', TRIP = 'pip.trip', JOURNEY = 'pip.journey';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -174,6 +174,13 @@ export function metKept(animal, box = own()) {
   return keepPassport(withMet(kept.passport, animal), kept, box);
 }
 
+/** Keep the presents caught on the flight. @param {readonly number[]} gifts @param {Box | null} [box] @returns {boolean} whether one is new and was kept */
+export function giftsKept(gifts, box = own()) {
+  const kept = keptPassport(box);
+  if (!kept || gifts.every((gift) => kept.passport.gifts.includes(gift))) return false;
+  return keepPassport(withGifts(kept.passport, gifts), kept, box);
+}
+
 /** Forget me: the flying pilot's passport goes. While other pilots stay, the device is locked to the youngest of them and
  * its age group never rises, so that forgetting a passport never opens a grown-up's door; with the last passport, or with none, the age group goes too.
  * @param {Box | null} [box] */
@@ -223,7 +230,7 @@ export function safeBook(value) {
  * @param {Kept} mine @param {Kept} theirs @returns {Kept} */
 function samePilot(mine, theirs) {
   const later = (theirs.turn || 0) > (mine.turn || 0) ? theirs : mine, a = mine.passport, b = theirs.passport;
-  const passport = safePassport({ ...later.passport, stamps: [...a.stamps, ...b.stamps], found: [...a.found, ...b.found], met: [...a.met, ...b.met] });
+  const passport = safePassport({ ...later.passport, stamps: [...a.stamps, ...b.stamps], found: [...a.found, ...b.found], met: [...a.met, ...b.met], gifts: [...a.gifts, ...b.gifts] });
   return passport ? { ...later, passport } : mine;
 }
 
@@ -252,6 +259,7 @@ export function keepBook(book, box = own()) {
     if (!box || !trip) return false;
     keepPilots(box, book.pilots, Math.max(0, book.pilots.findIndex(({ salt }) => salt === book.flying)));
     if (book.age) box.setItem(AGE, book.age); else box.removeItem(AGE);
+    if (!book.age && !book.pilots.length) box.removeItem(JOURNEY); // the last pilot was forgotten on the other site: the journey goes too, as in forget()
     return keepTrip({ ...trip, seat: book.seat, last: book.seat, gone: book.gone }, box);
   } catch { return false; }
 }

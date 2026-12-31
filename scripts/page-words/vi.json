@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Bạn đã tìm thấy một ngôi sao ẩn!",
  "Draw your own badge": "Vẽ huy hiệu của riêng bạn",
  "Sticker album": "Album hình dán",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Thiết bị này lưu một cái tên tự đặt, một con vật và hành của nó, một nhóm tuổi, các huy hiệu, những gì bạn đã chọn và vẽ ở đây, và một khóa PIN. Không gì khác.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Thiết bị này lưu một cái tên tự đặt, một con vật và hành của nó, một nhóm tuổi, các huy hiệu, những món quà bạn đã bắt được, những gì bạn đã chọn và vẽ ở đây, và một khóa PIN. Không gì khác.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Không có gì được gửi đi. Không có tài khoản, không theo dõi và không quảng cáo.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "Mã PIN là tấm rèm, không phải két sắt. Người rành máy tính và cầm thiết bị này có thể đọc những gì được lưu.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Mỗi thành viên trong gia đình có thể có hộ chiếu với mã PIN riêng. “Khóa” đưa phi công nhỏ tuổi nhất trở lại ghế.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Quy tắc minh bạch",
  "Try Pip’s small games.": "Thử các trò chơi nhỏ của Pip.",
  "Try the shop’s game on the landing tour.": "Thử trò chơi của cửa hàng trong chuyến hạ cánh.",
- "earth": "Thổ"
+ "earth": "Thổ",
+ "Say goodbye": "Chào tạm biệt",
+ "Goodbye!": "Tạm biệt!",
+ "Good night! Thank you for playing with me.": "Chúc ngủ ngon! Cảm ơn bạn đã chơi cùng mình.",
+ "Goodbye! Thank you for playing with me.": "Tạm biệt! Cảm ơn bạn đã chơi cùng mình.",
+ "A window is lit for everything you played on this visit.": "Mỗi thứ bạn đã chơi trong lần ghé này thắp sáng một ô cửa sổ.",
+ "Hold your thumb here": "Giữ ngón cái ở đây",
+ "This is only a button. Pip reads nothing from your finger.": "Đây chỉ là một nút bấm. Pip không đọc gì từ ngón tay bạn.",
+ "Your print is ready. It grew from what you played.": "Dấu của bạn đã xong. Nó lớn lên từ những gì bạn đã chơi.",
+ "Keep playing": "Chơi tiếp",
+ "Save my picture": "Lưu hình của mình",
+ "Leave and forget me": "Rời đi và quên mình",
+ "This device forgets your age group. This cannot be undone.": "Thiết bị này sẽ quên nhóm tuổi của bạn. Không thể hoàn tác.",
+ "You are forgotten on this device.": "Thiết bị này đã quên bạn."
 }

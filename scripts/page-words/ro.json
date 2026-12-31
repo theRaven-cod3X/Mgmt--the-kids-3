@@ -2286,7 +2286,7 @@
  "You found a hidden star!": "Ai găsit o stea ascunsă!",
  "Draw your own badge": "Desenează-ți propria insignă",
  "Sticker album": "Album de abțibilduri",
- "This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock. Nothing else.": "Acest dispozitiv păstrează un nume inventat, un animal și elementul lui, o grupă de vârstă, insignele, ce ai ales și ai desenat aici și un lacăt cu PIN. Nimic altceva.",
+ "This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock. Nothing else.": "Acest dispozitiv păstrează un nume inventat, un animal și elementul lui, o grupă de vârstă, insignele, cadourile pe care le-ai prins, ce ai ales și ai desenat aici și un lacăt cu PIN. Nimic altceva.",
  "Nothing is sent. There is no account, no tracking and no advertising.": "Nu se trimite nimic. Nu există cont, urmărire sau reclame.",
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": "PIN-ul este o perdea, nu un seif. Cineva care se pricepe la calculatoare și are acest dispozitiv ar putea citi ce este păstrat.",
  "Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.": "Fiecare membru al familiei poate avea un pașaport cu propriul PIN. „Încuie” îl așază din nou pe scaun pe cel mai tânăr pilot.",
@@ -2674,5 +2674,18 @@
  "Transparent rules": "Reguli transparente",
  "Try Pip’s small games.": "Încearcă micile jocuri ale lui Pip.",
  "Try the shop’s game on the landing tour.": "Încearcă jocul magazinului din turul de aterizare.",
- "earth": "Pământ"
+ "earth": "Pământ",
+ "Say goodbye": "Spune la revedere",
+ "Goodbye!": "La revedere!",
+ "Good night! Thank you for playing with me.": "Noapte bună! Mulțumesc că te-ai jucat cu mine.",
+ "Goodbye! Thank you for playing with me.": "La revedere! Mulțumesc că te-ai jucat cu mine.",
+ "A window is lit for everything you played on this visit.": "O fereastră este luminată pentru tot ce ai jucat în această vizită.",
+ "Hold your thumb here": "Ține degetul mare aici",
+ "This is only a button. Pip reads nothing from your finger.": "Este doar un buton. Pip nu citește nimic de pe degetul tău.",
+ "Your print is ready. It grew from what you played.": "Amprenta ta este gata. A crescut din ce ai jucat.",
+ "Keep playing": "Joacă mai departe",
+ "Save my picture": "Salvează imaginea mea",
+ "Leave and forget me": "Pleacă și uită-mă",
+ "This device forgets your age group. This cannot be undone.": "Acest dispozitiv uită grupa ta de vârstă. Nu se poate anula.",
+ "You are forgotten on this device.": "Acest dispozitiv te-a uitat."
 }

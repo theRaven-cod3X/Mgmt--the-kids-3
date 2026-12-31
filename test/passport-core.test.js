@@ -76,9 +76,9 @@ test('the three names are of three elements and three animals of the wheel, and 
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], share: 'device', stamps: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], mark: '0000000000000000', met: [], gifts: [], share: 'device', stamps: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'cover', 'element', 'found', 'gifts', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [NAME_FIRST.length, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -576,10 +576,10 @@ test('the sticker album keeps the number of an animal met in the zodiac game, ne
 
 test('the grown-ups’ corner says what the device keeps, and every field of a passport is covered by its words', () => {
   const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8');
-  assert.match(page, /This device keeps a made-up name, an animal and its element, an age group, the badges, what you chose and drew here, and a PIN lock\. Nothing else\./);
+  assert.match(page, /This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, what you chose and drew here, and a PIN lock\. Nothing else\./);
   assert.match(page, /Nothing is sent\. There is no account, no tracking and no advertising\./);
   // A new field in the passport must be one the corner's first sentence covers: change both together.
-  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
+  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'cover', 'element', 'found', 'gifts', 'lang', 'look', 'mark', 'met', 'name', 'share', 'sound', 'stamps', 'v', 'wear']);
 });
 
 test('Pip tells one approved story for each of the twelve animals, and says first that it is not about the child', () => {
@@ -714,7 +714,9 @@ test('the makers’ pages are for every age: they learn the kept age group, and 
   assert.equal(largerLink('https://malign.me/pip-books.html'), 'https://malign.me/pip-books.html', 'the garden’s own pages never get it');
 });
 
-import { patternOf } from '../crossroads/passport-pattern.js';
+import { openChoices, patternOf } from '../crossroads/passport-pattern.js';
+import { GIFTS, withGifts } from '../crossroads/passport-core.js';
+import { giftsKept, oneBook } from '../crossroads/passport-store.js';
 
 test('the pilot’s pattern comes from the pilot’s choices alone: the same ones draw it again, and any other one changes it', () => {
   const plain = newPassport({ lang: 'en', age: 'kids', name: [0, 0] }), said = (/** @type {object} */ one) => JSON.stringify(patternOf(one));
@@ -729,6 +731,7 @@ test('the pilot’s pattern comes from the pilot’s choices alone: the same one
   for (const page of HIDDEN) other({ found: [page] });
   for (let animal = 0; animal < 12; animal++) other({ met: [animal] });
   for (let cell = 0; cell < 64; cell++) other({ mark: markOf(Array.from({ length: 64 }, (_, i) => i === cell)) });
+  for (let gift = 0; gift < GIFTS; gift++) other({ gifts: [gift] });
   assert.equal(seen.size, all, 'every single choice shows');
   const mark = '8000f00000000f01';
   assert.equal(markOf(patternOf({ mark }).rings.flat().map((piece) => piece.bold)), mark, 'two different badges never draw the same rings');
@@ -736,9 +739,9 @@ test('the pilot’s pattern comes from the pilot’s choices alone: the same one
 
 test('the pilot’s pattern stays inside its frame', () => {
   for (const wear of WEARS) {
-    const { rings, dots } = patternOf({ wear, stamps: [...STAMPS], found: [...HIDDEN], met: Array.from({ length: 12 }, (_, i) => i) });
-    assert.equal(dots.length, STAMPS.length + HIDDEN.length + 12);
-    for (const n of [...rings.flat().flatMap(({ d }) => (d.match(/-?[\d.]+/g) || []).map(Number)), ...dots.flatMap(({ x, y }) => [x, y])]) assert.ok(Math.abs(n) <= 100, `${wear} ${n}`);
+    const { rings, dots } = patternOf({ wear, stamps: [...STAMPS], found: [...HIDDEN], met: Array.from({ length: 12 }, (_, i) => i), gifts: Array.from({ length: GIFTS }, (_, i) => i) });
+    assert.equal(dots.length, STAMPS.length + HIDDEN.length + 12 + GIFTS);
+    for (const n of [...rings.flat().flatMap(({ d }) => (d.match(/-?[\d.]+/g) || []).map(Number)), ...dots.flatMap(({ x, y }) => [x, y])]) assert.ok(Math.abs(n) <= 104, `${wear} ${n}`);
   }
 });
 
@@ -751,4 +754,27 @@ test('the pilot’s pattern tells no age, birth year, language or name, reads no
   assert.doesNotMatch(code, /navigator|screen|userAgent|canvas|getContext|matchMedia|Intl|Date|random|crypto|performance|window|globalThis|localStorage|sessionStorage|indexedDB|cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\/(?!www\.w3\.org)/);
   for (const file of ['passport-menu.js', 'passport-badges.js', 'passport-core.js', 'passport-store.js', 'navigation.js', 'shell.js'])
     assert.doesNotMatch(read(file), /passport-pattern|pilotPattern/, `${file}: the pattern shows the drawn badge, so it is behind the PIN only`);
+});
+
+test('the goodbye’s print shows only what is seen without the PIN: never the drawn badge, the animals or anything about the pilot', () => {
+  const one = newPassport({ lang: 'en', age: 'kids', name: [0, 0], animal: 4, element: 'water' }), drawn = { ...one, mark: 'ffff000000000000', met: [1, 2, 4], stamps: STAMPS.slice(0, 3) };
+  assert.deepEqual(patternOf(openChoices(drawn)), patternOf(openChoices({ ...one, stamps: STAMPS.slice(0, 3) })));
+  assert.deepEqual(Object.keys(openChoices(drawn)).sort(), ['cover', 'found', 'gifts', 'mark', 'stamps', 'wear']);
+  const drawings = STAMPS.map((stamp) => JSON.stringify(patternOf(openChoices({ stamps: [stamp] })).rings));
+  assert.equal(new Set(drawings).size, STAMPS.length, 'every stamp makes other pieces bold');
+  assert.ok(drawings.every((said) => said.includes('"bold":true')));
+});
+
+test('a present caught on the flight is kept once as its number, and never lost on a worse flight or between the two sites', async () => {
+  const here = box();
+  assert.equal(giftsKept([1], here), false, 'without a passport nothing is kept');
+  const passport = newPassport({ lang: 'en', age: 'kids', name: [0, 0] });
+  assert.throws(() => withGifts(passport, [GIFTS]), RangeError);
+  keepPassport(passport, await lockFor('1234'), here);
+  assert.equal(giftsKept([5, 1], here), true);
+  assert.equal(giftsKept([1], here), false);
+  assert.deepEqual(keptPassport(here)?.passport.gifts, [1, 5]);
+  assert.deepEqual(safePassport({ ...passport, gifts: ['x', 9, 2, 2] })?.gifts, [2]);
+  const kept = /** @type {any} */ (keptPassport(here)), book = (/** @type {number[]} */ gifts) => ({ age: null, seat: 0, flying: '', gone: [], pilots: [{ ...kept, passport: { ...kept.passport, gifts } }] });
+  assert.deepEqual(oneBook(book([1, 5]), book([0, 5])).pilots[0].passport.gifts, [0, 1, 5]);
 });
