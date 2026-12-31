@@ -26,7 +26,7 @@ The software is provided "as is", without warranty of any kind, to the extent th
 
 - It makes the code compatible with almost any open-source project, because the person combining the code can choose a licence that fits.
 - It does **not** keep changes open. Someone may choose a permissive licence such as MIT and keep their changed version to themselves. A copyleft licence alone, such as the AGPL, is the way to prevent that; this project has chosen the widest freedom instead.
-- It covers everything in this repository: the code, the texts, the translations and the drawings (which are part of the code files). It does not give anyone the right to use the names "PIP the Bot LLM" and "Fangoria" or the character Pip as their own brand.
+- It covers everything in this repository: the code, the texts, the translations and the drawings (which are part of the code files). The one exception is the list of towns in `crossroads/bazi-towns.js`: its data comes from [GeoNames](https://www.geonames.org/) under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/), so whoever passes it on names GeoNames. It does not give anyone the right to use the names "PIP the Bot LLM" and "Fangoria" or the character Pip as their own brand.
 
 ## Open questions for a lawyer
 
