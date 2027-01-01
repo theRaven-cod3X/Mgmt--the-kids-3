@@ -60,6 +60,8 @@ async function play(browser, { name, width, height, locale = 'en', lean }) {
   await page.waitForTimeout(400);
   if (await page.locator('#open-stop').isVisible()) await page.locator('#open-stop').click();
   for (let i = 0; i < 9 && !await page.locator('#tour-end').isVisible(); i++) { if (await page.locator('#home-skip').isVisible()) await page.locator('#home-skip').click(); await page.waitForTimeout(300); }
+  await page.locator('.tour-tile').nth(4).click();
+  await page.locator('.tour-choose .go').click();
   await page.locator('#tour-quiz').evaluate((el) => el.scrollIntoView());
   await shot('tour');
   await page.locator('#tour-quiz .quiz-whole').click();

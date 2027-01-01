@@ -296,7 +296,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
   $('replay').addEventListener('click',touchdown,options);
   $('door-menu').addEventListener('click',()=>tour?.explore(),options);
   go.addEventListener('click',skip,options);
-  onward.addEventListener('click',()=>tour?.show('life'),options);
+  onward.addEventListener('click',()=>tour?.show('first'),options);
   box.showModal();
   restart();
   if (landing) skip();

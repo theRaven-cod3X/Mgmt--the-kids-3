@@ -1,5 +1,5 @@
-// After the landing the page goes on as a tour: one screen for each of Pip's places, in the order of the Explore menu,
-// each with something to play. The full games, Bonnie's tree and the menu open over it as whole screens.
+// After the landing the page goes on as a tour. The pilot chooses three of Pip's places, and each gets a screen with
+// something to play. The others wait in the Explore menu and on the map, and get their screen when somebody asks for it. The full games, Bonnie's tree and the menu open over it as whole screens.
 // Stars, ornaments and answers last until the page closes. Nothing is kept or sent.
 import { pip } from './film-art.js';
 import { canvasIn, controls, picture, TOYS } from './tour-toys.js';
@@ -71,6 +71,9 @@ const TREE = squares(['.........g.........', '........ggg........', '.......ggdg
 { g: '#2f8f5b', d: '#4db774', t: '#8a4b34' }, 10.5);
 const TWIGS = [[50, 21], [42, 31], [58, 33], [34, 43], [50, 44], [66, 45], [28, 56], [43, 57], [58, 58], [72, 57], [40, 70]];
 
+/** As many places as one landing visits. */
+export const VISITS = 3;
+
 /** Build the tour under the landing screen. @param {HTMLElement} root @param {HTMLDialogElement} scroller @param {Visit} visit
  * @returns {{ show: (id: string) => void, explore: () => void, stop: () => void }} */
 export function openTour(root, scroller, visit) {
@@ -103,6 +106,8 @@ export function openTour(root, scroller, visit) {
   // ---------- moving about ----------
   function show(/** @type {string} */ id) {
     for (const { dialog } of [menu, tree, game]) if (dialog.open) dialog.close();
+    if (id === 'first') id = stops[0]?.id ?? 'choose';
+    visitPlace(id);
     const section = root.querySelector('#tour-' + id);
     if (!(section instanceof HTMLElement)) return;
     section.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
@@ -172,8 +177,77 @@ export function openTour(root, scroller, visit) {
   bar.append(me, sound, treeButton, more, leave, rail);
   root.append(bar);
 
+  // ---------- three places of the pilot's choice ----------
+  const choose = make('section', 'tour-screen tour-choose'), chooseTitle = make('h3', '', 'Choose three places');
+  choose.id = 'tour-choose';
+  choose.dataset.place = 'village';
+  chooseTitle.id = 'tour-choose-title';
+  chooseTitle.tabIndex = -1;
+  choose.setAttribute('aria-labelledby', chooseTitle.id);
+  /** In the order they were chosen. @type {string[]} */
+  let chosen = [];
+  {
+    const head = make('div', 'tour-head'), stage = make('div', 'tour-play'), talk = make('div', 'tour-talk'), acts = make('div', 'tour-acts'), land = make('div', 'tour-land');
+    const tiles = make('div', 'tour-tiles'), left = make('p', 'tour-left'), pip = make('button', 'tour-btn', 'Let Pip choose'), off = /** @type {HTMLButtonElement} */ (make('button', 'tour-btn go', 'Let’s go'));
+    land.setAttribute('aria-hidden', 'true');
+    left.setAttribute('role', 'status');
+    const all = screens.map(({ id, name, place }) => {
+      const tile = make('button', 'tour-tile'), thumb = make('span', 'tour-thumb');
+      thumb.dataset.place = place;
+      tile.append(thumb, make('b', '', name));
+      tile.addEventListener('click', () => {
+        if (chosen.includes(id)) chosen = chosen.filter((one) => one !== id);
+        else if (chosen.length < VISITS) chosen.push(id);
+        draw();
+      });
+      tiles.append(tile);
+      return { id, tile, thumb };
+    });
+    const draw = () => {
+      for (const { id, tile, thumb } of all) {
+        const at = chosen.indexOf(id);
+        tile.setAttribute('aria-pressed', String(at >= 0));
+        tile.toggleAttribute('aria-disabled', at < 0 && chosen.length === VISITS);
+        if (at < 0) thumb.removeAttribute('data-nth'); else thumb.dataset.nth = String(at + 1);
+      }
+      left.textContent = chosen.length + '/' + VISITS;
+      off.disabled = !chosen.length;
+    };
+    pip.addEventListener('click', () => {
+      const rest = all.map(({ id }) => id).filter((id) => !chosen.includes(id));
+      if (chosen.length === VISITS) { rest.push(...chosen); chosen = []; }
+      while (chosen.length < VISITS) chosen.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+      draw();
+    });
+    off.addEventListener('click', () => {
+      for (const id of chosen) visitPlace(id);
+      choose.remove();
+      show(chosen[0]);
+    });
+    draw();
+    head.append(chooseTitle, make('p', '', 'The others wait on Pip’s map.'));
+    acts.append(off, pip);
+    stage.append(tiles);
+    talk.append(left, acts);
+    choose.append(land, head, stage, talk);
+  }
+
   // ---------- one screen for each place ----------
-  const stops = screens.map((screen, i) => {
+  /** @type {{ id: string, section: HTMLElement, mark: HTMLElement, name: string, next: HTMLElement }[]} */
+  const stops = [];
+  /** The place gets its screen, after the ones that are there. @param {string} id */
+  function visitPlace(id) {
+    const screen = screens.find((one) => one.id === id);
+    if (!screen || stops.some((one) => one.id === id)) return;
+    const stop = build(screen, stops.length);
+    stops.push(stop);
+    watcher.observe(stop.section);
+    stops.forEach(({ next }, i) => { next.textContent = stops[i + 1]?.name ?? 'Where next?'; });
+    here = -1;
+    place();
+    tally();
+  }
+  const build = (/** @type {Screen} */ screen, /** @type {number} */ i) => {
     const { id, name, place, title, text, say, ways } = screen;
     const section = make('section', 'tour-screen'), head = make('div', 'tour-head'), heading = make('h3', '', title);
     section.id = 'tour-' + id;
@@ -202,14 +276,14 @@ export function openTour(root, scroller, visit) {
     });
     stage.append(toy);
     talk.append(host, acts); // under the toy, or beside it on a phone on its side
-    const next = make('button', 'tour-down', screens[i + 1]?.name ?? 'Where next?');
-    next.addEventListener('click', () => show(screens[i + 1]?.id ?? 'end'));
+    const next = make('button', 'tour-down');
+    next.addEventListener('click', () => show(stops[i + 1]?.id ?? 'end'));
     section.append(land, motes, head, stage, talk, next);
     // The click is caught on the way down, because some toys draw themselves anew when they are touched.
     stage.addEventListener('click', (event) => {
       if (event.target instanceof Element && !event.target.closest('.tour-banner')) hang(id);
     }, { capture: true });
-    root.append(section);
+    end.before(section);
     const mark = make('button');
     mark.append(make('span', '', name));
     mark.addEventListener('click', () => show(id));
@@ -222,8 +296,8 @@ export function openTour(root, scroller, visit) {
     };
     const step = TOYS[id](toy, { age, young, gentle, still, scores: doors.scores || '', say: speak, play });
     if (step) moving.set(section, { on: false, step });
-    return { section, mark, name };
-  });
+    return { id, section, mark, name, next };
+  };
   const end = make('section', 'tour-screen tour-end'), endTitle = make('h3', '', 'Where next?'), endLand = make('div', 'tour-land');
   end.id = 'tour-end';
   end.dataset.place = 'village';
@@ -235,8 +309,10 @@ export function openTour(root, scroller, visit) {
   // The old calendar and the roadmap for play are there for every age, with or without a passport.
   const journey = make('div', 'tour-life');
   journey.append(make('h4', '', 'The Journey of Life'), make('p', '', 'An old calendar, five elements and a roadmap for play. The player chooses the journey.'), journeyWay('tour-btn go'));
-  end.append(endLand, endTitle, book, journey, bye(), directory());
-  root.append(end, menu.dialog, tree.dialog, game.dialog);
+  const back = make('div', 'tour-acts');
+  back.append(Object.assign(make('a', 'tour-btn go', 'Pip’s map'), { href: 'map.html' + (visit.larger ? '?slow=1' : '') + '#view-' + age }), bye());
+  end.append(endLand, endTitle, back, book, journey, directory());
+  root.append(choose, end, menu.dialog, tree.dialog, game.dialog);
 
   const watcher = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
@@ -245,15 +321,16 @@ export function openTour(root, scroller, visit) {
       if (toy) toy.on = isIntersecting;
     }
   }, { root: scroller, threshold: .2 });
-  for (const { section } of [...stops, { section: end }]) watcher.observe(section);
+  for (const section of [choose, end]) watcher.observe(section);
   let here = -1;
   function place() {
+    if (!stops.length) { where.textContent = chooseTitle.textContent; return; }
     const middle = innerHeight / 2, at = stops.findIndex(({ section }) => section.getBoundingClientRect().bottom > middle);
     const now = at < 0 ? stops.length - 1 : at;
     where.textContent = at < 0 ? endTitle.textContent : stops[now].name;
     if (now === here) return;
     here = now;
-    rail.style.setProperty('--at', String(now / (stops.length - 1)));
+    rail.style.setProperty('--at', String(now / Math.max(1, stops.length - 1)));
     stops.forEach(({ mark }, i) => { if (i === now) mark.setAttribute('aria-current', 'true'); else mark.removeAttribute('aria-current'); });
   }
   scroller.addEventListener('scroll', place, { ...listen, passive: true });
@@ -378,7 +455,7 @@ export function openTour(root, scroller, visit) {
 
   // ---------- Bonnie's tree: every screen that has been played with hangs one ornament ----------
   const done = () => screens.filter(({ id }) => hung.has(id)).length;
-  const tally = () => { count.textContent = done() + '/' + screens.length; };
+  const tally = () => { count.textContent = stops.filter(({ id }) => hung.has(id)).length + '/' + Math.max(VISITS, stops.length); };
   function hang(/** @type {string} */ id) {
     if (hung.has(id)) return;
     hung.add(id);

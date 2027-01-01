@@ -81,7 +81,7 @@ export function doorstep({ question, row, line, flag, more, list, play, now, sti
   }
   more.hidden = true;
   flag.setAttribute('aria-expanded', 'false');
-  flag.onclick = () => open(more.hidden);
+  flag.onclick = () => open(!!more.hidden);
   list.replaceChildren(...order.map(code => {
     const item = Object.assign(document.createElement('li'), { role: 'none' }), label = document.createElement('label'), pick = document.createElement('input');
     const picture = document.createElement('span'), name = document.createElement('bdi');
