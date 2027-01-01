@@ -6,7 +6,7 @@ import { homeArt } from './homecoming-art.js';
 /** @type {Scene[]} */
 export const SCENES = [
   { shot: 'crash', title: 'Crash landing!', line: 'Pip spots a soft hill. “Hold on to your antennae!”', seconds: 5 },
-  { shot: 'window', title: 'Someone heard the bump', line: 'Bonnie the dog is at the window. She has been waiting for Christmas.', seconds: 5.5 },
+  { shot: 'window', title: 'Who lit the light?', line: 'It was Bonnie the dog! She put a light in her window, so that Pip could find the way.', seconds: 5.5 },
   { shot: 'christmas', title: 'Merry Christmas, Bonnie!', line: 'A present for Bonnie, one for Mom and one for Dad. Pip brought Christmas from Mars.', seconds: 8.5 },
 ];
 

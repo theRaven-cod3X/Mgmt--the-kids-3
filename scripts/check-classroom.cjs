@@ -10,14 +10,18 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 
 const pagesIn = (/** @type {Buffer} */ pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
 
 (async () => {
-  let up = true;
+  let up = true, old = false, broken = false;
   const keys = fs.mkdtempSync(path.join(os.tmpdir(), 'pip-keys-')); // a worker needs https: a certificate for this run alone
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=malign.io', '-keyout', path.join(keys, 'key'), '-out', path.join(keys, 'cert')], { stdio: 'ignore' });
   const server = https.createServer({ key: fs.readFileSync(path.join(keys, 'key')), cert: fs.readFileSync(path.join(keys, 'cert')) }, (ask, answer) => {
     if (!up) { ask.socket.destroy(); return; }
     const name = new URL(ask.url || '/', 'http://x').pathname, file = path.join(root, name.endsWith('/') ? name + 'index.html' : name);
     if (!fs.existsSync(file)) { answer.writeHead(404).end(); return; }
-    answer.writeHead(200, { 'Content-Type': TYPES[path.extname(file).slice(1)] || 'text/plain' }).end(fs.readFileSync(file));
+    if (broken && name === '/classroom.css') { answer.writeHead(503).end(); return; }
+    const head = { 'Content-Type': TYPES[path.extname(file).slice(1)] || 'text/plain' };
+    // the worker of a visitor who came before there was a kit
+    if (old && name === '/sw.js') { answer.writeHead(200, head).end(fs.readFileSync(file, 'utf8').replace(/const VERSION = '[^']*'/, "const VERSION = 'before'").replace("'classroom.html',", '')); return; }
+    answer.writeHead(200, head).end(fs.readFileSync(file));
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', () => done(null)));
   const site = 'https://malign.io';
@@ -71,6 +75,23 @@ const pagesIn = (/** @type {Buffer} */ pdf) => (pdf.toString('latin1').match(/\/
     assert.equal(await page.locator('h1').innerText(), 'Pip in the classroom');
     await page.goto(site + '/game-night.html');
     await page.getByRole('heading', { name: 'How many of you are playing?' }).waitFor();
+    await context.close();
+  }
+  { // an older copy on the device: nothing is promised until today's has arrived whole
+    up = true;
+    old = true;
+    const { context, page } = await visit({ viewport: { width: 390, height: 844 }, locale: 'de' });
+    const keep = page.locator('#cl-keep'), says = page.locator('#cl-said');
+    const tap = async () => { await keep.click(); await page.waitForFunction(() => !/** @type {HTMLButtonElement} */ (document.getElementById('cl-keep')).disabled); await page.waitForTimeout(150); return says.innerText(); };
+    const kept = () => page.evaluate(async () => [!!await caches.match('/classroom.html'), !!await caches.match('/words-de.js')]);
+    const no = /^Dieser Browser/, done = /^Fertig/;
+    assert.match(await tap(), no, 'the older copy has no kit');
+    old = false;
+    broken = true;
+    assert.match(await tap(), no, 'half a copy is no copy');
+    broken = false;
+    assert.match(await tap(), done);
+    assert.deepEqual(await kept(), [true, true], 'the page and its language');
     await context.close();
   }
   await browser.close();

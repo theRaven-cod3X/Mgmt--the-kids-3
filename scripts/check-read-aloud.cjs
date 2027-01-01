@@ -96,6 +96,34 @@ function pretend({ far }) {
       await done();
     }
   };
+  const menu = async () => { // the open menu makes the top bar inert, so the button comes along
+    for (const theme of ['night', 'cream']) {
+      const { page, button, said, done } = await visit('https://malign.me/kids.html', { viewport: { width: 320, height: 640 } });
+      await page.evaluate((word) => localStorage.setItem('pip.theme', word), theme);
+      await page.reload();
+      await page.waitForTimeout(600);
+      const clear = () => button.evaluate((one) => { // the icon stands out from what is behind it
+        let behind = one;
+        while (behind.parentElement && /^(rgba\(.*, 0\)|transparent)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement;
+        const light = (/** @type {string} */ colour) => { const c = document.createElement('canvas').getContext('2d'); if (!c) return 0; c.fillStyle = colour; c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return r * .3 + g * .6 + b * .1; };
+        return Math.abs(light(getComputedStyle(one).color) - light(getComputedStyle(behind).backgroundColor));
+      });
+      assert.ok(await clear() > 100, `${theme}: seen in the top bar`);
+      await page.locator('.vn-hud .vn-more').click();
+      await page.waitForTimeout(400);
+      assert.ok(await button.evaluate((one) => !!one.closest('.vn-view-head')), 'in the menu');
+      assert.ok(await clear() > 100, `${theme}: seen in the menu`);
+      await button.click();
+      assert.ok(words(await said()).includes('Menu'));
+      if (pictures) await page.screenshot({ path: path.join(pictures, `read-aloud-menu-${theme}.png`) });
+      await button.click();
+      await page.locator('#vn-view .vn-view-close').click();
+      await page.waitForTimeout(100);
+      assert.ok(await button.evaluate((one) => !!one.closest('.vn-bar')), 'and back');
+      if (pictures) await page.screenshot({ path: path.join(pictures, `read-aloud-bar-${theme}.png`) });
+      await done();
+    }
+  };
   const mars = async (/** @type {object} */ size = {}, name = 'read-aloud-tour') => { // from the first screen to the landing tour, which is a dialog
     const { page, button, said, done } = await visit('https://malign.io/#kids', { reducedMotion: 'reduce', ...size });
     await page.locator('#paths [data-key=kids]').click();
@@ -116,7 +144,7 @@ function pretend({ far }) {
     assert.ok(words(await said(2500)).includes('Try a game here, then play it in full.'), 'the next screen is read when it comes');
     await done();
   };
-  await Promise.all([family(), languages(), without(), small(), mars(), mars({ viewport: { width: 320, height: 640 } }, 'read-aloud-tour-small'), mars({ viewport: { width: 1280, height: 800 } }, 'read-aloud-tour-wide')]);
+  await Promise.all([family(), languages(), without(), small(), menu(), mars(), mars({ viewport: { width: 320, height: 640 } }, 'read-aloud-tour-small'), mars({ viewport: { width: 1280, height: 800 } }, 'read-aloud-tour-wide')]);
   if (pictures) {
     const { page, button, done } = await visit('https://malign.me/kids.html');
     await button.click();

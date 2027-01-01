@@ -1253,7 +1253,8 @@ body.vn-cream .vn-passport-dialog .vn-pp-hidden-row span.got { color: #805300; }
 @media print { .vn-hidden-star { display: none; } }
 
 /* Read it to me (read-aloud.js): in the top bar, there only when this device has a voice of its own. In a dialog it floats. */
-.vn-read { flex: none; position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--rv-paper, #fff9e6); cursor: pointer; }
+.vn-read { flex: none; position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--pl-dock-word, #fff9e6); cursor: pointer; }
+.vn-view-head > .vn-read { margin-inline-start: auto; color: var(--rv-paper, inherit); }
 .vn-read[hidden] { display: none; }
 .vn-read svg { width: 26px; height: 26px; }
 .vn-read-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

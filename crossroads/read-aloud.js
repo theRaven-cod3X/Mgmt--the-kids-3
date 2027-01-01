@@ -49,18 +49,19 @@ function start(speech) {
 
   /** The screen in front: an open dialog, the menu, or the page. @returns {Element} */
   const front = () => [...document.querySelectorAll('dialog:modal')].pop() || document.querySelector('.vn-view-scrim:not([hidden]) .vn-view') || document.body;
-  /** The button waits in the top bar, and comes along to a dialog, where a finger can reach it: in the tour's own bar, or floating. */
+  /** The button waits in the top bar, and comes along to a dialog, where a finger can reach it: in the tour's own bar, or floating.
+   * The open menu makes the top bar inert, so it goes into the menu's head. */
   const place = () => {
     const dialog = [...document.querySelectorAll('dialog:modal:not(.vn-language-dialog)')].pop();
-    const home = dialog ? dialog.querySelector('.tour-bar') || dialog : document.querySelector('.vn-top .vn-bar') || document.body;
-    if (button.parentElement !== home) home.insertBefore(button, [...home.children].find((one) => one.matches('.vn-flag, .tour-sound')) || null);
+    const home = dialog ? dialog.querySelector('.tour-bar') || dialog : document.querySelector('.vn-view-scrim:not([hidden]) .vn-view-head') || document.querySelector('.vn-top .vn-bar') || document.body;
+    if (button.parentElement !== home) home.insertBefore(button, [...home.children].find((one) => one.matches('.vn-flag, .tour-sound, .vn-view-close')) || null);
   };
   /** The lines a reader sees now, in the order of the page. */
   function look() {
     /** @type {Map<Element, string>} */
     const parts = new Map();
     const screen = front(), walk = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT), range = document.createRange();
-    const under = screen.tagName === 'DIALOG' ? 0 : (document.querySelector('.vn-top')?.getBoundingClientRect().bottom ?? 0) - 8;
+    const under = screen !== document.body ? 0 : (document.querySelector('.vn-top')?.getBoundingClientRect().bottom ?? 0) - 8;
     for (let node = walk.nextNode(); node; node = walk.nextNode()) {
       const holder = node.parentElement;
       if (!holder || !node.nodeValue?.trim() || holder.closest(SKIP) || !holder.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
