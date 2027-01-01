@@ -58,7 +58,7 @@ test('a puzzle code holds the whole puzzle, and a wrong sign is noticed', () => 
   const cells = Array(WIDE * WIDE).fill(0);
   cells[14] = cells[15] = cells[20] = 1;
   const known = codeFor({ cells, goal: 'still', add: 1 });
-  assert.equal(known, '001-GG0-05H', 'a code that was given out keeps its puzzle');
+  assert.equal(known, '001-GG0-05Z', 'a code that was given out keeps its puzzle');
   const roll = dice(5);
   for (let i = 0; i < 40; i++) for (const goal of GOALS) {
     const drawn = Array.from({ length: WIDE * WIDE }, () => (roll() < 0.2 ? 1 : 0)), answer = answerTo(drawn, goal);
@@ -70,8 +70,9 @@ test('a puzzle code holds the whole puzzle, and a wrong sign is noticed', () => 
     const code = codeFor({ cells: drawn, goal, add: answer.length });
     assert.match(code, /^[^-]{3}-[^-]{3}-[^-]{3}$/);
     assert.deepEqual(puzzleFrom(code.toLowerCase().replaceAll('-', ' ')), { cells: drawn, goal, add: answer.length });
-    const at = Math.floor(roll() * 11);
-    if (code[at] !== '-') assert.equal(puzzleFrom(code.slice(0, at) + (code[at] === 'K' ? 'M' : 'K') + code.slice(at + 1)), null, `${code} with sign ${at} changed`);
+    for (const [at, sign] of [...code].entries()) for (const other of '0123456789ABCDEFGHJKMNPQRSTVWXYZ') {
+      if (sign !== '-' && other !== sign) assert.equal(puzzleFrom(code.slice(0, at) + other + code.slice(at + 1)), null, `${code} with ${other} as sign ${at}`);
+    }
   }
   for (const wrong of ['', 'hello', '123-456', '!!!-!!!-!!!']) assert.equal(puzzleFrom(wrong), null);
 });

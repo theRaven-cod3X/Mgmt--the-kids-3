@@ -36,10 +36,11 @@ export function answerTo(cells, goal) {
   return null;
 }
 
-// Eight signs of five bits: 36 for the squares, two for the goal and two for the number of squares. The ninth notices a slip.
+// Eight signs of five bits: 36 for the squares, two for the goal and two for the number of squares. The ninth notices a slip: every weight in it is odd, so
+// changing any one sign, 0 into Z too, changes it.
 const SIGNS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 /** @param {number[]} signs */
-const check = (signs) => signs.reduce((sum, v, i) => (sum * 3 + v * (2 * i + 1) + 7) % 31, 5);
+const check = (signs) => signs.reduce((sum, v, i) => (sum * 3 + v * (2 * i + 1) + 7) % 32, 5);
 /** @param {Puzzle} puzzle @returns {string} */
 export function codeFor({ cells, goal, add }) {
   const bits = cells.map((v) => (v ? 1 : 0)).join('') + GOALS.indexOf(goal).toString(2).padStart(2, '0') + add.toString(2).padStart(2, '0');

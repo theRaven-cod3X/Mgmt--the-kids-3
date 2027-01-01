@@ -6739,6 +6739,7 @@
   "playground/teens.html"
  ],
  "Everything died out.": [
+  "playground/hunt.js",
   "playground/stations.js"
  ],
  "A still life: it will not change again.": [
@@ -10801,7 +10802,8 @@
   "playground/hunt.js"
  ],
  "Row {0}, square {1}": [
-  "playground/friend-puzzle.js"
+  "playground/friend-puzzle.js",
+  "playground/hunt.js"
  ],
  "Pip’s treasure hunt at home": [
   "playground/kids.html"

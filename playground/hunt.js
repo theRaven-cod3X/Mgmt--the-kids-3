@@ -70,6 +70,12 @@ function open(desk) {
     box.classList.add('is-' + n); box.setAttribute('aria-hidden', 'true');
     return box;
   };
+  /** The same picture in words, for a screen reader: which squares are awake. Each is a piece of text of its own, so the page can say it in its language.
+   * @param {number[]} cells @param {number} n */
+  const told = (cells, n) => {
+    const awake = cells.flatMap((v, i) => (v ? [make('span', '', [`Row ${Math.floor(i / n) + 1}, square ${(i % n) + 1}`]), '. '] : []));
+    return make('span', 'sr', awake.length ? awake : ['Everything died out.']);
+  };
   const picture = (/** @type {string} */ sign) => { const p = make('span', 'hunt-sign', [sign]); p.setAttribute('translate', 'no'); return p; };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -109,11 +115,11 @@ function open(desk) {
       stage.append(make('div', 'hunt-lights', lights));
     } else if (task.kind === 'count') {
       title.textContent = 'How many squares are awake?';
-      stage.append(board(task.cells, 4), choose(task.choices.map(String), (i) => task.choices[i] === task.answer));
+      stage.append(board(task.cells, 4), told(task.cells, 4), choose(task.choices.map(String), (i) => task.choices[i] === task.answer));
     } else if (task.kind === 'animal') {
       title.textContent = 'Which animal is this?';
       const { rows } = ANIMALS[task.animal], cells = Array.from({ length: 64 }, (_, i) => (rows[Math.floor(i / 8)]?.[i % 8] === '#' ? 1 : 0));
-      stage.append(board(cells, 8), choose(task.choices.map((k) => ANIMALS[k].name), (i) => task.choices[i] === task.animal));
+      stage.append(board(cells, 8), make('span', 'sr', [ANIMALS[task.animal].name]), choose(task.choices.map((k) => ANIMALS[k].name), (i) => task.choices[i] === task.animal));
     } else if (task.kind === 'copy') {
       title.textContent = 'Make the same picture!';
       const now = task.cells.map(() => 0);
@@ -126,14 +132,11 @@ function open(desk) {
         b.setAttribute('aria-label', `Row ${Math.floor(i / 4) + 1}, square ${(i % 4) + 1}`);
         return b;
       }));
-      const model = board(task.cells, 4);
-      model.removeAttribute('aria-hidden'); model.setAttribute('role', 'img');
-      model.setAttribute('aria-label', task.cells.flatMap((v, i) => (v ? [`Row ${Math.floor(i / 4) + 1}, square ${(i % 4) + 1}`] : [])).join('. '));
-      stage.append(model, mine);
+      stage.append(board(task.cells, 4), told(task.cells, 4), mine);
     } else if (task.kind === 'next') {
       title.textContent = 'What comes next?';
-      const labels = task.choices.map((one, i) => { const label = make('span', '', [board(one, 5), make('span', 'sr', [`Picture ${i + 1}`])]); return label; });
-      stage.append(board(task.start, 5), make('p', 'soft', ['A square with two or three neighbours stays awake. An empty one with exactly three wakes up.']), choose(labels, (i) => i === task.answer));
+      const labels = task.choices.map((one, i) => { const label = make('span', '', [board(one, 5), make('span', 'sr', [`Picture ${i + 1}`]), ' ', told(one, 5)]); return label; });
+      stage.append(board(task.start, 5), told(task.start, 5), make('p', 'soft', ['A square with two or three neighbours stays awake. An empty one with exactly three wakes up.']), choose(labels, (i) => i === task.answer));
     } else {
       title.textContent = 'Which five pictures did you find?';
       const row = make('p', 'hunt-found', []);
