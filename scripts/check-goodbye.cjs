@@ -113,6 +113,8 @@ const pilot = (/** @type {object} */ over, /** @type {string} */ salt) => ({ pas
   // without a passport, in the evening, on phones, by day colours, with less motion and with the keyboard
   for (const [name, options] of /** @type {[string, object][]} */ ([['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }], ['small', { viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' }], ['sideways', { viewport: { width: 740, height: 360 } }]])) {
     const { context, page, errors } = await land({ 'pip.age': 'kids' }, options, 20);
+    await page.locator('.tour-tile').first().click();
+    await page.locator('.tour-choose .go').click();
     await page.locator('#tour-life canvas').first().click();
     await open(page);
     assert.match(await page.locator('.bye-said').innerText(), /^Good night!/);

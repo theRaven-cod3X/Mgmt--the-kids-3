@@ -56,7 +56,7 @@ test('a visit, a view change and restored history keep one list and its chosen i
   }
   const heading = new Heading();
   const doc = {
-    getElementById: () => ({}),
+    getElementById: id => id === 'm-play' ? null : {}, // the windows have a test of their own (map-lights.test.js)
     querySelectorAll: selector => ({ '.m-island': islands, '.m-pick a': picks, '.m-back': [] })[selector],
     querySelector: selector => selector === '.m-island.lit h2' ? heading : null,
   };
