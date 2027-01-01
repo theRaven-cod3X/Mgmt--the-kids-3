@@ -618,3 +618,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `our-world.js` tells of a finished round through `onState` of `sharedWorld`, so `shared-world.js` needs no change.
 - `check-passport-games.cjs` plays the whole way: a mark, a picture, the lanterns, the file on a second device. It must serve malign.me too, because the garden asks there for older worlds.
 - Open: the owner's yes to the new sentences, native readers for 34 languages, Safari, Firefox, real phones and a real buzz.
+
+## More ways to play (31 Dec 2026)
+- `hunt.js` and `friend-puzzle.js` are scripts of their own, and their sections stay `hidden` until they run: the server's file lists change only when `deploy/vps-setup.sh` is run by hand, and without the new files the rest of the page must still work.
+- Colours fixed on purpose (printed cards, puzzle squares) live in `youth-arcade.css`: `scripts/themes.mjs` recolours everything in `playground.css`.
+- A new sentence of `shared-world.js` needs its words twice: `public/way-words.js` for the game and `scripts/page-words/` for the garden and workshop.
+- Open: the owner's yes to Beep's lines (`BEEP_SPEAKS`), native readers for 34 languages, Safari, Firefox, a real printer and real phones.

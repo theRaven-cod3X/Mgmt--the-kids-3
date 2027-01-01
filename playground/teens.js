@@ -1,9 +1,11 @@
 // Pip's workshop: the Game of Life for teenagers. A 16 by 16 board, the three rules, patterns, the prophecy that
 // the adults' game is built on, and twelve stations with a puzzle each (stations.js), one for every stage of Pip's
-// journey. The score and the stamps live in this page only. Nothing is kept and nothing is sent.
+// journey. The score lives in this page only. Solved puzzles stay solved on this device (garden-saves.js) until the
+// visitor forgets them. Nothing is sent.
 import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
 import { carryPiece, paintButtons, pieceArt, pieceSquares, rowsOf, stepsBack, toolRow } from './board-tools.js';
 import { STATIONS, worldFact } from './stations.js';
+import { forgetSolved, keepSolved, solvedPuzzles } from './garden-saves.js';
 import { seasonLine, stationOn } from './season.js';
 import { mountHelp } from './pip-help.js';
 import { blinkerAnswer, nextGeneration, miniBoard, paint } from './welcome.js';
@@ -135,10 +137,10 @@ $('dies').addEventListener('click', () => prophesy(false));
 
 // ---------- the twelve stations ----------
 // The first station's puzzle waits under the board; pick another station and its puzzle takes the place. Check the
-// board against it; a solved station gets a stamp that lasts until the page is closed. No timer, no streak, nothing
+// board against it; a solved station gets a stamp, which stays on this device until it is forgotten. No timer, no streak, nothing
 // to lose.
 /** @type {Set<string>} */
-const solved = new Set();
+const solved = new Set(solvedPuzzles().filter((id) => STATIONS.some((s) => s.id === id)));
 /** @type {Map<string, HTMLButtonElement>} */
 const buttons = new Map();
 let chosen = /** @type {(typeof STATIONS)[number] | null} */ (null);
@@ -161,6 +163,7 @@ for (const s of STATIONS) {
   b.append(emoji,
     Object.assign(document.createElement('span'), { className: 'station-name', textContent: `${s.id} ${s.animal}` }),
     Object.assign(document.createElement('span'), { className: 'station-stamp', textContent: 'Solved' }));
+  b.classList.toggle('is-solved', solved.has(s.id));
   if (Number(s.id) === stationOn().at) b.append(Object.assign(document.createElement('span'), { className: 'station-pip', textContent: 'Pip is here' }));
   b.addEventListener('click', () => choose(s));
   buttons.set(s.id, b);
@@ -191,6 +194,16 @@ function choose(s, focus = true) {
   }
 }
 choose(STATIONS[0], false);
+const forget = $('forget-solved');
+forget.hidden = !solved.size;
+forget.addEventListener('click', () => {
+  forgetSolved(); solved.clear();
+  for (const b of buttons.values()) b.classList.remove('is-solved');
+  if (chosen) choose(chosen, false);
+  forget.hidden = true;
+  said.textContent = 'All twelve puzzles are new again.';
+  $('stations-title').tabIndex = -1; $('stations-title').focus({ preventScroll: true });
+});
 next.addEventListener('click', () => { const s = nextStation(); if (s) choose(s); });
 $('pip-puzzle').hidden = false;
 $('pip-puzzle').addEventListener('click', () => choose(STATIONS[stationOn().at - 1]));
@@ -242,6 +255,8 @@ $('check').addEventListener('click', () => {
   const { ok, said: words } = answer;
   if (ok) {
     solved.add(chosen.id);
+    keepSolved([...solved]); // where the device keeps nothing, the stamp lasts as long as the page
+    forget.hidden = false;
     document.dispatchEvent(new CustomEvent('pip-played', { detail: 'workshop' })); // a stamp for the passport (shell.js)
     const b = /** @type {HTMLButtonElement} */ (buttons.get(chosen.id));
     b.classList.add('is-solved');

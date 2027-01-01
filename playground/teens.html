@@ -115,7 +115,8 @@
       <p class="pip-puzzle"><button type="button" class="toy-stop" id="pip-puzzle" data-tip="Open the puzzle at Pip’s station" hidden>Try Pip’s puzzle</button></p>
       <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him.</p>
       <ol class="stations tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2" id="stations" aria-labelledby="stations-title"></ol>
-      <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
+      <p class="soft">Solved puzzles stay solved on this device only. Nothing is sent.</p>
+      <button type="button" class="btn" id="forget-solved" data-tip="Take the stamps off all twelve stations" hidden>Forget my solved puzzles</button>
       <div class="goal" id="goal">
         <h3 class="goal-title" id="goal-title" tabindex="-1"></h3>
         <p class="goal-myth" id="goal-myth"></p>
@@ -130,6 +131,12 @@
       </div>
     </section>
   </div>
+  <!-- A puzzle for a friend, in a code of nine signs (friend-puzzle.js). It shows itself once its script runs. -->
+  <section class="friend-puzzle" data-screen="puzzles" aria-labelledby="friend-title" hidden>
+    <h2 id="friend-title"><span aria-hidden="true">✉️</span> Make a puzzle for a friend</h2>
+    <p>Draw a small world and choose how it should end. You get a short code to read aloud or write down. The code holds the whole puzzle.</p>
+    <div id="friend-puzzle"></div>
+  </section>
   <!-- How to play: the short lesson, then the rules. -->
   <section class="welcome workshop-welcome" data-screen="how-to-play" aria-labelledby="welcome-title">
     <div class="welcome-demo">
@@ -184,7 +191,7 @@
     <p class="pip-games-note">Games 8 to 12 from Pip’s trip to Earth. A new board every round; nothing is kept.</p>
     <div id="pip-games"><noscript><p>These games need JavaScript.</p></noscript></div>
   </section>
-  <p class="grown">This page sends nothing. Your score lives only until you close the page.</p>
+  <p class="grown">This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.</p>
   <p class="grown">With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
@@ -201,5 +208,6 @@
 <script type="module" src="teens.js"></script>
 <script type="module" src="our-world.js"></script>
 <script type="module" src="youth-arcade.js"></script>
+<script type="module" src="friend-puzzle.js"></script>
 </body>
 </html>
