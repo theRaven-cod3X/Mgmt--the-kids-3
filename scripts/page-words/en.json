@@ -1758,7 +1758,8 @@
  ],
  "Islands": [
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/map.html"
  ],
  "Continent": [
   "playground/kids.html",
@@ -11465,5 +11466,11 @@
  ],
  "This browser cannot keep the page. Print it instead.": [
   "crossroads/classroom.js"
+ ],
+ "6 February 2027": [
+  "crossroads/index.html"
+ ],
+ "25 April 2027": [
+  "crossroads/index.html"
  ]
 }
