@@ -326,6 +326,35 @@ export function landPass(hash) {
   return pass ? { hash: '#pip-age-' + pass.age + (was ? '~' + was : ''), pass: packPass(pass) } : { hash, pass: '' };
 }
 
+// ---------- the marks that go home ----------
+// The garden, the workshop and their small games stamp the passport too (owner's card, 31 Dec 2026). A site keeps one yes or
+// no for each game below, for the pilot whose made-up name came with the boarding pass, and carries them to malign.io after
+// the # of an address, which no server receives. Nothing else travels: no score, no time and no count. The name is the
+// one malign.io gave this site itself; it is there so that a mark never lands in another family member's passport.
+export const MARKS = /** @type {const} */ (['garden', 'workshop', 'world', 'falling', 'beat', 'mail', 'comet', 'seed']);
+/** @typedef {typeof MARKS[number]} Mark */
+/** @param {unknown} value @returns {value is Mark} */
+export const isMark = (value) => MARKS.some((mark) => mark === value);
+/** @param {Name} name @param {readonly string[]} got @param {string} [to] the page to go on to @returns {string} */
+export const packMarks = (name, got, to = '') => `#marks-${MARKS.map((mark) => got.includes(mark) ? 1 : 0).join('')}-${name[0]}-${name[1]}${to ? '~' + toUrl(encodeURI(to)) : ''}`;
+/** @param {string} hash @returns {{ name: Name, got: Mark[], to: string } | null} */
+export function readMarks(hash) {
+  const found = /^#marks-([01]{8})-(\d{1,2})-(\d{1,2})(?:~([\w-]{1,600}))?$/.exec(hash), name = found && [Number(found[2]), Number(found[3])];
+  if (!found || !isName(name)) return null;
+  let to = '';
+  try { to = found[4] ? fromUrl(found[4]) : ''; } catch { /* the marks count, and the way on is Mars */ }
+  return { name, got: MARKS.filter((_, i) => found[1][i] === '1'), to };
+}
+/** The address that takes new marks home on the way to one of the two sites that keep the passport, or '' for any other link.
+ * @param {string} kept a site's own packMarks @param {string} href @returns {string} */
+export function marksTrip(kept, href) {
+  const marks = readMarks(kept);
+  let to;
+  try { to = new URL(href); } catch { return ''; }
+  const home = to.protocol === 'https:' && !to.port && (to.hostname === 'malign.io' && /^\/(?:[a-z]{2}\/)?(?:[\w-]+\.html)?$/.test(to.pathname) || to.hostname === 'malign.me' && isMakers(to.hostname, to.pathname));
+  return marks && marks.got.length && home ? AGE_ANSWER + packMarks(marks.name, marks.got, to.href) : '';
+}
+
 // ---------- the age hop (owner's aim, 27 Dec 2026: a child cannot stumble onto a page for adults) ----------
 // A browser keeps each site's storage apart, so malign.io's age group is unknown on Pip's other sites. A page for
 // adults therefore asks malign.io once a day: it sends the visitor to malign.io/age-answer.html, which sends them

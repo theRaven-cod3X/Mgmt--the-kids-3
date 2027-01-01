@@ -1251,6 +1251,23 @@ body.vn-cream .vn-hidden-star { color: #8A5A00; }
 .vn-pp-hidden-row span.got { opacity: 1; color: #FFCE63; }
 body.vn-cream .vn-passport-dialog .vn-pp-hidden-row span.got { color: #805300; }
 @media print { .vn-hidden-star { display: none; } }
+/* Twelve lights for the way home (passport-badges.js): in the passport menu and on the passport page. */
+.vn-lights { margin: 14px 0; padding: 14px 12px; border: 2px solid #FFCE63; background: #1B1440; color: #fff; }
+.vn-lights h3 { margin: 0; text-align: center; font: 600 1.15rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; color: #FFCE63; }
+.vn-lights p { margin: 6px 0 10px; text-align: center; }
+.vn-lights .vn-lights-tally { margin: 4px 0; font: 700 1.05rem/1 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
+.vn-lights-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 12px 6px; margin: 0; padding: 0; list-style: none; }
+.vn-lights-row li { min-width: 0; }
+.vn-lights-row li > * { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 5px; min-height: 48px; color: #fff; text-align: center; text-decoration: none; font-size: .8rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.vn-lights-row li > * > span { max-width: 100%; }
+.vn-lamp { display: grid; place-items: center; width: 46px; height: 50px; border: 2px dashed #A99BD0; border-radius: 14px; background: #2B2358; font-size: 1.35rem; filter: grayscale(1); }
+.vn-lights-row .got .vn-lamp { border: 2px solid #FFF3C4; background: #FFC549; filter: none; box-shadow: 0 0 16px #FFC54999; }
+.vn-lights-row .vn-lamp-game { position: absolute; top: -6px; inset-inline-end: calc(50% - 32px); font-size: .95rem; }
+.vn-lights-row a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.vn-pp-elsewhere { margin: 16px 0 8px; text-align: center; font-weight: 700; }
+.pass-earned .pass-light { flex-basis: 100%; font-size: 1rem; }
+.pass-lights { margin: 8px 0 0; text-align: center; font-weight: 700; }
+@media print { .vn-lights { display: none; } }
 
 /* Read it to me (read-aloud.js): in the top bar, there only when this device has a voice of its own. In a dialog it floats. */
 .vn-read { flex: none; position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--pl-dock-word, #fff9e6); cursor: pointer; }

@@ -8,8 +8,8 @@
 import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
-import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, isGarden, isMakers, looksToMars, isPassportHome, tripStart, MAKERS, stopPath, marsTopic, landPass, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, inLanguage, languageFlag, languageServed, plainPath } from './flags.js';
+import { AGES, MATCH, isGarden, isMakers, looksToMars, isPassportHome, tripStart, MAKERS, stopPath, marsTopic, landPass, isMark, packMarks, readMarks, marksTrip, AGE_ANSWER, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 // The passport, the music, the artists and the heroes live on malign.me/makers/. malign.io forwards their addresses there,
@@ -120,11 +120,14 @@ if (passportHome) {
     history.replaceState(null, '', location.pathname + (saved('pip.place') || location.search + hop.back));
     keep('', 'pip.place');
     keep(landed.pass, 'pip.pass');
+    // malign.io has the marks now. Another pilot's, or a forgotten one's, are not kept here any longer.
+    keep('', 'pip.marks.new');
+    if (String(readPass(landed.pass)?.name) !== String(readMarks(saved('pip.marks') || '')?.name)) keep('', 'pip.marks');
   }
   if (hop.go && navigator.onLine !== false && saved('pip.asked') === today) {
     if (!hop.clean) keep(location.search + location.hash, 'pip.place'); // until the answer is back, a moment later
     document.documentElement.dataset.leaving = ''; // the garden's own trip waits (garden-move.js)
-    location.replace(hop.go);
+    location.replace(hop.go + (carries && hop.go.startsWith(AGE_ANSWER) ? saved('pip.marks') || '' : ''));
   }
 }
 
@@ -233,6 +236,35 @@ const pilot = readPass(saved('pip.pass') || '');
 if (pilot && native) {
   /** @type {HTMLElement} */ (avatarButton.firstChild).textContent = pilot.animal === undefined ? '🛸' : ['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖'][pilot.animal];
   if (pilot.animal !== undefined) document.body.dataset.pilot = String(pilot.animal); // the main game lets it play along (our-world.js)
+}
+// A game played here is a stamp in that pilot's passport (owner's card, 31 Dec 2026). The game only says which one it was; this
+// site keeps a yes for it (pip.marks) and takes it home with the next link to Mars or the passport, or with the daily
+// question above. Without a passport nothing is kept and nothing is said.
+const PLAYED = { garden: ['🌱', 'Garden'], workshop: ['🔧', 'Workshop'], world: ['🟩', 'Game of Life'], falling: ['🌸', 'Falling Garden'], beat: ['🐾', 'Bonnie’s Beat'], mail: ['💌', 'Mars Mail'], comet: ['☄️', 'Comet Curling'], seed: ['🪴', 'One Seed of Life'] };
+if (pilot?.name && native) {
+  const { name } = pilot;
+  document.addEventListener('pip-played', (event) => {
+    const mark = /** @type {CustomEvent<unknown>} */ (event).detail, was = readMarks(saved('pip.marks') || ''), got = was && String(was.name) === String(name) ? was.got : [];
+    // Another pilot may have landed in a newer tab: this one's games are nobody's then.
+    if (!isMark(mark) || got.includes(mark) || String(readPass(saved('pip.pass') || '')?.name) !== String(name)) return;
+    keep(packMarks(name, [...got, mark]), 'pip.marks');
+    if (!readMarks(saved('pip.marks') || '')?.got.includes(mark)) return; // a browser that keeps nothing
+    keep('1', 'pip.marks.new');
+    const home = document.querySelector('dialog[open]:last-of-type') || document.body, notes = el('div', { class: 'pass-notes' }, [el('p', { class: 'pass-earned', role: 'status' }, [
+      el('span', { 'aria-hidden': 'true' }, [PLAYED[mark][0]]), el('span', {}, ['New stamp in your passport:']), ' ', el('b', {}, [PLAYED[mark][1]])])]);
+    home.append(notes);
+    setTimeout(() => notes.remove(), 4200);
+    if (!calm() && navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.([30, 40, 60]); } catch { /* a phone that cannot buzz */ }
+  });
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || !(event.target instanceof Element) || navigator.onLine === false) return;
+    const link = event.target.closest('a[href]'), way = link instanceof HTMLAnchorElement && !link.target && saved('pip.marks.new') ? marksTrip(saved('pip.marks') || '', inLanguage(link.href)) : '';
+    if (!way) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    keep('', 'pip.marks.new');
+    location.assign(way);
+  }, true);
 }
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]]),
   ...(pilot?.name && native ? [' ', el('span', { class: 'vn-traveller', translate: 'no', dir: 'ltr' }, [nameWords(pilot.name)])] : [])]);
