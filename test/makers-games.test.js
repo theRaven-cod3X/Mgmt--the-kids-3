@@ -66,7 +66,7 @@ test('the games keep and send nothing, stay hidden without their script, and lea
 
 test('two sites agree on the melody: the later choice counts, also when it cleared it', () => {
   const tune = '1020304050000000', lock = { salt: 'a'.repeat(32), lock: 'b'.repeat(64) };
-  const book = (/** @type {string} */ melody, /** @type {number} */ turn) => ({ pilots: [{ passport: withTune(pilot(), melody), ...lock, ...(turn ? { turn } : {}) }], flying: 0 });
+  const book = (/** @type {string} */ melody, /** @type {number} */ turn) => ({ pilots: [{ passport: withTune(pilot(), melody), ...lock, ...(turn ? { turn } : {}) }], flying: 0, gone: [] });
   const met = (/** @type {any} */ mine, /** @type {any} */ theirs) => oneBook(mine, theirs).pilots[0].passport.tune;
   assert.equal(met(book(NO_TUNE, 2), book(tune, 1)), NO_TUNE);
   assert.equal(met(book(tune, 1), book(NO_TUNE, 2)), NO_TUNE);
