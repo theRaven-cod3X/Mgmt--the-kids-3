@@ -2753,7 +2753,9 @@
   "crossroads/music.js"
  ],
  "Stop the music": [
-  "crossroads/music.js"
+  "crossroads/music.js",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Stop this tune": [
   "crossroads/music.js"
@@ -6105,9 +6107,6 @@
  "Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him.": [
   "playground/teens.html"
  ],
- "Your stamps stay only until you close the page. Nothing is kept.": [
-  "playground/teens.html"
- ],
  "A hint": [
   "playground/teens.html"
  ],
@@ -6148,9 +6147,6 @@
  "The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.": [
   "playground/teens.html"
  ],
- "Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.": [
-  "playground/teens.html"
- ],
  "Patterns and music": [
   "playground/teens.html"
  ],
@@ -6176,9 +6172,6 @@
   "playground/teens.html"
  ],
  "Games 8 to 12 from Pip’s trip to Earth. A new board every round; nothing is kept.": [
-  "playground/teens.html"
- ],
- "This page keeps nothing and sends nothing. Your score lives only until you close the page.": [
   "playground/teens.html"
  ],
  "Guess that the row stays as it is": [
@@ -6748,6 +6741,7 @@
   "playground/teens.html"
  ],
  "Everything died out.": [
+  "playground/hunt.js",
   "playground/stations.js"
  ],
  "A still life: it will not change again.": [
@@ -10634,6 +10628,308 @@
  ],
  "Ready to fly": [
   "crossroads/index.html"
+ ],
+ "First friend": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Second friend": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Friends and Pip": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "First friend, it is your turn!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Second friend, it is your turn!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your star animal": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "I have a plan. It is a very good plan.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "My squares are ready. Are yours?": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "I practised all night. I never sleep.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Today I win. I have told everybody.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "A bigger board needs a bigger Beep!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "That cannot be right. Count again!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "I was only warming up.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "My squares were tired. That is all.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "That was a good one. Do not tell anybody I said so.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Beep, beep, hooray! I won!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "I knew it. Well, I hoped it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You were good. I was a little better.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Did you see that? Please say you saw that.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Play this world as music": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Slower": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Faster": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "The animal from your passport can play too.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Two friends draw one after the other, and Pip helps you both.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You all won together": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Play alone with Pip": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Two friends, one phone": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Not yet. Try again!": [
+  "playground/hunt.js"
+ ],
+ "Well done!": [
+  "playground/hunt.js"
+ ],
+ "Draw this picture on your card. Then look for the next card.": [
+  "playground/hunt.js"
+ ],
+ "Wake all nine lights!": [
+  "playground/hunt.js"
+ ],
+ "How many squares are awake?": [
+  "playground/hunt.js"
+ ],
+ "Which animal is this?": [
+  "playground/hunt.js"
+ ],
+ "Make the same picture!": [
+  "playground/hunt.js"
+ ],
+ "What comes next?": [
+  "playground/hunt.js"
+ ],
+ "A square with two or three neighbours stays awake. An empty one with exactly three wakes up.": [
+  "playground/hunt.js"
+ ],
+ "Which five pictures did you find?": [
+  "playground/hunt.js"
+ ],
+ "Tap them in order, from card 1 to card 5.": [
+  "playground/hunt.js"
+ ],
+ "You found the treasure!": [
+  "playground/hunt.js"
+ ],
+ "Every light is on, and Pip is proud of you all. Look around: is there a surprise near this card?": [
+  "playground/hunt.js"
+ ],
+ "Six cards to print": [
+  "playground/hunt.js"
+ ],
+ "The treasure! You need your five pictures.": [
+  "playground/hunt.js"
+ ],
+ "Scan me with a phone.": [
+  "playground/hunt.js"
+ ],
+ "My picture": [
+  "playground/hunt.js"
+ ],
+ "The next card is near:": [
+  "playground/hunt.js"
+ ],
+ "Hunt number": [
+  "playground/hunt.js"
+ ],
+ "Print the cards": [
+  "playground/hunt.js"
+ ],
+ "Print the six cards and cut them out.": [
+  "playground/hunt.js"
+ ],
+ "Hide them. On each card, write where the next one is.": [
+  "playground/hunt.js"
+ ],
+ "Put a small surprise beside card 6, and give your child card 1.": [
+  "playground/hunt.js"
+ ],
+ "Other cards": [
+  "playground/hunt.js"
+ ],
+ "Make the six cards": [
+  "playground/hunt.js"
+ ],
+ "No camera? Open a card by its number": [
+  "playground/hunt.js"
+ ],
+ "The hunt number is printed on every card.": [
+  "playground/hunt.js"
+ ],
+ "Light {0}": [
+  "playground/hunt.js"
+ ],
+ "Picture {0}": [
+  "playground/hunt.js"
+ ],
+ "Hunt number {0}": [
+  "playground/hunt.js"
+ ],
+ "Open card {0}": [
+  "playground/hunt.js"
+ ],
+ "Row {0}, square {1}": [
+  "playground/friend-puzzle.js",
+  "playground/hunt.js"
+ ],
+ "Pip’s treasure hunt at home": [
+  "playground/kids.html"
+ ],
+ "Six cards hide around your home. Each one opens a small task, and the last one opens the treasure. Ask a grown-up to print them.": [
+  "playground/kids.html"
+ ],
+ "Everything dies out": [
+  "playground/friend-puzzle.js"
+ ],
+ "It becomes a still picture": [
+  "playground/friend-puzzle.js"
+ ],
+ "It repeats for ever": [
+  "playground/friend-puzzle.js"
+ ],
+ "It became a still picture.": [
+  "playground/friend-puzzle.js"
+ ],
+ "It is still changing.": [
+  "playground/friend-puzzle.js"
+ ],
+ "Add squares so that it ends like this:": [
+  "playground/friend-puzzle.js"
+ ],
+ "Squares you can add: {0}": [
+  "playground/friend-puzzle.js"
+ ],
+ "Your puzzle is ready. Your friend may add this many squares: {0}": [
+  "playground/friend-puzzle.js"
+ ],
+ "Draw a small world": [
+  "playground/friend-puzzle.js",
+  "playground/teens.html"
+ ],
+ "How should it end?": [
+  "playground/friend-puzzle.js"
+ ],
+ "A small world: six rows of six squares": [
+  "playground/friend-puzzle.js"
+ ],
+ "Give me the code": [
+  "playground/friend-puzzle.js"
+ ],
+ "Draw some squares first.": [
+  "playground/friend-puzzle.js"
+ ],
+ "Three more squares are not enough for that. Change your world, or choose another end.": [
+  "playground/friend-puzzle.js"
+ ],
+ "Your world ends like that by itself. Change it, or choose another end.": [
+  "playground/friend-puzzle.js"
+ ],
+ "This square belongs to the puzzle.": [
+  "playground/friend-puzzle.js"
+ ],
+ "You have used all your squares. Tap one of yours to take it back.": [
+  "playground/friend-puzzle.js"
+ ],
+ "Your friend’s puzzle": [
+  "playground/friend-puzzle.js"
+ ],
+ "Try it": [
+  "playground/friend-puzzle.js"
+ ],
+ "Make a puzzle of my own": [
+  "playground/friend-puzzle.js"
+ ],
+ "Not yet. Try other squares.": [
+  "playground/friend-puzzle.js"
+ ],
+ "A code from a friend": [
+  "playground/friend-puzzle.js"
+ ],
+ "Make a puzzle for a friend": [
+  "playground/teens.html"
+ ],
+ "Draw a small world and choose how it should end. You get a short code to read aloud or write down. The code holds the whole puzzle.": [
+  "playground/teens.html"
+ ],
+ "Solved puzzles stay solved on this device only. Nothing is sent.": [
+  "playground/teens.html"
+ ],
+ "Forget my solved puzzles": [
+  "playground/teens.html"
+ ],
+ "Take the stamps off all twelve stations": [
+  "playground/teens.html"
+ ],
+ "All twelve puzzles are new again.": [
+  "playground/teens.js"
+ ],
+ "Until then, this workshop is yours. There is no account, and nothing you do here is carried over.": [
+  "playground/teens.html"
+ ],
+ "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": [
+  "playground/teens.html"
  ],
  "Make a little book": [
   "playground/pip-books.html"

@@ -1,5 +1,5 @@
 // The garden's worlds, kept on this device only, and only when the child taps "Keep this world", and the planets that
-// somebody named in the garden or the workshop (planet-room.js), kept the same way. The one file of
+// somebody named in the garden or the workshop (planet-room.js), kept the same way. The workshop's solved puzzles are here too, by their station's number. The one file of
 // Pip's places that uses the browser's storage (a test checks): no account, no name, nothing sent. What is kept is a
 // world on paper (world.js, toPaper): the board, the mosaic, the step, the friends' animals and the stickers.
 // "Forget" takes a world away; clearing the browser's data takes them all.
@@ -70,6 +70,17 @@ export const planetShelf = {
     return list;
   },
 };
+
+// ---------- the workshop's solved puzzles ----------
+// Only the numbers of the solved stations, "01" to "12": never when, how often or how they were solved.
+const SOLVED = 'pip.workshop.solved';
+/** @returns {string[]} */
+export function solvedPuzzles() {
+  try { const list = JSON.parse(localStorage.getItem(SOLVED) || '[]'); return Array.isArray(list) ? [...new Set(list.filter((id) => /^(?:0[1-9]|1[0-2])$/.test(id)))] : []; } catch { return []; }
+}
+/** @param {readonly string[]} ids */
+export function keepSolved(ids) { try { localStorage.setItem(SOLVED, JSON.stringify([...ids].sort())); } catch { /* they stay until the page closes */ } }
+export function forgetSolved() { try { localStorage.removeItem(SOLVED); } catch { /* nothing kept */ } }
 
 // ---------- the garden's move from malign.me to malign.tech (30 Dec 2026) ----------
 // A browser keeps each site's storage apart, so worlds kept at malign.me have to be carried to malign.tech/garden/ once.
