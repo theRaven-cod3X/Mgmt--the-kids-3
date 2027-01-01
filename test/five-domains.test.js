@@ -13,7 +13,7 @@ const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf
 test('each domain opens with Pip’s welcome and something to do at once', () => {
   const io = read('crossroads/index.html');
   assert.match(io, /<h1>Pip’s Universe<\/h1>/);
-  assert.match(io, /Hello, Earth! I’m Pip\. Build my rocket, choose your age and fly to Earth with me\./);
+  assert.match(io, /Hello, Earth! I’m Pip\. I see one tiny light down there\. Will you help me find who lit it\?/);
   for (const [label, href] of [['Choose a destination', '#crew'], ['Find a place', 'map.html'], ['Full project timeline', 'roadmap.html'], ['Artist dedications', 'artists.html'], ['Pip’s music', 'music.html']]) {
     assert.match(io, new RegExp(`<a href="${href}"[^>]*>${label}</a>`), label);
   }
