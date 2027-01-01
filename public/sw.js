@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v163';
+const CACHE = 'violet-night-v164';
 const SHELL = [
   'pip-theme.css', 'pip-evening.webp', 'pip-village.webp', 'pip-sky.webp', 'pip-doors.webp', 'pip-faces.webp', 'pip-animals.webp', 'pip-covers.avif', 'pip-worlds.webp',
   'arcade-polish.css', 'arcade-places.avif', 'arcade-cast.webp', 'jury-reader-look.css',
@@ -11,6 +11,7 @@ const SHELL = [
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css', 'faq-match.js',
   'with-pip.html', 'with-pip.js', 'with-pip.css', 'pip-kids.js', 'pip-kids-local.js',
+  'ask-chart.html', 'ask-chart.js', 'ask-chart.css',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',
   'journey.js', 'page-turn.js', 'screens.js', 'screens.css', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'flags.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'world-seed.js', 'planet-map.js', 'planet-atlas.js', 'planet-cube.js', 'planet-room.js', 'saved-planets.js', 'language-picker.js', 'languages.css', 'styles.css', 'lands.css', 'welcome.css', 'practice.css', 'practice.js', 'practice-page.css', 'practice-page.js', 'explainer.js', 'dock.js', 'dock.css',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',

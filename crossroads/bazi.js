@@ -5,7 +5,7 @@
 import { APP_CHART, APP_MILESTONE, appChart, appRoadmap } from './bazi-app.js';
 import { COLOUR, ELEMENT_NAME, animalFor, elementWheel, picture, pillarCard, pillarWords, plain } from './bazi-art.js';
 import { BADGES } from './bazi-badges.js';
-import { birthChart, compareConventions, daYun, details, mayAskBirth, traditionalDirection } from './bazi-chart.js';
+import { birthChart, compareConventions, daYun, details, mayAskBirth, pillarsOf, traditionalDirection } from './bazi-chart.js';
 import { allTowns, findTowns, plainName } from './bazi-find.js';
 import { SHORTEST, MOST_WORDS, newJourney, safeJourney, seal, unseal } from './bazi-keep.js';
 import { PLACES } from './bazi-places.js';
@@ -429,7 +429,18 @@ function chartScreen() {
     ...(chart.alternatives.length ? [make('p', '', 'It could also be:'), alternatives] : []),
     ...linkList(chart),
     ...(others.length > 1 ? [make('h3', '', 'Other ways of counting'), make('p', '', 'Schools count time differently. This is what each way gives:'), agree] : [make('p', '', 'Every way of counting time that I know gives these same pillars.')]),
-    explain(chart, journey.birth)];
+    ...askAi(chart), explain(chart, journey.birth)];
+}
+
+/** An AI may say more, on the grown-ups' own site, after they agreed there (owner, 1 January 2027). The pillars travel
+ * behind the #, which no server receives; never the date, the time or the place. A new tab: this journey is not kept.
+ * @param {NonNullable<typeof chart>} found */
+function askAi(found) {
+  const way = /** @type {HTMLAnchorElement} */ (make('a', 'bz-go', 'Ask AI about your chart'));
+  way.href = `https://gameoflife.digital/ask-chart.html#chart=${pillarsOf(found).map((one) => one.index).join('-')}`;
+  way.target = '_blank';
+  way.rel = 'noopener noreferrer';
+  return [way, make('p', 'bz-soft', 'It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.')];
 }
 
 function elementScreen() {
@@ -623,7 +634,7 @@ function settingScreen() {
   if (journey.birth) parts.push(press('Correct my birth details', () => { asked = { .../** @type {import('./bazi-chart.js').BirthInput} */ (journey.birth) }; askDate(); }));
   if (grown) {
     parts.push(make('h3', '', 'Your data'), make('p', '', kept ? 'Your journey is kept on this device, locked with your password.' : 'Nothing is kept now. When you close this page, everything you wrote here is gone.'),
-      make('p', 'bz-soft', 'Your birth details are never sent, never shown to others and never given to an AI.'));
+      make('p', 'bz-soft', 'Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.'));
     if (!kept) parts.push(press(keptJourney() ? 'Keep this one instead of the old one' : 'Keep my journey on this device', askPassword));
     parts.push(press('Save a copy as a file', () => { exportJourney(); }), make('p', 'bz-soft', 'The file is not locked. It holds your birth details and your journal, so keep it somewhere safe.'));
     if (keptJourney()) parts.push(press('Delete my kept journey', sureDelete, 'leave'));

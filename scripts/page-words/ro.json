@@ -2433,7 +2433,6 @@
  "Your data": "Datele tale",
  "Your journey is kept on this device, locked with your password.": "Călătoria ta este păstrată pe acest dispozitiv, încuiată cu parola ta.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Acum nu se păstrează nimic. Când închizi această pagină, tot ce ai scris aici dispare.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Datele nașterii tale nu sunt trimise niciodată, nu sunt arătate altora și nu sunt date unei inteligențe artificiale.",
  "Keep this one instead of the old one": "Păstreaz-o pe aceasta în locul celei vechi",
  "Keep my journey on this device": "Păstrează călătoria mea pe acest dispozitiv",
  "Save a copy as a file": "Salvează o copie ca fișier",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Pe acest dispozitiv sunt deja șase pașapoarte.",
  "Your passport is here now. Open it with your PIN.": "Pașaportul tău e aici acum. Deschide-l cu PIN-ul tău.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Ștampilele din grădină și din atelier și imaginile din căsuță sunt păstrate împreună cu el.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Cu un pașaport, acest site ține minte ce jocuri ai jucat, da sau nu, și îi spune doar pașaportului tău. Niciun server nu primește asta."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Cu un pașaport, acest site ține minte ce jocuri ai jucat, da sau nu, și îi spune doar pașaportului tău. Niciun server nu primește asta.",
+ "Ask AI about your chart": "Întreabă un AI despre harta ta",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Se deschide o pagină pentru adulți pe gameoflife.digital. Nimic nu ajunge la un AI înainte să fii de acord acolo.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Data, ora și locul nașterii tale nu sunt trimise niciodată, nu sunt arătate altora și nu sunt date unui AI. Cei patru stâlpi ajung la unul numai dacă ceri și ești de acord."
 }

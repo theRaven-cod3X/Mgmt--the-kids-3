@@ -30,6 +30,7 @@ import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT } from '../public/config.js';
 import { ageBand } from '../public/gate.js';
 import { createPipWriter, createPipChat } from './pip.js';
+import { createPipChart, CHART_CHECK_MODEL, CHART_MODEL, readPillars, SUBJECTS } from './pip-chart.js';
 import { createPipChild, CHILD_CHECK_MODEL, CHILD_MODEL, CHILD_QUESTION_MAX } from './pip-child.js';
 import { createSharedQuestions, shareTickets } from './shared-questions.js';
 import { CHILD_RESTING, localChildAnswer } from '../public/pip-kids-local.js';
@@ -103,6 +104,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
  * @property {ReturnType<typeof createPipChild>} [pipChild] Pip for a child with a grown-up beside them
+ * @property {ReturnType<typeof createPipChart>} [pipChart] explains a grown-up's birth chart, paid from a purse of its own
  * @property {boolean} [pipCross] the cross is passed: Pip may answer a child's new question (PIP_CROSS=passed). Closed by default
  * @property {number} [childDailyCap] new answers the whole server writes for that in a UTC day (PIP_CHILD_DAILY_ANSWERS, off at 0)
  * @property {ReturnType<typeof createSharedQuestions> | null} [sharedQuestions] questions grown-ups chose to share
@@ -187,6 +189,7 @@ const SECURITY_HEADERS = {
 };
 const MAX_BODY = 64_000; // bytes; a classic game is under 1,000, the biggest continued world about 22,000
 const WRITES_PER_MINUTE = 30; // per address: games, player numbers, nickname checks, DAO and erasing
+const CHART_VISITOR_CAP = 6; // explanations of a birth chart for one visitor in a UTC day
 const CHILD_VISITOR_CAP = 20; // new answers for a child, or shared questions, from one visitor in a UTC day
 const READS_PER_MINUTE = 300; // per address: every API call, reads included
 const HEAVY_PER_MINUTE = 240; // for the whole server: units of work for continued worlds (a 64 x 64 world costs 4, 128 x 128 costs 16)
@@ -226,7 +229,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, visitorsOpen = BOARD_OPEN, notFoundPage, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', accountSecretsBefore = (process.env.ACCOUNT_SECRET_OLD || '').split(',').filter(Boolean), forumIdSecret = process.env.FORUM_ID_SECRET || '', chamberSecret = process.env.CHAMBER_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), pipCross = false, sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, visitorsOpen = BOARD_OPEN, notFoundPage, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', accountSecretsBefore = (process.env.ACCOUNT_SECRET_OLD || '').split(',').filter(Boolean), forumIdSecret = process.env.FORUM_ID_SECRET || '', chamberSecret = process.env.CHAMBER_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), pipChart = createPipChart({ purse: office.purse, now }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), pipCross = false, sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
@@ -431,6 +434,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // Pip with a child and a grown-up: off at 0, and one visitor may not use up everybody's answers.
   const childOn = pipCross && !!pipChild && childDailyCap > 0;
   const childAllowed = daily(childDailyCap, 1), childVisitorAllowed = daily(CHILD_VISITOR_CAP), shareAllowed = daily(CHILD_VISITOR_CAP);
+  // A birth chart explained: open while there is an AI and its purse has any money at all (PIP_CHART_MONTHLY_USD=0 closes it).
+  const chartOn = !!pipChart && office.purse.status('chart').cap > 0, chartVisitorAllowed = daily(CHART_VISITOR_CAP);
   const tickets = shareTickets(keys.key('tickets'), keys.earlier('tickets'));
   // The public gauge and the private wallet offer must agree. Neither a
   // balance check nor a status request reserves a live answer or a call.
@@ -522,6 +527,27 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!share || !sharedQuestions) return send(res, 200, answer);
       const offer = { ...share, language };
       return send(res, 200, { ...answer, share: { ...offer, ticket: tickets.seal({ question, answer: answer.reply, ...offer }, now().getTime()) } });
+    } catch (error) {
+      if (!turn.signal.aborted) throw error;
+    } finally { res.off('close', stop); }
+  }
+  // "Ask AI about your chart" (public/ask-chart.html). No account. The pillars can reveal a birth date, so a request
+  // without the person's own yes is refused, and so is anything besides the four fields it needs. Nothing is kept.
+  /** @param {ServerRequest} req @param {ServerReply} res @param {Body} body */
+  async function aboutChart(req, res, body) {
+    if (body.adult !== true || body.agreed !== true) return send(res, 403, { error: 'A grown-up agrees first.' });
+    if (Object.keys(body).some((key) => !['adult', 'agreed', 'pillars', 'subject', 'language', 'human'].includes(key))) return send(res, 400, { error: 'Unexpected fields.' });
+    const pillars = readPillars(body.pillars), { subject } = body;
+    if (!pillars || typeof subject !== 'string' || !Object.hasOwn(SUBJECTS, subject)) return send(res, 400, { error: 'Send three or four pillars and a subject.' });
+    const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
+    if (!chartOn || !pipChart) return send(res, 200, { kind: 'resting' });
+    if (turnstile && verdicts.open(body.human, now().getTime())?.verdict !== 'possibly-human') return send(res, 403, { reason: 'human', error: 'Do the bot check first.' });
+    if (!chartVisitorAllowed(visitor(req))) return send(res, 200, { kind: 'resting' });
+    const turn = new AbortController(), stop = () => turn.abort();
+    res.once('close', stop);
+    try {
+      const answer = await pipChart(pillars, subject, language, turn.signal);
+      if (!res.destroyed) return send(res, 200, answer);
     } catch (error) {
       if (!turn.signal.aborted) throw error;
     } finally { res.off('close', stop); }
@@ -854,7 +880,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // The local FAQ works without sign-in. Live questions require an adult account. A testnet grant is optional.
-    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant', 'openbank', 'child', 'share'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
+    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant', 'openbank', 'child', 'share', 'chart'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
       // Check the destination as well as the browser. The Android app also uses this adult API.
       const site = adultOrigin(req.headers.host);
       if (!site || (origin !== site && !APP_ORIGINS.has(origin))) {
@@ -877,13 +903,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return send(res, 200, { available: true, recipient: transfer.recipient, account: transfer.account });
       }
       if (parts[2] === 'child' || parts[2] === 'share') return withChild(parts[2], req, res, body);
+      if (parts[2] === 'chart') return aboutChart(req, res, body);
       return pip.handle(parts[2], req, res, body);
     }
 
     // ---------- registration: the bot check, Google sign-in, sessions ----------
     // What the browser needs to show the bot check and the sign-in button. Public values only.
     if (parts[1] === 'config' && parts.length === 2 && req.method === 'GET') {
-      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}), ...(childOn && adultOrigin(req.headers.host) ? { pipTogether: true } : {}) });
+      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}), ...(childOn && adultOrigin(req.headers.host) ? { pipTogether: true } : {}), ...(chartOn && adultOrigin(req.headers.host) ? { pipChart: true } : {}) });
     }
     // The bot check: { token } from Turnstile, or { ai: true } from "See me as an AI instead". Nothing is stored:
     // the verdict comes back signed, and the browser hands it in at registration.
@@ -1491,7 +1518,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const prices = pricesFrom(process.env.OPENAI_PRICES);
   const officePath = process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db');
   const office = createOffice({ dbPath: officePath, prices,
-    caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, DEFAULT_CAPS.voice), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, DEFAULT_CAPS.guardian) } });
+    caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, DEFAULT_CAPS.voice), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, DEFAULT_CAPS.guardian), chart: dollars(process.env.PIP_CHART_MONTHLY_USD, DEFAULT_CAPS.chart) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   // Leave the guardian disconnected until files can be erased reliably. The previous flag cannot reopen uploads.
@@ -1505,6 +1532,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pipChat = priced ? createPipChat({ purse: office.purse }) : null;
   const childPriced = [process.env.PIP_CHILD_MODEL || CHILD_MODEL, process.env.PIP_CHILD_CHECK_MODEL || CHILD_CHECK_MODEL].every(model => priceOf(model, prices));
   const pipChild = childPriced ? createPipChild({ purse: office.purse }) : null;
+  const chartPriced = [process.env.PIP_CHART_MODEL || CHART_MODEL, process.env.PIP_CHART_CHECK_MODEL || CHART_CHECK_MODEL].every(model => priceOf(model, prices));
+  const pipChart = chartPriced ? createPipChart({ purse: office.purse }) : null;
   const sharedQuestions = createSharedQuestions({ dbPath: officePath });
   // The forum's and the wiki's sign-in through the game (deploy/community-setup.sh writes these two settings).
   const { clientsFrom } = await import('./oidc.js');
@@ -1534,7 +1563,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
   const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
-  createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, sharedQuestions, transfer: projectTransfer(process.env),
+  createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, pipChart, sharedQuestions, transfer: projectTransfer(process.env),
     pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
     pipCross: process.env.PIP_CROSS === 'passed', ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {

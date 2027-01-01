@@ -2433,7 +2433,6 @@
  "Your data": "Datamu",
  "Your journey is kept on this device, locked with your password.": "Perjalananmu disimpan di perangkat ini, dikunci dengan kata sandimu.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Sekarang tidak ada yang disimpan. Saat halaman ini kamu tutup, semua yang kamu tulis di sini hilang.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Data kelahiranmu tidak pernah dikirim, tidak pernah ditunjukkan kepada orang lain, dan tidak pernah diberikan kepada AI.",
  "Keep this one instead of the old one": "Simpan ini menggantikan yang lama",
  "Keep my journey on this device": "Simpan perjalananku di perangkat ini",
  "Save a copy as a file": "Simpan salinan sebagai file",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Sudah ada enam paspor di perangkat ini.",
  "Your passport is here now. Open it with your PIN.": "Paspormu sudah di sini. Buka dengan PIN-mu.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Stempel dari kebun dan bengkel serta gambar di pondok disimpan bersamanya.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Dengan paspor, situs ini mengingat permainan mana yang sudah kamu mainkan, ya atau tidak, dan hanya memberi tahu paspormu. Tidak ada server yang menerimanya."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Dengan paspor, situs ini mengingat permainan mana yang sudah kamu mainkan, ya atau tidak, dan hanya memberi tahu paspormu. Tidak ada server yang menerimanya.",
+ "Ask AI about your chart": "Tanya AI tentang baganmu",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Ini membuka halaman untuk orang dewasa di gameoflife.digital. Tidak ada yang sampai ke AI sebelum kamu setuju di sana.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tanggal, jam, dan tempat lahirmu tidak pernah dikirim, tidak pernah ditunjukkan kepada orang lain, dan tidak pernah diberikan kepada AI. Empat pilarmu hanya sampai ke AI jika kamu meminta dan setuju."
 }

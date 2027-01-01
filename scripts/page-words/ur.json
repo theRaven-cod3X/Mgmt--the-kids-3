@@ -2433,7 +2433,6 @@
  "Your data": "آپ کا ڈیٹا",
  "Your journey is kept on this device, locked with your password.": "آپ کا سفر اس آلے پر محفوظ ہے، آپ کے پاس ورڈ سے مقفل۔",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "ابھی کچھ محفوظ نہیں ہے۔ یہ صفحہ بند کرنے پر یہاں لکھی ہر چیز چلی جائے گی۔",
- "Your birth details are never sent, never shown to others and never given to an AI.": "آپ کی پیدائش کی معلومات کبھی نہیں بھیجی جاتیں، کبھی دوسروں کو نہیں دکھائی جاتیں اور کبھی کسی AI کو نہیں دی جاتیں۔",
  "Keep this one instead of the old one": "پرانے کی جگہ اسے محفوظ کیجیے",
  "Keep my journey on this device": "میرا سفر اس آلے پر محفوظ کیجیے",
  "Save a copy as a file": "ایک نقل فائل کے طور پر محفوظ کیجیے",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "اس ڈیوائس پر پہلے ہی چھ پاسپورٹ ہیں۔",
  "Your passport is here now. Open it with your PIN.": "تمہارا پاسپورٹ اب یہاں ہے۔ اسے اپنے پن سے کھولو۔",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "باغ اور ورکشاپ کی مہریں اور کٹیا کی تصویریں اس کے ساتھ رکھی جاتی ہیں۔",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "پاسپورٹ ہو تو یہ سائٹ صرف ہاں یا نہیں میں یاد رکھتی ہے کہ تم نے کون سے کھیل کھیلے، اور صرف تمہارے پاسپورٹ کو بتاتی ہے۔ یہ کسی سرور کو نہیں ملتا۔"
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "پاسپورٹ ہو تو یہ سائٹ صرف ہاں یا نہیں میں یاد رکھتی ہے کہ تم نے کون سے کھیل کھیلے، اور صرف تمہارے پاسپورٹ کو بتاتی ہے۔ یہ کسی سرور کو نہیں ملتا۔",
+ "Ask AI about your chart": "اپنے نقشے کے بارے میں AI سے پوچھیے",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "یہ gameoflife.digital پر بالغوں کا ایک صفحہ کھولتا ہے۔ وہاں آپ کی رضامندی سے پہلے AI کو کچھ نہیں جاتا۔",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "آپ کی تاریخِ پیدائش، وقت اور جگہ کبھی نہیں بھیجی جاتی، کبھی دوسروں کو نہیں دکھائی جاتی اور کبھی AI کو نہیں دی جاتی۔ آپ کے چار ستون AI کو تبھی جاتے ہیں جب آپ کہیں اور راضی ہوں۔"
 }

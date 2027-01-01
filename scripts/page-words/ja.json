@@ -2433,7 +2433,6 @@
  "Your data": "きみのデータ",
  "Your journey is kept on this device, locked with your password.": "旅はこのデバイスに保存され、パスワードでロックされています。",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "いまは何も保存されていません。このページをとじると、ここに書いたものは全部消えます。",
- "Your birth details are never sent, never shown to others and never given to an AI.": "生まれの情報は、送ることも、ほかの人に見せることも、AI にわたすことも決してありません。",
  "Keep this one instead of the old one": "前のもののかわりに、これを保存する",
  "Keep my journey on this device": "この旅をデバイスに保存する",
  "Save a copy as a file": "コピーをファイルに保存する",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "この端末にはもうパスポートが六つある。",
  "Your passport is here now. Open it with your PIN.": "きみのパスポートがとどいたよ。暗証番号でひらいてね。",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "庭と工房のスタンプと、小屋の絵も、いっしょに保存されます。",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "パスポートがあると、このサイトはどのゲームで遊んだかを「はい」か「いいえ」だけでおぼえ、きみのパスポートにだけ伝えます。サーバーには届きません。"
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "パスポートがあると、このサイトはどのゲームで遊んだかを「はい」か「いいえ」だけでおぼえ、きみのパスポートにだけ伝えます。サーバーには届きません。",
+ "Ask AI about your chart": "命式について AI にきく",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital の大人向けのページがひらきます。そこで同意するまで、AI には何も渡りません。",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "生年月日、時刻、場所は決して送られず、ほかの人に見せられず、AI に渡されることもありません。四柱が AI に渡るのは、あなたが頼んで同意したときだけです。"
 }

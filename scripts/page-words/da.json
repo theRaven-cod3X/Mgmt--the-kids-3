@@ -2433,7 +2433,6 @@
  "Your data": "Dine data",
  "Your journey is kept on this device, locked with your password.": "Din rejse er gemt på denne enhed, låst med din adgangskode.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Intet er gemt nu. Når du lukker siden, er alt, hvad du skrev her, væk.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Dine fødselsoplysninger bliver aldrig sendt, aldrig vist til andre og aldrig givet til en AI.",
  "Keep this one instead of the old one": "Gem denne i stedet for den gamle",
  "Keep my journey on this device": "Gem min rejse på denne enhed",
  "Save a copy as a file": "Gem en kopi som fil",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Der er allerede seks pas på denne enhed.",
  "Your passport is here now. Open it with your PIN.": "Dit pas er her nu. Åbn det med din pinkode.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Stemplerne fra haven og værkstedet og billederne i hytten gemmes sammen med det.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med et pas husker dette sted, hvilke spil du har spillet, ja eller nej, og fortæller det kun til dit pas. Ingen server får det."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med et pas husker dette sted, hvilke spil du har spillet, ja eller nej, og fortæller det kun til dit pas. Ingen server får det.",
+ "Ask AI about your chart": "Spørg en AI om dit fødselskort",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det åbner en side for voksne på gameoflife.digital. Intet går til en AI, før du siger ja der.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Din fødselsdato, tid og sted sendes aldrig, vises aldrig for andre og gives aldrig til en AI. Dine fire søjler går kun til en, hvis du beder om det og siger ja."
 }

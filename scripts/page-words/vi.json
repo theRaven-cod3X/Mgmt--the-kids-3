@@ -2433,7 +2433,6 @@
  "Your data": "Dữ liệu của bạn",
  "Your journey is kept on this device, locked with your password.": "Hành trình của bạn được giữ trên thiết bị này, khóa bằng mật khẩu của bạn.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Hiện chưa giữ gì cả. Khi bạn đóng trang này, mọi thứ bạn viết ở đây sẽ mất.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Thông tin ngày sinh của bạn không bao giờ được gửi đi, cho người khác xem hay đưa cho AI.",
  "Keep this one instead of the old one": "Giữ cái này thay cho cái cũ",
  "Keep my journey on this device": "Giữ hành trình của tôi trên thiết bị này",
  "Save a copy as a file": "Lưu một bản sao thành tệp",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Trên thiết bị này đã có sáu hộ chiếu.",
  "Your passport is here now. Open it with your PIN.": "Hộ chiếu của bạn đã ở đây. Mở bằng mã PIN của bạn.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Các con dấu của khu vườn và xưởng cùng tranh trong căn nhà gỗ được lưu cùng với nó.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Khi có hộ chiếu, trang web này nhớ bạn đã chơi trò nào, có hoặc không, và chỉ báo cho hộ chiếu của bạn. Không máy chủ nào nhận được."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Khi có hộ chiếu, trang web này nhớ bạn đã chơi trò nào, có hoặc không, và chỉ báo cho hộ chiếu của bạn. Không máy chủ nào nhận được.",
+ "Ask AI about your chart": "Hỏi AI về lá số của bạn",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Sẽ mở một trang dành cho người lớn trên gameoflife.digital. Không có gì đến với AI trước khi bạn đồng ý ở đó.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ngày, giờ và nơi sinh của bạn không bao giờ được gửi, không bao giờ cho người khác xem và không bao giờ đưa cho AI. Tứ trụ của bạn chỉ đến AI nếu bạn yêu cầu và đồng ý."
 }

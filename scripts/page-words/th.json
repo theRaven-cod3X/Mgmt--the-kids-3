@@ -2433,7 +2433,6 @@
  "Your data": "ข้อมูลของเธอ",
  "Your journey is kept on this device, locked with your password.": "การเดินทางของเธอเก็บอยู่ในเครื่องนี้ ล็อกด้วยรหัสผ่านของเธอ",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "ตอนนี้ยังไม่มีอะไรถูกเก็บ เมื่อปิดหน้านี้ ทุกอย่างที่เขียนไว้จะหายไป",
- "Your birth details are never sent, never shown to others and never given to an AI.": "ข้อมูลวันเกิดของเธอไม่มีวันถูกส่งออกไป ไม่มีวันถูกแสดงให้คนอื่นเห็น และไม่มีวันถูกส่งให้ AI",
  "Keep this one instead of the old one": "เก็บอันนี้แทนอันเก่า",
  "Keep my journey on this device": "เก็บการเดินทางของฉันในเครื่องนี้",
  "Save a copy as a file": "บันทึกสำเนาเป็นไฟล์",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "ในอุปกรณ์นี้มีหนังสือเดินทางหกเล่มแล้ว",
  "Your passport is here now. Open it with your PIN.": "หนังสือเดินทางของเธออยู่ที่นี่แล้ว เปิดด้วยรหัส PIN ของเธอ",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "ตราประทับจากสวนและโรงงาน และภาพในกระท่อมจะเก็บไว้ด้วยกัน",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "เมื่อมีหนังสือเดินทาง เว็บไซต์นี้จะจำว่าเธอเล่นเกมไหนแล้ว แค่ใช่หรือไม่ใช่ และบอกเฉพาะหนังสือเดินทางของเธอ ไม่มีเซิร์ฟเวอร์ใดได้รับข้อมูลนี้"
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "เมื่อมีหนังสือเดินทาง เว็บไซต์นี้จะจำว่าเธอเล่นเกมไหนแล้ว แค่ใช่หรือไม่ใช่ และบอกเฉพาะหนังสือเดินทางของเธอ ไม่มีเซิร์ฟเวอร์ใดได้รับข้อมูลนี้",
+ "Ask AI about your chart": "ถาม AI เรื่องผังของคุณ",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "จะเปิดหน้าสำหรับผู้ใหญ่บน gameoflife.digital ไม่มีอะไรไปถึง AI ก่อนที่คุณจะยินยอมที่นั่น",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "วัน เวลา และสถานที่เกิดของคุณไม่ถูกส่ง ไม่แสดงให้ผู้อื่นเห็น และไม่ให้ AI เลย เสาทั้งสี่ของคุณจะไปถึง AI ก็ต่อเมื่อคุณขอและยินยอมเท่านั้น"
 }

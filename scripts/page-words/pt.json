@@ -2433,7 +2433,6 @@
  "Your data": "Os teus dados",
  "Your journey is kept on this device, locked with your password.": "A tua viagem está guardada neste dispositivo, trancada com a tua palavra-passe.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Agora nada é guardado. Quando fechares esta página, tudo o que escreveste aqui desaparece.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Os teus dados de nascimento nunca são enviados, nunca são mostrados a outros e nunca são dados a uma IA.",
  "Keep this one instead of the old one": "Guardar esta em vez da antiga",
  "Keep my journey on this device": "Guardar a minha viagem neste dispositivo",
  "Save a copy as a file": "Guardar uma cópia como ficheiro",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Já há seis passaportes neste dispositivo.",
  "Your passport is here now. Open it with your PIN.": "O teu passaporte já está aqui. Abre-o com o teu PIN.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Os carimbos do jardim e da oficina e as imagens da cabana ficam guardados com ele.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Com um passaporte, este site lembra-se dos jogos que jogaste, sim ou não, e só o diz ao teu passaporte. Nenhum servidor o recebe."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Com um passaporte, este site lembra-se dos jogos que jogaste, sim ou não, e só o diz ao teu passaporte. Nenhum servidor o recebe.",
+ "Ask AI about your chart": "Pergunta à IA sobre o teu mapa",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Abre uma página para adultos em gameoflife.digital. Nada vai para uma IA antes de aceitares lá.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A tua data, hora e local de nascimento nunca são enviados, nunca são mostrados a outros e nunca são dados a uma IA. Os teus quatro pilares só vão para uma se o pedires e aceitares."
 }

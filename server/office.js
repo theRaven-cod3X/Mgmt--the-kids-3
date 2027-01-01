@@ -17,17 +17,19 @@ import { newReviewId, SHOWN_MOST, WAITING_DAYS, WAITING_MOST } from './book-revi
 import { createPipCredits } from './pip-credits.js';
 import { createChamber } from './chamber.js';
 
-/** @typedef {'voice' | 'guardian'} Purse */
+/** @typedef {'voice' | 'guardian' | 'chart'} Purse */
 /** One book NFT as the office keeps it. @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null, metadataSha256?: string | null }} BookMint */
 /** A book NFT's data as it was fixed: the exact texts that are served from then on. @typedef {{ metadata: string, image: string, metadataSha256: string, imageSha256: string, fixedAt: string }} FixedBookData */
-export const PURSES = /** @type {const} */ (['voice', 'guardian']);
+export const PURSES = /** @type {const} */ (['voice', 'guardian', 'chart']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
 // Provider limits are in USD. At up to €1.25 per USD including fees, these are
 // at most €25 for voice and €50 overall. Review rates and model prices separately.
 export const VOICE_CAP_USD = 20;
 export const MONTHLY_CAP_USD = 40;
-export const DEFAULT_CAPS = Object.freeze({ voice: VOICE_CAP_USD, guardian: 10 });
+// The AI's explanations of a birth chart (server/pip-chart.js): at most this much, as the owner chose on 1 January 2027.
+export const CHART_CAP_USD = 10;
+export const DEFAULT_CAPS = Object.freeze({ voice: VOICE_CAP_USD, guardian: 10, chart: CHART_CAP_USD });
 // An NFT request the owner's chain has not minted within a year is erased: the wallet asks again if it still wants one.
 export const MINT_KEEP_DAYS = 365;
 // A branch of a branch of a branch…: at most this many generations from an original book NFT, the game's own 33.
@@ -201,7 +203,7 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   } }], now);
   const capOf = /** @param {Purse} p */ (p) => {
     const usd = caps[p] === undefined ? DEFAULT_CAPS[p] : caps[p];
-    return Number.isFinite(usd) && usd > 0 ? Math.floor(Math.min(usd, p === 'voice' ? VOICE_CAP_USD : MONTHLY_CAP_USD) * NANO) : 0;
+    return Number.isFinite(usd) && usd > 0 ? Math.floor(Math.min(usd, p === 'voice' ? VOICE_CAP_USD : p === 'chart' ? CHART_CAP_USD : MONTHLY_CAP_USD) * NANO) : 0;
   };
   const iso = () => now().toISOString();
   /** @param {string} month YYYY-MM */

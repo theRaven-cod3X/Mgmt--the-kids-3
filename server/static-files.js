@@ -83,7 +83,7 @@ export function createFiles({ root, publicDir, firebase = null, visitorsOpen = f
     if (/^\/chamber[.-]/.test(file) && !adultOrigin(req.headers.host)) {
       return missing(req, res, true);
     }
-    if (/^\/with-pip\./.test(file) && !adultOrigin(req.headers.host)) {
+    if (/^\/(?:with-pip|ask-chart)\./.test(file) && !adultOrigin(req.headers.host)) {
       return missing(req, res, true);
     }
     // The visitors' board does not exist until the owner opens it, and never outside the adult site.

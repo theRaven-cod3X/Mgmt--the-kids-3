@@ -2433,7 +2433,6 @@
  "Your data": "Twoje dane",
  "Your journey is kept on this device, locked with your password.": "Twoja podróż jest zachowana na tym urządzeniu, zamknięta twoim hasłem.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Teraz nic nie jest zachowane. Gdy zamkniesz tę stronę, wszystko, co tu wpisujesz, zniknie.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Twoje dane urodzenia nigdy nie są wysyłane, nigdy nie są pokazywane innym i nigdy nie trafiają do AI.",
  "Keep this one instead of the old one": "Zachowaj tę zamiast starej",
  "Keep my journey on this device": "Zachowaj moją podróż na tym urządzeniu",
  "Save a copy as a file": "Zapisz kopię jako plik",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Na tym urządzeniu jest już sześć paszportów.",
  "Your passport is here now. Open it with your PIN.": "Twój paszport już tu jest. Otwórz go swoim PIN-em.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Pieczątki z ogrodu i warsztatu oraz obrazki w chatce są przechowywane razem z nim.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Z paszportem ta strona pamięta, w które gry już grasz, tak lub nie, i mówi o tym tylko twojemu paszportowi. Żaden serwer tego nie dostaje."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Z paszportem ta strona pamięta, w które gry już grasz, tak lub nie, i mówi o tym tylko twojemu paszportowi. Żaden serwer tego nie dostaje.",
+ "Ask AI about your chart": "Zapytaj AI o swoją kartę",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otworzy się strona dla dorosłych na gameoflife.digital. Nic nie trafi do AI, zanim się tam nie zgodzisz.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Twoja data, godzina i miejsce urodzenia nigdy nie są wysyłane, nigdy pokazywane innym i nigdy przekazywane AI. Twoje cztery filary trafiają do niej tylko wtedy, gdy o to poprosisz i się zgodzisz."
 }

@@ -9509,9 +9509,6 @@
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": [
   "crossroads/bazi.js"
  ],
- "Your birth details are never sent, never shown to others and never given to an AI.": [
-  "crossroads/bazi.js"
- ],
  "Keep this one instead of the old one": [
   "crossroads/bazi.js"
  ],
@@ -11574,5 +11571,14 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": [
   "playground/kids.html",
   "playground/teens.html"
+ ],
+ "Ask AI about your chart": [
+  "crossroads/bazi.js"
+ ],
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": [
+  "crossroads/bazi.js"
+ ],
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": [
+  "crossroads/bazi.js"
  ]
 }

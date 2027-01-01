@@ -2433,7 +2433,6 @@
  "Your data": "你的数据",
  "Your journey is kept on this device, locked with your password.": "你的旅程保存在这台设备上，用你的密码锁着。",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "现在什么都没有保存。关闭这个页面后，你在这里写的一切都会消失。",
- "Your birth details are never sent, never shown to others and never given to an AI.": "你的出生资料绝不会发送，绝不会给别人看，也绝不会交给 AI。",
  "Keep this one instead of the old one": "用这个代替旧的保存",
  "Keep my journey on this device": "把我的旅程保存在这台设备上",
  "Save a copy as a file": "另存一份为文件",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "这台设备上已经有六本护照了。",
  "Your passport is here now. Open it with your PIN.": "你的护照已经在这里了。用你的 PIN 码打开它。",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "花园和工作坊的印章，还有小屋里的图画，都和它保存在一起。",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "有了护照，本网站会记住你玩过哪些游戏，只记是或否，并且只告诉你的护照。没有服务器会收到。"
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "有了护照，本网站会记住你玩过哪些游戏，只记是或否，并且只告诉你的护照。没有服务器会收到。",
+ "Ask AI about your chart": "向 AI 询问你的命盘",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "它会打开 gameoflife.digital 上的一个成人页面。在你于那里同意之前，没有任何内容会交给 AI。",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "你的出生日期、时间和地点绝不会被发送，绝不会给别人看，也绝不会交给 AI。只有在你要求并同意时，你的四柱才会交给 AI。"
 }

@@ -2433,7 +2433,6 @@
  "Your data": "Dina uppgifter",
  "Your journey is kept on this device, locked with your password.": "Din resa är sparad på den här enheten, låst med ditt lösenord.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Inget sparas nu. När du stänger sidan är allt du skrivit här borta.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Dina födelseuppgifter skickas aldrig, visas aldrig för andra och ges aldrig till en AI.",
  "Keep this one instead of the old one": "Spara den här i stället för den gamla",
  "Keep my journey on this device": "Spara min resa på den här enheten",
  "Save a copy as a file": "Spara en kopia som fil",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Det finns redan sex pass på den här enheten.",
  "Your passport is here now. Open it with your PIN.": "Ditt pass är här nu. Öppna det med din pinkod.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Stämplarna från trädgården och verkstaden och bilderna i stugan sparas med det.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med ett pass minns den här webbplatsen vilka spel du har spelat, ja eller nej, och berättar det bara för ditt pass. Ingen server får det."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med ett pass minns den här webbplatsen vilka spel du har spelat, ja eller nej, och berättar det bara för ditt pass. Ingen server får det.",
+ "Ask AI about your chart": "Fråga en AI om din karta",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det öppnar en sida för vuxna på gameoflife.digital. Inget går till en AI innan du godkänner det där.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ditt födelsedatum, tid och plats skickas aldrig, visas aldrig för andra och ges aldrig till en AI. Dina fyra pelare går till en bara om du ber om det och godkänner."
 }

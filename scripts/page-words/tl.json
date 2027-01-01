@@ -2433,7 +2433,6 @@
  "Your data": "Ang data mo",
  "Your journey is kept on this device, locked with your password.": "Nakatabi ang paglalakbay mo sa device na ito, nakakandado gamit ang password mo.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Walang itinatabi ngayon. Pagsara mo ng pahinang ito, mawawala ang lahat ng isinulat mo rito.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Ang mga detalye ng kapanganakan mo ay hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI.",
  "Keep this one instead of the old one": "Itabi ito kapalit ng luma",
  "Keep my journey on this device": "Itabi ang paglalakbay ko sa device na ito",
  "Save a copy as a file": "Mag-save ng kopya bilang file",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Anim na pasaporte na ang nasa device na ito.",
  "Your passport is here now. Open it with your PIN.": "Narito na ang iyong pasaporte. Buksan ito gamit ang iyong PIN.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Kasama nitong iniingatan ang mga tatak ng hardin at workshop at ang mga larawan sa kubo.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Kapag may pasaporte, natatandaan ng site na ito kung aling mga laro ang nalaro mo, oo o hindi, at sa pasaporte mo lang ito sinasabi. Walang server na nakakatanggap nito."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Kapag may pasaporte, natatandaan ng site na ito kung aling mga laro ang nalaro mo, oo o hindi, at sa pasaporte mo lang ito sinasabi. Walang server na nakakatanggap nito.",
+ "Ask AI about your chart": "Magtanong sa AI tungkol sa tsart mo",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Magbubukas ito ng pahina para sa matatanda sa gameoflife.digital. Walang mapupunta sa AI bago ka pumayag doon.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI ang petsa, oras at lugar ng kapanganakan mo. Mapupunta lang sa AI ang apat mong haligi kung hihilingin mo at papayag ka."
 }

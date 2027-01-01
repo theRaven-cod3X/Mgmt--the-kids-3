@@ -16,7 +16,7 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { verifyWalletSignature, whereAndWhen } from './dao.js';
-import { MINT_KEEP_DAYS, TAGS, TAG_NAMES, WALLET } from './office.js';
+import { MINT_KEEP_DAYS, PURSES, TAGS, TAG_NAMES, WALLET } from './office.js';
 import { POSTCARD } from './guardian.js';
 import { REVIEW_ID } from './book-reviews.js';
 import { buildAnalytics, shown } from './analytics.js';
@@ -109,7 +109,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     return { address: session.address, role, token, expiresAt: session.expiresAt };
   };
   /** @param {string} month */
-  const money = (month) => ({ ...office.usage.summary(month), status: [office.purse.status('voice'), office.purse.status('guardian')] });
+  const money = (month) => ({ ...office.usage.summary(month), status: [office.purse.status('voice'), office.purse.status('guardian'), office.purse.status('chart')] });
 
   // ---------- kids' postcards ----------
   const today = { day: '', count: 0 };
@@ -191,7 +191,7 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
     // what Pip's voice and the guardian spent this month out of their money.
     if (parts[1] === 'dao' && parts[2] === 'meta' && parts.length === 3 && req.method === 'GET') {
       const counts = await tagCounts();
-      const purses = ['voice', 'guardian'].map((p) => { const s = office.purse.status(/** @type {'voice' | 'guardian'} */ (p)); return { purse: p, month: s.month, cap: s.cap, spent: s.spent + s.held }; });
+      const purses = PURSES.map((p) => { const s = office.purse.status(p); return { purse: p, month: s.month, cap: s.cap, spent: s.spent + s.held }; });
       send(res, 200, { format: 'violent-night-meta/v1', tags: Object.fromEntries(Object.entries(counts).filter(([, n]) => n >= minGroup)), purses, nano: 1_000_000_000 });
       return true;
     }

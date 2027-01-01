@@ -2433,7 +2433,6 @@
  "Your data": "Твої дані",
  "Your journey is kept on this device, locked with your password.": "Твоя подорож збережена на цьому пристрої й замкнена твоїм паролем.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Зараз нічого не зберігається. Коли закриєш цю сторінку, усе написане тут зникне.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Твої дані про народження ніколи не надсилаються, не показуються іншим і не передаються ШІ.",
  "Keep this one instead of the old one": "Зберегти цю замість старої",
  "Keep my journey on this device": "Зберегти мою подорож на цьому пристрої",
  "Save a copy as a file": "Зберегти копію як файл",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "На цьому пристрої вже є шість паспортів.",
  "Your passport is here now. Open it with your PIN.": "Твій паспорт уже тут. Відкрий його своїм PIN.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Штампи із саду й майстерні та картинки в хатинці зберігаються разом із ним.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Якщо є паспорт, цей сайт пам’ятає, у які ігри ти вже грав чи грала, так або ні, і каже про це лише твоєму паспорту. Жоден сервер цього не отримує."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Якщо є паспорт, цей сайт пам’ятає, у які ігри ти вже грав чи грала, так або ні, і каже про це лише твоєму паспорту. Жоден сервер цього не отримує.",
+ "Ask AI about your chart": "Запитай ШІ про свою карту",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Відкриється сторінка для дорослих на gameoflife.digital. Нічого не потрапить до ШІ, доки ти там не погодишся.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Твої дата, час і місце народження ніколи не надсилаються, ніколи не показуються іншим і ніколи не даються ШІ. Твої чотири стовпи потрапляють до нього, лише якщо ти попросиш і погодишся."
 }

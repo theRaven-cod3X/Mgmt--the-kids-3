@@ -2433,7 +2433,6 @@
  "Your data": "Verilerin",
  "Your journey is kept on this device, locked with your password.": "Yolculuğun bu cihazda saklanıyor, parolanla kilitli.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Şu an hiçbir şey saklanmıyor. Bu sayfayı kapatınca buraya yazdığın her şey gider.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Doğum bilgilerin asla gönderilmez, asla başkalarına gösterilmez ve asla bir yapay zekâya verilmez.",
  "Keep this one instead of the old one": "Eskisinin yerine bunu sakla",
  "Keep my journey on this device": "Yolculuğumu bu cihazda sakla",
  "Save a copy as a file": "Bir kopyayı dosya olarak kaydet",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Bu cihazda zaten altı pasaport var.",
  "Your passport is here now. Open it with your PIN.": "Pasaportun artık burada. PIN’inle aç.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Bahçenin ve atölyenin damgaları ile kulübedeki resimler onunla birlikte saklanır.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Pasaportun varsa bu site hangi oyunları oynadığını yalnızca evet ya da hayır olarak hatırlar ve bunu sadece pasaportuna söyler. Hiçbir sunucu bunu almaz."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Pasaportun varsa bu site hangi oyunları oynadığını yalnızca evet ya da hayır olarak hatırlar ve bunu sadece pasaportuna söyler. Hiçbir sunucu bunu almaz.",
+ "Ask AI about your chart": "Haritanı yapay zekâya sor",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital’de yetişkinler için bir sayfa açar. Sen orada kabul etmeden yapay zekâya hiçbir şey gitmez.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Doğum tarihin, saatin ve yerin asla gönderilmez, asla başkalarına gösterilmez ve asla yapay zekâya verilmez. Dört sütunun ona ancak sen ister ve kabul edersen gider."
 }

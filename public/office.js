@@ -37,8 +37,8 @@ function h(tag, attrs = {}, kids = []) {
 }
 /** Dollars from nano-dollars: two decimals, or four for small sums. @param {number} nano */
 const usd = (nano) => `$${(nano / 1e9).toFixed(nano > 0 && nano < 1e7 ? 4 : 2)}`;
-const PURSE_NAMES = /** @type {Record<string, string>} */ ({ voice: 'Pip’s voice', guardian: 'The guardian' });
-const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'Live chat, game commentary, nickname checks, review and suggested questions.', guardian: 'Postcard uploads are closed. Earlier usage may still appear here.' });
+const PURSE_NAMES = /** @type {Record<string, string>} */ ({ voice: 'Pip’s voice', guardian: 'The guardian', chart: 'Birth charts explained' });
+const PURSE_SAYS = /** @type {Record<string, string>} */ ({ voice: 'Live chat, game commentary, nickname checks, review and suggested questions.', guardian: 'Postcard uploads are closed. Earlier usage may still appear here.', chart: 'A grown-up asks an AI to explain their birth chart: one model writes, one checks.' });
 const REASONS = /** @type {Record<string, string>} */ ({ 'not-kind': 'not kind for children', people: 'a person in it', personal: 'a name or a place', unclear: 'could not tell', serious: 'flagged as sexual content involving a minor' });
 
 let token = '';
@@ -294,7 +294,7 @@ async function paintMoney(month) {
     h('dl', { class: 'office-counts office-budgets' }, figures.map(({ label, value }) =>
       h('div', {}, [h('dt', { text: label }), h('dd', { text: usd(value) })]))),
     h('p', { class: 'soft', text: current
-      ? 'Voice and guardian share this ceiling. Both have separate daily and monthly limits. Reservations count until settled.'
+      ? 'Voice, guardian and birth charts share this ceiling. Each has separate daily and monthly limits. Reservations count until settled.'
       : 'Spending is historical. The ceilings shown here are the current limits for comparison.' }),
     h('a', { class: 'office-pool-link', href: document.documentElement.classList.contains('slow') ? 'support.html?slow=1' : 'support.html',
       rel: 'noreferrer', text: 'Pip’s Love Pool · public view' }),

@@ -255,7 +255,7 @@ test('the back office: the owner’s MetaMask signs in; funders see money only; 
     // The DAO's open numbers: a count only from five wallets up, and the month's money.
     const meta = (await t.call('GET', '/dao/meta')).body;
     assert.deepEqual(meta.tags, {});
-    assert.equal(meta.purses.length, 2);
+    assert.equal(meta.purses.length, 3);
     const all = (await t.call('GET', '/office/export', undefined, token)).body;
     assert.equal(all.tags['pip-patron'], 1);
     assert.equal(all.badges.length, 1);

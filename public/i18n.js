@@ -15,6 +15,7 @@ import { sharedWords } from './shared-words.js';
 import { menuWords } from './menu-words.js';
 import { filmWords } from './world-film-words.js';
 import { wayWords } from './way-words.js';
+import { chartWords } from './chart-words.js';
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
@@ -51224,7 +51225,7 @@ const WORDS = {
 };
 // Games 8 to 14 bring their own labels. They only fill gaps, so a sentence
 // this file already translates keeps its reviewed wording.
-for (const [code, labels] of [...Object.entries(arcadeWords), ...Object.entries(extraWords), ...Object.entries(homeWords), ...Object.entries(chamberWords), ...Object.entries(scoreWords), ...Object.entries(profileWords), ...Object.entries(inviteWords), ...Object.entries(duelWords), ...Object.entries(sharedWords), ...Object.entries(menuWords), ...Object.entries(filmWords), ...Object.entries(wayWords)]) {
+for (const [code, labels] of [...Object.entries(arcadeWords), ...Object.entries(extraWords), ...Object.entries(homeWords), ...Object.entries(chamberWords), ...Object.entries(scoreWords), ...Object.entries(profileWords), ...Object.entries(inviteWords), ...Object.entries(duelWords), ...Object.entries(sharedWords), ...Object.entries(menuWords), ...Object.entries(filmWords), ...Object.entries(wayWords), ...Object.entries(chartWords)]) {
   const words = (WORDS[code] ??= {});
   for (const [key, value] of Object.entries(labels)) if (!(key in words)) words[key] = value;
 }

@@ -2433,7 +2433,6 @@
  "Your data": "네 데이터",
  "Your journey is kept on this device, locked with your password.": "네 여행은 이 기기에 저장되어 있고 네 비밀번호로 잠겨 있어.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "지금은 아무것도 저장되지 않아. 이 페이지를 닫으면 여기 쓴 것이 모두 사라져.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "네 출생 정보는 절대 보내지 않고, 남에게 보여 주지 않고, AI에게 주지 않아.",
  "Keep this one instead of the old one": "예전 것 대신 이것 저장하기",
  "Keep my journey on this device": "내 여행을 이 기기에 저장하기",
  "Save a copy as a file": "사본을 파일로 저장하기",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "이 기기에는 벌써 여권이 여섯 개 있어.",
  "Your passport is here now. Open it with your PIN.": "네 여권이 이제 여기 있어. PIN으로 열어.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "정원과 작업실의 도장, 오두막의 그림도 함께 보관돼.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "여권이 있으면 이 사이트는 네가 어떤 게임을 했는지 예, 아니요로만 기억하고 네 여권에만 알려 줘. 어떤 서버도 받지 않아."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "여권이 있으면 이 사이트는 네가 어떤 게임을 했는지 예, 아니요로만 기억하고 네 여권에만 알려 줘. 어떤 서버도 받지 않아.",
+ "Ask AI about your chart": "AI에게 내 사주를 물어보기",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital에 있는 어른용 페이지가 열려. 거기서 동의하기 전에는 아무것도 AI에게 가지 않아.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "태어난 날짜와 시간, 장소는 절대 보내지 않고, 남에게 보여 주지 않으며, AI에게 주지도 않아. 네 기둥은 네가 부탁하고 동의할 때만 AI에게 가."
 }

@@ -180,3 +180,6 @@ body.rv.rv[data-page] .bz-towns button[aria-pressed="true"] { border-color: #FFC
   .bz-poster-notes .bz-poster-line:nth-of-type(n + 4) { display: block; }
   body.bz-on:has(.bz-poster) :is(.j-foot, .vn-top, .j-top, nav) { display: none; }
 }
+/* The way to the grown-ups' page where an AI may say more about the chart. */
+.bz a.bz-go { display: inline-flex; align-items: center; min-height: 48px; max-width: 100%; box-sizing: border-box; margin-top: 18px; padding: 8px 18px; border-radius: 12px; background: #7BE7C0; color: #131A45; font: 600 1.1rem/1.25 'Fredoka', 'Nunito', ui-rounded, sans-serif; text-decoration: none; }
+.bz a.bz-go:focus-visible { outline: 3px solid #C3B1FF; outline-offset: 3px; }

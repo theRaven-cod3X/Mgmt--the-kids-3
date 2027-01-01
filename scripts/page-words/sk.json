@@ -2433,7 +2433,6 @@
  "Your data": "Tvoje údaje",
  "Your journey is kept on this device, locked with your password.": "Tvoja cesta je uložená v tomto zariadení, zamknutá tvojím heslom.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Teraz sa nič neukladá. Keď stránku zavrieš, všetko, čo si tu napísal/a, zmizne.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Tvoje údaje o narodení sa nikdy neposielajú, nikdy sa neukazujú ostatným a nikdy sa nedávajú umelej inteligencii.",
  "Keep this one instead of the old one": "Uložiť túto namiesto tej starej",
  "Keep my journey on this device": "Uložiť moju cestu v tomto zariadení",
  "Save a copy as a file": "Uložiť kópiu ako súbor",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Na tomto zariadení je už šesť pasov.",
  "Your passport is here now. Open it with your PIN.": "Tvoj pas je už tu. Otvor ho svojím PIN-om.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Pečiatky zo záhrady a z dielne a obrázky v chalúpke sa uchovávajú s ním.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "S pasom si táto stránka pamätá, ktoré hry máš za sebou, áno alebo nie, a povie to len tvojmu pasu. Žiadny server to nedostane."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "S pasom si táto stránka pamätá, ktoré hry máš za sebou, áno alebo nie, a povie to len tvojmu pasu. Žiadny server to nedostane.",
+ "Ask AI about your chart": "Opýtaj sa AI na svoju mapu",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otvorí sa stránka pre dospelých na gameoflife.digital. Nič nejde do AI, kým tam nesúhlasíš.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoj dátum, čas a miesto narodenia sa nikdy neposielajú, nikdy neukazujú iným a nikdy nedávajú AI. Tvoje štyri piliere k nej idú, len keď o to požiadaš a súhlasíš."
 }

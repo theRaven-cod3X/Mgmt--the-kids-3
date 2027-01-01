@@ -2433,7 +2433,6 @@
  "Your data": "Tietosi",
  "Your journey is kept on this device, locked with your password.": "Matkasi on tallennettu tälle laitteelle ja lukittu salasanallasi.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Nyt mitään ei tallenneta. Kun suljet tämän sivun, kaikki tänne kirjoittamasi katoaa.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Syntymätietojasi ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle.",
  "Keep this one instead of the old one": "Tallenna tämä vanhan tilalle",
  "Keep my journey on this device": "Tallenna matkani tälle laitteelle",
  "Save a copy as a file": "Tallenna kopio tiedostona",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Tällä laitteella on jo kuusi passia.",
  "Your passport is here now. Open it with your PIN.": "Passisi on nyt täällä. Avaa se PIN-koodillasi.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Puutarhan ja pajan leimat ja mökin kuvat säilyvät sen mukana.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Jos sinulla on passi, tämä sivusto muistaa, mitä pelejä olet pelannut, kyllä tai ei, ja kertoo sen vain passillesi. Mikään palvelin ei saa sitä."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Jos sinulla on passi, tämä sivusto muistaa, mitä pelejä olet pelannut, kyllä tai ei, ja kertoo sen vain passillesi. Mikään palvelin ei saa sitä.",
+ "Ask AI about your chart": "Kysy tekoälyltä kartastasi",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Se avaa aikuisten sivun osoitteessa gameoflife.digital. Mitään ei mene tekoälylle ennen kuin suostut siellä.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Syntymäaikaasi, kellonaikaa ja paikkaa ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle. Neljä pilariasi menevät sille vain, jos pyydät sitä ja suostut."
 }

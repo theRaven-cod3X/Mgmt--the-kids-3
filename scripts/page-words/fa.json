@@ -2433,7 +2433,6 @@
  "Your data": "داده‌های تو",
  "Your journey is kept on this device, locked with your password.": "سفرت روی این دستگاه نگه داشته شده و با رمز خودت قفل است.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "الان چیزی نگه داشته نمی‌شود. وقتی این صفحه را ببندی، هرچه اینجا نوشته‌ای از بین می‌رود.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "مشخصات تولدت هرگز فرستاده نمی‌شود، هرگز به دیگران نشان داده نمی‌شود و هرگز به هوش مصنوعی داده نمی‌شود.",
  "Keep this one instead of the old one": "این را به جای قبلی نگه دار",
  "Keep my journey on this device": "سفرم را روی این دستگاه نگه دار",
  "Save a copy as a file": "یک نسخه را به‌صورت فایل ذخیره کن",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "روی این دستگاه از قبل شش گذرنامه هست.",
  "Your passport is here now. Open it with your PIN.": "گذرنامه‌ات حالا اینجاست. با پینت بازش کن.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "مهرهای باغ و کارگاه و عکس‌های کلبه همراه آن نگه داشته می‌شود.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "با گذرنامه، این سایت فقط با بله یا نه به یاد می‌سپارد کدام بازی‌ها را کرده‌ای و تنها به گذرنامه‌ات می‌گوید. هیچ سروری آن را نمی‌گیرد."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "با گذرنامه، این سایت فقط با بله یا نه به یاد می‌سپارد کدام بازی‌ها را کرده‌ای و تنها به گذرنامه‌ات می‌گوید. هیچ سروری آن را نمی‌گیرد.",
+ "Ask AI about your chart": "از هوش مصنوعی دربارهٔ نقشه‌ات بپرس",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "صفحه‌ای برای بزرگسالان در gameoflife.digital باز می‌شود. پیش از آن‌که آن‌جا موافقت کنی چیزی به هوش مصنوعی نمی‌رود.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاریخ، ساعت و محل تولدت هرگز فرستاده نمی‌شود، هرگز به دیگران نشان داده نمی‌شود و هرگز به هوش مصنوعی داده نمی‌شود. چهار ستونت فقط وقتی به آن می‌رود که خودت بخواهی و موافقت کنی."
 }

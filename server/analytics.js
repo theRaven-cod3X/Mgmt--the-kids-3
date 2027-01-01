@@ -112,7 +112,7 @@ export async function buildAnalytics({ store, office, chain = null, wallets = nu
     chain: chain ? chain.status() : { enabled: false },
     books,
     bookNfts,
-    money: { ...office.usage.summary(month), status: [office.purse.status('voice'), office.purse.status('guardian')] },
+    money: { ...office.usage.summary(month), status: [office.purse.status('voice'), office.purse.status('guardian'), office.purse.status('chart')] },
     postcards: Object.fromEntries(Object.entries(office.postcards.counts().reduce((/** @type {Record<string, number>} */ out, c) => {
       out[c.status] = (out[c.status] || 0) + Number(c.n);
       return out;

@@ -2433,7 +2433,6 @@
  "Your data": "הנתונים שלכם",
  "Your journey is kept on this device, locked with your password.": "המסע שלכם שמור במכשיר הזה, נעול בסיסמה שלכם.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "שום דבר לא נשמר עכשיו. כשתסגרו את העמוד, כל מה שכתבתם כאן ייעלם.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "פרטי הלידה שלכם לעולם לא נשלחים, לא מוצגים לאחרים ולא נמסרים לבינה מלאכותית.",
  "Keep this one instead of the old one": "לשמור את זה במקום הישן",
  "Keep my journey on this device": "לשמור את המסע שלי במכשיר הזה",
  "Save a copy as a file": "לשמור עותק כקובץ",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "במכשיר הזה כבר יש שישה דרכונים.",
  "Your passport is here now. Open it with your PIN.": "הדרכון שלכם כאן עכשיו. פתחו אותו עם הקוד שלכם.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "החותמות של הגינה והסדנה והתמונות בבקתה נשמרות יחד איתו.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "עם דרכון, האתר הזה זוכר באילו משחקים שיחקתם, כן או לא, ומספר רק לדרכון שלכם. שום שרת לא מקבל את זה."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "עם דרכון, האתר הזה זוכר באילו משחקים שיחקתם, כן או לא, ומספר רק לדרכון שלכם. שום שרת לא מקבל את זה.",
+ "Ask AI about your chart": "לשאול בינה מלאכותית על המפה שלך",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "נפתח דף למבוגרים ב־gameoflife.digital. שום דבר לא מגיע לבינה מלאכותית לפני שמסכימים שם.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "תאריך הלידה, השעה והמקום שלך אף פעם לא נשלחים, לא מוצגים לאחרים ולא נמסרים לבינה מלאכותית. ארבעת העמודים מגיעים אליה רק אם ביקשת והסכמת."
 }

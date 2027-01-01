@@ -2433,7 +2433,6 @@
  "Your data": "Tes données",
  "Your journey is kept on this device, locked with your password.": "Ton voyage est gardé sur cet appareil, verrouillé avec ton mot de passe.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Rien n’est gardé pour l’instant. Quand tu fermes cette page, tout ce que tu as écrit ici disparaît.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Tes données de naissance ne sont jamais envoyées, jamais montrées aux autres et jamais données à une IA.",
  "Keep this one instead of the old one": "Garder celui-ci à la place de l’ancien",
  "Keep my journey on this device": "Garder mon voyage sur cet appareil",
  "Save a copy as a file": "Enregistrer une copie dans un fichier",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "Il y a déjà six passeports sur cet appareil.",
  "Your passport is here now. Open it with your PIN.": "Ton passeport est arrivé. Ouvre-le avec ton code PIN.",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "Les tampons du jardin et de l’atelier et les images de la cabane sont gardés avec lui.",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Avec un passeport, ce site retient à quels jeux tu as joué, oui ou non, et ne le dit qu’à ton passeport. Aucun serveur ne le reçoit."
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Avec un passeport, ce site retient à quels jeux tu as joué, oui ou non, et ne le dit qu’à ton passeport. Aucun serveur ne le reçoit.",
+ "Ask AI about your chart": "Interroge une IA sur ton thème",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Cela ouvre une page pour adultes sur gameoflife.digital. Rien ne va à une IA avant ton accord là-bas.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ta date, ton heure et ton lieu de naissance ne sont jamais envoyés, jamais montrés aux autres et jamais donnés à une IA. Tes quatre piliers n’y vont que si tu le demandes et l’acceptes."
 }

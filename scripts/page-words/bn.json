@@ -2433,7 +2433,6 @@
  "Your data": "আপনার ডেটা",
  "Your journey is kept on this device, locked with your password.": "আপনার যাত্রা এই ডিভাইসে রাখা আছে, আপনার পাসওয়ার্ডে তালা দেওয়া।",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "এখন কিছুই রাখা হচ্ছে না। এই পাতা বন্ধ করলে এখানে লেখা সবকিছু চলে যাবে।",
- "Your birth details are never sent, never shown to others and never given to an AI.": "আপনার জন্মের তথ্য কখনো পাঠানো হয় না, কখনো অন্যদের দেখানো হয় না, কখনো কোনো AI-কে দেওয়া হয় না।",
  "Keep this one instead of the old one": "পুরোনোটির বদলে এটি রাখুন",
  "Keep my journey on this device": "আমার যাত্রা এই ডিভাইসে রাখুন",
  "Save a copy as a file": "একটি অনুলিপি ফাইল হিসেবে সংরক্ষণ করুন",
@@ -3099,5 +3098,8 @@
  "Six passports are on this device already.": "এই ডিভাইসে ইতিমধ্যে ছয়টি পাসপোর্ট আছে।",
  "Your passport is here now. Open it with your PIN.": "তোমার পাসপোর্ট এখন এখানে। তোমার পিন দিয়ে খোলো।",
  "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": "বাগান আর কর্মশালার সিল আর কুটিরের ছবি এর সঙ্গেই রাখা হয়।",
- "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "পাসপোর্ট থাকলে এই সাইট শুধু হ্যাঁ বা না হিসেবে মনে রাখে তুমি কোন খেলা খেলেছ, আর কেবল তোমার পাসপোর্টকে জানায়। কোনো সার্ভার এটি পায় না।"
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "পাসপোর্ট থাকলে এই সাইট শুধু হ্যাঁ বা না হিসেবে মনে রাখে তুমি কোন খেলা খেলেছ, আর কেবল তোমার পাসপোর্টকে জানায়। কোনো সার্ভার এটি পায় না।",
+ "Ask AI about your chart": "আপনার ছক নিয়ে AI-কে জিজ্ঞেস করুন",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "এটি gameoflife.digital-এ বড়দের একটি পাতা খোলে। সেখানে আপনি রাজি হওয়ার আগে AI-এর কাছে কিছুই যায় না।",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "আপনার জন্মতারিখ, সময় ও জায়গা কখনও পাঠানো হয় না, কখনও অন্যকে দেখানো হয় না, আর কখনও AI-কে দেওয়া হয় না। আপনার চার স্তম্ভ AI-এর কাছে যায় কেবল আপনি চাইলে ও রাজি হলে।"
 }
