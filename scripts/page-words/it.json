@@ -2433,7 +2433,6 @@
  "Your data": "I tuoi dati",
  "Your journey is kept on this device, locked with your password.": "Il tuo viaggio è conservato su questo dispositivo, chiuso con la tua password.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Ora non viene conservato niente. Quando chiudi questa pagina, tutto quello che hai scritto qui sparisce.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "I tuoi dati di nascita non vengono mai inviati, mai mostrati ad altri e mai dati a un’IA.",
  "Keep this one instead of the old one": "Conserva questo al posto di quello vecchio",
  "Keep my journey on this device": "Conserva il mio viaggio su questo dispositivo",
  "Save a copy as a file": "Salva una copia come file",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Fatto. Ora questa pagina si apre su questo dispositivo senza internet.",
  "This browser cannot keep the page. Print it instead.": "Questo browser non può conservare la pagina. Stampala.",
  "6 February 2027": "6 febbraio 2027",
- "25 April 2027": "25 aprile 2027"
+ "25 April 2027": "25 aprile 2027",
+ "Ask AI about your chart": "Chiedi all’IA della tua carta",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Si apre una pagina per adulti su gameoflife.digital. Nulla va a un’IA prima del tuo consenso lì.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "La tua data, ora e luogo di nascita non vengono mai inviati, mai mostrati ad altri e mai dati a un’IA. I tuoi quattro pilastri ci vanno solo se lo chiedi e accetti."
 }

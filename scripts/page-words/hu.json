@@ -2433,7 +2433,6 @@
  "Your data": "Az adataid",
  "Your journey is kept on this device, locked with your password.": "Az utazásod ezen az eszközön van megőrizve, a jelszavaddal lezárva.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Most semmit sem őrzünk meg. Ha bezárod az oldalt, minden eltűnik, amit ide írtál.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "A születési adataidat soha nem küldjük el, nem mutatjuk meg másnak, és nem adjuk mesterséges intelligenciának.",
  "Keep this one instead of the old one": "Őrizd meg ezt a régi helyett",
  "Keep my journey on this device": "Utazásom megőrzése ezen az eszközön",
  "Save a copy as a file": "Másolat mentése fájlként",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Kész. Ez az oldal most már internet nélkül is megnyílik ezen az eszközön.",
  "This browser cannot keep the page. Print it instead.": "Ez a böngésző nem tudja elmenteni az oldalt. Inkább nyomtasd ki.",
  "6 February 2027": "2027. február 6.",
- "25 April 2027": "2027. április 25."
+ "25 April 2027": "2027. április 25.",
+ "Ask AI about your chart": "Kérdezz egy MI-t az ábrádról",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Egy felnőtteknek szóló oldal nyílik meg a gameoflife.digital címen. Semmi sem kerül MI-hez, amíg ott bele nem egyezel.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel."
 }

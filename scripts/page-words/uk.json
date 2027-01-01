@@ -2433,7 +2433,6 @@
  "Your data": "Твої дані",
  "Your journey is kept on this device, locked with your password.": "Твоя подорож збережена на цьому пристрої й замкнена твоїм паролем.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Зараз нічого не зберігається. Коли закриєш цю сторінку, усе написане тут зникне.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Твої дані про народження ніколи не надсилаються, не показуються іншим і не передаються ШІ.",
  "Keep this one instead of the old one": "Зберегти цю замість старої",
  "Keep my journey on this device": "Зберегти мою подорож на цьому пристрої",
  "Save a copy as a file": "Зберегти копію як файл",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Готово. Тепер ця сторінка відкривається на цьому пристрої без інтернету.",
  "This browser cannot keep the page. Print it instead.": "Цей браузер не може зберегти сторінку. Краще роздрукуй її.",
  "6 February 2027": "6 лютого 2027 року",
- "25 April 2027": "25 квітня 2027 року"
+ "25 April 2027": "25 квітня 2027 року",
+ "Ask AI about your chart": "Запитай ШІ про свою карту",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Відкриється сторінка для дорослих на gameoflife.digital. Нічого не потрапить до ШІ, доки ти там не погодишся.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Твої дата, час і місце народження ніколи не надсилаються, ніколи не показуються іншим і ніколи не даються ШІ. Твої чотири стовпи потрапляють до нього, лише якщо ти попросиш і погодишся."
 }

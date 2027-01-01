@@ -2433,7 +2433,6 @@
  "Your data": "Data yako",
  "Your journey is kept on this device, locked with your password.": "Safari yako imehifadhiwa kwenye kifaa hiki, imefungwa kwa nenosiri lako.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Sasa hakuna kinachohifadhiwa. Ukifunga ukurasa huu, kila ulichoandika hapa kinatoweka.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Taarifa zako za kuzaliwa hazitumwi kamwe, hazionyeshwi wengine kamwe na hazipewi AI kamwe.",
  "Keep this one instead of the old one": "Hifadhi hii badala ya ya zamani",
  "Keep my journey on this device": "Hifadhi safari yangu kwenye kifaa hiki",
  "Save a copy as a file": "Hifadhi nakala kama faili",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Tayari. Sasa ukurasa huu unafunguka kwenye kifaa hiki bila intaneti.",
  "This browser cannot keep the page. Print it instead.": "Kivinjari hiki hakiwezi kuhifadhi ukurasa. Uchapishe badala yake.",
  "6 February 2027": "6 Februari 2027",
- "25 April 2027": "25 Aprili 2027"
+ "25 April 2027": "25 Aprili 2027",
+ "Ask AI about your chart": "Uliza AI kuhusu chati yako",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Inafungua ukurasa wa watu wazima kwenye gameoflife.digital. Hakuna kinachoenda kwa AI kabla hujakubali huko.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tarehe, saa na mahali ulipozaliwa havitumwi kamwe, havionyeshwi wengine kamwe na havipewi AI kamwe. Nguzo zako nne huenda kwa AI ukiomba na kukubali tu."
 }

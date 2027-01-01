@@ -2433,7 +2433,6 @@
  "Your data": "你的数据",
  "Your journey is kept on this device, locked with your password.": "你的旅程保存在这台设备上，用你的密码锁着。",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "现在什么都没有保存。关闭这个页面后，你在这里写的一切都会消失。",
- "Your birth details are never sent, never shown to others and never given to an AI.": "你的出生资料绝不会发送，绝不会给别人看，也绝不会交给 AI。",
  "Keep this one instead of the old one": "用这个代替旧的保存",
  "Keep my journey on this device": "把我的旅程保存在这台设备上",
  "Save a copy as a file": "另存一份为文件",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "好了。现在没有网络，这台设备也能打开这个页面。",
  "This browser cannot keep the page. Print it instead.": "这个浏览器无法保存页面。请改为打印。",
  "6 February 2027": "2027 年 2 月 6 日",
- "25 April 2027": "2027 年 4 月 25 日"
+ "25 April 2027": "2027 年 4 月 25 日",
+ "Ask AI about your chart": "向 AI 询问你的命盘",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "它会打开 gameoflife.digital 上的一个成人页面。在你于那里同意之前，没有任何内容会交给 AI。",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "你的出生日期、时间和地点绝不会被发送，绝不会给别人看，也绝不会交给 AI。只有在你要求并同意时，你的四柱才会交给 AI。"
 }

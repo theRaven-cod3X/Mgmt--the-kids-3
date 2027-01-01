@@ -139,6 +139,7 @@
       "about": "Pip's voice: ChatGPT calls and their checks, the library, questions for children, the forum's other voice",
       "files": [
         "pip.js",
+        "pip-chart.js",
         "pip-access.js",
         "pip-child.js",
         "pip-credits.js",

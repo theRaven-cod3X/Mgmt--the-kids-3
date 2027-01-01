@@ -2433,7 +2433,6 @@
  "Your data": "Jouw gegevens",
  "Your journey is kept on this device, locked with your password.": "Je reis is bewaard op dit apparaat, op slot met je wachtwoord.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Er wordt nu niets bewaard. Als je deze pagina sluit, is alles wat je hier schreef weg.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Je geboortegegevens worden nooit verstuurd, nooit aan anderen getoond en nooit aan een AI gegeven.",
  "Keep this one instead of the old one": "Deze bewaren in plaats van de oude",
  "Keep my journey on this device": "Mijn reis op dit apparaat bewaren",
  "Save a copy as a file": "Een kopie als bestand opslaan",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Klaar. Deze pagina opent nu op dit apparaat zonder internet.",
  "This browser cannot keep the page. Print it instead.": "Deze browser kan de pagina niet bewaren. Print haar in plaats daarvan.",
  "6 February 2027": "6 februari 2027",
- "25 April 2027": "25 april 2027"
+ "25 April 2027": "25 april 2027",
+ "Ask AI about your chart": "Vraag AI naar je kaart",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Het opent een pagina voor volwassenen op gameoflife.digital. Er gaat niets naar een AI voordat je daar akkoord gaat.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Je geboortedatum, tijd en plaats worden nooit verstuurd, nooit aan anderen getoond en nooit aan een AI gegeven. Je vier zuilen gaan alleen naar een AI als je erom vraagt en akkoord gaat."
 }

@@ -2433,7 +2433,6 @@
  "Your data": "Tvoje data",
  "Your journey is kept on this device, locked with your password.": "Tvoje cesta je uložená v tomhle zařízení, zamčená tvým heslem.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Teď se nic neukládá. Až stránku zavřeš, všechno, co jsi tu napsal/a, zmizí.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Tvoje údaje o narození se nikdy neposílají, nikdy se neukazují ostatním a nikdy se nedávají umělé inteligenci.",
  "Keep this one instead of the old one": "Uložit tuhle místo té staré",
  "Keep my journey on this device": "Uložit moji cestu v tomhle zařízení",
  "Save a copy as a file": "Uložit kopii jako soubor",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Hotovo. Stránka se teď na tomto zařízení otevře i bez internetu.",
  "This browser cannot keep the page. Print it instead.": "Tento prohlížeč stránku uložit neumí. Raději ji vytiskni.",
  "6 February 2027": "6. února 2027",
- "25 April 2027": "25. dubna 2027"
+ "25 April 2027": "25. dubna 2027",
+ "Ask AI about your chart": "Zeptej se AI na svou mapu",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otevře se stránka pro dospělé na gameoflife.digital. Nic nejde do AI, dokud tam nesouhlasíš.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoje datum, čas a místo narození se nikdy neposílají, nikdy neukazují ostatním a nikdy nedávají AI. Tvoje čtyři pilíře k ní jdou, jen když o to požádáš a souhlasíš."
 }

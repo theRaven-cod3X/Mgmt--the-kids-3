@@ -2433,7 +2433,6 @@
  "Your data": "آپ کا ڈیٹا",
  "Your journey is kept on this device, locked with your password.": "آپ کا سفر اس آلے پر محفوظ ہے، آپ کے پاس ورڈ سے مقفل۔",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "ابھی کچھ محفوظ نہیں ہے۔ یہ صفحہ بند کرنے پر یہاں لکھی ہر چیز چلی جائے گی۔",
- "Your birth details are never sent, never shown to others and never given to an AI.": "آپ کی پیدائش کی معلومات کبھی نہیں بھیجی جاتیں، کبھی دوسروں کو نہیں دکھائی جاتیں اور کبھی کسی AI کو نہیں دی جاتیں۔",
  "Keep this one instead of the old one": "پرانے کی جگہ اسے محفوظ کیجیے",
  "Keep my journey on this device": "میرا سفر اس آلے پر محفوظ کیجیے",
  "Save a copy as a file": "ایک نقل فائل کے طور پر محفوظ کیجیے",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "ہو گیا۔ اب یہ صفحہ اس ڈیوائس پر انٹرنیٹ کے بغیر کھلتا ہے۔",
  "This browser cannot keep the page. Print it instead.": "یہ براؤزر صفحہ محفوظ نہیں کر سکتا۔ اس کی جگہ چھاپ لیں۔",
  "6 February 2027": "6 فروری 2027",
- "25 April 2027": "25 اپریل 2027"
+ "25 April 2027": "25 اپریل 2027",
+ "Ask AI about your chart": "اپنے نقشے کے بارے میں AI سے پوچھیے",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "یہ gameoflife.digital پر بالغوں کا ایک صفحہ کھولتا ہے۔ وہاں آپ کی رضامندی سے پہلے AI کو کچھ نہیں جاتا۔",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "آپ کی تاریخِ پیدائش، وقت اور جگہ کبھی نہیں بھیجی جاتی، کبھی دوسروں کو نہیں دکھائی جاتی اور کبھی AI کو نہیں دی جاتی۔ آپ کے چار ستون AI کو تبھی جاتے ہیں جب آپ کہیں اور راضی ہوں۔"
 }

@@ -2433,7 +2433,6 @@
  "Your data": "Dine data",
  "Your journey is kept on this device, locked with your password.": "Din rejse er gemt på denne enhed, låst med din adgangskode.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Intet er gemt nu. Når du lukker siden, er alt, hvad du skrev her, væk.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Dine fødselsoplysninger bliver aldrig sendt, aldrig vist til andre og aldrig givet til en AI.",
  "Keep this one instead of the old one": "Gem denne i stedet for den gamle",
  "Keep my journey on this device": "Gem min rejse på denne enhed",
  "Save a copy as a file": "Gem en kopi som fil",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Færdig. Siden åbner nu på denne enhed uden internet.",
  "This browser cannot keep the page. Print it instead.": "Denne browser kan ikke gemme siden. Print den i stedet.",
  "6 February 2027": "6. februar 2027",
- "25 April 2027": "25. april 2027"
+ "25 April 2027": "25. april 2027",
+ "Ask AI about your chart": "Spørg en AI om dit fødselskort",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det åbner en side for voksne på gameoflife.digital. Intet går til en AI, før du siger ja der.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Din fødselsdato, tid og sted sendes aldrig, vises aldrig for andre og gives aldrig til en AI. Dine fire søjler går kun til en, hvis du beder om det og siger ja."
 }

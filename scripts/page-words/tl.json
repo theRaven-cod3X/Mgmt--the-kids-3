@@ -2433,7 +2433,6 @@
  "Your data": "Ang data mo",
  "Your journey is kept on this device, locked with your password.": "Nakatabi ang paglalakbay mo sa device na ito, nakakandado gamit ang password mo.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Walang itinatabi ngayon. Pagsara mo ng pahinang ito, mawawala ang lahat ng isinulat mo rito.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Ang mga detalye ng kapanganakan mo ay hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI.",
  "Keep this one instead of the old one": "Itabi ito kapalit ng luma",
  "Keep my journey on this device": "Itabi ang paglalakbay ko sa device na ito",
  "Save a copy as a file": "Mag-save ng kopya bilang file",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Tapos na. Bubukas na ang pahinang ito sa device na ito kahit walang internet.",
  "This browser cannot keep the page. Print it instead.": "Hindi maitabi ng browser na ito ang pahina. I-print na lang.",
  "6 February 2027": "6 Pebrero 2027",
- "25 April 2027": "25 Abril 2027"
+ "25 April 2027": "25 Abril 2027",
+ "Ask AI about your chart": "Magtanong sa AI tungkol sa tsart mo",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Magbubukas ito ng pahina para sa matatanda sa gameoflife.digital. Walang mapupunta sa AI bago ka pumayag doon.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI ang petsa, oras at lugar ng kapanganakan mo. Mapupunta lang sa AI ang apat mong haligi kung hihilingin mo at papayag ka."
 }

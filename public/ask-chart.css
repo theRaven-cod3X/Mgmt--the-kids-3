@@ -1,0 +1,20 @@
+/* Ask AI about your chart. Pip, his bubble and the buttons are those of with-pip.css. */
+#ac-visit { display: grid; gap: 18px; }
+#ac-visit:empty { display: none; }
+#ac-visit p { margin: 0; max-width: 68ch; }
+#ac-visit h2 { margin: 0; font-size: clamp(1.35rem, 4.6vw, 1.8rem); }
+.ac-card { display: grid; gap: 12px; padding: clamp(16px, 3.6vw, 26px); clip-path: var(--pl-steps); background: var(--pl-raise); }
+.ac-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 10px; margin: 0; max-width: 30rem; }
+.ac-pillars div { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; background: var(--pl-press); }
+.ac-pillars dt { font-size: .92rem; overflow-wrap: anywhere; text-align: center; }
+.ac-pillars dd { margin: 0; width: 1.1em; font-size: 1.9rem; line-height: 1.15; text-align: center; word-break: break-all; }
+.ac-warn { padding-inline-start: 14px; border-inline-start: 4px solid var(--pl-go); font-weight: 700; }
+.ac-line { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.ac-line input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--pl-go); }
+.ac-pick { display: grid; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ac-pick legend { padding: 0; margin-block-end: 4px; font-weight: 800; }
+.ac-card .wp-go { justify-self: start; }
+.ac-card .wp-go:disabled { opacity: .6; cursor: default; }
+.ac-says p + p { margin-block-start: .8em; }
+.ac-says .wp-bubble { font-size: 1.1rem; line-height: 1.55; }
+#ac-visit .wp-go, .wp-door a.wp-go { display: inline-flex; align-items: center; text-decoration: none; color: var(--pl-deep); }

@@ -2433,7 +2433,6 @@
  "Your data": "Τα δεδομένα σου",
  "Your journey is kept on this device, locked with your password.": "Το ταξίδι σου κρατιέται σε αυτή τη συσκευή, κλειδωμένο με τον κωδικό σου.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Τώρα δεν κρατιέται τίποτα. Όταν κλείσεις τη σελίδα, ό,τι έγραψες εδώ χάνεται.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Τα στοιχεία γέννησής σου δεν στέλνονται ποτέ, δεν δείχνονται σε άλλους και δεν δίνονται ποτέ σε τεχνητή νοημοσύνη.",
  "Keep this one instead of the old one": "Κράτησε αυτό αντί για το παλιό",
  "Keep my journey on this device": "Κράτησε το ταξίδι μου σε αυτή τη συσκευή",
  "Save a copy as a file": "Αποθήκευσε ένα αντίγραφο ως αρχείο",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Έγινε. Τώρα αυτή η σελίδα ανοίγει σε αυτή τη συσκευή χωρίς ίντερνετ.",
  "This browser cannot keep the page. Print it instead.": "Αυτός ο περιηγητής δεν μπορεί να κρατήσει τη σελίδα. Τύπωσέ την.",
  "6 February 2027": "6 Φεβρουαρίου 2027",
- "25 April 2027": "25 Απριλίου 2027"
+ "25 April 2027": "25 Απριλίου 2027",
+ "Ask AI about your chart": "Ρώτησε μια ΤΝ για τον χάρτη σου",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Ανοίγει μια σελίδα για ενήλικες στο gameoflife.digital. Τίποτα δεν πηγαίνει σε ΤΝ πριν συμφωνήσεις εκεί.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Η ημερομηνία, η ώρα και ο τόπος γέννησής σου δεν στέλνονται ποτέ, δεν δείχνονται ποτέ σε άλλους και δεν δίνονται ποτέ σε ΤΝ. Οι τέσσερις στύλοι σου πηγαίνουν σε μία μόνο αν το ζητήσεις και συμφωνήσεις."
 }

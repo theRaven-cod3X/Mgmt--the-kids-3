@@ -2433,7 +2433,6 @@
  "Your data": "ข้อมูลของเธอ",
  "Your journey is kept on this device, locked with your password.": "การเดินทางของเธอเก็บอยู่ในเครื่องนี้ ล็อกด้วยรหัสผ่านของเธอ",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "ตอนนี้ยังไม่มีอะไรถูกเก็บ เมื่อปิดหน้านี้ ทุกอย่างที่เขียนไว้จะหายไป",
- "Your birth details are never sent, never shown to others and never given to an AI.": "ข้อมูลวันเกิดของเธอไม่มีวันถูกส่งออกไป ไม่มีวันถูกแสดงให้คนอื่นเห็น และไม่มีวันถูกส่งให้ AI",
  "Keep this one instead of the old one": "เก็บอันนี้แทนอันเก่า",
  "Keep my journey on this device": "เก็บการเดินทางของฉันในเครื่องนี้",
  "Save a copy as a file": "บันทึกสำเนาเป็นไฟล์",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "เรียบร้อย ตอนนี้หน้านี้เปิดในเครื่องนี้ได้โดยไม่ต้องใช้อินเทอร์เน็ต",
  "This browser cannot keep the page. Print it instead.": "เบราว์เซอร์นี้เก็บหน้าไว้ไม่ได้ ให้พิมพ์แทน",
  "6 February 2027": "6 กุมภาพันธ์ 2027",
- "25 April 2027": "25 เมษายน 2027"
+ "25 April 2027": "25 เมษายน 2027",
+ "Ask AI about your chart": "ถาม AI เรื่องผังของคุณ",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "จะเปิดหน้าสำหรับผู้ใหญ่บน gameoflife.digital ไม่มีอะไรไปถึง AI ก่อนที่คุณจะยินยอมที่นั่น",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "วัน เวลา และสถานที่เกิดของคุณไม่ถูกส่ง ไม่แสดงให้ผู้อื่นเห็น และไม่ให้ AI เลย เสาทั้งสี่ของคุณจะไปถึง AI ก็ต่อเมื่อคุณขอและยินยอมเท่านั้น"
 }

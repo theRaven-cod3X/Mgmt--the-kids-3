@@ -3569,6 +3569,7 @@ const pages = {
       plain(PIP_MEMORY_NOTE),
       plain(PIP_SUPPORT_NOTE),
       plain("Pip's reply is written by an AI service. It is given only the facts of the game: your prophecy, how the board ended, your language and, if you gave it, your age group."),
+      plain('If you ask an AI about your birth chart, your four pillars, the subject and your language go to OpenAI, and only after you agree. Your birth date, time and place are not sent, and the game keeps nothing. OpenAI may keep a copy for up to 30 days.'),
       plain('The server counts wins using a private player tag. The leaderboard shows a generated name and player number unless you share an approved nickname.'),
       plain('If you report a world or a nickname, we keep what you reported, your reason, your own words and the date. Never your name or your network address: only a code made from the address with a key that is thrown away at midnight, so that one person counts once. Decided reports are erased after six months; the decision itself is kept.'),
       plain('Once the forum and wiki open, you can use your game account to sign in. Each site receives its own alias, identifier and placeholder address. You decide separately at each sign-in whether to share a DAO badge. We never send them your email, wallet or Google account.'),

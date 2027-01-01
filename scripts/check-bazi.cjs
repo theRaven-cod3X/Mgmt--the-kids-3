@@ -72,6 +72,7 @@ async function questions({ page, fits, press }) {
 
 async function walk(browser, width, height, look) {
   const one = await visit(browser, width, height, 'adults', look);
+  let asksAi = 0;
   await questions(one);
   assert.match(await one.page.locator('.bz-pillars').innerText(), /戊\s*辰[\s\S]*己\s*未[\s\S]*庚\s*午[\s\S]*壬\s*午/);
   for (const name of SCREENS) {
@@ -83,6 +84,8 @@ async function walk(browser, width, height, look) {
       const [top, bar] = await one.page.evaluate(() => [document.querySelector('.bz-groups').getBoundingClientRect().top, document.querySelector('.vn-top').getBoundingClientRect().bottom]);
       assert.ok(top >= bar - 1 && top < bar + 24, `the parts stand at ${top}, the bar ends at ${bar}`);
     }
+    const ask = one.page.locator('a.bz-go'); // The AI's page gets the pillars behind the #, and nothing else.
+    if (await ask.count()) assert.match(await ask.getAttribute('href'), /^https:\/\/gameoflife\.digital\/ask-chart\.html#chart=\d+(-\d+){2,3}$/), asksAi++;
     if (name === 'You and Pip') { // Every mission leads to a game.
       const missions = await one.page.locator('.bz-mission').count();
       assert.ok(missions > 0);
@@ -104,6 +107,7 @@ async function walk(browser, width, height, look) {
   await one.page.getByLabel('Show the sign of each year').check();
   assert.match(await one.page.locator('.bz-poster').innerText(), /[甲-癸]/);
   if (width === 1200) assert.equal((await one.page.pdf({ format: 'A4', printBackground: true })).toString('latin1').match(/\/Type \/Page\b/g)?.length, 1, 'one sheet of paper');
+  assert.equal(asksAi, 1, 'one screen leads to the AI page');
   await one.done();
 }
 

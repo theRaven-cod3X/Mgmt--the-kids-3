@@ -2433,7 +2433,6 @@
  "Your data": "Твои данные",
  "Your journey is kept on this device, locked with your password.": "Твоё путешествие сохранено на этом устройстве и заперто твоим паролем.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Сейчас ничего не сохраняется. Когда закроешь эту страницу, всё написанное здесь исчезнет.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Твои данные о рождении никогда не отправляются, не показываются другим и не передаются ИИ.",
  "Keep this one instead of the old one": "Сохранить это вместо старого",
  "Keep my journey on this device": "Сохранить моё путешествие на этом устройстве",
  "Save a copy as a file": "Сохранить копию как файл",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Готово. Теперь эта страница открывается на этом устройстве без интернета.",
  "This browser cannot keep the page. Print it instead.": "Этот браузер не может сохранить страницу. Лучше распечатай её.",
  "6 February 2027": "6 февраля 2027 года",
- "25 April 2027": "25 апреля 2027 года"
+ "25 April 2027": "25 апреля 2027 года",
+ "Ask AI about your chart": "Спроси ИИ о своей карте",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Откроется страница для взрослых на gameoflife.digital. Ничего не попадёт к ИИ, пока ты там не согласишься.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Твои дата, время и место рождения никогда не отправляются, никогда не показываются другим и никогда не даются ИИ. Твои четыре столпа попадают к нему, только если ты попросишь и согласишься."
 }

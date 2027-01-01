@@ -2433,7 +2433,6 @@
  "Your data": "Verilerin",
  "Your journey is kept on this device, locked with your password.": "Yolculuğun bu cihazda saklanıyor, parolanla kilitli.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Şu an hiçbir şey saklanmıyor. Bu sayfayı kapatınca buraya yazdığın her şey gider.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Doğum bilgilerin asla gönderilmez, asla başkalarına gösterilmez ve asla bir yapay zekâya verilmez.",
  "Keep this one instead of the old one": "Eskisinin yerine bunu sakla",
  "Keep my journey on this device": "Yolculuğumu bu cihazda sakla",
  "Save a copy as a file": "Bir kopyayı dosya olarak kaydet",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Tamam. Bu sayfa artık bu cihazda internetsiz açılır.",
  "This browser cannot keep the page. Print it instead.": "Bu tarayıcı sayfayı saklayamıyor. Onun yerine yazdır.",
  "6 February 2027": "6 Şubat 2027",
- "25 April 2027": "25 Nisan 2027"
+ "25 April 2027": "25 Nisan 2027",
+ "Ask AI about your chart": "Haritanı yapay zekâya sor",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital’de yetişkinler için bir sayfa açar. Sen orada kabul etmeden yapay zekâya hiçbir şey gitmez.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Doğum tarihin, saatin ve yerin asla gönderilmez, asla başkalarına gösterilmez ve asla yapay zekâya verilmez. Dört sütunun ona ancak sen ister ve kabul edersen gider."
 }

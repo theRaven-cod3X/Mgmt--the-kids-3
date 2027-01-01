@@ -2433,7 +2433,6 @@
  "Your data": "Datamu",
  "Your journey is kept on this device, locked with your password.": "Perjalananmu disimpan di perangkat ini, dikunci dengan kata sandimu.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Sekarang tidak ada yang disimpan. Saat halaman ini kamu tutup, semua yang kamu tulis di sini hilang.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Data kelahiranmu tidak pernah dikirim, tidak pernah ditunjukkan kepada orang lain, dan tidak pernah diberikan kepada AI.",
  "Keep this one instead of the old one": "Simpan ini menggantikan yang lama",
  "Keep my journey on this device": "Simpan perjalananku di perangkat ini",
  "Save a copy as a file": "Simpan salinan sebagai file",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Selesai. Sekarang halaman ini terbuka di perangkat ini tanpa internet.",
  "This browser cannot keep the page. Print it instead.": "Peramban ini tidak bisa menyimpan halamannya. Cetak saja.",
  "6 February 2027": "6 Februari 2027",
- "25 April 2027": "25 April 2027"
+ "25 April 2027": "25 April 2027",
+ "Ask AI about your chart": "Tanya AI tentang baganmu",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Ini membuka halaman untuk orang dewasa di gameoflife.digital. Tidak ada yang sampai ke AI sebelum kamu setuju di sana.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tanggal, jam, dan tempat lahirmu tidak pernah dikirim, tidak pernah ditunjukkan kepada orang lain, dan tidak pernah diberikan kepada AI. Empat pilarmu hanya sampai ke AI jika kamu meminta dan setuju."
 }

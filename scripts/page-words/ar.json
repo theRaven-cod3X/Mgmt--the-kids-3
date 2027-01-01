@@ -2433,7 +2433,6 @@
  "Your data": "بياناتك",
  "Your journey is kept on this device, locked with your password.": "رحلتك محفوظة على هذا الجهاز، مقفلة بكلمة مرورك.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "لا شيء محفوظ الآن. حين تغلق هذه الصفحة يختفي كل ما كتبته هنا.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "بيانات ميلادك لا تُرسَل أبدًا، ولا تُعرض على الآخرين أبدًا، ولا تُعطى لذكاء اصطناعي أبدًا.",
  "Keep this one instead of the old one": "احفظ هذه بدل القديمة",
  "Keep my journey on this device": "احفظ رحلتي على هذا الجهاز",
  "Save a copy as a file": "احفظ نسخة في ملف",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "تم. تُفتح هذه الصفحة الآن على هذا الجهاز من دون إنترنت.",
  "This browser cannot keep the page. Print it instead.": "لا يستطيع هذا المتصفح حفظ الصفحة. اطبعها بدلًا من ذلك.",
  "6 February 2027": "6 فبراير 2027",
- "25 April 2027": "25 أبريل 2027"
+ "25 April 2027": "25 أبريل 2027",
+ "Ask AI about your chart": "اسأل الذكاء الاصطناعي عن خريطتك",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "تُفتح صفحة للكبار على gameoflife.digital. لا يذهب شيء إلى ذكاء اصطناعي قبل أن توافق هناك.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاريخ ميلادك ووقته ومكانه لا تُرسل أبدًا، ولا تُعرض على الآخرين أبدًا، ولا تُعطى لذكاء اصطناعي أبدًا. ولا تذهب أعمدتك الأربعة إليه إلا إذا طلبت ذلك ووافقت."
 }

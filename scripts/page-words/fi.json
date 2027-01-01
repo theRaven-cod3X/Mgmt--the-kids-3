@@ -2433,7 +2433,6 @@
  "Your data": "Tietosi",
  "Your journey is kept on this device, locked with your password.": "Matkasi on tallennettu tälle laitteelle ja lukittu salasanallasi.",
  "Nothing is kept now. When you close this page, everything you wrote here is gone.": "Nyt mitään ei tallenneta. Kun suljet tämän sivun, kaikki tänne kirjoittamasi katoaa.",
- "Your birth details are never sent, never shown to others and never given to an AI.": "Syntymätietojasi ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle.",
  "Keep this one instead of the old one": "Tallenna tämä vanhan tilalle",
  "Keep my journey on this device": "Tallenna matkani tälle laitteelle",
  "Save a copy as a file": "Tallenna kopio tiedostona",
@@ -3075,5 +3074,8 @@
  "Done. This page now opens on this device without internet.": "Valmis. Tämä sivu avautuu nyt tällä laitteella ilman nettiä.",
  "This browser cannot keep the page. Print it instead.": "Tämä selain ei voi tallentaa sivua. Tulosta se.",
  "6 February 2027": "6. helmikuuta 2027",
- "25 April 2027": "25. huhtikuuta 2027"
+ "25 April 2027": "25. huhtikuuta 2027",
+ "Ask AI about your chart": "Kysy tekoälyltä kartastasi",
+ "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Se avaa aikuisten sivun osoitteessa gameoflife.digital. Mitään ei mene tekoälylle ennen kuin suostut siellä.",
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Syntymäaikaasi, kellonaikaa ja paikkaa ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle. Neljä pilariasi menevät sille vain, jos pyydät sitä ja suostut."
 }
