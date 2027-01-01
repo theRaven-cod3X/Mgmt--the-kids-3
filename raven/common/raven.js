@@ -228,7 +228,18 @@ function letterLinks() {
   addEventListener('hashchange', keepChapter);
 }
 
-// The letter one chapter at a time. The opening belongs to the first. Without this script the letter reads as one page.
+/** @param {string} tag @param {string} [name] @param {string} [words] */
+function make(tag, name = '', words = '') {
+  const node = document.createElement(tag);
+  if (name) node.className = name;
+  if (words) node.textContent = words;
+  if (node instanceof HTMLButtonElement) node.type = 'button';
+  return node;
+}
+
+// The letter one chapter at a time. The opening belongs to the first. Every next chapter sleeps until the reader has woken its
+// three squares; one button opens them all, and a link to a chapter opens the letter as far as that. Nothing remembers how far
+// somebody read. Not a word of the letter is here: without this script it reads as one page.
 function letterChapters() {
   const row = document.getElementById('chapters');
   const links = /** @type {HTMLAnchorElement[]} */ (row ? [...row.querySelectorAll('a[href^="#"]')] : []);
@@ -237,20 +248,52 @@ function letterChapters() {
   const opening = document.querySelector('.night');
   const next = document.createElement('a');
   next.className = 'to-chapters to-next';
-  row.closest('.letter')?.append(next);
-  let shown = -1;
+  const wake = make('div', 'waker'), ask = make('p', '', 'Three squares are asleep. Wake them, and the next part of the letter opens.'), line = make('div', 'waker-line'), all = make('button', 'waker-all', 'Open the whole letter');
+  const squares = [1, 2, 3].map((n) => { const square = make('button'); square.setAttribute('aria-label', `Square ${n}`); return square; });
+  ask.setAttribute('role', 'status');
+  line.append(...squares);
+  wake.append(line, ask, all);
+  row.closest('.letter')?.append(next, wake);
+  let shown = -1, awake = 0;
+  /** The row, the way on and the sleeping squares, as far as the letter is awake. */
+  const tuck = () => {
+    for (const [i, link] of links.entries()) {
+      link.classList.toggle('asleep', i > awake);
+      if (i > awake) link.setAttribute('aria-label', (link.lastChild?.textContent || '').trim() + ', still asleep'); else link.removeAttribute('aria-label');
+    }
+    next.hidden = shown + 1 >= links.length || shown + 1 > awake;
+    wake.hidden = shown < awake || shown + 1 >= links.length;
+  };
+  const asleep = () => { line.classList.remove('stands'); for (const square of squares) square.setAttribute('aria-pressed', 'false'); };
+  asleep();
+  for (const square of squares) square.addEventListener('click', () => {
+    if (awake > shown) return; // the next part is already on its way
+    square.setAttribute('aria-pressed', square.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    if (squares.some((one) => one.getAttribute('aria-pressed') !== 'true')) return;
+    line.classList.add('stands');
+    awake = shown + 1;
+    setTimeout(() => { asleep(); location.hash = links[awake].hash; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
+  });
+  all.addEventListener('click', () => { awake = links.length - 1; tuck(); next.focus(); });
+  for (const link of links) link.addEventListener('click', (event) => {
+    if (!link.classList.contains('asleep')) return;
+    event.preventDefault();
+    wake.scrollIntoView({ block: 'center' });
+    squares[0].focus({ preventScroll: true });
+  });
   const show = () => {
     const asked = links.findIndex((a) => a.hash === location.hash);
     const at = asked >= 0 ? asked : Math.max(0, shown);
     if (at === shown) return false;
     shown = at;
+    awake = Math.max(awake, at);
     for (const [i, chapter] of chapters.entries()) {
       chapter?.classList.toggle('away', i !== at);
       if (i === at) links[i].setAttribute('aria-current', 'true'); else links[i].removeAttribute('aria-current');
     }
     opening?.classList.toggle('away', at !== 0);
     const following = links[at + 1];
-    next.hidden = !following;
+    tuck();
     if (following) { next.href = following.hash; next.textContent = 'Next · ' + (following.lastChild?.textContent || '').trim() + ' →'; }
     return true;
   };
@@ -264,8 +307,58 @@ function letterChapters() {
   addEventListener('hashchange', arrive);
 }
 
+// After the last line the reader may pick a thank-you card for somebody near them, to show, to read aloud or to save as a picture.
+// There is no name on it and nobody is asked who it is for. The picture is made on the device and goes nowhere by itself.
+const THANKS = ['Thank you for sitting with me.', 'Thank you for waiting for me.', 'Thank you for making me laugh.', 'Thank you for leaving a light on.'];
+// One picture for each card, seven squares by six: two chairs, a clock, a smile, a window.
+const CELLS = ['#.....#|#.....#|#.....#|###.###|#.#.#.#|#.#.#.#', '..###..|.#.#.#.|#..#..#|#..##.#|.#...#.|..###..', '.#...#.|.#...#.|.......|#.....#|.#...#.|..###..', '#######|#..#..#|#..#..#|#######|#..#..#|#######'];
+function thanks() {
+  const closing = document.getElementById('last-line')?.closest('section'), start = closing?.querySelector('.start');
+  if (!start) return;
+  const box = make('div', 'thanks'), title = make('h3', '', 'Take a thank-you with you.'), row = make('div', 'thanks-row'), card = make('div', 'thanks-card'), said = make('p'), save = make('button', 'thanks-save', 'Save as a picture');
+  const cells = (/** @type {number} */ i) => { const art = make('span', 'thanks-art'); art.setAttribute('aria-hidden', 'true'); art.append(...[...CELLS[i].replaceAll('|', '')].map((c) => make('i', c === '#' ? 'lit' : ''))); return art; };
+  let chosen = 0;
+  const choices = THANKS.map((words, i) => {
+    const one = make('button');
+    one.setAttribute('aria-pressed', 'false');
+    one.append(cells(i), make('span', '', words));
+    one.addEventListener('click', () => {
+      chosen = i;
+      for (const other of choices) other.setAttribute('aria-pressed', String(other === one));
+      said.textContent = words;
+      card.replaceChildren(cells(i), said, make('small', '', 'Show it to somebody near you, or read it to them.'), save);
+      card.hidden = false;
+    });
+    return one;
+  });
+  save.addEventListener('click', () => {
+    const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
+    canvas.width = 1200; canvas.height = 900;
+    if (!g) return;
+    g.fillStyle = '#0e1230'; g.fillRect(0, 0, 1200, 900);
+    g.strokeStyle = '#ffce63'; g.lineWidth = 6; g.strokeRect(40, 40, 1120, 820);
+    for (const [y, line] of CELLS[chosen].split('|').entries()) for (const [x, c] of [...line].entries()) { g.fillStyle = c === '#' ? '#ffce63' : '#1d2456'; g.fillRect(348 + x * 72, 130 + y * 72, 64, 64); }
+    g.fillStyle = '#fff9ec'; g.textAlign = 'center'; g.font = '700 62px Nunito, system-ui, sans-serif';
+    g.fillText(THANKS[chosen], 600, 710, 1060);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const link = document.createElement('a'), url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = 'thank-you.png';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    });
+  });
+  said.setAttribute('role', 'status');
+  card.hidden = true;
+  row.append(...choices);
+  box.append(title, make('p', '', 'Choose a card for somebody near you.'), row, card);
+  start.before(box);
+}
+
 itinerary();
 letterLinks();
 letterChapters();
+thanks();
 blinker();
 lullaby();
