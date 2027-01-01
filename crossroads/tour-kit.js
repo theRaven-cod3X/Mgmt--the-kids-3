@@ -44,6 +44,13 @@ export function tone(pitch, seconds = .22, volume = .09) {
 }
 export function cheer() { [2, 4, 6, 7].forEach((note, i) => setTimeout(() => tone(SCALE[note]), i * 90)); }
 
+/** A short buzz, on phones that can (iPhones cannot). Never in calm mode or for Bigger and slower, and only after a tap on
+ * the page. @param {number | number[]} pattern */
+export function buzz(pattern) {
+  if (calm.matches || document.body.classList.contains('vn-larger') || !navigator.userActivation?.hasBeenActive) return;
+  try { navigator.vibrate?.(pattern); } catch { /* it plays on without */ }
+}
+
 /** Little drawings that fly out from a point and fade. @param {Element} box @param {number} x @param {number} y @param {number} [count] @param {string} [drawing] */
 export function burst(box, x, y, count = 8, drawing = heart) {
   if (calm.matches) return;

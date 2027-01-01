@@ -3,7 +3,7 @@
 // kept on this device and sends nothing. Without a passport it says so and offers to make one.
 import { nameWords, opens, spokeAnother } from './passport-core.js';
 import { MOST_PILOTS, metKept, flyAs, keepAge, keptAge, keptPassport, keptPilots, lockToYoungest } from './passport-store.js';
-import { ANIMAL_ART, earn, hideStar, isStamp, stampBook } from './passport-badges.js';
+import { ANIMAL_ART, earn, hideStar, isStamp, lanternBoard, stampBook } from './passport-badges.js';
 import { carryHome } from './passport-trip.js';
 import './offline.js';
 
@@ -91,7 +91,7 @@ export function openPassportMenu(button) {
     card.append(sign, words);
     const open = make('a', 'vn-pp-go', 'Open my passport');
     open.href = 'passport.html';
-    dialog.append(card, ...stampBook(passport), open, ...crew());
+    dialog.append(card, lanternBoard(passport), ...stampBook(passport), open, ...crew());
   } else {
     const age = keptAge(), make1 = make('a', 'vn-pp-go', 'Make a passport');
     make1.href = 'passport.html';

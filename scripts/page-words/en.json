@@ -5330,7 +5330,10 @@
   "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/passport-badges.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "Match four seeds. Plant 24 pairs.": [
   "playground/kids.html",
@@ -5343,7 +5346,9 @@
   "crossroads/tour.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "Tap the glowing paw": [
   "crossroads/tour-games.js",
@@ -5357,7 +5362,10 @@
   "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/passport-badges.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "Turn the paths to connect Mars and Earth.": [
   "playground/kids.html",
@@ -5368,7 +5376,10 @@
   "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/passport-badges.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "Pull back and release": [
   "playground/kids.html",
@@ -5380,7 +5391,10 @@
   "crossroads/tour-games.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/passport-badges.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "Plant one seed to keep life going.": [
   "playground/kids.html",
@@ -7669,7 +7683,9 @@
  "Game of Life": [
   "crossroads/map-lights.js",
   "crossroads/passport-badges.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "Draw with your finger, or drop a glider.": [
   "crossroads/tour.js"
@@ -7902,7 +7918,8 @@
  ],
  "Back": [
   "crossroads/bazi.js",
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "crossroads/passport.js"
  ],
  "Chapters": [
   "playground/pip-books.html"
@@ -8509,7 +8526,8 @@
  ],
  "Lanterns lit: {0} of {1}": [
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/passport-badges.js"
  ],
  "Together you win with more living squares than Beep.": [
   "playground/kids.html",
@@ -8797,7 +8815,8 @@
  ],
  "Open my passport": [
   "crossroads/passport-menu.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-move.js"
  ],
  "That PIN does not open this passport.": [
   "crossroads/passport-menu.js",
@@ -8813,7 +8832,8 @@
  ],
  "My animal": [
   "crossroads/passport-badges.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/cabin.js"
  ],
  "Pilot": [
   "crossroads/passport-badges.js",
@@ -8961,7 +8981,9 @@
   "crossroads/passport-badges.js"
  ],
  "New stamp in your passport:": [
-  "crossroads/passport-badges.js"
+  "crossroads/passport-badges.js",
+  "playground/shell.js",
+  "crossroads/shell.js"
  ],
  "The public ledger": [
   "crossroads/passport.js"
@@ -9503,16 +9525,19 @@
   "crossroads/bazi.js"
  ],
  "A password of your own": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "At least 8 characters.": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "Lock and keep it": [
   "crossroads/bazi.js"
  ],
  "Please use at least 8 characters.": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "Keep my journey": [
   "crossroads/bazi.js"
@@ -9524,7 +9549,8 @@
   "crossroads/bazi.js"
  ],
  "Your password": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "Your kept journey": [
   "crossroads/bazi.js"
@@ -10140,16 +10166,19 @@
   "crossroads/bazi.js"
  ],
  "This browser would not keep it.": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "The file is not locked. It holds your birth details and your journal, so keep it somewhere safe.": [
   "crossroads/bazi.js"
  ],
  "The same again": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "The two are not the same.": [
-  "crossroads/bazi.js"
+  "crossroads/bazi.js",
+  "crossroads/passport-move.js"
  ],
  "That password does not open this journey.": [
   "crossroads/bazi.js"
@@ -10962,9 +10991,6 @@
  "All twelve puzzles are new again.": [
   "playground/teens.js"
  ],
- "Until then, this workshop is yours. There is no account, and nothing you do here is carried over.": [
-  "playground/teens.html"
- ],
  "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": [
   "playground/teens.html"
  ],
@@ -11472,5 +11498,81 @@
  ],
  "25 April 2027": [
   "crossroads/index.html"
+ ],
+ "Until then, this workshop is yours. There is no account, and nothing you do here is carried over to that game.": [
+  "playground/teens.html"
+ ],
+ "Twelve lights for the way home": [
+  "crossroads/passport-badges.js"
+ ],
+ "Each of these games lights one lantern in Pip’s cabin. No light ever goes out.": [
+  "crossroads/passport-badges.js"
+ ],
+ "All twelve lights are on. Pip is home, and one chair is free for a friend.": [
+  "crossroads/passport-badges.js"
+ ],
+ "One more light is on in Pip’s cabin!": [
+  "crossroads/passport-badges.js"
+ ],
+ "From the garden and the workshop": [
+  "crossroads/passport-badges.js"
+ ],
+ "Pip’s cabin": [
+  "crossroads/cabin.js"
+ ],
+ "Pictures from your garden": [
+  "crossroads/cabin.js"
+ ],
+ "Take it down": [
+  "crossroads/cabin.js"
+ ],
+ "Your picture hangs in the cabin now. Open your passport to see it.": [
+  "crossroads/passport.js"
+ ],
+ "Six pictures hang here already. Take one down, then bring the new one.": [
+  "crossroads/passport.js"
+ ],
+ "Hang it in Pip’s cabin": [
+  "playground/kids.html"
+ ],
+ "Move to a new phone": [
+  "crossroads/passport.js"
+ ],
+ "I have a saved passport": [
+  "crossroads/passport.js"
+ ],
+ "Save your passport as a locked file, then open it on the other phone with this password and your PIN.": [
+  "crossroads/passport-move.js"
+ ],
+ "Nobody can reset this password. Without it the file stays locked.": [
+  "crossroads/passport-move.js"
+ ],
+ "Save the locked file": [
+  "crossroads/passport-move.js"
+ ],
+ "Saved. Bring the file to the other phone and open this page there.": [
+  "crossroads/passport-move.js"
+ ],
+ "The file": [
+  "crossroads/passport-move.js"
+ ],
+ "Choose the locked file, then type its password.": [
+  "crossroads/passport-move.js"
+ ],
+ "That file and password do not open a passport.": [
+  "crossroads/passport-move.js"
+ ],
+ "Six passports are on this device already.": [
+  "crossroads/passport-move.js"
+ ],
+ "Your passport is here now. Open it with your PIN.": [
+  "crossroads/passport.js"
+ ],
+ "The stamps of the garden and the workshop and the pictures in the cabin are kept with it.": [
+  "crossroads/passport.js"
+ ],
+ "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": [
+  "playground/kids.html",
+  "playground/teens.html"
  ]
 }

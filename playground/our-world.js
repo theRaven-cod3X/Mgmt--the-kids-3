@@ -16,6 +16,8 @@ const menu = () => {
   open.className = 'btn'; open.href = '#' + practice; open.textContent = own.textContent;
   return [open];
 };
+// A round played to its end is a stamp for the passport (shell.js), whoever won it.
+const onState = (/** @type {{ mode: string }} */ { mode }) => { if (mode === 'result') document.dispatchEvent(new CustomEvent('pip-played', { detail: 'world' })); };
 // The animal of the passport that came with the boarding pass (shell.js) is one more pattern to draw with.
 const animal = /^(?:\d|1[01])$/.test(document.body.dataset.pilot || '') ? Number(document.body.dataset.pilot) : null;
-place.append(sharedWorld({ view, calm, menu, animal, shelf: planetShelf }).el);
+place.append(sharedWorld({ view, calm, menu, animal, shelf: planetShelf, onState }).el);
