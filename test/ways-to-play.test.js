@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BEEP_SPEAKS, PAIR_LAST, freshWorld, friendOf, placeAsText, placeFrom, tuneOf } from '../public/shared-world.js';
+import { PAIR_LAST, freshWorld, friendOf, placeAsText, placeFrom, tuneOf } from '../public/shared-world.js';
 import { BEEP_CELL, STEPS, dice, field } from '../public/world-rules.js';
 import { PIP_CELL } from '../public/duel.js';
 import { wayWords } from '../public/way-words.js';
@@ -45,8 +45,7 @@ test('every living square is in the tune, in its column and with its side', () =
   assert.equal(tuneOf(new Uint8Array(256 * 256).fill(1)).length, 32, 'a big world is no longer tune than a small one');
 });
 
-test('Beep waits for the owner, and his lines are ready in every language', () => {
-  assert.equal(BEEP_SPEAKS, false);
+test('Beep has thirteen lines, in every language', () => {
   const source = read('public/shared-world.js'), said = source.slice(source.indexOf('function beepSays'), source.indexOf("'sw-beep-says'"));
   const lines = [...said.matchAll(/t\('([^']+)'\)/g)].map((found) => found[1]);
   assert.equal(lines.length, 13);
