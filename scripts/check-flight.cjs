@@ -20,6 +20,7 @@ async function assemble(page) {
     await page.locator('[data-part="' + part + '"]').press('Enter');
     await page.clock.runFor(550);
   }
+  await page.locator('#paint-done').press('Enter');
 }
 // Six questions before the flight: the countdown counts questions, never seconds, and Skip is always there.
 async function questions(page, skip = true) {
@@ -68,7 +69,7 @@ async function land(page, skip = false) {
   if (skip) await page.locator('#home-skip').press('Enter');
   else {
     await page.locator('#home-next').press('Enter');
-    assert.equal(await page.locator('#home-title').textContent(), 'Someone heard the bump');
+    assert.equal(await page.locator('#home-title').textContent(), 'Who lit the light?');
     await page.locator('#home-back').press('Enter');
     assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!');
     await page.locator('#home-next').press('Enter');
@@ -399,20 +400,21 @@ async function run() {
       assert.equal(await page.locator('#doorstep-languages input').count(), 35);
       // Every hello takes the same room, so the list never moves under a finger.
       assert.equal(await page.evaluate(async () => {
-        const { GREETINGS } = await import('/doorstep.js'), ask = document.getElementById('how-are-you'), list = document.getElementById('doorstep-languages');
+        const { GREETINGS } = await import('/doorstep.js'), ask = document.getElementById('how-are-you'), list = document.getElementById('doorstep-play');
         const before = ask.textContent, tops = Object.values(GREETINGS).map(hello => { ask.textContent = hello; return Math.round(list.getBoundingClientRect().top); });
         ask.textContent = before;
         return new Set(tops).size;
-      }), 1, 'the languages stay where they are');
+      }), 1, 'Play stays where it is');
       assert.deepEqual(await page.locator('#doorstep-languages label').evaluateAll(all => all.slice(0, 2).map(b => b.dataset.language)), ['sk', 'en']);
-      await page.clock.runFor(1500);
-      assert.equal(await hello.textContent(), 'Hello! How are you?', 'Pip greets in a few languages');
       await page.clock.runFor(5000);
-      assert.equal(await hello.textContent(), 'Ahoj! Ako sa máš?', 'and rests on the visitor’s own');
+      assert.equal(await hello.textContent(), 'Ahoj! Ako sa máš?', 'one hello, in the visitor’s own language');
+      const flag = page.locator('#doorstep-flag');
+      await flag.tap();
       const play = page.locator('#doorstep-play');
       await page.locator('[data-language=ar]').tap();
       assert.equal(await hello.getAttribute('dir'), 'rtl');
       assert.equal(await play.textContent(), 'العب');
+      await flag.tap();
       await page.locator('[data-language=ar] input').press('ArrowDown'); // the arrows go through the list, Tab goes to Play
       assert.equal(await page.locator('#doorstep-languages :checked').count(), 1);
       await page.locator('[data-language=de]').tap();
@@ -442,6 +444,7 @@ async function run() {
       await page.waitForURL(mars + 'sk/#game');
     });
     await check({ start: mars, languages: false }, async page => {
+      await page.locator('#doorstep-flag').tap();
       await page.locator('[data-language=sk]').tap();
       await page.locator('#doorstep-play').tap();
       await page.waitForURL(rocket);
