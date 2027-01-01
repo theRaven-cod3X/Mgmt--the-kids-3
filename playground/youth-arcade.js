@@ -165,6 +165,7 @@ export function mountYouthArcade(host, { relaxed }) {
     };
     const finish = () => {
       if (ticket !== round || !state) return;
+      document.dispatchEvent(new CustomEvent('pip-played', { detail: current })); // a stamp for the passport (shell.js)
       summary.replaceChildren();
       for (const [key, value] of Object.entries(state.stats)) {
         if (!Object.hasOwn(MEASURES, key)) continue;

@@ -257,6 +257,7 @@ $('check').addEventListener('click', () => {
     solved.add(chosen.id);
     keepSolved([...solved]); // where the device keeps nothing, the stamp lasts as long as the page
     forget.hidden = false;
+    document.dispatchEvent(new CustomEvent('pip-played', { detail: 'workshop' })); // a stamp for the passport (shell.js)
     const b = /** @type {HTMLButtonElement} */ (buttons.get(chosen.id));
     b.classList.add('is-solved');
   }

@@ -3,14 +3,25 @@
 // A stamp is earned once and never lost; staying away costs nothing. Everything stays in the passport on this device
 // (passport-store.js): nothing here is sent, counted against anyone or timed. No list of taps is kept, only the stamp.
 // A visitor without a passport earns nothing and is told nothing.
-import { marsPage } from './navigation.js';
-import { HIDDEN, INTRO_STAMPS, STAMPS, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
+import { GARDEN, LITTLE_GAMES, marsPage } from './navigation.js';
+import { HIDDEN, INTRO_STAMPS, LANTERNS, STAMPS, awayFor, lanternsLit, YOUNG_STAMPS, isYoung, medalFor, nameWords } from './passport-core.js';
 import { foundKept, keptPassport, stampKept } from './passport-store.js';
-import { SCALE, make, tone } from './tour-kit.js';
+import { SCALE, buzz, make, tone } from './tour-kit.js';
 
 /** The picture and the name of each stamp, in the passport's order. */
 export const STAMP_ART = Object.freeze({ builder: ['🚀', 'Builder'], animal: ['✨', 'My animal'], pilot: ['🪪', 'Pilot'], thinker: ['🧠', 'Thinker'], flyer: ['🐦', 'Flyer'], landed: ['🌍', 'Landed'], life: ['🟩', 'Game of Life'], games: ['🎮', 'Pip’s games'], beat: ['🐾', 'Bonnie’s Beat'], family: ['💛', 'Balanced Family'], quiz: ['❓', 'Pip’s AI alignment quiz'], journey: ['🛰️', 'Pip’s journey'], shop: ['💡', 'Shop'], books: ['📚', 'Books'], heroes: ['⭐', 'Heroes'], music: ['🎵', 'Music'], words: ['🗺️', 'Word traveller'], dao: ['🏛️', 'Senate'] });
 export const ANIMAL_ART = Object.freeze(['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖']);
+
+/** The stamps from the garden and the workshop. @type {Readonly<Record<import('./passport-core.js').Away, readonly [string, string]>>} */
+export const AWAY_ART = Object.freeze({ garden: ['🌱', 'Garden'], workshop: ['🔧', 'Workshop'], falling: ['🌸', 'Falling Garden'], mail: ['💌', 'Mars Mail'], comet: ['☄️', 'Comet Curling'], seed: ['🪴', 'One Seed of Life'] });
+/** Where one of them is earned: the garden's gentler round for kids, the workshop's for everybody else.
+ * @param {import('./passport-core.js').Away} stamp @param {unknown} age */
+function awayWay(stamp, age) {
+  if (stamp === 'garden') return GARDEN;
+  if (stamp === 'workshop') return 'https://malign.tech/#stations-title';
+  const game = LITTLE_GAMES.find(({ picture }) => picture === stamp);
+  return (age === 'kids' ? game?.href : game?.teens) || GARDEN;
+}
 
 /** The stamps a pilot of this age can earn: the young never see the Senate's. @param {unknown} age */
 export const stampsFor = (age) => isYoung(age) ? YOUNG_STAMPS : STAMPS;
@@ -58,6 +69,30 @@ export function treasureMap(passport) {
   return map;
 }
 
+/** Twelve lights for the way home: a lantern for each station, Rat to Pig. A dark one leads to the game that lights it.
+ * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement} */
+export function lanternBoard(passport) {
+  const box = make('section', 'vn-lights'), lit = lanternsLit(passport), on = lit.filter(Boolean).length, tally = make('p', 'vn-lights-tally', `${on} / ${lit.length}`), row = make('ol', 'vn-lights-row');
+  tally.translate = false;
+  tally.dir = 'ltr';
+  LANTERNS.forEach((ways, station) => {
+    const reach = ways.filter((way) => way !== 'workshop' || passport.age !== 'kids'), way = reach.find((one) => [...passport.stamps, ...passport.away].some((got) => got === one)) || reach[0];
+    const [icon, word] = way in AWAY_ART ? AWAY_ART[/** @type {import('./passport-core.js').Away} */ (way)] : STAMP_ART[/** @type {import('./passport-core.js').Stamp} */ (way)];
+    const one = make('li', lit[station] ? 'got' : ''), inner = lit[station] ? make('span') : make('a'), lamp = make('span', 'vn-lamp', ANIMAL_ART[station]);
+    lamp.setAttribute('aria-hidden', 'true');
+    if (inner instanceof HTMLAnchorElement) inner.href = way === 'life' ? passport.age === 'kids' ? GARDEN : 'https://malign.tech/' : way in AWAY_ART ? awayWay(/** @type {import('./passport-core.js').Away} */ (way), passport.age) : wayTo(/** @type {import('./passport-core.js').Stamp} */ (way));
+    const game = make('span', 'vn-lamp-game', icon);
+    game.setAttribute('aria-hidden', 'true');
+    inner.append(lamp, make('span', '', word), game);
+    one.append(inner);
+    row.append(one);
+  });
+  box.append(make('h3', '', 'Twelve lights for the way home'), tally, make('p', '', on === lit.length ? HOME_NOW : 'Each of these games lights one lantern in Pip’s cabin. No light ever goes out.'), row);
+  if (on === lit.length) box.classList.add('full');
+  return box;
+}
+export const HOME_NOW = 'All twelve lights are on. Pip is home, and one chair is free for a friend.';
+
 /** The badge book: a count and every stamp this pilot can earn. An earned one is in colour; one still to earn leads to its game.
  * @param {import('./passport-core.js').Passport} passport @returns {HTMLElement[]} */
 export function stampBook(passport) {
@@ -70,7 +105,7 @@ export function stampBook(passport) {
     inner.append(mark, make('span', '', word));
     if (inner instanceof HTMLAnchorElement) inner.href = wayTo(stamp);
     // An earned stamp is a toy: a tap stamps it down again.
-    else if (inner instanceof HTMLButtonElement) { inner.type = 'button'; inner.addEventListener('click', () => { inner.classList.remove('thump'); void inner.offsetWidth; inner.classList.add('thump'); }); }
+    else if (inner instanceof HTMLButtonElement) { inner.type = 'button'; inner.addEventListener('click', () => { inner.classList.remove('thump'); void inner.offsetWidth; inner.classList.add('thump'); buzz(20); }); }
     one.append(inner);
     row.append(one);
   }
@@ -82,12 +117,24 @@ export function stampBook(passport) {
   count.translate = false;
   count.dir = 'ltr';
   stars.append(make('span', '', 'Hidden stars'), ' ', sky, ' ', count);
+  // The stamps from Pip's other places have a row of their own, so that no medal is ever taken back for them.
+  const away = make('ul', 'vn-pp-stamps vn-pp-away');
+  for (const stamp of awayFor(passport.age)) {
+    const [icon, word] = AWAY_ART[stamp], earned = passport.away.includes(stamp), one = make('li', earned ? 'got' : ''), mark = make('span', '', icon), inner = earned ? make('button') : make('a');
+    mark.setAttribute('aria-hidden', 'true');
+    inner.append(mark, make('span', '', word));
+    if (inner instanceof HTMLAnchorElement) inner.href = awayWay(stamp, passport.age);
+    else if (inner instanceof HTMLButtonElement) { inner.type = 'button'; inner.addEventListener('click', () => { inner.classList.remove('thump'); void inner.offsetWidth; inner.classList.add('thump'); buzz(20); }); }
+    one.append(inner);
+    away.append(one);
+  }
+  const elsewhere = [make('p', 'vn-pp-elsewhere', 'From the garden and the workshop'), away];
   const medal = medalFor(got.length, list.length);
-  if (!medal) return [tally, row, stars];
+  if (!medal) return [tally, row, stars, ...elsewhere];
   const prize = make('p', `vn-pp-medal ${medal}`), sign = make('span', '', MEDAL[medal][0]);
   sign.setAttribute('aria-hidden', 'true');
   prize.append(sign, ' ', make('span', '', MEDAL[medal][1]));
-  return [tally, prize, row, stars];
+  return [tally, prize, row, stars, ...elsewhere];
 }
 
 /** The passport as a small card: the made-up name and the stamps. Nothing when this device has no passport. */
@@ -97,7 +144,8 @@ export function passportCard() {
   const book = make('div', 'pass-book'), who = make('p', 'pass-who'), called = make('b', '', nameWords(kept.passport.name));
   called.translate = false;
   who.append(make('span', '', 'Your passport'), called);
-  book.append(who, stampRow(kept.passport.stamps, stampsFor(kept.passport.age)));
+  const lit = lanternsLit(kept.passport), lights = make('p', 'pass-lights', `Lanterns lit: ${lit.filter(Boolean).length} of ${lit.length}`);
+  book.append(who, stampRow(kept.passport.stamps, stampsFor(kept.passport.age)), lights);
   return book;
 }
 
@@ -119,8 +167,10 @@ export function badgeSound() {
  * tells the bar at the top, whose passport button hops.
  * @param {import('./passport-core.js').Stamp} stamp @returns {boolean} whether it is new */
 export function earn(stamp) {
+  const lights = () => { const now = keptPassport(); return now ? lanternsLit(now.passport).filter(Boolean).length : 0; }, before = lights();
   if (!stampKept(stamp)) return false;
   if (keptPassport()?.passport.sound) badgeSound();
+  buzz([30, 40, 60]);
   const home = document.querySelector('dialog[open]:last-of-type') || document.body;
   let notes = home.querySelector(':scope > .pass-notes');
   if (!notes) { notes = make('div', 'pass-notes'); home.append(notes); }
@@ -128,6 +178,8 @@ export function earn(stamp) {
   note.setAttribute('role', 'status');
   mark.setAttribute('aria-hidden', 'true');
   note.append(mark, make('span', '', 'New stamp in your passport:'), ' ', make('b', '', word));
+  const lit = lights();
+  if (lit > before) note.append(make('span', 'pass-light', lit === LANTERNS.length ? HOME_NOW : 'One more light is on in Pip’s cabin!'));
   notes.append(note);
   setTimeout(() => { note.remove(); if (notes && !notes.childElementCount) notes.remove(); }, 4200);
   document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'stamp' }));

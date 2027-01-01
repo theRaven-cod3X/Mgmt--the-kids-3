@@ -96,6 +96,12 @@ async function run() {
     await arrive(page, MARS + '/map.html'); // Back leaves the trip out
     console.log('The saved passport opens at malign.me/makers/ with its PIN, and Back goes back to Mars.');
 
+    // A picture from the garden (playground/kids.js) arrives at the old address and hangs in the cabin at the new home.
+    await page.goto(MARS + '/passport.html#hang-' + '0'.repeat(60) + '1f3c');
+    await page.getByText('Your picture hangs in the cabin now.').waitFor();
+    assert.deepEqual([page.url(), (await keptHere(page))[0].passport.worlds.length], [HOME + '/passport.html', 1]);
+    await page.goto(MARS + '/map.html');
+
     // 3. A star on the music page, and a new cover, are on Mars after a tap on a link that leads there.
     await page.goto(MARS + '/music.html#listen');
     await page.waitForURL((url) => url.href.startsWith(HOME + '/music.html') && !url.search);

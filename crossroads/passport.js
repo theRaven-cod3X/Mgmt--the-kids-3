@@ -2,7 +2,7 @@
 // (passport-steps.js), and passport control (passport-desk.js) follows at once, because this page has no flight. The
 // rules are in passport-core.js and the keeping in passport-store.js. Nothing on this page is sent.
 import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, NO_TUNE, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
-import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, tuneKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, tuneKept, worldKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 // The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
@@ -15,7 +15,7 @@ import { NOTES, playTune, sing } from './knock.js';
 import { marsPage } from './navigation.js';
 import { passportSteps } from './passport-steps.js';
 import { tellMars } from './passport-trip.js';
-import { STAMP_ART, badgeSound, stampBook, treasureMap } from './passport-badges.js';
+import { STAMP_ART, badgeSound, lanternBoard, stampBook, treasureMap } from './passport-badges.js';
 import { pilotPattern } from './passport-pattern.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport')), maker = /** @type {HTMLElement} */ (document.getElementById('passport-make'));
@@ -266,7 +266,7 @@ function sounds(passport, kept) {
 
 function hello() {
   show('Make a passport', 'I can make you a passport: your animal, a made-up name and a PIN. It stays on this device and is never sent.',
-    make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', () => journey(), 'go'), ...flying());
+    make('p', 'You can play everything without a passport.', 'note'), press('Make my passport', () => journey(), 'go'), ...moveWay('open'), ...flying());
 }
 
 /** Without a passport the device may still keep an age group. It is shown here, with the way to remove it. */
@@ -317,13 +317,46 @@ function sharing(passport, kept) {
   return [make('h3', 'How shall I keep your passport?', 'pp-cover-title'), box];
 }
 
+// cabin.js and passport-move.js are scripts of their own, like home-print.js and for the same reason.
+/** @type {typeof import('./cabin.js').pipsCabin | undefined} */
+let pipsCabin;
+/** @type {typeof import('./passport-move.js').moves | undefined} */
+let moves;
+/** The passport opens into Pip's cabin. @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
+function cabin(passport, kept) {
+  const spot = make('div', '', 'pp-cabin');
+  const fill = () => { if (pipsCabin) spot.replaceChildren(...pipsCabin(passport, kept)); };
+  fill();
+  document.addEventListener('pip-passport', function follow() { if (spot.isConnected) fill(); else document.removeEventListener('pip-passport', follow); });
+  if (!pipsCabin) document.addEventListener('pip-cabin', fill, { once: true });
+  return [spot];
+}
+document.addEventListener('pip-cabin', (event) => { pipsCabin = /** @type {CustomEvent} */ (event).detail; }, { capture: true });
+
+/** The two ways of passport-move.js: save this passport as a locked file, or open such a file here. @param {'save' | 'open'} way @returns {HTMLElement[]} */
+function moveWay(way) {
+  if (way === 'open' && keptPilots().pilots.length >= MOST_PILOTS) return [];
+  const one = press(way === 'save' ? 'Move to a new phone' : 'I have a saved passport', () => {
+    const kept = keptPassport();
+    if (!moves) return;
+    if (way === 'open') show('I have a saved passport', ...moves.open(() => start('Your passport is here now. Open it with your PIN.')), press('Back', () => start(), 'plain'));
+    else if (kept) show('Move to a new phone', ...moves.save(kept), press('Back', () => open(kept.passport), 'plain'));
+  }, 'plain pp-move-way');
+  one.hidden = !moves;
+  return [one];
+}
+document.addEventListener('pip-move', (event) => {
+  moves = /** @type {CustomEvent} */ (event).detail;
+  for (const way of document.querySelectorAll('.pp-move-way')) /** @type {HTMLElement} */ (way).hidden = false;
+});
+
 /** @param {import('./passport-core.js').Passport} passport @param {boolean} [kept] */
 function open(passport, kept = true) {
-  show('Your passport', card(passport),
+  show('Your passport', ...cabin(passport, kept), lanternBoard(passport), card(passport),
     kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
     ...journeyDoor(), ...album(passport), ...story(passport),
     make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...melody(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'), ...homeWay(),
+    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...melody(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'), ...(kept ? moveWay('save') : []), ...homeWay(),
     press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
 }
 
@@ -337,7 +370,7 @@ function journeyDoor() {
 
 /** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */
 function corner() {
-  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, your knock, what you chose and drew here, and a PIN lock. Nothing else.', 'The age is used once to find the animal and the age group. It is never kept.', 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.', ...(keptJourney() ? ['A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.'] : [])].map((line) => make('p', line, 'pp-ledger pp-corner'))];
+  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, your knock, what you chose and drew here, and a PIN lock. Nothing else.', 'The stamps of the garden and the workshop and the pictures in the cabin are kept with it.', 'The age is used once to find the animal and the age group. It is never kept.', 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.', ...(keptJourney() ? ['A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.'] : [])].map((line) => make('p', line, 'pp-ledger pp-corner'))];
 }
 
 /** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.
@@ -405,7 +438,7 @@ function homeWay() {
   return [way];
 }
 function home() {
-  if (homePrint) show('Our home print', 'Every pilot on this device has a ring in this house. Tap yours.', ...homePrint(keptPilots().pilots.map(({ passport }) => passport)), press('Back', start, 'plain'));
+  if (homePrint) show('Our home print', 'Every pilot on this device has a ring in this house. Tap yours.', ...homePrint(keptPilots().pilots.map(({ passport }) => passport)), press('Back', () => start(), 'plain'));
 }
 document.addEventListener('pip-home-print', (event) => {
   homePrint = /** @type {CustomEvent} */ (event).detail;
@@ -414,7 +447,19 @@ document.addEventListener('pip-home-print', (event) => {
   if (location.hash === '#home') start();
 });
 
-function start() {
+/** A world from the garden arrives after the # (playground/kids.js) and hangs in the flying pilot's cabin. @returns {string} what to say */
+function hang() {
+  const world = /^#hang-([0-9a-f]{64})$/.exec(location.hash)?.[1];
+  if (!world) return '';
+  history.replaceState(history.state, '', location.pathname + location.search);
+  let went = 'no';
+  try { went = worldKept(world); } catch { /* an empty picture is no picture */ }
+  return went === 'kept' ? 'Your picture hangs in the cabin now. Open your passport to see it.' : went === 'full' ? 'Six pictures hang here already. Take one down, then bring the new one.' : '';
+}
+
+/** @param {string} [news] what has just happened, said above the PIN */
+function start(news = '') {
+  news ||= hang();
   if (location.hash === '#home' && homePrint) { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length > 1) return home(); }
   // Another pilot of the family: the passport button's "Make a passport" comes here to add one beside the others.
   if (location.hash === '#new') { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length < MOST_PILOTS) return journey(); }
@@ -427,16 +472,16 @@ function start() {
   row.append(label);
   const greet = make('p', nameWords(kept.passport.name));
   greet.translate = false;
-  show('Welcome back', greet, row, said,
+  show('Welcome back', ...(news ? [make('p', news, 'note')] : []), greet, row, said,
     press('Open my passport', async () => {
       if (!await opens(input.value, kept)) { said.textContent = 'That PIN does not open this passport.'; input.value = ''; input.focus(); return; }
       input.value = '';
       keepAge(kept.passport.age, { unlocked: true });
       open(kept.passport);
     }, 'go'),
-    press('I forgot my PIN', () => sure(null), 'plain'), ...homeWay());
+    press('I forgot my PIN', () => sure(null), 'plain'), ...moveWay('open'), ...homeWay());
 }
 
 if (document.documentElement.dataset.leaving === undefined) start(); // else the page is on its way to malign.io and back (shell.js)
 // The same link on this very page changes the address only.
-addEventListener('hashchange', () => { if (location.hash === '#new' || location.hash === '#home') start(); });
+addEventListener('hashchange', () => { if (location.hash === '#new' || location.hash === '#home' || location.hash.startsWith('#hang-')) start(); });

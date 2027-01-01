@@ -614,6 +614,12 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - The twelve took the place of the age-specific six before the flight; those are still in the 42 chapter questions on the tour.
 - Open: the owner's yes to the twelve questions and to that swap, native readers for 34 languages, Safari, Firefox and real phones. The short AI quiz of the grown-ups' game (`public/scene-quiz.js`) has no smiley.
 
+## The passport joins all games (31 Dec 2026)
+- `cabin.js` and `passport-move.js` are scripts of their own that call `passport.js` with an event, for the same reason as `home-print.js`.
+- `our-world.js` tells of a finished round through `onState` of `sharedWorld`, so `shared-world.js` needs no change.
+- `check-passport-games.cjs` plays the whole way: a mark, a picture, the lanterns, the file on a second device. It must serve malign.me too, because the garden asks there for older worlds.
+- Open: the owner's yes to the new sentences, native readers for 34 languages, Safari, Firefox, real phones and a real buzz.
+
 ## Read it to me, game night and the classroom kit (31 Dec 2026)
 - `read-aloud.js` is a script tag of its own in both shells, so an older server list loses only the button. It moves into an open dialog and into the tour's own bar.
 - Look at them: `check-read-aloud.cjs` (a pretend voice), `check-game-night.cjs`, `check-classroom.cjs` (makes the PDFs and opens the kept copy offline), each with a folder for pictures.

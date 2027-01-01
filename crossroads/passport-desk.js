@@ -6,7 +6,7 @@ import { SHARES, isYoung, nameWords } from './passport-core.js';
 import { keptPassport, shareKept } from './passport-store.js';
 import { ANIMAL_ART, journeyWay } from './passport-badges.js';
 import { pip } from './film-art.js';
-import { cheer, make } from './tour-kit.js';
+import { buzz, cheer, make } from './tour-kit.js';
 
 export const ANIMAL_NAMES = Object.freeze(['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']);
 /** The three ways to keep a passport, as cards. @type {Record<import('./passport-core.js').Share, [string, string, string]>} */
@@ -79,6 +79,7 @@ export function passportDesk(passport, saved, done, offer = false) {
     go.textContent = 'Go on';
     if (offer) go.after(make('p', 'pass-hello', 'Would you like to see the Journey of Life now? You can also do it later.'), journeyWay('pass-journey'));
     cheer();
+    buzz([30, 40, 60]);
   });
   said.setAttribute('role', 'status');
   desk.append(said, pair, ...(ways.length ? [make('h3', '', 'How shall I keep your passport?'), ...ways] : [make('p', 'pass-note', kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.')]), go);

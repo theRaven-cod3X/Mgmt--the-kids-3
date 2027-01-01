@@ -5,7 +5,7 @@
 // The marker and the boarding pass name no person and carry no number of their own: they say an age group, never who.
 // No DOM, no storage and no network here: the page that uses this decides where to keep what these functions return.
 import { lunarNewYear, validDate } from './zodiac-calendar.js';
-import { NAME_FIRST, NAME_SECOND, isAnimal, isName, nameWords, packPass, passFor, readPass, toUrl } from './navigation.js';
+import { NAME_FIRST, NAME_SECOND, isAnimal, isMark as isAwayMark, isName, nameWords, packPass, passFor, readPass, toUrl } from './navigation.js';
 
 // The made-up names and the boarding pass live in navigation.js, which the garden and the workshop have as well.
 export { NAME_FIRST, NAME_SECOND, nameWords, packPass, passFor, readPass };
@@ -17,6 +17,20 @@ export const ELEMENTS = /** @type {const} */ (['wood', 'fire', 'earth', 'metal',
 export const STAMPS = /** @type {const} */ (['builder', 'animal', 'pilot', 'thinker', 'flyer', 'landed', 'life', 'games', 'beat', 'family', 'quiz', 'journey', 'shop', 'books', 'heroes', 'music', 'words', 'dao']);
 export const INTRO_STAMPS = STAMPS.slice(0, 6);
 export const YOUNG_STAMPS = STAMPS.filter((stamp) => stamp !== 'dao');
+/** The stamps from the garden and the workshop (readMarks in navigation.js). They are a shelf of their own: the pattern, the
+ * medals, the goodbye's print, the ledger and the visitors' board are made of STAMPS and stay as they are. */
+export const AWAY = /** @type {const} */ (['garden', 'workshop', 'falling', 'mail', 'comet', 'seed']);
+/** @typedef {typeof AWAY[number]} Away */
+/** The workshop is not a place for kids, so they are not shown its stamp. @param {unknown} age @returns {Away[]} */
+export const awayFor = (age) => AWAY.filter((stamp) => stamp !== 'workshop' || age !== 'kids');
+/** Twelve lights for the way home (owner's card, 31 Dec 2026): one lantern for each station of Pip's journey, Rat to Pig, lit
+ * by a game that is already there. Read from the stamps: nothing new is kept, and a light never goes out. */
+export const LANTERNS = Object.freeze(/** @type {readonly (readonly (Stamp | Away)[])[]} */ ([['thinker'], ['builder'], ['flyer'], ['mail'], ['life'], ['seed'], ['comet'], ['family'], ['workshop', 'garden'], ['beat'], ['music'], ['falling']]));
+/** @param {Pick<Passport, 'stamps' | 'away'>} passport @returns {boolean[]} */
+export const lanternsLit = ({ stamps, away }) => LANTERNS.map((ways) => ways.some((way) => [...stamps, ...away].some((got) => got === way)));
+/** Worlds from the garden that hang in Pip's cabin: 16 by 16 cells, alive or not, as 64 hex digits. */
+export const MOST_WORLDS = 6;
+const isWorld = (/** @type {unknown} */ value) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value) && !/^0+$/.test(value);
 export const LOOKS = /** @type {const} */ (['night', 'cream']);
 /** The colour of the passport's cover, chosen by its pilot. It says nothing about them. */
 export const COVERS = /** @type {const} */ (['blue', 'green', 'purple', 'red', 'orange']);
@@ -28,7 +42,7 @@ export const SHARES = /** @type {const} */ (['device', 'partly', 'public']);
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** @typedef {import('./navigation.js').Name} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, tune: string, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, rocket: [number, number], share: Share, stamps: Stamp[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, tune: string, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, rocket: [number, number], share: Share, stamps: Stamp[], away: Away[], worlds: string[] }} Passport */
 
 const OLD_WORDS = 16, ELEMENT_WORDS = 8, ANIMAL_WORDS = 3;
 /** Which element and which animal the two words of a name are in the style of. They are drawn from the whole wheel, so
@@ -140,6 +154,8 @@ export function safePassport(value) {
     found: HIDDEN.filter((page) => Array.isArray(one.found) && one.found.includes(page)),
     share: isShare(one.share) && !isYoung(one.age) ? /** @type {Share} */ (one.share) : 'device',
     stamps: STAMPS.filter((stamp) => /** @type {unknown[]} */ (one.stamps).includes(stamp)),
+    away: AWAY.filter((stamp) => Array.isArray(one.away) && one.away.includes(stamp)),
+    worlds: Array.isArray(one.worlds) ? [...new Set(one.worlds.filter(isWorld))].slice(0, MOST_WORLDS) : [],
   };
 }
 
@@ -220,6 +236,21 @@ export function addStamp(passport, stamp) {
   if (!STAMPS.includes(stamp)) throw new RangeError('No such stamp.');
   return passport.stamps.includes(stamp) ? passport : { ...passport, stamps: STAMPS.filter((one) => one === stamp || passport.stamps.includes(one)) };
 }
+
+/** The marks another of Pip's sites brought. Two of them are games that malign.io stamps as well. @param {Passport} passport @param {readonly string[]} marks @returns {Passport} */
+export function withMarks(passport, marks) {
+  const known = marks.filter(isAwayMark), home = { world: 'life', beat: 'beat' };
+  return /** @type {Passport} */ (safePassport({ ...passport, away: [...passport.away, ...known], stamps: [...passport.stamps, ...known.flatMap((mark) => mark === 'world' || mark === 'beat' ? [home[mark]] : [])] }));
+}
+/** Hang a world in the cabin, the newest last. Null when six hang there already: none is ever taken down for another.
+ * @param {Passport} passport @param {string} world @returns {Passport | null} */
+export function withWorld(passport, world) {
+  if (!isWorld(world)) throw new RangeError('Not a picture of a world.');
+  if (passport.worlds.includes(world)) return passport;
+  return passport.worlds.length < MOST_WORLDS ? { ...passport, worlds: [...passport.worlds, world] } : null;
+}
+/** @param {Passport} passport @param {string} world @returns {Passport} */
+export const withoutWorld = (passport, world) => ({ ...passport, worlds: passport.worlds.filter((one) => one !== world) });
 
 /** Kids and teenagers: the ones who are never shown a door to an adults' place. @param {unknown} age */
 export const isYoung = (age) => age === 'kids' || age === 'teens';
