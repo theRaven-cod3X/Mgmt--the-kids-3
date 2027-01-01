@@ -980,13 +980,13 @@ EOF
     case "$page" in
       kids)
         names="${5:-}"; file=kids; shop_target="${8:-}"
-        extra="/og-kids.jpg /garden.webmanifest /app-garden-192.png /app-garden-512.png /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css"
+        extra="/og-kids.jpg /garden.webmanifest /app-garden-192.png /app-garden-512.png /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /kids-talk.html /pip-books.html /pip-riddle.js /pip-riddle.css /animals.js /world.js /garden-board.js /garden-saves.js /welcome.js /youth-arcade.js /youth-arcade.css /hunt.js /qr.js"
         # Every game lives on the teenagers' domain, so the garden does too (malign.tech/garden/). This front door carries
         # the worlds kept here over once. Without that domain the garden stays here.
         if [ -n "$workshop" ]; then file=garden-moved; home+=" /kids.html"; garden_files="$extra"; fi ;;
       teens)
         names="${6:-}"; file=teens; shop_target="${9:-}"
-        extra="/og-teens.jpg /workshop.webmanifest /app-workshop-192.png /app-workshop-512.png /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /teens-talk.html /garden-saves.js /stations.js /welcome.js /youth-arcade.js /youth-arcade.css" ;;
+        extra="/og-teens.jpg /workshop.webmanifest /app-workshop-192.png /app-workshop-512.png /our-world.js /board-tools.js /board-tools.css /shared-world.js /shared-world.css /world-rules.js /world-seed.js /planet-map.js /planet-atlas.js /planet-cube.js /planet-room.js /saved-planets.js /nickname.js /handle.js /life.js /duel.js /teens-talk.html /garden-saves.js /stations.js /welcome.js /youth-arcade.js /youth-arcade.css /friend-puzzle.js" ;;
       shop) names="${7:-}"; file=shop; extra="/og-shop.jpg" ;;
       shop-kids|shop-teens)
         if [ "$page" = shop-kids ]; then names="${8:-}"; else names="${9:-}"; fi

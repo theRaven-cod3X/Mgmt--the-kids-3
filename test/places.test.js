@@ -242,7 +242,8 @@ test('the workshop: no door to the adults’ game, a card for the 18th birthday,
   assert.match(card, /opens to you on your 18th birthday/);
   assert.doesNotMatch(card, /<a /);
   assert.match(page, /href="life-toy\.js">Read the code<\/a>/);
-  assert.match(page, /Your stamps stay only until you close the page\. Nothing is kept\./);
+  assert.match(page, /Solved puzzles stay solved on this device only\. Nothing is sent\./);
+  assert.match(page, /id="forget-solved"/);
 });
 
 test('the shop: a sticker for the postcard, still nothing to buy for kids, and one green button at a time', () => {

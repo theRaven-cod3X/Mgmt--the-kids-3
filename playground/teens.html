@@ -115,7 +115,8 @@
       <p class="pip-puzzle"><button type="button" class="toy-stop" id="pip-puzzle" data-tip="Open the puzzle at Pip’s station" hidden>Try Pip’s puzzle</button></p>
       <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him.</p>
       <ol class="stations tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2" id="stations" aria-labelledby="stations-title"></ol>
-      <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
+      <p class="soft">Solved puzzles stay solved on this device only. Nothing is sent.</p>
+      <button type="button" class="btn" id="forget-solved" data-tip="Take the stamps off all twelve stations" hidden>Forget my solved puzzles</button>
       <div class="goal" id="goal">
         <h3 class="goal-title" id="goal-title" tabindex="-1"></h3>
         <p class="goal-myth" id="goal-myth"></p>
@@ -130,6 +131,12 @@
       </div>
     </section>
   </div>
+  <!-- A puzzle for a friend, in a code of nine signs (friend-puzzle.js). It shows itself once its script runs. -->
+  <section class="friend-puzzle" data-screen="puzzles" aria-labelledby="friend-title" hidden>
+    <h2 id="friend-title"><span aria-hidden="true">✉️</span> Make a puzzle for a friend</h2>
+    <p>Draw a small world and choose how it should end. You get a short code to read aloud or write down. The code holds the whole puzzle.</p>
+    <div id="friend-puzzle"></div>
+  </section>
   <!-- How to play: the short lesson, then the rules. -->
   <section class="welcome workshop-welcome" data-screen="how-to-play" aria-labelledby="welcome-title">
     <div class="welcome-demo">
@@ -166,7 +173,7 @@
         <section class="turn-18" aria-labelledby="turn-18-title">
           <h2 id="turn-18-title">When you turn 18</h2>
           <p>The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.</p>
-          <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
+          <p>Until then, this workshop is yours. There is no account, and nothing you do here is carried over.</p>
         </section>
         <h2>Patterns and music</h2>
         <p>A pattern can be played as a song. On Pip’s <a href="https://malign.io/music.html">Heart and Soul</a> page, the board is 8 squares tall and 16 wide: each column is a beat, and each living square in it is a note. When the 16 beats are over, the rules make the next pattern, and the tune changes. The Blinker rocks between two chords forever; a crowded pattern goes quiet as its squares die out.</p>
@@ -184,7 +191,7 @@
     <p class="pip-games-note">Games 8 to 12 from Pip’s trip to Earth. A new board every round; nothing is kept.</p>
     <div id="pip-games"><noscript><p>These games need JavaScript.</p></noscript></div>
   </section>
-  <p class="grown">This page keeps nothing and sends nothing. Your score lives only until you close the page.</p>
+  <p class="grown">This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
     <a href="https://malign.tech/garden/">Garden</a>
@@ -200,5 +207,6 @@
 <script type="module" src="teens.js"></script>
 <script type="module" src="our-world.js"></script>
 <script type="module" src="youth-arcade.js"></script>
+<script type="module" src="friend-puzzle.js"></script>
 </body>
 </html>

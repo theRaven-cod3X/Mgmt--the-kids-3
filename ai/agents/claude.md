@@ -618,3 +618,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - Look at them: `check-read-aloud.cjs` (a pretend voice), `check-game-night.cjs`, `check-classroom.cjs` (makes the PDFs and opens the kept copy offline), each with a folder for pictures.
 - Two stops of an island on the map may not share a picture: `pl-thumb-far` gives the other half of the same landscape.
 - Open: the owner's yes to the 110 sentences, native readers for 34 languages, a teacher who tries the kit, real voices on real phones, Safari and Firefox.
+
+## More ways to play (31 Dec 2026)
+- `hunt.js` and `friend-puzzle.js` are scripts of their own, and their sections stay `hidden` until they run: the server's file lists change only when `deploy/vps-setup.sh` is run by hand, and without the new files the rest of the page must still work.
+- Colours fixed on purpose (printed cards, puzzle squares) live in `youth-arcade.css`: `scripts/themes.mjs` recolours everything in `playground.css`.
+- A new sentence of `shared-world.js` needs its words twice: `public/way-words.js` for the game and `scripts/page-words/` for the garden and workshop.
+- Open: the owner's yes to Beep's lines (`BEEP_SPEAKS`), native readers for 34 languages, Safari, Firefox, a real printer and real phones.

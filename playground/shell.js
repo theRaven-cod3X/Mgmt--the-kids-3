@@ -110,8 +110,10 @@ if (passportHome) {
   const today = new Date().toISOString().slice(0, 10), carries = /^malign\.(?:me|tech)$/.test(location.hostname);
   // A pilot who lands from Mars may have made, changed or forgotten a passport there a moment ago: ask again.
   const asked = saved('pip.asked') === today && !(carries && /^#landed-0\b/.test(location.hash));
+  // A card of the treasure hunt opens on any phone in the house (hunt.js): it asks for no profile. After the answer its place is on the device.
+  const hunting = /^#hunt-[1-6]-\d{1,2}$/.test(location.hash) || /^#hunt-[1-6]-\d{1,2}$/.test(saved('pip.place') || '');
   const landed = carries ? landPass(location.hash) : { hash: location.hash, pass: '' };
-  const hop = profileHop({ hash: landed.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop, pass: carries, open: makers });
+  const hop = profileHop({ hash: landed.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop, pass: carries, open: makers || hunting });
   keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
   if (hop.keep !== null) keep(hop.keep, 'pip.age');
   if (hop.clean) {
@@ -230,6 +232,7 @@ if (passportHome || location.hostname.replace(/^www\./, '') === 'malign.io' || l
 const pilot = readPass(saved('pip.pass') || '');
 if (pilot && native) {
   /** @type {HTMLElement} */ (avatarButton.firstChild).textContent = pilot.animal === undefined ? '🛸' : ['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖'][pilot.animal];
+  if (pilot.animal !== undefined) document.body.dataset.pilot = String(pilot.animal); // the main game lets it play along (our-world.js)
 }
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]]),
   ...(pilot?.name && native ? [' ', el('span', { class: 'vn-traveller', translate: 'no', dir: 'ltr' }, [nameWords(pilot.name)])] : [])]);
