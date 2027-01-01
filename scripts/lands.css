@@ -20,7 +20,7 @@ BODY { overflow-x: clip; background: var(--pl-back, var(--pl-ground)); color: va
 .pl-land { position: relative; width: 100vw; height: calc(var(--pl-rows) * var(--pl-sq)); margin-inline: calc(50% - 50vw); pointer-events: none; }
 .pl-land::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(64 * var(--pl-sq)); background: var(--pl-squares); image-rendering: pixelated; }
 .pl-land::after { content: ""; position: absolute; z-index: -1; inset: auto 0 calc(64 * var(--pl-sq) - 1px); height: 1400px; background: var(--pl-sky); }
-.pl-thumb { display: block; flex: none; width: 74px; height: 74px; background: var(--pl-land) 50% 100% / calc(288 * 2.6px) calc(64 * 2.6px); image-rendering: pixelated; clip-path: var(--pl-steps); }
+.pl-thumb { display: block; flex: none; width: 74px; height: 74px; background: var(--pl-land) 50% 100% / calc(288 * 2.6px) calc(64 * 2.6px); image-rendering: pixelated; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 BODY :is(.j-page, main, .page, .frame, header):has(.pl-land) { overflow: visible; }
 BODY h1:has(+ .pl-land), BODY :has(+ .pl-land) h1, BODY .codes-head h1:has(+ .pl-land) { width: 100%; max-width: none; margin: 6px 0 0; color: var(--pl-word); font-size: clamp(min(2.6rem, 15vw), 11.5vw, 5.4rem); line-height: 1; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
 BODY h1:has(+ .pl-land):is(LANGS), BODY :has(+ .pl-land) h1:is(LANGS) { font-size: clamp(min(2.05rem, 12vw), 9vw, 4rem); line-height: 1.15; }
@@ -28,9 +28,9 @@ BODY h1:has(+ .pl-land):is(LANGS), BODY :has(+ .pl-land) h1:is(LANGS) { font-siz
 @media (max-width: 960px) and (max-height: 480px) { BODY h1:has(+ .pl-land), BODY :has(+ .pl-land) h1, BODY .codes-head h1:has(+ .pl-land) { font-size: clamp(1.9rem, 5vw, 2.6rem); } }
 
 /* The way on, and everything else you can press */
-BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start) { min-height: 56px; box-sizing: border-box; padding: 10px 22px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
+BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start) { min-height: 56px; box-sizing: border-box; padding: 10px 22px 14px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
 BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start):hover { background: var(--pl-go-lit); }
-BODY :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
+BODY :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
 BODY :is(.btn:not(.go, .primary, .cancel, .clay, .quit, .next, [aria-pressed="true"]), .toy-stop, .quiet-link):hover { background: color-mix(in srgb, var(--pl-btn, var(--pl-raise)) 82%, var(--pl-hue)); }
 /* A button on a raised panel would vanish into it: there it takes another surface and a lower edge. */
 BODY :is(.card, .panel, .p-box, .option, .goal, .welcome, .toy-guide, #pip-riddle, .ticket-join, .ticket-message, .pp-hero, .pp-section, .pp-game, .guardian, .pass) { --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }
@@ -50,7 +50,7 @@ BODY :is(.season, .now-strip p, .vn-note) { color: var(--pl-quiet); }
 BODY .h-stars { display: none; }
 BODY :is(.h-top, .j-top, .library-head, .codes-head, .office-head, .shop-hello, .home-words, .hero-copy):has(.pl-land) { display: block; width: 100%; max-width: none; }
 /* Small doors and quiet panels: a raised piece of the ground, without an edge */
-BODY :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card, .guardian) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
+BODY :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card, .guardian) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
 BODY .guardian { background: var(--pl-well); }
 BODY :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 
@@ -59,9 +59,9 @@ BODY :is(#board, #book-language, #give-heart, #switch-group, #help, #build butto
 BODY .way-filter label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: -6px; }
 
 /* The dock: dark in every look, gold where you are */
-BODY .pip-sites.pip-sites { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); box-shadow: none; }
+BODY .pip-sites.pip-sites { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-well); box-shadow: none; }
 BODY .pip-sites.pip-sites > :is(a, button) { border-radius: 0; color: var(--pl-word); } BODY .pip-sites.pip-sites > :is(a, button) svg { stroke: var(--pl-hue); }
-BODY :is(.vn-stopbar.vn-stopbar a, .pip-sites.pip-sites > a)[aria-current] { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
+BODY :is(.vn-stopbar.vn-stopbar a, .pip-sites.pip-sites > a)[aria-current] { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
 BODY .pip-sites.pip-sites > a[aria-current] svg { stroke: var(--pl-deep); }
 /* On the DAO's wallet a wide screen marks Wallet alone; a phone, whose bar has no Wallet, marks DAO. */
 @media (min-width: 721px), (max-height: 480px) {
@@ -85,8 +85,8 @@ BODY :is(.foot, .j-foot, .codes-foot, .demo-foot, #foot) { border: 0; background
 }
 
 /* Pip's help and a question are screens of the same place: its ground, its raised pieces, its letters. */
-BODY .pip-help-dialog.pip-help-dialog, BODY dialog#new-circle { --help-card: var(--pl-ground); border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); box-shadow: none; }
-BODY .pip-help-dialog :is(.pip-help-says, .pip-help-game, .pip-help-way) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+BODY .pip-help-dialog.pip-help-dialog, BODY dialog#new-circle { --help-card: var(--pl-ground); border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); box-shadow: none; }
+BODY .pip-help-dialog :is(.pip-help-says, .pip-help-game, .pip-help-way) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
 BODY .pip-help-dialog :is(a, button):is(.pip-help-game, .pip-help-way):hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
 BODY .pip-help-dialog :is(.pip-help-game, .pip-help-way):is(.is-here, .is-later) { background: var(--pl-well); }
 BODY .pip-help-dialog .pip-help-words b { color: var(--pl-word); }
@@ -98,7 +98,7 @@ BODY .pip-help-dialog :is(.pip-help-cells, .pip-help-way-cells) { border-radius:
 BODY .pip-help-dialog .pip-help-close.pip-help-close { border: 0; border-radius: 0; background: #A8324A; color: #FFF; box-shadow: 0 0 0 14px var(--pl-ground); }
 BODY .pip-help-dialog :is(.pip-help-game, .pip-help-way, .pip-help-close):focus-visible, BODY #new-circle button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 BODY #new-circle h2 { font-family: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; font-weight: 400; } BODY #new-circle h2:is(LANGS) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
-BODY #new-circle button { min-height: 52px; border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+BODY #new-circle button { min-height: 52px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 BODY #new-circle #keep-round { background: var(--pl-go); color: var(--pl-deep); } BODY #new-circle #fresh-round { background: #A8324A; color: #FFF; }
 @media (max-width: 720px), (max-height: 480px) { BODY .pip-help-dialog.pip-help-dialog, BODY dialog#new-circle { clip-path: none; } }
 

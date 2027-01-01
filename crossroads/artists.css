@@ -32,8 +32,8 @@
 body.rv.rv[data-page="artists"] :is(.a-shelf, .a-entry) { border-radius: 0; border: 0; box-shadow: none; }
 body.rv.rv[data-page="artists"] .a-shelf { padding: 18px 0 14px; color: var(--pl-word); background: var(--pl-dots) 0 0 / 100% 4px no-repeat; }
 body.rv.rv[data-page="artists"] .a-shelf h3 { color: var(--pl-hue); font-size: 1.5rem; }
-body.rv.rv[data-page="artists"] .a-names li { background: var(--pl-raise); color: var(--pl-word); border-radius: 0; clip-path: var(--pl-steps); padding: 9px 16px; font-size: 1.05rem; }
-body.rv.rv[data-page="artists"] .a-entry { clip-path: var(--pl-steps); }
+body.rv.rv[data-page="artists"] .a-names li { background: var(--pl-raise); color: var(--pl-word); border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); padding: 9px 16px; font-size: 1.05rem; }
+body.rv.rv[data-page="artists"] .a-entry { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 body.rv.rv[data-page="artists"] .a-words { font-family: Nunito, sans-serif; font-weight: 500; }
 /* The name on the notebook's cream paper is ink, whatever colour the page gives its other titles. */
 body.rv.rv[data-place][data-page="artists"] :is(main, .page) .a-entry h2 { color: #2E2416; }

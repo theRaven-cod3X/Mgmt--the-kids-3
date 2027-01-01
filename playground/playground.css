@@ -682,7 +682,7 @@ body.rv.rv .cover { box-shadow: 0 5px 0 var(--rv-shade); }
 .shop .activity-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; height: 100%; padding: 22px 20px 18px; border: 1px solid var(--rv-line); border-radius: 24px; background: var(--rv-card); box-shadow: inset 0 1px var(--rv-rim); color: var(--rv-paper); }
 .shop .activity-card::after { content: none; }
 .shop .activity-card:hover { border-color: var(--tone); background: var(--rv-raise); }
-.shop .activity-card b { margin: 16px 0 6px; font: 850 1.5rem/1.12 var(--rv-title); font-synthesis: var(--rv-title-thick); letter-spacing: 0; }
+.shop .activity-card b { margin: 16px 0 6px; font: 850 1.35rem/1.2 var(--vn-title); letter-spacing: 0; }
 .shop .activity-card small { font-size: 1rem; font-weight: 500; line-height: 1.45; color: var(--rv-muted); }
 .activity-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 18px; color: var(--tone); font-weight: 800; }
 @media (max-width: 1000px) { .activity-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .activity-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
@@ -838,7 +838,7 @@ body.rv.rv .grown { padding: 20px 24px; border: 1px solid var(--rv-line); border
 body.rv.rv .play-intro h1 { font-size: clamp(2.1rem, 3.6vw, 3.2rem); }
 body.rv.rv :is(.welcome, .talk-room, .pip-questions, .place-card) { border: 1px solid var(--rv-line); border-radius: 24px; background: var(--rv-card); box-shadow: inset 0 1px var(--rv-rim); }
 body.rv.rv .place-card:hover { background: var(--rv-raise); }
-body.rv.rv .place-card b { font: 850 1.35rem/1.12 var(--rv-title); font-synthesis: var(--rv-title-thick); }
+body.rv.rv .place-card b { font: 850 1.25rem/1.2 var(--vn-title); }
 body.rv.rv .place-card .place-emoji { border: 0; background: var(--rv-well); }
 body.rv.rv .talk-room h2 { font-size: 1.4rem; }
 body.rv.rv .talk-room .says { margin: 10px 0 0; font-size: 1.06rem; color: var(--rv-paper); }
@@ -858,7 +858,7 @@ body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"])
 body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .play-intro h1 { font-size: clamp(2.8rem, 12.5vw, 5.4rem); line-height: 1; width: 100%; margin: 0; text-align: center; }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .play-intro .vn-note { color: var(--pl-quiet); justify-content: center; margin: 4px 0 0; }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .play-intro .pip-help-ship { position: absolute; inset-inline-end: 12px; top: 200px; display: none; }
-body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .board.board { border: 0; border-radius: 0; background: var(--pl-well); clip-path: var(--pl-steps); padding: 10px; box-sizing: border-box; }
+body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .board.board { border: 0; border-radius: var(--pl-round, 0); background: var(--pl-well); clip-path: var(--pl-steps); padding: 10px; box-sizing: border-box; }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .board .square { border-radius: 0; background: var(--pl-raise); }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .board .square.on { background: var(--pl-hue); }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) main .play-intro.play-intro { padding-inline: 0; }
@@ -868,24 +868,24 @@ body.rv.rv:is([data-page="garden"], [data-page="workshop"]) main > .welcome { ma
 body.rv.rv:is([data-page="garden"], [data-page="workshop"]) .toy-desk .says { text-align: start; margin-inline: 0; }
 body.rv.rv[data-page="garden"] .toy-stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 6px; }
 body.rv.rv[data-page="garden"] .toy-stop { padding-inline: 4px; }
-body.rv.rv[data-page="garden"] canvas.world { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body.rv.rv[data-page="garden"] canvas.world { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); box-shadow: none; }
 body.rv.rv[data-page="workshop"] .toy-stops { display: flex; flex-wrap: nowrap; overflow-x: auto; margin: 4px calc(-1 * var(--pl-pad)) 6px; padding-inline: var(--pl-pad); scrollbar-width: none; }
 body.rv.rv[data-page="workshop"] .toy-stop { flex: none; width: auto; padding-inline: 18px; }
 @media (min-width: 900px) {
   body.rv.rv[data-page="workshop"] .toy-stops { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 }
-body.rv.rv[data-page="ideas"] .window-card { border: 0; border-radius: 0; background: var(--pl-raise); clip-path: var(--pl-steps); }
-body.rv.rv[data-page="ideas"] .idea-kind, body.rv.rv[data-page="ideas"] .sticker-choice { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="ideas"] .window-card { border: 0; border-radius: var(--pl-round, 0); background: var(--pl-raise); clip-path: var(--pl-steps); }
+body.rv.rv[data-page="ideas"] .idea-kind, body.rv.rv[data-page="ideas"] .sticker-choice { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) { background: var(--pl-here); box-shadow: none; }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) .seed-cells { fill: var(--pl-deep); }
-body.rv.rv[data-page="ideas"] .window-read .book-open { min-height: 52px; box-sizing: border-box; padding: 8px 18px 12px; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+body.rv.rv[data-page="ideas"] .window-read .book-open { min-height: 52px; box-sizing: border-box; padding: 8px 18px 12px; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-go); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
 /* By day the squares and the board behind them are nearly the same colour: a deeper line keeps the grid in sight. */
 body.rv.rv.vn-cream[data-page="ideas"] .board.board { background: color-mix(in srgb, var(--pl-rule) 70%, var(--pl-hue)); }
 body.rv.rv.vn-cream[data-page="workshop"] .board.board { background: var(--pl-rule); }
 body.rv.rv.vn-cream:is([data-page="ideas"], [data-page="workshop"]) .board .square:not(.on) { background: var(--pl-press); }
 
 /* ---------- The talk corners: questions as things Pip says (Pip's lands, shell.css) ---------- */
-body.rv.rv[data-page="talk"] :is(.pip-questions, .talk-room) { border: 0; border-radius: 0; box-shadow: none; background: var(--pl-raise); clip-path: var(--pl-steps); }
+body.rv.rv[data-page="talk"] :is(.pip-questions, .talk-room) { border: 0; border-radius: var(--pl-round, 0); box-shadow: none; background: var(--pl-raise); clip-path: var(--pl-steps); }
 body.rv.rv[data-page="talk"] .talk-room .says { color: var(--pl-word); font-weight: 600; font-size: 1.12rem; text-align: start; margin-inline: 0; }
 body.rv.rv[data-page="talk"] .talk-rooms > :nth-child(odd) { margin-inline-end: 28px; }
 body.rv.rv[data-page="talk"] .talk-rooms > :nth-child(even) { margin-inline-start: 28px; background: var(--pl-well); }
@@ -903,16 +903,16 @@ body.rv.rv[data-page="shop"] .shop-window-sky { max-width: 460px; margin: 10px a
 body.rv.rv[data-page="shop"] .shop-free { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 6px 0 0; }
 body.rv.rv[data-page="shop"] .shop-free > .activity-icon { display: none; }
 body.rv.rv[data-page="shop"] .shop-free h2 { font-size: 2.1rem; }
-body.rv.rv[data-page="shop"] .activity-cards { gap: 0; }
-body.rv.rv[data-page="shop"] .activity-card { border: 0; border-radius: 0; box-shadow: none; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; padding: 20px 0 24px; grid-template-columns: 64px minmax(0, 1fr); }
-body.rv.rv[data-page="shop"] .activity-icon { width: 64px; height: 64px; border-radius: 0; clip-path: var(--pl-steps); background: var(--tone); color: var(--pl-deep); }
+body.rv.rv[data-page="shop"] .activity-cards { gap: 12px; }
+body.rv.rv[data-page="shop"] .activity-card { padding: 16px; grid-template-columns: 64px minmax(0, 1fr); }
+body.rv.rv[data-page="shop"] .activity-icon { width: 64px; height: 64px; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--tone); color: var(--pl-deep); }
 @media (min-width: 900px) {
   body.rv.rv[data-page="shop"] .shop-front { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 10px 60px; }
   body.rv.rv[data-page="shop"] .shop-hello { grid-column: 1 / -1; }
   body.rv.rv[data-page="shop"] .shop-window-sky { grid-column: 2; grid-row: 2; width: 100%; }
   body.rv.rv[data-page="shop"] .shop-free { grid-column: 1; grid-row: 2; align-self: center; }
-  body.rv.rv[data-page="shop"] .activity-cards { gap: 32px; }
-  body.rv.rv[data-page="shop"] .activity-card { background: none; }
+  body.rv.rv[data-page="shop"] .activity-cards { gap: 16px; }
+  body.rv.rv[data-page="shop"] .activity-card { padding: 20px; }
 }
 
 /* ---------- The little books and the bookshop (Pip's lands, shell.css) ---------- */
@@ -920,22 +920,22 @@ body.rv.rv[data-page="little-books"] .books { grid-template-columns: repeat(auto
 body.rv.rv[data-page="little-books"] .book { border: 0; border-radius: 0; background: none; box-shadow: none; padding-inline: 8px; }
 body.rv.rv[data-page="little-books"] .books .cover { border-radius: 2px; box-shadow: 0 8px 0 0 var(--pl-rule); }
 body.rv.rv[data-page="bookshop"] h1 { font-size: clamp(2.6rem, 11.5vw, 5.4rem); line-height: 1; text-align: center; text-wrap: balance; margin: 6px 0 0; max-width: none; }
-body.rv.rv[data-page="bookshop"] .way-filter label { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="bookshop"] .way-filter label { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="bookshop"] .way-filter label:has(:checked) { background: var(--pl-here); }
 body.rv.rv[data-page="bookshop"] .jacket { border-radius: 0; border: 0; }
 body.rv.rv[data-page="bookshop"] .library-shelf ul { row-gap: 28px; }
 body.rv.rv[data-page="bookshop"] .shelf-book button[aria-pressed="true"] .jacket { outline-offset: -4px; outline-width: 4px; }
 
 /* ---------- Pip's places on one page (Pip's lands, shell.css) ---------- */
-body.rv.rv[data-page="me"] h1 { font: 400 clamp(2.6rem, 11.5vw, 5rem)/1.02 'Berkshire Swash', Nunito, serif; text-align: center; margin: 14px 0 0; }
+body.rv.rv[data-page="me"] h1 { font-size: clamp(2rem, 6vw, 3.4rem); text-align: center; margin: 14px 0 0; }
 body.rv.rv[data-page="me"] .lead { text-align: center; max-width: 52ch; margin-inline: auto; }
-body.rv.rv[data-page="me"] .place-card { border: 0; border-radius: 0; box-shadow: none; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="me"] .place-card { border: 0; border-radius: var(--pl-round, 0); box-shadow: none; clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="me"] .place-card :is(b, small) { color: var(--pl-word); }
 body.rv.rv[data-page="me"] .place-card small { color: var(--pl-quiet); }
 body.rv.rv[data-page="me"] .place-card:hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
 body.rv.rv[data-page="me"] .place-card:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 body.rv.rv[data-page="me"] .foot a { color: var(--pl-word); }
-body.rv.rv:is([data-page="garden"], [data-page="workshop"]) :is(.welcome, .stickers) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body.rv.rv:is([data-page="garden"], [data-page="workshop"]) :is(.welcome, .stickers) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
 body.rv.rv[data-page="garden"] .stickers { background: var(--pl-well); }
 /* The lesson's little boards and this year's animal wear the garden's own greens. */
 body.rv.rv[data-page="garden"] .mini-board { background: var(--pl-well); border-radius: 0; }
@@ -957,7 +957,7 @@ body.rv.rv[data-place] .place-card::after { border-color: var(--pl-hue); }
 #play { scroll-margin-bottom: 8px; }
 body.rv.rv[data-page="community"] .top { display: block; }
 body.rv.rv[data-page="community"] .top #pip { display: none; }
-body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 
 /* The workshop's lesson on a wide screen keeps a line that is easy to read. */
 @media (min-width: 64rem) {
@@ -971,14 +971,14 @@ body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-ra
 .play-page:has(> [data-screen="play-world"]:not(.vn-away)) > .vn-tabs { order: -1; }
 @media (max-width: 639px) and (orientation: portrait) { body.rv.rv[data-place]:is([data-page="garden"], [data-page="workshop"]) { --pl-sq: 1.9px; } }
 
-/* Square corners for what was still rounded beside them: the cards of the community page, the animal seeds, the twelve
+/* One shape for what stands beside the buttons: the cards of the community page, the animal seeds, the twelve
    stations, the verdict, the notes for grown-ups, the kept worlds, the idea's words and the open book. */
-body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed, .station, .verdict, .grown, .kept-world, .open-book, .open-book .book-facts, .book-steps button, .print-levels li, textarea) { border: 0; border-radius: 0; box-shadow: none; clip-path: var(--pl-steps); }
+body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed, .station, .verdict, .grown, .kept-world, .open-book, .open-book .book-facts, .book-steps button, .print-levels li, textarea) { border: 0; border-radius: var(--pl-round, 0); box-shadow: none; clip-path: var(--pl-steps); }
 body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed:not(.is-year), .station:not([aria-pressed="true"]), .verdict, .grown, .kept-world, .open-book, .print-levels li) { background: var(--pl-raise); color: var(--pl-word); }
 body.rv.rv[data-place][data-place][data-place] :is(.goal, .welcome, .toy-guide) :is(.verdict, .seed:not(:hover)) { background: var(--pl-well); }
 body.rv.rv[data-place] .verdict { padding: 14px 18px; }
 body.rv.rv[data-place] .grown { color: var(--pl-quiet); padding: 14px 18px; }
-body.rv.rv[data-place] .place-card .place-emoji { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); }
+body.rv.rv[data-place] .place-card .place-emoji { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-well); }
 body.rv.rv[data-place] :is(.place-card:not(.activity-card) small, .station:not([aria-pressed="true"]) .station-pip) { color: var(--pl-quiet); }
 body.rv.rv[data-place] .book-steps button { background: var(--pl-btn, var(--pl-well)); color: var(--pl-word); }
 body.rv.rv[data-place] .station { padding: 8px 12px; }
@@ -1003,18 +1003,18 @@ body.rv.rv[data-place] .toy-guide { box-shadow: none; }
 body.rv.rv[data-place] .toy-desk .piece-tray canvas { background: var(--pl-well); }
 /* The shapes are drawn in pale squares, so by day their tiles take the place's deep colour. */
 body.rv.rv.vn-cream[data-place] .toy-desk .piece-tray canvas { background: var(--pl-hue); }
-body.rv.rv[data-place] .play-page .btn.shape svg { border-radius: 0; clip-path: var(--pl-steps); --pl-step: 2px; background: var(--pl-well); fill: var(--pl-hue); }
+body.rv.rv[data-place] .play-page .btn.shape svg { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); --pl-step: 2px; background: var(--pl-well); fill: var(--pl-hue); }
 body.rv.rv[data-place] :is(#station-now, #station-now:hover) { background: var(--pl-well); color: var(--pl-word); }
 body.rv.rv[data-place] #station-now .station-back { color: var(--pl-hue); }
 body.rv.rv[data-place] #goal-title { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
-body.rv.rv[data-place] .turn-18 { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); }
+body.rv.rv[data-place] .turn-18 { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-well); }
 body.rv.rv[data-page="workshop"] #board-map { border-radius: 0; }
 body.rv.rv[data-page="workshop"] .board-window.zoomed { border: 0; border-radius: 0; background: var(--pl-well); }
 body.rv.rv[data-place] .yg-words strong { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
-body.rv.rv[data-place] .postcard-place { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-place] .postcard-place { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-place] .postcard-place canvas { border-radius: 0; }
 body.rv.rv[data-place] .idea-kinds + .season { margin-top: 14px; }
-body.rv.rv .book-sheet .book-shut { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-raise); }
+body.rv.rv .book-sheet .book-shut { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-raise); }
 body.rv.rv .book-sheet .book-shut:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 @media (min-width: 640px) {
   body.rv.rv[data-page="workshop"] .toy-stops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }

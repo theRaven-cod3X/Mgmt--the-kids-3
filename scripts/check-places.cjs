@@ -68,7 +68,7 @@ const pilot = (/** @type {object} */ over, /** @type {string} */ salt) => ({ pas
     const before = await page.evaluate(() => JSON.stringify(localStorage));
     await page.goto('https://malign.io/' + way);
     await page.locator('#m-play').waitFor();
-    assert.deepEqual(await page.locator('.m-windows a.lit b').allTextContents(), ['Game of Life', 'Balanced Family']);
+    assert.deepEqual(await page.locator('.m-island.lit li.lit b').allTextContents(), ['Pip’s garden', 'Balanced Family']);
     assert.equal(await page.locator('.m-tally').textContent(), '2/10');
     await shot(page, 'map');
     await page.goto('https://malign.io/map.html');
@@ -88,7 +88,7 @@ const pilot = (/** @type {object} */ over, /** @type {string} */ salt) => ({ pas
     assert.equal(await page.locator('.tour-screen').count(), 4);
     assert.ok(await page.evaluate(() => /^tour-.*-title$/.test(document.activeElement?.id || '')), 'the reader is at the first place');
     await page.goto('https://malign.io/map.html');
-    assert.equal(await page.locator('.m-windows a.lit').count(), 0);
+    assert.equal(await page.locator('.m-island.lit li.lit').count(), 0);
     assert.equal(await page.locator('#m-pass a').isVisible(), true);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await shot(page, 'map-small');

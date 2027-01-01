@@ -2,7 +2,7 @@
 .little-front .says { margin: 10px 0 4px; text-align: center; }
 .book-art { position: absolute; width: 0; height: 0; }
 .age-pick { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 12px auto 0; }
-.age-pick a { grid-column: span 2; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 6px 2px; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); text-decoration: none; text-align: center; }
+.age-pick a { grid-column: span 2; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 6px 2px; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); text-decoration: none; text-align: center; }
 .age-pick a:nth-child(n+6) { grid-column: span 5; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 10px; min-height: 48px; }
 .age-pick span { font-size: 1.5rem; line-height: 1.1; }
 .age-pick b { font-size: 1.1rem; line-height: 1.15; overflow-wrap: anywhere; }
@@ -20,7 +20,7 @@ body.rv.rv .age-pick a:focus-visible { outline: 3px solid var(--ink); outline-of
 .book-trio b { font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
 .book-trio small { font-size: .85rem; color: var(--soft); margin-block-start: -10px; }
 .book-trio .cover { border-radius: 2px; box-shadow: 0 8px 0 var(--pl-rule); }
-.book-trio a[aria-current] { clip-path: var(--pl-steps); background: var(--pl-raise); }
+.book-trio a[aria-current] { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); }
 .book-trio a[aria-current] b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .22em; text-decoration-color: var(--pl-here); }
 /* Books without a picture of their first page here: a drawing in the books' own blue and rainbow. */
 body.rv.rv .book-trio :is(.cover-AI, .cover-age) { display: grid; place-items: end center; overflow: hidden; background: hsl(222 56% 28%); position: relative; }
@@ -34,7 +34,7 @@ body.rv.rv .book-trio :is(.cover-AI, .cover-age) { display: grid; place-items: e
 .book-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .book-actions label { font-weight: 800; }
 .book-actions .btn { padding-inline: 12px; text-align: center; }
-.book-actions select { flex: 1 1 9rem; min-width: 0; max-width: 100%; min-height: 54px; padding: .35rem 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); font: inherit; font-weight: 750; }
+.book-actions select { flex: 1 1 9rem; min-width: 0; max-width: 100%; min-height: 54px; padding: .35rem 14px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); font: inherit; font-weight: 750; }
 .book-actions .btn { display: inline-flex; flex: 1 1 9rem; justify-content: center; align-items: center; min-height: 54px; }
 #book-size { margin: 12px 0 0; text-align: center; font-size: 1rem; text-wrap: balance; }
 
@@ -43,7 +43,7 @@ body.rv.rv .book-trio :is(.cover-AI, .cover-age) { display: grid; place-items: e
    as hsl() because scripts/themes.mjs gives every hex and rgb() colour a night version. */
 #pip-play { margin-top: 40px; scroll-margin-top: 76px; }
 #pip-play h2 { margin: 0 0 12px; text-align: center; }
-.play-book { --page-ink: hsl(246 40% 14%); max-width: 720px; margin-inline: auto; clip-path: var(--pl-steps); background: hsl(36 60% 98%); color: var(--page-ink); perspective: 1400px; overflow: hidden; }
+.play-book { --page-ink: hsl(246 40% 14%); max-width: 720px; margin-inline: auto; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: hsl(36 60% 98%); color: var(--page-ink); perspective: 1400px; overflow: hidden; }
 .play-strip { display: grid; grid-template-columns: repeat(12, 1fr); height: 14px; background: var(--rainbow); }
 [dir="rtl"] .play-strip { direction: ltr; scale: -1 1; }
 .play-strip i { background: hsl(36 30% 88% / .86); transition: opacity .4s; }
@@ -80,7 +80,7 @@ body.rv.rv .play-ask { margin: 0; color: var(--page-ink); font: 850 clamp(1.3rem
 [dir="rtl"] .play-turn > .btn span { display: inline-block; scale: -1 1; }
 .play-chapters { flex: 1; display: flex; justify-content: center; gap: 2px; }
 .play-chapters button { flex: 0 1 48px; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: var(--soft); font: 800 1.15rem/1 var(--rv-font); cursor: pointer; }
-.play-chapters button[aria-current] { clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
+.play-chapters button[aria-current] { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
 body.rv.rv .play-book :focus-visible { outline: 3px solid var(--page-ink); outline-offset: 3px; }
 body.rv.rv .play-chapters button:focus-visible, body.rv.rv .play-end .btn:focus-visible { outline-offset: -6px; }
 

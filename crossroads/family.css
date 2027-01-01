@@ -209,8 +209,8 @@ body.rv.rv .gift-note { color: var(--rv-paper); }
 body.vn-cream.rv .tag h2 { color: var(--rv-paper); }
 
 /* ---------- Balanced Family (Pip's lands, shell.css) ---------- */
-body.rv.rv[data-page="family"] .share-heart { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
-body.rv.rv[data-page="family"] :is(button, details, summary) { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
+body.rv.rv[data-page="family"] .share-heart { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="family"] :is(button, details, summary) { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); border: 0; }
 body.rv.rv[data-page="family"] .beam .bubble { border-radius: 1em; clip-path: none; }
 body.rv.rv[data-page="family"] details { background: var(--pl-raise); }
 /* "From" and "To" are long words in some languages: Finnish has Keneltä and Kenelle. */

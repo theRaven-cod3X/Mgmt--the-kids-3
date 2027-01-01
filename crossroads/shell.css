@@ -596,7 +596,7 @@ body.rv.rv[data-place] { overflow-x: clip; background: var(--pl-back, var(--pl-g
 .pl-land { position: relative; width: 100vw; height: calc(var(--pl-rows) * var(--pl-sq)); margin-inline: calc(50% - 50vw); pointer-events: none; }
 .pl-land::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(64 * var(--pl-sq)); background: var(--pl-squares); image-rendering: pixelated; }
 .pl-land::after { content: ""; position: absolute; z-index: -1; inset: auto 0 calc(64 * var(--pl-sq) - 1px); height: 1400px; background: var(--pl-sky); }
-.pl-thumb { display: block; flex: none; width: 74px; height: 74px; background: var(--pl-land) 50% 100% / calc(288 * 2.6px) calc(64 * 2.6px); image-rendering: pixelated; clip-path: var(--pl-steps); }
+.pl-thumb { display: block; flex: none; width: 74px; height: 74px; background: var(--pl-land) 50% 100% / calc(288 * 2.6px) calc(64 * 2.6px); image-rendering: pixelated; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 body.rv.rv[data-place] :is(.j-page, main, .page, .frame, header):has(.pl-land) { overflow: visible; }
 body.rv.rv[data-place] h1:has(+ .pl-land), body.rv.rv[data-place] :has(+ .pl-land) h1, body.rv.rv[data-place] .codes-head h1:has(+ .pl-land) { width: 100%; max-width: none; margin: 6px 0 0; color: var(--pl-word); font-size: clamp(min(2.6rem, 15vw), 11.5vw, 5.4rem); line-height: 1; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
 body.rv.rv[data-place] h1:has(+ .pl-land):is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)), body.rv.rv[data-place] :has(+ .pl-land) h1:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-size: clamp(min(2.05rem, 12vw), 9vw, 4rem); line-height: 1.15; }
@@ -604,9 +604,9 @@ body.rv.rv[data-place] h1:has(+ .pl-land):is(:lang(ar), :lang(bn), :lang(el), :l
 @media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-place] h1:has(+ .pl-land), body.rv.rv[data-place] :has(+ .pl-land) h1, body.rv.rv[data-place] .codes-head h1:has(+ .pl-land) { font-size: clamp(1.9rem, 5vw, 2.6rem); } }
 
 /* The way on, and everything else you can press */
-body.rv.rv[data-place] :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start) { min-height: 56px; box-sizing: border-box; padding: 10px 22px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
+body.rv.rv[data-place] :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start) { min-height: 56px; box-sizing: border-box; padding: 10px 22px 14px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
 body.rv.rv[data-place] :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start):hover { background: var(--pl-go-lit); }
-body.rv.rv[data-place] :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
+body.rv.rv[data-place] :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
 body.rv.rv[data-place] :is(.btn:not(.go, .primary, .cancel, .clay, .quit, .next, [aria-pressed="true"]), .toy-stop, .quiet-link):hover { background: color-mix(in srgb, var(--pl-btn, var(--pl-raise)) 82%, var(--pl-hue)); }
 /* A button on a raised panel would vanish into it: there it takes another surface and a lower edge. */
 body.rv.rv[data-place] :is(.card, .panel, .p-box, .option, .goal, .welcome, .toy-guide, #pip-riddle, .ticket-join, .ticket-message, .pp-hero, .pp-section, .pp-game, .guardian, .pass) { --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }
@@ -626,7 +626,7 @@ body.rv.rv[data-place] :is(.season, .now-strip p, .vn-note) { color: var(--pl-qu
 body.rv.rv[data-place] .h-stars { display: none; }
 body.rv.rv[data-place] :is(.h-top, .j-top, .library-head, .codes-head, .office-head, .shop-hello, .home-words, .hero-copy):has(.pl-land) { display: block; width: 100%; max-width: none; }
 /* Small doors and quiet panels: a raised piece of the ground, without an edge */
-body.rv.rv[data-place] :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card, .guardian) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
+body.rv.rv[data-place] :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card, .guardian) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
 body.rv.rv[data-place] .guardian { background: var(--pl-well); }
 body.rv.rv[data-place] :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 
@@ -635,9 +635,9 @@ body.rv.rv[data-place] :is(#board, #book-language, #give-heart, #switch-group, #
 body.rv.rv[data-place] .way-filter label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: -6px; }
 
 /* The dock: dark in every look, gold where you are */
-body.rv.rv[data-place] .pip-sites.pip-sites { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); box-shadow: none; }
+body.rv.rv[data-place] .pip-sites.pip-sites { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-well); box-shadow: none; }
 body.rv.rv[data-place] .pip-sites.pip-sites > :is(a, button) { border-radius: 0; color: var(--pl-word); } body.rv.rv[data-place] .pip-sites.pip-sites > :is(a, button) svg { stroke: var(--pl-hue); }
-body.rv.rv[data-place] :is(.vn-stopbar.vn-stopbar a, .pip-sites.pip-sites > a)[aria-current] { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
+body.rv.rv[data-place] :is(.vn-stopbar.vn-stopbar a, .pip-sites.pip-sites > a)[aria-current] { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
 body.rv.rv[data-place] .pip-sites.pip-sites > a[aria-current] svg { stroke: var(--pl-deep); }
 /* On the DAO's wallet a wide screen marks Wallet alone; a phone, whose bar has no Wallet, marks DAO. */
 @media (min-width: 721px), (max-height: 480px) {
@@ -661,8 +661,8 @@ body.rv.rv[data-place] :is(.foot, .j-foot, .codes-foot, .demo-foot, #foot) { bor
 }
 
 /* Pip's help and a question are screens of the same place: its ground, its raised pieces, its letters. */
-body.rv.rv[data-place] .pip-help-dialog.pip-help-dialog, body.rv.rv[data-place] dialog#new-circle { --help-card: var(--pl-ground); border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); box-shadow: none; }
-body.rv.rv[data-place] .pip-help-dialog :is(.pip-help-says, .pip-help-game, .pip-help-way) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body.rv.rv[data-place] .pip-help-dialog.pip-help-dialog, body.rv.rv[data-place] dialog#new-circle { --help-card: var(--pl-ground); border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); box-shadow: none; }
+body.rv.rv[data-place] .pip-help-dialog :is(.pip-help-says, .pip-help-game, .pip-help-way) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
 body.rv.rv[data-place] .pip-help-dialog :is(a, button):is(.pip-help-game, .pip-help-way):hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
 body.rv.rv[data-place] .pip-help-dialog :is(.pip-help-game, .pip-help-way):is(.is-here, .is-later) { background: var(--pl-well); }
 body.rv.rv[data-place] .pip-help-dialog .pip-help-words b { color: var(--pl-word); }
@@ -674,7 +674,7 @@ body.rv.rv[data-place] .pip-help-dialog :is(.pip-help-cells, .pip-help-way-cells
 body.rv.rv[data-place] .pip-help-dialog .pip-help-close.pip-help-close { border: 0; border-radius: 0; background: #A8324A; color: #FFF; box-shadow: 0 0 0 14px var(--pl-ground); }
 body.rv.rv[data-place] .pip-help-dialog :is(.pip-help-game, .pip-help-way, .pip-help-close):focus-visible, body.rv.rv[data-place] #new-circle button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 body.rv.rv[data-place] #new-circle h2 { font-family: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; font-weight: 400; } body.rv.rv[data-place] #new-circle h2:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
-body.rv.rv[data-place] #new-circle button { min-height: 52px; border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body.rv.rv[data-place] #new-circle button { min-height: 52px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 body.rv.rv[data-place] #new-circle #keep-round { background: var(--pl-go); color: var(--pl-deep); } body.rv.rv[data-place] #new-circle #fresh-round { background: #A8324A; color: #FFF; }
 @media (max-width: 720px), (max-height: 480px) { body.rv.rv[data-place] .pip-help-dialog.pip-help-dialog, body.rv.rv[data-place] dialog#new-circle { clip-path: none; } }
 
@@ -815,12 +815,12 @@ body.rv.rv .vn-status { font-size: .86rem; font-weight: 650; letter-spacing: 0; 
 .vn-stopbar :is(a, button):hover { color: var(--rv-paper); background: var(--rv-raise); }
 .vn-stopbar a[aria-current] { color: var(--rv-ink); background: var(--rv-here); font-weight: 850; }
 body.rv.rv .vn-top :is(.vn-choose, .vn-theme) { display: grid; place-items: center; flex: none; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 0; background: none; color: var(--rv-paper); box-shadow: none; font: 750 .94rem/1.2 var(--rv-font); }
-body.rv.rv .vn-top .vn-choose { clip-path: var(--pl-steps); background: var(--rv-panel); }
+body.rv.rv .vn-top .vn-choose { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-panel); }
 body.rv.rv .vn-top :is(.vn-choose, .vn-theme):focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
 body.rv.rv .vn-top .vn-theme { width: 46px; padding: 0; font-size: 1.1rem; }
-body.rv.rv .vn-top .vn-xmas-toggle[aria-pressed="true"] { clip-path: var(--pl-steps); background: #B3261E; }
+body.rv.rv .vn-top .vn-xmas-toggle[aria-pressed="true"] { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: #B3261E; }
 /* The dock floats over the land's ground, dark in every look. */
-body.rv.rv .vn-hud { inset: auto max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); max-width: 860px; margin-inline: auto; padding: 5px; border: 0; clip-path: var(--pl-steps); background: var(--pl-dock); color: var(--pl-dock-word); }
+body.rv.rv .vn-hud { inset: auto max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); max-width: 860px; margin-inline: auto; padding: 5px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-dock); color: var(--pl-dock-word); }
 body.rv.rv .vn-hud .vn-stopbar :is(a, button):not([aria-current]) { color: var(--pl-dock-word); }
 body.rv.rv .vn-hud .vn-stopbar :is(a, button):not([aria-current]):hover { background: color-mix(in srgb, var(--pl-dock) 80%, var(--pl-dock-word)); }
 .vn-hud .vn-stopbar { flex-direction: row; gap: 2px; min-height: 0; max-width: 620px; padding: 0; margin: 0 auto; border: 0; background: none; }
@@ -852,23 +852,23 @@ body.rv.rv .btn.go { justify-content: center; gap: 10px; text-align: center; }
 body.rv.rv .says { min-height: 0; margin: 10px 0 4px; padding: 0; max-width: 46ch; border: 0; background: none; box-shadow: none; font-size: 1.1rem; line-height: 1.5; font-weight: 600; color: var(--rv-muted); text-wrap: pretty; }
 body.rv.rv .says::before, body.rv.rv .says::after { content: none; }
 body.rv.rv .vn-note { color: var(--rv-muted); }
-body.rv.rv .vn-note .pip-help-ship { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-panel); }
+body.rv.rv .vn-note .pip-help-ship { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-panel); }
 body.rv.rv .season { color: var(--rv-muted); }
 body.rv.rv .j-foot .vn-credits-open { justify-self: start; }
 body.rv.rv .foot { align-items: center; margin-top: 40px; }
 body.rv.rv .foot .sign { color: var(--rv-paper); }
-body.rv.rv :is(.foot, .j-foot) .vn-credits-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-panel); color: var(--rv-paper); font: 750 .95rem/1.2 var(--rv-font); cursor: pointer; }
+body.rv.rv :is(.foot, .j-foot) .vn-credits-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-panel); color: var(--rv-paper); font: 750 .95rem/1.2 var(--rv-font); cursor: pointer; }
 body.rv.rv :is(.foot, .j-foot) .vn-credits-open:hover { background: var(--rv-raise); color: var(--rv-paper); }
 body.rv.rv .vn-view { background: var(--pl-ground); border: 0; border-radius: 0; box-shadow: none; }
-@media (min-width: 641px) { body.rv.rv .vn-view { clip-path: var(--pl-steps); } }
+@media (min-width: 641px) { body.rv.rv .vn-view { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); } }
 body.rv.rv .vn-view-head { background: var(--pl-ground); }
-body.rv.rv .vn-view :is(.vn-places a, .vn-install > :is(button, p), .vn-view-age, .vn-view-close) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-card); box-shadow: none; color: var(--rv-paper); }
+body.rv.rv .vn-view :is(.vn-places a, .vn-install > :is(button, p), .vn-view-age, .vn-view-close) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-card); box-shadow: none; color: var(--rv-paper); }
 body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 body.rv.rv .vn-view :is(.vn-places a, .vn-install > button, .vn-view-age, .vn-view-close):hover { background: var(--rv-raise); }
 body.rv.rv .vn-view :is(.vn-places a, .vn-view-age)[aria-current] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
 body.rv.rv .vn-view .vn-view-age[aria-current] :is(b, small, .vn-view-to) { color: var(--rv-ink); }
 /* Every link has its little picture in a stepped square: dark behind a game's own drawing, pale behind a place's. */
-.vn-stops .vn-game { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font-size: 21px; line-height: 1; background: #1d2449; clip-path: var(--pl-steps); --pl-step: 2px; }
+.vn-stops .vn-game { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font-size: 21px; line-height: 1; background: #1d2449; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); --pl-step: 2px; }
 .vn-stops .vn-game:not(:has(svg)) { background: #B9C0F0; }
 .vn-game svg { width: 30px; height: 30px; }
 @media (max-width: 360px) { .vn-stops .vn-game { width: 32px; height: 32px; font-size: 18px; } .vn-game svg { width: 26px; height: 26px; } }
@@ -900,10 +900,10 @@ body.rv.rv.vn-xmas .toy-stops > .toy-stop:not([aria-pressed="true"], [aria-curre
 .vn-language-dialog { box-sizing: border-box; width: min(736px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0 clamp(14px, 4vw, 24px) 18px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--pl-ground, var(--vn-marble)); color: var(--rv-paper, var(--vn-ink)); font: 700 1.0625rem/1.25 var(--rv-font, 'Nunito', system-ui, sans-serif); }
 .vn-language-dialog::backdrop { background: #0009; }
 .vn-language-dialog .vn-view-head { background: inherit; }
-.vn-language-dialog .vn-view-close { display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-raise, var(--vn-sand)); color: inherit; box-shadow: none; }
+.vn-language-dialog .vn-view-close { display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-raise, var(--vn-sand)); color: inherit; box-shadow: none; }
 .vn-language-dialog .vn-view-close svg { width: 24px; height: 24px; }
 .vn-languages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; }
-.vn-languages button { width: 100%; min-height: 50px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border: 0; clip-path: var(--pl-steps); background: var(--rv-card, var(--vn-sand)); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.vn-languages button { width: 100%; min-height: 50px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--rv-card, var(--vn-sand)); color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .vn-languages button bdi { min-width: 0; overflow-wrap: anywhere; }
 .vn-languages button:hover { background: var(--rv-raise, var(--vn-sand)); }
 .vn-languages button[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
@@ -922,13 +922,13 @@ body.vn-no-grown [data-grown] { display: none !important; }
 }
 
 /* The credits and the opening keep their night sky; their windows and buttons are cut in the same steps as the pages. */
-body.rv.rv :is(.vn-credits button, .vn-intro-skip) { min-height: 50px; border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body.rv.rv :is(.vn-credits button, .vn-intro-skip) { min-height: 50px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 body.rv.rv :is(.vn-credits button, .vn-intro-skip):hover { box-shadow: none; filter: brightness(1.12); }
 body.rv.rv :is(.vn-credits button, .vn-intro-skip):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 body.rv.rv .vn-credits { border: 0; border-radius: 0; box-shadow: none; }
-@media (min-width: 721px) and (min-height: 481px) { body.rv.rv .vn-credits { clip-path: var(--pl-steps); } }
+@media (min-width: 721px) and (min-height: 481px) { body.rv.rv .vn-credits { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); } }
 body.rv.rv :is(.vn-roll-window, .vn-roll-heroes) { border-radius: 0; }
-body.rv.rv .vn-roll-heroes { border: 0; clip-path: var(--pl-steps); }
+body.rv.rv .vn-roll-heroes { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 body.rv.rv .vn-roll-heroes:focus-visible { outline-offset: -6px; }
 /* Capitals in the title letters are hard to read at this size: the roles are in the letters of the text. */
 body.rv.rv .vn-roll .vn-roll-role { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
@@ -943,13 +943,13 @@ body.rv.rv .vn-roll-big:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he)
 .vn-tabs { display: none; }
 .vn-away { display: none !important; }
 .vn-viewed .vn-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(56px, 17%), 1fr)); gap: 6px; margin: 12px 0 16px; scroll-margin-top: calc(var(--vn-top, 62px) + 8px); }
-body.rv.rv .vn-tabs a { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 6px 3px; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font-size: .76rem; line-height: 1.15; text-align: center; text-decoration: none; }
+body.rv.rv .vn-tabs a { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 6px 3px; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font-size: .76rem; line-height: 1.15; text-align: center; text-decoration: none; }
 body.rv.rv .vn-tabs a[data-grown]:is(.vn-no-grown *) { display: none; }
 .vn-tabs span { font-size: 1.3rem; line-height: 1.1; }
 .vn-tabs b { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 body.rv.rv .vn-tabs a[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
 body.rv.rv .vn-tabs a:focus-visible, body.rv.rv .vn-onward:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
-body.rv.rv .vn-onward:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 520px; min-height: 52px; margin: 24px auto; padding: 8px 16px; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); text-decoration: none; }
+body.rv.rv .vn-onward:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 520px; min-height: 52px; margin: 24px auto; padding: 8px 16px; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); text-decoration: none; }
 .vn-onward svg { flex: none; width: 22px; height: 22px; }
 [dir="rtl"] .vn-onward svg { scale: -1 1; }
 .vn-stops > a[aria-current="true"] { box-shadow: inset 0 -4px 0 var(--pl-here); }
@@ -977,6 +977,7 @@ body.rv.vn-xmas { --vn-skyline: url("data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAA
 body.rv[data-place] {
   --vn-radius: 17px;
   --vn-button: 12px;
+  --pl-steps: none; --pl-round: var(--vn-button); /* What you press is round here; only pictures are made of squares (docs/DESIGN.md). */
   --vn-title: var(--rv-font);
   --vn-border: color-mix(in srgb, var(--pl-rule) 70%, var(--pl-raise));
   --vn-highlight: color-mix(in srgb, var(--pl-raise) 87%, var(--pl-hue));
@@ -1049,7 +1050,7 @@ body.rv.rv.vn-xmas[data-place] {
     var(--vn-skyline) center bottom / max(100%, 800px) auto no-repeat var(--pl-ground);
 }
 body.rv.rv.vn-xmas :is(.xmas-snow, .vn-snow) { opacity: .48; }
-body.rv.rv[data-place] :is(main, .page) :is(h1, h2, h3) {
+body.rv.rv[data-place] :is(main, .page, .vn-view, .vn-language-dialog, .pip-help-dialog) :is(h1, h2, h3, .vn-view-title, .pip-help-part) {
   font-family: var(--vn-title);
   font-weight: 850;
   letter-spacing: -.025em;

@@ -10,6 +10,7 @@ dukát), and Pip's sites for every age. Live since 15 December 2026 on one Hosti
 1. `ai/README.md`: the map, then `ai/RULES.md` (never break these), `ai/HANDOVER.md` (decisions and next steps), `ai/SECURITY.md`.
 2. For crypto: `docs/WALLETS.md`, `docs/TOKENOMICS.md`, `docs/BRIDGE.md`, `docs/CHAIN.md`. For privacy: `docs/MANUAL.md` section 5 and `ai/RULES.md`.
 3. For hosting: `meta/hosting/README.md`.
+4. For anything people see on Pip's sites: `docs/DESIGN.md`.
 
 ## Firebase
 For Firebase work, always look for and use the relevant official Firebase agent skills. Install them for

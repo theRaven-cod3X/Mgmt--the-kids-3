@@ -14,13 +14,13 @@ body.rv.rv.flying #landing { padding: 0 0 clamp(16px, 3dvh, 32px); }
 body.vn-cream.flying #landing #message { color: var(--pl-word); }
 #count-cells path { fill: #353E7C; stroke: #14173A; stroke-width: 2px; }
 #count-cells .on { fill: #FFCC73; }
-body.rv.rv #landing button { border: 0; border-radius: 0; clip-path: var(--pl-steps); min-height: 52px; padding: 10px 22px 14px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -5px 0 var(--pl-rule); }
+body.rv.rv #landing button { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); min-height: 52px; padding: 10px 22px 14px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -5px 0 var(--pl-rule); }
 body.rv.rv #landing #skip { background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -5px 0 #C58D39; }
 body.rv.rv #landing #message { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.15 'Berkshire Swash', Nunito, sans-serif; }
 body.rv.rv #landing #message:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 850; }
 
 /* ---------- the ages, cut like every card in Pip's lands ---------- */
-body.rv.rv .path { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--c) 78%, var(--pl-ground)); padding-bottom: 16px; }
+body.rv.rv .path { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--c) 78%, var(--pl-ground)); padding-bottom: 16px; }
 body.rv.rv .path:is(:hover, :focus-visible, .waiting, .chosen) { background: var(--c); color: var(--pl-deep); box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--c) 60%, #14173A); }
 body.rv.rv .path:not(:hover, :focus-visible, .waiting, .chosen) :is(.path-who, .path-place) { color: var(--pl-quiet); }
 body.rv.rv .path:focus-visible { outline-offset: -8px; outline-color: #14173A; }
@@ -39,11 +39,11 @@ body.vn-cream.rv #arcade #screen { background: radial-gradient(ellipse at 82% 50
 #caught { min-width: 3.4em; color: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #arcade .cockpit #passed { min-width: 3em; text-align: end; }
 #arcade .flight-actions { padding: 4px 14px 0; }
-body.rv.rv #arcade .flight-actions :is(a, button) { flex: 0 1 auto; border: 0; border-radius: 0; clip-path: var(--pl-steps); min-height: 48px; padding: 9px 18px 12px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -4px 0 var(--pl-rule); }
+body.rv.rv #arcade .flight-actions :is(a, button) { flex: 0 1 auto; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); min-height: 48px; padding: 9px 18px 12px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -4px 0 var(--pl-rule); }
 body.rv.rv #arcade .flight-actions :is(a, button):hover { background: color-mix(in srgb, var(--pl-raise) 80%, var(--pl-hue)); }
 body.rv.rv #arcade #lanes button { flex: 1; background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -5px 0 #C58D39; }
 body.rv.rv #arcade :is(.flight-actions, .home-words) :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
-#callout { border: 0; border-radius: 0; clip-path: var(--pl-steps); padding: .55em 1.1em .7em; background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -5px 0 #C58D39; }
+#callout { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); padding: .55em 1.1em .7em; background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -5px 0 #C58D39; }
 #arcade .flight-actions [hidden] { display: none; }
 @media (max-width: 620px) {
   body.rv.rv #arcade .flight-actions :is(a, button) { flex: 1 1 28%; padding: 7px 8px 10px; font-size: .88rem; }
@@ -62,7 +62,7 @@ body.rv.rv #arcade :is(.flight-actions, .home-words) :is(a, button):focus-visibl
 #arcade.homing :is(#radio, .flight-actions) { display: none; }
 body.rv.rv.has-shell #arcade:is(.homing, .landed) { background: linear-gradient(var(--pl-sky), var(--pl-dusk) 60%, var(--pl-ground)); color: var(--pl-word); }
 #homecoming { width: min(1180px, 100%); margin: auto; padding: 14px clamp(14px, 3vw, 32px); }
-.home-picture { position: relative; overflow: hidden; width: 100%; max-width: calc(58dvh * 16 / 9); aspect-ratio: 16 / 9; margin: 0 auto; clip-path: var(--pl-steps); background: #101A45; }
+.home-picture { position: relative; overflow: hidden; width: 100%; max-width: calc(58dvh * 16 / 9); aspect-ratio: 16 / 9; margin: 0 auto; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: #101A45; }
 .home-picture > .home-leaving { position: absolute; inset: 0; z-index: 1; }
 .home-words { max-width: 44rem; margin: 18px auto 0; text-align: center; }
 #home-title { margin: 0; font: 400 clamp(1.9rem, 5.4vw, 3.2rem)/1.08 'Berkshire Swash', Nunito, sans-serif; color: var(--pl-word); text-wrap: balance; hyphens: manual; outline: none; }
@@ -73,7 +73,7 @@ body.rv.rv.has-shell #arcade:is(.homing, .landed) { background: linear-gradient(
 .home-steps i { --played: 0; flex: 1; height: 8px; background: linear-gradient(var(--pl-here), var(--pl-here)) 0 0 / calc(var(--played) * 100%) 100% no-repeat var(--pl-raise); }
 [dir=rtl] .home-steps i { background-position: 100% 0; }
 .home-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 19rem; margin: 20px auto 0; }
-body.rv.rv .home-controls button, body.rv.rv .home-doors :is(a, button) { border: 0; border-radius: 0; clip-path: var(--pl-steps); min-height: 48px; padding: 9px 18px 12px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -4px 0 var(--pl-rule); font: 800 1rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
+body.rv.rv .home-controls button, body.rv.rv .home-doors :is(a, button) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); min-height: 48px; padding: 9px 18px 12px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -4px 0 var(--pl-rule); font: 800 1rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
 #home-pause[hidden] ~ #home-skip { grid-column: 1 / -1; }
 body.rv.rv .home-controls button:disabled { opacity: .45; cursor: default; }
 body.rv.rv #home-next, body.rv.rv .home-doors .home-go { background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
@@ -189,4 +189,4 @@ body.rv.rv .home-doors .home-go { min-height: 76px; font-size: clamp(1.2rem, 2vw
 @keyframes hc-door { from { opacity: 0; translate: 0 14px; } }
 
 /* The first tap is a stepped gold piece in the letters of the text, like every other button of the journey. */
-body.rv.rv #callout { border: 0; border-radius: 0; clip-path: var(--pl-steps); font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 850; color: var(--pl-deep); background: var(--pl-here); box-shadow: inset 0 -6px 0 #C58D39; }
+body.rv.rv #callout { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 850; color: var(--pl-deep); background: var(--pl-here); box-shadow: inset 0 -6px 0 #C58D39; }
