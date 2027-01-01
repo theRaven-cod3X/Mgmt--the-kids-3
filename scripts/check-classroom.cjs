@@ -82,15 +82,15 @@ const pagesIn = (/** @type {Buffer} */ pdf) => (pdf.toString('latin1').match(/\/
     old = true;
     const { context, page } = await visit({ viewport: { width: 390, height: 844 }, locale: 'de' });
     const keep = page.locator('#cl-keep'), says = page.locator('#cl-said');
-    const tap = async () => { await keep.click(); await page.waitForFunction(() => !/** @type {HTMLButtonElement} */ (document.getElementById('cl-keep')).disabled); await page.waitForTimeout(150); return says.innerText(); };
+    const tap = async (/** @type {RegExp} */ words) => { await keep.click(); await page.waitForFunction(() => !/** @type {HTMLButtonElement} */ (document.getElementById('cl-keep')).disabled); await says.filter({ hasText: words }).waitFor(); };
     const kept = () => page.evaluate(async () => [!!await caches.match('/classroom.html'), !!await caches.match('/words-de.js')]);
     const no = /^Dieser Browser/, done = /^Fertig/;
-    assert.match(await tap(), no, 'the older copy has no kit');
+    await tap(no); // the older copy has no kit
     old = false;
     broken = true;
-    assert.match(await tap(), no, 'half a copy is no copy');
+    await tap(no); // half a copy is no copy
     broken = false;
-    assert.match(await tap(), done);
+    await tap(done);
     assert.deepEqual(await kept(), [true, true], 'the page and its language');
     await context.close();
   }

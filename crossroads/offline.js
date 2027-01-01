@@ -6,15 +6,20 @@
 import { isMakers } from './navigation.js';
 import { keptPassport } from './passport-store.js';
 
-/** @returns {Promise<boolean>} whether the copy is there */
+/** The one word a page tells the worker. */
+async function tellLanguage() {
+  const { active } = await navigator.serviceWorker.ready, language = document.documentElement.lang;
+  if (language !== 'en') active?.postMessage(language);
+}
+
+/** @returns {Promise<boolean>} whether the worker runs */
 async function start() {
   if (!('serviceWorker' in navigator)) return false;
   try {
     // malign.me/makers/ has a worker of its own. It answers for /de/makers/ too, so its reach is the site; the garden's pages pass it by.
     if (isMakers(location.hostname, location.pathname)) await navigator.serviceWorker.register('/makers/sw.js', { scope: '/', updateViaCache: 'none' });
     else await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
-    const { active } = await navigator.serviceWorker.ready, language = document.documentElement.lang;
-    if (language !== 'en') active?.postMessage(language);
+    await tellLanguage();
     return true;
   } catch { return false; /* a browser that keeps nothing still shows the page */ }
 }
@@ -39,7 +44,7 @@ async function keepThisPage() {
     if (!await caches.match(page)) return false;
     if (language === 'en') return true;
     const words = page.replace(/[^/]*$/, `words-${language}.js`);
-    (await navigator.serviceWorker.ready).active?.postMessage(language);
+    await tellLanguage(); // the new worker has not heard it yet
     for (let tries = 0; tries < 40; tries++) {
       if (await caches.match(words)) return true;
       await new Promise((done) => setTimeout(done, 250));
