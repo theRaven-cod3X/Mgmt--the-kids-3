@@ -2822,5 +2822,14 @@
  "Paint your rocket": "Розфарбуй свою ракету",
  "Choose a flag": "Обери прапорець",
  "No flag": "Без прапорця",
- "Ready to fly": "До польоту готово"
+ "Ready to fly": "До польоту готово",
+ "Choose three places": "Обери три місця",
+ "The others wait on Pip’s map.": "Інші чекають на мапі Піпа.",
+ "Let Pip choose": "Нехай обере Піп",
+ "Let’s go": "Рушаймо",
+ "Places to play": "Місця для гри",
+ "You played here": "Тут уже зіграно",
+ "A place lights up when you play there.": "Місце засвітиться, коли ти там пограєш.",
+ "With a passport, every place you play lights up here.": "З паспортом тут засвітиться кожне місце, де ти граєш.",
+ "Six questions before take-off. No answer is wrong.": "Шість запитань перед стартом. Неправильних відповідей немає."
 }

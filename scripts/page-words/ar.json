@@ -2822,5 +2822,14 @@
  "Paint your rocket": "لوّن صاروخك",
  "Choose a flag": "اختر علمًا",
  "No flag": "بلا علم",
- "Ready to fly": "جاهز للطيران"
+ "Ready to fly": "جاهز للطيران",
+ "Choose three places": "اختر ثلاثة أماكن",
+ "The others wait on Pip’s map.": "الأماكن الأخرى تنتظر على خريطة Pip.",
+ "Let Pip choose": "دع Pip يختار",
+ "Let’s go": "هيا بنا",
+ "Places to play": "أماكن للعب",
+ "You played here": "لعبت هنا",
+ "A place lights up when you play there.": "يضيء المكان عندما تلعب فيه.",
+ "With a passport, every place you play lights up here.": "مع جواز السفر يضيء هنا كل مكان تلعب فيه.",
+ "Six questions before take-off. No answer is wrong.": "ستة أسئلة قبل الإقلاع. لا توجد إجابة خاطئة."
 }

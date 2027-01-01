@@ -2822,5 +2822,14 @@
  "Paint your rocket": "তোমার রকেট রং করো",
  "Choose a flag": "একটা পতাকা বেছে নাও",
  "No flag": "পতাকা নেই",
- "Ready to fly": "ওড়ার জন্য তৈরি"
+ "Ready to fly": "ওড়ার জন্য তৈরি",
+ "Choose three places": "তিনটি জায়গা বেছে নাও",
+ "The others wait on Pip’s map.": "বাকিগুলো Pip-এর মানচিত্রে অপেক্ষা করছে।",
+ "Let Pip choose": "Pip বেছে নিক",
+ "Let’s go": "চলো যাই",
+ "Places to play": "খেলার জায়গা",
+ "You played here": "তুমি এখানে খেলেছ",
+ "A place lights up when you play there.": "তুমি কোথাও খেললে সেই জায়গাটা আলোকিত হয়।",
+ "With a passport, every place you play lights up here.": "পাসপোর্ট থাকলে তুমি যেখানে খেলো, সেই প্রতিটি জায়গা এখানে আলোকিত হয়।",
+ "Six questions before take-off. No answer is wrong.": "উড়ানের আগে ছয়টি প্রশ্ন। কোনো উত্তরই ভুল নয়।"
 }

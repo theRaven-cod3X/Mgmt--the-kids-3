@@ -2822,5 +2822,14 @@
  "Paint your rocket": "ロケットに色をぬろう",
  "Choose a flag": "旗をえらぼう",
  "No flag": "旗なし",
- "Ready to fly": "飛ぶ準備ができた"
+ "Ready to fly": "飛ぶ準備ができた",
+ "Choose three places": "3つの場所をえらぼう",
+ "The others wait on Pip’s map.": "ほかの場所は Pip の地図で待っているよ。",
+ "Let Pip choose": "Pip におまかせ",
+ "Let’s go": "出発！",
+ "Places to play": "あそべる場所",
+ "You played here": "ここであそんだよ",
+ "A place lights up when you play there.": "あそんだ場所に明かりがともるよ。",
+ "With a passport, every place you play lights up here.": "パスポートがあれば、あそんだ場所がここでぜんぶ光るよ。",
+ "Six questions before take-off. No answer is wrong.": "出発前の6つの質問。まちがった答えはないよ。"
 }

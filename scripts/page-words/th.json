@@ -2822,5 +2822,14 @@
  "Paint your rocket": "ระบายสีจรวดของคุณ",
  "Choose a flag": "เลือกธง",
  "No flag": "ไม่มีธง",
- "Ready to fly": "พร้อมบิน"
+ "Ready to fly": "พร้อมบิน",
+ "Choose three places": "เลือกสามสถานที่",
+ "The others wait on Pip’s map.": "ที่เหลือรออยู่บนแผนที่ของ Pip",
+ "Let Pip choose": "ให้ Pip เลือก",
+ "Let’s go": "ไปกันเลย",
+ "Places to play": "ที่เล่นสนุก",
+ "You played here": "คุณเคยเล่นที่นี่แล้ว",
+ "A place lights up when you play there.": "สถานที่จะสว่างขึ้นเมื่อคุณเล่นที่นั่น",
+ "With a passport, every place you play lights up here.": "เมื่อมีหนังสือเดินทาง ทุกที่ที่คุณเล่นจะสว่างขึ้นที่นี่",
+ "Six questions before take-off. No answer is wrong.": "หกคำถามก่อนออกบิน ไม่มีคำตอบไหนผิด"
 }

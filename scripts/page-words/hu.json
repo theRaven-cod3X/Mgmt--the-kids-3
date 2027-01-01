@@ -2822,5 +2822,14 @@
  "Paint your rocket": "Fesd ki a rakétádat",
  "Choose a flag": "Válassz zászlót",
  "No flag": "Zászló nélkül",
- "Ready to fly": "Indulásra kész"
+ "Ready to fly": "Indulásra kész",
+ "Choose three places": "Válassz három helyet",
+ "The others wait on Pip’s map.": "A többi Pip térképén vár.",
+ "Let Pip choose": "Válasszon Pip",
+ "Let’s go": "Indulás",
+ "Places to play": "Játszóhelyek",
+ "You played here": "Itt már játszottál",
+ "A place lights up when you play there.": "Egy hely kigyullad, ha ott játszol.",
+ "With a passport, every place you play lights up here.": "Útlevéllel minden hely kigyullad itt, ahol játszol.",
+ "Six questions before take-off. No answer is wrong.": "Hat kérdés felszállás előtt. Nincs rossz válasz."
 }

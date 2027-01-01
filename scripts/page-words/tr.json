@@ -2822,5 +2822,14 @@
  "Paint your rocket": "Roketini boya",
  "Choose a flag": "Bir bayrak seç",
  "No flag": "Bayraksız",
- "Ready to fly": "Uçuşa hazır"
+ "Ready to fly": "Uçuşa hazır",
+ "Choose three places": "Üç yer seç",
+ "The others wait on Pip’s map.": "Diğerleri Pip’in haritasında bekliyor.",
+ "Let Pip choose": "Pip seçsin",
+ "Let’s go": "Hadi gidelim",
+ "Places to play": "Oyun yerleri",
+ "You played here": "Burada oynadın",
+ "A place lights up when you play there.": "Bir yerde oynadığında orası ışıldar.",
+ "With a passport, every place you play lights up here.": "Pasaportun varsa oynadığın her yer burada ışıldar.",
+ "Six questions before take-off. No answer is wrong.": "Kalkıştan önce altı soru. Hiçbir cevap yanlış değil."
 }

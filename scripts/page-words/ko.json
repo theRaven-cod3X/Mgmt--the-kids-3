@@ -2822,5 +2822,14 @@
  "Paint your rocket": "로켓을 칠해 봐",
  "Choose a flag": "깃발을 골라 봐",
  "No flag": "깃발 없음",
- "Ready to fly": "날 준비 끝"
+ "Ready to fly": "날 준비 끝",
+ "Choose three places": "세 곳을 골라 봐",
+ "The others wait on Pip’s map.": "다른 곳들은 Pip의 지도에서 기다리고 있어.",
+ "Let Pip choose": "Pip이 고르기",
+ "Let’s go": "출발하자",
+ "Places to play": "놀 수 있는 곳",
+ "You played here": "여기서 놀았어",
+ "A place lights up when you play there.": "네가 논 곳에 불이 켜져.",
+ "With a passport, every place you play lights up here.": "여권이 있으면 네가 논 곳마다 여기에 불이 켜져.",
+ "Six questions before take-off. No answer is wrong.": "출발 전 여섯 가지 질문. 틀린 답은 없어."
 }

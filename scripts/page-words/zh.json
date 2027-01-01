@@ -2822,5 +2822,14 @@
  "Paint your rocket": "给你的火箭涂上颜色",
  "Choose a flag": "选一面旗",
  "No flag": "不要旗",
- "Ready to fly": "准备起飞"
+ "Ready to fly": "准备起飞",
+ "Choose three places": "选三个地方",
+ "The others wait on Pip’s map.": "其他地方在 Pip 的地图上等你。",
+ "Let Pip choose": "让 Pip 来选",
+ "Let’s go": "出发吧",
+ "Places to play": "可以玩的地方",
+ "You played here": "你在这里玩过",
+ "A place lights up when you play there.": "你在哪里玩过，哪里就会亮起来。",
+ "With a passport, every place you play lights up here.": "有了护照，你玩过的每个地方都会在这里亮起来。",
+ "Six questions before take-off. No answer is wrong.": "起飞前的六个问题。没有错误的答案。"
 }

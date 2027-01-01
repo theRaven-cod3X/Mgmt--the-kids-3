@@ -2822,5 +2822,14 @@
  "Paint your rocket": "Paka rangi roketi yako",
  "Choose a flag": "Chagua bendera",
  "No flag": "Bila bendera",
- "Ready to fly": "Tayari kuruka"
+ "Ready to fly": "Tayari kuruka",
+ "Choose three places": "Chagua maeneo matatu",
+ "The others wait on Pip’s map.": "Mengine yanasubiri kwenye ramani ya Pip.",
+ "Let Pip choose": "Mwache Pip achague",
+ "Let’s go": "Twende",
+ "Places to play": "Maeneo ya kucheza",
+ "You played here": "Umecheza hapa",
+ "A place lights up when you play there.": "Eneo huwaka unapocheza hapo.",
+ "With a passport, every place you play lights up here.": "Ukiwa na pasipoti, kila eneo unapocheza huwaka hapa.",
+ "Six questions before take-off. No answer is wrong.": "Maswali sita kabla ya kuruka. Hakuna jibu lisilo sahihi."
 }

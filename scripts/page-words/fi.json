@@ -2822,5 +2822,14 @@
  "Paint your rocket": "Maalaa rakettisi",
  "Choose a flag": "Valitse lippu",
  "No flag": "Ei lippua",
- "Ready to fly": "Valmiina lentoon"
+ "Ready to fly": "Valmiina lentoon",
+ "Choose three places": "Valitse kolme paikkaa",
+ "The others wait on Pip’s map.": "Muut odottavat Pipin kartalla.",
+ "Let Pip choose": "Anna Pipin valita",
+ "Let’s go": "Mennään",
+ "Places to play": "Leikkipaikat",
+ "You played here": "Olet leikkinyt täällä",
+ "A place lights up when you play there.": "Paikka syttyy, kun leikit siellä.",
+ "With a passport, every place you play lights up here.": "Passin kanssa jokainen paikka, jossa leikit, syttyy täällä.",
+ "Six questions before take-off. No answer is wrong.": "Kuusi kysymystä ennen lähtöä. Mikään vastaus ei ole väärä."
 }

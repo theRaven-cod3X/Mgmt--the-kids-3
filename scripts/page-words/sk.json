@@ -2822,5 +2822,14 @@
  "Paint your rocket": "Vyfarbi svoju raketu",
  "Choose a flag": "Vyber vlajku",
  "No flag": "Bez vlajky",
- "Ready to fly": "Pripravené na let"
+ "Ready to fly": "Pripravené na let",
+ "Choose three places": "Vyber tri miesta",
+ "The others wait on Pip’s map.": "Ostatné čakajú na Pipovej mape.",
+ "Let Pip choose": "Nech vyberie Pip",
+ "Let’s go": "Ideme na to",
+ "Places to play": "Miesta na hranie",
+ "You played here": "Tu už máš odohrané",
+ "A place lights up when you play there.": "Miesto sa rozsvieti, keď sa tam zahráš.",
+ "With a passport, every place you play lights up here.": "S pasom sa tu rozsvieti každé miesto, kde sa zahráš.",
+ "Six questions before take-off. No answer is wrong.": "Šesť otázok pred štartom. Žiadna odpoveď nie je zlá."
 }

@@ -2822,5 +2822,14 @@
  "Paint your rocket": "موشکت را رنگ کن",
  "Choose a flag": "یک پرچم انتخاب کن",
  "No flag": "بدون پرچم",
- "Ready to fly": "آمادهٔ پرواز"
+ "Ready to fly": "آمادهٔ پرواز",
+ "Choose three places": "سه جا انتخاب کن",
+ "The others wait on Pip’s map.": "بقیه روی نقشهٔ Pip منتظرند.",
+ "Let Pip choose": "بگذار Pip انتخاب کند",
+ "Let’s go": "بزن بریم",
+ "Places to play": "جاهای بازی",
+ "You played here": "اینجا بازی کرده‌ای",
+ "A place lights up when you play there.": "هر جا بازی کنی، روشن می‌شود.",
+ "With a passport, every place you play lights up here.": "با گذرنامه، هر جایی که بازی کنی اینجا روشن می‌شود.",
+ "Six questions before take-off. No answer is wrong.": "شش پرسش پیش از پرواز. هیچ پاسخی غلط نیست."
 }
