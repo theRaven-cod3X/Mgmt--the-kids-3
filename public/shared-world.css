@@ -133,7 +133,7 @@
   .shared-world.sw-larger .sw-shapes .btn { flex-basis: 112px; }
   .shared-world[data-mode="draw"] .sw-side > .sw-lampgoal { order: 5; } .shared-world[data-mode="draw"] .sw-side > .sw-lampgoal.is-first { order: 3; }
   .sw-side > .sw-look { order: 3; }
-  .shared-world:not([data-mode="draw"]) .sw-side > .sw-beep-says { order: 1; } .shared-world[data-mode="draw"] .sw-side > .sw-beep-says { order: 4; } .sw-side > .sw-tune { order: 4; }
+  .shared-world:not([data-mode="draw"]) .sw-side > .sw-beep-says { order: 1; } .shared-world[data-mode="draw"] .sw-side > .sw-beep-says { order: 4; } .sw-sides + .sw-beep-says .sw-face { display: block; } .sw-side > .sw-tune { order: 4; }
   .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); }
   /* While drawing, the explaining lines come after the first screen, so the board keeps its size. */
   .shared-world[data-mode="draw"] .sw-play { min-height: calc(var(--sw-room) + 118px); }
