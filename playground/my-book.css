@@ -1,0 +1,49 @@
+/* Make a little book (my-book.js): the choices, the eight pages, and the one sheet of paper that folds into a book. The pages stay
+   paper in every look, and their colours are hsl() because scripts/themes.mjs gives every hex and rgb() colour a night version. */
+#my-book { scroll-margin-top: 76px; }
+#my-book > :is(h2, .says) { text-align: center; }
+.mb-row { margin: 14px 0; }
+.mb-row > b { display: block; margin-block-end: 6px; }
+.mb-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .mb-choices:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mb-choices .btn { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: 6px 4px; line-height: 1.15; }
+.mb-choices .btn b { max-width: 100%; font-size: .95rem; overflow-wrap: anywhere; }
+.mb-choices span { font-size: 1.5rem; line-height: 1.1; }
+.mb-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 20px 0; padding: 0; list-style: none; }
+.mb-leaf { display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; height: 100%; padding: 8px 8px 12px; border-radius: 4px; background: hsl(36 60% 98%); color: hsl(246 40% 14%); text-align: center; }
+.mb-leaf svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+.mb-leaf p { margin: 0; font-size: 1rem; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
+.mb-title { font-size: 1.25rem; line-height: 1.2; }
+.mb-leaf small { margin-block-start: auto; font-size: .85rem; }
+.mb-line { width: 80%; height: 1.2em; border-block-end: 2px dotted hsl(246 40% 14%); }
+#my-book > .btn.go { display: block; min-width: min(100%, 260px); margin: 0 auto 16px; }
+.mb-how summary { min-height: 44px; display: list-item; align-content: center; font-weight: 800; cursor: pointer; }
+.mb-how li { margin-block-end: 6px; }
+.mb-sheet { display: none; }
+@media (min-width: 760px) { .mb-book { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media print {
+  @page { size: landscape; margin: 0; }
+  html:has(body.mb-prints), body.mb-prints { display: block; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; background: hsl(0 0% 100%) !important; }
+  body.mb-prints::before, body.mb-prints::after { display: none !important; }
+  body.mb-prints > :not(.mb-sheet, main), body.mb-prints > main > :not(.book-art) { display: none !important; }
+  body.mb-prints > main { display: block !important; height: 0; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden; } /* it holds the drawing of Pip */
+  /* Eight pages on one sheet: 1, 8, 7, 6 upside down along the top, 2, 3, 4, 5 below. In a right-to-left language the row
+     runs from the right, and so does the book. */
+  body.mb-prints .mb-sheet { display: block; position: relative; width: 100vw; height: min(99vh, 77vw); overflow: hidden; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body.mb-prints .mb-book { grid-template: repeat(2, 50%) / repeat(4, 25%); gap: 0; height: 100%; margin: 0; }
+  body.mb-prints .mb-page { min-width: 0; min-height: 0; overflow: hidden; outline: 1px dotted hsl(246 10% 70%); }
+  body.mb-prints .mb-page:nth-child(1) { grid-area: 1 / 1; rotate: 180deg; }
+  body.mb-prints .mb-page:nth-child(8) { grid-area: 1 / 2; rotate: 180deg; }
+  body.mb-prints .mb-page:nth-child(7) { grid-area: 1 / 3; rotate: 180deg; }
+  body.mb-prints .mb-page:nth-child(6) { grid-area: 1 / 4; rotate: 180deg; }
+  body.mb-prints .mb-page:nth-child(2) { grid-area: 2 / 1; }
+  body.mb-prints .mb-page:nth-child(3) { grid-area: 2 / 2; }
+  body.mb-prints .mb-page:nth-child(4) { grid-area: 2 / 3; }
+  body.mb-prints .mb-page:nth-child(5) { grid-area: 2 / 4; }
+  /* The line to cut: only between the two pages in the middle. */
+  body.mb-prints .mb-sheet::after { content: ""; position: absolute; inset: calc(50% - 1px) 25% auto; border-top: 2.5px solid hsl(246 40% 14%); }
+  body.mb-prints .mb-leaf { justify-content: flex-start; gap: 2.5mm; padding: 14mm 6mm 6mm; border-radius: 0; background: hsl(0 0% 100%); }
+  body.mb-prints .mb-leaf p { font-size: 11.5pt; line-height: 1.3; }
+  body.mb-prints .mb-title { font-size: 15pt; }
+  body.mb-prints .mb-leaf small { margin-block-start: 0; font-size: 9pt; }
+}

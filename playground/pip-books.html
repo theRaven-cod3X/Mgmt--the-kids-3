@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-riddle.css">
+<link rel="stylesheet" href="my-book.css">
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -51,6 +52,7 @@
   <nav class="vn-tabs" aria-label="On this page">
     <a href="#read"><span aria-hidden="true">📖</span><b>Books</b></a>
     <a href="#pip-play"><span aria-hidden="true">🎮</span><b>Play</b></a>
+    <a href="#my-book" id="my-book-tab" hidden><span aria-hidden="true">✂️</span><b>Make a book</b></a>
     <a href="#book-shelf"><span aria-hidden="true">📚</span><b>All the books</b></a>
     <a href="#for-grown-ups"><span aria-hidden="true">👪</span><b>For grown-ups</b></a>
   </nav>
@@ -100,6 +102,10 @@
       <nav class="play-chapters" id="play-chapters" aria-label="Chapters"></nav>
       <button class="btn go" type="button" id="play-next" aria-label="Next"><span aria-hidden="true">→</span></button>
     </div>
+  </section>
+  <section id="my-book" data-screen="my-book" aria-labelledby="my-book-title" hidden>
+    <h2 id="my-book-title">Make a little book</h2>
+    <p class="says">Pick three things, and Pip tells the story. Print it, fold it, and it is a real book.</p>
   </section>
   <div data-screen="book-shelf">
   <h2 id="book-shelf" tabindex="-1">All the books</h2>
@@ -523,6 +529,7 @@
   </nav>
   <footer class="foot"><span class="sign"><img class="wolf" src="wolf.svg" width="40" height="40" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark"> R.P.T.P 🙏❤️</span></footer>
 </main>
+<script type="module" src="my-book.js"></script>
 <script type="module" src="shell.js"></script>
 <script type="module" src="pip-riddle.js"></script>
 </body>

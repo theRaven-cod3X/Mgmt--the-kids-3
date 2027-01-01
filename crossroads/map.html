@@ -116,6 +116,13 @@
       </nav>
       <p class="season" id="season"></p>
     </div>
+    <div class="m-side">
+    <section class="m-play" id="m-play" aria-labelledby="m-play-title" hidden>
+      <div class="m-head"><h2 id="m-play-title">Places to play</h2><b class="m-tally" translate="no"></b></div>
+      <p class="m-who" id="m-how" hidden>A place lights up when you play there.</p>
+      <p class="m-who" id="m-pass" hidden>With a passport, every place you play lights up here. <a href="passport.html">Make a passport</a></p>
+      <ul class="m-windows"></ul>
+    </section>
     <div class="m-islands">
       <section class="m-island" id="everyone" tabindex="-1" aria-labelledby="everyone-title">
         <div class="m-head">
@@ -210,6 +217,7 @@
         </ol>
       </section>
     </div>
+    </div>
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark">
       <p><span class="sign">R.P.T.P 🙏❤️</span> <a href="./">Back to Mars</a> <a class="m-back" href="#islands">Choose an island <span aria-hidden="true">↑</span></a></p>
@@ -219,5 +227,6 @@
 </div>
 <script type="module" src="shell.js"></script>
 <script type="module" src="map.js"></script>
+<script type="module" src="map-lights.js"></script>
 </body>
 </html>

@@ -131,6 +131,10 @@ test('a passport moves as a locked file: the password opens it, the PIN still gu
   marksKept([4, 7], ['seed'], phone);
   assert.equal(bringPassport(opened, phone), 'kept');
   assert.deepEqual(keptPassport(phone).passport.away, ['garden', 'seed']);
+  worldKept(other(5), phone);
+  worldGone(WORLD, phone);
+  bringPassport(opened, phone);
+  assert.deepEqual(keptPassport(phone).passport.worlds, [other(5), WORLD], 'the file’s picture joins the one that hangs here');
   assert.equal(keptPilots(phone).pilots.length, 1);
   for (let i = 10; i < 15; i++) keepPassport(passport({ name: [i, i] }), lock(i), phone, { add: true });
   assert.equal(bringPassport({ ...opened, ...lock(99) }, phone), 'full');

@@ -86,15 +86,21 @@ async function land(page, skip = false) {
 async function tour(page, age) {
   const young = age === 'kids' || age === 'teens';
   const ids = ['life', 'games', 'beat', 'family', 'quiz', 'journey', 'shop', 'books', 'heroes', ...(young ? [] : ['dao']), 'music', 'end'];
-  assert.deepEqual(await page.locator('.tour-screen').evaluateAll(all => all.map(el => el.id.slice(5))), ids);
+  const screens = () => page.locator('.tour-screen').evaluateAll(all => all.map(el => el.id.slice(5)));
+  assert.deepEqual(await screens(), ['choose', 'end']);
+  assert.equal(await page.locator('.tour-tile').count(), ids.length - 1);
   if (young) assert.equal(await page.locator('#arcade a').evaluateAll(all => all.filter(a => /gameoflife/.test(a.href)).length), 0, 'no way to the adults’ game');
   assert.equal(await page.locator('#tour-end .tour-life a[href^="bazi.html"]').count(), 1, 'Pip offers the Journey of Life to every age');
   await page.locator('#onward').press('Enter');
-  await page.locator('#tour-life-title:focus').waitFor();
+  await page.locator('#tour-choose-title:focus').waitFor();
+  for (const place of [3, 4, 1]) await page.locator('.tour-tile').nth(place).press('Enter');
+  await page.locator('.tour-choose .go').press('Enter');
+  await page.locator('#tour-family-title:focus').waitFor();
+  assert.deepEqual(await screens(), ['family', 'quiz', 'games', 'end']);
   const count = page.locator('.tour-count span');
-  assert.equal(await count.textContent(), '0/' + (ids.length - 1));
+  assert.equal(await count.textContent(), '0/3');
   await page.locator('#tour-family .tour-toy button').first().press('Enter');
-  assert.equal(await count.textContent(), '1/' + (ids.length - 1));
+  assert.equal(await count.textContent(), '1/3');
   // The whole quiz: a chapter of seven, then back to the chapters.
   await page.locator('#tour-quiz .quiz-chapters button').nth(2).press('Enter');
   for (let i = 0; i < 7; i++) {
