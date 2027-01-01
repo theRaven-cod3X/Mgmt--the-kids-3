@@ -16,4 +16,6 @@ const menu = () => {
   open.className = 'btn'; open.href = '#' + practice; open.textContent = own.textContent;
   return [open];
 };
-place.append(sharedWorld({ view, calm, menu, shelf: planetShelf }).el);
+// The animal of the passport that came with the boarding pass (shell.js) is one more pattern to draw with.
+const animal = /^(?:\d|1[01])$/.test(document.body.dataset.pilot || '') ? Number(document.body.dataset.pilot) : null;
+place.append(sharedWorld({ view, calm, menu, animal, shelf: planetShelf }).el);
