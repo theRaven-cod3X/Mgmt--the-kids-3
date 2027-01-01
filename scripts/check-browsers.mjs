@@ -18,8 +18,9 @@ const driver = process.env.WEBDRIVER || 'http://127.0.0.1:4444', PRESSES = Numbe
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
   '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.avif': 'image/avif', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.pdf': 'application/pdf' };
 const policy = readFileSync(join(root, 'deploy/vps-setup.sh'), 'utf8').match(/header @page Content-Security-Policy "([^"]+)"/)?.[1] ?? '';
-/** What the page tells us: its own errors, gathered before its first script runs. */
-const LISTENER = `(() => { const all = window.wrongs = []; const say = (x) => { if (all.length < 20) all.push(String(x).slice(0, 300)); };
+/** What the page tells us: its own errors, gathered before its first script runs. Two notices of the browser's own are left out:
+ * a size measured again in the next frame, and a page's entrance cut short. */
+const LISTENER = `(() => { const all = window.wrongs = []; const say = (x) => { if (!/ResizeObserver loop|view ?transition/i.test(x) && all.length < 20) all.push(String(x).slice(0, 300)); };
 addEventListener('error', (e) => say(e.message ? e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno : 'not loaded: ' + (e.target.src || e.target.href)), true);
 addEventListener('unhandledrejection', (e) => say('unhandled: ' + (e.reason?.stack ? e.reason + ' ' + e.reason.stack.split('\\n')[0] : e.reason)));
 addEventListener('securitypolicyviolation', (e) => say('blocked: ' + e.violatedDirective + ' ' + e.blockedURI));
@@ -110,7 +111,8 @@ for (const [width, height] of process.env.PRESSES === 'none' ? [] : [[390, 844],
   }
   await one.close().catch(() => {});
 }
-// Three things played from start to end: the candles of the party, a whole passport, and the quiz with the flight to the landing.
+// Four things played from start to end: the candles of the party, a whole passport, the quiz with the flight to the landing, and
+// the passport's cabin: a picture from the garden is hung, the lanterns light up, and the locked file for a new phone opens again.
 const HELP = `const see = async (what, n = 0) => { for (const end = Date.now() + 9000; Date.now() < end; await new Promise((f) => setTimeout(f, 40))) { const one = [...document.querySelectorAll(what)].filter((x) => x.getClientRects().length && !x.disabled)[n]; if (one) return one; } throw new Error('never there: ' + what); };
 const press = async (what, n) => { const one = await see(what, n); one.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); await new Promise((f) => setTimeout(f, 120)); return one; };
 const fill = async (what, text) => { const one = await see(what); one.value = text; one.dispatchEvent(new Event('input', { bubbles: true })); one.dispatchEvent(new Event('change', { bubbles: true })); };`;
@@ -125,13 +127,22 @@ const PLAYS = {
     await see('#passport-panel .pass-book'); if (!localStorage.getItem('pip.passport')) throw new Error('no passport kept'); return animal;`],
   'quiz and landing': ['malign.io/#kids', `await press('#paths [data-key=kids]'); for (let i = 0; i < 6; i++) { await press('#check .quiz-options button', (5 - i % 3) % 3); await press('#check .quiz-next'); } const end = (await see('#check .quiz-line [aria-current] b')).textContent; if (end !== 'Maligned') throw new Error('the smiley stands at ' + end);
     await press('#skip-check'); for (let i = 0; i < 40 && !document.querySelector('#tour-end')?.getClientRects().length; i++) { for (const id of ['open-stop', 'home-skip']) { const b = document.getElementById(id); if (b?.getClientRects().length) b.click(); } await new Promise((f) => setTimeout(f, 300)); } await see('.tour-tile'); return end + ', ' + document.querySelectorAll('.tour-tile').length + ' games';`],
+  'cabin': ['malign.io/passport.html#hang-' + '0'.repeat(60) + '1f3c', `await see('#passport input.pin'); if (!document.body.innerText.includes('Your picture hangs in the cabin now.')) throw new Error('the picture is not hung');
+    await fill('#passport input.pin', '4821'); await press('#passport button.go'); await see('.cb-room'); const lit = document.querySelectorAll('.cb-lamp.lit').length; if (document.querySelectorAll('.cb-lamp').length !== 12 || lit < 1) throw new Error('lanterns: ' + lit);
+    const made = []; const keep = URL.createObjectURL; URL.createObjectURL = (blob) => { made.push(blob); return keep.call(URL, blob); }; HTMLAnchorElement.prototype.click = () => {};
+    const button = async (text) => { for (let i = 0; i < 200; i++) { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === text && x.getClientRects().length); if (b) return b; await new Promise((f) => setTimeout(f, 40)); } throw new Error('no button: ' + text); };
+    (await button('Move to a new phone')).click(); await see('.pp-field input', 1); document.querySelectorAll('.pp-field input').forEach((one) => { one.value = 'blue river stone'; one.dispatchEvent(new Event('input', { bubbles: true })); });
+    (await button('Save the locked file')).click(); for (let i = 0; i < 200 && !made.length; i++) await new Promise((f) => setTimeout(f, 50)); if (!made.length) throw new Error('no locked file');
+    const text = await made[0].text(); if (/kids|worlds|stamps/.test(text)) throw new Error('the file is not locked'); const { fromFile } = await import('/passport-move.js'); if (await fromFile(text, 'wrong password') || (await fromFile(text, 'blue river stone'))?.passport.age !== 'kids') throw new Error('the file does not open as it should'); return lit + ' lanterns lit, a locked file of ' + text.length + ' letters';`,
+    `const core = await import('/passport-core.js'), store = await import('/passport-store.js'); localStorage.clear(); store.keepAge('kids'); store.keepPassport({ ...core.newPassport({ lang: 'en', age: 'kids', name: [4, 7], animal: 4, element: 'water' }), stamps: ['pilot', 'builder'] }, await core.lockFor('4821'));`],
 };
-for (const [name, [page, steps]] of only ? [] : Object.entries(PLAYS)) {
+for (const [name, [page, steps, before]] of only ? [] : Object.entries(PLAYS)) {
   const one = await open();
   try {
     await one.size(390, 844);
     await one.go('https://malign.io/heroes.html');
-    if (name !== 'passport') await one.run("localStorage.setItem('pip.age', 'kids');"); // the passport asks for it
+    if (name !== 'passport' && !before) await one.run("localStorage.setItem('pip.age', 'kids');"); // the passport asks for it
+    if (before) { await one.go('https://malign.io/map.html'); await one.run(before); }
     await one.go(`https://${page}`);
     const said = await one.run(`${HELP} const said = await (async () => { ${steps} })(); if (window.wrongs.length) throw new Error(window.wrongs.join(' | ')); return 'played: ' + said;`);
     if (!String(said).startsWith('played: ')) throw new Error(said);
