@@ -84,7 +84,7 @@ if (typeof document !== 'undefined' && document.getElementById('bedtime')) {
     document.body.append(dialog);
     // The player and the heart round fall silent first.
     for (const other of ['pip-round-start', 'pip-overlay-open']) document.dispatchEvent(new Event(other));
-    try { sound = new AudioContext(); void sound.resume(); } catch { /* without sound the world still goes to sleep */ }
+    try { sound = new AudioContext(); sound.resume().catch(() => {}); } catch { /* without sound the world still goes to sleep */ }
     dialog.showModal();
     next();
   }
