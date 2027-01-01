@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../crossroads/', import.meta.url), WORKER = new URL('sw.js', ROOT);
 /** The passport, and the pages where its stamps and hidden stars are earned. Never a page for grown-ups only. */
-export const PAGES = ['index.html', 'passport.html', 'bazi.html', 'family.html', 'heroes.html', 'map.html', 'music.html', 'party.html', 'roadmap.html', 'passport-trip.html'];
+export const PAGES = ['index.html', 'passport.html', 'bazi.html', 'family.html', 'game-night.html', 'classroom.html', 'heroes.html', 'map.html', 'music.html', 'party.html', 'roadmap.html', 'passport-trip.html'];
 /** The pages that live on malign.me/makers/, where the same worker keeps them. malign.io keeps them only until it forwards them. */
 export const HOME_PAGES = ['passport.html', 'bazi.html', 'heroes.html', 'music.html', 'artists.html', 'passport-trip.html'];
 

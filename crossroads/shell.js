@@ -59,6 +59,8 @@ function currentStop() {
   if (page === '/party.html') return ['Pip’s birthday party', 'https://malign.io/party.html', '🎂'];
   if (page === '/rooftop.html') return ['Pip’s rooftop', 'https://malign.io/rooftop.html', '🌇'];
   if (family) return ['Balanced Family', FAMILY, '💞'];
+  if (page === '/game-night.html') return ['Family game night', 'https://malign.io/game-night.html', '🎲'];
+  if (page === '/classroom.html') return ['Pip in the classroom', 'https://malign.io/classroom.html', '🏫'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.me/makers/muses.html', '✨'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', GALLERY, '⭐'];
@@ -214,6 +216,11 @@ themeButton.addEventListener('click', () => {
 });
 xmasButton.addEventListener('click', () => { keepXmas(!xmas); paint(saved() === 'cream'); });
 cls.add('has-shell');
+// Read it to me (read-aloud.js). A script of its own: a server whose list does not name the file yet loses that button alone.
+const reads = document.createElement('script');
+reads.type = 'module';
+reads.src = 'read-aloud.js';
+document.head.append(reads);
 // The passport button: a way to the passport page. On malign.io and in its home on malign.me, where the passport is kept, passport-menu.js takes it
 // over: it shows the pilot's animal and opens the passport with its stamps in place.
 const avatarButton = el('a', { class: 'vn-theme vn-avatar', href: PASSPORT, 'aria-label': 'Passport', 'data-tip': 'Passport' }, [el('span', { 'aria-hidden': 'true' }, ['🪪'])]);

@@ -619,6 +619,12 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `check-passport-games.cjs` plays the whole way: a mark, a picture, the lanterns, the file on a second device. It must serve malign.me too, because the garden asks there for older worlds.
 - Open: the owner's yes to the new sentences, native readers for 34 languages, Safari, Firefox, real phones and a real buzz.
 
+## Read it to me, game night and the classroom kit (31 Dec 2026)
+- `read-aloud.js` is a script tag of its own in both shells, so an older server list loses only the button. It moves into an open dialog and into the tour's own bar.
+- Look at them: `check-read-aloud.cjs` (a pretend voice), `check-game-night.cjs`, `check-classroom.cjs` (makes the PDFs and opens the kept copy offline), each with a folder for pictures.
+- Two stops of an island on the map may not share a picture: `pl-thumb-far` gives the other half of the same landscape.
+- Open: the owner's yes to the 110 sentences, native readers for 34 languages, a teacher who tries the kit, real voices on real phones, Safari and Firefox.
+
 ## More ways to play (31 Dec 2026)
 - `hunt.js` and `friend-puzzle.js` are scripts of their own, and their sections stay `hidden` until they run: the server's file lists change only when `deploy/vps-setup.sh` is run by hand, and without the new files the rest of the page must still work.
 - Colours fixed on purpose (printed cards, puzzle squares) live in `youth-arcade.css`: `scripts/themes.mjs` recolours everything in `playground.css`.

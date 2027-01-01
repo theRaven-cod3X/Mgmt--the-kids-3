@@ -1529,7 +1529,8 @@
   "playground/kids.html",
   "playground/pip-riddle.js",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/game-night.js"
  ],
  "Mars to Earth": [
   "crossroads/index.html",
@@ -2560,7 +2561,8 @@
   "playground/kids.js",
   "playground/season.js",
   "playground/shell.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/game-night.js"
  ],
  "Slower practice": [
   "crossroads/beat.js",
@@ -3404,7 +3406,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/stations.js",
-  "playground/my-book.js"
+  "playground/my-book.js",
+  "crossroads/night-games.js"
  ],
  "Rabbit": [
   "crossroads/bazi-signs.js",
@@ -3416,7 +3419,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/stations.js",
-  "playground/my-book.js"
+  "playground/my-book.js",
+  "crossroads/night-games.js"
  ],
  "Dragon": [
   "crossroads/bazi-signs.js",
@@ -3461,7 +3465,8 @@
   "playground/animals.js",
   "playground/season.js",
   "playground/shell.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/night-games.js"
  ],
  "Goat": [
   "crossroads/bazi-signs.js",
@@ -3491,7 +3496,8 @@
   "playground/ideas.html",
   "playground/season.js",
   "playground/stations.js",
-  "playground/my-book.js"
+  "playground/my-book.js",
+  "crossroads/night-games.js"
  ],
  "Rooster": [
   "crossroads/bazi-signs.js",
@@ -3513,7 +3519,8 @@
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
   "playground/ideas.html",
-  "playground/my-book.js"
+  "playground/my-book.js",
+  "crossroads/night-games.js"
  ],
  "Pig": [
   "crossroads/bazi-signs.js",
@@ -3521,7 +3528,8 @@
   "crossroads/passport.js",
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/night-games.js"
  ],
  "Which zodiac animal are you?": [
   "crossroads/roadmap.html",
@@ -3675,7 +3683,8 @@
  ],
  "Goal": [
   "crossroads/journey.js",
-  "crossroads/roadmap.html"
+  "crossroads/roadmap.html",
+  "crossroads/classroom.html"
  ],
  "Say in one sentence what the game is: draw two patterns, prophesy whether life goes on, and let Conway’s rules decide.": [
   "crossroads/roadmap.html",
@@ -5252,7 +5261,8 @@
   "playground/kids.html",
   "playground/life-toy.js",
   "playground/shell.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/classroom.js"
  ],
  "Four friends. They never move.": [
   "playground/kids.html",
@@ -5264,7 +5274,8 @@
   "playground/life-toy.js",
   "playground/teens.html",
   "playground/teens.js",
-  "playground/welcome.js"
+  "playground/welcome.js",
+  "crossroads/classroom.js"
  ],
  "Three in a row. It flips, and flips back.": [
   "playground/kids.html",
@@ -5275,7 +5286,8 @@
   "crossroads/rocket-paint.js",
   "playground/kids.html",
   "playground/life-toy.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/classroom.js"
  ],
  "Five squares that walk across the board.": [
   "playground/kids.html",
@@ -7305,7 +7317,8 @@
   "crossroads/questions.js"
  ],
  "Ask a grown-up first": [
-  "crossroads/questions.js"
+  "crossroads/questions.js",
+  "crossroads/classroom.html"
  ],
  "Close the game": [
   "crossroads/questions.js"
@@ -7779,13 +7792,15 @@
  "Red": [
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/classroom.html"
  ],
  "Green": [
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js",
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "crossroads/classroom.html"
  ],
  "Blue": [
   "crossroads/passport.js",
@@ -8150,7 +8165,10 @@
   "playground/pip-riddle.js"
  ],
  "Read it to me": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "crossroads/read-aloud.js",
+  "playground/read-aloud.js",
+  "shop-adults/catalogue.html"
  ],
  "That was fun! More books are waiting for you.": [
   "playground/pip-riddle.js"
@@ -10250,7 +10268,8 @@
   "crossroads/home-print.js"
  ],
  "Save our picture": [
-  "crossroads/home-print.js"
+  "crossroads/home-print.js",
+  "crossroads/game-night.js"
  ],
  "The picture you save has no names and no animals.": [
   "crossroads/home-print.js"
@@ -11123,6 +11142,355 @@
  ],
  "You made this book. Read it to somebody you like.": [
   "playground/my-book.js"
+ ],
+ "Pip in the classroom · PIP the Bot LLM": [
+  "crossroads/classroom.html"
+ ],
+ "Pip in the classroom": [
+  "crossroads/classroom.html",
+  "crossroads/map.html",
+  "crossroads/shell.js",
+  "playground/shell.js",
+  "shop-adults/catalogue.html"
+ ],
+ "Five lessons of 20 minutes, for a teacher and a class. No pupil names, no accounts and nothing to buy.": [
+  "crossroads/classroom.html"
+ ],
+ "Before you start": [
+  "crossroads/classroom.html"
+ ],
+ "The lessons suit pupils of about 7 to 12. You need the printed pages, pencils and scissors. A screen helps, but every lesson works without one.": [
+  "crossroads/classroom.html"
+ ],
+ "Never type a pupil’s name, photo or voice into a game or an AI. Use animals or table numbers.": [
+  "crossroads/classroom.html"
+ ],
+ "No internet in the classroom? Print the pages, or keep them on this device beforehand.": [
+  "crossroads/classroom.html"
+ ],
+ "Print the whole kit": [
+  "crossroads/classroom.html"
+ ],
+ "Keep it on this device": [
+  "crossroads/classroom.html"
+ ],
+ "Wake the square": [
+  "crossroads/classroom.html",
+  "crossroads/night-games.js"
+ ],
+ "Pupils find out that simple rules can make surprising pictures.": [
+  "crossroads/classroom.html"
+ ],
+ "You need": [
+  "crossroads/classroom.html"
+ ],
+ "One sheet for every two pupils": [
+  "crossroads/classroom.html"
+ ],
+ "5 minutes": [
+  "crossroads/classroom.html"
+ ],
+ "Nine pupils stand in a square, three by three. Some raise a hand: they are awake. The pupil in the middle counts the raised hands around.": [
+  "crossroads/classroom.html"
+ ],
+ "10 minutes": [
+  "crossroads/classroom.html"
+ ],
+ "Explain the rule. An awake square stays awake with two or three friends. A sleeping square wakes up with exactly three. Pairs solve the sheet.": [
+  "crossroads/classroom.html"
+ ],
+ "Compare the answers. Where two pairs disagree, count the friends together.": [
+  "crossroads/classroom.html"
+ ],
+ "To talk about": [
+  "crossroads/classroom.html"
+ ],
+ "Who decides what the picture becomes: the squares, the rule or you?": [
+  "crossroads/classroom.html"
+ ],
+ "Print this lesson": [
+  "crossroads/classroom.html"
+ ],
+ "Which sleeping squares wake up? Count the bright friends around each one, corners too, and mark it with a cross.": [
+  "crossroads/classroom.html"
+ ],
+ "Patterns that stay, blink and walk": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils predict a step, check it and correct themselves.": [
+  "crossroads/classroom.html"
+ ],
+ "Draw a line of three squares on the board. Everybody guesses what it becomes, then you count it together.": [
+  "crossroads/classroom.html"
+ ],
+ "Pairs draw the next step of each pattern. One counts the friends, the other draws, then they swap.": [
+  "crossroads/classroom.html"
+ ],
+ "Let the walking pattern go one more step. If you have a screen, try the same patterns in Pip’s garden.": [
+  "crossroads/classroom.html"
+ ],
+ "Was your first guess right? What helped you to find a mistake?": [
+  "crossroads/classroom.html"
+ ],
+ "Draw what each pattern looks like after one step.": [
+  "crossroads/classroom.html"
+ ],
+ "A robot that guesses": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils know that an AI makes guesses from what people wrote, and that it can be wrong.": [
+  "crossroads/classroom.html"
+ ],
+ "One set of cards for every group": [
+  "crossroads/classroom.html"
+ ],
+ "Say: I am an AI, finish my sentence. The cat sits on the… Collect the answers. Everybody guessed from sentences they had heard before.": [
+  "crossroads/classroom.html"
+ ],
+ "Groups cut out the cards and sort them: ask a person, ask an AI and check, or ask both. There is more than one good answer.": [
+  "crossroads/classroom.html"
+ ],
+ "Each group shows one card that was hard to place and says why.": [
+  "crossroads/classroom.html"
+ ],
+ "How can you check what an AI tells you?": [
+  "crossroads/classroom.html"
+ ],
+ "Ask a person": [
+  "crossroads/classroom.html"
+ ],
+ "Ask an AI and check": [
+  "crossroads/classroom.html"
+ ],
+ "Ask both": [
+  "crossroads/classroom.html"
+ ],
+ "What is the longest river in the world?": [
+  "crossroads/classroom.html"
+ ],
+ "Is my friend sad today?": [
+  "crossroads/classroom.html"
+ ],
+ "Write a funny poem about a cat.": [
+  "crossroads/classroom.html"
+ ],
+ "My tummy hurts. What should I do?": [
+  "crossroads/classroom.html"
+ ],
+ "What does a whale eat?": [
+  "crossroads/classroom.html"
+ ],
+ "Is this photo real?": [
+  "crossroads/classroom.html"
+ ],
+ "What stays private": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils can say what never belongs on the internet without a grown-up.": [
+  "crossroads/classroom.html"
+ ],
+ "Ask: who may know your favourite colour? Who may know where you live? Show it with your arms: wide open for everybody, close to you for people you trust.": [
+  "crossroads/classroom.html"
+ ],
+ "Groups sort the cards: fine to share, keep it private, or ask a grown-up first.": [
+  "crossroads/classroom.html"
+ ],
+ "Practise one sentence together: No, I will ask a grown-up first. Say it quietly, loudly and like a robot.": [
+  "crossroads/classroom.html"
+ ],
+ "Whom would you tell if somebody online asked you a strange question?": [
+  "crossroads/classroom.html"
+ ],
+ "Fine to share": [
+  "crossroads/classroom.html"
+ ],
+ "Keep it private": [
+  "crossroads/classroom.html"
+ ],
+ "My favourite colour": [
+  "crossroads/classroom.html"
+ ],
+ "My home address": [
+  "crossroads/classroom.html"
+ ],
+ "A drawing of a dragon": [
+  "crossroads/classroom.html"
+ ],
+ "A photo of my friend": [
+  "crossroads/classroom.html"
+ ],
+ "My password": [
+  "crossroads/classroom.html"
+ ],
+ "The name of my school": [
+  "crossroads/classroom.html"
+ ],
+ "One picture together": [
+  "crossroads/classroom.html"
+ ],
+ "Pupils see that a big picture needs everybody’s part.": [
+  "crossroads/classroom.html"
+ ],
+ "The six pieces of the sheet and coloured pencils": [
+  "crossroads/classroom.html"
+ ],
+ "Make six groups. Each gets one piece and does not know what the whole picture will be.": [
+  "crossroads/classroom.html"
+ ],
+ "Groups colour their squares by number. Whoever finishes early helps another group.": [
+  "crossroads/classroom.html"
+ ],
+ "Put the pieces together on the wall, from A to F. The class finds a title for the picture.": [
+  "crossroads/classroom.html"
+ ],
+ "What would be missing without your piece?": [
+  "crossroads/classroom.html"
+ ],
+ "Colour each square by its number.": [
+  "crossroads/classroom.html"
+ ],
+ "Dark blue": [
+  "crossroads/classroom.html"
+ ],
+ "White": [
+  "crossroads/classroom.html"
+ ],
+ "Yellow": [
+  "crossroads/classroom.html"
+ ],
+ "Brown": [
+  "crossroads/classroom.html"
+ ],
+ "Answers for the teacher": [
+  "crossroads/classroom.html"
+ ],
+ "Sheet 1: the squares with a cross wake up. Sheet 2: each pattern after one step.": [
+  "crossroads/classroom.html"
+ ],
+ "Most cards have more than one good answer. But a tummy ache needs a person, and an address, a password and the name of the school stay private.": [
+  "crossroads/classroom.html"
+ ],
+ "Family game night · PIP the Bot LLM": [
+  "crossroads/game-night.html"
+ ],
+ "Family game night": [
+  "crossroads/game-night.html",
+  "crossroads/map.html",
+  "crossroads/family.html",
+  "crossroads/shell.js",
+  "playground/shell.js",
+  "shop-adults/catalogue.html"
+ ],
+ "Three short games, one phone and one picture that you make together.": [
+  "crossroads/game-night.html"
+ ],
+ "Three short games, one phone and one picture that you make together": [
+  "crossroads/map.html"
+ ],
+ "Five lessons of 20 minutes, with pages to print": [
+  "crossroads/map.html"
+ ],
+ "Animal charades": [
+  "crossroads/night-games.js"
+ ],
+ "Only you may look. Play this animal without a word. The others guess.": [
+  "crossroads/night-games.js"
+ ],
+ "Copy the stars": [
+  "crossroads/night-games.js"
+ ],
+ "Look at the stars for as long as you like. Then light the same squares.": [
+  "crossroads/night-games.js"
+ ],
+ "One is different": [
+  "crossroads/night-games.js"
+ ],
+ "Tap the one that is different.": [
+  "crossroads/night-games.js"
+ ],
+ "How many stars?": [
+  "crossroads/night-games.js"
+ ],
+ "Count the stars, then tap the number.": [
+  "crossroads/night-games.js"
+ ],
+ "A sleeping square wakes up when exactly three friends touch it. Corners count too. Which one wakes up?": [
+  "crossroads/night-games.js"
+ ],
+ "Clap it back": [
+  "crossroads/night-games.js"
+ ],
+ "Big circle: clap. Small circle: tap your knees. Do it once, and then everybody does it together.": [
+  "crossroads/night-games.js"
+ ],
+ "How many of you are playing?": [
+  "crossroads/game-night.js"
+ ],
+ "Sit together with one phone. Everybody is an animal tonight, so nobody needs to write a name.": [
+  "crossroads/game-night.js"
+ ],
+ "Pip picked three games": [
+  "crossroads/game-night.js"
+ ],
+ "Everybody plays each game once. Every turn lights a part of one picture, and nobody can lose.": [
+  "crossroads/game-night.js"
+ ],
+ "Pick others": [
+  "crossroads/game-night.js"
+ ],
+ "Game {0} of 3:": [
+  "crossroads/game-night.js"
+ ],
+ "Pass the phone to": [
+  "crossroads/game-night.js"
+ ],
+ "That is me": [
+  "crossroads/game-night.js"
+ ],
+ "You made it together!": [
+  "crossroads/game-night.js"
+ ],
+ "Every square was lit by one of you.": [
+  "crossroads/game-night.js"
+ ],
+ "Another animal": [
+  "crossroads/game-night.js"
+ ],
+ "They got it!": [
+  "crossroads/game-night.js"
+ ],
+ "I am ready": [
+  "crossroads/game-night.js"
+ ],
+ "Show me again": [
+  "crossroads/game-night.js"
+ ],
+ "Not that one. You can look again.": [
+  "crossroads/game-night.js"
+ ],
+ "That one has a twin. Look again.": [
+  "crossroads/game-night.js"
+ ],
+ "Point at each star and count out loud.": [
+  "crossroads/game-night.js"
+ ],
+ "Count the bright squares around it. It needs exactly three.": [
+  "crossroads/game-night.js"
+ ],
+ "Let me hear it": [
+  "crossroads/game-night.js"
+ ],
+ "We did it!": [
+  "crossroads/game-night.js"
+ ],
+ "After one step": [
+  "crossroads/classroom.js"
+ ],
+ "Done. This page now opens on this device without internet.": [
+  "crossroads/classroom.js"
+ ],
+ "This browser cannot keep the page. Print it instead.": [
+  "crossroads/classroom.js"
  ],
  "Until then, this workshop is yours. There is no account, and nothing you do here is carried over to that game.": [
   "playground/teens.html"
