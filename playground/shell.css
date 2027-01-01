@@ -1251,3 +1251,21 @@ body.vn-cream .vn-hidden-star { color: #8A5A00; }
 .vn-pp-hidden-row span.got { opacity: 1; color: #FFCE63; }
 body.vn-cream .vn-passport-dialog .vn-pp-hidden-row span.got { color: #805300; }
 @media print { .vn-hidden-star { display: none; } }
+
+/* Read it to me (read-aloud.js): in the top bar, there only when this device has a voice of its own. In a dialog it floats. */
+.vn-read { flex: none; position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--pl-dock-word, #fff9e6); cursor: pointer; }
+.vn-view-head > .vn-read { margin-inline-start: auto; color: var(--rv-paper, inherit); }
+.vn-read[hidden] { display: none; }
+.vn-read svg { width: 26px; height: 26px; }
+.vn-read-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vn-read[aria-pressed="true"] { background: #7de8bd !important; color: #131a45 !important; } /* also in the tour’s bar, whose own colours are more particular */
+.vn-read:focus-visible { outline: 3px solid #ffce63; outline-offset: -3px; }
+dialog > .vn-read { position: fixed; z-index: 30; inset-block-start: calc(72px + env(safe-area-inset-top, 0px)); inset-inline-end: calc(8px + env(safe-area-inset-right, 0px)); width: 48px; height: 48px; border-radius: 50%; background: #fff9e6; color: #131a45; }
+@media (max-width: 340px) { .tour-bar:has(> .vn-read:not([hidden])) .tour-count > span { display: none; } }
+.vn-reading { outline: 3px solid #ffce63; outline-offset: 4px; border-radius: 6px; }
+@media (max-width: 520px) { /* the name takes two short lines, so the bar has room for one more button */
+  .vn-top .vn-bar:has(> .vn-read:not([hidden])) .vn-name { display: block; width: 4.4em; white-space: normal; font-size: 1rem; line-height: 1; }
+}
+@media (prefers-reduced-motion: no-preference) { .vn-read[aria-pressed="true"] .vn-read-waves { animation: vn-read 1s ease-in-out infinite alternate; } }
+@keyframes vn-read { from { opacity: .25; } }
+@media print { .vn-read { display: none; } }

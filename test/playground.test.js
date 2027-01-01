@@ -66,6 +66,8 @@ const mapLinks = {
   'crossroads/index.html': [sharedRoad, 'https://raven.malign.io/author.html', 'https://raven.malign.io/'],
   'crossroads/community.html': [sharedRoad],
   'crossroads/family.html': [sharedRoad],
+  'crossroads/game-night.html': [sharedRoad],
+  'crossroads/classroom.html': [sharedRoad],
   'crossroads/passport.html': [sharedRoad],
   'crossroads/party.html': [sharedRoad],
   'crossroads/bazi.html': [sharedRoad],

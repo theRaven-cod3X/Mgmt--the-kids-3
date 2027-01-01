@@ -1,0 +1,36 @@
+/* Family game night (game-night.html): one question a screen, large enough for a phone in the middle of a table. */
+#game-night { box-sizing: border-box; width: min(100%, 34rem); margin: 1.2rem auto 0; padding: 18px 16px 22px; border-radius: 20px; background: #1B2560; color: #FFF9E6; text-align: center; }
+#game-night h2 { margin: 0 0 .7rem; font: 600 1.7rem/1.15 Fredoka, Nunito, system-ui, sans-serif; color: #FFCE63; }
+#game-night h2:focus-visible { outline: none; }
+#game-night p { margin: .8rem auto; max-width: 30rem; font-size: 1.08rem; line-height: 1.45; color: #FFF9E6; }
+.gn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 1rem 0; }
+body.rv.rv #game-night button.btn { flex: 1 1 9rem; max-width: 16rem; min-height: 56px; margin: 0; padding: 8px 14px 11px; border: 0; border-radius: 16px; clip-path: none; background: #33407F; color: #FFF9E6; box-shadow: inset 0 -4px 0 #222C62; font: 600 1.15rem/1.2 Fredoka, Nunito, system-ui, sans-serif; cursor: pointer; }
+body.rv.rv #game-night button.btn.go { background: #7DE8BD; color: #10264A; box-shadow: inset 0 -4px 0 #45B98C; }
+body.rv.rv #game-night button.btn.gn-number { flex: 0 1 4.4rem; min-height: 64px; font-size: 1.7rem; }
+#game-night button:focus-visible { outline: 3px solid #FFF2A5; outline-offset: 3px; }
+.gn-games { display: grid; gap: 8px; margin: 0 auto; padding: 0; max-width: 22rem; list-style: none; }
+.gn-games li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; background: #26305F; font-size: 1.2rem; text-align: start; }
+.gn-games span { font-size: 1.8rem; line-height: 1; }
+.gn-face { display: grid; justify-items: center; gap: 2px; font: 600 1.5rem/1.2 Fredoka, Nunito, system-ui, sans-serif; }
+.gn-animal { font-size: 5.4rem; line-height: 1.1; }
+#game-night .gn-next { font-size: 1rem; }
+#game-night .gn-who { margin: 0; font-size: 2.4rem; line-height: 1; }
+#game-night .gn-crew { font-size: 2.2rem; line-height: 1.2; }
+#game-night .gn-says { min-height: 1.5em; font-weight: 800; color: #FFCE63; }
+.gn-picture svg { display: block; width: min(100%, 21rem); margin: 0 auto; border-radius: 16px; background: #131A45; }
+.gn-card { width: min(70%, 13rem); margin: 0 auto; padding: 18px 0; border-radius: 22px; background: #FFF6E6; font-size: 7rem; line-height: 1.15; }
+.gn-board { display: grid; gap: 7px; width: min(100%, 19rem, 52dvh); margin: 0 auto; }
+.gn-four, .gn-pictures { grid-template-columns: repeat(4, 1fr); }
+.gn-sky { grid-template-columns: repeat(6, 1fr); padding: 10px; border-radius: 16px; background: #131A45; }
+.gn-sky span { display: grid; place-items: center; aspect-ratio: 1; font-size: 1.5rem; }
+body.rv.rv #game-night .gn-cell { display: grid; place-items: center; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; border: 2px solid #5B6BB5; border-radius: 12px; clip-path: none; background: #131A45; color: #FFCE63; font: 700 2rem/1 Fredoka, Nunito, system-ui, sans-serif; cursor: pointer; opacity: 1; }
+body.rv.rv #game-night .gn-cell:disabled { cursor: default; }
+body.rv.rv #game-night .gn-cell.lit { border-color: #FFE9A7; background: #FFCE63; }
+.gn-beats { display: flex; align-items: center; justify-content: center; gap: 12px; height: 5rem; }
+.gn-beats i { width: 24px; height: 24px; border-radius: 50%; background: #5ED5ED; }
+.gn-beats i.big { width: 46px; height: 46px; background: #FF9D5C; }
+.gn-beats i.now { outline: 4px solid #FFF9E6; }
+@media (prefers-reduced-motion: no-preference) {
+  .gn-new { animation: gn-new .9s ease-out both; transform-box: fill-box; transform-origin: center; }
+  @keyframes gn-new { from { opacity: 0; transform: scale(.2); } 60% { opacity: 1; transform: scale(1.25); } }
+}
