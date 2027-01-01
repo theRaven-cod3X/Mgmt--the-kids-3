@@ -117,11 +117,10 @@
       <p class="season" id="season"></p>
     </div>
     <div class="m-side">
-    <section class="m-play" id="m-play" aria-labelledby="m-play-title" hidden>
-      <div class="m-head"><h2 id="m-play-title">Places to play</h2><b class="m-tally" translate="no"></b></div>
+    <section class="m-play" id="m-play" aria-label="Places to play" hidden>
       <p class="m-who" id="m-how" hidden>A place lights up when you play there.</p>
       <p class="m-who" id="m-pass" hidden>With a passport, every place you play lights up here. <a href="passport.html">Make a passport</a></p>
-      <ul class="m-windows"></ul>
+      <b class="m-tally" translate="no"></b>
     </section>
     <div class="m-islands">
       <section class="m-island" id="everyone" tabindex="-1" aria-labelledby="everyone-title">
@@ -130,23 +129,48 @@
           <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
         </div>
         <p class="m-who">Where every flight starts</p>
-        <ol class="m-stops">
-          <li><a href="./"><span class="pl-thumb" data-place="mars" aria-hidden="true"></span><span class="m-words"><b>Mars, the crossroads</b><small>Pip alone on Mars, and four flight paths to Earth</small></span></a></li>
-          <li id="party-stop"><a href="party.html"><span class="pl-thumb pl-thumb-far" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Pip’s birthday party</b><small>Blow out the candles on a cake of living squares</small></span></a></li>
-          <li><a href="music.html"><span class="pl-thumb" data-place="music" aria-hidden="true"></span><span class="m-words"><b>Music for SAUL</b><small>Five pieces played by a tiny Game of Life</small></span></a></li>
-          <li><a href="roadmap.html"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"></span><span class="m-words"><b>Pip’s journey</b><small>Play along at twelve stations from Mars to Earth</small></span></a></li>
-          <li><a href="roadmap.html#zodiac"><span class="pl-thumb" data-place="temple" aria-hidden="true"></span><span class="m-words"><b>Pip’s zodiac game</b><small>Pick a made-up date and meet one of the twelve animals</small></span></a></li>
-          <li><a href="https://raven.malign.io/" rel="noreferrer"><span class="pl-thumb" data-place="ideas" aria-hidden="true"></span><span class="m-words"><b>Raven project map</b><small>Eight stops around Pip, starting with a song</small></span></a></li>
-          <li><a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer"><span class="pl-thumb" data-place="workshop" aria-hidden="true"></span><span class="m-words"><b>Raven roadmap</b><small>Read the story of each animal on Pip’s route</small></span></a></li>
-          <li><a href="https://raven.malign.io/author.html" data-raven-letter rel="noreferrer"><span class="pl-thumb" data-place="books" aria-hidden="true"></span><span class="m-words"><b>About the author</b><small>A letter, a lullaby and seven stars</small></span></a></li>
-          <li><a href="family.html"><span class="pl-thumb" data-place="garden" aria-hidden="true"></span><span class="m-words"><b>Balanced Family</b><small>Share hearts in Pip’s 2 + 1 game on one screen</small></span></a></li>
-          <li><a href="game-night.html"><span class="pl-thumb pl-thumb-far" data-place="garden" aria-hidden="true"></span><span class="m-words"><b>Family game night</b><small>Three short games, one phone and one picture that you make together</small></span></a></li>
-          <li><a href="classroom.html"><span class="pl-thumb pl-thumb-far" data-place="books" aria-hidden="true"></span><span class="m-words"><b>Pip in the classroom</b><small>Five lessons of 20 minutes, with pages to print</small></span></a></li>
-          <li><a href="community.html"><span class="pl-thumb" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Pip’s community</b><small>The forum and the guide, behind a grown-up’s question</small></span></a></li>
-          <li><a href="heroes.html"><span class="pl-thumb" data-place="heroes" aria-hidden="true"></span><span class="m-words"><b>Unsung Heroes</b><small>Seven dedications, each with a symbol drawn in cells</small></span></a></li>
-          <li><a href="https://malign.me/makers/muses.html"><span class="pl-thumb pl-thumb-far" data-place="heroes" aria-hidden="true"></span><span class="m-words"><b>The muses</b><small>Who and what inspires the game, a page each</small></span></a></li>
-          <li><a href="https://malign.shop"><span class="pl-thumb" data-place="shop" aria-hidden="true"></span><span class="m-words"><b>Pip’s shop</b><small>Find your idea box or visit the shop entrance</small></span></a></li>
-        </ol>
+        <div class="m-shelf">
+          <h3 id="everyone-play">Play</h3>
+          <ol class="m-stops" data-shelf="Play" aria-labelledby="everyone-play">
+            <li data-stamp="family"><a href="family.html"><span class="pl-thumb" data-place="garden" aria-hidden="true"><i>💞</i></span><span class="m-words"><b>Balanced Family</b><small>Share hearts in Pip’s 2 + 1 game on one screen</small></span></a></li>
+            <li><a href="game-night.html"><span class="pl-thumb pl-thumb-far" data-place="garden" aria-hidden="true"><i>🎲</i></span><span class="m-words"><b>Family game night</b><small>Three short games, one phone and one picture that you make together</small></span></a></li>
+            <li><a href="roadmap.html#zodiac"><span class="pl-thumb" data-place="temple" aria-hidden="true"><i>🐲</i></span><span class="m-words"><b>Pip’s zodiac game</b><small>Pick a made-up date and meet one of the twelve animals</small></span></a></li>
+            <li id="party-stop"><a href="party.html"><span class="pl-thumb pl-thumb-far" data-place="village" aria-hidden="true"><i>🎂</i></span><span class="m-words"><b>Pip’s birthday party</b><small>Blow out the candles on a cake of living squares</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="everyone-discover">Discover</h3>
+          <ol class="m-stops" data-shelf="Discover" aria-labelledby="everyone-discover">
+            <li><a href="./"><span class="pl-thumb" data-place="mars" aria-hidden="true"><i>🪐</i></span><span class="m-words"><b>Mars, the crossroads</b><small>Pip alone on Mars, and four flight paths to Earth</small></span></a></li>
+            <li><a href="passport.html"><span class="pl-thumb pl-thumb-far" data-place="mars" aria-hidden="true"><i>🪪</i></span><span class="m-words"><b>Pip’s passport</b><small>Your animal, a made-up name and a PIN. It stays on this device and is never sent.</small></span></a></li>
+            <li data-stamp="journey"><a href="roadmap.html"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"><i>🧭</i></span><span class="m-words"><b>Pip’s journey</b><small>Play along at twelve stations from Mars to Earth</small></span></a></li>
+            <li><a href="bazi.html"><span class="pl-thumb pl-thumb-far" data-place="temple" aria-hidden="true"><i>🏮</i></span><span class="m-words"><b>The Journey of Life</b><small>An old calendar, five elements and a roadmap for play. The player chooses the journey.</small></span></a></li>
+            <li><a href="classroom.html"><span class="pl-thumb pl-thumb-far" data-place="books" aria-hidden="true"><i>🏫</i></span><span class="m-words"><b>Pip in the classroom</b><small>Five lessons of 20 minutes, with pages to print</small></span></a></li>
+            <li data-stamp="shop"><a href="https://malign.shop"><span class="pl-thumb" data-place="shop" aria-hidden="true"><i>🛍️</i></span><span class="m-words"><b>Pip’s shop</b><small>Find your idea box or visit the shop entrance</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="everyone-community">Community</h3>
+          <ol class="m-stops" data-shelf="Community" aria-labelledby="everyone-community">
+            <li><a href="community.html"><span class="pl-thumb" data-place="village" aria-hidden="true"><i>💬</i></span><span class="m-words"><b>Pip’s community</b><small>The forum and the guide, behind a grown-up’s question</small></span></a></li>
+            <li data-stamp="heroes"><a href="heroes.html"><span class="pl-thumb" data-place="heroes" aria-hidden="true"><i>⭐</i></span><span class="m-words"><b>Unsung Heroes</b><small>Seven dedications, each with a symbol drawn in cells</small></span></a></li>
+            <li><a href="https://malign.me/makers/muses.html"><span class="pl-thumb pl-thumb-far" data-place="heroes" aria-hidden="true"><i>✨</i></span><span class="m-words"><b>The muses</b><small>Who and what inspires the game, a page each</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="everyone-music">Music</h3>
+          <ol class="m-stops" data-shelf="Music" aria-labelledby="everyone-music">
+            <li data-stamp="music"><a href="music.html"><span class="pl-thumb" data-place="music" aria-hidden="true"><i>🎵</i></span><span class="m-words"><b>Heart and Soul</b><small>Five pieces played by a tiny Game of Life</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="everyone-raven">Raven</h3>
+          <ol class="m-stops" data-shelf="Raven" aria-labelledby="everyone-raven">
+            <li><a href="https://raven.malign.io/" rel="noreferrer"><span class="pl-thumb" data-place="ideas" aria-hidden="true"><i>🌌</i></span><span class="m-words"><b>Raven project map</b><small>Eight stops around Pip, starting with a song</small></span></a></li>
+            <li><a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer"><span class="pl-thumb" data-place="workshop" aria-hidden="true"><i>🛤️</i></span><span class="m-words"><b>Raven roadmap</b><small>Read the story of each animal on Pip’s route</small></span></a></li>
+            <li><a href="https://raven.malign.io/author.html" data-raven-letter rel="noreferrer"><span class="pl-thumb" data-place="books" aria-hidden="true"><i>✉️</i></span><span class="m-words"><b>About the author</b><small>A letter, a lullaby and seven stars</small></span></a></li>
+          </ol>
+        </div>
       </section>
       <section class="m-island" id="kids" tabindex="-1" aria-labelledby="kids-title">
         <div class="m-head">
@@ -154,16 +178,39 @@
           <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
         </div>
         <p class="m-who">Under 13 · saved worlds stay on your device</p>
-        <ol class="m-stops">
-          <li><a href="https://malign.tech/garden/"><span class="pl-thumb" data-place="garden" aria-hidden="true"></span><span class="m-words"><b>Pip’s garden</b><small>Plant seeds and animals, and watch them grow</small></span></a></li>
-          <li><a href="https://malign.me/pip-books.html"><span class="pl-thumb" data-place="books" aria-hidden="true"></span><span class="m-words"><b>Pip’s little books</b><small>Read, draw and sing with Pip</small></span></a></li>
-          <li><a href="https://shop.malign.me"><span class="pl-thumb" data-place="shop" aria-hidden="true"></span><span class="m-words"><b>The kids’ shop</b><small>Bring Pip an idea on a postcard. Nobody pays</small></span></a></li>
-          <li><a href="https://malign.me/kids-talk.html"><span class="pl-thumb" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Pip’s talk corner</b><small>A question for every corner, to talk about with a grown-up</small></span></a></li>
-          <li><a href="music.html#view-kids"><span class="pl-thumb" data-place="music" aria-hidden="true"></span><span class="m-words"><b>Music for SAUL</b><small>Pick a tune and press Play</small></span></a></li>
-          <li><a href="https://raven.malign.me/" rel="noreferrer"><span class="pl-thumb" data-place="ideas" aria-hidden="true"></span><span class="m-words"><b>The garden map</b><small>Follow eight lights around Pip</small></span></a></li>
-          <li><a href="roadmap.html#kids-title"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"></span><span class="m-words"><b>Which animal comes next?</b><small>The twelve animals of Pip’s journey</small></span></a></li>
-          <li><a href="https://raven.malign.me/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="mars" aria-hidden="true"></span><span class="m-words"><b>Raven roadmap</b><small>Pick an animal and read its story</small></span></a></li>
-        </ol>
+        <div class="m-shelf">
+          <h3 id="kids-play">Play</h3>
+          <ol class="m-stops" data-shelf="Play" aria-labelledby="kids-play">
+            <li data-stamp="life"><a href="https://malign.tech/garden/"><span class="pl-thumb" data-place="garden" aria-hidden="true"><i>🌱</i></span><span class="m-words"><b>Pip’s garden</b><small>Plant seeds and animals, and watch them grow</small></span></a></li>
+            <li data-stamp="journey"><a href="roadmap.html#kids-title"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"><i>🐾</i></span><span class="m-words"><b>Which animal comes next?</b><small>The twelve animals of Pip’s journey</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="kids-discover">Discover</h3>
+          <ol class="m-stops" data-shelf="Discover" aria-labelledby="kids-discover">
+            <li data-stamp="books"><a href="https://malign.me/pip-books.html"><span class="pl-thumb" data-place="books" aria-hidden="true"><i>📚</i></span><span class="m-words"><b>Pip’s little books</b><small>Read, draw and sing with Pip</small></span></a></li>
+            <li data-stamp="shop"><a href="https://shop.malign.me"><span class="pl-thumb" data-place="shop" aria-hidden="true"><i>🛍️</i></span><span class="m-words"><b>The kids’ shop</b><small>Bring Pip an idea on a postcard. Nobody pays</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="kids-community">Community</h3>
+          <ol class="m-stops" data-shelf="Community" aria-labelledby="kids-community">
+            <li><a href="https://malign.me/kids-talk.html"><span class="pl-thumb" data-place="village" aria-hidden="true"><i>💬</i></span><span class="m-words"><b>Pip’s talk corner</b><small>A question for every corner, to talk about with a grown-up</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="kids-music">Music</h3>
+          <ol class="m-stops" data-shelf="Music" aria-labelledby="kids-music">
+            <li data-stamp="music"><a href="music.html#view-kids"><span class="pl-thumb" data-place="music" aria-hidden="true"><i>🎵</i></span><span class="m-words"><b>Heart and Soul</b><small>Pick a tune and press Play</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="kids-raven">Raven</h3>
+          <ol class="m-stops" data-shelf="Raven" aria-labelledby="kids-raven">
+            <li><a href="https://raven.malign.me/" rel="noreferrer"><span class="pl-thumb" data-place="ideas" aria-hidden="true"><i>🌌</i></span><span class="m-words"><b>The garden map</b><small>Follow eight lights around Pip</small></span></a></li>
+            <li><a href="https://raven.malign.me/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="mars" aria-hidden="true"><i>🛤️</i></span><span class="m-words"><b>Raven roadmap</b><small>Pick an animal and read its story</small></span></a></li>
+          </ol>
+        </div>
       </section>
       <section class="m-island" id="teens" tabindex="-1" aria-labelledby="teens-title">
         <div class="m-head">
@@ -171,15 +218,38 @@
           <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
         </div>
         <p class="m-who">13 to 17 · nothing is sent</p>
-        <ol class="m-stops">
-          <li><a href="https://malign.tech"><span class="pl-thumb" data-place="workshop" aria-hidden="true"></span><span class="m-words"><b>Pip’s workshop</b><small>Twelve station puzzles and a prophecy</small></span></a></li>
-          <li><a href="https://malign.tech/teens-talk.html"><span class="pl-thumb" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Pip’s talk corner</b><small>A room for each field, and the other side</small></span></a></li>
-          <li><a href="https://shop.malign.tech"><span class="pl-thumb" data-place="shop" aria-hidden="true"></span><span class="m-words"><b>The teens’ shop</b><small>An idea box. Nobody pays</small></span></a></li>
-          <li><a href="music.html#view-teens"><span class="pl-thumb" data-place="music" aria-hidden="true"></span><span class="m-words"><b>Music for SAUL</b><small>Hear five patterns played as music</small></span></a></li>
-          <li><a href="https://raven.malign.tech/" rel="noreferrer"><span class="pl-thumb" data-place="ideas" aria-hidden="true"></span><span class="m-words"><b>The workshop map</b><small>Explore eight projects and puzzles</small></span></a></li>
-          <li><a href="roadmap.html#view-teens"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"></span><span class="m-words"><b>Pip’s journey</b><small>Where the project is going, station by station</small></span></a></li>
-          <li><a href="https://raven.malign.tech/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="mars" aria-hidden="true"></span><span class="m-words"><b>Raven roadmap</b><small>See the story behind each station</small></span></a></li>
-        </ol>
+        <div class="m-shelf">
+          <h3 id="teens-play">Play</h3>
+          <ol class="m-stops" data-shelf="Play" aria-labelledby="teens-play">
+            <li data-stamp="life"><a href="https://malign.tech"><span class="pl-thumb" data-place="workshop" aria-hidden="true"><i>🔧</i></span><span class="m-words"><b>Pip’s workshop</b><small>Twelve station puzzles and a prophecy</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="teens-discover">Discover</h3>
+          <ol class="m-stops" data-shelf="Discover" aria-labelledby="teens-discover">
+            <li data-stamp="shop"><a href="https://shop.malign.tech"><span class="pl-thumb" data-place="shop" aria-hidden="true"><i>🛍️</i></span><span class="m-words"><b>The teens’ shop</b><small>An idea box. Nobody pays</small></span></a></li>
+            <li data-stamp="journey"><a href="roadmap.html#view-teens"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"><i>🧭</i></span><span class="m-words"><b>Pip’s journey</b><small>Where the project is going, station by station</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="teens-community">Community</h3>
+          <ol class="m-stops" data-shelf="Community" aria-labelledby="teens-community">
+            <li><a href="https://malign.tech/teens-talk.html"><span class="pl-thumb" data-place="village" aria-hidden="true"><i>💬</i></span><span class="m-words"><b>Pip’s talk corner</b><small>A room for each field, and the other side</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="teens-music">Music</h3>
+          <ol class="m-stops" data-shelf="Music" aria-labelledby="teens-music">
+            <li data-stamp="music"><a href="music.html#view-teens"><span class="pl-thumb" data-place="music" aria-hidden="true"><i>🎵</i></span><span class="m-words"><b>Heart and Soul</b><small>Hear five patterns played as music</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="teens-raven">Raven</h3>
+          <ol class="m-stops" data-shelf="Raven" aria-labelledby="teens-raven">
+            <li><a href="https://raven.malign.tech/" rel="noreferrer"><span class="pl-thumb" data-place="ideas" aria-hidden="true"><i>🌌</i></span><span class="m-words"><b>The workshop map</b><small>Explore eight projects and puzzles</small></span></a></li>
+            <li><a href="https://raven.malign.tech/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="mars" aria-hidden="true"><i>🛤️</i></span><span class="m-words"><b>Raven roadmap</b><small>See the story behind each station</small></span></a></li>
+          </ol>
+        </div>
       </section>
       <section class="m-island" id="youngadults" tabindex="-1" aria-labelledby="youngadults-title">
         <div class="m-head">
@@ -187,18 +257,41 @@
           <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
         </div>
         <p class="m-who">18 to 24 · confirm your route on Mars</p>
-        <ol class="m-stops">
-          <li><a href="rooftop.html"><span class="pl-thumb pl-thumb-far" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Pip’s rooftop</b><small>Your own place: games, first times, books and people</small></span></a></li>
-          <li><a href="./#youngadults"><span class="pl-thumb" data-place="mars" aria-hidden="true"></span><span class="m-words"><b>The Game of Life</b><small>Draw, make a prophecy, and beat Beep</small></span></a></li>
-          <li><a href="./#youngadults-books"><span class="pl-thumb" data-place="books" aria-hidden="true"></span><span class="m-words"><b>The books</b><small>Pip’s books, Maya’s and Tayo’s books and the DAO’s book</small></span></a></li>
-          <li><a href="./#youngadults-shop"><span class="pl-thumb" data-place="shop" aria-hidden="true"></span><span class="m-words"><b>The grown-ups’ shop</b><small>Printed books and their codes</small></span></a></li>
-          <li><a href="music.html#view-youngadults"><span class="pl-thumb" data-place="music" aria-hidden="true"></span><span class="m-words"><b>Music for SAUL</b><small>Choose a tune to play</small></span></a></li>
-          <li><a href="heroes.html#view-youngadults"><span class="pl-thumb" data-place="heroes" aria-hidden="true"></span><span class="m-words"><b>Unsung Heroes</b><small>A page for each hero, a symbol drawn in cells</small></span></a></li>
-          <li><a href="./#youngadults-community"><span class="pl-thumb" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Community</b><small>Explore the project’s shared spaces</small></span></a></li>
-          <li><a href="./#youngadults-talk"><span class="pl-thumb" data-place="temple" aria-hidden="true"></span><span class="m-words"><b>Forum preview</b><small>Read sample conversations</small></span></a></li>
-          <li><a href="./#youngadults-guide"><span class="pl-thumb" data-place="ideas" aria-hidden="true"></span><span class="m-words"><b>Guide preview</b><small>Read how the game works</small></span></a></li>
-          <li><a href="https://raven.malign.io/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"></span><span class="m-words"><b>Raven roadmap</b><small>Read the twelve stories from Mars to Earth</small></span></a></li>
-        </ol>
+        <div class="m-shelf">
+          <h3 id="youngadults-play">Play</h3>
+          <ol class="m-stops" data-shelf="Play" aria-labelledby="youngadults-play">
+            <li><a href="rooftop.html"><span class="pl-thumb pl-thumb-far" data-place="village" aria-hidden="true"><i>🌇</i></span><span class="m-words"><b>Pip’s rooftop</b><small>Your own place: games, first times, books and people</small></span></a></li>
+            <li data-stamp="life"><a href="./#youngadults"><span class="pl-thumb" data-place="mars" aria-hidden="true"><i>🎲</i></span><span class="m-words"><b>The Game of Life</b><small>Draw, make a prophecy, and beat Beep</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="youngadults-discover">Discover</h3>
+          <ol class="m-stops" data-shelf="Discover" aria-labelledby="youngadults-discover">
+            <li data-stamp="books"><a href="./#youngadults-books"><span class="pl-thumb" data-place="books" aria-hidden="true"><i>📚</i></span><span class="m-words"><b>The books</b><small>Pip’s books, Maya’s and Tayo’s books and the DAO’s book</small></span></a></li>
+            <li data-stamp="shop"><a href="./#youngadults-shop"><span class="pl-thumb" data-place="shop" aria-hidden="true"><i>🛍️</i></span><span class="m-words"><b>The grown-ups’ shop</b><small>Printed books and their codes</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="youngadults-community">Community</h3>
+          <ol class="m-stops" data-shelf="Community" aria-labelledby="youngadults-community">
+            <li data-stamp="heroes"><a href="heroes.html#view-youngadults"><span class="pl-thumb" data-place="heroes" aria-hidden="true"><i>⭐</i></span><span class="m-words"><b>Unsung Heroes</b><small>A page for each hero, a symbol drawn in cells</small></span></a></li>
+            <li><a href="./#youngadults-community"><span class="pl-thumb" data-place="village" aria-hidden="true"><i>💬</i></span><span class="m-words"><b>Community</b><small>Explore the project’s shared spaces</small></span></a></li>
+            <li><a href="./#youngadults-talk"><span class="pl-thumb" data-place="temple" aria-hidden="true"><i>🗣️</i></span><span class="m-words"><b>Forum preview</b><small>Read sample conversations</small></span></a></li>
+            <li><a href="./#youngadults-guide"><span class="pl-thumb" data-place="ideas" aria-hidden="true"><i>📖</i></span><span class="m-words"><b>Guide preview</b><small>Read how the game works</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="youngadults-music">Music</h3>
+          <ol class="m-stops" data-shelf="Music" aria-labelledby="youngadults-music">
+            <li data-stamp="music"><a href="music.html#view-youngadults"><span class="pl-thumb" data-place="music" aria-hidden="true"><i>🎵</i></span><span class="m-words"><b>Heart and Soul</b><small>Choose a tune to play</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="youngadults-raven">Raven</h3>
+          <ol class="m-stops" data-shelf="Raven" aria-labelledby="youngadults-raven">
+            <li><a href="https://raven.malign.io/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"><i>🛤️</i></span><span class="m-words"><b>Raven roadmap</b><small>Read the twelve stories from Mars to Earth</small></span></a></li>
+          </ol>
+        </div>
       </section>
       <section class="m-island" id="adults" tabindex="-1" aria-labelledby="adults-title">
         <div class="m-head">
@@ -206,17 +299,40 @@
           <a class="m-back" href="#islands">Islands <span aria-hidden="true">↑</span></a>
         </div>
         <p class="m-who">25 and over · confirm your route on Mars</p>
-        <ol class="m-stops">
-          <li><a href="./#adults"><span class="pl-thumb" data-place="mars" aria-hidden="true"></span><span class="m-words"><b>The Game of Life</b><small>Draw, make a prophecy, and beat Beep</small></span></a></li>
-          <li><a href="./#adults-books"><span class="pl-thumb" data-place="books" aria-hidden="true"></span><span class="m-words"><b>The books</b><small>Pip’s books, Maya’s and Tayo’s books and the DAO’s book</small></span></a></li>
-          <li><a href="./#adults-shop"><span class="pl-thumb" data-place="shop" aria-hidden="true"></span><span class="m-words"><b>The grown-ups’ shop</b><small>Printed books and their codes</small></span></a></li>
-          <li><a href="music.html#view-adults"><span class="pl-thumb" data-place="music" aria-hidden="true"></span><span class="m-words"><b>Music for SAUL</b><small>Choose a tune to play</small></span></a></li>
-          <li><a href="heroes.html#view-adults"><span class="pl-thumb" data-place="heroes" aria-hidden="true"></span><span class="m-words"><b>Unsung Heroes</b><small>A page for each hero, a symbol drawn in cells</small></span></a></li>
-          <li><a href="./#adults-community"><span class="pl-thumb" data-place="village" aria-hidden="true"></span><span class="m-words"><b>Community</b><small>Explore the project’s shared spaces</small></span></a></li>
-          <li><a href="./#adults-talk"><span class="pl-thumb" data-place="temple" aria-hidden="true"></span><span class="m-words"><b>Forum preview</b><small>Read sample conversations</small></span></a></li>
-          <li><a href="./#adults-guide"><span class="pl-thumb" data-place="ideas" aria-hidden="true"></span><span class="m-words"><b>Guide preview</b><small>Read how the game works</small></span></a></li>
-          <li><a href="https://raven.malign.io/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"></span><span class="m-words"><b>Raven roadmap</b><small>Read the twelve stories from Mars to Earth</small></span></a></li>
-        </ol>
+        <div class="m-shelf">
+          <h3 id="adults-play">Play</h3>
+          <ol class="m-stops" data-shelf="Play" aria-labelledby="adults-play">
+            <li data-stamp="life"><a href="./#adults"><span class="pl-thumb" data-place="mars" aria-hidden="true"><i>🎲</i></span><span class="m-words"><b>The Game of Life</b><small>Draw, make a prophecy, and beat Beep</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="adults-discover">Discover</h3>
+          <ol class="m-stops" data-shelf="Discover" aria-labelledby="adults-discover">
+            <li data-stamp="books"><a href="./#adults-books"><span class="pl-thumb" data-place="books" aria-hidden="true"><i>📚</i></span><span class="m-words"><b>The books</b><small>Pip’s books, Maya’s and Tayo’s books and the DAO’s book</small></span></a></li>
+            <li data-stamp="shop"><a href="./#adults-shop"><span class="pl-thumb" data-place="shop" aria-hidden="true"><i>🛍️</i></span><span class="m-words"><b>The grown-ups’ shop</b><small>Printed books and their codes</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="adults-community">Community</h3>
+          <ol class="m-stops" data-shelf="Community" aria-labelledby="adults-community">
+            <li data-stamp="heroes"><a href="heroes.html#view-adults"><span class="pl-thumb" data-place="heroes" aria-hidden="true"><i>⭐</i></span><span class="m-words"><b>Unsung Heroes</b><small>A page for each hero, a symbol drawn in cells</small></span></a></li>
+            <li><a href="./#adults-community"><span class="pl-thumb" data-place="village" aria-hidden="true"><i>💬</i></span><span class="m-words"><b>Community</b><small>Explore the project’s shared spaces</small></span></a></li>
+            <li><a href="./#adults-talk"><span class="pl-thumb" data-place="temple" aria-hidden="true"><i>🗣️</i></span><span class="m-words"><b>Forum preview</b><small>Read sample conversations</small></span></a></li>
+            <li><a href="./#adults-guide"><span class="pl-thumb" data-place="ideas" aria-hidden="true"><i>📖</i></span><span class="m-words"><b>Guide preview</b><small>Read how the game works</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="adults-music">Music</h3>
+          <ol class="m-stops" data-shelf="Music" aria-labelledby="adults-music">
+            <li data-stamp="music"><a href="music.html#view-adults"><span class="pl-thumb" data-place="music" aria-hidden="true"><i>🎵</i></span><span class="m-words"><b>Heart and Soul</b><small>Choose a tune to play</small></span></a></li>
+          </ol>
+        </div>
+        <div class="m-shelf">
+          <h3 id="adults-raven">Raven</h3>
+          <ol class="m-stops" data-shelf="Raven" aria-labelledby="adults-raven">
+            <li><a href="https://raven.malign.io/roadmap.html" rel="noreferrer"><span class="pl-thumb" data-place="nightsky" aria-hidden="true"><i>🛤️</i></span><span class="m-words"><b>Raven roadmap</b><small>Read the twelve stories from Mars to Earth</small></span></a></li>
+          </ol>
+        </div>
       </section>
     </div>
     </div>

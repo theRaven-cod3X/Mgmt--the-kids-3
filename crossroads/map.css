@@ -6,7 +6,6 @@
 .j-main { margin: auto; overflow-wrap: anywhere; }
 .m-atlas { text-align: center; }
 .j-top { margin: 0; }
-.j-top h1 { font-size: clamp(2.125rem, 5vw, 3.125rem); }
 .lead { margin: 4px auto 0; font-weight: 700; }
 .season { max-width: 25em; margin: 8px auto 0; }
 .season:empty { display: none; }
@@ -68,35 +67,62 @@
 /* All five lists work as ordinary named sections when the module cannot run. */
 .m-islands { display: grid; gap: 26px; }
 .m-island { scroll-margin-top: 6px; }
+/* An island takes the focus for a screen reader. It is not a control, so it wears no ring. */
+body.rv.rv .m-island:focus-visible { outline: none; }
 /* Keep deep links stable when a browser scrolls to the fragment before the modules run. */
 @media (scripting: enabled) {
   .m-islands:has(> .m-island:target) > .m-island:not(:target) { display: none; }
 }
 .m-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
-.m-head h2 { margin: 0; color: var(--c); font-size: 2rem; }
+.m-head h2 { margin: 0; color: var(--c); }
 .m-back { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding-inline: 8px; font-size: .9375em; font-weight: 800; text-underline-offset: 3px; }
 .m-who { margin: 0 0 12px; color: var(--soft); font-weight: 700; }
-.m-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.m-stops a {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-content: start; height: 100%; padding: 12px 16px;
-  border: 1px solid var(--line); border-radius: 16px; background: #262E6485; text-decoration: none; line-height: 1.32;
+/* A shelf has the same name and place as in the menu: Play, Discover, Community, Music, Raven (shell.js). */
+.m-shelf + .m-shelf { margin-top: 24px; }
+body.rv.rv[data-place] .m-shelf h3 { margin: 0 0 10px; color: var(--pl-hue); font-size: 1.25rem; }
+/* A stop is a picture card: its land on top, the place's sign on it, then its name and one line. */
+.m-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.m-stops li { min-width: 0; }
+.m-stops li[hidden] { display: none; }
+.m-stops a { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; overflow: hidden; border-radius: var(--vn-radius, 17px); background: var(--vn-tile, #262E64); color: var(--pl-word); text-decoration: none; line-height: 1.3; }
+/* The edge lies over the picture, so it goes all the way round. */
+.m-stops a { position: relative; }
+.m-stops a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--vn-border, var(--line)); pointer-events: none; }
+.m-stops a:hover::after { box-shadow: inset 0 0 0 2px var(--pl-hue); }
+.m-stops a:focus-visible { outline: 3px solid var(--pl-word); outline-offset: -5px; }
+body.rv.rv[data-page="map"] .m-stops .pl-thumb { position: relative; width: 100%; height: 58px; border-radius: 0; background-position: 50% 100%; }
+body.rv.rv[data-page="map"] .m-stops .pl-thumb-far { background-position: 12% 100%; }
+.m-stops .pl-thumb i { position: absolute; inset-inline-start: 10px; inset-block-end: -13px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--pl-dock); box-shadow: 0 0 0 2px var(--vn-border, var(--line)); font-size: 19px; font-style: normal; line-height: 1; }
+.m-words { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 19px 12px 12px; overflow-wrap: anywhere; hyphens: auto; }
+.m-words b { font-size: 1.05rem; font-weight: 850; line-height: 1.2; }
+.m-words small { color: var(--pl-quiet); font-size: .9rem; }
+.m-words em { font-style: normal; font-size: .9rem; font-weight: 850; color: var(--pl-hue); }
+.m-words em::before { content: '✓ ' / ''; }
+@media (max-width: 38.99em) { body.vn-larger .m-stops { grid-template-columns: minmax(0, 1fr); } }
+.vn-larger :is(.m-words small, .m-words em) { font-size: 1.05rem; }
+@media (min-width: 39em) { .m-stops { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* On a phone the last of an odd number lies on its side over the whole row, so no row has a hole. */
+@media (max-width: 38.99em) {
+  .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) { grid-column: 1 / -1; }
+  .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) a { flex-direction: row; }
+  body.rv.rv[data-page="map"] .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .pl-thumb { flex: none; width: 104px; height: auto; min-height: 76px; }
+  .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .pl-thumb i { inset-block: auto 10px; }
+  .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .m-words { align-content: center; padding-block: 12px; }
 }
-.m-stops a::after {
-  content: ''; grid-area: 1 / 2; align-self: center; width: 8px; height: 8px;
-  border: solid var(--c); border-width: 2px 2px 0 0; transform: rotate(45deg);
+/* On the smallest phones every card lies on its side, so a long Finnish word stays whole. */
+@media (max-width: 21em) {
+  .m-stops { grid-template-columns: minmax(0, 1fr); }
+  .m-stops a { flex-direction: row; }
+  body.rv.rv[data-page="map"] .m-stops .pl-thumb.pl-thumb { flex: none; width: 84px; height: auto; min-height: 76px; }
+  .m-stops .pl-thumb i { inset-block: auto 10px; }
+  .m-words { align-content: center; padding-block: 12px; }
 }
-.m-stops b { font-size: 1.06em; font-weight: 800; }
-.m-stops small { grid-column: 1 / -1; color: var(--soft); font-size: .9375rem; }
-.m-stops li:first-child a { background: linear-gradient(115deg, #323B77, #262E5A); border-color: var(--c); }
-.m-stops li:first-child b { color: var(--c); font-size: 1.2em; }
-.m-stops a:is(:hover, :focus-visible) { background: #364186; border-color: var(--c); }
-.m-stops a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 39em) {
-  .m-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .m-stops li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-}
+@media (min-width: 60em) { .m-stops { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 14px; } body.rv.rv[data-page="map"] .m-stops .pl-thumb { height: 78px; } }
+/* With a passport a place to play is dark until it was played. */
+.has-pass [data-stamp]:not(.lit) .pl-thumb { filter: saturate(.35) brightness(.6); }
+.has-pass .lit a::after { box-shadow: inset 0 0 0 2px var(--pl-here); }
 @media (max-width: 59.99em) {
-  .m-islands { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .m-side { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.vn-larger) .m-pick a > :first-child { transition: transform .2s ease-out; }
@@ -106,50 +132,16 @@
 }
 @media (forced-colors: active) {
   .m-pick [aria-current="true"] .m-label { border: 3px double Highlight; }
-  .m-stops a { border-color: LinkText; }
+  .m-stops a { border: 1px solid LinkText; }
 }
 
-/* ---------- The map: a window on the land behind each door (Pip's lands, shell.css) ---------- */
+/* ---------- The map's sky (Pip's lands, shell.css) ---------- */
 body.rv.rv[data-page="map"] { --pl-back: linear-gradient(var(--pl-sky), var(--pl-dusk) 260px, var(--pl-glow) 520px, var(--pl-ground) 620px) no-repeat var(--pl-ground); }
-body.rv.rv[data-page="map"] .m-stops a { display: grid; grid-template-columns: 74px minmax(0, 1fr) 20px; gap: 2px 14px; align-items: center; border: 0; border-radius: 0; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; box-shadow: none; padding: 14px 0 18px; color: var(--pl-word); }
-/* The foot of the page starts with its own dotted line, so the last stop leaves its own out. */
-body.rv.rv[data-page="map"] .m-stops li:last-child a { background-image: none; }
-body.rv.rv[data-page="map"] .m-stops a::after { grid-column: 3; grid-row: 1; justify-self: end; }
-body.rv.rv[data-page="map"] .m-stops .m-words { grid-column: 2; display: grid; gap: 2px; }
-/* No two stops of an island share a picture. Two stops of one place show two parts of its land. */
-.m-stops .pl-thumb-far { background-position: 12% 100%; }
-body.rv.rv[data-page="map"] .m-stops a > .pl-thumb { grid-column: 1; grid-row: 1; }
-body.rv.rv[data-page="map"] .m-stops a b { font-size: 1.12rem; color: var(--pl-word); }
-body.rv.rv[data-page="map"] h1 { font-size: clamp(min(2.8rem, 15vw), 12.5vw, 5rem); }
-body.rv.rv[data-page="map"] .m-stops { gap: 0 clamp(20px, 2.5vw, 36px); }
-@media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-page="map"] h1 { font-size: 2.4rem; } }
+body.rv.rv[data-page="map"] h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+@media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-page="map"] h1 { font-size: 2rem; } }
 
-body.rv.has-shell[data-page="map"] .m-stops {
-  display: grid;
-  gap: 10px;
-}
-body.rv.has-shell[data-page="map"] .m-stops a {
-  background: var(--vn-tile);
-  border-radius: var(--vn-radius);
-  padding: 10px 14px;
-  box-shadow: inset 0 0 0 1px var(--vn-border);
-}
-body.rv.has-shell[data-page="map"] .m-stops a:hover { box-shadow: inset 0 0 0 2px var(--pl-hue); }
-body.rv.has-shell[data-page="map"] .m-stops a:focus-visible { outline-offset: -5px; }
-
-/* ---------- the places to play: dark windows that light up (map-lights.js) ---------- */
-.m-play { margin-bottom: 22px; }
+/* ---------- The line over the islands: what lights up, and how much does (map-lights.js) ---------- */
+.m-play { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 12px 16px; border-radius: var(--vn-button, 12px); background: var(--pl-well); }
 .m-play[hidden] { display: none; }
+.m-play p { margin: 0; }
 .m-tally { font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--pl-hue); }
-.m-windows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
-.m-windows li { min-width: 0; }
-body.rv.rv[data-page="map"] .m-windows a { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 100%; min-height: 78px; padding: 8px 12px; border-radius: var(--vn-radius, 12px); background: var(--vn-tile, var(--pl-well)); color: var(--pl-word); box-shadow: inset 0 0 0 1px var(--vn-border, var(--pl-rule)); text-decoration: none; line-height: 1.25; }
-.m-windows a > span:last-child { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.m-windows b { font-size: 1.05rem; font-weight: 850; }
-.m-windows small { color: var(--pl-quiet); font-size: .9rem; }
-.m-windows .pl-thumb { width: 60px; height: 60px; filter: saturate(.35) brightness(.6); }
-.m-windows a.lit .pl-thumb { filter: none; }
-body.rv.rv[data-page="map"] .m-windows a.lit { box-shadow: inset 0 0 0 2px #FFCF61, 0 0 18px -2px #FFCF6199; }
-.m-windows em { font-style: normal; font-size: .9rem; font-weight: 850; color: var(--pl-hue); }
-.m-windows em::before { content: '✓ ' / ''; }
-body.rv.rv[data-page="map"] .m-windows a:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px var(--pl-hue); }

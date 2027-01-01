@@ -221,12 +221,6 @@ body.vn-xmas.h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F;
 }
 body.vn-xmas.rv.rv[data-page="dedication"] .h-stage { background: linear-gradient(90deg, #0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), linear-gradient(#0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), var(--pl-land) 0 100% / calc(288 * var(--pl-sq)) calc(64 * var(--pl-sq)) repeat-x; }
 body.vn-xmas.rv.rv[data-page="dedication"] .h-stage figcaption { background: #12291B; color: #FFF9EC; }
-body.vn-xmas .h-play:not([hidden]) { background: radial-gradient(circle at 50% 30%, #3B694D, #1D3C29 72%); color: #FFF9EC; }
-body.vn-xmas.rv.rv .h-play > :is(h2, p) { color: #FFF9EC; }
-body.vn-xmas.rv.rv .h-play .h-clue { color: #FFCE63; }
-body.vn-xmas.rv.rv .h-play :is(.h-acts, .h-names) > * { border: 2px solid #99BDA7; background: #284E37; color: #FFF9EC; }
-body.vn-xmas.rv.rv .h-play .h-names > .yes { border-color: #7DE8BD; background: #1c5a4a; }
-body.vn-xmas.rv.rv .h-play .h-acts > .go { border-color: #7DE8BD; background: #7DE8BD; color: #1B3F29; }
 body.vn-xmas .h-light rect.dark { fill: #99BDA7; }
 body.vn-xmas.rv.rv .h-post .h-stop { border: 2px solid #649176; background: #173121; }
 body.vn-xmas.rv.rv .h-post .h-stop[aria-pressed="true"] { border-color: #FF7F98; }
@@ -274,10 +268,7 @@ body.vn-xmas :is([href="#adults"], #adults) { --c: #AFE4C4; }
 body.vn-xmas .m-pick { background: radial-gradient(ellipse, #618E7350, transparent 70%); }
 body.vn-xmas .m-pick:has([href="#kids"][aria-current="true"]) .m-kids, body.vn-xmas .m-pick:has([href="#teens"][aria-current="true"]) .m-teens, body.vn-xmas .m-pick:has([href="#youngadults"][aria-current="true"]) .m-youngadults, body.vn-xmas .m-pick:has([href="#adults"][aria-current="true"]) .m-adults { stroke: #FFE299; }
 body.vn-xmas .m-label { background: #244732; }
-body.vn-xmas .m-stops a { background: #32584185; }
-body.vn-xmas .m-stops li:first-child a { background: linear-gradient(115deg, #3F6A50, #30503D); }
-body.vn-xmas .m-stops a:is(:hover, :focus-visible) { background: #457759; }
-body.vn-xmas.rv.rv[data-page="map"] .m-windows a.lit { box-shadow: inset 0 0 0 2px #FFCF61, 0 0 18px -2px #FFCF6199; }
+body.vn-xmas .m-stops a { background: var(--vn-tile, #325841); }
 
 /* from arcade.css */
 body.vn-xmas #arcade { background: #1A3926; border: 2px solid #8CB79D; box-shadow: 0 18px 80px #0F2719CC; }

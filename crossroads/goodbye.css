@@ -1,6 +1,6 @@
 /* Pip's goodbye (goodbye.js): the evening street, the glass that the print grows on, and three buttons of one size. */
 .bye-in { display: grid; justify-items: center; gap: 12px; max-width: 760px; margin: auto; padding: 0 16px 24px; }
-.bye-street { width: 100%; overflow: hidden; clip-path: var(--pl-steps); }
+.bye-street { width: 100%; overflow: hidden; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 #arcade .bye-street svg.film-art { position: static; display: block; width: 100%; height: auto; }
 .bye-said { margin: 0; font-size: 1.2rem; font-weight: 850; }
 .bye-lit { margin: 0; }

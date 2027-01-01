@@ -119,6 +119,10 @@ Rules to hold in every design (from `ai/RULES.md` and `AGENTS.md`):
 
 ## 4. The design language
 
+> **Since 1 January 2027 the look of Pip's sites is in [`docs/DESIGN.md`](../docs/DESIGN.md)**: shelves, colours by name, shape,
+> letters and space. Where this section says something else about them, that file wins. The characters, the button language,
+> the emblems and the accessibility rules below still hold.
+
 ### Characters
 
 - **Pip** is always **white**; only his **ring** changes (silver, the team colour, a rainbow). He floats in a corner of

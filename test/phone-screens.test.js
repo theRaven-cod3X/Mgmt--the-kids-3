@@ -100,7 +100,7 @@ test('the small games wear the colours of the place they open in', () => {
   const css = read('playground/youth-arcade.css');
   assert.match(css, /\.youth-game \{[^}]*background: var\(--pl-ground\)/);
   assert.match(css, /\.kids :is\(\.youth-game, \.yg-card\)/);
-  assert.doesNotMatch(css, /border-radius: (?!0)/);
+  assert.doesNotMatch(css, /border-radius: (?!0|var\(--pl-round, 0\))/);
 });
 
 test('one page melts into the next in under a quarter of a second, never with reduced motion or behind a flight', () => {

@@ -640,3 +640,8 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - Out of date, not faults of the site: `check-flight`, `check-place-links`, `check-workshop`, `check-shared-device`, `check-sharing`.
 - Found, not fixed: after a finished round's replay is pulled to its end, the board no longer shows the marks of the special squares (`check-game-gallery` fails on it, in every browser).
 - Open: real iPhones and Android phones.
+
+## One order and one look (1 Jan 2027)
+- `docs/DESIGN.md` is the guide for Pip's sites. Rounded corners come from two names in `shell.css`: `--pl-steps: none` and `--pl-round`. The game and the Raven sites do not set them, so they keep their stepped corners from the same `scripts/lands.css`.
+- The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
+- Open: the same order and look for the adults' game, and real phones.

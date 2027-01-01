@@ -1,6 +1,6 @@
 /* The drawing tools under every board (board-tools.js). The colours come from the place they stand in. */
 .bt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(100%, 520px); margin-inline: auto; }
-.bt-tool { appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; margin: 0; padding: 4px 10px; border: 2px solid transparent; border-radius: 0;
+.bt-tool { appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; margin: 0; padding: 4px 10px; border: 2px solid transparent; border-radius: var(--pl-round, 0);
   font: inherit; font-size: .92rem; font-weight: 700; line-height: 1.1; color: var(--pl-word, var(--ink, inherit)); background: var(--pl-raise, var(--paper, #28326E)); cursor: pointer; clip-path: var(--pl-steps, none); touch-action: manipulation; }
 .bt-row[hidden], .bt-tool[hidden] { display: none !important; }
 .bt-tool svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

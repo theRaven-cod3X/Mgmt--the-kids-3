@@ -314,16 +314,17 @@ body.rv.rv .j-shortcuts a, body.rv.rv .st-return { border-width: 1px; border-col
 body.rv.rv[data-page="roadmap"] { --pl-back: linear-gradient(var(--pl-sky), var(--pl-dusk) 260px, var(--pl-glow) 520px, var(--pl-ground) 620px) no-repeat var(--pl-ground); }
 body.rv.rv[data-page="roadmap"] .j-contents { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin-inline: calc(-1 * var(--pl-pad)); padding-inline: var(--pl-pad); scrollbar-width: none; }
 body.rv.rv[data-page="roadmap"] .j-contents a { flex: none; white-space: nowrap; }
-body.rv.rv[data-page="roadmap"] .j-top { padding-top: 34px; }
-body.rv.rv[data-page="roadmap"] button { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
-body.rv.rv[data-page="roadmap"] :is(.next-game, .z-card, .station-card, .j-help-ways .pip-help-way, .j-more) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); box-shadow: none; }
+body.rv.rv[data-page="roadmap"] .j-top { padding-top: 14px; text-align: center; }
+body.rv.rv[data-page="roadmap"] .j-top h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+body.rv.rv[data-page="roadmap"] button { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); border: 0; }
+body.rv.rv[data-page="roadmap"] :is(.next-game, .z-card, .station-card, .j-help-ways .pip-help-way, .j-more) { border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); box-shadow: none; }
 body.rv.rv[data-page="roadmap"] .z-card { --z-ink: var(--pl-word); --z-moon: var(--pl-word); --z-quiet: var(--pl-quiet); --z-mint: var(--pl-hue); }
 body.rv.rv[data-page="roadmap"] :is(.z-card, .station-card summary, .j-more summary, .j-help-ways a.pip-help-way):focus-visible { outline-offset: -6px; }
 body.rv.rv[data-page="roadmap"] .next-game .next-choice { background: var(--pl-well); }
-body.rv.rv[data-page="roadmap"] .j-shortcuts a { border: 0; border-radius: 0; box-shadow: none; clip-path: var(--pl-steps); }
+body.rv.rv[data-page="roadmap"] .j-shortcuts a { border: 0; border-radius: var(--pl-round, 0); box-shadow: none; clip-path: var(--pl-steps); }
 body.rv.rv[data-page="roadmap"] .j-shortcuts a:focus-visible { outline-offset: -6px; }
 body.rv.rv[data-place] .station-card.is-in-progress { box-shadow: inset 5px 0 0 var(--pl-here); }
-body.rv.rv[data-place] .j-maptitle { font: 400 1.9rem/1.1 'Berkshire Swash', Nunito, sans-serif; }
+body.rv.rv[data-place] .j-maptitle { font: 850 1.6rem/1.2 var(--vn-title); }
 body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-serif; }
 
 /* The help cards stand three in a row where there is room, so no card is left alone. */
@@ -331,13 +332,13 @@ body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-seri
 body.rv.rv .j-help-ways .pip-help-group-title { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
 @media (max-width: 599px) { .next-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .next-choice { flex-direction: column; justify-content: center; gap: 2px; padding: 10px 4px; overflow-wrap: anywhere; } }
 
-/* Pip's animal window is a screen of this page: its ground, its stepped pieces and its look by day, night and Christmas. */
-body.rv.rv[data-page="roadmap"] .z-game { --z-moon: var(--pl-hue); --z-ink: var(--pl-word); --z-quiet: var(--pl-quiet); --z-mint: var(--pl-hue); --z-line: var(--pl-rule); border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-ground); box-shadow: none; }
+/* Pip's animal window is a screen of this page: its ground, its pieces and its look by day, night and Christmas. */
+body.rv.rv[data-page="roadmap"] .z-game { --z-moon: var(--pl-hue); --z-ink: var(--pl-word); --z-quiet: var(--pl-quiet); --z-mint: var(--pl-hue); --z-line: var(--pl-rule); border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-ground); box-shadow: none; }
 body.rv.rv.vn-cream[data-page="roadmap"] .z-game { color-scheme: light; }
 @media (max-width: 720px), (max-height: 480px) { body.rv.rv[data-page="roadmap"] .z-game { clip-path: none; } }
 body.rv.rv[data-page="roadmap"] .z-game .z-title { font: 400 clamp(1.7rem, 6vw, 2.2rem)/1.1 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; color: var(--pl-word); }
 body.rv.rv[data-page="roadmap"] .z-game .z-title:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
-body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select) { min-height: 50px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select) { min-height: 50px; border: 0; border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
 body.rv.rv[data-page="roadmap"] .z-game input::placeholder { color: var(--pl-quiet); }
 body.rv.rv[data-page="roadmap"] .z-game button:hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); filter: none; }
 body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; box-shadow: none; }

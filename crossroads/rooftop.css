@@ -13,7 +13,7 @@ body[data-page="rooftop"] section h2 { margin-block: 18px 6px; }
 .roof-ways a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .roof-ways a:focus-visible, .roof-firsts summary:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
 .roof-firsts { display: grid; gap: 8px; margin-top: 12px; align-items: start; }
-.roof-firsts details { clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+.roof-firsts details { border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
 .roof-firsts summary { min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 18px; font-weight: 800; cursor: pointer; list-style: none; }
 .roof-firsts summary::-webkit-details-marker { display: none; }
 .roof-firsts summary span { flex: none; font-size: 1.4rem; }
