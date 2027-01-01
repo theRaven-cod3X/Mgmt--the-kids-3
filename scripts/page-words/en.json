@@ -677,6 +677,7 @@
   "crossroads/bazi-roadmap.js",
   "crossroads/family.html",
   "crossroads/index.html",
+  "crossroads/map-lights.js",
   "crossroads/map.html",
   "crossroads/navigation.js",
   "crossroads/shell.js",
@@ -1494,6 +1495,7 @@
  ],
  "Pip’s AI alignment quiz": [
   "crossroads/index.html",
+  "crossroads/map-lights.js",
   "crossroads/tour.js"
  ],
  "Next question": [
@@ -1611,6 +1613,7 @@
  "Pip’s games": [
   "crossroads/crossroads.js",
   "crossroads/index.html",
+  "crossroads/map-lights.js",
   "crossroads/tour.js",
   "playground/kids.html",
   "playground/teens.html",
@@ -1816,9 +1819,11 @@
   "playground/navigation.js"
  ],
  "Five pieces played by a tiny Game of Life": [
+  "crossroads/map-lights.js",
   "crossroads/map.html"
  ],
  "Play along at twelve stations from Mars to Earth": [
+  "crossroads/map-lights.js",
   "crossroads/map.html"
  ],
  "Pip’s zodiac game": [
@@ -1854,12 +1859,14 @@
  ],
  "Share hearts in Pip’s 2 + 1 game on one screen": [
   "crossroads/index.html",
+  "crossroads/map-lights.js",
   "crossroads/map.html"
  ],
  "The forum and the guide, behind a grown-up’s question": [
   "crossroads/map.html"
  ],
  "Seven dedications, each with a symbol drawn in cells": [
+  "crossroads/map-lights.js",
   "crossroads/map.html"
  ],
  "Who and what inspires the game, a page each": [
@@ -1883,6 +1890,7 @@
   "playground/shell.js"
  ],
  "Read, draw and sing with Pip": [
+  "crossroads/map-lights.js",
   "crossroads/map.html"
  ],
  "The kids’ shop": [
@@ -4883,6 +4891,7 @@
   "playground/shop.html"
  ],
  "Draw an idea for Pip": [
+  "crossroads/map-lights.js",
   "crossroads/tour-toys.js",
   "crossroads/tour.js",
   "playground/ideas.html"
@@ -5309,6 +5318,7 @@
   "playground/youth-arcade.js"
  ],
  "Bonnie’s Beat": [
+  "crossroads/map-lights.js",
   "crossroads/tour-games.js",
   "crossroads/tour.js",
   "playground/kids.html",
@@ -7460,6 +7470,7 @@
   "crossroads/questions.js"
  ],
  "Draw squares and watch them live, move and grow.": [
+  "crossroads/map-lights.js",
   "crossroads/tour-toys.js",
   "crossroads/tour.js"
  ],
@@ -7635,6 +7646,7 @@
   "crossroads/tour.js"
  ],
  "Game of Life": [
+  "crossroads/map-lights.js",
   "crossroads/passport-badges.js",
   "crossroads/tour.js"
  ],
@@ -7645,6 +7657,7 @@
   "crossroads/tour.js"
  ],
  "Follow the glowing paw and Bonnie dances.": [
+  "crossroads/map-lights.js",
   "crossroads/tour.js"
  ],
  "Give hearts until everyone has given and received the same number.": [
@@ -8702,6 +8715,7 @@
   "crossroads/passport.js"
  ],
  "Make a passport": [
+  "crossroads/map.html",
   "crossroads/passport-menu.js",
   "crossroads/passport.js"
  ],
@@ -8917,6 +8931,7 @@
   "crossroads/passport-steps.js"
  ],
  "Music": [
+  "crossroads/map-lights.js",
   "crossroads/passport-badges.js"
  ],
  "New stamp in your passport:": [
@@ -10138,7 +10153,8 @@
   "crossroads/bazi-app.js"
  ],
  "Try Pip’s small games.": [
-  "crossroads/bazi-badges.js"
+  "crossroads/bazi-badges.js",
+  "crossroads/map-lights.js"
  ],
  "Try the shop’s game on the landing tour.": [
   "crossroads/bazi-badges.js"
@@ -10458,7 +10474,8 @@
   "crossroads/party.html"
  ],
  "Tap the cake and its squares wake up.": [
-  "crossroads/party.html"
+  "crossroads/party.html",
+  "crossroads/party.js"
  ],
  "Light the candles again": [
   "crossroads/party.html"
@@ -10923,5 +10940,32 @@
  ],
  "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": [
   "playground/teens.html"
+ ],
+ "Choose three places": [
+  "crossroads/tour.js"
+ ],
+ "The others wait on Pip’s map.": [
+  "crossroads/tour.js"
+ ],
+ "Let Pip choose": [
+  "crossroads/tour.js"
+ ],
+ "Let’s go": [
+  "crossroads/tour.js"
+ ],
+ "Places to play": [
+  "crossroads/map.html"
+ ],
+ "You played here": [
+  "crossroads/map-lights.js"
+ ],
+ "A place lights up when you play there.": [
+  "crossroads/map.html"
+ ],
+ "With a passport, every place you play lights up here.": [
+  "crossroads/map.html"
+ ],
+ "Six questions before take-off. No answer is wrong.": [
+  "crossroads/map-lights.js"
  ]
 }

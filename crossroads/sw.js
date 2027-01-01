@@ -6,7 +6,7 @@
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 // Written by scripts/passport-offline.mjs. A change to any of the files, or to this one, gives a new version and with it
 // a new copy.
-const VERSION = 'd4295107f44078b3';
+const VERSION = '6efa859f991751a7';
 const SHELL = [
   'alignment.js', 'arcade.css', 'arcade.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',
   'bazi-find.js', 'bazi-keep.js', 'bazi-places.js', 'bazi-poster.js', 'bazi-roadmap.js', 'bazi-signs.js',
@@ -16,15 +16,16 @@ const SHELL = [
   'flags.js', 'flight.svg', 'fredoka.woff2', 'goat-year.css', 'goat-year.js', 'goodbye.css', 'goodbye.js',
   'heart-post.js', 'heroes.css', 'heroes.html', 'heroes.js', 'home-print.css', 'home-print.js',
   'homecoming-art.js', 'homecoming.css', 'homecoming.js', 'index.html', 'install.js', 'journey-now.js',
-  'journey.css', 'journey.js', 'knock.js', 'launchpad.js', 'map.css', 'map.html', 'map.js', 'meteor-run.js',
-  'music.css', 'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2', 'offline.js',
-  'party-cake.js', 'party-day.js', 'party.css', 'party.html', 'party.js', 'passport-badges.js', 'passport-core.js',
-  'passport-desk.js', 'passport-menu.js', 'passport-pattern.js', 'passport-steps.css', 'passport-steps.js',
-  'passport-store.js', 'passport-trip-page.js', 'passport-trip.html', 'passport-trip.js', 'passport.css',
-  'passport.html', 'passport.js', 'picture.js', 'pip-door.css', 'pip-door.js', 'pip-help.css', 'pip-help.js',
-  'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'rocket-paint.js', 'screens.js', 'season.js',
-  'shell.css', 'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js', 'tour-toys.js',
-  'tour.css', 'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js', 'zodiac.css',
+  'journey.css', 'journey.js', 'knock.js', 'launchpad.js', 'map-lights.js', 'map.css', 'map.html', 'map.js',
+  'meteor-run.js', 'music.css', 'music.html', 'music.js', 'navigation.js', 'next-animal.js', 'nunito.woff2',
+  'offline.js', 'party-cake.js', 'party-day.js', 'party.css', 'party.html', 'party.js', 'passport-badges.js',
+  'passport-core.js', 'passport-desk.js', 'passport-menu.js', 'passport-pattern.js', 'passport-steps.css',
+  'passport-steps.js', 'passport-store.js', 'passport-trip-page.js', 'passport-trip.html', 'passport-trip.js',
+  'passport.css', 'passport.html', 'passport.js', 'picture.js', 'pip-door.css', 'pip-door.js', 'pip-help.css',
+  'pip-help.js', 'questions.js', 'ring.svg', 'roadmap.html', 'roadmap.js', 'rocket-paint.js', 'screens.js',
+  'season.js', 'shell.css', 'shell.js', 'site-words.js', 'star-animal.js', 'tour-games.js', 'tour-kit.js',
+  'tour-toys.js', 'tour.css', 'tour.js', 'wolf.svg', 'zodiac-calendar.js', 'zodiac-game.js', 'zodiac-wheel.js',
+  'zodiac.css',
 ];
 const HOME = [
   'artists.css', 'artists.html', 'artists.js', 'bazi-app.js', 'bazi-art.js', 'bazi-badges.js', 'bazi-chart.js',

@@ -2910,5 +2910,14 @@
  "Take the stamps off all twelve stations": "Poista leimat kaikilta kahdeltatoista asemalta",
  "All twelve puzzles are new again.": "Kaikki kaksitoista pulmaa ovat taas uusia.",
  "Until then, this workshop is yours. There is no account, and nothing you do here is carried over.": "Siihen asti tämä paja on sinun. Tiliä ei ole, eikä mikään täällä tekemäsi siirry eteenpäin.",
- "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": "Tämä sivu ei lähetä mitään. Se muistaa ratkaisemasi pulmat ja nimeämäsi planeetat vain tällä laitteella, kunnes unohdat ne. Pisteesi säilyvät vain siihen asti, kun suljet sivun."
+ "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": "Tämä sivu ei lähetä mitään. Se muistaa ratkaisemasi pulmat ja nimeämäsi planeetat vain tällä laitteella, kunnes unohdat ne. Pisteesi säilyvät vain siihen asti, kun suljet sivun.",
+ "Choose three places": "Valitse kolme paikkaa",
+ "The others wait on Pip’s map.": "Muut odottavat Pipin kartalla.",
+ "Let Pip choose": "Anna Pipin valita",
+ "Let’s go": "Mennään",
+ "Places to play": "Leikkipaikat",
+ "You played here": "Olet leikkinyt täällä",
+ "A place lights up when you play there.": "Paikka syttyy, kun leikit siellä.",
+ "With a passport, every place you play lights up here.": "Passin kanssa jokainen paikka, jossa leikit, syttyy täällä.",
+ "Six questions before take-off. No answer is wrong.": "Kuusi kysymystä ennen lähtöä. Mikään vastaus ei ole väärä."
 }

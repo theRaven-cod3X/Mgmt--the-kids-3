@@ -1,8 +1,9 @@
-// The address chooses an island to display. All destinations are ordinary links in the
+// The address chooses an island to display; without one it is the island of the age group that this device keeps. All destinations are ordinary links in the
 // document, including the routes through Mars. The map never opens a destination for you.
 import { seasonLine } from './season.js';
-import { viewFor } from './navigation.js';
+import { islandFor } from './map-lights.js';
 import { partyOpen } from './party-day.js';
+import { keptAge } from './passport-store.js';
 
 /** @type {HTMLElement} */ (document.getElementById('season')).textContent = seasonLine();
 // The first party begins on Pip's birthday, and its door stays on the map from then on.
@@ -11,7 +12,7 @@ const islands = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.m-
 const picks = /** @type {HTMLAnchorElement[]} */ ([...document.querySelectorAll('.m-pick a')]);
 
 function light() {
-  const key = viewFor('', '/map.html', location.hash) || 'everyone';
+  const key = islandFor(location.hash, keptAge());
   for (const island of islands) {
     island.hidden = island.id !== key;
     island.classList.toggle('lit', !island.hidden);

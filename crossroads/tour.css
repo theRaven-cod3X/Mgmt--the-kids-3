@@ -108,6 +108,18 @@ body.rv.rv #tour .tour-down { position: absolute; bottom: 8px; left: 50%; transl
 .tour-bit { position: absolute; z-index: 5; width: 22px; height: 20px; pointer-events: none; }
 .tour-bit svg { display: block; width: 100%; height: 100%; }
 
+/* ---------- three places, chosen by the pilot ---------- */
+.tour-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 134px), 1fr)); gap: 8px; }
+body.rv.rv #tour .tour-tile { position: relative; display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 8px 9px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font-size: .95rem; font-weight: 800; line-height: 1.15; text-align: start; }
+.tour-tile .tour-thumb { width: 44px; height: 40px; }
+.tour-tile b { flex: 1; overflow-wrap: anywhere; }
+body.rv.rv #tour .tour-tile[aria-pressed=true] { background: var(--pl-here); color: var(--pl-deep); }
+.tour-tile .tour-thumb[data-nth] { display: grid; place-items: center; background: #14173A; color: #FFCC73; font-size: 1.3rem; font-weight: 900; }
+.tour-tile .tour-thumb[data-nth]::after { content: attr(data-nth); }
+body.rv.rv #tour .tour-tile[aria-disabled] { opacity: .55; }
+#tour .tour-left { text-align: center; font-weight: 850; font-variant-numeric: tabular-nums; }
+body.rv.rv #arcade .tour-btn:disabled { opacity: .5; cursor: default; }
+
 /* ---------- the toys ---------- */
 #tour-life { --extra: 128px; }
 #tour-games { --extra: 212px; }

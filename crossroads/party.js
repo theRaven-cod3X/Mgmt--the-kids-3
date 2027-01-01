@@ -20,7 +20,10 @@ by('party-room').innerHTML = framed('family', family({
 // ---------- the cake ----------
 const NS = 'http://www.w3.org/2000/svg', plate = by('cake'), board = document.createElementNS(NS, 'svg'), said = by('party-said'), again = by('party-again');
 board.setAttribute('viewBox', '0 -60 210 200');
-board.setAttribute('aria-hidden', 'true');
+// A button for everybody: a tap wakes the squares under it, Enter or Space some of them anywhere.
+board.setAttribute('role', 'button');
+board.setAttribute('tabindex', '0');
+board.setAttribute('aria-label', 'Tap the cake and its squares wake up.');
 let cells = freshCake();
 /** @type {(SVGRectElement | null)[]} */
 const squares = [...cells].map((_, i) => {
@@ -37,6 +40,14 @@ paint();
 board.addEventListener('click', (event) => {
   const at = board.getBoundingClientRect(), size = at.width / 210;
   cells = drop(cells, Math.floor((event.clientX - at.x) / size / 10), Math.floor(((event.clientY - at.y) / size - 60) / 10));
+  paint();
+  tone(523, .16, .05);
+});
+
+board.addEventListener('keydown', (event) => {
+  if (event.repeat || event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  cells = drop(cells, 2 + Math.floor(Math.random() * 17), 2 + Math.floor(Math.random() * 9));
   paint();
   tone(523, .16, .05);
 });

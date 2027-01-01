@@ -2910,5 +2910,14 @@
  "Take the stamps off all twelve stations": "12の駅すべてからスタンプを外す",
  "All twelve puzzles are new again.": "12のパズルが全部また新しくなったよ。",
  "Until then, this workshop is yours. There is no account, and nothing you do here is carried over.": "それまで、この工房はきみのもの。アカウントはなく、ここでしたことは何も引き継がれないよ。",
- "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": "このページは何も送信しないよ。解いたパズルと名前をつけた惑星を、きみが忘れさせるまで、この端末でだけ覚えているよ。スコアはページを閉じるまでだけ残るよ。"
+ "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": "このページは何も送信しないよ。解いたパズルと名前をつけた惑星を、きみが忘れさせるまで、この端末でだけ覚えているよ。スコアはページを閉じるまでだけ残るよ。",
+ "Choose three places": "3つの場所をえらぼう",
+ "The others wait on Pip’s map.": "ほかの場所は Pip の地図で待っているよ。",
+ "Let Pip choose": "Pip におまかせ",
+ "Let’s go": "出発！",
+ "Places to play": "あそべる場所",
+ "You played here": "ここであそんだよ",
+ "A place lights up when you play there.": "あそんだ場所に明かりがともるよ。",
+ "With a passport, every place you play lights up here.": "パスポートがあれば、あそんだ場所がここでぜんぶ光るよ。",
+ "Six questions before take-off. No answer is wrong.": "出発前の6つの質問。まちがった答えはないよ。"
 }

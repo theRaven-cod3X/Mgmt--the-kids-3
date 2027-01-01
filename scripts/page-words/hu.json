@@ -2910,5 +2910,14 @@
  "Take the stamps off all twelve stations": "Vedd le a pecséteket mind a tizenkét állomásról",
  "All twelve puzzles are new again.": "Mind a tizenkét rejtvény újra új.",
  "Until then, this workshop is yours. There is no account, and nothing you do here is carried over.": "Addig ez a műhely a tiéd. Nincs fiók, és semmi sem kerül át abból, amit itt csinálsz.",
- "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": "Ez az oldal semmit sem küld el. Csak ezen az eszközön jegyzi meg a megoldott rejtvényeidet és az általad elnevezett bolygókat, amíg el nem felejted őket. A pontszámod csak addig él, amíg be nem zárod az oldalt."
+ "This page sends nothing. It remembers the puzzles you solved and the planets you named, on this device only, until you forget them. Your score lives only until you close the page.": "Ez az oldal semmit sem küld el. Csak ezen az eszközön jegyzi meg a megoldott rejtvényeidet és az általad elnevezett bolygókat, amíg el nem felejted őket. A pontszámod csak addig él, amíg be nem zárod az oldalt.",
+ "Choose three places": "Válassz három helyet",
+ "The others wait on Pip’s map.": "A többi Pip térképén vár.",
+ "Let Pip choose": "Válasszon Pip",
+ "Let’s go": "Indulás",
+ "Places to play": "Játszóhelyek",
+ "You played here": "Itt már játszottál",
+ "A place lights up when you play there.": "Egy hely kigyullad, ha ott játszol.",
+ "With a passport, every place you play lights up here.": "Útlevéllel minden hely kigyullad itt, ahol játszol.",
+ "Six questions before take-off. No answer is wrong.": "Hat kérdés felszállás előtt. Nincs rossz válasz."
 }
