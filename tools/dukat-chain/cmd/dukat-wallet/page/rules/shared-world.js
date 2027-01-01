@@ -92,8 +92,6 @@ const BOARDS = STEPS.length + WIDE_STEPS.length;
 const LOOKS = 3; // how often a player may look ahead in a round
 /** Two friends play the first boards, up to the Forest: a short game, and small enough to follow four colours. */
 export const PAIR_LAST = 3;
-/** Beep's short lines before and after a round (`beepSays`). Off until the owner has read them and said yes. */
-export const BEEP_SPEAKS = false;
 /** The second friend's colour as a cell, beside the first one's. @param {number} color */
 export const friendOf = (color) => color % 3 + 1;
 
@@ -736,12 +734,11 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   /** Beep's one line before a round, and after it: proud, surprised or a bad loser, and never mean. Which one follows from the world and the
    * round, so the same game always says the same. */
   function beepSays() {
-    if (!BEEP_SPEAKS) return [];
     const lines = w.mode === 'draw'
       ? [t('I have a plan. It is a very good plan.'), t('My squares are ready. Are yours?'), t('I practised all night. I never sleep.'), t('Today I win. I have told everybody.'), ...(w.step ? [t('A bigger board needs a bigger Beep!')] : [])]
       : w.won ? [t('That cannot be right. Count again!'), t('I was only warming up.'), t('My squares were tired. That is all.'), t('That was a good one. Do not tell anybody I said so.')]
         : [t('Beep, beep, hooray! I won!'), t('I knew it. Well, I hoped it.'), t('You were good. I was a little better.'), t('Did you see that? Please say you saw that.')];
-    return [make('p', 'sw-beep-says', [make('i', 'sw-face is-beep'), make('b', 'sr-only', ['Beep: ']), make('span', '', [lines[(w.world + w.step * 3) % lines.length]])])];
+    return make('p', 'sw-beep-says', [make('i', 'sw-face is-beep'), make('b', 'sr-only', ['Beep: ']), make('span', '', [lines[(w.world + w.step * 3) % lines.length]])]);
   }
   /** Stops the music of a world. */
   function hush() { music?.stop(); }
@@ -829,7 +826,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (asking && w.mode !== 'result') return [make('h3', '', [t('Pip and Beep are drawing…')]), text(moves?.waits || ''), text(goalWords(), 'sw-goal'), ...steps()];
     if (w.mode === 'draw') {
       const units = tray();
-      return [sides(), ...beepSays(), text(goalWords(), 'sw-goal'), text(lampGoal(), 'sw-goal sw-lampgoal' + (w.step ? '' : ' is-first')), ...(bar ? [button(lookLabel(), lookAhead, 'sw-look')] : []),
+      return [sides(), beepSays(), text(goalWords(), 'sw-goal'), text(lampGoal(), 'sw-goal sw-lampgoal' + (w.step ? '' : ' is-first')), ...(bar ? [button(lookLabel(), lookAhead, 'sw-look')] : []),
         units.box, make('div', 'sw-hint', [text(t('Tap a unit, then the board. You can also drag it.'), 'sw-small'), units.turn]),
         row(button(t('Random'), byChance), button(t('Clear'), () => { if (asking) return; past.remember(); wipe(); trail = null; paint(); ready(); }), units.keep),
         ...(star && !w.step ? [text(t('The animal from your passport can play too.'), 'sw-small sw-star-note')] : []),
@@ -850,7 +847,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }
     const won = wins(), prize = w.won && w.step < LAST_STEP ? PRIZES[won - 1] : null;
     const title = w.won ? (paired() ? t('You all won together') : t('You and Pip both won')) : t('Beep won the round');
-    return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), ...beepSays(), line, ...(w.board?.some(Boolean) && !asking ? [tune()] : []), kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
+    return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), beepSays(), line, ...(w.board?.some(Boolean) && !asking ? [tune()] : []), kids ? text(lampWords(), 'sw-verdict') : starred(), text([t('Land: {n}%', { n: landShare(floor) }), t('Where life has been, the sea turns into land.')], 'sw-small'),
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
       ...(w.step >= LAST_STEP || paired() && w.step >= PAIR_LAST ? [text(t('Won {a} of {b}', { a: won, b: w.step + 1 }), 'sw-verdict')] : []), ...(paired() ? [] : [...replay(), ...after(w)]), ...((ending() || w.step >= LAST_STEP && w.step < BOARDS - 1) && !asking && !w.wide?.on ? [row(button(t('See its planet'), visit('planet')))] : []), ...steps()];
   }
