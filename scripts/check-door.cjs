@@ -53,8 +53,24 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, has
       await shot('door-' + weather);
     }
     await page.clock.runFor(6000);
-    assert.match(await bubble.innerText(), /stars/, 'the hellos in other languages do not talk over the answer');
+    assert.match(await bubble.innerText(), /stars/, 'the answer stays');
+    const flag = page.locator('#doorstep-flag'), more = page.locator('#doorstep-more');
+    assert.equal(await more.isVisible(), false, 'the languages wait behind the flag');
+    await flag.tap();
+    assert.equal(await page.locator('#doorstep-languages input').count(), 35);
     await page.locator('[data-language=de]').tap();
+    assert.equal(await more.isVisible(), false, 'a tap chooses and folds them away');
+    assert.equal(await flag.innerText(), 'Deutsch');
+    assert.equal(await page.locator('#doorstep-play').innerText(), 'Spielen');
+    await flag.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#doorstep-languages input:checked').focus();
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await more.isVisible(), true, 'the arrow keys go through the list');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    assert.equal(await more.isVisible(), false);
+    assert.equal(await flag.innerText(), 'Deutsch');
     assert.equal(await bubble.innerText(), 'Auf zu den Sternen!');
     assert.equal(await row.locator('.door-knock').getAttribute('aria-label'), 'An Pips Tür klopfen');
     await row.locator('[data-weather=stars]').tap();
@@ -134,10 +150,11 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, has
     const { page, row, done, shot } = await arrive({}, { viewport, reducedMotion: 'reduce' });
     await page.evaluate(() => document.fonts.ready);
     const wide = await page.evaluate(async () => {
-      const { DOOR_LANGUAGES, WEATHERS, answerTo } = await import('/door-words.js'), bubble = document.getElementById('how-are-you'), list = document.getElementById('doorstep-languages'), was = bubble.textContent, bad = [], tops = new Set();
+      const { DOOR_LANGUAGES, WEATHERS, answerTo } = await import('/door-words.js'), bubble = document.getElementById('how-are-you'), list = document.getElementById('doorstep-play'), was = bubble.textContent, bad = [], tops = new Set();
       for (const code of DOOR_LANGUAGES) for (const what of [...WEATHERS, 'knock']) { bubble.textContent = answerTo(code, what); bubble.lang = code; tops.add(Math.round(list.getBoundingClientRect().top)); if (bubble.scrollWidth > bubble.clientWidth + 1) bad.push(`${code} ${what} ${bubble.scrollWidth - bubble.clientWidth}`); }
       bubble.textContent = was;
-      if (tops.size !== 1) bad.push(`the languages move: ${[...tops]}`);
+      if (tops.size !== 1) bad.push(`Play moves: ${[...tops]}`);
+      if (list.getBoundingClientRect().bottom > innerHeight - 64) bad.push('Play is not on the first screen');
       if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is too wide');
       return bad;
     });

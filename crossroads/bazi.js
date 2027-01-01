@@ -6,8 +6,10 @@ import { APP_CHART, APP_MILESTONE, appChart, appRoadmap } from './bazi-app.js';
 import { COLOUR, ELEMENT_NAME, animalFor, elementWheel, picture, pillarCard, pillarWords, plain } from './bazi-art.js';
 import { BADGES } from './bazi-badges.js';
 import { birthChart, compareConventions, daYun, details, mayAskBirth, traditionalDirection } from './bazi-chart.js';
+import { allTowns, findTowns, plainName } from './bazi-find.js';
 import { SHORTEST, MOST_WORDS, newJourney, safeJourney, seal, unseal } from './bazi-keep.js';
 import { PLACES } from './bazi-places.js';
+import { poster } from './bazi-poster.js';
 import { FOCUSES, REFLECTIONS, dayPeriods, decadePeriods, horizonEnd, missionGame, monthPeriods, sharedMission, yearPeriods } from './bazi-roadmap.js';
 import { BRANCHES, ELEMENTS, branchOf, controls, generates, stemOf, yearPillar } from './bazi-signs.js';
 import { TERMS, YEAR_DAYS, equationOfTime, solarMonth, sunLongitude, termStart } from './bazi-sun.js';
@@ -54,16 +56,22 @@ function show(title, ...parts) {
   moved = true;
 }
 const row = (/** @type {Node[]} */ ...parts) => { const one = make('div', 'bz-row'); one.append(...parts); return one; };
+const child = !grown && keptAge() !== 'teens';
+/** The small picture of a game, as in the menu. @param {string} name */
+function gameArt(name) {
+  const art = make('span');
+  art.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GAME_PICTURES[name]}</g></svg>`;
+  return art;
+}
 /** Pages of the passport's own home are beside this one; the others stay on malign.io. @param {string} way */
 const address = (way) => /^(?:https:|(?:passport|music|heroes)\.)/.test(way) ? way : marsPage(way);
 /** The way to a real game for two elements that meet, or for one alone. @param {Element} own @param {Element} app @returns {HTMLElement[]} */
 function gameWay(own, app) {
-  const game = missionGame(own, app, !grown && keptAge() !== 'teens');
+  const game = missionGame(own, app, child);
   if (!game) return [];
-  const way = make('a', 'bz-game'), art = make('span');
-  art.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GAME_PICTURES[game.picture]}</g></svg>`;
+  const way = make('a', 'bz-game');
   way.href = address(game.way);
-  way.append(art, make('span', '', game.name));
+  way.append(gameArt(game.picture), make('span', '', game.name));
   return [way];
 }
 /** @param {readonly string[]} items */
@@ -172,21 +180,54 @@ function askTime() {
     }, 'go')));
 }
 
+/** A country in the reader's own language. @param {string} code */
+function countryName(code) { try { return new Intl.DisplayNames([lang()], { type: 'region' }).of(code) || code; } catch { return code; } }
+/** The town as it stands in the field, while this page is open. */
+let townTyped = '';
 function askPlace() {
-  const said = saying();
+  const said = saying(), found = make('ul', 'bz-towns'), none = make('p', 'bz-soft');
+  const { label: near, input: town } = field('The town where you were born', 'search', { value: townTyped, spellcheck: false, maxLength: 60 }, 'Type the first letters. The list is searched on your device, and your town is never sent.');
   const { label, select } = choice('The nearest city on this list', [['', '…'], .../** @type {[string, string][]} */ (PLACES.map((one) => [one.zone, `${one.city} (${one.zone.split('/')[0]})`]))], asked.timezone || '', true);
   const { label: far, input } = field('Longitude, if you know a better one', 'number', { step: '0.01', min: '-180', max: '180', value: asked.longitude === undefined ? '' : String(asked.longitude) }, 'Degrees east of Greenwich. West is a minus number.');
-  select.addEventListener('change', () => { const place = PLACES.find((one) => one.zone === select.value); input.value = place ? String(place.longitude) : ''; });
-  show('Where were you born?', steps(2), 'The city gives the clock of that time, summer time included, and how far the Sun was from it.', label, far, said,
+  const byHand = more('My town is not on the list', label, far), source = plain('p', 'GeoNames · CC BY 4.0', 'bz-soft bz-source');
+  none.setAttribute('role', 'status');
+  // Only Next takes the answer over, the town's name together with its clock and longitude.
+  let picked = townTyped;
+  byHand.open = Boolean(asked.timezone && !townTyped);
+  select.addEventListener('change', () => { const place = PLACES.find((one) => one.zone === select.value); input.value = place ? String(place.longitude) : ''; town.value = picked = ''; found.replaceChildren(); });
+  /** @type {import('./bazi-find.js').Entry[] | null} */
+  let towns = null;
+  function look() {
+    const list = towns ? findTowns(towns, town.value) : [];
+    none.textContent = towns && !list.length && plainName(town.value).length > 1 ? 'No town here begins like that. Try another spelling, or choose the nearest city below.' : '';
+    found.replaceChildren(...list.map((one) => {
+      const item = make('li'), button = press('', () => {
+        select.value = one.zone;
+        input.value = String(one.longitude);
+        town.value = picked = one.name;
+        said.textContent = '';
+        for (const other of found.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
+      });
+      button.setAttribute('aria-pressed', 'false');
+      button.append(plain('b', one.also ? `${one.also} · ${one.name}` : one.name), plain('small', [one.state, countryName(one.country), one.zone.slice(one.zone.lastIndexOf('/') + 1).replaceAll('_', ' ')].filter(Boolean).join(' · ')));
+      item.append(button);
+      return item;
+    }));
+  }
+  // Another word in the field: the place picked before no longer counts.
+  town.addEventListener('input', () => { picked = ''; select.value = ''; input.value = ''; look(); });
+  allTowns().then((all) => { towns = all; if (!picked) look(); }, () => { near.hidden = source.hidden = true; byHand.open = true; none.textContent = 'The list of towns could not be loaded. Choose the nearest city below.'; });
+  show('Where were you born?', steps(2), 'The city gives the clock of that time, summer time included, and how far the Sun was from it.', near, found, none, byHand, said,
     row(press('Back', askTime), press('Next', () => {
-      if (!select.value) { said.textContent = 'Please choose a city, or skip this.'; select.focus(); return; }
+      if (!select.value) { said.textContent = town.value.trim() && !near.hidden ? 'Please tap your town in the list, or skip this.' : 'Please choose a city, or skip this.'; (near.hidden ? select : town).focus(); return; }
       const longitude = input.value === '' ? undefined : Number(input.value);
-      if (longitude !== undefined && !(Math.abs(longitude) <= 180)) { said.textContent = 'A longitude is a number from -180 to 180.'; input.focus(); return; }
+      if (longitude !== undefined && !(Math.abs(longitude) <= 180)) { said.textContent = 'A longitude is a number from -180 to 180.'; byHand.open = true; input.focus(); return; }
       asked.timezone = select.value;
+      townTyped = picked;
       if (longitude === undefined) delete asked.longitude; else asked.longitude = longitude;
       askWishes();
     }, 'go')),
-    press('I would rather not say', () => { delete asked.timezone; delete asked.longitude; askWishes(); }, 'plain'));
+    press('I would rather not say', () => { townTyped = ''; delete asked.timezone; delete asked.longitude; askWishes(); }, 'plain'), source);
 }
 
 /** The wishes of a journey: what to look at, how far, and the conventions. The same form serves the questions and the settings.
@@ -307,7 +348,7 @@ function hub(screen) {
   if (at > 0) pager.append(press(SCREENS[can[at - 1]][0], () => hub(can[at - 1]), 'bz-before'));
   if (at < can.length - 1) pager.append(press(SCREENS[can[at + 1]][0], () => hub(can[at + 1]), 'bz-next'));
   const [title, parts] = SCREENS[screen], again = screen === 'settings' || !can.includes('settings');
-  show(title, ...parts(), ...(again ? [press('Start again', () => { asked = {}; password = ''; hello(); }, 'plain')] : []), pager);
+  show(title, ...parts(), ...(again ? [press('Start again', () => { asked = {}; townTyped = ''; password = ''; hello(); }, 'plain')] : []), pager);
   root.prepend(groups, tabs);
   root.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
@@ -438,7 +479,22 @@ function yearScreen() {
   const boxes = first.map((one) => { const at = Date.parse(one.start) + DAY; return period(yearPeriods(at, at + DAY, reader(at))[0]); });
   boxes[0].open = true;
   return ['Each year begins at Li Chun, when the Sun reaches the same place in early February. These are ideas for play. Take what you like.', ...boxes,
-    ...(all.length > first.length ? [make('p', '', 'The years after these are in the calendar of sixty years.'), press('Sixty years', () => hub('sixty'))] : [])];
+    ...(all.length > first.length ? [make('p', '', 'The years after these are in the calendar of sixty years.'), press('Sixty years', () => hub('sixty'))] : []), press('Print my roadmap', () => printScreen())];
+}
+
+/** The sheet to print. It gets the years and what they are about, never the birth or an animal picked by hand. @param {boolean} [signs] */
+function printScreen(signs = false) {
+  const own = chart ? stemOf(chart.dayMaster).element : null;
+  const years = yearPeriods(now, ends()).slice(0, 12).map(({ id, start, pillar }) => {
+    const at = Date.parse(start) + DAY, themes = chart ? yearPeriods(at, at + DAY, { chart })[0].themes.slice(0, 2) : yearPeriods(at, at + DAY)[0].themes;
+    return { year: id.slice(5), pillar, themes, game: (own && missionGame(own, pillar.element, child)) || missionGame(pillar.element, pillar.element, child) };
+  });
+  const label = make('label', 'bz-check'), box = make('input'), place = make('div'), draw = () => place.replaceChildren(poster(years, { signs: box.checked, look: journey.look }, gameArt));
+  Object.assign(box, { type: 'checkbox', checked: signs });
+  box.addEventListener('change', draw);
+  label.append(box, make('span', '', 'Show the sign of each year'));
+  draw();
+  show('Print my roadmap', 'One sheet to hang up, with room for your notes. Your birth date is not on it.', label, row(press('Back', () => hub('years')), press('Print', () => print(), 'go')), place);
 }
 
 function monthScreen() {

@@ -92,9 +92,6 @@
  "Pip spots a soft hill. “Hold on to your antennae!”": [
   "crossroads/arcade.js"
  ],
- "Earth ahead! Pip is coming in to land.": [
-  "crossroads/arcade.js"
- ],
  "Open": [
   "crossroads/arcade.js",
   "crossroads/bazi.js",
@@ -1352,9 +1349,6 @@
   "crossroads/index.html",
   "crossroads/shell.js",
   "playground/shell.js"
- ],
- "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/index.html"
  ],
  "Build": [
   "crossroads/crossroads.js",
@@ -3445,6 +3439,7 @@
  ],
  "Horse": [
   "crossroads/bazi-signs.js",
+  "crossroads/goat-year.js",
   "crossroads/journey.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
@@ -3460,6 +3455,7 @@
  ],
  "Goat": [
   "crossroads/bazi-signs.js",
+  "crossroads/goat-year.js",
   "crossroads/journey.js",
   "crossroads/passport-steps.js",
   "crossroads/passport.js",
@@ -5265,6 +5261,7 @@
   "playground/teens.html"
  ],
  "Glider": [
+  "crossroads/rocket-paint.js",
   "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
@@ -6774,15 +6771,6 @@
  "That is all twelve: the whole journey, from the Rat to the Pig.": [
   "playground/teens.js"
  ],
- "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/crossroads.js"
- ],
- "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/crossroads.js"
- ],
- "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
-  "crossroads/crossroads.js"
- ],
  "On my shelves": [
   "crossroads/artists.js"
  ],
@@ -6861,9 +6849,11 @@
  ],
  "Star": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/youth-arcade.js"
  ],
  "Sun": [
+  "crossroads/rocket-paint.js",
   "playground/youth-arcade.js"
  ],
  "Lane": [
@@ -6874,6 +6864,7 @@
  ],
  "Heart": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/youth-arcade.js"
  ],
  "A gift is on its way": [
@@ -7107,12 +7098,6 @@
   "crossroads/arcade.js"
  ],
  "Crash landing!": [
-  "crossroads/homecoming.js"
- ],
- "Someone heard the bump": [
-  "crossroads/homecoming.js"
- ],
- "Bonnie the dog is at the window. She has been waiting for Christmas.": [
   "crossroads/homecoming.js"
  ],
  "Merry Christmas, Bonnie!": [
@@ -7770,15 +7755,18 @@
  ],
  "Red": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js"
  ],
  "Green": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js",
   "playground/pip-riddle.js"
  ],
  "Blue": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js"
  ],
  "Yes": [
@@ -8060,6 +8048,7 @@
  ],
  "Orange": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/pip-riddle.js"
  ],
  "Orange, like the dust on Mars!": [
@@ -8067,6 +8056,7 @@
  ],
  "Purple": [
   "crossroads/passport.js",
+  "crossroads/rocket-paint.js",
   "playground/pip-riddle.js"
  ],
  "Purple is red and blue. Try again!": [
@@ -8195,6 +8185,7 @@
   "playground/teens.html"
  ],
  "Close": [
+  "crossroads/goat-year.js",
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8972,7 +8963,8 @@
   "crossroads/passport.js"
  ],
  "Crown": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/rocket-paint.js"
  ],
  "Treasure map": [
   "crossroads/passport.js"
@@ -9979,6 +9971,7 @@
   "crossroads/passport.js"
  ],
  "The Journey of Life": [
+  "crossroads/bazi-poster.js",
   "crossroads/bazi.html",
   "crossroads/passport.js",
   "crossroads/tour.js"
@@ -10542,6 +10535,105 @@
  ],
  "Tap one square for each beat. Pip plays your melody when you fly and when you say goodbye.": [
   "crossroads/passport.js"
+ ],
+ "The town where you were born": [
+  "crossroads/bazi.js"
+ ],
+ "Type the first letters. The list is searched on your device, and your town is never sent.": [
+  "crossroads/bazi.js"
+ ],
+ "No town here begins like that. Try another spelling, or choose the nearest city below.": [
+  "crossroads/bazi.js"
+ ],
+ "The list of towns could not be loaded. Choose the nearest city below.": [
+  "crossroads/bazi.js"
+ ],
+ "My town is not on the list": [
+  "crossroads/bazi.js"
+ ],
+ "Please tap your town in the list, or skip this.": [
+  "crossroads/bazi.js"
+ ],
+ "Print my roadmap": [
+  "crossroads/bazi.js"
+ ],
+ "One sheet to hang up, with room for your notes. Your birth date is not on it.": [
+  "crossroads/bazi.js"
+ ],
+ "Show the sign of each year": [
+  "crossroads/bazi.js"
+ ],
+ "Print": [
+  "crossroads/bazi.js"
+ ],
+ "This roadmap belongs to": [
+  "crossroads/bazi-poster.js"
+ ],
+ "Room for notes": [
+  "crossroads/bazi-poster.js"
+ ],
+ "The Year of the Goat": [
+  "crossroads/goat-year.js"
+ ],
+ "Say goodbye to the horse": [
+  "crossroads/goat-year.js"
+ ],
+ "What a fast year that was! Thank you for riding with me. Now I will rest for a while.": [
+  "crossroads/goat-year.js"
+ ],
+ "Goat, my light is yours. Take good care of our friends.": [
+  "crossroads/goat-year.js"
+ ],
+ "Welcome the goat": [
+  "crossroads/goat-year.js"
+ ],
+ "Hello! I walk slowly, and nobody is left behind. Shall we make something beautiful together?": [
+  "crossroads/goat-year.js"
+ ],
+ "Happy New Year!": [
+  "crossroads/goat-year.js"
+ ],
+ "The Lunar New Year is on 6 February 2027.": [
+  "crossroads/goat-year.js"
+ ],
+ "The goat has arrived in the garden! It is the first seed, if you want to plant it.": [
+  "playground/kids.js"
+ ],
+ "These are ideas for play. Take what you like.": [
+  "crossroads/bazi-poster.js"
+ ],
+ "Hello, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/index.html"
+ ],
+ "Good morning, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/crossroads.js"
+ ],
+ "Good afternoon, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/crossroads.js"
+ ],
+ "Good evening, Earth! I’m Pip. I see one tiny light down there. Will you help me find who lit it?": [
+  "crossroads/crossroads.js"
+ ],
+ "The light is close! Pip is coming in to land.": [
+  "crossroads/arcade.js"
+ ],
+ "Who lit the light?": [
+  "crossroads/homecoming.js"
+ ],
+ "It was Bonnie the dog! She put a light in her window, so that Pip could find the way.": [
+  "crossroads/homecoming.js"
+ ],
+ "Paint your rocket": [
+  "crossroads/index.html"
+ ],
+ "Choose a flag": [
+  "crossroads/index.html"
+ ],
+ "No flag": [
+  "crossroads/rocket-paint.js"
+ ],
+ "Ready to fly": [
+  "crossroads/index.html"
  ],
  "Make a little book": [
   "playground/pip-books.html"
