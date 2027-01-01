@@ -254,7 +254,7 @@ export function safeBook(value) {
 function samePilot(mine, theirs) {
   const later = (theirs.turn || 0) > (mine.turn || 0) ? theirs : mine, a = mine.passport, b = theirs.passport;
   const passport = safePassport({ ...later.passport, stamps: [...a.stamps, ...b.stamps], found: [...a.found, ...b.found], met: [...a.met, ...b.met], gifts: [...a.gifts, ...b.gifts], knock: later.passport.knock || a.knock || b.knock,
-    tune: [later.passport.tune, a.tune, b.tune].find((tune) => tune !== NO_TUNE) });
+    tune: (theirs.turn || 0) === (mine.turn || 0) && later.passport.tune === NO_TUNE ? b.tune : later.passport.tune }); // the later choice counts, also when it cleared the melody
   return passport ? { ...later, passport } : mine;
 }
 
