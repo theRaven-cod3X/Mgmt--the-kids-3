@@ -8,7 +8,7 @@ import { NO_TUNE, ledgerRecord as recordFor, newPassport, safePassport, withTune
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }) }); // tour-kit.js asks for less motion when it loads
 const { mixed, shining } = await import('../crossroads/muse-light.js');
 const { BEATS, evenings, hush, pace } = await import('../crossroads/bedtime.js');
-const { keepPassport, keptPassport, keptTune, tuneKept } = await import('../crossroads/passport-store.js');
+const { keepPassport, keptPassport, keptTune, oneBook, tuneKept } = await import('../crossroads/passport-store.js');
 
 const read = (/** @type {string} */ file) => readFileSync(new URL('../crossroads/' + file, import.meta.url), 'utf8');
 const pilot = () => newPassport({ lang: 'en', age: 'kids', name: [1, 2] });
@@ -62,4 +62,14 @@ test('the games keep and send nothing, stay hidden without their script, and lea
   assert.match(read('heroes.html'), /<section[^>]*id="post"[^>]* hidden/);
   assert.match(read('music.html'), /<button[^>]*id="bedtime"[^>]* hidden/);
   assert.doesNotMatch(read('heart-post.js'), /reached\s*=|heroes\.js'/);
+});
+
+test('two sites agree on the melody: the later choice counts, also when it cleared it', () => {
+  const tune = '1020304050000000', lock = { salt: 'a'.repeat(32), lock: 'b'.repeat(64) };
+  const book = (/** @type {string} */ melody, /** @type {number} */ turn) => ({ pilots: [{ passport: withTune(pilot(), melody), ...lock, ...(turn ? { turn } : {}) }], flying: 0 });
+  const met = (/** @type {any} */ mine, /** @type {any} */ theirs) => oneBook(mine, theirs).pilots[0].passport.tune;
+  assert.equal(met(book(NO_TUNE, 2), book(tune, 1)), NO_TUNE);
+  assert.equal(met(book(tune, 1), book(NO_TUNE, 2)), NO_TUNE);
+  assert.equal(met(book(NO_TUNE, 1), book(tune, 2)), tune);
+  assert.equal(met(book(NO_TUNE, 0), book(tune, 0)), tune, 'without a later choice no melody is lost');
 });
