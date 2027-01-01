@@ -132,7 +132,11 @@ function pretend({ far }) {
     if (await quiz.isVisible()) await quiz.click();
     await page.waitForTimeout(500);
     if (await page.locator('#open-stop').isVisible()) await page.locator('#open-stop').click();
-    for (let i = 0; i < 6 && !await page.locator('#tour-life').isVisible(); i++) { if (await page.locator('#home-skip').isVisible()) await page.locator('#home-skip').click(); await page.waitForTimeout(400); }
+    for (let i = 0; i < 6 && !await page.locator('.tour-tile').first().isVisible(); i++) { if (await page.locator('#home-skip').isVisible()) await page.locator('#home-skip').click(); await page.waitForTimeout(400); }
+    await page.locator('.tour-tile').first().waitFor();
+    assert.equal(await button.evaluate((one) => one.parentElement?.className), 'tour-bar', 'the button is there when the places are chosen');
+    for (const place of ['Game of Life', 'Pip’s games']) await page.locator('.tour-tile', { hasText: place }).first().click();
+    await page.locator('.tour-choose .go').click();
     await page.locator('#tour-life').scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     assert.equal(await button.evaluate((one) => one.parentElement?.className), 'tour-bar', 'the button came along');
