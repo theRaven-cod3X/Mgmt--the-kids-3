@@ -3406,6 +3406,7 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/stations.js",
+  "playground/my-book.js",
   "crossroads/night-games.js"
  ],
  "Rabbit": [
@@ -3418,6 +3419,7 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/stations.js",
+  "playground/my-book.js",
   "crossroads/night-games.js"
  ],
  "Dragon": [
@@ -3429,7 +3431,8 @@
   "crossroads/tour-toys.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "playground/my-book.js"
  ],
  "Snake": [
   "crossroads/bazi-signs.js",
@@ -3478,7 +3481,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "playground/my-book.js"
  ],
  "Monkey": [
   "crossroads/bazi-signs.js",
@@ -3492,6 +3496,7 @@
   "playground/ideas.html",
   "playground/season.js",
   "playground/stations.js",
+  "playground/my-book.js",
   "crossroads/night-games.js"
  ],
  "Rooster": [
@@ -3514,6 +3519,7 @@
   "crossroads/roadmap.html",
   "crossroads/tour-toys.js",
   "playground/ideas.html",
+  "playground/my-book.js",
   "crossroads/night-games.js"
  ],
  "Pig": [
@@ -4778,7 +4784,8 @@
   "crossroads/bazi.js",
   "crossroads/map.html",
   "playground/ideas.html",
-  "playground/ideas.js"
+  "playground/ideas.js",
+  "playground/my-book.js"
  ],
  "Make a postcard": [
   "playground/community.html",
@@ -10986,6 +10993,129 @@
  ],
  "Six questions before take-off. No answer is wrong.": [
   "crossroads/map-lights.js"
+ ],
+ "Make a little book": [
+  "playground/pip-books.html"
+ ],
+ "Make a book": [
+  "playground/pip-books.html"
+ ],
+ "Pick three things, and Pip tells the story. Print it, fold it, and it is a real book.": [
+  "playground/pip-books.html"
+ ],
+ "Pick a place": [
+  "playground/my-book.js"
+ ],
+ "Pick an ending": [
+  "playground/my-book.js"
+ ],
+ "Print my book": [
+  "playground/my-book.js"
+ ],
+ "How to fold it": [
+  "playground/my-book.js"
+ ],
+ "Print it on one side of one sheet of paper.": [
+  "playground/my-book.js"
+ ],
+ "Fold the sheet in half three times, then open it again.": [
+  "playground/my-book.js"
+ ],
+ "Fold it so that the short sides meet. Cut from the fold along the thick line, and stop where the line ends. Ask a grown-up for help.": [
+  "playground/my-book.js"
+ ],
+ "Open it and fold it so that the long sides meet. Push both ends together, and close your book.": [
+  "playground/my-book.js"
+ ],
+ "This book belongs to": [
+  "playground/my-book.js"
+ ],
+ "The end": [
+  "playground/my-book.js"
+ ],
+ "The moon": [
+  "playground/my-book.js"
+ ],
+ "The sea": [
+  "playground/my-book.js"
+ ],
+ "The forest": [
+  "playground/my-book.js"
+ ],
+ "The snowy hill": [
+  "playground/my-book.js"
+ ],
+ "A nap": [
+  "playground/my-book.js"
+ ],
+ "A party": [
+  "playground/my-book.js"
+ ],
+ "The way home": [
+  "playground/my-book.js"
+ ],
+ "Pip makes a friend": [
+  "playground/my-book.js"
+ ],
+ "One morning Pip wakes up and wants to make a friend. He puts on his best smile and goes out.": [
+  "playground/my-book.js"
+ ],
+ "By the gate sits a rabbit with long ears. “I can hear that you are kind,” says the rabbit.": [
+  "playground/my-book.js"
+ ],
+ "By the gate sits a small dragon. “I only breathe warm air,” says the dragon. “It is good for cold hands.”": [
+  "playground/my-book.js"
+ ],
+ "By the gate sits a tiger, very quietly. “I look big,” says the tiger, “but I am a little shy.”": [
+  "playground/my-book.js"
+ ],
+ "By the gate stands a goat with a leaf in its mouth. “I saved half for you,” says the goat.": [
+  "playground/my-book.js"
+ ],
+ "By the gate sits a dog with a stick. “It is my best one,” says the dog. “You can hold it.”": [
+  "playground/my-book.js"
+ ],
+ "On the gate hangs a monkey, upside down. “From here, everybody smiles,” says the monkey.": [
+  "playground/my-book.js"
+ ],
+ "They fly to the moon. One jump is as high as a house, so they jump all morning.": [
+  "playground/my-book.js"
+ ],
+ "Then it gets very quiet. “It is so big here,” whispers Pip’s friend.": [
+  "playground/my-book.js"
+ ],
+ "They go to the sea. They build a sandcastle and give every window a shell.": [
+  "playground/my-book.js"
+ ],
+ "Then a big wave takes the sandcastle away. The beach is flat again.": [
+  "playground/my-book.js"
+ ],
+ "They go to the forest. The trees are tall, and a snail shows them the way, slowly.": [
+  "playground/my-book.js"
+ ],
+ "Then it gets dark under the trees. Something goes crack. It is only a twig.": [
+  "playground/my-book.js"
+ ],
+ "They climb the snowy hill. From the top they can see a light in every window.": [
+  "playground/my-book.js"
+ ],
+ "Then the sledge slides down without them. It is a long way to walk.": [
+  "playground/my-book.js"
+ ],
+ "“Shall we do it together?” asks Pip. His friend nods, and now it is only half as hard.": [
+  "playground/my-book.js"
+ ],
+ "After that they lie down under one blanket and count the stars. They fall asleep before ten.": [
+  "playground/my-book.js"
+ ],
+ "After that they invite everybody. There is soup, a song and a cake with too many cherries.": [
+  "playground/my-book.js"
+ ],
+ "After that they walk home, very slowly, because it was such a good day. “See you soon,” says Pip.": [
+  "playground/my-book.js"
+ ],
+ "You made this book. Read it to somebody you like.": [
+  "playground/my-book.js"
  ],
  "Pip in the classroom · PIP the Bot LLM": [
   "crossroads/classroom.html"
