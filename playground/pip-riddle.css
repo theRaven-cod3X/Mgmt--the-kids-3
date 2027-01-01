@@ -11,6 +11,8 @@ body.rv.rv .age-pick a:focus-visible { outline: 3px solid var(--ink); outline-of
 .book-trio { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .book-trio li { flex: 0 1 calc(50% - 5px); max-width: 260px; scroll-margin-top: 240px; }
 .book-trio li[hidden] { display: none; }
+/* Without my-book.js there is no book to make, so its tab stays away. */
+#my-book-tab[hidden], #my-book[hidden] { display: none; }
 .no-play #pip-play, .no-play .book-actions [href="#pip-play"] { display: none; }
 .book-actions :is(label, select)[hidden] { display: none; }
 .book-english { margin: 4px 0 0; text-align: center; }
