@@ -61,8 +61,11 @@ const CHAPTERS = ['letter', 'listen', 'dedications', 'last-line'];
     }),
     (async () => { // all at once
       const { page, open, done } = await visit('adults', '');
+      for (const n of [0, 1, 2]) await page.locator('.waker-line button').nth(n).click(); // the next part is on its way, and then it is the whole letter
       await page.locator('.waker-all').click();
       assert.equal(await page.locator('.bookmark a.asleep').count(), 0);
+      await page.waitForTimeout(900);
+      assert.deepEqual(await open(), ['letter'], 'nobody is thrown to the last line');
       await page.locator('.bookmark a').nth(2).click();
       await page.locator('#dedications').waitFor();
       assert.deepEqual(await open(), ['dedications']);

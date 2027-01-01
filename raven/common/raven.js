@@ -254,7 +254,7 @@ function letterChapters() {
   line.append(...squares);
   wake.append(line, ask, all);
   row.closest('.letter')?.append(next, wake);
-  let shown = -1, awake = 0;
+  let shown = -1, awake = 0, onItsWay = 0;
   /** The row, the way on and the sleeping squares, as far as the letter is awake. */
   const tuck = () => {
     for (const [i, link] of links.entries()) {
@@ -272,9 +272,10 @@ function letterChapters() {
     if (squares.some((one) => one.getAttribute('aria-pressed') !== 'true')) return;
     line.classList.add('stands');
     awake = shown + 1;
-    setTimeout(() => { asleep(); location.hash = links[awake].hash; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
+    const then = links[awake].hash;
+    onItsWay = window.setTimeout(() => { asleep(); location.hash = then; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
   });
-  all.addEventListener('click', () => { awake = links.length - 1; tuck(); next.focus(); });
+  all.addEventListener('click', () => { clearTimeout(onItsWay); awake = links.length - 1; tuck(); next.focus(); });
   for (const link of links) link.addEventListener('click', (event) => {
     if (!link.classList.contains('asleep')) return;
     event.preventDefault();
@@ -286,6 +287,8 @@ function letterChapters() {
     const at = asked >= 0 ? asked : Math.max(0, shown);
     if (at === shown) return false;
     shown = at;
+    clearTimeout(onItsWay); // the reader went somewhere else first
+    asleep();
     awake = Math.max(awake, at);
     for (const [i, chapter] of chapters.entries()) {
       chapter?.classList.toggle('away', i !== at);
