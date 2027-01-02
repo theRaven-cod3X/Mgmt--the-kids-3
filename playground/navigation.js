@@ -15,10 +15,10 @@ export const MAKERS = 'https://malign.me/makers/';
 /** @param {string} host @param {string} path */
 export const isMakers = (host, path) => /^(?:www\.)?malign\.me$/.test(host) && plainPath(path).startsWith('/makers/');
 // Pip's passport lives there too, with the pages whose stamps and stars it holds: the music, the artists and the heroes,
-// and the grown-ups' Journey of Life. malign.io forwards their old addresses here with ?from=mars.
+// the grown-ups' Journey of Life, and the front page (people.html), which shows the pilot's own profile. malign.io forwards their old addresses here with ?from=mars.
 export const HOME = MAKERS;
 /** @param {string} host @param {string} path */
-export const isPassportHome = (host, path) => host === 'malign.me' && isMakers(host, path) && /^\/(?:passport|music|artists|heroes|hero-[a-z]+|bazi)\.html$/.test(stopPath(path));
+export const isPassportHome = (host, path) => host === 'malign.me' && isMakers(host, path) && /^\/(?:passport|people|music|artists|heroes|hero-[a-z]+|bazi)\.html$/.test(stopPath(path));
 /** Whether a page of the passport's home first fetches what malign.io keeps: on arrival from there, and once a day.
  * @param {{ host: string, path: string, search: string, day: string | null, today: string }} now */
 export const looksToMars = ({ host, path, search, day, today }) => isPassportHome(host, path) && (day !== today || new URLSearchParams(search).get('from') === 'mars');
@@ -182,6 +182,7 @@ export function destination(to) {
   }
   if (/^\/hero(?:es|-[a-z-]+)\.html$/.test(at)) return 'Unsung Heroes';
   if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(at)) return 'The muses';
+  if (at === '/people.html') return 'Pip’s people';
   if (/^\/(?:kids|teens)-talk\.html$/.test(at)) return 'Pip’s talk corner';
   switch (at) {
     case '/rooftop.html': return 'Pip’s rooftop';
@@ -240,7 +241,7 @@ const pictures = new Map([
   ['Pip on Mars', '🪐'], ['Pip’s garden', '🌱'], ['Pip’s workshop', '🔧'], ['Pip’s rooftop', '🌇'],
   ['Pip’s shop', '🛍️'], ['Pip’s idea box', '🛍️'], ['Pip’s bookshop', '📚'],
   ['Pip’s journey', '🧭'], ['Pip’s map', '🗺️'], ['Pip’s community', '💬'],
-  ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'],
+  ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'], ['Pip’s people', '👋'],
   ['Heart and Soul', '🎵'], ['To the artists', '🎵'], ['Music for SAUL', '🎵'], ['Pip’s little books', '📚'], ['Balanced Family', '💞'],
   ['Family game night', '🎲'], ['Pip in the classroom', '🏫'],
   ['Roadmap', '🧭'], ['Raven map', '🗺️'], ['About the author', '🪶'],

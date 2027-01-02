@@ -1289,7 +1289,8 @@
   "crossroads/heroes.html"
  ],
  "A letter from the author": [
-  "crossroads/heroes.html"
+  "crossroads/heroes.html",
+  "crossroads/people.html"
  ],
  "Choose a dedication": [
   "crossroads/heroes.html"
@@ -1472,7 +1473,8 @@
   "crossroads/tour.js",
   "playground/navigation.js",
   "playground/shell.js",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "crossroads/people.html"
  ],
  "The Raven’s letter": [
   "crossroads/index.html"
@@ -1854,7 +1856,8 @@
   "crossroads/map.html",
   "crossroads/navigation.js",
   "crossroads/roadmap.html",
-  "playground/navigation.js"
+  "playground/navigation.js",
+  "crossroads/people.html"
  ],
  "A letter, a lullaby and seven stars": [
   "crossroads/map.html"
@@ -2363,7 +2366,8 @@
   "crossroads/muses.html"
  ],
  "Meet the people, stories and places that gave the maker of PIP THE BOT LLM the idea for the game.": [
-  "crossroads/muses.html"
+  "crossroads/muses.html",
+  "crossroads/people.html"
  ],
  "Slovak artist": [
   "crossroads/artists.js",
@@ -2415,7 +2419,8 @@
  ],
  "A raven looking up at a star, under the moon": [
   "crossroads/muse-odin.html",
-  "crossroads/muses.js"
+  "crossroads/muses.js",
+  "crossroads/people.html"
  ],
  "A red tulip rising from a heart": [
   "crossroads/muse-slovacko.html",
@@ -8761,7 +8766,8 @@
  "Make a passport": [
   "crossroads/map.html",
   "crossroads/passport-menu.js",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/people.html"
  ],
  "You can play everything without a passport.": [
   "crossroads/passport-menu.js",
@@ -8816,7 +8822,8 @@
  "Open my passport": [
   "crossroads/passport-menu.js",
   "crossroads/passport.js",
-  "crossroads/passport-move.js"
+  "crossroads/passport-move.js",
+  "crossroads/people.html"
  ],
  "That PIN does not open this passport.": [
   "crossroads/passport-menu.js",
@@ -9096,7 +9103,8 @@
   "crossroads/passport.js"
  ],
  "The visitors’ board": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/people.html"
  ],
  "Grown-ups may one day sign in and put a card on our visitors’ board. Choose a username and what the card shows.": [
   "crossroads/passport.js"
@@ -9117,7 +9125,8 @@
   "crossroads/passport.js"
  ],
  "Choose what your card shows. On our page for grown-ups you sign in, pick a username or stay anonymous, and publish. You can delete your card there at any time.": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/people.js"
  ],
  "Your pattern": [
   "crossroads/passport.js"
@@ -10546,7 +10555,8 @@
   "crossroads/party.js"
  ],
  "Who left this light?": [
-  "crossroads/muses.html"
+  "crossroads/muses.html",
+  "crossroads/people.html"
  ],
  "A picture lights up a few squares at a time. Which muse does it belong to?": [
   "crossroads/muses.html"
@@ -11580,5 +11590,44 @@
  ],
  "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": [
   "crossroads/bazi.js"
+ ],
+ "Meet the author, the muses and the pilots of PIP THE BOT LLM.": [
+  "crossroads/people.html"
+ ],
+ "The Raven, looking for Odin": [
+  "crossroads/people.html"
+ ],
+ "I have a dream for this game. Two people, years apart, pull their chairs a little closer to see what three tiny squares will do.": [
+  "crossroads/people.html"
+ ],
+ "Life’s work": [
+  "crossroads/people.html"
+ ],
+ "Favourite artist": [
+  "crossroads/people.html"
+ ],
+ "Motto": [
+  "crossroads/people.html"
+ ],
+ "Art is music is God is love.": [
+  "crossroads/people.html"
+ ],
+ "The pilots": [
+  "crossroads/people.html"
+ ],
+ "A profile shows an animal and a made-up name, never a real name or an age.": [
+  "crossroads/people.html"
+ ],
+ "Your profile could be here.": [
+  "crossroads/people.js"
+ ],
+ "Only this device shows it. Nobody else can see your profile.": [
+  "crossroads/people.html"
+ ],
+ "Here grown-ups will be able to show their profile to everyone. The board is not open yet.": [
+  "crossroads/people.html"
+ ],
+ "The author, the muses and your own profile": [
+  "crossroads/map.html"
  ]
 }

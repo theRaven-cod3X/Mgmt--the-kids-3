@@ -1033,7 +1033,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         // crossroads is reachable there, and the rest of the site keeps the stricter one.
         const makers = block.match(/\t@makers path (.+)\n\thandle @makers \{\n[\s\S]*?\n\t\}\n/);
         assert.ok(makers, 'the makers’ folder');
-        assert.ok(makers[1].split(' ').every((file) => /^\/makers\/(?:muses\.html|muse-\*\.html|(?:passport|music|artists|heroes|hero-\*|bazi|passport-trip)\.html|bazi-\*\.js|words-\*\.js|[a-z-]+\.(?:css|js|svg|woff2|webmanifest)|app-passport-(?:192|512)\.png)$/.test(file)), makers[1]);
+        assert.ok(makers[1].split(' ').every((file) => /^\/makers\/(?:people\.html|muses\.html|muse-\*\.html|(?:passport|music|artists|heroes|hero-\*|bazi|passport-trip)\.html|bazi-\*\.js|words-\*\.js|[a-z-]+\.(?:css|js|svg|woff2|webmanifest)|app-passport-(?:192|512)\.png)$/.test(file)), makers[1]);
         assert.doesNotMatch(makers[1], /age-answer|crossroads|rooftop|sw\.js/);
         const served = makers[1].split(' ').map((file) => new RegExp('^' + file.replace(/\./g, '\\.').replace('*', '[\\w-]+') + '$'));
         assert.deepEqual(shell(HOME_PAGES).filter((file) => !served.some((one) => one.test('/makers/' + file))), [], 'one file missing here and the worker keeps nothing');

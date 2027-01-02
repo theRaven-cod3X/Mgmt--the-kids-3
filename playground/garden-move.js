@@ -20,7 +20,7 @@ export function onArrival({ hash, looked, take, language = '' }) {
   if (none) return { hash: none[1] ? '#' + none[1] : '', go: '' };
   if (hash.startsWith('#worlds-')) { const word = take(hash); return { hash: '', go: word ? `${OLD}#kept-${word}` : '' }; }
   if (looked) return { hash, go: '' };
-  return { hash, go: OLD + (/^#[\w-]{1,60}$/.test(hash) ? hash : '') };
+  return { hash, go: OLD + (/^#[\w-]{1,60}$/.test(hash) ? hash : '#garden') }; // the bare address is the front page (garden-moved.js)
 }
 
 if (globalThis.location && location.protocol === 'https:' && isGarden(location.hostname, location.pathname) &&

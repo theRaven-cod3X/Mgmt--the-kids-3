@@ -284,7 +284,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   assert.equal(homeWorker.headers['service-worker-allowed'], '/');
   for (const file of shell(HOME_PAGES)) assert.equal((await send(new URL('https://malign.me/makers/' + file))).statusCode, 200, file);
   // Every file a muse's page asks for is there, and nothing else of the crossroads is.
-  for (const page of ['muses.html', 'muse-gaia.html', 'passport.html', 'hero-cz.html']) {
+  for (const page of ['people.html', 'muses.html', 'muse-gaia.html', 'passport.html', 'hero-cz.html']) {
     const shown = await send(new URL('https://malign.me/makers/' + page));
     assert.match(String(shown.headers['content-security-policy']), /style-src-attr 'unsafe-inline'; connect-src 'none'/);
     for (const [, file] of shown.body.toString().matchAll(/(?:src|href)="([\w.-]+\.(?:js|css|svg|html))"/g)) {
@@ -305,9 +305,8 @@ test('age and shop links reach the right final page through real Caddy and Node'
   for (const file of ['kids.js', 'garden-move.js', 'shell.js', 'words-de.js', 'night.css']) assert.ok((await send(new URL('https://malign.tech/garden/' + file))).body.equals(page(file)), file);
   assert.ok((await send(new URL('https://malign.tech/garden/arcade-mail.js'))).body.equals(readFileSync(join(root, 'public/arcade-mail.js'))));
   for (const file of ['teens.html', 'teens.js', 'kids-talk.html', 'community.html', 'shop.html', 'app.js']) assert.equal((await send(new URL('https://malign.tech/garden/' + file))).statusCode, 404, file);
-  for (const path of ['/makers', '/makers/', '/muses']) {
-    assert.equal((await send(new URL('https://malign.me' + path))).headers.location, '/makers/muses.html');
-  }
+  for (const path of ['/makers', '/makers/']) assert.equal((await send(new URL('https://malign.me' + path))).headers.location, '/makers/people.html');
+  assert.equal((await send(new URL('https://malign.me/muses'))).headers.location, '/makers/muses.html');
   for (const path of ['/author', '/author/', '/author.html', '/de/author']) {
     assert.equal((await send(new URL('https://malign.me' + path))).headers.location, 'https://raven.malign.me/author.html');
   }

@@ -34,12 +34,12 @@ test('every hero’s symbol is a 16 by 16 board of known colours, and says it is
 });
 
 test('the heroes’ pages are written from the list (node scripts/heroes.mjs) and carry the dedication’s note', () => {
-  assert.equal(Object.keys(PAGES).length, HEROES.length + 1 + MUSES.filter((m) => !m.page).length + 1);
+  assert.equal(Object.keys(PAGES).length, HEROES.length + 1 + MUSES.filter((m) => !m.page).length + 2);
   for (const [name, html] of Object.entries(PAGES)) {
     assert.equal(read(`crossroads/${name}`), html, `${name} is older than crossroads/heroes.js: run node scripts/heroes.mjs`);
     assert.ok(html.includes(NOTE), name);
     assert.match(html, /<script type="module" src="shell\.js"><\/script>/, name);
-    assert.doesNotMatch(html, /<img(?![^>]*wolf\.svg)/, `${name}: no pictures but the drawn cells and the wolf`);
+    assert.doesNotMatch(html, name === 'people.html' ? /<img(?![^>]*(?:wolf|raven)\.svg)/ : /<img(?![^>]*wolf\.svg)/, `${name}: no pictures but the drawn cells, the wolf and the author’s Raven`);
   }
   for (const h of HEROES) assert.match(PAGES[`hero-${h.key}.html`], new RegExp(`<h1>${h.who.replace(/\./g, '\\.')}</h1>`));
   // the kids' and teens' pages never lead to the heroes
@@ -80,16 +80,16 @@ test('the dedications all lead to music and patron links wait for an adult choic
   const music = read('crossroads/music.html');
   for (const [file, html] of Object.entries({ ...PAGES, 'music.html': music })) {
     assert.match(html, /PIP THE BOT LLM<\/title>/, file);
-    if (file !== 'music.html') assert.match(html, file.startsWith('muse') ? /href="https:\/\/malign\.io\/music\.html"/ : /href="music\.html"/, file);
+    if (file !== 'music.html') assert.match(html, /^(?:muse|people)/.test(file) ? /href="https:\/\/malign\.io\/music\.html"/ : /href="music\.html"/, file);
     // All gallery pages have a fixed, all-ages Raven roadmap. Only two link to a chapter of the public letter.
     const roadmap = '<a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>';
     assert.ok(html.includes(roadmap), file);
-    const chapter = file === 'heroes.html' ? 'dedications' : file === 'music.html' ? 'listen' : '';
-    const anchor = '<a href="https://raven.malign.io/author.html#' + chapter + '" data-raven-letter rel="noreferrer">';
-    if (chapter) assert.ok(html.includes(anchor),file);
+    const chapter = file === 'heroes.html' ? 'dedications' : file === 'music.html' ? 'listen' : '', letter = chapter || file === 'people.html';
+    const anchor = '<a href="https://raven.malign.io/author.html' + (chapter && '#' + chapter) + '" data-raven-letter rel="noreferrer">';
+    if (letter) assert.ok(html.includes(anchor),file);
     // The muses live on malign.me and the rest on malign.io, so a page may name the other site, by its fixed address only.
     const rest = html.replace(/<a (class="h-card" )?href="https:\/\/malign\.(?:io\/(?:music|heroes|map)\.html|io\/#adults-(?:earth|music)|me\/makers\/muses\.html)"/g, '<a');
-    assert.doesNotMatch((chapter ? rest.replace(anchor, '') : rest).replace(roadmap, ''), /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
+    assert.doesNotMatch((letter ? rest.replace(anchor, '') : rest).replace(roadmap, ''), /gameoflife\.digital|autoplay|<iframe|<audio|<video|<embed|(?:src|href)="(?:https?:)?\/\//i, file);
   }
   assert.match(music, /href="https:\/\/malign\.io\/#adults-music"/);
   assert.match(PAGES['muse-gaia.html'], /href="https:\/\/malign\.io\/#adults-earth"/);
@@ -119,8 +119,18 @@ test('every muse has a page that says why, and the mythic ones get a letter from
   assert.deepEqual(MUSES.filter((m) => m.mythic).map((m) => m.key), ['odin', 'gaia']);
   assert.match(PAGES['muses.html'], /href="https:\/\/malign\.io\/music\.html"/);
   for (const [file, html] of Object.entries(PAGES)) {
-    assert.ok(html.includes(`<meta property="og:url" content="https://malign.${file.startsWith('muse') ? 'me/makers' : 'io'}/${file}">`), file);
+    assert.ok(html.includes(`<meta property="og:url" content="https://malign.${/^(?:muse|people)/.test(file) ? 'me/makers' : 'io'}/${file}">`), file);
   }
+});
+
+test('malign.me’s front page shows the author by pseudonym, every muse, and no profile but the one on this device', () => {
+  const html = PAGES['people.html'], js = read('crossroads/people.js');
+  for (const m of MUSES) assert.ok(html.includes(`<b>${m.who}</b>`), m.key);
+  assert.match(html, /R\.P\.T\.P 🙏❤️/);
+  assert.match(html, /<div class="h-board" data-grown>/, 'the board is for grown-ups');
+  assert.ok(read('raven/crossroads/author.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').includes('I have a dream for this game. Two people, years apart, pull their chairs a little closer to see what three tiny squares will do.'), 'the author’s own words, unchanged');
+  assert.equal(read('crossroads/raven.svg'), read('brand/raven/raven.svg'), 'the Raven’s profile picture');
+  assert.doesNotMatch(js, /fetch|XMLHttp|sendBeacon|setItem|stampKept|keepPassport/, 'it only reads');
 });
 
 test('the forum’s demo has a room for every Senate seat and three ages; the guide is filled from the project’s sources', async () => {

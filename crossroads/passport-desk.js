@@ -35,7 +35,7 @@ export function pipPassport() {
 }
 /** The pilot's passport as others may see it: without the element, which with the animal tells the birth year.
  * @param {import('./passport-core.js').Passport} passport */
-function pilotPassport(passport) {
+export function pilotPassport(passport) {
   const called = make('b', '', nameWords(passport.name));
   called.translate = false;
   return booklet(make('span', 'pass-face', passport.animal === null ? '🛸' : ANIMAL_ART[passport.animal]), called, ...(passport.animal === null ? [] : [make('small', '', ANIMAL_NAMES[passport.animal])]));

@@ -1,6 +1,7 @@
 // Writes Pip's heroes' pages (malign.io) and the muses' pages (malign.me/makers/) from crossroads/heroes.js and crossroads/muses.js:
 // heroes.html and one crossroads/hero-<key>.html each; muses.html and one crossroads/muse-<key>.html each (SAUL's is
-// the music page). The pictures are drawn into the pages, so they show without JavaScript too.
+// the music page); and people.html, the front page of malign.me: the author, the muses and the visitor's own profile.
+// The pictures are drawn into the pages, so they show without JavaScript too.
 // Change either list, then run:  node scripts/heroes.mjs
 // (test/heroes.test.js fails when the pages are older than the list, or the list differs from the game's PIP_FRIENDS.)
 import { writeFileSync } from 'node:fs';
@@ -15,8 +16,8 @@ const MARS = 'https://malign.io/';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // A sentence about the DAO or the dukát: shell.js hides it from kids and teenagers.
 const grown = (/** @type {string | undefined} */ s) => (s ? `\n      <p data-grown>${esc(s)}</p>` : '');
-/** @param {{ name: string, title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, script?: string, body: string }} page */
-const page = ({ name, title, description, collection, gallery, script, body }) => `<!doctype html>
+/** @param {{ name: string, title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, script?: string, style?: string, body: string }} page */
+const page = ({ name, title, description, collection, gallery, script, style, body }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -37,12 +38,12 @@ const page = ({ name, title, description, collection, gallery, script, body }) =
 <meta name="theme-color" content="#131A45">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 <link rel="stylesheet" href="journey.css">
-<link rel="stylesheet" href="heroes.css">
+<link rel="stylesheet" href="heroes.css">${style ? `\n<link rel="stylesheet" href="${style}">` : ''}
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="cream.css">
 </head>
 <!-- Written by node scripts/heroes.mjs from heroes.js: do not edit by hand. -->
-<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''} rv vn-night" data-place="${gallery || name === 'muses.html' ? 'heroes' : 'nightsky'}" data-page="${gallery || name === 'muses.html' ? 'heroes' : 'dedication'}">
+<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''} rv vn-night" data-place="${gallery || name === 'muses.html' || name === 'people.html' ? 'heroes' : 'nightsky'}" data-page="${gallery || name === 'muses.html' || name === 'people.html' ? 'heroes' : 'dedication'}">
 <div class="j-page j-single">
   <main class="j-main">
 ${body}
@@ -148,6 +149,52 @@ PAGES['muses.html'] = page({
 ${MUSES.map((m, i) => `      <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small><span class="h-state">${m.mythic ? '✨ A myth' : `${m.icon} A muse`}</span></a></li>`).join('\n')}
     </ol>
     <p class="soft">The muses inspired this game. The Unsung Heroes are the people Pip hopes to reach.</p>`,
+});
+// malign.me's front page (deploy/vps-setup.sh, playground/garden-moved.js). The author's profile says only what the author's
+// own letter, the muses' pages and the public profile picture (brand/raven/) already say: no real name, place, age or photograph.
+PAGES['people.html'] = page({
+  name: 'people.html',
+  collection: 'muses', script: 'people.js', style: 'passport-steps.css', title: 'Pip’s people',
+  description: 'Meet the author, the muses and the pilots of PIP THE BOT LLM.',
+  body: `    <header class="j-top">
+      <h1>Pip’s people</h1>
+      <div class="pl-land" aria-hidden="true"></div>
+      <p class="lead">Meet the author, the muses and the pilots of PIP THE BOT LLM.</p>
+    </header>
+    <section class="h-person" id="author" aria-labelledby="author-title">
+      <img src="raven.svg" width="200" height="200" alt="A raven looking up at a star, under the moon">
+      <div>
+        <h2 id="author-title">About the author</h2>
+        <p class="h-called" translate="no">R.P.T.P 🙏❤️</p>
+        <p class="h-title">The Raven, looking for Odin</p>
+        <blockquote>I have a dream for this game. Two people, years apart, pull their chairs a little closer to see what three tiny squares will do.</blockquote>
+        <dl>
+          <div><dt>Life’s work</dt><dd translate="no">PIP THE BOT LLM</dd></div>
+          <div><dt>Favourite artist</dt><dd translate="no">SAUL</dd></div>
+          <div><dt>Motto</dt><dd>Art is music is God is love.</dd></div>
+        </dl>
+        <p class="h-go"><a href="https://raven.malign.io/author.html" data-raven-letter rel="noreferrer">A letter from the author</a></p>
+      </div>
+    </section>
+    <section class="h-part" id="muses" aria-labelledby="muses-title">
+      <h2 id="muses-title">The muses</h2>
+      <p>Meet the people, stories and places that gave the maker of PIP THE BOT LLM the idea for the game.</p>
+      <ol class="h-grid">
+${MUSES.map((m, i) => `        <li><a class="h-card${m.mythic ? ' mythic' : ''}" href="${museHref(m)}" style="--i:${i}">${artSvg(m, 'h-art small', true)}<b>${esc(m.who)}</b><small>${esc(m.title)}</small></a></li>`).join('\n')}
+      </ol>
+      <p class="h-go"><a href="muses.html#light">Who left this light?</a></p>
+    </section>
+    <section class="h-part" id="pilots" aria-labelledby="pilots-title">
+      <h2 id="pilots-title">The pilots</h2>
+      <p>A profile shows an animal and a made-up name, never a real name or an age.</p>
+      <div class="pass-pair" id="profiles" hidden></div>
+      <p class="h-quiet" id="profile-note" hidden>Only this device shows it. Nobody else can see your profile.</p>
+      <p class="h-go"><a href="passport.html" id="profile-way">Make a passport</a></p>
+      <div class="h-board" data-grown>
+        <h3>The visitors’ board</h3>
+        <p id="board-note">Here grown-ups will be able to show their profile to everyone. The board is not open yet.</p>
+      </div>
+    </section>`,
 });
 own.forEach((m) => {
   const i = own.indexOf(m), prev = own[(i + own.length - 1) % own.length], next = own[(i + 1) % own.length];

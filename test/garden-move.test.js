@@ -45,7 +45,7 @@ test('kept worlds and named planets cross once, keep their order, and leave the 
   assert.deepEqual(at('tech') && keptWorlds().map((w) => w.id), ids);
   assert.deepEqual(at('me') && keptWorlds(), []);
   assert.deepEqual([...at('me').keys()], [], 'nothing of the trip is left behind');
-  assert.deepEqual(travel(at, 'https://malign.me/'), { hash: '', hops: 1 }, 'the next visit goes straight on');
+  assert.deepEqual(travel(at, 'https://malign.me/#garden'), { hash: '', hops: 1 }, 'the next visit goes straight on');
 }));
 
 test('a garden opened first at its new address looks back once, and a full shelf travels in several parcels', () => sites((at) => {
@@ -58,6 +58,13 @@ test('a garden opened first at its new address looks back once, and a full shelf
   assert.deepEqual(at('tech') && keptWorlds().map((w) => w.id), ['aaaaaaaa', 'bbbbbbbb', 'cccccccc']);
   assert.equal(onArrival({ hash: '#games', looked: false, take: () => '', language: 'de' }).go, 'https://malign.me/de/#games');
   assert.equal(onward('#games', { arrived: () => null, pack: () => '' }, 'de'), 'https://malign.tech/de/garden/#worlds-none~games');
+  // malign.me itself shows the author, the muses and the profiles; the garden's own question says that it is the garden's.
+  const empty = { arrived: () => null, pack: () => '' };
+  assert.equal(onward('', empty), 'https://malign.me/makers/people.html');
+  assert.equal(onward('', empty, 'de'), 'https://malign.me/de/makers/people.html');
+  assert.equal(onward('', { ...empty, pack: () => '#worlds-a~b' }), 'https://malign.tech/garden/#worlds-a~b', 'a kept world is never left behind');
+  assert.equal(onward('#landed-0', empty), 'https://malign.tech/garden/#worlds-none~landed-0', 'a flight to the garden lands there');
+  assert.equal(onArrival({ hash: '', looked: false, take: () => '' }).go, 'https://malign.me/#garden');
   assert.equal(onArrival({ hash: '#games', looked: true, take: () => '' }).go, '', 'asked once');
 }));
 

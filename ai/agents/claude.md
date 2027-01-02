@@ -645,3 +645,8 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `docs/DESIGN.md` is the guide for Pip's sites. Rounded corners come from two names in `shell.css`: `--pl-steps: none` and `--pl-round`. The game and the Raven sites do not set them, so they keep their stepped corners from the same `scripts/lands.css`.
 - The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
 - Open: the same order and look for the adults' game, and real phones.
+
+## Pip's people, the front page of malign.me (2 Jan 2027)
+- malign.me opens `/makers/people.html`: the author as R.P.T.P, the muses, Pip's passport and the pilot's own. `scripts/heroes.mjs` writes it; `people.js` only reads the passport. Look at it with `node scripts/check-people.cjs`.
+- The garden asks malign.me once for old worlds. It now asks with `#garden`, because the bare address is the front page. A kept world still travels to the garden first.
+- Open: the visitors' board stays closed, so no other person's profile is shown anywhere. No native speaker has read the 15 new sentences.

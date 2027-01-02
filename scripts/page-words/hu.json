@@ -3101,5 +3101,18 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Ha van útleveled, ez az oldal megjegyzi, mely játékokkal játszottál, igen vagy nem, és csak az útlevelednek mondja el. Egyetlen szerver sem kapja meg.",
  "Ask AI about your chart": "Kérdezz egy MI-t az ábrádról",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Egy felnőtteknek szóló oldal nyílik meg a gameoflife.digital címen. Semmi sem kerül MI-hez, amíg ott bele nem egyezel.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel.",
+ "Meet the author, the muses and the pilots of PIP THE BOT LLM.": "Ismerd meg a PIP THE BOT LLM szerzőjét, múzsáit és pilótáit.",
+ "The Raven, looking for Odin": "A Holló, aki Odint keresi",
+ "I have a dream for this game. Two people, years apart, pull their chairs a little closer to see what three tiny squares will do.": "Van egy álmom ehhez a játékhoz. Két ember, akiket évek választanak el, kicsit közelebb húzza a székét, hogy lássa, mit csinál három apró négyzet.",
+ "Life’s work": "Életmű",
+ "Favourite artist": "Kedvenc előadó",
+ "Motto": "Mottó",
+ "Art is music is God is love.": "A művészet zene, Isten és szeretet.",
+ "The pilots": "A pilóták",
+ "A profile shows an animal and a made-up name, never a real name or an age.": "Egy profil egy állatot és egy kitalált nevet mutat, soha nem igazi nevet vagy életkort.",
+ "Your profile could be here.": "Itt lehetne a te profilod.",
+ "Only this device shows it. Nobody else can see your profile.": "Csak ez az eszköz mutatja. Senki más nem láthatja a profilodat.",
+ "Here grown-ups will be able to show their profile to everyone. The board is not open yet.": "Itt a felnőttek majd mindenkinek megmutathatják a profiljukat. A tábla még nincs nyitva.",
+ "The author, the muses and your own profile": "A szerző, a múzsák és a saját profilod"
 }
