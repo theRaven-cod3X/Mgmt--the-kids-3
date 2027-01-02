@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "पासपोर्ट होने पर यह साइट सिर्फ़ हाँ या नहीं में याद रखती है कि तुमने कौन से खेल खेले, और केवल तुम्हारे पासपोर्ट को बताती है। यह किसी सर्वर को नहीं मिलता।",
  "Ask AI about your chart": "अपनी कुंडली के बारे में AI से पूछिए",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "यह gameoflife.digital पर वयस्कों का पेज खोलता है। वहाँ आपकी सहमति से पहले AI को कुछ नहीं जाता।",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "आपकी जन्मतिथि, समय और जगह कभी नहीं भेजी जाती, कभी दूसरों को नहीं दिखाई जाती और कभी AI को नहीं दी जाती। आपके चार स्तंभ AI को तभी जाते हैं जब आप माँगें और सहमत हों।"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "आपकी जन्मतिथि, समय और जगह कभी नहीं भेजी जाती, कभी दूसरों को नहीं दिखाई जाती और कभी AI को नहीं दी जाती। आपके चार स्तंभ AI को तभी जाते हैं जब आप माँगें और सहमत हों।",
+ "Every book here is free. Pick one, choose a language and keep it.": "यहाँ हर किताब मुफ़्त है। एक चुनो, भाषा चुनो और उसे अपने पास रखो।",
+ "Give something": "कुछ दें",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "हर मुफ़्त किताब मुफ़्त ही रहेगी, चाहे आप कुछ दें या न दें। देने से कुछ अतिरिक्त नहीं खुलता।",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "देने की सुविधा अभी शुरू नहीं हुई है। शुरू होने पर यहीं होगी, सिर्फ़ वयस्कों के लिए।",
+ "I am 18 or over.": "मेरी उम्र 18 साल या उससे ज़्यादा है।",
+ "Go to the giving page": "योगदान पेज पर जाएँ",
+ "The giving page belongs to another company, with its own rules for your data.": "योगदान पेज किसी दूसरी कंपनी का है, और आपके डेटा के लिए उसके अपने नियम हैं।",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "दिए गए कुल धन का {0}% पेड़ लगाने में जाता है और {1}% संस्थापक को।"
 }

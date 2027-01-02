@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "パスポートがあると、このサイトはどのゲームで遊んだかを「はい」か「いいえ」だけでおぼえ、きみのパスポートにだけ伝えます。サーバーには届きません。",
  "Ask AI about your chart": "命式について AI にきく",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital の大人向けのページがひらきます。そこで同意するまで、AI には何も渡りません。",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "生年月日、時刻、場所は決して送られず、ほかの人に見せられず、AI に渡されることもありません。四柱が AI に渡るのは、あなたが頼んで同意したときだけです。"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "生年月日、時刻、場所は決して送られず、ほかの人に見せられず、AI に渡されることもありません。四柱が AI に渡るのは、あなたが頼んで同意したときだけです。",
+ "Every book here is free. Pick one, choose a language and keep it.": "ここの本はぜんぶ無料です。1冊選び、ことばを選んで、手元に置いてください。",
+ "Give something": "応援する",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "応援してもしなくても、無料の本はずっと無料です。応援しても特別に開くものはありません。",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "応援の受け付けはまだ始まっていません。始まるときはここで、大人だけが対象です。",
+ "I am 18 or over.": "18歳以上です。",
+ "Go to the giving page": "応援ページへ",
+ "The giving page belongs to another company, with its own rules for your data.": "応援ページは別の会社のもので、データの扱いにはその会社の決まりがあります。",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "いただいたもののうち、{0}% は植樹に、{1}% は創設者に渡ります。"
 }

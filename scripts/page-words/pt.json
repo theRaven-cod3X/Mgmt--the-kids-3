@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Com um passaporte, este site lembra-se dos jogos que jogaste, sim ou não, e só o diz ao teu passaporte. Nenhum servidor o recebe.",
  "Ask AI about your chart": "Pergunta à IA sobre o teu mapa",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Abre uma página para adultos em gameoflife.digital. Nada vai para uma IA antes de aceitares lá.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A tua data, hora e local de nascimento nunca são enviados, nunca são mostrados a outros e nunca são dados a uma IA. Os teus quatro pilares só vão para uma se o pedires e aceitares."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A tua data, hora e local de nascimento nunca são enviados, nunca são mostrados a outros e nunca são dados a uma IA. Os teus quatro pilares só vão para uma se o pedires e aceitares.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Aqui todos os livros são grátis. Escolhe um, escolhe uma língua e fica com ele.",
+ "Give something": "Dar alguma coisa",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Cada livro grátis continua grátis, quer dês ou não. Dar não desbloqueia nada.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Ainda não é possível dar. Quando abrir, será aqui, só para adultos.",
+ "I am 18 or over.": "Tenho 18 anos ou mais.",
+ "Go to the giving page": "Ir para a página de contributos",
+ "The giving page belongs to another company, with its own rules for your data.": "A página de contributos pertence a outra empresa, com regras próprias para os teus dados.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "De tudo o que é dado, {0}% serve para plantar árvores e {1}% vai para o fundador."
 }

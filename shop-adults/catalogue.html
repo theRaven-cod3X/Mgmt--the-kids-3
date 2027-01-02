@@ -37,8 +37,10 @@
   <nav class="vn-tabs" aria-label="On this page">
     <a href="#books"><span aria-hidden="true">📚</span><b>All the books</b></a>
     <a href="#print-title"><span aria-hidden="true">🖨️</span><b>Print qualities</b></a>
+    <a href="#give"><span aria-hidden="true">🎁</span><b>Give something</b></a>
   </nav>
   <fieldset data-screen="books" class="way-filter" id="way-filter"><legend>How to read</legend></fieldset>
+  <p data-screen="books"><a class="quiet-link" href="https://malign.shop">Free for everyone: Pip’s little books</a></p>
   <div class="library" data-screen="books">
     <div id="book-list"></div>
     <aside class="open-book" id="open-book" aria-label="How to read"></aside>
@@ -48,6 +50,17 @@
     <ul class="print-levels" id="level-list"></ul>
     <p class="soft">Each printed copy carries a QR code. Its print quality sets the price.</p>
     <p class="soft" id="signed-line"></p>
+  </section>
+  <section class="giving" data-screen="give" aria-labelledby="give">
+    <div class="section-head"><h2 id="give">Give something</h2></div>
+    <p>Every free book stays free, whether you give or not. Giving unlocks nothing.</p>
+    <p id="give-share"></p>
+    <p class="grown" id="give-closed">Giving is not open yet. When it opens, it will be here, for adults only.</p>
+    <div id="give-open" hidden>
+      <label><input type="checkbox" id="give-adult" autocomplete="off"> <span>I am 18 or over.</span></label>
+      <p><a class="go-on" id="give-link" rel="noopener noreferrer" hidden>Go to the giving page</a></p>
+      <p class="soft">The giving page belongs to another company, with its own rules for your data.</p>
+    </div>
   </section>
   <p class="vn-note">Pip the Bot is here to help.</p>
   <p class="season" id="season"></p>

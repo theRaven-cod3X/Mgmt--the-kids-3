@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "با گذرنامه، این سایت فقط با بله یا نه به یاد می‌سپارد کدام بازی‌ها را کرده‌ای و تنها به گذرنامه‌ات می‌گوید. هیچ سروری آن را نمی‌گیرد.",
  "Ask AI about your chart": "از هوش مصنوعی دربارهٔ نقشه‌ات بپرس",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "صفحه‌ای برای بزرگسالان در gameoflife.digital باز می‌شود. پیش از آن‌که آن‌جا موافقت کنی چیزی به هوش مصنوعی نمی‌رود.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاریخ، ساعت و محل تولدت هرگز فرستاده نمی‌شود، هرگز به دیگران نشان داده نمی‌شود و هرگز به هوش مصنوعی داده نمی‌شود. چهار ستونت فقط وقتی به آن می‌رود که خودت بخواهی و موافقت کنی."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاریخ، ساعت و محل تولدت هرگز فرستاده نمی‌شود، هرگز به دیگران نشان داده نمی‌شود و هرگز به هوش مصنوعی داده نمی‌شود. چهار ستونت فقط وقتی به آن می‌رود که خودت بخواهی و موافقت کنی.",
+ "Every book here is free. Pick one, choose a language and keep it.": "همهٔ کتاب‌های اینجا رایگان‌اند. یکی را انتخاب کن، زبانش را انتخاب کن و نگهش دار.",
+ "Give something": "چیزی بدهید",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "هر کتاب رایگان، رایگان می‌ماند، چه چیزی بدهید چه ندهید. کمک کردن چیزی را باز نمی‌کند.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "کمک کردن هنوز باز نشده است. وقتی باز شود، همین‌جا و فقط برای بزرگسالان خواهد بود.",
+ "I am 18 or over.": "من ۱۸ سال یا بیشتر دارم.",
+ "Go to the giving page": "رفتن به صفحهٔ کمک",
+ "The giving page belongs to another company, with its own rules for your data.": "صفحهٔ کمک متعلق به شرکت دیگری است که برای داده‌های شما قوانین خودش را دارد.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "از هر آنچه داده می‌شود، {0}٪ صرف کاشت درخت و {1}٪ به بنیان‌گذار می‌رسد."
 }

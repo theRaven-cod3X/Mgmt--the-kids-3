@@ -4898,7 +4898,8 @@
   "shop-adults/catalogue.js"
  ],
  "Free for everyone: Pip’s little books": [
-  "playground/shop.html"
+  "playground/shop.html",
+  "shop-adults/catalogue.html"
  ],
  "Stories, games, songs and colouring, in 32 languages, and a joke book for cats and dogs. Read them out loud, together.": [
   "playground/shop.html"
@@ -5580,11 +5581,13 @@
   "playground/kids.js"
  ],
  "Pick a language": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "playground/shop.html"
  ],
  "Get PDF": [
   "playground/pip-books.html",
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.html"
  ],
  "Pip for Cats and Dogs": [
   "crossroads/tour-toys.js",
@@ -6536,7 +6539,8 @@
   "playground/community.js"
  ],
  "Get PDF · {0}": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "every generation: it never moves": [
   "playground/stations.js"
@@ -7884,16 +7888,20 @@
  ],
  "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": [
   "playground/pip-books.html",
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "The weather inside, four ways to cool down, and brave steps. 50 pages.": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "First times: a room, a job, a vote, a broken heart. With numbers to call. 50 pages.": [
   "playground/pip-riddle.js"
@@ -7905,7 +7913,8 @@
   "playground/pip-riddle.js"
  ],
  "In English for now.": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "playground/shop.html"
  ],
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": [
   "playground/pip-books.html"
@@ -7914,7 +7923,8 @@
   "playground/pip-books.html"
  ],
  "Ask a grown-up before downloading a PDF (1–3 MB). If a book doesn’t open, it is still on its way.": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "playground/shop.html"
  ],
  "Back": [
   "crossroads/bazi.js",
@@ -7925,10 +7935,12 @@
   "playground/pip-books.html"
  ],
  "A Christmas picture book: an AI is nothing to be afraid of. 19 pages.": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "A joke book to read to your pet in a silly voice. 65 pages.": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "playground/shop.js"
  ],
  "Hello, Pip": [
   "playground/pip-riddle.js"
@@ -11580,5 +11592,29 @@
  ],
  "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": [
   "crossroads/bazi.js"
+ ],
+ "Every book here is free. Pick one, choose a language and keep it.": [
+  "playground/shop.html"
+ ],
+ "Give something": [
+  "shop-adults/catalogue.html"
+ ],
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": [
+  "shop-adults/catalogue.html"
+ ],
+ "Giving is not open yet. When it opens, it will be here, for adults only.": [
+  "shop-adults/catalogue.html"
+ ],
+ "I am 18 or over.": [
+  "shop-adults/catalogue.html"
+ ],
+ "Go to the giving page": [
+  "shop-adults/catalogue.html"
+ ],
+ "The giving page belongs to another company, with its own rules for your data.": [
+  "shop-adults/catalogue.html"
+ ],
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": [
+  "shop-adults/catalogue.js"
  ]
 }

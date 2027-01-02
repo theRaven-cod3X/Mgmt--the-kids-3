@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "পাসপোর্ট থাকলে এই সাইট শুধু হ্যাঁ বা না হিসেবে মনে রাখে তুমি কোন খেলা খেলেছ, আর কেবল তোমার পাসপোর্টকে জানায়। কোনো সার্ভার এটি পায় না।",
  "Ask AI about your chart": "আপনার ছক নিয়ে AI-কে জিজ্ঞেস করুন",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "এটি gameoflife.digital-এ বড়দের একটি পাতা খোলে। সেখানে আপনি রাজি হওয়ার আগে AI-এর কাছে কিছুই যায় না।",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "আপনার জন্মতারিখ, সময় ও জায়গা কখনও পাঠানো হয় না, কখনও অন্যকে দেখানো হয় না, আর কখনও AI-কে দেওয়া হয় না। আপনার চার স্তম্ভ AI-এর কাছে যায় কেবল আপনি চাইলে ও রাজি হলে।"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "আপনার জন্মতারিখ, সময় ও জায়গা কখনও পাঠানো হয় না, কখনও অন্যকে দেখানো হয় না, আর কখনও AI-কে দেওয়া হয় না। আপনার চার স্তম্ভ AI-এর কাছে যায় কেবল আপনি চাইলে ও রাজি হলে।",
+ "Every book here is free. Pick one, choose a language and keep it.": "এখানকার প্রতিটি বই বিনামূল্যে। একটি বেছে নাও, ভাষা বেছে নাও, আর নিজের কাছে রাখো।",
+ "Give something": "কিছু দিন",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "আপনি কিছু দিন বা না দিন, বিনামূল্যের প্রতিটি বই বিনামূল্যেই থাকবে। দিলে বাড়তি কিছু খোলে না।",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "দেওয়ার সুযোগ এখনও চালু হয়নি। চালু হলে এখানেই হবে, শুধু প্রাপ্তবয়স্কদের জন্য।",
+ "I am 18 or over.": "আমার বয়স ১৮ বা তার বেশি।",
+ "Go to the giving page": "অবদানের পাতায় যান",
+ "The giving page belongs to another company, with its own rules for your data.": "অবদানের পাতাটি অন্য একটি কোম্পানির, আপনার তথ্যের জন্য তাদের নিজস্ব নিয়ম আছে।",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "দেওয়া সবকিছুর মধ্যে {0}% গাছ লাগাতে যায় এবং {1}% প্রতিষ্ঠাতার কাছে যায়।"
 }

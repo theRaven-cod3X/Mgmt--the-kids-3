@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "S pasem si tenhle web pamatuje, které hry máš za sebou, ano, nebo ne, a řekne to jen tvému pasu. Žádný server to nedostane.",
  "Ask AI about your chart": "Zeptej se AI na svou mapu",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otevře se stránka pro dospělé na gameoflife.digital. Nic nejde do AI, dokud tam nesouhlasíš.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoje datum, čas a místo narození se nikdy neposílají, nikdy neukazují ostatním a nikdy nedávají AI. Tvoje čtyři pilíře k ní jdou, jen když o to požádáš a souhlasíš."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoje datum, čas a místo narození se nikdy neposílají, nikdy neukazují ostatním a nikdy nedávají AI. Tvoje čtyři pilíře k ní jdou, jen když o to požádáš a souhlasíš.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Každá kniha je tu zdarma. Vyber si ji, zvol jazyk a nech si ji.",
+ "Give something": "Přispět",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Každá kniha zdarma zůstane zdarma, ať přispěješ, nebo ne. Příspěvek nic neodemyká.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Přispívat zatím nejde. Až to půjde, bude to tady a jen pro dospělé.",
+ "I am 18 or over.": "Je mi 18 nebo víc.",
+ "Go to the giving page": "Přejít na stránku pro příspěvky",
+ "The giving page belongs to another company, with its own rules for your data.": "Stránka pro příspěvky patří jiné firmě, která má vlastní pravidla pro tvoje údaje.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Ze všeho, co lidé darují, jde {0} % na sázení stromů a {1} % zakladateli."
 }

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med et pas husker dette sted, hvilke spil du har spillet, ja eller nej, og fortæller det kun til dit pas. Ingen server får det.",
  "Ask AI about your chart": "Spørg en AI om dit fødselskort",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det åbner en side for voksne på gameoflife.digital. Intet går til en AI, før du siger ja der.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Din fødselsdato, tid og sted sendes aldrig, vises aldrig for andre og gives aldrig til en AI. Dine fire søjler går kun til en, hvis du beder om det og siger ja."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Din fødselsdato, tid og sted sendes aldrig, vises aldrig for andre og gives aldrig til en AI. Dine fire søjler går kun til en, hvis du beder om det og siger ja.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Alle bøger her er gratis. Vælg en, vælg et sprog, og behold den.",
+ "Give something": "Giv noget",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Hver gratis bog forbliver gratis, uanset om du giver eller ej. At give låser ikke noget op.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Man kan ikke give endnu. Når det åbner, bliver det her, kun for voksne.",
+ "I am 18 or over.": "Jeg er fyldt 18.",
+ "Go to the giving page": "Gå til bidragssiden",
+ "The giving page belongs to another company, with its own rules for your data.": "Bidragssiden tilhører et andet firma med egne regler for dine data.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Af alt, der gives, går {0} % til at plante træer og {1} % til stifteren."
 }

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "有了护照，本网站会记住你玩过哪些游戏，只记是或否，并且只告诉你的护照。没有服务器会收到。",
  "Ask AI about your chart": "向 AI 询问你的命盘",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "它会打开 gameoflife.digital 上的一个成人页面。在你于那里同意之前，没有任何内容会交给 AI。",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "你的出生日期、时间和地点绝不会被发送，绝不会给别人看，也绝不会交给 AI。只有在你要求并同意时，你的四柱才会交给 AI。"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "你的出生日期、时间和地点绝不会被发送，绝不会给别人看，也绝不会交给 AI。只有在你要求并同意时，你的四柱才会交给 AI。",
+ "Every book here is free. Pick one, choose a language and keep it.": "这里的每本书都免费。选一本，选一种语言，留着它吧。",
+ "Give something": "给一点支持",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "无论你是否给予支持，免费的书都一直免费。支持不会解锁任何东西。",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "支持功能尚未开放。开放后会在这里，仅限成年人。",
+ "I am 18 or over.": "我已年满 18 岁。",
+ "Go to the giving page": "前往支持页面",
+ "The giving page belongs to another company, with its own rules for your data.": "支持页面属于另一家公司，它对你的数据有自己的规定。",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "所有赠予中，{0}% 用于种树，{1}% 归创始人。"
 }

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Pasaportun varsa bu site hangi oyunları oynadığını yalnızca evet ya da hayır olarak hatırlar ve bunu sadece pasaportuna söyler. Hiçbir sunucu bunu almaz.",
  "Ask AI about your chart": "Haritanı yapay zekâya sor",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital’de yetişkinler için bir sayfa açar. Sen orada kabul etmeden yapay zekâya hiçbir şey gitmez.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Doğum tarihin, saatin ve yerin asla gönderilmez, asla başkalarına gösterilmez ve asla yapay zekâya verilmez. Dört sütunun ona ancak sen ister ve kabul edersen gider."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Doğum tarihin, saatin ve yerin asla gönderilmez, asla başkalarına gösterilmez ve asla yapay zekâya verilmez. Dört sütunun ona ancak sen ister ve kabul edersen gider.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Buradaki her kitap ücretsiz. Birini seç, bir dil seç ve sende kalsın.",
+ "Give something": "Bir katkı ver",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Katkı versen de vermesen de her ücretsiz kitap ücretsiz kalır. Katkı hiçbir şeyin kilidini açmaz.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Katkı henüz açık değil. Açıldığında burada, yalnızca yetişkinler için olacak.",
+ "I am 18 or over.": "18 yaşında veya daha büyüğüm.",
+ "Go to the giving page": "Katkı sayfasına git",
+ "The giving page belongs to another company, with its own rules for your data.": "Katkı sayfası başka bir şirkete aittir ve verilerin için kendi kuralları vardır.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Verilen her şeyin %{0} kadarı ağaç dikmeye, %{1} kadarı kurucuya gider."
 }

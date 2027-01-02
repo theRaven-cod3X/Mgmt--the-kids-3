@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Kapag may pasaporte, natatandaan ng site na ito kung aling mga laro ang nalaro mo, oo o hindi, at sa pasaporte mo lang ito sinasabi. Walang server na nakakatanggap nito.",
  "Ask AI about your chart": "Magtanong sa AI tungkol sa tsart mo",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Magbubukas ito ng pahina para sa matatanda sa gameoflife.digital. Walang mapupunta sa AI bago ka pumayag doon.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI ang petsa, oras at lugar ng kapanganakan mo. Mapupunta lang sa AI ang apat mong haligi kung hihilingin mo at papayag ka."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI ang petsa, oras at lugar ng kapanganakan mo. Mapupunta lang sa AI ang apat mong haligi kung hihilingin mo at papayag ka.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Libre ang bawat aklat dito. Pumili ng isa, pumili ng wika, at itago ito.",
+ "Give something": "Magbigay ng kaunti",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Mananatiling libre ang bawat libreng aklat, magbigay ka man o hindi. Walang nabubuksan ang pagbibigay.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Hindi pa bukas ang pagbibigay. Kapag nagbukas ito, dito iyon, para sa matatanda lamang.",
+ "I am 18 or over.": "Ako ay 18 taong gulang o higit pa.",
+ "Go to the giving page": "Pumunta sa pahina ng ambag",
+ "The giving page belongs to another company, with its own rules for your data.": "Ang pahina ng ambag ay pag-aari ng ibang kompanya, na may sariling patakaran para sa iyong data.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Sa lahat ng ibinigay, {0}% ang nagtatanim ng puno at {1}% ang napupunta sa tagapagtatag."
 }

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Avec un passeport, ce site retient à quels jeux tu as joué, oui ou non, et ne le dit qu’à ton passeport. Aucun serveur ne le reçoit.",
  "Ask AI about your chart": "Interroge une IA sur ton thème",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Cela ouvre une page pour adultes sur gameoflife.digital. Rien ne va à une IA avant ton accord là-bas.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ta date, ton heure et ton lieu de naissance ne sont jamais envoyés, jamais montrés aux autres et jamais donnés à une IA. Tes quatre piliers n’y vont que si tu le demandes et l’acceptes."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ta date, ton heure et ton lieu de naissance ne sont jamais envoyés, jamais montrés aux autres et jamais donnés à une IA. Tes quatre piliers n’y vont que si tu le demandes et l’acceptes.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Ici, tous les livres sont gratuits. Choisis-en un, choisis une langue et garde-le.",
+ "Give something": "Donner quelque chose",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Chaque livre gratuit reste gratuit, que tu donnes ou non. Donner ne débloque rien.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Les dons ne sont pas encore ouverts. Quand ils ouvriront, ce sera ici, pour les adultes seulement.",
+ "I am 18 or over.": "J’ai 18 ans ou plus.",
+ "Go to the giving page": "Aller à la page des dons",
+ "The giving page belongs to another company, with its own rules for your data.": "La page des dons appartient à une autre entreprise, qui a ses propres règles pour tes données.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Sur tout ce qui est donné, {0} % sert à planter des arbres et {1} % revient au fondateur."
 }
