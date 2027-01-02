@@ -9,10 +9,10 @@ import { answerTo } from './door-words.js';
 import { pipDoor } from './pip-door.js';
 import { playTune } from './knock.js';
 import { keepAge, keptAge, keptPassport, keptPilots, keptTune } from './passport-store.js';
-import { passportSteps, starsOf } from './passport-steps.js';
+import { passportSteps } from './passport-steps.js';
 import { openDesk } from './passport-desk.js';
 import { ageToTrust, nameWords } from './passport-core.js';
-import { showStarAnimal } from './star-animal.js';
+import { showStarAnimal, starsOf } from './star-animal.js';
 import { isBirthday } from './party-day.js';
 import { paintShop, rocketChanged, wearPaint } from './rocket-paint.js';
 

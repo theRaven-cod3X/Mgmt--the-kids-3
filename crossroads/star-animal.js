@@ -19,6 +19,40 @@ export const STAR_ANIMALS = Object.freeze([
   ['#......#','.######.','#.####.#','##....##','##.##.##','.##..##.','..####..'], // pig
 ].map((rows) => Object.freeze(rows)));
 
+/** Seven stars for each animal, Rat to Pig, as living cells of its drawing (column and row), in the order in which the
+ * line goes round it. The line has to look like the animal, and no two stars may lie under one finger: a test checks
+ * that each is a living cell and at least two cells from the others. */
+export const STAR_SIGNS = Object.freeze(/** @type {[number, number][][]} */ ([
+  [[0, 2], [3, 2], [5, 0], [7, 1], [5, 2], [5, 4], [2, 4]], // rat: tail, back, ear, nose, chest, feet
+  [[0, 0], [3, 2], [7, 0], [6, 3], [5, 6], [2, 6], [1, 3]], // ox: both horns and the muzzle
+  [[0, 0], [2, 1], [5, 2], [7, 1], [5, 5], [1, 5], [0, 3]], // tiger
+  [[1, 0], [2, 3], [4, 0], [5, 4], [4, 6], [1, 6], [0, 4]], // rabbit: two long ears
+  [[2, 0], [5, 1], [7, 2], [7, 4], [5, 6], [1, 6], [0, 3]], // dragon
+  [[7, 0], [5, 0], [4, 2], [2, 2], [0, 3], [1, 5], [5, 5]], // snake
+  [[0, 3], [2, 3], [5, 0], [7, 2], [4, 4], [4, 6], [1, 6]], // horse: back, head, nose, legs
+  [[1, 1], [3, 0], [5, 2], [7, 3], [4, 6], [1, 6], [0, 4]], // goat: the curled horn first
+  [[2, 0], [5, 0], [7, 2], [6, 4], [4, 6], [1, 4], [0, 2]], // monkey
+  [[0, 2], [3, 3], [4, 0], [6, 0], [7, 2], [5, 4], [2, 6]], // rooster: tail, comb, beak
+  [[0, 0], [1, 2], [4, 2], [5, 0], [7, 1], [5, 5], [1, 5]], // dog: the tail up
+  [[0, 0], [3, 1], [7, 0], [7, 3], [5, 6], [2, 6], [0, 3]], // pig
+]));
+const SPOT = 23; // one cell in the 300 by 200 sky
+/** Where a cell of an animal's drawing lies in the sky, with the drawing in the middle. @param {number} animal @param {number} x @param {number} y @returns {[number, number]} */
+const spot = (animal, x, y) => [150 + (x - (STAR_ANIMALS[animal][0].length - 1) / 2) * SPOT, 100 + (y - (STAR_ANIMALS[animal].length - 1) / 2) * SPOT];
+/** The seven stars of an animal, the same seven every time, in a 300 by 200 sky. @param {number} animal @returns {[number, number][]} */
+export const starsOf = (animal) => STAR_SIGNS[animal].map(([x, y]) => spot(animal, x, y));
+/** The animal's own cells behind its stars, in seven parts: each cell wakes with the star it is nearest to.
+ * @param {number} animal @returns {string[]} seven paths in the same sky */
+export function starCells(animal) {
+  const parts = STAR_SIGNS[animal].map(() => ''), far = (/** @type {[number, number]} */ [x, y], /** @type {number} */ cx, /** @type {number} */ cy) => (x - cx) ** 2 + (y - cy) ** 2;
+  STAR_ANIMALS[animal].forEach((row, y) => [...row].forEach((cell, x) => {
+    if (cell !== '#') return;
+    const near = STAR_SIGNS[animal].reduce((best, star, i, all) => far(star, x, y) < far(all[best], x, y) ? i : best, 0), [left, top] = spot(animal, x, y);
+    parts[near] += `M${left - SPOT / 2} ${top - SPOT / 2}h${SPOT}v${SPOT}h-${SPOT}z`;
+  }));
+  return parts;
+}
+
 /** What the animal can wear, in the same cells: a colour and its rows. It sits above the first row of the drawing. */
 export const WEAR_ART = Object.freeze(/** @type {Record<'hat' | 'crown' | 'star' | 'heart', [string, string[]]>} */ ({
   hat: ['#E5484D', ['..#..', '.###.', '#####']],

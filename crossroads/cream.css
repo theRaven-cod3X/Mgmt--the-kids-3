@@ -71,15 +71,10 @@ body.vn-cream .pass-icon { filter: drop-shadow(0 3px 1px #FBF8F4BF); }
 body.vn-cream .pass-go { border: 2px solid #DDB78D; background: #FFCE63; color: #161D4C; box-shadow: 0 4px #C68E3A; }
 body.vn-cream .pass-go:disabled { background: #F3E7D8; border-color: #DDB78D; color: #35173F; box-shadow: 0 4px #35173FE6; }
 body.vn-cream .passport .pass-row select { border-color: #1D77E2; background: #FFFCF4; }
-body.vn-cream .pass-sky { border: 2px solid #1D77E2; background: radial-gradient(circle at 20% 30%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 45% 85%,#ffffff22 0 1px,transparent 2px),#FFF6E6; box-shadow: 0 4px #606CBD; }
-body.vn-cream .pass-sky path { stroke: #986A04; }
-body.vn-cream .pass-sky.drawn path { fill: #986A0422; }
-body.vn-cream .pass-star { color: #35173F; }
+body.vn-cream .pass-sky { border: 2px solid #1D77E2; background: radial-gradient(circle at 20% 30%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#ffffff22 0 1px,transparent 2px),radial-gradient(circle at 45% 85%,#ffffff22 0 1px,transparent 2px),hsl(232 57% 17%); box-shadow: 0 4px #606CBD; }
 body.vn-cream .pass-star::before { background: #F3E7D8; border: 2px solid #DDB78D; }
 body.vn-cream .pass-star.next::before { background: #FFFCF4; border-color: #DDB78D; box-shadow: 0 0 14px #B67C00AA; }
-body.vn-cream .pass-star.lit { color: #161D4C; }
 body.vn-cream .pass-star.lit::before { background: #FFCE63; border-color: #DDB78D; box-shadow: 0 0 12px #B67C0066; }
-body.vn-cream .pass-beast { filter: drop-shadow(0 4px 2px #FBF8F4E1); }
 body.vn-cream .pass-lamps i { background: #F3E7D8; border: 2px solid #DDB78D; }
 body.vn-cream .pass-lamps i.on { background: #85f5c2; border-color: #DDB78D; box-shadow: 0 0 10px #0C8D5288; }
 body.vn-cream .pass-book { border: 2px solid #29D699; background: linear-gradient(125deg,#F5E7D6,#FFFCF4); box-shadow: 0 4px #89D5D9; }
@@ -94,8 +89,6 @@ body.vn-cream .pass-earned b { color: #11714A; }
 body.vn-cream .pass-star::before { background: #8FA3D6; }
 body.vn-cream .pass-star.next::before { background: #FFF4CF; }
 body.vn-cream .pass-star.lit::before { background: #FFCE63; }
-body.vn-cream .pass-star { text-shadow: 0 0 3px #35173FE6,0 0 3px #35173FE6; }
-body.vn-cream .pass-star.lit { color: #564102; }
 body.vn-cream .pass-star.next { filter: drop-shadow(0 0 7px #FFC549); }
 body.vn-cream .pass-elements path { stroke: #101D3F; }
 body.vn-cream .pass-animals path { fill: #202964; stroke: #35173F; }
@@ -114,6 +107,11 @@ body.vn-cream .pass-journey { border: 2px solid #25DA95; }
 body.vn-cream #passport-make .assembly i { border: 1px solid #DDB78D; background: #F3E7D8; }
 body.vn-cream #passport-make .assembly i.ready { background: #FFCE63; }
 body.vn-cream #passport-make .assembly i.fitted { background: #85f5c2; }
+body.vn-cream .pass-open { border: 2px solid #FFAF00; background: #FFF6E6; color: #35173F; box-shadow: 0 4px #C68E3A; }
+body.vn-cream .pass-open-face:empty { border: 2px dashed #DDB78D; }
+body.vn-cream .pass-open-name:empty { border-bottom: 2px dashed #DDB78D; }
+body.vn-cream .pass-hues button { border: 3px solid #DDB78D; }
+body.vn-cream .pass-hues button[aria-pressed="true"] { outline: 4px solid #FFAF00; }
 
 /* from journey.css */
 body.vn-cream { --sky: #FFF6E6; --sky-mid: #FFFCF4; --sky-low: #FFFCF4; --ink: #35173F; --soft: #35173F; --line: #6B5ABA47; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #2E43C9; --leaf: #AADDBC; --lantern: #D7263D; --go: #F5E7D6; --go-edge: #FFFCF4; }

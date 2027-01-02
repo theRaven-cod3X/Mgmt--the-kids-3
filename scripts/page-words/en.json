@@ -7794,19 +7794,22 @@
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js",
-  "crossroads/classroom.html"
+  "crossroads/classroom.html",
+  "crossroads/passport-steps.js"
  ],
  "Green": [
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
   "crossroads/tour-toys.js",
   "playground/pip-riddle.js",
-  "crossroads/classroom.html"
+  "crossroads/classroom.html",
+  "crossroads/passport-steps.js"
  ],
  "Blue": [
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/passport-steps.js"
  ],
  "Yes": [
   "crossroads/tour-toys.js"
@@ -7919,7 +7922,8 @@
  "Back": [
   "crossroads/bazi.js",
   "playground/pip-books.html",
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-steps.js"
  ],
  "Chapters": [
   "playground/pip-books.html"
@@ -8089,7 +8093,8 @@
  "Orange": [
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "crossroads/passport-steps.js"
  ],
  "Orange, like the dust on Mars!": [
   "playground/pip-riddle.js"
@@ -8097,7 +8102,8 @@
  "Purple": [
   "crossroads/passport.js",
   "crossroads/rocket-paint.js",
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "crossroads/passport-steps.js"
  ],
  "Purple is red and blue. Try again!": [
   "playground/pip-riddle.js"
@@ -8998,7 +9004,8 @@
   "crossroads/passport-badges.js"
  ],
  "Choose a cover": [
-  "crossroads/passport.js"
+  "crossroads/passport.js",
+  "crossroads/passport-steps.js"
  ],
  "Print my passport": [
   "crossroads/passport.js"

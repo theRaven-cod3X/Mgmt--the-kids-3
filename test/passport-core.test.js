@@ -313,15 +313,17 @@ test('the passport is offered inside the introduction: on Mars after the age, be
 });
 
 test('the seven stars of an animal are always the same seven, and all inside the sky', () => {
-  const source = readFileSync(new URL('../crossroads/passport-steps.js', import.meta.url), 'utf8');
-  const body = /export function starsOf\(animal\) \{([\s\S]*?)\n\}\n/.exec(source);
-  assert.ok(body);
-  const starsOf = new Function('animal', 'const STARS = 7;' + body[1]);
   for (let animal = 0; animal < 12; animal++) {
-    const stars = starsOf(animal);
+    const stars = starsOf(animal), sign = STAR_SIGNS[animal];
     assert.equal(stars.length, 7);
-    assert.deepEqual(stars, starsOf(animal));
     for (const [x, y] of stars) assert.ok(x >= 24 && x <= 276 && y >= 24 && y <= 176, `animal ${animal}: ${x}, ${y}`);
+    for (const [i, [x, y]] of sign.entries()) {
+      assert.equal(STAR_ANIMALS[animal][y][x], '#', `animal ${animal}: star ${i + 1} is a living cell`);
+      for (const [a, b] of sign.slice(i + 1)) assert.ok(Math.hypot(a - x, b - y) >= 2, `animal ${animal}: two stars under one finger`);
+    }
+    const parts = starCells(animal);
+    assert.ok(parts.every(Boolean), 'every star wakes a part of the animal');
+    assert.equal(parts.join('').split('M').length - 1, STAR_ANIMALS[animal].join('').split('#').length - 1, 'and the seven make the whole animal');
   }
 });
 
@@ -433,7 +435,7 @@ test('a family keeps several passports on one device: one pilot flies, each has 
   assert.doesNotMatch(plain(b.data.get('pip.passport')), /1111|born|\d{4}-\d{2}-\d{2}/);
 });
 
-import { STAR_ANIMALS } from '../crossroads/star-animal.js';
+import { STAR_ANIMALS, STAR_SIGNS, starCells, starsOf } from '../crossroads/star-animal.js';
 import { ANIMALS as GARDEN_ANIMALS } from '../playground/animals.js';
 
 test('the star animal beside Pip is the garden’s own drawing of that animal, read from the passport and sent nowhere', () => {
