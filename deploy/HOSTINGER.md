@@ -302,7 +302,7 @@ Three things stay on the server: the secrets in `/etc/game/game.env`, the ledger
 
 ## Adult DAO shortcut
 
-The public plan includes **31 hostnames**. The additional name `dao.gameoflife.digital`
+The public plan includes **36 hostnames**. The additional name `dao.gameoflife.digital`
 is a shortcut to the public adult guide at `https://gameoflife.digital/dao.html`.
 The game retains its age checks and sign-in on the game’s origin. Opening the guide
 grants no membership or voting rights. Keep the alias out of `DOMAINS`, the identity
@@ -371,7 +371,7 @@ bash deploy/handover.sh raven
 node --test test/raven.test.js test/domain-routes.test.js
 ```
 
-The stock plan has **31 names** including the adult DAO shortcut and the two optional community services. The second command
+The stock plan has **36 names** including the adult DAO shortcut and the two optional community services. The second command
 prints the six site blocks only. The route test uses local sockets. Require a real pass with Caddy,
 Bash and Python 3 available. A skip needs a rerun in a prepared environment.
 
@@ -442,7 +442,13 @@ The same separation applies to scripts, even when the visitor opens a URL direct
 it needs in `render_caddyfile` in `deploy/vps-setup.sh`. Update the list and the corresponding test in
 `test/deploy.test.js` together if a page gains a new asset.
 
-**Where a shared link lands.** The short names keep the page path and discard the incoming query.
+**Pip’s passport on every site.** `passport.malign.io`, `passport.malign.me`, `passport.malign.tech`, `passport.malign.shop`
+and `passport.gameoflife.digital` all open the one passport page, `malign.me/makers/passport.html`, whatever path follows the name.
+They only forward. A browser keeps the storage of each name apart, so a passport page served on five names would be five
+passports. The address ends in `?from=mars`, which brings a passport made on malign.io along. Add one A record `passport`
+in the zone of each of the five domains before the setup script runs, or Caddy asks for a certificate it cannot get yet.
+
+**Where a shared link lands.** The short names of the ages keep the page path and discard the incoming query.
 Caddy accepts GET and HEAD for these redirects and rejects encoded query or fragment delimiters in
 forwarded paths. The `seniors.` names are from before December 2026 and now open the adults’ sites at their usual size and speed. A server that remembers them with `?slow=1` needs no change to its settings. Larger type and map selections are presentation
 choices only. They never establish age or unlock a player.
@@ -679,7 +685,7 @@ mv /root/game-setup /root/game-setup.old-$(date -u +%Y%m%dT%H%M%SZ) && echo move
 sha=COMMIT_ID; env -i PATH=/usr/bin:/bin HOME=/root git clone -q https://github.com/theRaven-cod3X/Mgmt--the-kids-3.git /root/game-setup && cd /root/game-setup && env -i PATH=/usr/bin:/bin HOME=/root git checkout -q "$sha" && env -i PATH=/usr/bin:/bin HOME=/root git -c gpg.ssh.allowedSignersFile=/etc/game/allowed_signers verify-commit "$sha" && echo "Verified setup checkout"
 ```
 ```
-cd /root/game-setup && RUN_TESTS=0 AUTO_DEPLOY=0 HARDEN_SSH=0 DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" SHOP_KIDS="shop.malign.me" SHOP_TEENS="shop.malign.tech" SHOP_ADULTS="shop.gameoflife.digital" AGE_LINKS="seniors.gameoflife.digital>https://gameoflife.digital kids.malign.io>https://malign.me teens.malign.io>https://malign.tech adults.malign.io>https://gameoflife.digital seniors.malign.io>https://gameoflife.digital kids.malign.shop>https://shop.malign.me teens.malign.shop>https://shop.malign.tech adults.malign.shop>https://shop.gameoflife.digital seniors.malign.shop>https://shop.gameoflife.digital" RAVEN=1 DAO_ALIAS=1 bash deploy/vps-setup.sh
+cd /root/game-setup && RUN_TESTS=0 AUTO_DEPLOY=0 HARDEN_SSH=0 DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" SHOP_KIDS="shop.malign.me" SHOP_TEENS="shop.malign.tech" SHOP_ADULTS="shop.gameoflife.digital" AGE_LINKS="seniors.gameoflife.digital>https://gameoflife.digital kids.malign.io>https://malign.me teens.malign.io>https://malign.tech adults.malign.io>https://gameoflife.digital seniors.malign.io>https://gameoflife.digital kids.malign.shop>https://shop.malign.me teens.malign.shop>https://shop.malign.tech adults.malign.shop>https://shop.gameoflife.digital seniors.malign.shop>https://shop.gameoflife.digital passport.malign.io>https://malign.me/makers/passport.html?from=mars passport.malign.me>https://malign.me/makers/passport.html?from=mars passport.malign.tech>https://malign.me/makers/passport.html?from=mars passport.malign.shop>https://malign.me/makers/passport.html?from=mars passport.gameoflife.digital>https://malign.me/makers/passport.html?from=mars" RAVEN=1 DAO_ALIAS=1 bash deploy/vps-setup.sh
 ```
 ```
 ( readlink -f /opt/game/current; systemctl is-active game caddy; curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/config )

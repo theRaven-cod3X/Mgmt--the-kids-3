@@ -31,6 +31,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   };
   const shot = async (page, name, on) => { if (!pictures) return; await page.waitForTimeout(500); await (on || page).screenshot({ path: path.join(pictures, name + '.png') }); };
   const pin = async (page) => { await page.locator('#passport input.pin').fill('4821'); await page.locator('#passport button.go').click(); };
+  const turn = (page, to) => page.locator(`.pp-tabs [data-page="${to}"]`).click();
   const kept = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('pip.passport') || '{"pilots":[]}').pilots);
   const give = async (page, over) => {
     await page.goto('https://malign.io/passport.html');
@@ -105,6 +106,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   await page.setViewportSize({ width: 390, height: 844 });
 
   // 3. To a new phone.
+  await turn(page, 'grown');
   await page.getByRole('button', { name: 'Move to a new phone' }).click();
   const fields = page.locator('.pp-field input');
   await fields.nth(0).fill('short'); await page.getByRole('button', { name: 'Save the locked file' }).click();
@@ -128,6 +130,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   await two.page.getByRole('button', { name: 'Open my passport' }).click();
   await two.page.getByText('Your passport is here now. Open it with your PIN.').waitFor();
   await pin(two.page);
+  await turn(two.page, 'cabin');
   await two.page.locator('.cb-room').waitFor();
   assert.deepEqual((await kept(two.page))[0].passport, (await kept(page))[0].passport);
 
@@ -143,6 +146,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   await give(three.page, { age: 'teens', stamps: STAMPS, away: ['garden', 'workshop', 'falling', 'mail', 'comet', 'seed'], met: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], gifts: [0, 1, 2, 3, 4, 5, 6], worlds: [world, world.replace('18', '3c'), world.replace('24', 'e7'), world.replace('06', 'aa')] });
   await three.page.reload();
   await pin(three.page);
+  await turn(three.page, 'cabin');
   await three.page.locator('.vn-lights.full').waitFor();
   assert.equal(await three.page.locator('.cb-lamp.lit').count(), 12);
   assert.equal(await three.page.evaluate(() => getComputedStyle(document.querySelector('.cb-walk')).animationName), 'none');

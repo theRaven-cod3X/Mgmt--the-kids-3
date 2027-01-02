@@ -1169,7 +1169,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     const check = spawnSync('bash', ['deploy/handover.sh', 'names'], { cwd: REPO, encoding: 'utf8' });
     assert.equal(check.status, 0, check.stderr);
     const sites = ['malign.me', 'malign.tech', 'malign.io', 'malign.shop', 'gameoflife.digital'];
-    const hosts = [...sites, ...sites.map(site => 'www.' + site), ...sites.map(site => 'raven.' + site),
+    const hosts = [...sites, ...sites.map(site => 'www.' + site), ...sites.map(site => 'raven.' + site), ...sites.map(site => 'passport.' + site),
       'crypto.gameoflife.digital', 'forum.gameoflife.digital', 'wiki.gameoflife.digital', 'shop.gameoflife.digital',
       'shop.malign.me', 'shop.malign.tech', 'seniors.gameoflife.digital', 'dao.gameoflife.digital',
       ...['kids', 'teens', 'adults', 'seniors'].flatMap((a) => [a + '.malign.io', a + '.malign.shop'])];

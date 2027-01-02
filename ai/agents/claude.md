@@ -653,3 +653,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - The zodiac game stays on the journey page: it fills the passport's sticker album, which only malign.io and malign.me keep.
 - Look at it: `node scripts/check-games.cjs [folder for pictures]`.
 - Open: the owner's yes to four new sentences, native readers, real phones, Safari and Firefox.
+
+## The passport as a book (2 Jan 2027)
+- `shut`, `card` and `leaf` in `passport.js` draw the closed passport, the pilot's page and the page of stamps; `turn(page, place)` turns to one of `PAGES`. A check must turn to a page (`.pp-tabs [data-page=…]`) before it presses something there.
+- The portrait and the jobs' tools are in `passport-desk.js`, and `PAINTS` and `FLAGS` moved to `passport-core.js`: malign.me serves a closed list of files, and a new file or `rocket-paint.js` would break the passport there until `deploy/vps-setup.sh` runs.
+- `passport.` on all five domains is made by `age_subdomains` in `deploy/setup.py` and only forwards, with `?from=mars`.
+- Open: the owner's yes to the twelve sentences, native readers for 34 languages, real phones, the five DNS records.

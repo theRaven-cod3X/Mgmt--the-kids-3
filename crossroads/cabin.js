@@ -6,6 +6,7 @@
 import { GIFTS, MOST_WORLDS, lanternsLit, markCells } from './passport-core.js';
 import { worldGone } from './passport-store.js';
 import { pip } from './film-art.js';
+import { tool } from './passport-desk.js';
 import { figure } from './star-animal.js';
 import { SCALE, buzz, make, tone } from './tour-kit.js';
 
@@ -46,6 +47,7 @@ export function pipsCabin(passport, kept) {
     art.setAttribute('viewBox', '-4 -20 44 54');
     art.setAttribute('aria-hidden', 'true');
     art.append(figure(passport.animal, passport.wear, '#FFCE63'));
+    if (passport.job !== 'none') art.insertAdjacentHTML('beforeend', `<g transform="translate(30 14) scale(.5)">${tool(passport.job)}</g>`);
     hop.append(art);
     walker.append(hop);
     lane.append(walker);
