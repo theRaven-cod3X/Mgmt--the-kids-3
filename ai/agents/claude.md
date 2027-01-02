@@ -646,6 +646,14 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
 - Open: the same order and look for the adults' game, and real phones.
 
+## All full games on malign.tech (2 Jan 2027)
+- `malign.tech/games/` serves files of `crossroads/` the way `malign.me/makers/` does: Balanced Family, game night, the party and `games.html`. Links elsewhere keep the old malign.io addresses, which forward once `deploy/vps-setup.sh` has run; before that the pages open on malign.io as they did.
+- `MARKS` in `navigation.js` has a ninth, `family`. A new one goes at the end, and `readMarks` must go on reading the shorter ones.
+- `sw.js` has a third list, `ROOM`. The list of files in `render_games_pages` must equal it (a test compares them).
+- The zodiac game stays on the journey page: it fills the passport's sticker album, which only malign.io and malign.me keep.
+- Look at it: `node scripts/check-games.cjs [folder for pictures]`.
+- Open: the owner's yes to four new sentences, native readers, real phones, Safari and Firefox.
+
 ## The passport as a book (2 Jan 2027)
 - `shut`, `card` and `leaf` in `passport.js` draw the closed passport, the pilot's page and the page of stamps; `turn(page, place)` turns to one of `PAGES`. A check must turn to a page (`.pp-tabs [data-page=…]`) before it presses something there.
 - The portrait and the jobs' tools are in `passport-desk.js`, and `PAINTS` and `FLAGS` moved to `passport-core.js`: malign.me serves a closed list of files, and a new file or `rocket-paint.js` would break the passport there until `deploy/vps-setup.sh` runs.

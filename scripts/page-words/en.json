@@ -534,7 +534,8 @@
   "crossroads/music.html",
   "crossroads/roadmap.html",
   "playground/teens-talk.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/games.html"
  ],
  "To the garden community": [
   "crossroads/community.html",
@@ -683,7 +684,8 @@
   "crossroads/shell.js",
   "crossroads/tour.js",
   "playground/navigation.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/games.html"
  ],
  "The seesaw leans to {0}.": [
   "crossroads/family.js"
@@ -1427,7 +1429,8 @@
   "crossroads/next-animal.js",
   "crossroads/roadmap.html",
   "crossroads/tour-games.js",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "crossroads/games.html"
  ],
  "Pip’s music": [
   "crossroads/index.html",
@@ -1441,7 +1444,8 @@
   "crossroads/music.html",
   "crossroads/navigation.js",
   "crossroads/tour-games.js",
-  "playground/navigation.js"
+  "playground/navigation.js",
+  "crossroads/games.html"
  ],
  "Artist dedications": [
   "crossroads/index.html"
@@ -1488,7 +1492,8 @@
   "crossroads/index.html",
   "crossroads/navigation.js",
   "crossroads/tour-games.js",
-  "playground/navigation.js"
+  "playground/navigation.js",
+  "crossroads/games.html"
  ],
  "Tap to fly": [
   "crossroads/arcade.js",
@@ -1560,10 +1565,12 @@
   "crossroads/index.html"
  ],
  "Build the rocket, then fly with Flappy Rocket Bird": [
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/games.html"
  ],
  "Guess which zodiac animal comes next": [
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/games.html"
  ],
  "Music, Pip’s tunes and the rhythm game": [
   "crossroads/index.html"
@@ -1619,7 +1626,8 @@
   "crossroads/tour.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/games.html"
  ],
  "18+ · Slower": [
   "crossroads/crossroads.js",
@@ -1832,10 +1840,12 @@
  "Pip’s zodiac game": [
   "crossroads/map.html",
   "crossroads/passport.js",
-  "crossroads/roadmap.html"
+  "crossroads/roadmap.html",
+  "crossroads/games.html"
  ],
  "Pick a made-up date and meet one of the twelve animals": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "Raven project map": [
   "crossroads/map.html",
@@ -1863,7 +1873,8 @@
  "Share hearts in Pip’s 2 + 1 game on one screen": [
   "crossroads/index.html",
   "crossroads/map-lights.js",
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "The forum and the guide, behind a grown-up’s question": [
   "crossroads/map.html"
@@ -1882,7 +1893,8 @@
   "crossroads/map.html"
  ],
  "Plant seeds and animals, and watch them grow": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "Pip’s little books": [
   "crossroads/map.html",
@@ -1936,7 +1948,8 @@
   "crossroads/map.html"
  ],
  "Twelve station puzzles and a prophecy": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "A room for each field, and the other side": [
   "crossroads/map.html"
@@ -1973,10 +1986,12 @@
   "crossroads/pip-help.js",
   "playground/pip-help.js",
   "playground/teens-talk.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/games.html"
  ],
  "Draw, make a prophecy, and beat Beep": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "The books": [
   "crossroads/map.html",
@@ -2479,7 +2494,8 @@
   "crossroads/music.html"
  ],
  "Predict Pip’s signal from Mars, then tap the heart in time. No score, no timer to beat.": [
-  "crossroads/music.html"
+  "crossroads/music.html",
+  "crossroads/games.html"
  ],
  "Pip the Bot plays a tiny Game of Life on your device. Each column is a beat. The bright cells pick the notes. After sixteen beats the cells change, and so does the tune.": [
   "crossroads/music.html"
@@ -5335,12 +5351,14 @@
   "playground/youth-arcade.js",
   "crossroads/passport-badges.js",
   "playground/shell.js",
-  "crossroads/shell.js"
+  "crossroads/shell.js",
+  "crossroads/games.html"
  ],
  "Match four seeds. Plant 24 pairs.": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/games.html"
  ],
  "Bonnie’s Beat": [
   "crossroads/map-lights.js",
@@ -5350,14 +5368,16 @@
   "playground/teens.html",
   "playground/youth-arcade.js",
   "playground/shell.js",
-  "crossroads/shell.js"
+  "crossroads/shell.js",
+  "crossroads/games.html"
  ],
  "Tap the glowing paw": [
   "crossroads/tour-games.js",
   "crossroads/tour-toys.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/games.html"
  ],
  "Mars Mail": [
   "crossroads/bazi-roadmap.js",
@@ -5367,12 +5387,14 @@
   "playground/youth-arcade.js",
   "crossroads/passport-badges.js",
   "playground/shell.js",
-  "crossroads/shell.js"
+  "crossroads/shell.js",
+  "crossroads/games.html"
  ],
  "Turn the paths to connect Mars and Earth.": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/games.html"
  ],
  "Comet Curling": [
   "crossroads/tour-games.js",
@@ -5381,12 +5403,14 @@
   "playground/youth-arcade.js",
   "crossroads/passport-badges.js",
   "playground/shell.js",
-  "crossroads/shell.js"
+  "crossroads/shell.js",
+  "crossroads/games.html"
  ],
  "Pull back and release": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/games.html"
  ],
  "One Seed of Life": [
   "crossroads/bazi-roadmap.js",
@@ -5396,12 +5420,14 @@
   "playground/youth-arcade.js",
   "crossroads/passport-badges.js",
   "playground/shell.js",
-  "crossroads/shell.js"
+  "crossroads/shell.js",
+  "crossroads/games.html"
  ],
  "Plant one seed to keep life going.": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/games.html"
  ],
  "{0} by {1} squares, up to {2} generations": [
   "playground/kids.html"
@@ -8857,7 +8883,8 @@
  "Back to Mars": [
   "crossroads/bazi.html",
   "crossroads/goodbye.js",
-  "crossroads/passport.html"
+  "crossroads/passport.html",
+  "crossroads/games.html"
  ],
  "Three small games make your passport: a star animal, a made-up name and a lock. It stays on this device and is never sent.": [
   "crossroads/passport-steps.js"
@@ -10517,10 +10544,12 @@
   "crossroads/party.html",
   "crossroads/shell.js",
   "playground/navigation.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/games.html"
  ],
  "Blow out the candles on a cake of living squares": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "It is Pip’s birthday. Come to the party!": [
   "crossroads/index.html"
@@ -11382,13 +11411,15 @@
   "crossroads/family.html",
   "crossroads/shell.js",
   "playground/shell.js",
-  "shop-adults/catalogue.html"
+  "shop-adults/catalogue.html",
+  "crossroads/games.html"
  ],
  "Three short games, one phone and one picture that you make together.": [
   "crossroads/game-night.html"
  ],
  "Three short games, one phone and one picture that you make together": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/games.html"
  ],
  "Five lessons of 20 minutes, with pages to print": [
   "crossroads/map.html"
@@ -11622,5 +11653,20 @@
  ],
  "“You see the smallest lights first.”": [
   "crossroads/passport.js"
+ ],
+ "All of Pip’s games in one place. Pick one and play.": [
+  "crossroads/games.html"
+ ],
+ "Big games": [
+  "crossroads/games.html"
+ ],
+ "Play together": [
+  "crossroads/games.html"
+ ],
+ "Small games": [
+  "crossroads/games.html"
+ ],
+ "Pip’s games · PIP the Bot LLM": [
+  "crossroads/games.html"
  ]
 }

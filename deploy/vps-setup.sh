@@ -546,6 +546,76 @@ render_garden() {
 EOF_GARDEN
 }
 
+# malign.tech/games/: the full games that every age shares, and the page that names every game. They are files of the
+# crossroads in a folder of their own, for the same reason as the makers' pages. Old addresses on malign.io forward there.
+# A release from before the move has no games.html, and then these pages stay on malign.io.
+render_games_moved() {
+  cat << EOF_PLAYED
+	@games_front {
+		method GET HEAD
+		path /games.html
+		file {
+			root /opt/game/current/crossroads
+			try_files /games.html
+		}
+	}
+	redir @games_front https://$1/games/ 302
+	@games_large {
+		method GET HEAD
+		path_regexp play ^/(family|game-night|party)\.html$
+		file {
+			root /opt/game/current/crossroads
+			try_files /games.html
+		}
+		query slow=1
+	}
+	redir @games_large https://$1/games/{re.play.1}.html?slow=1 302
+	@games_moved {
+		method GET HEAD
+		path_regexp play ^/(family|game-night|party)\.html$
+		file {
+			root /opt/game/current/crossroads
+			try_files /games.html
+		}
+	}
+	redir @games_moved https://$1/games/{re.play.1}.html 302
+EOF_PLAYED
+}
+render_games_pages() {
+  cat << 'EOF_GAMES'
+	@games_bare {
+		method GET HEAD
+		path /games /games/index.html /games/games.html
+	}
+	redir @games_bare /games/ 302
+	@games_front path /games/
+	handle @games_front {
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		rewrite * /games.html
+		root * /opt/game/current/crossroads
+		file_server
+	}
+	@games path /games/berkshire.woff2 /games/christmas.css /games/cream.css /games/family-balance.js /games/family.css /games/family.html /games/family.js /games/film-art.css /games/film-art.js /games/flags.js /games/flight.svg /games/fredoka.woff2 /games/game-night.css /games/game-night.html /games/game-night.js /games/games.js /games/homecoming-art.js /games/install.js /games/journey.css /games/map.css /games/navigation.js /games/night-games.js /games/nunito.woff2 /games/offline.js /games/party-cake.js /games/party.css /games/party.html /games/party.js /games/passport-badges.js /games/passport-core.js /games/passport-menu.js /games/passport-store.js /games/passport-trip.js /games/picture.js /games/pip-help.js /games/read-aloud.js /games/ring.svg /games/rocket-paint.js /games/screens.js /games/shell.css /games/shell.js /games/site-words.js /games/tour-kit.js /games/wolf.svg /games/zodiac-calendar.js /games/words-*.js
+	handle @games {
+		# Their drawings time each cell with a style attribute, so these pages keep the crossroads' own policy.
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		uri strip_prefix /games
+		root * /opt/game/current/crossroads
+		file_server
+	}
+	# The worker that keeps the games for offline use, under the same rules as malign.io's own.
+	@games_worker path /games/sw.js
+	handle @games_worker {
+		header Content-Security-Policy "default-src 'none'; connect-src 'self'"
+		header Cache-Control no-cache
+		header Service-Worker-Allowed /
+		uri strip_prefix /games
+		root * /opt/game/current/crossroads
+		file_server
+	}
+EOF_GAMES
+}
+
 read_dao_alias() {
   DAO_ALIAS="${DAO_ALIAS:-$(read_setting "$CONF" DAO_ALIAS)}"
   DAO_ALIAS="${DAO_ALIAS:-0}"
@@ -932,6 +1002,7 @@ EOF
     if [ "$raven" = 1 ]; then render_raven_stop crossroads; fi
     if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
     if [ -n "$makers" ]; then render_makers_moved "${makers%% *}"; fi
+    if [ -n "${6:-}" ]; then render_games_moved "${6%% *}"; fi
     render_stop books "https://$hub/#books"
     render_stop forum "https://$hub/community.html"
     render_stop wiki "https://$hub/map.html"
@@ -1070,7 +1141,7 @@ EOF
 	}
 EOF
     fi
-    if [ "$page" = teens ]; then render_garden "$shared ${garden_files:-}"; fi
+    if [ "$page" = teens ]; then render_garden "$shared ${garden_files:-}"; render_games_pages; fi
     if [ "$page" = kids ]; then
       render_makers_pages "$raven"
       render_library_route

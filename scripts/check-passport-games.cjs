@@ -62,7 +62,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   await played('spy');
   assert.equal(await page.locator('.pass-earned').count(), 0, 'once is enough');
   await played('world');
-  assert.equal(await page.evaluate(() => localStorage.getItem('pip.marks')), '#marks-00100010-4-7');
+  assert.equal(await page.evaluate(() => localStorage.getItem('pip.marks')), '#marks-001000100-4-7');
   // The garden's own button: finish the first step, and its picture is ready to hang.
   await page.waitForSelector('.pass-notes', { state: 'detached' });
   assert.equal(await page.locator('#hang-world').isVisible(), false);
@@ -71,7 +71,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   await page.locator('#play').click();
   await page.locator('#hang-world').waitFor({ timeout: 25000 });
   assert.match(await page.locator('#hang-world').getAttribute('href'), /^https:\/\/malign\.io\/passport\.html#hang-[0-9a-f]{64}$/);
-  assert.equal(await page.evaluate(() => localStorage.getItem('pip.marks')), '#marks-10100010-4-7', 'a finished step is the garden’s stamp');
+  assert.equal(await page.evaluate(() => localStorage.getItem('pip.marks')), '#marks-101000100-4-7', 'a finished step is the garden’s stamp');
   one.asked.length = 0;
   // A tab of another pilot, left open: its games are nobody's.
   await page.evaluate(() => { const [pass, marks] = ['pip.pass', 'pip.marks'].map((key) => localStorage.getItem(key));
@@ -83,7 +83,7 @@ const world = '00000000000000000000018002400240018000000000060006000000000000000
   await page.waitForURL('https://malign.io/de/passport.html');
   let [mine] = await kept(page);
   assert.deepEqual([mine.passport.away, mine.passport.stamps], [['garden', 'comet'], ['builder', 'pilot', 'life', 'words']]);
-  for (const url of one.asked) assert.doesNotMatch(url.split('#')[0], /marks|10100010/, 'no server sees the marks');
+  for (const url of one.asked) assert.doesNotMatch(url.split('#')[0], /marks|101000100/, 'no server sees the marks');
 
   await page.evaluate(() => localStorage.setItem('pip.language', 'en')); // back to English for the rest
   // 2. A world from the garden, the cabin and the lanterns.

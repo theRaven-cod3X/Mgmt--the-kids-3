@@ -9,9 +9,12 @@ import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, inLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, isGarden, isMakers, looksToMars, isPassportHome, tripStart, MAKERS, stopPath, marsTopic, landPass, isMark, packMarks, readMarks, marksTrip, AGE_ANSWER, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { AGES, MATCH, GAMES, isGames, isGarden, isMakers, looksToMars, isPassportHome, tripStart, MAKERS, stopPath, marsTopic, landPass, isMark, packMarks, readMarks, marksTrip, AGE_ANSWER, nameWords, profileHop, readPass, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
-const FAMILY = 'https://malign.io/family.html';
+// Balanced Family, the game night, the party and the page of all games live on malign.tech/games/, in the same way.
+const playRoom = isGames(location.hostname, location.pathname), play = playRoom ? GAMES : 'https://malign.io/';
+const FAMILY = play + 'family.html';
+const ALL_GAMES = playRoom ? GAMES : play + 'games.html';
 // The passport, the music, the artists and the heroes live on malign.me/makers/. malign.io forwards their addresses there,
 // so a link from any other page stays as it was and works before and after the server's rules change. These pages name each
 // other directly.
@@ -24,7 +27,7 @@ const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const PLACES = [
   ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']], [ARTISTS, '🎧', 'Artists'],
   ['https://malign.tech/garden/', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
-  [FAMILY, '💞', 'Family'],
+  [FAMILY, '💞', 'Family'], [ALL_GAMES, '🎮', 'Pip’s games'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
   [GALLERY, '⭐', SHORT['⭐']], ['https://malign.me/makers/muses.html', '✨', SHORT['✨']],
 ];
@@ -32,7 +35,7 @@ const cls = document.body.classList;
 const page = stopPath(location.pathname);
 const makers = isMakers(location.hostname, location.pathname);
 // Which of the project's maps belongs here: the makers' pages are for everyone, and the garden keeps the kids' map.
-const mapHost = makers ? 'malign.io' : isGarden(location.hostname, location.pathname) ? 'malign.me' : location.hostname;
+const mapHost = makers || playRoom ? 'malign.io' : isGarden(location.hostname, location.pathname) ? 'malign.me' : location.hostname;
 const native = siteView(location.hostname, cls, location.pathname);
 const home = !!document.querySelector('.sky');
 // The separately served catalogue provides its own adult links. Preferences only adjust its layout.
@@ -56,10 +59,11 @@ function currentStop() {
   if (bookshop) return ['Pip’s bookshop', '', '📚'];
   if (cls.contains('shop')) return [native ? 'Pip’s idea box' : 'Pip’s shop', 'https://malign.shop', '🛍️'];
   if (cls.contains('community')) return ['Pip’s community', '', '💬'];
-  if (page === '/party.html') return ['Pip’s birthday party', 'https://malign.io/party.html', '🎂'];
+  if (page === '/games.html') return ['Pip’s games', ALL_GAMES, '🎮'];
+  if (page === '/party.html') return ['Pip’s birthday party', play + 'party.html', '🎂'];
   if (page === '/rooftop.html') return ['Pip’s rooftop', 'https://malign.io/rooftop.html', '🌇'];
   if (family) return ['Balanced Family', FAMILY, '💞'];
-  if (page === '/game-night.html') return ['Family game night', 'https://malign.io/game-night.html', '🎲'];
+  if (page === '/game-night.html') return ['Family game night', play + 'game-night.html', '🎲'];
   if (page === '/classroom.html') return ['Pip in the classroom', 'https://malign.io/classroom.html', '🏫'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.me/makers/muses.html', '✨'];
@@ -113,7 +117,7 @@ if (passportHome) {
   // A card of the treasure hunt opens on any phone in the house (hunt.js): it asks for no profile. After the answer its place is on the device.
   const hunting = /^#hunt-[1-6]-\d{1,2}$/.test(location.hash) || /^#hunt-[1-6]-\d{1,2}$/.test(saved('pip.place') || '');
   const landed = carries ? landPass(location.hash) : { hash: location.hash, pass: '' };
-  const hop = profileHop({ hash: landed.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop, pass: carries, open: makers || hunting });
+  const hop = profileHop({ hash: landed.hash, kept: saved('pip.age'), asked, here: location.origin + location.pathname, adults: bookshop, pass: carries, open: makers || playRoom || hunting });
   keep(today, 'pip.asked'); // only the day of the last question, so the hop happens once a day
   if (hop.keep !== null) keep(hop.keep, 'pip.age');
   if (hop.clean) {
@@ -230,18 +234,25 @@ if (passportHome || location.hostname.replace(/^www\./, '') === 'malign.io' || l
   menu.src = 'passport-menu.js';
   document.head.append(menu);
 }
+// The passport's pages keep a copy for a journey without a connection (offline.js). For a pilot with a passport the games do so too.
+if (playRoom && readPass(saved('pip.pass') || '')) {
+  const copy = document.createElement('script');
+  copy.type = 'module';
+  copy.src = 'offline.js';
+  document.head.append(copy);
+}
 // In the garden and the workshop the pilot who came with a boarding pass is greeted by it: the animal on the passport
 // button, and the made-up name in the bar at the top.
-const pilot = readPass(saved('pip.pass') || '');
-if (pilot && native) {
+const pilot = readPass(saved('pip.pass') || ''), landing = native || playRoom;
+if (pilot && landing) {
   /** @type {HTMLElement} */ (avatarButton.firstChild).textContent = pilot.animal === undefined ? '🛸' : ['🐀', '🐂', '🐅', '🐇', '🐉', '🐍', '🐎', '🐐', '🐒', '🐓', '🐕', '🐖'][pilot.animal];
   if (pilot.animal !== undefined) document.body.dataset.pilot = String(pilot.animal); // the main game lets it play along (our-world.js)
 }
 // A game played here is a stamp in that pilot's passport (owner's card, 31 Dec 2026). The game only says which one it was; this
 // site keeps a yes for it (pip.marks) and takes it home with the next link to Mars or the passport, or with the daily
 // question above. Without a passport nothing is kept and nothing is said.
-const PLAYED = { garden: ['🌱', 'Garden'], workshop: ['🔧', 'Workshop'], world: ['🟩', 'Game of Life'], falling: ['🌸', 'Falling Garden'], beat: ['🐾', 'Bonnie’s Beat'], mail: ['💌', 'Mars Mail'], comet: ['☄️', 'Comet Curling'], seed: ['🪴', 'One Seed of Life'] };
-if (pilot?.name && native) {
+const PLAYED = { garden: ['🌱', 'Garden'], workshop: ['🔧', 'Workshop'], world: ['🟩', 'Game of Life'], falling: ['🌸', 'Falling Garden'], beat: ['🐾', 'Bonnie’s Beat'], mail: ['💌', 'Mars Mail'], comet: ['☄️', 'Comet Curling'], seed: ['🪴', 'One Seed of Life'], family: ['💛', 'Balanced Family'] };
+if (pilot?.name && landing) {
   const { name } = pilot;
   document.addEventListener('pip-played', (event) => {
     const mark = /** @type {CustomEvent<unknown>} */ (event).detail, was = readMarks(saved('pip.marks') || ''), got = was && String(was.name) === String(name) ? was.got : [];
@@ -267,7 +278,7 @@ if (pilot?.name && native) {
   }, true);
 }
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name', dir: 'ltr' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]]),
-  ...(pilot?.name && native ? [' ', el('span', { class: 'vn-traveller', translate: 'no', dir: 'ltr' }, [nameWords(pilot.name)])] : [])]);
+  ...(pilot?.name && landing ? [' ', el('span', { class: 'vn-traveller', translate: 'no', dir: 'ltr' }, [nameWords(pilot.name)])] : [])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
   ages, compact, flagButton, xmasButton, themeButton, avatarButton]),
@@ -279,7 +290,7 @@ route.classList.add('vn-places');
 if (ownMap) {
   document.querySelector('.map-title')?.remove();
   // The host supplies its own destinations. The map and music are shared across age groups.
-  route.append(el('a', { href: FAMILY }, ['Family']), el('a', { href: MUSIC }, ['Music']), el('a', { href: ARTISTS }, ['Artists']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
+  route.append(el('a', { href: ALL_GAMES }, ['Pip’s games']), el('a', { href: FAMILY }, ['Family']), el('a', { href: MUSIC }, ['Music']), el('a', { href: ARTISTS }, ['Artists']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
   if (native === 'teens') route.append(el('a', { href: 'https://malign.io/roadmap.html' }, ['Journey']));
 } else {
   // On a detail page the current section links back to the whole collection.
@@ -725,7 +736,7 @@ addEventListener('click', e => {
   if (!label || calm() || document.hidden || cls.contains('flying')) return;
   // Carry only a known display preference. Real anchors (including islands and a pending path on Mars) stay intact.
   if (!ravenFlight(to) && (!to.hash || /^#view-(kids|teens|youngadults|adults|seniors)$/.test(to.hash))) {
-    const view = /(^|\.)malign\.(me|tech)$/.test(to.hostname) && !isMakers(to.hostname, to.pathname) ? '' : targetView || age;
+    const view = /(^|\.)malign\.(me|tech)$/.test(to.hostname) && !isMakers(to.hostname, to.pathname) && !isGames(to.hostname, to.pathname) ? '' : targetView || age;
     to.hash = to.hostname === 'malign.io' && plainPath(to.pathname) === '/' && view ? view
       : `landed-${Math.max(0, FROM.indexOf(where[2]))}${view ? `-${view}` : ''}`;
   }
@@ -751,7 +762,7 @@ addEventListener('click', e => {
 
 // Set real destinations before a click. Never rewrite a link from its previous view, especially after Back.
 const shared = [...document.links]
-  .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop' || isMakers(a.hostname, a.pathname)) && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
+  .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop' || isMakers(a.hostname, a.pathname) || isGames(a.hostname, a.pathname)) && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
   .map((a) => ({ a, href: a.href }));
 // The parts of a shared page that speak of the DAO, NFTs or the dukát carry data-grown, and shell.css hides them from
 // kids and teenagers. Where nobody has said an age yet they stay hidden too, on every page.

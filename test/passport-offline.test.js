@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { HOME_PAGES, PAGES, shell, source } from '../scripts/passport-offline.mjs';
+import { GAME_PAGES, HOME_PAGES, PAGES, shell, source } from '../scripts/passport-offline.mjs';
 import { FLAG_NAMES } from '../crossroads/flags.js';
 import { HIDDEN } from '../crossroads/passport-core.js';
 
@@ -39,7 +39,7 @@ function worker({ text = read('sw.js'), device = new Map(), origin = 'https://ma
       asked.push({ url: url.href, options });
       if (state.offline) throw new Error('Offline');
       // malign.io once its server forwards the passport and its neighbours to malign.me/makers/.
-      if (state.moved && /^\/(?:passport|music|heroes)\.html$/.test(url.pathname)) return { ok: false, status: 0, type: 'opaqueredirect', redirected: false, headers: new Headers() };
+      if (state.moved && /^\/(?:passport|music|heroes|games|family|game-night|party)\.html$/.test(url.pathname)) return { ok: false, status: 0, type: 'opaqueredirect', redirected: false, headers: new Headers() };
       const ok = url.pathname !== state.broken;
       const response = { ok, status: ok ? 200 : 503, type: 'basic', redirected: false, headers: new Headers(), body: 'live ' + url.pathname, clone: () => response };
       return response;
@@ -166,12 +166,13 @@ test('the worker only reads malign.io’s own listed files, and never touches th
     assert.equal(one.visit(path), undefined, path);
   }
   assert.equal(one.visit('/passport.html', { method: 'POST' }), undefined);
-  for (const name of ['sw.js', 'offline.js']) assert.doesNotMatch(read(name).replace("AWAY = 'https://malign.me/makers'", ''), /localStorage|indexedDB|sendBeacon|method:|body:|https?:|pip\.age|importScripts/, name);
+  for (const name of ['sw.js', 'offline.js']) assert.doesNotMatch(read(name).replace("AWAY = 'https://malign.me/makers'", '').replace("PLAY_AWAY = 'https://malign.tech/games'", ''), /localStorage|indexedDB|sendBeacon|method:|body:|https?:|pip\.age|importScripts/, name);
 });
 
 test('the copy is made only for somebody who opens or has a passport, or put Pip on the home screen', () => {
   const code = read('offline.js');
-  assert.match(code, /^if \(location\.pathname\.endsWith\('\/passport\.html'\) \|\| keptPassport\(\) \|\| matchMedia\('\(display-mode: standalone\)'\)\.matches\) void start\(\);$/m);
+  assert.match(code, /^if \(isGames\(location\.hostname, location\.pathname\) \|\| location\.pathname\.endsWith\('\/passport\.html'\) \|\| keptPassport\(\) \|\| matchMedia\('\(display-mode: standalone\)'\)\.matches\) void start\(\);$/m);
+  assert.match(read('shell.js'), /if \(playRoom && readPass\(saved\('pip\.pass'\) \|\| ''\)\) \{[^}]*'offline\.js'/, 'in the games’ folder only a pilot with a passport loads it');
   assert.match(code, /detail === 'made'\) void start\(\)/);
   assert.equal(code.match(/postMessage\(/g).length, 1);
   assert.match(code, /language = document\.documentElement\.lang;[\s\S]*postMessage\(language\)/);
@@ -199,10 +200,24 @@ test('before the server forwards the passport malign.io keeps it offline, and af
   await after.trigger('install');
   await after.trigger('activate');
   assert.ok(after.active(), 'a page that moved does not hold back the copy');
-  assert.ok(!after.kept().has('/passport.html') && after.kept().has('/family.html'));
+  assert.ok(!after.kept().has('/passport.html') && !after.kept().has('/family.html') && after.kept().has('/map.html'));
   assert.equal((await after.visit('/passport.html')).type, 'opaqueredirect', 'online the browser follows the server');
   after.state.offline = true;
   const sent = await after.visit('/passport.html#new');
   assert.equal(sent.status, 302);
   assert.equal(sent.headers.get('location'), 'https://malign.me/makers/passport.html');
+  for (const [old, now] of [['games.html', ''], ['family.html', 'family.html'], ['game-night.html', 'game-night.html'], ['party.html', 'party.html']])
+    assert.equal((await after.visit('/' + old)).headers.get('location'), 'https://malign.tech/games/' + now);
+});
+
+test('malign.tech/games/ keeps the full games in its own folder, and nothing of the workshop or the garden', async () => {
+  const one = worker({ origin: 'https://malign.tech', folder: '/games/' });
+  await one.trigger('install');
+  await one.trigger('activate');
+  await one.trigger('message', { data: 'cs' });
+  one.state.offline = true;
+  for (const name of shell(GAME_PAGES)) if (name !== 'games.html') assert.equal(await one.visit('/games/' + name), 'live /games/' + name);
+  for (const path of ['/games/', '/de/games/', '/games/#view-kids']) assert.equal(await one.visit(path), 'live /games/');
+  assert.equal(await one.visit('/games/words-cs.js'), 'live /games/words-cs.js');
+  for (const path of ['/', '/garden/', '/shell.js', '/words-cs.js', '/teens-talk.html', '/games/passport.html', '/games/map.html']) assert.equal(one.visit(path), undefined, path);
 });

@@ -14,8 +14,8 @@ test('every page of malign.io has a link preview that says what its own title an
   for (const file of pages) {
     const html = read('crossroads/' + file);
     const meta = (/** @type {string} */ key) => html.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)">`))?.[1];
-    // The muses are served from malign.me/makers/ (deploy/vps-setup.sh).
-    const address = (/^muse/.test(file) ? 'https://malign.me/makers/' : 'https://malign.io/') + (file === 'index.html' ? '' : file);
+    // The muses are served from malign.me/makers/ and the full games from malign.tech/games/ (deploy/vps-setup.sh).
+    const address = (/^muse/.test(file) ? 'https://malign.me/makers/' : /^(?:games|family|game-night|party)\./.test(file) ? 'https://malign.tech/games/' : 'https://malign.io/') + (/^(?:index|games)\./.test(file) ? '' : file);
     assert.equal(meta('og:title'), html.match(/<title>([^<]+)<\/title>/)?.[1], file);
     assert.equal(meta('og:description'), meta('description'), file);
     assert.equal(meta('og:url'), address, file);

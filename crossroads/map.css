@@ -12,7 +12,7 @@
 .j-foot { margin-top: 24px; }
 
 @media (min-width: 60em) {
-  .j-main { max-width: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(24px, 3.75vw, 52px); align-items: start; }
+  body:not([data-page="games"]) .j-main { max-width: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(24px, 3.75vw, 52px); align-items: start; }
   .vn-crumbs, .j-foot { grid-column: 1 / -1; }
   .m-atlas { padding-top: 6px; }
 }
@@ -79,6 +79,8 @@ body.rv.rv .m-island:focus-visible { outline: none; }
 .m-who { margin: 0 0 12px; color: var(--soft); font-weight: 700; }
 /* A shelf has the same name and place as in the menu: Play, Discover, Community, Music, Raven (shell.js). */
 .m-shelf + .m-shelf { margin-top: 24px; }
+body.rv.rv[data-page="games"] .m-shelf h2 { margin: 0 0 10px; }
+[data-page="games"] .j-top { margin-bottom: 24px; }
 body.rv.rv[data-place] .m-shelf h3 { margin: 0 0 10px; color: var(--pl-hue); font-size: 1.25rem; }
 /* A stop is a picture card: its land on top, the place's sign on it, then its name and one line. */
 .m-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -90,8 +92,8 @@ body.rv.rv[data-place] .m-shelf h3 { margin: 0 0 10px; color: var(--pl-hue); fon
 .m-stops a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--vn-border, var(--line)); pointer-events: none; }
 .m-stops a:hover::after { box-shadow: inset 0 0 0 2px var(--pl-hue); }
 .m-stops a:focus-visible { outline: 3px solid var(--pl-word); outline-offset: -5px; }
-body.rv.rv[data-page="map"] .m-stops .pl-thumb { position: relative; width: 100%; height: 58px; border-radius: 0; background-position: 50% 100%; }
-body.rv.rv[data-page="map"] .m-stops .pl-thumb-far { background-position: 12% 100%; }
+body.rv.rv:is([data-page="map"], [data-page="games"]) .m-stops .pl-thumb { position: relative; width: 100%; height: 58px; border-radius: 0; background-position: 50% 100%; }
+body.rv.rv:is([data-page="map"], [data-page="games"]) .m-stops .pl-thumb-far { background-position: 12% 100%; }
 .m-stops .pl-thumb i { position: absolute; inset-inline-start: 10px; inset-block-end: -13px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--pl-dock); box-shadow: 0 0 0 2px var(--vn-border, var(--line)); font-size: 19px; font-style: normal; line-height: 1; }
 .m-words { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 19px 12px 12px; overflow-wrap: anywhere; hyphens: auto; }
 .m-words b { font-size: 1.05rem; font-weight: 850; line-height: 1.2; }
@@ -105,7 +107,7 @@ body.rv.rv[data-page="map"] .m-stops .pl-thumb-far { background-position: 12% 10
 @media (max-width: 38.99em) {
   .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) { grid-column: 1 / -1; }
   .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) a { flex-direction: row; }
-  body.rv.rv[data-page="map"] .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .pl-thumb { flex: none; width: 104px; height: auto; min-height: 76px; }
+  body.rv.rv:is([data-page="map"], [data-page="games"]) .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .pl-thumb { flex: none; width: 104px; height: auto; min-height: 76px; }
   .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .pl-thumb i { inset-block: auto 10px; }
   .m-stops li:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) .m-words { align-content: center; padding-block: 12px; }
 }
@@ -113,11 +115,11 @@ body.rv.rv[data-page="map"] .m-stops .pl-thumb-far { background-position: 12% 10
 @media (max-width: 21em) {
   .m-stops { grid-template-columns: minmax(0, 1fr); }
   .m-stops a { flex-direction: row; }
-  body.rv.rv[data-page="map"] .m-stops .pl-thumb.pl-thumb { flex: none; width: 84px; height: auto; min-height: 76px; }
+  body.rv.rv:is([data-page="map"], [data-page="games"]) .m-stops .pl-thumb.pl-thumb { flex: none; width: 84px; height: auto; min-height: 76px; }
   .m-stops .pl-thumb i { inset-block: auto 10px; }
   .m-words { align-content: center; padding-block: 12px; }
 }
-@media (min-width: 60em) { .m-stops { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 14px; } body.rv.rv[data-page="map"] .m-stops .pl-thumb { height: 78px; } }
+@media (min-width: 60em) { .m-stops { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 14px; } body.rv.rv:is([data-page="map"], [data-page="games"]) .m-stops .pl-thumb { height: 78px; } }
 /* With a passport a place to play is dark until it was played. */
 .has-pass [data-stamp]:not(.lit) .pl-thumb { filter: saturate(.35) brightness(.6); }
 .has-pass .lit a::after { box-shadow: inset 0 0 0 2px var(--pl-here); }

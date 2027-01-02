@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { HOME_PAGES, shell } from '../scripts/passport-offline.mjs';
+import { GAME_PAGES, HOME_PAGES, shell } from '../scripts/passport-offline.mjs';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DEPLOY = path.join(REPO, 'deploy', 'game-deploy.sh');
@@ -1051,6 +1051,14 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         assert.equal(garden[2].split(' ').length, 10);
         assert.equal((garden[0].match(/\bfile_server\b/g) || []).length, 3);
         block = block.replace(garden[0], '');
+        // The full games' folder: files of the crossroads under the crossroads' own policy, and every file its worker keeps.
+        const games = block.match(/\t@games_bare \{[\s\S]*?\t@games path (.+)\n[\s\S]*?\t@games_worker path \/games\/sw\.js\n\thandle @games_worker \{\n[\s\S]*?\n\t\}\n/);
+        assert.ok(games, 'the games’ folder');
+        assert.deepEqual(games[1].split(' ').sort(), [...shell(GAME_PAGES).filter((file) => file !== 'games.html'), 'words-*.js'].map((file) => '/games/' + file).sort(), 'one file missing here and the worker keeps nothing');
+        assert.equal((games[0].match(/connect-src 'none';.*form-action 'none'/g) || []).length, 2);
+        assert.match(games[0], /default-src 'none'; connect-src 'self'/);
+        assert.equal((games[0].match(/\bfile_server\b/g) || []).length, 3);
+        block = block.replace(games[0], '');
       }
       assert.match(block, /connect-src 'none';.*form-action 'none'/, host);
       assert.doesNotMatch(block, /reverse_proxy|unsafe-inline|^\s*log\b/m, host);

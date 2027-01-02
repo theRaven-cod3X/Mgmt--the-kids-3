@@ -20,10 +20,11 @@ const WORLD = '0'.repeat(60) + '1f3c', other = (n) => n.toString(16).padStart(64
 
 test('marks are one yes or no for each game and the made-up name, and anything else is refused', () => {
   const hash = packMarks([4, 7], ['seed', 'garden', 'spy']);
-  assert.equal(hash, '#marks-10000001-4-7');
+  assert.equal(hash, '#marks-100000010-4-7');
+  assert.deepEqual(readMarks('#marks-10000001-4-7')?.got, ['garden', 'seed'], 'marks kept before Balanced Family had one still count');
   assert.deepEqual(readMarks(hash), { name: [4, 7], got: ['garden', 'seed'], to: '' });
   assert.deepEqual(readMarks(packMarks([4, 7], MARKS, 'https://malign.io/passport.html')), { name: [4, 7], got: [...MARKS], to: 'https://malign.io/passport.html' });
-  for (const bad of ['', '#marks-1111111-4-7', '#marks-111111112-4-7', '#marks-10000001-4-99', '#marks-10000001-4-7-Anna', '#marks-10000001-4-7~<b>', '#pass-abc']) assert.equal(readMarks(bad), null, bad);
+  for (const bad of ['', '#marks-1111111-4-7', '#marks-1111111111-4-7', '#marks-111111112-4-7', '#marks-10000001-4-99', '#marks-10000001-4-7-Anna', '#marks-10000001-4-7~<b>', '#pass-abc']) assert.equal(readMarks(bad), null, bad);
 });
 
 test('only a link to one of the two homes of the passport takes the marks along', () => {
@@ -46,8 +47,8 @@ test('marks become stamps in the passport of that name, and never in a brotherâ€
   const pilots = () => keptPilots(mine).pilots, find = (first) => pilots().find((one) => one.passport.name[0] === first).passport;
   assert.equal(pilots().length, 2);
   const seat = keptPilots(mine).flying;
-  assert.equal(marksKept([4, 7], ['garden', 'world', 'beat', 'spy'], mine), true);
-  assert.deepEqual([find(4).away, find(4).stamps, find(5).away, find(5).stamps], [['garden'], ['life', 'beat'], [], []]);
+  assert.equal(marksKept([4, 7], ['garden', 'world', 'beat', 'family', 'spy'], mine), true);
+  assert.deepEqual([find(4).away, find(4).stamps, find(5).away, find(5).stamps], [['garden'], ['life', 'beat', 'family'], [], []]);
   assert.equal(keptPilots(mine).flying, seat, 'the pilot who flies keeps the seat');
   assert.equal(marksKept([9, 9], ['garden'], mine), false, 'a forgotten pilot gets nothing');
   assert.equal(marksKept([4, 7], ['garden'], null), false);

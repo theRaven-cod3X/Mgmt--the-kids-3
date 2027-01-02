@@ -32,12 +32,17 @@ export const tripStart = (to) => HOME + 'passport-trip.html#go-' + toUrl(JSON.st
 export const GARDEN = 'https://malign.tech/garden/';
 /** @param {string} host @param {string} path */
 export const isGarden = (host, path) => /^(?:www\.)?malign\.tech$/.test(host) && /^\/garden(?:\/|$)/.test(plainPath(path));
-/** A page's own name, without a language, the makers' or the garden's folder in front. @param {string} path */
-export const stopPath = path => plainPath(path).replace(/^\/(?:makers|garden)(?=\/)/, '');
+// The full games that every age shares have a folder of that domain too: malign.tech/games/. Its front page names every game.
+// malign.io forwards their old addresses there, so a link from elsewhere keeps the old one and works before and after that.
+export const GAMES = 'https://malign.tech/games/';
+/** @param {string} host @param {string} path */
+export const isGames = (host, path) => /^(?:www\.)?malign\.tech$/.test(host) && plainPath(path).startsWith('/games/');
+/** A page's own name, without a language, the makers', the garden's or the games' folder in front. @param {string} path */
+export const stopPath = path => plainPath(path).replace(/^\/games\/$/, '/games.html').replace(/^\/(?:makers|garden|games)(?=\/)/, '');
 
 /** @param {string} host @param {DOMTokenList} classes @param {string} [path] */
 export function siteView(host, classes, path = '/') {
-  if (isMakers(host, path)) return '';
+  if (isMakers(host, path) || isGames(host, path)) return '';
   if (/(^|\.)malign\.me$/.test(host) || isGarden(host, path)) return 'kids';
   if (/(^|\.)malign\.tech$/.test(host)) return 'teens';
   return classes.contains('kids') ? 'kids' : classes.contains('teens') ? 'teens' : '';
@@ -111,7 +116,7 @@ export function viewLink(href, view) {
     return to.href;
   }
   if (to.hash || to.protocol !== 'https:') return href;
-  if (isMakers(to.hostname, to.pathname)) { to.hash = `view-${view}`; return to.href; }
+  if (isMakers(to.hostname, to.pathname) || isGames(to.hostname, to.pathname)) { to.hash = `view-${view}`; return to.href; }
   const young = view === 'kids' || view === 'teens';
   if (to.hostname === 'malign.shop' && to.pathname === '/') return MATCH.shop[view][0];
   if (to.hostname !== 'malign.io') return href;
@@ -126,7 +131,7 @@ export function viewLink(href, view) {
  * @param {string} href Absolute address */
 export function largerLink(href) {
   const to = new URL(href);
-  if (!/^https:\/\/(?:malign\.io|(?:shop\.)?gameoflife\.digital)$/.test(to.origin) && !isMakers(to.hostname, to.pathname)) return href;
+  if (!/^https:\/\/(?:malign\.io|(?:shop\.)?gameoflife\.digital)$/.test(to.origin) && !isMakers(to.hostname, to.pathname) && !isGames(to.hostname, to.pathname)) return href;
   to.searchParams.set('slow', '1');
   return to.href;
 }
@@ -185,6 +190,7 @@ export function destination(to) {
   if (/^\/(?:kids|teens)-talk\.html$/.test(at)) return 'Pip’s talk corner';
   switch (at) {
     case '/rooftop.html': return 'Pip’s rooftop';
+    case '/games.html': return 'Pip’s games';
     case '/party.html': return 'Pip’s birthday party';
     case '/family.html': return 'Balanced Family';
     case '/game-night.html': return 'Family game night';
@@ -217,6 +223,8 @@ export const GAME_PICTURES = {
   beat: '<path d="M43 3v12" stroke="#ffda7c" stroke-width="3"/><ellipse cx="40" cy="15" rx="4" ry="3" fill="#ffda7c"/><g fill="#ffcc92" stroke="#432448"><path d="M10 35q0-11 11-11t11 11q0 8-11 8T10 35Z"/><ellipse cx="7" cy="24" rx="4" ry="5"/><ellipse cx="15" cy="15" rx="4" ry="5"/><ellipse cx="27" cy="15" rx="4" ry="5"/><ellipse cx="35" cy="24" rx="4" ry="5"/></g><path d="M17 35q4 3 8 0" stroke="#ff7892" stroke-width="2.5"/>',
   mail: '<circle cx="9" cy="39" r="7.5" fill="#f8856c"/><circle cx="40" cy="8" r="5.5" fill="#7adeff"/><path d="M11 30Q13 12 33 10" stroke="#ffda7c" stroke-dasharray="2 3"/><g transform="rotate(-12 26 27)"><rect x="13" y="18" width="27" height="19" rx="3" fill="#fff2cb" stroke="#273455"/><path d="m14 20 12.5 9 12.5-9" stroke="#273455"/><path d="M26.5 27c-3-4-7 1 0 5 7-4 3-9 0-5Z" fill="#ff6279"/></g>',
   comet: '<ellipse cx="33" cy="38" rx="13" ry="6" fill="#673b79" stroke="#ffacbe" stroke-width="2.5"/><ellipse cx="33" cy="38" rx="6" ry="2.6" fill="#fc6594" stroke="#fff"/><path d="M2 5q18 2 23 15l-6 6Q13 13 3 9Z" fill="#ff905d"/><path d="M9 9q10 3 13 10" stroke="#ffdc68" stroke-width="2.5"/><circle cx="23" cy="24" r="8" fill="#fff0b0" stroke="#f48940" stroke-width="2.5"/>',
+  night: '<rect x="6" y="15" width="23" height="23" rx="5" fill="#fff5da" stroke="#52235a" transform="rotate(-9 17 26)"/><g fill="#a8324a"><circle cx="12" cy="23" r="2.4"/><circle cx="18" cy="27" r="2.4"/><circle cx="24" cy="31" r="2.4"/></g><path d="M37 4l2.4 5.6L45 12l-5.6 2.4L37 20l-2.4-5.6L29 12l5.6-2.4Z" fill="#ffdf91" stroke="#52235a"/><circle cx="38" cy="33" r="6" fill="#8de8b0" stroke="#154e39"/>',
+  party: '<g stroke="#ffdf91" stroke-width="3"><path d="M15 21v-7M24 21v-7M33 21v-7"/></g><g fill="#fa9a63" stroke="none"><circle cx="15" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><circle cx="33" cy="9" r="3"/></g><path d="M7 42V26q0-5 5-5h24q5 0 5 5v16Z" fill="#ff91b3" stroke="#52235a"/><path d="M7 29q4 6 8.5 0 4.5 6 8.5 0 4 6 8.5 0 4.5 6 8.5 0" stroke="#fff5da" stroke-width="3"/>',
   seed: seeds + '<path d="M24 34v11" stroke="#aaf18e" stroke-width="3"/><path d="M24 40q-9 0-10-7 9-1 10 7m0-2q8 0 10-7-9-1-10 7" fill="#aaf18e" stroke="#154e39"/>',
 };
 // Every little game a visitor of any age can open on Pip's own sites, for the menu. Each address opens that game and
@@ -232,6 +240,9 @@ export const LITTLE_GAMES = [
   { name: 'Comet Curling', picture: 'comet', href: 'https://malign.tech/garden/#game-comet', teens: 'https://malign.tech/#game-comet' },
   { name: 'One Seed of Life', picture: 'seed', href: 'https://malign.tech/garden/#game-seed', teens: 'https://malign.tech/#game-seed' },
   { name: 'Puzzles', picture: 'puzzles', href: 'https://malign.tech/#stations-title' },
+  { name: 'Balanced Family', picture: 'family', href: 'https://malign.io/family.html' },
+  { name: 'Family game night', picture: 'night', href: 'https://malign.io/game-night.html' },
+  { name: 'Pip’s birthday party', picture: 'party', href: 'https://malign.io/party.html' },
 ];
 
 // The painted stops on the flight path are a fixed legend. Keep the same symbol at both ends.
@@ -242,7 +253,7 @@ const pictures = new Map([
   ['Pip’s journey', '🧭'], ['Pip’s map', '🗺️'], ['Pip’s community', '💬'],
   ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'],
   ['Heart and Soul', '🎵'], ['To the artists', '🎵'], ['Music for SAUL', '🎵'], ['Pip’s little books', '📚'], ['Balanced Family', '💞'],
-  ['Family game night', '🎲'], ['Pip in the classroom', '🏫'],
+  ['Pip’s games', '🎮'], ['Family game night', '🎲'], ['Pip’s birthday party', '🎂'], ['Pip in the classroom', '🏫'],
   ['Roadmap', '🧭'], ['Raven map', '🗺️'], ['About the author', '🪶'],
 ]);
 
@@ -327,11 +338,11 @@ export function landPass(hash) {
 }
 
 // ---------- the marks that go home ----------
-// The garden, the workshop and their small games stamp the passport too (owner's card, 31 Dec 2026). A site keeps one yes or
+// The garden, the workshop, their small games and Balanced Family stamp the passport too (owner's card, 31 Dec 2026). A site keeps one yes or
 // no for each game below, for the pilot whose made-up name came with the boarding pass, and carries them to malign.io after
 // the # of an address, which no server receives. Nothing else travels: no score, no time and no count. The name is the
 // one malign.io gave this site itself; it is there so that a mark never lands in another family member's passport.
-export const MARKS = /** @type {const} */ (['garden', 'workshop', 'world', 'falling', 'beat', 'mail', 'comet', 'seed']);
+export const MARKS = /** @type {const} */ (['garden', 'workshop', 'world', 'falling', 'beat', 'mail', 'comet', 'seed', 'family']);
 /** @typedef {typeof MARKS[number]} Mark */
 /** @param {unknown} value @returns {value is Mark} */
 export const isMark = (value) => MARKS.some((mark) => mark === value);
@@ -339,7 +350,7 @@ export const isMark = (value) => MARKS.some((mark) => mark === value);
 export const packMarks = (name, got, to = '') => `#marks-${MARKS.map((mark) => got.includes(mark) ? 1 : 0).join('')}-${name[0]}-${name[1]}${to ? '~' + toUrl(encodeURI(to)) : ''}`;
 /** @param {string} hash @returns {{ name: Name, got: Mark[], to: string } | null} */
 export function readMarks(hash) {
-  const found = /^#marks-([01]{8})-(\d{1,2})-(\d{1,2})(?:~([\w-]{1,600}))?$/.exec(hash), name = found && [Number(found[2]), Number(found[3])];
+  const found = /^#marks-([01]{8,9})-(\d{1,2})-(\d{1,2})(?:~([\w-]{1,600}))?$/.exec(hash), name = found && [Number(found[2]), Number(found[3])];
   if (!found || !isName(name)) return null;
   let to = '';
   try { to = found[4] ? fromUrl(found[4]) : ''; } catch { /* the marks count, and the way on is Mars */ }
