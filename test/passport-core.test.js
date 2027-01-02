@@ -76,9 +76,9 @@ test('the three names are of three elements and three animals of the wheel, and 
 
 test('a kept passport never holds a date or anything unknown, and a broken one is refused', () => {
   const passport = newPassport({ lang: 'sk', age: 'kids', name: [1, 2], animal: 4, element: 'water' });
-  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', sound: false, found: [], tune: '0000000000000000', mark: '0000000000000000', met: [], gifts: [], knock: 0, rocket: [0, 0], share: 'device', stamps: [], away: [], worlds: [] });
+  assert.deepEqual(passport, { v: 1, lang: 'sk', age: 'kids', animal: 4, element: 'water', name: [1, 2], look: 'night', cover: 'blue', wear: 'none', job: 'none', sound: false, found: [], tune: '0000000000000000', mark: '0000000000000000', met: [], gifts: [], knock: 0, rocket: [0, 0], share: 'device', stamps: [], away: [], worlds: [] });
   const dirty = safePassport({ ...passport, born: '2012-05-14', email: 'a@b.c', stamps: ['pilot', 'spy', 'builder'] });
-  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'away', 'cover', 'element', 'found', 'gifts', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'rocket', 'share', 'sound', 'stamps', 'tune', 'v', 'wear', 'worlds']);
+  assert.deepEqual(Object.keys(/** @type {object} */ (dirty)).sort(), ['age', 'animal', 'away', 'cover', 'element', 'found', 'gifts', 'job', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'rocket', 'share', 'sound', 'stamps', 'tune', 'v', 'wear', 'worlds']);
   assert.deepEqual(dirty?.stamps, ['builder', 'pilot']);
   for (const bad of [null, 'x', {}, { ...passport, age: 'seniors' }, { ...passport, lang: 'english' }, { ...passport, name: [NAME_FIRST.length, 0] }, { ...passport, v: 2 }]) {
     assert.equal(safePassport(bad), null);
@@ -472,7 +472,34 @@ test('a passport has one of five covers, kept on the device under the same lock,
   assert.equal(keptOne(box)?.lock, 'bb');
   assert.ok(!('cover' in /** @type {object} */ (recordFor(withCover(passport, 'red')))));
   const page = readFileSync(new URL('../crossroads/passport.css', import.meta.url), 'utf8');
-  assert.match(page, /@media print \{\s+body \* \{ visibility: hidden; \}\s+\.pp-card, \.pp-card \* \{ visibility: visible; \}/);
+  assert.match(page, /@media print \{\s+body \* \{ visibility: hidden; \}\s+:is\(\.pp-card, \.pp-leaf\), :is\(\.pp-card, \.pp-leaf\) \* \{ visibility: visible; \}/);
+});
+
+import { JOBS, boardCard as cardFor, withJob } from '../crossroads/passport-core.js';
+import { jobKept, oneBook as bookOf } from '../crossroads/passport-store.js';
+import { patternOf as ringsOf } from '../crossroads/passport-pattern.js';
+
+test('a pilot picks a job in the crew; it stays behind the PIN and goes nowhere else', () => {
+  const passport = newPassport({ lang: 'en', age: 'adults', name: [0, 0], animal: 4, element: 'water' });
+  assert.equal(passport.job, 'none');
+  assert.equal(safePassport({ ...passport, job: 'captain' })?.job, 'none');
+  assert.throws(() => withJob(passport, /** @type {any} */ ('captain')), RangeError);
+  /** @type {Map<string, string>} */
+  const held = new Map(), box = { getItem: (/** @type {string} */ key) => held.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void held.set(key, value), removeItem: (/** @type {string} */ key) => void held.delete(key) };
+  assert.equal(jobKept('gardener', box), false); // no passport, no job
+  keepOne(passport, { salt: 'aa', lock: 'bb' }, box);
+  for (const job of JOBS) { assert.equal(jobKept(job, box), true); assert.equal(keptOne(box)?.passport.job, job); }
+  const grown = withJob(passport, 'gardener'), all = JSON.stringify([recordFor(grown), cardFor(grown, 'Raven', { animal: true, stamps: true, stars: true })]);
+  assert.doesNotMatch(all, /gardener|job/);
+  assert.deepEqual(ringsOf(grown), ringsOf(passport), 'a pattern that is there already stays as it is');
+  // Two copies of one passport: the job of the copy that was changed later.
+  const salt = 'a'.repeat(32), lock = 'b'.repeat(64), book = (/** @type {import('../crossroads/passport-core.js').Passport} */ one, /** @type {number} */ turn) => ({ age: one.age, seat: 0, pilots: [{ passport: one, salt, lock, turn }], flying: salt, gone: [] });
+  assert.equal(bookOf(book(passport, 1), book(grown, 2)).pilots[0].passport.job, 'gardener');
+  assert.equal(bookOf(book(passport, 3), book(grown, 2)).pilots[0].passport.job, 'none');
+  // The menu and the closed passport are seen without the PIN.
+  const page = readFileSync(new URL('../crossroads/passport.js', import.meta.url), 'utf8'), closed = page.split('function shut(')[1].split('\n}')[0];
+  assert.doesNotMatch(closed, /element|\.job|\.mark|\.age|stamps/);
+  assert.doesNotMatch(readFileSync(new URL('../crossroads/passport-menu.js', import.meta.url), 'utf8'), /\.job\b/);
 });
 
 import { WEARS, withWear } from '../crossroads/passport-core.js';
@@ -580,7 +607,7 @@ test('the grown-ups’ corner says what the device keeps, and every field of a p
   assert.match(page, /The stamps of the garden and the workshop and the pictures in the cabin are kept with it\./);
   assert.match(page, /Nothing is sent\. There is no account, no tracking and no advertising\./);
   // A new field in the passport must be one the corner's first sentence covers: change both together.
-  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'away', 'cover', 'element', 'found', 'gifts', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'rocket', 'share', 'sound', 'stamps', 'tune', 'v', 'wear', 'worlds']);
+  assert.deepEqual(Object.keys(newPassport({ lang: 'en', age: 'kids', name: [0, 0] })).sort(), ['age', 'animal', 'away', 'cover', 'element', 'found', 'gifts', 'job', 'knock', 'lang', 'look', 'mark', 'met', 'name', 'rocket', 'share', 'sound', 'stamps', 'tune', 'v', 'wear', 'worlds']);
 });
 
 test('Pip tells one approved story for each of the twelve animals, and says first that it is not about the child', () => {

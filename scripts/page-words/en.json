@@ -1194,7 +1194,8 @@
  "Inventor": [
   "crossroads/hero-tesla.html",
   "crossroads/heroes.html",
-  "crossroads/heroes.js"
+  "crossroads/heroes.js",
+  "crossroads/passport.js"
  ],
  "A bolt of lightning, drawn in cells by Pip the Bot.": [
   "crossroads/hero-tesla.html"
@@ -3104,6 +3105,7 @@
  ],
  "On this page": [
   "crossroads/music.html",
+  "crossroads/passport.js",
   "crossroads/roadmap.html",
   "playground/kids.html",
   "playground/teens.html",
@@ -9048,9 +9050,6 @@
  "Nothing is sent. There is no account, no tracking and no advertising.": [
   "crossroads/passport.js"
  ],
- "Nothing is sent, unless a grown-up publishes a card on the visitors’ board. There is no account here, no tracking and no advertising.": [
-  "crossroads/passport.js"
- ],
  "The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.": [
   "crossroads/passport.js"
  ],
@@ -9892,7 +9891,8 @@
   "crossroads/bazi-badges.js"
  ],
  "Gardener": [
-  "crossroads/bazi-badges.js"
+  "crossroads/bazi-badges.js",
+  "crossroads/passport.js"
  ],
  "Grow a pattern in the Game of Life.": [
   "crossroads/bazi-badges.js"
@@ -9979,13 +9979,15 @@
   "crossroads/bazi-badges.js"
  ],
  "Navigator": [
-  "crossroads/bazi-badges.js"
+  "crossroads/bazi-badges.js",
+  "crossroads/passport.js"
  ],
  "Land on Earth.": [
   "crossroads/bazi-badges.js"
  ],
  "Storyteller": [
-  "crossroads/bazi-badges.js"
+  "crossroads/bazi-badges.js",
+  "crossroads/passport.js"
  ],
  "Fly in another language.": [
   "crossroads/bazi-badges.js"
@@ -11528,7 +11530,8 @@
   "crossroads/passport-badges.js"
  ],
  "Pip’s cabin": [
-  "crossroads/cabin.js"
+  "crossroads/cabin.js",
+  "crossroads/passport.js"
  ],
  "Pictures from your garden": [
   "crossroads/cabin.js"
@@ -11593,6 +11596,45 @@
  ],
  "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": [
   "crossroads/bazi.js"
+ ],
+ "Make it mine": [
+  "crossroads/passport.js"
+ ],
+ "Choose a job": [
+  "crossroads/passport.js"
+ ],
+ "Your job in Pip’s crew": [
+  "crossroads/passport.js"
+ ],
+ "Pip has six jobs on board. Take the one you like. You can change it at any time.": [
+  "crossroads/passport.js"
+ ],
+ "Musician": [
+  "crossroads/passport.js"
+ ],
+ "Star-watcher": [
+  "crossroads/passport.js"
+ ],
+ "“You find the way, and I fly.”": [
+  "crossroads/passport.js"
+ ],
+ "“With you on board, something green will grow on Mars.”": [
+  "crossroads/passport.js"
+ ],
+ "“When something squeaks, you will have an idea.”": [
+  "crossroads/passport.js"
+ ],
+ "“A long flight feels short when you tell a story.”": [
+  "crossroads/passport.js"
+ ],
+ "“You play, and the whole rocket hums along.”": [
+  "crossroads/passport.js"
+ ],
+ "“You see the smallest lights first.”": [
+  "crossroads/passport.js"
+ ],
+ "Nothing is sent, unless a grown-up publishes a card on the visitors’ board. There is no account here, no tracking and no advertising.": [
+  "crossroads/passport.js"
  ],
  "Meet the author, the muses and the pilots of PIP THE BOT LLM.": [
   "crossroads/people.html"

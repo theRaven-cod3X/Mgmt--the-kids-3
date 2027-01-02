@@ -320,6 +320,12 @@ test('age and shop links reach the right final page through real Caddy and Node'
   await check('www.malign.me', 'map', 'https://malign.io/map.html#kids');
   await check('www.malign.tech', 'music', 'https://malign.me/makers/music.html?from=mars#view-teens');
   await check('www.gameoflife.digital', 'shop', 'https://shop.gameoflife.digital/');
+  // Every site's passport name opens the one passport page, whatever follows the name.
+  for (const site of ['malign.io', 'malign.me', 'malign.tech', 'malign.shop', 'gameoflife.digital']) for (const path of ['/', '/de/', '/passport.html']) {
+    const sent = await send(new URL('https://passport.' + site + path + '?x=1'));
+    assert.deepEqual([sent.statusCode, sent.headers.location], [302, 'https://malign.me/makers/passport.html?from=mars'], site + path);
+    assert.equal((await send(new URL(sent.headers.location))).statusCode, 200);
+  }
   await check('spare.example', 'music', 'https://malign.me/makers/music.html?from=mars');
   for (const host of ['kids.malign.io', 'seniors.malign.shop', 'spare.example']) {
     for (const encoded of ['%3F', '%23', '%253F', '%5C']) {

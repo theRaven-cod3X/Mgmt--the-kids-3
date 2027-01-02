@@ -651,3 +651,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - malign.me opens `/makers/people.html`: the author as R.P.T.P, the muses, Pip's passport and the pilot's own. `scripts/heroes.mjs` writes it; `people.js` only reads the passport. Look at it with `node scripts/check-people.cjs`.
 - The garden asks malign.me once for old worlds. It now asks with `#garden`, because the bare address is the front page. A kept world still travels to the garden first.
 - Open: the visitors' board stays closed, so no other person's profile is shown anywhere. No native speaker has read the 15 new sentences.
+
+## The passport as a book (2 Jan 2027)
+- `shut`, `card` and `leaf` in `passport.js` draw the closed passport, the pilot's page and the page of stamps; `turn(page, place)` turns to one of `PAGES`. A check must turn to a page (`.pp-tabs [data-page=…]`) before it presses something there.
+- The portrait and the jobs' tools are in `passport-desk.js`, and `PAINTS` and `FLAGS` moved to `passport-core.js`: malign.me serves a closed list of files, and a new file or `rocket-paint.js` would break the passport there until `deploy/vps-setup.sh` runs.
+- `passport.` on all five domains is made by `age_subdomains` in `deploy/setup.py` and only forwards, with `?from=mars`.
+- Open: the owner's yes to the twelve sentences, native readers for 34 languages, real phones, the five DNS records.

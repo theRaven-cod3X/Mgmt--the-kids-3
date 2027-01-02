@@ -28,6 +28,7 @@ everything else behind it on the same machine.
 | shop.malign.tech | teenagers | the idea box only (`playground/ideas.html`), no link to adults |
 | malign.shop, www. | the shop's door | an entrance for each age, with adult destinations through Mars |
 | kids. / teens. / adults. / seniors. on malign.io and malign.shop | short names | forward to that age's own site; the old `seniors.` names open the adults' sites; no kid's or teen's name ever forwards to the adults' site |
+| passport. on the five domains | everyone | forwards to Pip’s passport, malign.me/makers/passport.html |
 | raven. on the five domains | Public project maps, roadmap and author | Three static pages per host and nine shared assets, no proxy |
 | crypto.gameoflife.digital | Adults, large-print edition of the map, roadmap and author | `raven/seniors/` and the same nine shared assets, no proxy |
 
@@ -40,6 +41,8 @@ Do not change nameservers, unrelated aliases or mail records to add a site.
 
 Check `dao` in the `gameoflife.digital` zone separately. This adult-only shortcut uses the
 [canonical game page](../../deploy/HOSTINGER.md#adult-dao-shortcut). The game handles sign-in.
+
+For Pip’s passport, check `passport` in each of the five zones. These names only forward.
 
 For the public map, check `raven` in each of `malign.io`, `malign.me`, `malign.tech`,
 `malign.shop` and `gameoflife.digital`. Check `crypto` in `gameoflife.digital` for the

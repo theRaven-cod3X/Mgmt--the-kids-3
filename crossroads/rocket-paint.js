@@ -1,23 +1,10 @@
 // The pilot's own rocket: one of five colours and one of five flags, or none, chosen on Mars before take-off. The same
 // rocket stands on the pad, flies between the meteors, lies in the snow and waits in the goodbye picture. The choice is
 // two small numbers. It is kept with a passport on the device (passport-store.js) and otherwise only while this page is open.
+import { FLAGS, PAINTS } from './passport-core.js';
 import { keptRocket, rocketKept } from './passport-store.js';
 
-/** Main colour, shade and light. The first is the Nikola Tesla as she was built. */
-export const PAINTS = Object.freeze([
-  { name: 'Red', colours: ['#FD6455', '#CC3F56', '#FFBD89'] }, { name: 'Orange', colours: ['#FF9A3D', '#D9662B', '#FFE0A3'] },
-  { name: 'Green', colours: ['#4CC38A', '#23856A', '#C4F5C9'] }, { name: 'Blue', colours: ['#4C9BF5', '#2C63C7', '#BFE4FF'] },
-  { name: 'Purple', colours: ['#A06BE8', '#6B3FB8', '#E3CCFF'] },
-]);
-/** Seven by five squares each. */
-export const FLAGS = Object.freeze([
-  { name: 'No flag', rows: /** @type {string[]} */ ([]) },
-  { name: 'Star', rows: ['...o...', '.ooooo.', '..ooo..', '..o.o..', '.......'] },
-  { name: 'Heart', rows: ['.oo.oo.', '.ooooo.', '..ooo..', '...o...', '.......'] },
-  { name: 'Crown', rows: ['.o.o.o.', '.ooooo.', '.ooooo.', '.ooooo.', '.......'] },
-  { name: 'Glider', rows: ['.......', '...o...', '....o..', '..ooo..', '.......'] },
-  { name: 'Sun', rows: ['.o.o.o.', '..ooo..', '.ooooo.', '..ooo..', '.o.o.o.'] },
-]);
+export { FLAGS, PAINTS };
 
 /** @type {[number, number]} */
 let now = keptRocket();
