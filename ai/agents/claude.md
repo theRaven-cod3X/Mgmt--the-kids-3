@@ -645,3 +645,8 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `docs/DESIGN.md` is the guide for Pip's sites. Rounded corners come from two names in `shell.css`: `--pl-steps: none` and `--pl-round`. The game and the Raven sites do not set them, so they keep their stepped corners from the same `scripts/lands.css`.
 - The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
 - Open: the same order and look for the adults' game, and real phones.
+
+## Making the passport (2 Jan 2027)
+- The making on Mars has an open passport that fills in, star pictures in the shape of the animal, *Back* on every step and five covers at the end. No new sentence was needed. `scripts/check-passport-making.cjs` plays it at five sizes and looks, with Arabic and the day's look.
+- `scripts/themes.mjs` recolours every hex colour of `passport-steps.css`. A colour that must stay the same by day (a cover, a night sky) is written as `hsl()` there.
+- Open: real phones, and whether the owner likes the star pictures.

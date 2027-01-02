@@ -38,7 +38,9 @@ export function pipPassport() {
 function pilotPassport(passport) {
   const called = make('b', '', nameWords(passport.name));
   called.translate = false;
-  return booklet(make('span', 'pass-face', passport.animal === null ? '🛸' : ANIMAL_ART[passport.animal]), called, ...(passport.animal === null ? [] : [make('small', '', ANIMAL_NAMES[passport.animal])]));
+  const card = booklet(make('span', 'pass-face', passport.animal === null ? '🛸' : ANIMAL_ART[passport.animal]), called, ...(passport.animal === null ? [] : [make('small', '', ANIMAL_NAMES[passport.animal])]));
+  card.dataset.cover = passport.cover;
+  return card;
 }
 
 /** The three cards, for a grown-up's kept passport; the kept answer is the one picked. Nothing for the young.
