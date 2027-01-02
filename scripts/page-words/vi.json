@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Khi có hộ chiếu, trang web này nhớ bạn đã chơi trò nào, có hoặc không, và chỉ báo cho hộ chiếu của bạn. Không máy chủ nào nhận được.",
  "Ask AI about your chart": "Hỏi AI về lá số của bạn",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Sẽ mở một trang dành cho người lớn trên gameoflife.digital. Không có gì đến với AI trước khi bạn đồng ý ở đó.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ngày, giờ và nơi sinh của bạn không bao giờ được gửi, không bao giờ cho người khác xem và không bao giờ đưa cho AI. Tứ trụ của bạn chỉ đến AI nếu bạn yêu cầu và đồng ý."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ngày, giờ và nơi sinh của bạn không bao giờ được gửi, không bao giờ cho người khác xem và không bao giờ đưa cho AI. Tứ trụ của bạn chỉ đến AI nếu bạn yêu cầu và đồng ý.",
+ "All of Pip’s games in one place. Pick one and play.": "Tất cả trò chơi của Pip ở cùng một nơi. Hãy chọn một trò và chơi.",
+ "Big games": "Trò chơi lớn",
+ "Play together": "Chơi cùng nhau",
+ "Small games": "Trò chơi nhỏ",
+ "Pip’s games · PIP the Bot LLM": "Trò chơi của Pip · PIP the Bot LLM"
 }

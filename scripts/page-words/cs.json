@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "S pasem si tenhle web pamatuje, které hry máš za sebou, ano, nebo ne, a řekne to jen tvému pasu. Žádný server to nedostane.",
  "Ask AI about your chart": "Zeptej se AI na svou mapu",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otevře se stránka pro dospělé na gameoflife.digital. Nic nejde do AI, dokud tam nesouhlasíš.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoje datum, čas a místo narození se nikdy neposílají, nikdy neukazují ostatním a nikdy nedávají AI. Tvoje čtyři pilíře k ní jdou, jen když o to požádáš a souhlasíš."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoje datum, čas a místo narození se nikdy neposílají, nikdy neukazují ostatním a nikdy nedávají AI. Tvoje čtyři pilíře k ní jdou, jen když o to požádáš a souhlasíš.",
+ "All of Pip’s games in one place. Pick one and play.": "Všechny Pipovy hry na jednom místě. Vyber si jednu a hraj.",
+ "Big games": "Velké hry",
+ "Play together": "Hrajte spolu",
+ "Small games": "Malé hry",
+ "Pip’s games · PIP the Bot LLM": "Pipovy hry · PIP the Bot LLM"
 }

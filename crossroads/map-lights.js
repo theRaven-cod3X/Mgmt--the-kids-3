@@ -12,7 +12,7 @@ const GARDEN = 'https://malign.tech/garden/', WORKSHOP = 'https://malign.tech';
 /** @type {Window[]} */
 export const WINDOWS = [
   { stamp: 'life', shelf: 'Play', icon: '🎲', name: 'Game of Life', land: 'nightsky', does: 'Draw squares and watch them live, move and grow.', to: { everyone: './#build', kids: GARDEN, teens: WORKSHOP, youngadults: './#youngadults', adults: './#adults' } },
-  { stamp: 'games', shelf: 'Play', icon: '🎮', name: 'Pip’s games', land: 'workshop', does: 'Try Pip’s small games.', to: { everyone: './#build', kids: GARDEN + '#games-title', teens: WORKSHOP + '/#games-title', youngadults: './#youngadults', adults: './#adults' } },
+  { stamp: 'games', shelf: 'Play', icon: '🎮', name: 'Pip’s games', land: 'workshop', does: 'Try Pip’s small games.', to: { everyone: 'games.html', kids: GARDEN + '#games-title', teens: WORKSHOP + '/#games-title', youngadults: './#youngadults', adults: './#adults' } },
   { stamp: 'beat', shelf: 'Play', icon: '🐾', name: 'Bonnie’s Beat', land: 'village', does: 'Follow the glowing paw and Bonnie dances.', to: same('music.html#tap') },
   { stamp: 'family', shelf: 'Play', icon: '💞', name: 'Balanced Family', land: 'garden', does: 'Share hearts in Pip’s 2 + 1 game on one screen', to: same('family.html') },
   { stamp: 'quiz', shelf: 'Play', icon: '🤖', name: 'Pip’s AI alignment quiz', land: 'mars', does: 'Six questions before take-off. No answer is wrong.', to: same('./#build') },

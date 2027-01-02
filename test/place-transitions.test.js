@@ -14,6 +14,8 @@ test('each route has a fixed destination and picture, independent of the fragmen
     ['https://malign.io/music.html#view-kids', 'Heart and Soul', '🎵'],
     ['https://malign.io/artists.html', 'To the artists', '🎵'],
     ['https://malign.io/family.html', 'Balanced Family', '💞'],
+    ['https://malign.tech/games/family.html', 'Balanced Family', '💞'],
+    ['https://malign.tech/games/', 'Pip’s games', '🎮'],
     ['https://malign.me/makers/muse-gaia.html', 'The muses', '✨'],
     ['https://raven.malign.me/author.html#listen', 'About the author', '🪶'],
   ]) {

@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Pasaportun varsa bu site hangi oyunları oynadığını yalnızca evet ya da hayır olarak hatırlar ve bunu sadece pasaportuna söyler. Hiçbir sunucu bunu almaz.",
  "Ask AI about your chart": "Haritanı yapay zekâya sor",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital’de yetişkinler için bir sayfa açar. Sen orada kabul etmeden yapay zekâya hiçbir şey gitmez.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Doğum tarihin, saatin ve yerin asla gönderilmez, asla başkalarına gösterilmez ve asla yapay zekâya verilmez. Dört sütunun ona ancak sen ister ve kabul edersen gider."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Doğum tarihin, saatin ve yerin asla gönderilmez, asla başkalarına gösterilmez ve asla yapay zekâya verilmez. Dört sütunun ona ancak sen ister ve kabul edersen gider.",
+ "All of Pip’s games in one place. Pick one and play.": "Pip’in bütün oyunları tek yerde. Birini seç ve oyna.",
+ "Big games": "Büyük oyunlar",
+ "Play together": "Birlikte oynayın",
+ "Small games": "Küçük oyunlar",
+ "Pip’s games · PIP the Bot LLM": "Pip’in oyunları · PIP the Bot LLM"
 }

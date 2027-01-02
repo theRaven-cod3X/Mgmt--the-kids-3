@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Με διαβατήριο, αυτός ο ιστότοπος θυμάται ποια παιχνίδια έπαιξες, ναι ή όχι, και το λέει μόνο στο διαβατήριό σου. Κανένας διακομιστής δεν το λαμβάνει.",
  "Ask AI about your chart": "Ρώτησε μια ΤΝ για τον χάρτη σου",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Ανοίγει μια σελίδα για ενήλικες στο gameoflife.digital. Τίποτα δεν πηγαίνει σε ΤΝ πριν συμφωνήσεις εκεί.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Η ημερομηνία, η ώρα και ο τόπος γέννησής σου δεν στέλνονται ποτέ, δεν δείχνονται ποτέ σε άλλους και δεν δίνονται ποτέ σε ΤΝ. Οι τέσσερις στύλοι σου πηγαίνουν σε μία μόνο αν το ζητήσεις και συμφωνήσεις."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Η ημερομηνία, η ώρα και ο τόπος γέννησής σου δεν στέλνονται ποτέ, δεν δείχνονται ποτέ σε άλλους και δεν δίνονται ποτέ σε ΤΝ. Οι τέσσερις στύλοι σου πηγαίνουν σε μία μόνο αν το ζητήσεις και συμφωνήσεις.",
+ "All of Pip’s games in one place. Pick one and play.": "Όλα τα παιχνίδια του Pip σε ένα μέρος. Διάλεξε ένα και παίξε.",
+ "Big games": "Μεγάλα παιχνίδια",
+ "Play together": "Παίξτε μαζί",
+ "Small games": "Μικρά παιχνίδια",
+ "Pip’s games · PIP the Bot LLM": "Τα παιχνίδια του Pip · PIP the Bot LLM"
 }

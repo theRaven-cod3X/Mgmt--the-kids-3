@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Ukiwa na pasipoti, tovuti hii hukumbuka michezo uliyocheza, ndiyo au hapana, na huiambia pasipoti yako tu. Hakuna seva inayoipokea.",
  "Ask AI about your chart": "Uliza AI kuhusu chati yako",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Inafungua ukurasa wa watu wazima kwenye gameoflife.digital. Hakuna kinachoenda kwa AI kabla hujakubali huko.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tarehe, saa na mahali ulipozaliwa havitumwi kamwe, havionyeshwi wengine kamwe na havipewi AI kamwe. Nguzo zako nne huenda kwa AI ukiomba na kukubali tu."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tarehe, saa na mahali ulipozaliwa havitumwi kamwe, havionyeshwi wengine kamwe na havipewi AI kamwe. Nguzo zako nne huenda kwa AI ukiomba na kukubali tu.",
+ "All of Pip’s games in one place. Pick one and play.": "Michezo yote ya Pip mahali pamoja. Chagua mmoja ucheze.",
+ "Big games": "Michezo mikubwa",
+ "Play together": "Chezeni pamoja",
+ "Small games": "Michezo midogo",
+ "Pip’s games · PIP the Bot LLM": "Michezo ya Pip · PIP the Bot LLM"
 }

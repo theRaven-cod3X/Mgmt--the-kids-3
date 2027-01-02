@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "パスポートがあると、このサイトはどのゲームで遊んだかを「はい」か「いいえ」だけでおぼえ、きみのパスポートにだけ伝えます。サーバーには届きません。",
  "Ask AI about your chart": "命式について AI にきく",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital の大人向けのページがひらきます。そこで同意するまで、AI には何も渡りません。",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "生年月日、時刻、場所は決して送られず、ほかの人に見せられず、AI に渡されることもありません。四柱が AI に渡るのは、あなたが頼んで同意したときだけです。"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "生年月日、時刻、場所は決して送られず、ほかの人に見せられず、AI に渡されることもありません。四柱が AI に渡るのは、あなたが頼んで同意したときだけです。",
+ "All of Pip’s games in one place. Pick one and play.": "Pip のゲームがぜんぶここにあります。ひとつ選んで遊びましょう。",
+ "Big games": "大きなゲーム",
+ "Play together": "いっしょに遊ぶ",
+ "Small games": "小さなゲーム",
+ "Pip’s games · PIP the Bot LLM": "Pip のゲーム · PIP the Bot LLM"
 }

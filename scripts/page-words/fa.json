@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "با گذرنامه، این سایت فقط با بله یا نه به یاد می‌سپارد کدام بازی‌ها را کرده‌ای و تنها به گذرنامه‌ات می‌گوید. هیچ سروری آن را نمی‌گیرد.",
  "Ask AI about your chart": "از هوش مصنوعی دربارهٔ نقشه‌ات بپرس",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "صفحه‌ای برای بزرگسالان در gameoflife.digital باز می‌شود. پیش از آن‌که آن‌جا موافقت کنی چیزی به هوش مصنوعی نمی‌رود.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاریخ، ساعت و محل تولدت هرگز فرستاده نمی‌شود، هرگز به دیگران نشان داده نمی‌شود و هرگز به هوش مصنوعی داده نمی‌شود. چهار ستونت فقط وقتی به آن می‌رود که خودت بخواهی و موافقت کنی."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاریخ، ساعت و محل تولدت هرگز فرستاده نمی‌شود، هرگز به دیگران نشان داده نمی‌شود و هرگز به هوش مصنوعی داده نمی‌شود. چهار ستونت فقط وقتی به آن می‌رود که خودت بخواهی و موافقت کنی.",
+ "All of Pip’s games in one place. Pick one and play.": "همهٔ بازی‌های Pip در یک جا. یکی را انتخاب کن و بازی کن.",
+ "Big games": "بازی‌های بزرگ",
+ "Play together": "با هم بازی کنید",
+ "Small games": "بازی‌های کوچک",
+ "Pip’s games · PIP the Bot LLM": "بازی‌های Pip · PIP the Bot LLM"
 }

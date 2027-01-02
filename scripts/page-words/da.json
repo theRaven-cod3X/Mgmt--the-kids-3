@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med et pas husker dette sted, hvilke spil du har spillet, ja eller nej, og fortæller det kun til dit pas. Ingen server får det.",
  "Ask AI about your chart": "Spørg en AI om dit fødselskort",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det åbner en side for voksne på gameoflife.digital. Intet går til en AI, før du siger ja der.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Din fødselsdato, tid og sted sendes aldrig, vises aldrig for andre og gives aldrig til en AI. Dine fire søjler går kun til en, hvis du beder om det og siger ja."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Din fødselsdato, tid og sted sendes aldrig, vises aldrig for andre og gives aldrig til en AI. Dine fire søjler går kun til en, hvis du beder om det og siger ja.",
+ "All of Pip’s games in one place. Pick one and play.": "Alle Pips spil på ét sted. Vælg et og spil.",
+ "Big games": "Store spil",
+ "Play together": "Spil sammen",
+ "Small games": "Små spil",
+ "Pip’s games · PIP the Bot LLM": "Pips spil · PIP the Bot LLM"
 }

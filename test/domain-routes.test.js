@@ -1,6 +1,6 @@
 // The same Caddy configuration the installer writes, served only on loopback. A redirect is
 // successful only if it resolves to the intended page and that page really renders.
-import { HOME_PAGES, shell } from '../scripts/passport-offline.mjs';
+import { GAME_PAGES, HOME_PAGES, shell } from '../scripts/passport-offline.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -276,6 +276,24 @@ test('age and shop links reach the right final page through real Caddy and Node'
     assert.equal((await send(new URL(`https://malign.io/${page}.html?slow=1&unused=1`))).headers.location, `https://malign.me/makers/${page}.html?slow=1&from=mars`);
     assert.equal((await send(new URL(`https://malign.me/de/makers/${page}.html`))).statusCode, 200);
   }
+  // The full games live on malign.tech/games/, with a page that names them all. Nothing else of the crossroads is there.
+  for (const page of ['family', 'game-night', 'party']) {
+    for (const host of ['malign.io', 'www.malign.io']) await check(host, page, `https://malign.tech/games/${page}.html`);
+    assert.equal((await send(new URL(`https://malign.io/cs/${page}.html?slow=1&unused=1`))).headers.location, `https://malign.tech/games/${page}.html?slow=1`);
+    assert.equal((await send(new URL(`https://malign.tech/de/games/${page}.html`))).statusCode, 200);
+  }
+  assert.equal((await send(new URL('https://malign.io/games.html'))).headers.location, 'https://malign.tech/games/');
+  for (const path of ['/games', '/games/games.html', '/games/index.html']) assert.equal((await send(new URL('https://malign.tech' + path))).headers.location, '/games/', path);
+  for (const path of ['/games/', '/de/games/']) {
+    const front = await send(new URL('https://malign.tech' + path));
+    assert.ok(front.body.equals(readFileSync(join(root, 'crossroads/games.html'))), path);
+    assert.match(String(front.headers['content-security-policy']), /style-src-attr 'unsafe-inline'; connect-src 'none'/);
+  }
+  const gamesWorker = await send(new URL('https://malign.tech/games/sw.js'));
+  assert.equal(gamesWorker.headers['content-security-policy'], "default-src 'none'; connect-src 'self'");
+  assert.equal(gamesWorker.headers['service-worker-allowed'], '/');
+  for (const file of shell(GAME_PAGES)) if (file !== 'games.html') assert.ok((await send(new URL('https://malign.tech/games/' + file))).body.equals(readFileSync(join(root, 'crossroads', file))), file);
+  for (const file of ['passport.html', 'age-answer.html', 'crossroads.js', 'rooftop.html', 'teens.html', 'app.js']) assert.equal((await send(new URL('https://malign.tech/games/' + file))).statusCode, 404, file);
   for (const page of ['index', 'family', 'map', 'roadmap']) assert.equal((await send(new URL(`https://malign.me/makers/${page}.html`))).headers.location, `https://malign.io/${page}.html`);
   // Both stops of the passport's trip answer in place, and every file of the offline copy is there.
   for (const at of ['https://malign.io/', 'https://malign.me/makers/']) assert.equal((await send(new URL(at + 'passport-trip.html'))).statusCode, 200, at);

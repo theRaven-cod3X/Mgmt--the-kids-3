@@ -237,10 +237,10 @@ export function addStamp(passport, stamp) {
   return passport.stamps.includes(stamp) ? passport : { ...passport, stamps: STAMPS.filter((one) => one === stamp || passport.stamps.includes(one)) };
 }
 
-/** The marks another of Pip's sites brought. Two of them are games that malign.io stamps as well. @param {Passport} passport @param {readonly string[]} marks @returns {Passport} */
+/** The marks another of Pip's sites brought. Three of them are games that malign.io stamps as well. @param {Passport} passport @param {readonly string[]} marks @returns {Passport} */
 export function withMarks(passport, marks) {
-  const known = marks.filter(isAwayMark), home = { world: 'life', beat: 'beat' };
-  return /** @type {Passport} */ (safePassport({ ...passport, away: [...passport.away, ...known], stamps: [...passport.stamps, ...known.flatMap((mark) => mark === 'world' || mark === 'beat' ? [home[mark]] : [])] }));
+  const known = marks.filter(isAwayMark), home = { world: 'life', beat: 'beat', family: 'family' };
+  return /** @type {Passport} */ (safePassport({ ...passport, away: [...passport.away, ...known], stamps: [...passport.stamps, ...known.flatMap((mark) => mark === 'world' || mark === 'beat' || mark === 'family' ? [home[mark]] : [])] }));
 }
 /** Hang a world in the cabin, the newest last. Null when six hang there already: none is ever taken down for another.
  * @param {Passport} passport @param {string} world @returns {Passport | null} */

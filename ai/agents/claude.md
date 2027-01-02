@@ -645,3 +645,11 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `docs/DESIGN.md` is the guide for Pip's sites. Rounded corners come from two names in `shell.css`: `--pl-steps: none` and `--pl-round`. The game and the Raven sites do not set them, so they keep their stepped corners from the same `scripts/lands.css`.
 - The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
 - Open: the same order and look for the adults' game, and real phones.
+
+## All full games on malign.tech (2 Jan 2027)
+- `malign.tech/games/` serves files of `crossroads/` the way `malign.me/makers/` does: Balanced Family, game night, the party and `games.html`. Links elsewhere keep the old malign.io addresses, which forward once `deploy/vps-setup.sh` has run; before that the pages open on malign.io as they did.
+- `MARKS` in `navigation.js` has a ninth, `family`. A new one goes at the end, and `readMarks` must go on reading the shorter ones.
+- `sw.js` has a third list, `ROOM`. The list of files in `render_games_pages` must equal it (a test compares them).
+- The zodiac game stays on the journey page: it fills the passport's sticker album, which only malign.io and malign.me keep.
+- Look at it: `node scripts/check-games.cjs [folder for pictures]`.
+- Open: the owner's yes to four new sentences, native readers, real phones, Safari and Firefox.

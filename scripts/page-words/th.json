@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "เมื่อมีหนังสือเดินทาง เว็บไซต์นี้จะจำว่าเธอเล่นเกมไหนแล้ว แค่ใช่หรือไม่ใช่ และบอกเฉพาะหนังสือเดินทางของเธอ ไม่มีเซิร์ฟเวอร์ใดได้รับข้อมูลนี้",
  "Ask AI about your chart": "ถาม AI เรื่องผังของคุณ",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "จะเปิดหน้าสำหรับผู้ใหญ่บน gameoflife.digital ไม่มีอะไรไปถึง AI ก่อนที่คุณจะยินยอมที่นั่น",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "วัน เวลา และสถานที่เกิดของคุณไม่ถูกส่ง ไม่แสดงให้ผู้อื่นเห็น และไม่ให้ AI เลย เสาทั้งสี่ของคุณจะไปถึง AI ก็ต่อเมื่อคุณขอและยินยอมเท่านั้น"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "วัน เวลา และสถานที่เกิดของคุณไม่ถูกส่ง ไม่แสดงให้ผู้อื่นเห็น และไม่ให้ AI เลย เสาทั้งสี่ของคุณจะไปถึง AI ก็ต่อเมื่อคุณขอและยินยอมเท่านั้น",
+ "All of Pip’s games in one place. Pick one and play.": "เกมทั้งหมดของ Pip รวมอยู่ที่เดียว เลือกสักเกมแล้วเล่นเลย",
+ "Big games": "เกมใหญ่",
+ "Play together": "เล่นด้วยกัน",
+ "Small games": "เกมเล็ก",
+ "Pip’s games · PIP the Bot LLM": "เกมของ Pip · PIP the Bot LLM"
 }

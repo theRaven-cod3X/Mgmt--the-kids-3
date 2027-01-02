@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "مع الجواز يتذكر هذا الموقع أي الألعاب لعبتها، بنعم أو لا، ولا يخبر إلا جوازك. لا يصل ذلك إلى أي خادم.",
  "Ask AI about your chart": "اسأل الذكاء الاصطناعي عن خريطتك",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "تُفتح صفحة للكبار على gameoflife.digital. لا يذهب شيء إلى ذكاء اصطناعي قبل أن توافق هناك.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاريخ ميلادك ووقته ومكانه لا تُرسل أبدًا، ولا تُعرض على الآخرين أبدًا، ولا تُعطى لذكاء اصطناعي أبدًا. ولا تذهب أعمدتك الأربعة إليه إلا إذا طلبت ذلك ووافقت."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاريخ ميلادك ووقته ومكانه لا تُرسل أبدًا، ولا تُعرض على الآخرين أبدًا، ولا تُعطى لذكاء اصطناعي أبدًا. ولا تذهب أعمدتك الأربعة إليه إلا إذا طلبت ذلك ووافقت.",
+ "All of Pip’s games in one place. Pick one and play.": "كل ألعاب Pip في مكان واحد. اختر لعبة والعب.",
+ "Big games": "ألعاب كبيرة",
+ "Play together": "العبوا معًا",
+ "Small games": "ألعاب صغيرة",
+ "Pip’s games · PIP the Bot LLM": "ألعاب Pip · PIP the Bot LLM"
 }

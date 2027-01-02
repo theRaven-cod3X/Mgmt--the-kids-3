@@ -32,8 +32,8 @@ execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days
 const site = createServer({ key: readFileSync(join(secrets, 'key')), cert: readFileSync(join(secrets, 'cert')) }, (req, res) => {
   const { hostname, pathname } = new URL(req.url ?? '/', `https://${req.headers.host}`), folders = SITES[/** @type {keyof typeof SITES} */ (hostname)];
   if (pathname === '/wrongs-listener.js') return void res.writeHead(200, { 'content-type': 'text/javascript' }).end(LISTENER);
-  const makers = hostname === 'malign.me' && pathname.startsWith('/makers/'), garden = hostname === 'malign.tech' && pathname.startsWith('/garden/');
-  const path = decodeURIComponent(pathname).replace(/^\/(?:makers|garden)\//, '/').replace(/\/$/, hostname === 'malign.tech' && !garden ? '/teens.html' : garden ? '/kids.html' : '/index.html');
+  const games = hostname === 'malign.tech' && pathname.startsWith('/games/'), makers = games || hostname === 'malign.me' && pathname.startsWith('/makers/'), garden = hostname === 'malign.tech' && pathname.startsWith('/garden/');
+  const path = decodeURIComponent(pathname).replace(/^\/(?:makers|garden|games)\//, '/').replace(/\/$/, games ? '/games.html' : hostname === 'malign.tech' && !garden ? '/teens.html' : garden ? '/kids.html' : '/index.html');
   const file = (folders ? [...(makers ? ['crossroads'] : folders), 'public'] : []).map((folder) => join(root, folder, path)).find((one) => one.startsWith(root) && existsSync(one) && statSync(one).isFile());
   if (!file) return void res.writeHead(404, { 'content-type': 'text/plain' }).end('');
   const type = TYPES[/** @type {keyof typeof TYPES} */ (extname(file))] ?? 'application/octet-stream', page = type.startsWith('text/html');

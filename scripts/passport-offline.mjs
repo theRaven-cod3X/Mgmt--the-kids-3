@@ -8,9 +8,11 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../crossroads/', import.meta.url), WORKER = new URL('sw.js', ROOT);
 /** The passport, and the pages where its stamps and hidden stars are earned. Never a page for grown-ups only. */
-export const PAGES = ['index.html', 'passport.html', 'bazi.html', 'family.html', 'game-night.html', 'classroom.html', 'heroes.html', 'map.html', 'music.html', 'party.html', 'roadmap.html', 'passport-trip.html'];
+export const PAGES = ['index.html', 'passport.html', 'bazi.html', 'games.html', 'family.html', 'game-night.html', 'classroom.html', 'heroes.html', 'map.html', 'music.html', 'party.html', 'roadmap.html', 'passport-trip.html'];
 /** The pages that live on malign.me/makers/, where the same worker keeps them. malign.io keeps them only until it forwards them. */
 export const HOME_PAGES = ['passport.html', 'bazi.html', 'heroes.html', 'music.html', 'artists.html', 'passport-trip.html'];
+/** The full games that live on malign.tech/games/, in the same way. games.html is the folder's front page. */
+export const GAME_PAGES = ['games.html', 'family.html', 'game-night.html', 'party.html'];
 
 /** The files of malign.io that one file names. @param {string} file @param {string} text @returns {string[]} */
 function named(file, text) {
@@ -31,10 +33,10 @@ export function shell(pages = PAGES) {
 
 /** The worker as it should be: today's list, and the fingerprint of the files in it. */
 export function source() {
-  const files = shell(), home = shell(HOME_PAGES), worker = readFileSync(WORKER, 'utf8').replace(/const VERSION = '[^']*';/, "const VERSION = '';"), print = createHash('sha256');
+  const files = shell(), home = shell(HOME_PAGES), room = shell(GAME_PAGES), worker = readFileSync(WORKER, 'utf8').replace(/const VERSION = '[^']*';/, "const VERSION = '';"), print = createHash('sha256');
   // The worker's own code counts too, so that two different workers never share one copy.
-  print.update(worker.replace(/const (?:SHELL|HOME) = \[[^\]]*\];/g, ''));
-  for (const file of [...new Set([...files, ...home])]) print.update(file + '\0').update(createHash('sha256').update(readFileSync(new URL(file, ROOT))).digest());
+  print.update(worker.replace(/const (?:SHELL|HOME|ROOM) = \[[^\]]*\];/g, ''));
+  for (const file of [...new Set([...files, ...home, ...room])]) print.update(file + '\0').update(createHash('sha256').update(readFileSync(new URL(file, ROOT))).digest());
   const list = (/** @type {string[]} */ names) => {
     /** @type {string[]} */
     const lines = [];
@@ -48,10 +50,11 @@ export function source() {
   return worker
     .replace("const VERSION = '';", `const VERSION = '${print.digest('hex').slice(0, 16)}';`)
     .replace(/const SHELL = \[[^\]]*\];/, `const SHELL = [\n${list(files)}\n];`)
-    .replace(/const HOME = \[[^\]]*\];/, `const HOME = [\n${list(home)}\n];`);
+    .replace(/const HOME = \[[^\]]*\];/, `const HOME = [\n${list(home)}\n];`)
+    .replace(/const ROOM = \[[^\]]*\];/, `const ROOM = [\n${list(room)}\n];`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeFileSync(WORKER, source());
-  console.log(`crossroads/sw.js keeps ${shell().length} files, and ${shell(HOME_PAGES).length} on malign.me/makers/.`);
+  console.log(`crossroads/sw.js keeps ${shell().length} files, and ${shell(HOME_PAGES).length} on malign.me/makers/ and ${shell(GAME_PAGES).length} on malign.tech/games/.`);
 }

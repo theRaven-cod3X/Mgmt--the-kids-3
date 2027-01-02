@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "पासपोर्ट होने पर यह साइट सिर्फ़ हाँ या नहीं में याद रखती है कि तुमने कौन से खेल खेले, और केवल तुम्हारे पासपोर्ट को बताती है। यह किसी सर्वर को नहीं मिलता।",
  "Ask AI about your chart": "अपनी कुंडली के बारे में AI से पूछिए",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "यह gameoflife.digital पर वयस्कों का पेज खोलता है। वहाँ आपकी सहमति से पहले AI को कुछ नहीं जाता।",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "आपकी जन्मतिथि, समय और जगह कभी नहीं भेजी जाती, कभी दूसरों को नहीं दिखाई जाती और कभी AI को नहीं दी जाती। आपके चार स्तंभ AI को तभी जाते हैं जब आप माँगें और सहमत हों।"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "आपकी जन्मतिथि, समय और जगह कभी नहीं भेजी जाती, कभी दूसरों को नहीं दिखाई जाती और कभी AI को नहीं दी जाती। आपके चार स्तंभ AI को तभी जाते हैं जब आप माँगें और सहमत हों।",
+ "All of Pip’s games in one place. Pick one and play.": "Pip के सारे खेल एक ही जगह। एक चुनो और खेलो।",
+ "Big games": "बड़े खेल",
+ "Play together": "साथ मिलकर खेलो",
+ "Small games": "छोटे खेल",
+ "Pip’s games · PIP the Bot LLM": "Pip के खेल · PIP the Bot LLM"
 }

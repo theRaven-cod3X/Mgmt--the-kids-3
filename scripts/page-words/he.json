@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "עם דרכון, האתר הזה זוכר באילו משחקים שיחקתם, כן או לא, ומספר רק לדרכון שלכם. שום שרת לא מקבל את זה.",
  "Ask AI about your chart": "לשאול בינה מלאכותית על המפה שלך",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "נפתח דף למבוגרים ב־gameoflife.digital. שום דבר לא מגיע לבינה מלאכותית לפני שמסכימים שם.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "תאריך הלידה, השעה והמקום שלך אף פעם לא נשלחים, לא מוצגים לאחרים ולא נמסרים לבינה מלאכותית. ארבעת העמודים מגיעים אליה רק אם ביקשת והסכמת."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "תאריך הלידה, השעה והמקום שלך אף פעם לא נשלחים, לא מוצגים לאחרים ולא נמסרים לבינה מלאכותית. ארבעת העמודים מגיעים אליה רק אם ביקשת והסכמת.",
+ "All of Pip’s games in one place. Pick one and play.": "כל המשחקים של Pip במקום אחד. בחרו משחק ושחקו.",
+ "Big games": "משחקים גדולים",
+ "Play together": "משחקים יחד",
+ "Small games": "משחקים קטנים",
+ "Pip’s games · PIP the Bot LLM": "המשחקים של Pip · PIP the Bot LLM"
 }

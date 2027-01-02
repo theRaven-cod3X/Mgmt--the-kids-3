@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Jos sinulla on passi, tämä sivusto muistaa, mitä pelejä olet pelannut, kyllä tai ei, ja kertoo sen vain passillesi. Mikään palvelin ei saa sitä.",
  "Ask AI about your chart": "Kysy tekoälyltä kartastasi",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Se avaa aikuisten sivun osoitteessa gameoflife.digital. Mitään ei mene tekoälylle ennen kuin suostut siellä.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Syntymäaikaasi, kellonaikaa ja paikkaa ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle. Neljä pilariasi menevät sille vain, jos pyydät sitä ja suostut."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Syntymäaikaasi, kellonaikaa ja paikkaa ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle. Neljä pilariasi menevät sille vain, jos pyydät sitä ja suostut.",
+ "All of Pip’s games in one place. Pick one and play.": "Kaikki Pipin pelit yhdessä paikassa. Valitse yksi ja pelaa.",
+ "Big games": "Isot pelit",
+ "Play together": "Pelatkaa yhdessä",
+ "Small games": "Pienet pelit",
+ "Pip’s games · PIP the Bot LLM": "Pipin pelit · PIP the Bot LLM"
 }

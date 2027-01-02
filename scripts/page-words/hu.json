@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Ha van útleveled, ez az oldal megjegyzi, mely játékokkal játszottál, igen vagy nem, és csak az útlevelednek mondja el. Egyetlen szerver sem kapja meg.",
  "Ask AI about your chart": "Kérdezz egy MI-t az ábrádról",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Egy felnőtteknek szóló oldal nyílik meg a gameoflife.digital címen. Semmi sem kerül MI-hez, amíg ott bele nem egyezel.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel.",
+ "All of Pip’s games in one place. Pick one and play.": "Pip összes játéka egy helyen. Válassz egyet, és játssz!",
+ "Big games": "Nagy játékok",
+ "Play together": "Játsszatok együtt",
+ "Small games": "Kis játékok",
+ "Pip’s games · PIP the Bot LLM": "Pip játékai · PIP the Bot LLM"
 }

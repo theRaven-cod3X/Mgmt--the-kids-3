@@ -3101,5 +3101,10 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Kapag may pasaporte, natatandaan ng site na ito kung aling mga laro ang nalaro mo, oo o hindi, at sa pasaporte mo lang ito sinasabi. Walang server na nakakatanggap nito.",
  "Ask AI about your chart": "Magtanong sa AI tungkol sa tsart mo",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Magbubukas ito ng pahina para sa matatanda sa gameoflife.digital. Walang mapupunta sa AI bago ka pumayag doon.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI ang petsa, oras at lugar ng kapanganakan mo. Mapupunta lang sa AI ang apat mong haligi kung hihilingin mo at papayag ka."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Hindi kailanman ipinapadala, ipinapakita sa iba o ibinibigay sa AI ang petsa, oras at lugar ng kapanganakan mo. Mapupunta lang sa AI ang apat mong haligi kung hihilingin mo at papayag ka.",
+ "All of Pip’s games in one place. Pick one and play.": "Lahat ng laro ni Pip sa iisang lugar. Pumili ng isa at maglaro.",
+ "Big games": "Malalaking laro",
+ "Play together": "Maglaro nang sama-sama",
+ "Small games": "Maliliit na laro",
+ "Pip’s games · PIP the Bot LLM": "Mga laro ni Pip · PIP the Bot LLM"
 }
