@@ -645,3 +645,9 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `docs/DESIGN.md` is the guide for Pip's sites. Rounded corners come from two names in `shell.css`: `--pl-steps: none` and `--pl-round`. The game and the Raven sites do not set them, so they keep their stepped corners from the same `scripts/lands.css`.
 - The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
 - Open: the same order and look for the adults' game, and real phones.
+
+## The passport as a book (2 Jan 2027)
+- `shut`, `card` and `leaf` in `passport.js` draw the closed passport, the pilot's page and the page of stamps; `turn(page, place)` turns to one of `PAGES`. A check must turn to a page (`.pp-tabs [data-page=…]`) before it presses something there.
+- The portrait and the jobs' tools are in `passport-desk.js`, and `PAINTS` and `FLAGS` moved to `passport-core.js`: malign.me serves a closed list of files, and a new file or `rocket-paint.js` would break the passport there until `deploy/vps-setup.sh` runs.
+- `passport.` on all five domains is made by `age_subdomains` in `deploy/setup.py` and only forwards, with `?from=mars`.
+- Open: the owner's yes to the twelve sentences, native readers for 34 languages, real phones, the five DNS records.

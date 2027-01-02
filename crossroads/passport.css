@@ -17,8 +17,8 @@
 .pp button[aria-pressed="true"] { background: var(--pl-hue, #FFCC73); color: #1E2A44; }
 .pp .note { padding: 12px 14px; background: var(--pl-raise, #232f6b); border-radius: var(--pl-round, 0); clip-path: var(--pl-steps); }
 .pp .said { min-height: 1.5em; font-weight: 800; color: #FFB4A2; }
-.pp-card { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; padding: 14px 16px; background: #FFF6E6; color: #35173F; border: 3px solid #E39B1C; }
-.pp-card .animal { font-size: 3rem; line-height: 1; }
+.pp-card, .pp-leaf { display: grid; gap: 14px; padding: 16px; background: #FFF6E6; color: #35173F; border: 3px solid #E39B1C; border-radius: var(--vn-radius, 17px); overflow: hidden; }
+.pp-card .animal { font-size: 1.25rem; line-height: 1; }
 .pp-card b { font: 400 1.5rem/1.1 'Berkshire Swash', 'Fredoka', serif; }
 .pp-card small { display: block; font-weight: 800; color: #634A62; }
 .pp-stamps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
@@ -28,26 +28,25 @@
 .pp h3.pp-ledger { margin: 1.6rem 0 .3rem; padding-top: 1rem; border-top: 2px dashed rgba(255, 255, 255, .25); font: 600 1.1rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
 .pp p.pp-ledger { margin: 0; font-size: .95rem; opacity: .9; }
 /* The badge book inside the passport card: the bar's own stamps (shell.css), on cream. */
-.pp-book { grid-column: 1 / -1; margin-top: 8px; padding-top: 8px; border-top: 2px dashed #E39B1C; }
 .pp-book .vn-pp-tally { margin-top: 4px; }
 .pp-book .vn-pp-stamps li.got > button > span:first-child { background: #DDF6E8; border-color: #1F8A5B; box-shadow: none; }
 /* The card takes the colour of the pilot's element, and turns gold when every badge is earned. */
-.pp-card[data-element="wood"] { border-color: #3E9B5F; background: #F1FAEC; }
-.pp-card[data-element="fire"] { border-color: #D8553A; background: #FFF0E8; }
-.pp-card[data-element="earth"] { border-color: #B98A3A; background: #FBF3E0; }
-.pp-card[data-element="metal"] { border-color: #8C97A8; background: #F3F5F8; }
-.pp-card[data-element="water"] { border-color: #3B82C4; background: #ECF5FD; }
-.pp-card:has(.vn-pp-tally.full) { border-color: #E3A81C; box-shadow: 0 0 0 4px #FFCE6377, 0 0 26px #FFC54988; }
-.pp-card .vn-pp-tally.full { color: #9A6A00; }
+:is(.pp-card, .pp-leaf)[data-element="wood"] { border-color: #3E9B5F; background: #F1FAEC; }
+:is(.pp-card, .pp-leaf)[data-element="fire"] { border-color: #D8553A; background: #FFF0E8; }
+:is(.pp-card, .pp-leaf)[data-element="earth"] { border-color: #B98A3A; background: #FBF3E0; }
+:is(.pp-card, .pp-leaf)[data-element="metal"] { border-color: #8C97A8; background: #F3F5F8; }
+:is(.pp-card, .pp-leaf)[data-element="water"] { border-color: #3B82C4; background: #ECF5FD; }
+:is(.pp-card, .pp-leaf).full { border-color: #E3A81C; box-shadow: 0 0 0 4px #FFCE6377, 0 0 26px #FFC54988; }
+.pp-leaf .vn-pp-tally.full { color: #9A6A00; }
 /* The page cuts stepped corners into its buttons; a stamp is round and its name must stay whole. */
 body.rv.rv[data-page] .vn-pp-stamps li.got > button { clip-path: none; border-radius: 12px; }
 /* The cover: a coloured spine down the card's side, chosen from five round swatches. */
-.pp-card[data-cover] { --pp-cover: #2F4BA8; padding-inline-start: 30px; background-image: linear-gradient(var(--pp-cover), var(--pp-cover)); background-size: 16px 100%; background-repeat: no-repeat; background-position: left; }
-[dir="rtl"] .pp-card[data-cover] { background-position: right; }
-.pp-card[data-cover="green"], .pp-cover[data-cover="green"] { --pp-cover: #1F8A5B; }
-.pp-card[data-cover="purple"], .pp-cover[data-cover="purple"] { --pp-cover: #6B3FB5; }
-.pp-card[data-cover="red"], .pp-cover[data-cover="red"] { --pp-cover: #C23B3B; }
-.pp-card[data-cover="orange"], .pp-cover[data-cover="orange"] { --pp-cover: #D9791C; }
+:is(.pp-card, .pp-leaf)[data-cover] { --pp-cover: #2F4BA8; padding-inline-start: 30px; background-image: linear-gradient(var(--pp-cover), var(--pp-cover)); background-size: 16px 100%; background-repeat: no-repeat; background-position: left; }
+[dir="rtl"] :is(.pp-card, .pp-leaf)[data-cover] { background-position: right; }
+:is(.pp-card, .pp-leaf)[data-cover="green"], .pp-cover[data-cover="green"] { --pp-cover: #1F8A5B; }
+:is(.pp-card, .pp-leaf)[data-cover="purple"], .pp-cover[data-cover="purple"] { --pp-cover: #6B3FB5; }
+:is(.pp-card, .pp-leaf)[data-cover="red"], .pp-cover[data-cover="red"] { --pp-cover: #C23B3B; }
+:is(.pp-card, .pp-leaf)[data-cover="orange"], .pp-cover[data-cover="orange"] { --pp-cover: #D9791C; }
 .pp h3.pp-cover-title { margin: 1rem 0 .4rem; font: 600 1.05rem/1.2 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
 .pp-covers { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; }
 body.rv.rv[data-page] .pp-covers .pp-cover { --pp-cover: #2F4BA8; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 3px solid #fff; border-radius: 50%; clip-path: none; background: var(--pp-cover); cursor: pointer; }
@@ -56,13 +55,16 @@ body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="purple"] { --pp-cover: #6
 body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="red"] { --pp-cover: #C23B3B; }
 body.rv.rv[data-page] .pp-covers .pp-cover[data-cover="orange"] { --pp-cover: #D9791C; }
 body.rv.rv[data-page] .pp-covers .pp-cover[aria-pressed="true"] { outline: 4px solid #FFCE63; outline-offset: 3px; }
-/* On paper only the passport itself, in its colours. */
+/* On paper only the passport itself, its own page and its page of stamps, in their colours. */
 @media print {
   body * { visibility: hidden; }
-  .pp-card, .pp-card * { visibility: visible; }
+  :is(.pp-card, .pp-leaf), :is(.pp-card, .pp-leaf) * { visibility: visible; }
   html, body, body::before, body::after { background: none !important; color-scheme: light !important; } /* the night sky stays off the paper, also when backgrounds are printed */
-  .pp-card { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 100%; box-sizing: border-box; box-shadow: none; animation: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .pp-card .vn-pp-stamps li { opacity: 1; break-inside: avoid; }
+  .pp { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 100%; max-width: none; }
+  .pp > :not(.pp-page), .pp-page > :not(.pp-card, .pp-leaf), .pp-card .pp-job-way { display: none !important; }
+  .pp-page[hidden] { display: block; }
+  :is(.pp-card, .pp-leaf) { box-sizing: border-box; margin: 0 0 6mm; break-inside: avoid; box-shadow: none; animation: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pp-leaf .vn-pp-stamps li { opacity: 1; break-inside: avoid; }
 }
 /* What the star animal wears: plain word buttons, the chosen one ringed in gold. */
 .pp-wears { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
@@ -154,3 +156,67 @@ body.rv.rv[data-page] .pp-tune .pp-cell { height: 28px; min-height: 0; padding: 
 body.rv.rv[data-page] .pp-tune .pp-cell[aria-pressed="true"] { border-color: #FFCE63; background: #FFCE63; }
 body.rv.rv[data-page] .pp-tune .pp-cell:focus-visible { position: relative; z-index: 1; outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 7px #17204F; }
 @media (min-width: 760px) { .pp-tune { grid-template-columns: repeat(16, 1fr); width: min(100%, 40rem); } }
+/* The closed passport above the PIN (passport.js): the cover, the animal as its seal and the made-up name. It opens when
+   the PIN is right. */
+.pp-shut, .pp-portrait { --pp-cover: #2F4BA8; }
+:is(.pp-shut, .pp-portrait)[data-cover="green"] { --pp-cover: #1F8A5B; }
+:is(.pp-shut, .pp-portrait)[data-cover="purple"] { --pp-cover: #6B3FB5; }
+:is(.pp-shut, .pp-portrait)[data-cover="red"] { --pp-cover: #C23B3B; }
+:is(.pp-shut, .pp-portrait)[data-cover="orange"] { --pp-cover: #B4580A; }
+.pp-shut { box-sizing: border-box; width: min(100%, 12rem); margin: 10px auto 18px; border-radius: 6px 20px 20px 6px; background: #FFF6E6; box-shadow: 5px 5px 0 #FFF6E6, 6px 6px 0 2px #0b1030, 0 14px 30px #0007; perspective: 900px; }
+.pp-front { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 13.5rem; box-sizing: border-box; padding: 20px 18px 20px 30px; border-radius: inherit; background: linear-gradient(90deg, #0003 0 14px, #fff3 14px 16px, transparent 16px), var(--pp-cover); color: #FFF6E6; transform-origin: left; }
+.pp-seal { display: grid; place-items: center; width: 6.5rem; height: 6.5rem; box-sizing: border-box; padding: 10px; border: 4px double #FFCE63; border-radius: 50%; background: #131A45; font-size: 3rem; }
+.pp-seal svg { width: 100%; height: 100%; overflow: visible; }
+.pp-front b { font: 400 1.4rem/1.15 'Berkshire Swash', 'Fredoka', serif; text-align: center; color: #FFF6E6; }
+/* The pages of the open passport, in the look of .vn-tabs (shell.css). */
+.pp-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; margin: 12px 0 16px; }
+body.rv.rv[data-page] .pp-tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: 6px 3px; border: 0; border-radius: var(--vn-button); clip-path: none; box-shadow: inset 0 0 0 1px var(--vn-border); background: var(--pl-raise); color: var(--pl-word); font: 800 .8rem/1.15 'Nunito', sans-serif; text-align: center; }
+body.rv.rv[data-page] .pp-tabs button[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
+body.rv.rv[data-page] .pp-tabs button:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
+.pp-tabs span { font-size: 1.3rem; line-height: 1.1; }
+.pp-tabs b { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 359px) { .pp-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } .pp-tabs button { grid-column: span 2; } .pp-tabs button:nth-child(n + 4) { grid-column: span 3; } }
+.pp-page { margin-bottom: 24px; }
+/* The pilot's own page. */
+body.rv.rv[data-page] .pp button.pp-portrait { display: block; width: 100%; min-height: 0; padding: 0; overflow: hidden; border: 3px solid var(--pp-cover); border-radius: 14px; clip-path: none; background: #131A45; }
+.pp-look { max-width: 20rem; margin: 0 auto; }
+.pp-portrait > svg { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+body.rv.rv[data-page] .pp button.pp-portrait:focus-visible { outline: 3px solid var(--pl-word, #fff); outline-offset: 2px; }
+.pp-card button.pp-portrait:focus-visible { outline-color: #35173F !important; }
+.pp-who b { overflow-wrap: anywhere; }
+.pp-who p { margin: 8px 0 0; }
+.pp-job-now { display: flex; align-items: center; gap: 8px; font-weight: 850; }
+.pp-tool-sign { flex: none; width: 34px; height: 30px; padding: 5px; border-radius: 9px; background: #3A2360; }
+.pp-tool-sign svg { display: block; width: 100%; height: 100%; }
+.pp-job-said { min-height: 1.5em; font-style: italic; }
+body.rv.rv[data-page] .pp button.pp-job-way { margin-top: 10px; border: 2px solid #35173F; border-radius: var(--vn-button); clip-path: none; background: #FFF6E6; color: #35173F; }
+.pp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+body.rv.rv[data-page] .pp button.pp-tile { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; min-width: 0; padding: 8px 10px; border: 1px solid #35173F40; border-radius: var(--vn-button); clip-path: none; background: #FFFFFFB0; color: #35173F; font: 750 .9rem/1.2 'Nunito', sans-serif; text-align: start; }
+.pp-tile > span:first-child { font-size: 1.4rem; }
+.pp-card .pp-tile b { font: 850 1.1rem/1.1 'Nunito', sans-serif; }
+.pp-tile > span:last-child { grid-column: 1 / -1; overflow-wrap: anywhere; hyphens: auto; }
+body.rv.rv[data-page] .pp-card button:focus-visible { outline: 3px solid #35173F; outline-offset: 1px; }
+.pp p.pp-capitals { overflow: hidden; margin: 0; padding-top: 10px; border-top: 2px dashed #35173F55; font: 700 clamp(.72rem, 3.3vw, 1rem)/1.4 ui-monospace, 'Courier New', monospace; letter-spacing: .06em; white-space: nowrap; }
+/* The six jobs in the crew. */
+.pp-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+body.rv.rv[data-page] .pp button.pp-job { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 8px 10px; border: 0; border-radius: var(--vn-button); clip-path: none; box-shadow: inset 0 0 0 1px var(--vn-border); background: var(--pl-raise); color: var(--pl-word); font: 800 1rem/1.2 'Nunito', sans-serif; text-align: start; }
+.pp-job > span:last-child { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+body.rv.rv[data-page] .pp button.pp-job[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 0 0 3px var(--pl-deep); }
+@media (min-width: 560px) { .pp-jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) {
+  .pp:has(.pp-tabs) { max-width: 46rem; }
+  .pp-card { grid-template-columns: 1fr 1fr; align-items: center; }
+  .pp-card :is(.pp-tiles, .pp-capitals) { grid-column: 1 / -1; }
+  .pp-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vn-larger) .pp-shut.open .pp-front { transform: rotateY(-105deg); transition: transform .25s ease-in; }
+  body:not(.vn-larger) .pp-portrait.now :is(.pp-friend, .pp-tool) { animation: pp-hop .5s ease-out; }
+  body:not(.vn-larger) .pp-portrait.now .pp-tool { animation-delay: .12s; }
+}
+@keyframes pp-hop { 40% { transform: translateY(-16px); } }
+@media (forced-colors: active) { .pp-tabs button[aria-current], .pp-job[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; } }
+.pp-shut ~ .pp-row { justify-content: center; margin: 0; }
+.pp-shut ~ .pp-row label { flex: none; justify-items: center; }
+.pp-shut ~ .said { text-align: center; }
+.pp-shut ~ button.go { margin-top: 0; }

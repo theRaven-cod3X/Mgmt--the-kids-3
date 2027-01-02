@@ -3101,5 +3101,17 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "পাসপোর্ট থাকলে এই সাইট শুধু হ্যাঁ বা না হিসেবে মনে রাখে তুমি কোন খেলা খেলেছ, আর কেবল তোমার পাসপোর্টকে জানায়। কোনো সার্ভার এটি পায় না।",
  "Ask AI about your chart": "আপনার ছক নিয়ে AI-কে জিজ্ঞেস করুন",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "এটি gameoflife.digital-এ বড়দের একটি পাতা খোলে। সেখানে আপনি রাজি হওয়ার আগে AI-এর কাছে কিছুই যায় না।",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "আপনার জন্মতারিখ, সময় ও জায়গা কখনও পাঠানো হয় না, কখনও অন্যকে দেখানো হয় না, আর কখনও AI-কে দেওয়া হয় না। আপনার চার স্তম্ভ AI-এর কাছে যায় কেবল আপনি চাইলে ও রাজি হলে।"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "আপনার জন্মতারিখ, সময় ও জায়গা কখনও পাঠানো হয় না, কখনও অন্যকে দেখানো হয় না, আর কখনও AI-কে দেওয়া হয় না। আপনার চার স্তম্ভ AI-এর কাছে যায় কেবল আপনি চাইলে ও রাজি হলে।",
+ "Make it mine": "নিজের মতো করুন",
+ "Choose a job": "একটা কাজ বেছে নিন",
+ "Your job in Pip’s crew": "পিপের দলে আপনার কাজ",
+ "Pip has six jobs on board. Take the one you like. You can change it at any time.": "পিপের যানে ছয়টা কাজ আছে। যেটা ভালো লাগে সেটা নিন। যেকোনো সময় বদলাতে পারেন।",
+ "Musician": "সংগীতশিল্পী",
+ "Star-watcher": "তারার পাহারাদার",
+ "“You find the way, and I fly.”": "“আপনি পথ খোঁজেন, আর আমি উড়ি।”",
+ "“With you on board, something green will grow on Mars.”": "“আপনি সঙ্গে থাকলে মঙ্গলে সবুজ কিছু জন্মাবে।”",
+ "“When something squeaks, you will have an idea.”": "“কিছু ক্যাঁচক্যাঁচ করলে আপনার মাথায় একটা বুদ্ধি আসবে।”",
+ "“A long flight feels short when you tell a story.”": "“আপনি গল্প বললে লম্বা উড়ানও ছোট লাগে।”",
+ "“You play, and the whole rocket hums along.”": "“আপনি বাজান, আর পুরো রকেট গুনগুন করে।”",
+ "“You see the smallest lights first.”": "“সবচেয়ে ছোট আলোটা আপনিই আগে দেখেন।”"
 }
