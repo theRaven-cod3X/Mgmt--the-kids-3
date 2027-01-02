@@ -12,6 +12,7 @@ const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Cro
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
 import { passportDesk, shareCards } from './passport-desk.js';
 import { NOTES, playTune, sing } from './knock.js';
+import { inLanguage } from './flags.js';
 import { marsPage } from './navigation.js';
 import { passportSteps } from './passport-steps.js';
 import { tellMars } from './passport-trip.js';
@@ -370,7 +371,7 @@ function journeyDoor() {
 
 /** For grown-ups: what this device keeps, in plain words. Shown under every open passport. @returns {HTMLElement[]} */
 function corner() {
-  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, your knock, what you chose and drew here, and a PIN lock. Nothing else.', 'The stamps of the garden and the workshop and the pictures in the cabin are kept with it.', 'The age is used once to find the animal and the age group. It is never kept.', 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.', ...(keptJourney() ? ['A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.'] : [])].map((line) => make('p', line, 'pp-ledger pp-corner'))];
+  return [make('h3', 'For grown-ups', 'pp-ledger'), ...['This device keeps a made-up name, an animal and its element, an age group, the badges, the presents you caught, your knock, what you chose and drew here, and a PIN lock. Nothing else.', 'The stamps of the garden and the workshop and the pictures in the cabin are kept with it.', 'The age is used once to find the animal and the age group. It is never kept.', BOARD_OPEN ? 'Nothing is sent, unless a grown-up publishes a card on the visitors’ board. There is no account here, no tracking and no advertising.' : 'Nothing is sent. There is no account, no tracking and no advertising.', 'The PIN is a curtain, not a safe. Someone who knows computers and has this device could read what is kept.', 'Each family member can have a passport with their own PIN. “Lock” puts the youngest pilot back in the seat.', '“Forget me” removes a passport from this device for good.', ...(keptJourney() ? ['A Journey of Life is kept on this device too, locked with a password of its own. It is deleted on its own page, or with the last passport.'] : [])].map((line) => make('p', line, 'pp-ledger pp-corner'))];
 }
 
 /** For grown-ups only: what the public ledger is. It is not open, so there is nothing to press and nothing is sent.
@@ -404,7 +405,7 @@ function board(passport) {
   go.disabled = !BOARD_OPEN; // while the board is closed the button only shows where publishing will be
   const shows = () => ({ animal: ticks.animal.checked, stamps: ticks.stamps.checked, stars: ticks.stars.checked });
   // Open: the adults' page asks for the sign-in and the username. Only the ticked facts go with the visitor.
-  go.addEventListener('click', () => { const way = boardLink(passport, shows()); if (way) location.href = way; });
+  go.addEventListener('click', () => { const way = boardLink(passport, shows()); if (way) location.href = inLanguage(way); });
   function draw() {
     const card = boardCard(passport, input.value, shows());
     view.hidden = !card;

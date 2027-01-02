@@ -549,6 +549,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Built and closed. `BOARD_OPEN` is imported by the server from `crossroads/passport-core.js`; only tests pass `visitorsOpen`. The rule and what is left before opening are in `ai/RULES.md`.
 - `public/visitor-card.js` copies the passport's stamps, star count and username shape, because `public/` cannot import from `crossroads/`; `test/visitors-board.test.js` compares them.
 - `node scripts/check-visitors.cjs` opens the board on this computer only and walks through it in Chromium.
+- 2 Jan 2027: the page, its privacy notice and the passport's corner are ready in every language (`public/visitor-words.js`), and the board is still closed. `untranslated.mjs` reads only `t('…')`; the page says `plain('…')`, so its own test counts the languages.
 - Element and animal together tell a birth year: a made-up name built from both must not reach the board.
 
 ## Welcome back on Mars (30 Dec 2026)

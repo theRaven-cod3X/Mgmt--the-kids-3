@@ -205,3 +205,24 @@ test('the page asks for the birth year first, sends a young device away and writ
   assert.match(js, /if \(age === 'kids' \|\| age === 'teens'\)[^\n]*location\.replace\('https:\/\/malign\.io\/'\)/);
   assert.doesNotMatch(js, /innerHTML|html:|localStorage\.setItem/);
 });
+
+test('every sentence of the page and its line in the privacy notice is there in every language', async () => {
+  const { inEveryLanguage } = await import('../public/i18n.js');
+  const js = read('public/visitors.js'), html = read('public/visitors.html'), notice = read('public/app.js').match(/plain\('(On the visitors’ board for adults, [^']+)'\)/)?.[1];
+  assert.ok(notice, 'the About page says what the board keeps');
+  const said = [...js.matchAll(/'((?:[A-Z{])[^'\n]*[^'\n])'/g)].map((m) => m[1]).filter((text) => /[a-z]{2}/.test(text) && !/^(?:PUT|POST|GET|DELETE|Bearer |Visitor$)/.test(text));
+  const shown = [...html.slice(html.indexOf('id="visitors"')).matchAll(/data-say>([^<]+)</g)].map((m) => m[1]);
+  assert.ok(said.length > 45 && shown.length === 8, `${said.length} and ${shown.length} sentences`);
+  const languages = Object.keys(inEveryLanguage('Play')).length;
+  for (const text of [notice, ...said, ...shown, ...Object.values(VISITOR_STAMPS).map(([, name]) => name)]) {
+    const all = inEveryLanguage(text);
+    assert.equal(Object.keys(all).length, languages, text);
+    for (const gap of text.match(/\{\w+\}/g) ?? []) for (const one of Object.values(all)) assert.ok(one.includes(gap), one);
+  }
+});
+
+test('the passport tells grown-ups about the board only when it is open', () => {
+  const page = read('crossroads/passport.js');
+  assert.match(page, /BOARD_OPEN \? 'Nothing is sent, unless a grown-up publishes a card on the visitors’ board\.[^']+' : 'Nothing is sent\./);
+  assert.match(read('crossroads/passport-desk.js'), /BOARD_OPEN \? 'Choose what your card shows\.[^']+' : 'Nothing is shared yet/);
+});

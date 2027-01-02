@@ -2,9 +2,11 @@
 // address, which no server receives, and wait in this tab while the visitor signs in. Nothing is sent before Publish: the
 // visitor picks a player who is signed in, types that player's PIN, says "I am 18 or older" and sees the card first.
 import { adultAnswer } from './age-door.js';
-import { VISITORS_PLACE } from './config.js';
+import { LANGUAGES, RTL_LANGUAGES, VISITORS_PLACE } from './config.js';
 import { el } from './elements.js';
+import { addressLanguage, inLanguage } from './flags.js';
 import { reusableSession } from './gate.js';
+import { isAnimal, loadLanguage, plain, setLanguage, translateMenus } from './speak.js';
 import { store } from './store.js';
 import { VISITOR_ANIMALS, VISITOR_STAMPS, factsFrom, readFacts, visitorLabel, visitorName } from './visitor-card.js';
 
@@ -16,13 +18,30 @@ import { VISITOR_ANIMALS, VISITOR_STAMPS, factsFrom, readFacts, visitorLabel, vi
 const place = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const mine = place('visitors-mine'), all = place('visitors-all'), note = place('visitors-note');
 const KEEP = 'visitors.card';
+
+/** The address's language, else the one chosen in the game, else the browser's, else English. */
+function firstLanguage() {
+  let saved = '';
+  try { saved = JSON.parse(localStorage.getItem('gol.lang') || '""'); } catch { /* the browser's language will do */ }
+  return [addressLanguage(), saved, navigator.language.slice(0, 2).toLowerCase()].find((one) => Object.hasOwn(LANGUAGES, one) && !isAnimal(one)) || 'en';
+}
+let code = firstLanguage();
+if (!await loadLanguage(code).catch(() => false)) code = 'en';
+setLanguage(code);
+document.documentElement.lang = code;
+document.documentElement.dir = RTL_LANGUAGES.includes(code) ? 'rtl' : 'ltr';
+for (const node of document.querySelectorAll('#visitors [data-say]')) node.textContent = plain(node.textContent || '');
+document.title = plain('The visitors’ board') + ' · PIP the Bot LLM · 18+';
+translateMenus('.pip-sites');
+
 /** @type {[string, string][]} */
-const REASONS = [['personal-data', 'Someone’s real name or personal data'], ['hateful', 'Hateful'], ['sexual', 'Sexual'], ['illegal', 'Illegal'], ['spam', 'Advertising or spam'], ['young', 'Someone under 18'], ['other', 'Something else']];
+const REASONS = [['personal-data', plain('Personal data')], ['hateful', plain('Hateful')], ['sexual', plain('Sexual')], ['illegal', plain('Illegal')], ['spam', plain('Spam')], ['young', plain('Someone under 18')], ['other', plain('Something else')]];
+const LETTERS = plain('Use 3 to 16 letters or numbers, and not your real name.');
 /** @type {Record<string, string>} */
 const REFUSED = {
-  shape: 'Use 3 to 16 letters or numbers.', long: 'That username is too long. Try a shorter one.', young: 'That username sounds like someone under 18, and this board is for adults only.',
-  contact: 'Leave out phone numbers, addresses and other contact details.', reserved: 'That username would look like the game or its staff.',
-  reported: 'That username was reported and is not shown.', short: 'Use at least 3 letters or numbers.',
+  shape: LETTERS, long: LETTERS, short: LETTERS, young: plain('That username sounds like someone under 18, and this board is for adults only.'),
+  contact: plain('Leave out phone numbers, addresses and other contact details.'), reserved: plain('That username would look like the game or its staff.'),
+  reported: plain('That username was reported and is not shown.'),
 };
 
 /** @param {string} text @param {boolean} [bad] */
@@ -46,7 +65,7 @@ async function ask(path, { method = 'GET', session, body } = {}) {
   } catch { return { ok: false, status: 0, body: {} }; }
 }
 /** @param {Answer} answer */
-const trouble = ({ status }) => status === 404 ? 'The board is not open.' : status === 429 ? 'That was a lot at once. Try again later.' : status === 423 ? 'Please wait a moment and try again.' : 'That did not work. Check your connection and try again.';
+const trouble = ({ status }) => plain(status === 404 ? 'The board is not open.' : status === 429 ? 'Too many tries. Wait a minute, then try again.' : status === 423 ? 'Please wait a minute and try again.' : 'That did not work. Try again.');
 
 /** A card from the server, or null when it is not one. @param {unknown} value @returns {VisitorCard | null} */
 function cardFrom(value) {
@@ -60,9 +79,9 @@ function picture(facts, label) {
   const line = (/** @type {string} */ icons, /** @type {string} */ words) => el('span', { role: 'img', 'aria-label': words, text: icons });
   const animal = facts.animal === undefined ? null : VISITOR_ANIMALS[facts.animal];
   return el('p', { class: 'visitors-card' }, [el('b', { text: label, translate: 'no', dir: 'auto' }),
-    animal && line(animal[0], animal[1]),
-    facts.stamps && line(facts.stamps.map((s) => VISITOR_STAMPS[s][0]).join(' ') || '–', `${facts.stamps.length} stamps: ${facts.stamps.map((s) => VISITOR_STAMPS[s][1]).join(', ')}`),
-    facts.stars !== undefined && line(`★ ${facts.stars}`, `${facts.stars} hidden stars`)]);
+    animal && line(animal[0], plain(animal[1])),
+    facts.stamps && line(facts.stamps.map((s) => VISITOR_STAMPS[s][0]).join(' ') || '–', `${plain('Stamps')} (${facts.stamps.length}): ${facts.stamps.map((s) => plain(VISITOR_STAMPS[s][1])).join(', ')}`),
+    facts.stars !== undefined && line(`★ ${facts.stars}`, `${plain('Hidden stars')}: ${facts.stars}`)]);
 }
 
 // ---------- everyone's cards ----------
@@ -70,32 +89,32 @@ async function drawAll() {
   const answer = await ask('visitors');
   if (!answer.ok || !Array.isArray(answer.body.cards)) return all.replaceChildren(el('p', { text: trouble(answer) }));
   const cards = answer.body.cards.map(cardFrom).filter((card) => card !== null);
-  all.replaceChildren(cards.length ? el('ol', { class: 'visitors-list' }, cards.map(row)) : el('p', { text: 'No cards yet. Yours could be the first.' }));
+  all.replaceChildren(cards.length ? el('ol', { class: 'visitors-list' }, cards.map(row)) : el('p', { text: plain('No cards yet. Yours could be the first.') }));
 }
 /** @param {VisitorCard} card */
 function row(card) {
   const item = el('li', {}, [picture(card, visitorLabel(card))]);
   // Only a username is somebody's own words. An anonymous card has none, so there is nothing to report.
   if (card.name !== null) {
-    const open = button('Report', () => { open.remove(); item.append(report(card)); item.querySelector('select')?.focus(); });
-    open.setAttribute('aria-label', 'Report ' + visitorLabel(card));
+    const open = button(plain('Report'), () => { open.remove(); item.append(report(card)); item.querySelector('select')?.focus(); });
+    open.setAttribute('aria-label', plain('Report') + ' ' + visitorLabel(card));
     item.append(open);
   }
   return item;
 }
 /** The game's own notice (public/reports.js): a reason, a word of good faith and a receipt. @param {VisitorCard} card */
 function report(card) {
-  const reason = /** @type {HTMLSelectElement} */ (el('select', { 'aria-label': 'Reason' }, REASONS.map(([value, words]) => new Option(words, value))));
+  const reason = /** @type {HTMLSelectElement} */ (el('select', { 'aria-label': plain('Reason') }, REASONS.map(([value, words]) => new Option(words, value))));
   const said = el('p', { role: 'status' });
   const form = el('form', { class: 'visitors-report', onsubmit: async (/** @type {Event} */ event) => {
     event.preventDefault();
     send.setAttribute('disabled', '');
     const { ok, status, body } = await ask('reports', { method: 'POST', body: { kind: 'name', visitor: visitorLabel(card), ...(reason.value === 'young' ? { reason: 'other', note: 'Someone under 18' } : { reason: reason.value }), goodFaith: true } });
-    if (ok) { form.replaceChildren(said); said.textContent = `Thank you. Your receipt is ${body.ref}.`; return; }
+    if (ok) { form.replaceChildren(said); said.textContent = plain('Your report {ref} has arrived.', { ref: body.ref }); return; }
     send.removeAttribute('disabled');
     said.textContent = trouble({ ok, status, body });
-  } }, [reason, el('label', { class: 'visitors-tick' }, [el('input', { type: 'checkbox', required: true }), 'I report this in good faith']), said]);
-  const send = el('button', { type: 'submit', class: 'btn', text: 'Send the report', 'data-tip': 'Send the report' });
+  } }, [reason, el('label', { class: 'visitors-tick' }, [el('input', { type: 'checkbox', required: true }), el('span', { text: plain('I report this in good faith: as far as I know, what I say is true.') })]), said]);
+  const send = el('button', { type: 'submit', class: 'btn', text: plain('Send the report'), 'data-tip': plain('Send the report') });
   form.insertBefore(send, said);
   return form;
 }
@@ -103,15 +122,15 @@ function report(card) {
 // ---------- your card ----------
 /** @type {VisitorFacts | null} what the passport page sent along */
 let brought = null;
-const signIn = () => button('Sign in to the game', () => { sessionStorage.setItem('sso.return', location.origin + VISITORS_PLACE); location.href = './#players'; }, 'btn primary');
+const signIn = () => button(plain('Sign in'), () => { sessionStorage.setItem('sso.return', location.origin + VISITORS_PLACE); location.href = './#players'; }, 'btn primary');
 
 function start(focus = false) {
-  show([el('p', { text: brought ? 'Your passport’s card has arrived. Sign in to see it and publish it.' : 'Sign in to publish, change or delete your card.' }), button('Choose your player', players, 'btn primary')], focus);
+  show([el('p', { text: plain(brought ? 'Your passport’s card has arrived. Sign in to see it and publish it.' : 'Sign in to publish, change or delete your card.') }), button(plain('Choose player'), players, 'btn primary')], focus);
 }
 function players() {
   const ready = store.list().filter(reusableSession);
-  if (!ready.length) return show([el('p', { text: 'Sign in to the game first. Then you come back here.' }), signIn()]);
-  show([el('p', { text: 'Whose card is it?' }), el('div', { class: 'actions' }, [...ready.map((p) => button(p.name || 'Player', () => pin(p))), signIn()])]);
+  if (!ready.length) return show([el('p', { text: plain('Sign in to the game first. Then you come back here.') }), signIn()]);
+  show([el('p', { text: plain('Whose card is it?') }), el('div', { class: 'actions' }, [...ready.map((p) => button(p.name || plain('Player'), () => pin(p))), signIn()])]);
 }
 /** @param {Player} p */
 function pin(p) {
@@ -128,9 +147,9 @@ function pin(p) {
     input.value = '';
     input.disabled = false;
     input.focus();
-    say(r.lockedFor ? `Too many wrong tries. Try again in ${Math.ceil(r.lockedFor / 1000)} seconds.` : 'That is not the PIN.', true);
-  } }, [el('p', { text: `Hi ${p.name || 'Player'}, type your PIN.` }), input, el('label', { class: 'visitors-tick' }, [adult, 'I am 18 or older']),
-    el('p', { class: 'actions' }, [el('button', { type: 'submit', class: 'btn primary', text: 'Go on', 'data-tip': 'Go on' }), button('Back', players)])])]);
+    say(r.lockedFor ? plain('Too many wrong tries. Try again in {s} seconds.', { s: Math.ceil(r.lockedFor / 1000) }) : plain('That is not the PIN. Try again.'), true);
+  } }, [el('p', { text: plain('Hi {name}, enter your PIN', { name: p.name || plain('Player') }) }), input, el('label', { class: 'visitors-tick' }, [adult, el('span', { text: plain('I am 18 or older') })]),
+    el('p', { class: 'actions' }, [el('button', { type: 'submit', class: 'btn primary', text: plain('Go on'), 'data-tip': plain('Go on') }), button(plain('Back'), players)])])]);
 }
 /** Whether this is still the same signed-in player. @param {Player} p @param {string | null | undefined} session */
 const still = (p, session) => store.list().includes(p) && reusableSession(p) && p.session === session;
@@ -138,14 +157,14 @@ const still = (p, session) => store.list().includes(p) && reusableSession(p) && 
 /** @param {Player} p @param {string} [done] what to say once the desk is drawn */
 async function desk(p, done = '') {
   const session = p.session;
-  show([el('p', { text: 'Looking for your card…' })], false);
+  show([el('p', { text: plain('Looking for your card…') })], false);
   const answer = await ask('visitors/mine', { session });
   if (!still(p, session)) return players();
-  if (answer.status === 401) { show([el('p', { text: 'This sign-in has ended. Sign in to the game again.' }), signIn()]); return; }
-  if (!answer.ok) { show([button('Try again', () => desk(p), 'btn primary')]); return say(trouble(answer), true); }
+  if (answer.status === 401) { show([el('p', { text: plain('Your session has ended. Sign in again.') }), signIn()]); return; }
+  if (!answer.ok) { show([button(plain('Try again'), () => desk(p), 'btn primary')]); return say(trouble(answer), true); }
   const card = cardFrom(answer.body.card);
   if (card && !brought) {
-    show([picture(card, visitorLabel(card)), el('p', { class: 'actions' }, [button('Change my card', () => edit(p, card), 'btn primary'), button('Delete my card', () => sure(p, card), 'btn clay')])], false);
+    show([picture(card, visitorLabel(card)), el('p', { class: 'actions' }, [button(plain('Change my card'), () => edit(p, card), 'btn primary'), button(plain('Delete my card'), () => sure(p, card), 'btn clay')])], false);
     mine.querySelector('button')?.focus();
   } else edit(p, card);
   say(done);
@@ -161,39 +180,39 @@ function edit(p, card) {
   const nobody = /** @type {HTMLInputElement} */ (el('input', { type: 'radio', name: 'who', value: 'nobody', checked: !card?.name })); // the private answer is the one picked to begin with
   /** @type {[keyof VisitorFacts, string, HTMLInputElement][]} */
   const ticks = /** @type {[keyof VisitorFacts, string][]} */ ([['animal', 'My animal'], ['stamps', 'My stamps'], ['stars', 'Hidden stars']]).filter(([key]) => has[key] !== undefined)
-    .map(([key, words]) => [key, words, /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', checked: true }))]);
-  const nameBox = el('div', {}, [el('label', { for: 'visitors-name', text: 'Username' }), input, el('p', { class: 'soft', id: 'visitors-hint', text: 'Use 3 to 16 letters or numbers, and not your real name. The server checks it before it is shown.' })]);
+    .map(([key, words]) => [key, plain(words), /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', checked: true }))]);
+  const nameBox = el('div', {}, [el('label', { for: 'visitors-name', text: plain('Username') }), input, el('p', { class: 'soft', id: 'visitors-hint', text: LETTERS + ' ' + plain('Our rules check the username before it is shown, and OpenAI’s ChatGPT may check it too.') })]);
   const view = el('div', { 'aria-live': 'polite' });
-  const publish = el('button', { type: 'submit', class: 'btn primary', text: 'Publish my card', 'data-tip': 'Publish my card' });
+  const publish = el('button', { type: 'submit', class: 'btn primary', text: plain('Publish my card'), 'data-tip': plain('Publish my card') });
   const facts = () => /** @type {VisitorFacts} */ (Object.fromEntries(ticks.filter(([, , tick]) => tick.checked).map(([key]) => [key, has[key]])));
   function draw() {
     nameBox.hidden = !named.checked;
     const name = named.checked ? visitorName(input.value) : null, ready = named.checked ? !!name : Object.keys(facts()).length > 0;
     input.setAttribute('aria-invalid', String(named.checked && !name && input.value.trim() !== ''));
     publish.toggleAttribute('disabled', !ready);
-    view.replaceChildren(ready ? picture(facts(), (name ?? 'Visitor') + '#····') : el('p', { class: 'soft', text: named.checked ? 'Type a username to see your card.' : 'An anonymous card needs something to show.' }));
+    view.replaceChildren(ready ? picture(facts(), (name ?? 'Visitor') + '#····') : el('p', { class: 'soft', text: named.checked ? plain('Type a username to see your card.') : plain('An anonymous card needs something to show.') }));
   }
   const form = el('form', { oninput: draw, onsubmit: async (/** @type {Event} */ event) => {
     event.preventDefault();
     if (publish.hasAttribute('disabled')) return;
     if (!still(p, session)) return players();
     publish.setAttribute('disabled', '');
-    say('Publishing…');
+    say(plain('Publishing…'));
     const answer = await ask('visitors', { method: 'PUT', session, body: { adult: true, name: named.checked ? visitorName(input.value) : null, ...facts() } });
     if (!form.isConnected) return;
-    if (answer.ok) { brought = null; sessionStorage.removeItem(KEEP); drawAll(); return desk(p, 'Your card is on the board.'); }
+    if (answer.ok) { brought = null; sessionStorage.removeItem(KEEP); drawAll(); return desk(p, plain('Your card is on the board.')); }
     draw();
     if (answer.status === 401) return players();
     if (answer.status !== 422) return say(trouble(answer), true);
-    say(`${REFUSED[String(answer.body.reason)] ?? 'Please choose a kinder username.'} How about ${answer.body.suggestion}?`, true);
+    say(`${REFUSED[String(answer.body.reason)] ?? plain('Please choose a kinder username.')} ${plain('How about {name}?', { name: answer.body.suggestion })}`, true);
     input.focus();
   } }, [
-    el('fieldset', {}, [el('legend', { text: 'How should your card be signed?' }),
-      el('label', { class: 'visitors-tick' }, [nobody, 'Anonymous: Visitor and a number']), el('label', { class: 'visitors-tick' }, [named, 'With a username I choose']), nameBox]),
-    ticks.length ? el('fieldset', {}, [el('legend', { text: 'What should it show?' }), ...ticks.map(([, words, tick]) => el('label', { class: 'visitors-tick' }, [tick, words]))])
-      : el('p', {}, ['To show your animal, stamps or stars, start from ', el('a', { href: 'https://malign.io/passport.html', rel: 'noreferrer', text: 'your passport' }), '.']),
-    view, el('p', { class: 'soft', text: 'Any adult who opens this page can see your card. The board keeps no date, age or element with it. You can delete it here at any time.' }),
-    el('p', { class: 'actions' }, [publish, card && button('Delete my card', () => sure(p, card), 'btn clay')])]);
+    el('fieldset', {}, [el('legend', { text: plain('How should your card be signed?') }),
+      el('label', { class: 'visitors-tick' }, [nobody, el('span', { text: plain('Anonymous: “Visitor” and a number') })]), el('label', { class: 'visitors-tick' }, [named, el('span', { text: plain('With a username I choose') })]), nameBox]),
+    ticks.length ? el('fieldset', {}, [el('legend', { text: plain('What should it show?') }), ...ticks.map(([, words, tick]) => el('label', { class: 'visitors-tick' }, [tick, words]))])
+      : el('p', {}, [el('a', { href: inLanguage('https://malign.io/passport.html', code), rel: 'noreferrer', text: plain('To show your animal, stamps or stars, start from your passport.') })]),
+    view, el('p', { class: 'soft', text: plain('Everyone who opens this page can see your card. The board keeps no date, age or element with it. You can delete it here at any time.') }),
+    el('p', { class: 'actions' }, [publish, card && button(plain('Delete my card'), () => sure(p, card), 'btn clay')])]);
   show([form], false);
   draw();
   (named.checked ? named : nobody).focus();
@@ -201,13 +220,13 @@ function edit(p, card) {
 /** @param {Player} p @param {VisitorCard} card */
 function sure(p, card) {
   const session = p.session;
-  show([el('p', { text: `Delete ${visitorLabel(card)} from the board? It is erased at once.` }), el('p', { class: 'actions' }, [button('Keep my card', () => desk(p), 'btn primary'),
-    button('Yes, delete it', async () => {
+  show([el('p', { text: plain('Delete {name} from the board? It leaves the board at once.', { name: visitorLabel(card) }) }), el('p', { class: 'actions' }, [button(plain('Keep my card'), () => desk(p), 'btn primary'),
+    button(plain('Yes, delete it'), async () => {
       if (!still(p, session)) return players();
       const answer = await ask('visitors', { method: 'DELETE', session });
       if (!answer.ok) return answer.status === 401 ? players() : say(trouble(answer), true);
       drawAll();
-      desk(p, 'Your card is deleted.');
+      desk(p, plain('Your card is deleted.'));
     }, 'btn clay')])]);
 }
 
