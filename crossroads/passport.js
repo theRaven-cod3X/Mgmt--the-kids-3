@@ -92,8 +92,8 @@ function dress(box, passport) {
 
 /** The pilot's own page: the portrait, the made-up name, the job, four small counts that lead to their pages, and the line
  * of capitals that every passport has at its foot. That line holds the name and nothing else.
- * @param {import('./passport-core.js').Passport} passport */
-function card(passport) {
+ * @param {import('./passport-core.js').Passport} passport @param {boolean} [kept] without a kept passport there is no page to choose on */
+function card(passport, kept = true) {
   const box = make('div', '', 'pp-card'), words = make('div', '', 'pp-who'), tiles = make('div', '', 'pp-tiles'), foot = make('p', '', 'pp-capitals');
   const [icon, animal] = passport.animal === null ? ['🛸', ''] : ANIMALS[passport.animal];
   const sign = make('span', icon, 'animal'), called = make('b', nameWords(passport.name)), line = make('small');
@@ -103,8 +103,7 @@ function card(passport) {
   if (passport.element) line.append(make('span', ELEMENT[passport.element], 'pp-element'), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
   words.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (markPicture(passport.mark))), called, line);
-  if (passport.job === 'none') words.append(press('Choose a job', () => turn('mine', '.pp-jobs'), 'pp-job-way'));
-  else {
+  if (passport.job === 'none') { if (kept) words.append(press('Choose a job', () => turn('mine', '.pp-jobs'), 'pp-job-way')); } else {
     const job = make('p', '', 'pp-job-now');
     job.append(toolPicture(passport.job), make('span', JOB[passport.job][0]));
     words.append(job, make('p', JOB[passport.job][1], 'pp-job-said'));
@@ -482,7 +481,7 @@ function open(passport, kept = true, first = 'pilot') {
   look.append(face(passport));
   /** @type {Record<string, HTMLElement[]>} */
   const inside = {
-    pilot: [card(passport), make('p', kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.'), ...pattern(passport), ...journeyDoor(), press('Print my passport', () => print(), 'plain'), ...homeWay()],
+    pilot: [card(passport, kept), make('p', kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.'), ...pattern(passport), ...journeyDoor(), press('Print my passport', () => print(), 'plain'), ...homeWay()],
     mine: [...(kept ? [look] : []), ...jobs(passport, kept), ...wears(passport, kept), ...covers(passport, kept), ...drawing(passport, kept), ...melody(passport, kept), ...sounds(passport, kept)],
     stamps: [leaf(passport), make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))), ...album(passport), ...story(passport)],
     cabin: [...cabin(passport, kept), lanternBoard(passport)],
