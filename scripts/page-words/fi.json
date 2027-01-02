@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Jos sinulla on passi, tämä sivusto muistaa, mitä pelejä olet pelannut, kyllä tai ei, ja kertoo sen vain passillesi. Mikään palvelin ei saa sitä.",
  "Ask AI about your chart": "Kysy tekoälyltä kartastasi",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Se avaa aikuisten sivun osoitteessa gameoflife.digital. Mitään ei mene tekoälylle ennen kuin suostut siellä.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Syntymäaikaasi, kellonaikaa ja paikkaa ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle. Neljä pilariasi menevät sille vain, jos pyydät sitä ja suostut."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Syntymäaikaasi, kellonaikaa ja paikkaa ei koskaan lähetetä, näytetä muille eikä anneta tekoälylle. Neljä pilariasi menevät sille vain, jos pyydät sitä ja suostut.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Jokainen kirja täällä on ilmainen. Valitse yksi, valitse kieli ja pidä se.",
+ "Give something": "Anna jotain",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Jokainen ilmainen kirja pysyy ilmaisena, annoitpa jotain tai et. Antaminen ei avaa mitään lisää.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Antaminen ei ole vielä mahdollista. Kun se avautuu, se on täällä, vain aikuisille.",
+ "I am 18 or over.": "Olen vähintään 18-vuotias.",
+ "Go to the giving page": "Siirry tukisivulle",
+ "The giving page belongs to another company, with its own rules for your data.": "Tukisivu kuuluu toiselle yritykselle, jolla on omat sääntönsä tiedoillesi.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Kaikesta annetusta {0} % menee puiden istuttamiseen ja {1} % perustajalle."
 }

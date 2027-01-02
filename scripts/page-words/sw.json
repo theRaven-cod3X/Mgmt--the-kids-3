@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Ukiwa na pasipoti, tovuti hii hukumbuka michezo uliyocheza, ndiyo au hapana, na huiambia pasipoti yako tu. Hakuna seva inayoipokea.",
  "Ask AI about your chart": "Uliza AI kuhusu chati yako",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Inafungua ukurasa wa watu wazima kwenye gameoflife.digital. Hakuna kinachoenda kwa AI kabla hujakubali huko.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tarehe, saa na mahali ulipozaliwa havitumwi kamwe, havionyeshwi wengine kamwe na havipewi AI kamwe. Nguzo zako nne huenda kwa AI ukiomba na kukubali tu."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tarehe, saa na mahali ulipozaliwa havitumwi kamwe, havionyeshwi wengine kamwe na havipewi AI kamwe. Nguzo zako nne huenda kwa AI ukiomba na kukubali tu.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Kila kitabu hapa ni bure. Chagua kimoja, chagua lugha na ukihifadhi.",
+ "Give something": "Toa kitu",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Kila kitabu cha bure kinabaki bure, utoe au usitoe. Kutoa hakufungui chochote.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Kutoa bado hakujafunguliwa. Kukifunguliwa, kutakuwa hapa, kwa watu wazima tu.",
+ "I am 18 or over.": "Nina umri wa miaka 18 au zaidi.",
+ "Go to the giving page": "Nenda kwenye ukurasa wa michango",
+ "The giving page belongs to another company, with its own rules for your data.": "Ukurasa wa michango ni wa kampuni nyingine, yenye kanuni zake kuhusu data yako.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Kati ya kila kitu kinachotolewa, {0}% hupanda miti na {1}% huenda kwa mwanzilishi."
 }

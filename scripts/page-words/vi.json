@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Khi có hộ chiếu, trang web này nhớ bạn đã chơi trò nào, có hoặc không, và chỉ báo cho hộ chiếu của bạn. Không máy chủ nào nhận được.",
  "Ask AI about your chart": "Hỏi AI về lá số của bạn",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Sẽ mở một trang dành cho người lớn trên gameoflife.digital. Không có gì đến với AI trước khi bạn đồng ý ở đó.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ngày, giờ và nơi sinh của bạn không bao giờ được gửi, không bao giờ cho người khác xem và không bao giờ đưa cho AI. Tứ trụ của bạn chỉ đến AI nếu bạn yêu cầu và đồng ý."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ngày, giờ và nơi sinh của bạn không bao giờ được gửi, không bao giờ cho người khác xem và không bao giờ đưa cho AI. Tứ trụ của bạn chỉ đến AI nếu bạn yêu cầu và đồng ý.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Mọi cuốn sách ở đây đều miễn phí. Chọn một cuốn, chọn ngôn ngữ và giữ lấy nhé.",
+ "Give something": "Đóng góp",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Mỗi cuốn sách miễn phí vẫn luôn miễn phí, dù bạn đóng góp hay không. Đóng góp không mở khóa thêm gì.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Chưa mở nhận đóng góp. Khi mở, mục này sẽ ở đây, chỉ dành cho người lớn.",
+ "I am 18 or over.": "Tôi từ 18 tuổi trở lên.",
+ "Go to the giving page": "Đến trang đóng góp",
+ "The giving page belongs to another company, with its own rules for your data.": "Trang đóng góp thuộc về một công ty khác, có quy định riêng về dữ liệu của bạn.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Trong mọi thứ được tặng, {0}% dùng để trồng cây và {1}% thuộc về người sáng lập."
 }

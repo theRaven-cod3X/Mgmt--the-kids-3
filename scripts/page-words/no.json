@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med et pass husker dette nettstedet hvilke spill du har spilt, ja eller nei, og forteller det bare til passet ditt. Ingen server får det.",
  "Ask AI about your chart": "Spør en AI om kartet ditt",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det åpner en side for voksne på gameoflife.digital. Ingenting går til en AI før du godtar det der.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Fødselsdatoen, tiden og stedet ditt sendes aldri, vises aldri til andre og gis aldri til en AI. De fire søylene dine går til en bare hvis du ber om det og godtar."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Fødselsdatoen, tiden og stedet ditt sendes aldri, vises aldri til andre og gis aldri til en AI. De fire søylene dine går til en bare hvis du ber om det og godtar.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Alle bøkene her er gratis. Velg en, velg et språk og behold den.",
+ "Give something": "Gi noe",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Hver gratis bok forblir gratis, enten du gir eller ikke. Å gi låser ikke opp noe.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Det går ikke an å gi ennå. Når det åpner, blir det her, bare for voksne.",
+ "I am 18 or over.": "Jeg har fylt 18.",
+ "Go to the giving page": "Gå til bidragssiden",
+ "The giving page belongs to another company, with its own rules for your data.": "Bidragssiden tilhører et annet selskap, med egne regler for dataene dine.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Av alt som gis, plantes {0}% trær og {1}% går til grunnleggeren."
 }

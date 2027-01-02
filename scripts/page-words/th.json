@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "เมื่อมีหนังสือเดินทาง เว็บไซต์นี้จะจำว่าเธอเล่นเกมไหนแล้ว แค่ใช่หรือไม่ใช่ และบอกเฉพาะหนังสือเดินทางของเธอ ไม่มีเซิร์ฟเวอร์ใดได้รับข้อมูลนี้",
  "Ask AI about your chart": "ถาม AI เรื่องผังของคุณ",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "จะเปิดหน้าสำหรับผู้ใหญ่บน gameoflife.digital ไม่มีอะไรไปถึง AI ก่อนที่คุณจะยินยอมที่นั่น",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "วัน เวลา และสถานที่เกิดของคุณไม่ถูกส่ง ไม่แสดงให้ผู้อื่นเห็น และไม่ให้ AI เลย เสาทั้งสี่ของคุณจะไปถึง AI ก็ต่อเมื่อคุณขอและยินยอมเท่านั้น"
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "วัน เวลา และสถานที่เกิดของคุณไม่ถูกส่ง ไม่แสดงให้ผู้อื่นเห็น และไม่ให้ AI เลย เสาทั้งสี่ของคุณจะไปถึง AI ก็ต่อเมื่อคุณขอและยินยอมเท่านั้น",
+ "Every book here is free. Pick one, choose a language and keep it.": "หนังสือทุกเล่มที่นี่ฟรี เลือกหนึ่งเล่ม เลือกภาษา แล้วเก็บไว้ได้เลย",
+ "Give something": "ร่วมสนับสนุน",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "หนังสือฟรีทุกเล่มจะฟรีต่อไป ไม่ว่าคุณจะสนับสนุนหรือไม่ การสนับสนุนไม่ได้ปลดล็อกอะไรเพิ่ม",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "ยังไม่เปิดรับการสนับสนุน เมื่อเปิดแล้วจะอยู่ที่นี่ สำหรับผู้ใหญ่เท่านั้น",
+ "I am 18 or over.": "ฉันอายุ 18 ปีขึ้นไป",
+ "Go to the giving page": "ไปที่หน้าสนับสนุน",
+ "The giving page belongs to another company, with its own rules for your data.": "หน้าสนับสนุนเป็นของบริษัทอื่น ซึ่งมีกฎของตัวเองเกี่ยวกับข้อมูลของคุณ",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "จากทุกสิ่งที่มอบให้ {0}% ใช้ปลูกต้นไม้ และ {1}% ไปยังผู้ก่อตั้ง"
 }

@@ -6,6 +6,13 @@
 export const BOOKS = [{ key: 'maya', title: 'Maya - Crypto and Covenant' }, { key: 'maya-2', title: 'Maya - Technical Companion' }, { key: 'tayo', title: 'Tayo - Book III Handbook' }, { key: 'pip-little', title: 'The Little Book of Pip' }, { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI' }, { key: 'pip-omega', title: 'Pip Omega' }, { key: 'pip-sketches', title: 'Pip Cover Sketches' }, { key: 'pip-pets', title: 'Pip for Cats and Dogs' }, { key: 'little', title: 'PIP the Bot LLM: the little book' }, { key: 'dao', title: 'The book of the Game of Life DAO' }];
 export const LEVELS = [{ name: 'Bronze', price: '0.50 EUR' }, { name: 'Silver', price: '5 EUR' }, { name: 'Gold', price: '50 EUR' }];
 export const SIGNED = { size: 99, price: '5,000,000 USD' };
+// Giving (STORE_URL and FUNDING in public/config.js; a test keeps them the same). Without an address it is closed: no
+// payment service is chosen, and none may be before the legal and tax review (meta/sites/malign-shop.md). The address is a
+// payment service's own page. Nothing is paid, asked or kept here.
+export const GIVING_URL = '';
+export const FUNDING = { trees: 20, founder: 80 };
+/** Only a plain https address opens the giving page. @param {string} address */
+export const givingAddress = (address) => { try { const url = new URL(address); return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''; } catch { return ''; } };
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -202,4 +209,12 @@ shelfSide.classList.add('is-opening');
 setTimeout(() => shelfSide.classList.remove('is-opening'), 2000);
 for (const l of LEVELS) $('level-list').append(el('li', {}, [el('b', {}, [l.name]), ' ', el('span', {}, [l.price])]));
 $('signed-line').textContent = `Each quality costs ten times the one before. There are also ${SIGNED.size} signed books, numbered and signed by the maker, at ${SIGNED.price} each.`;
+$('give-share').textContent = `Of everything given, ${FUNDING.trees}% plants trees and ${FUNDING.founder}% goes to the founder.`;
+const giving = givingAddress(GIVING_URL);
+if (giving) {
+  const link = /** @type {HTMLAnchorElement} */ ($('give-link')), adult = /** @type {HTMLInputElement} */ ($('give-adult'));
+  $('give-closed').hidden = true;
+  $('give-open').hidden = false;
+  adult.addEventListener('change', () => { link.hidden = !adult.checked; if (adult.checked) link.href = giving; else link.removeAttribute('href'); });
+}
 keepLarger(document.links);

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Ha van útleveled, ez az oldal megjegyzi, mely játékokkal játszottál, igen vagy nem, és csak az útlevelednek mondja el. Egyetlen szerver sem kapja meg.",
  "Ask AI about your chart": "Kérdezz egy MI-t az ábrádról",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Egy felnőtteknek szóló oldal nyílik meg a gameoflife.digital címen. Semmi sem kerül MI-hez, amíg ott bele nem egyezel.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Itt minden könyv ingyenes. Válassz egyet, válassz nyelvet, és tartsd meg.",
+ "Give something": "Adj valamit",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Minden ingyenes könyv ingyenes marad, akár adsz, akár nem. Az adomány semmit sem old fel.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Adni még nem lehet. Ha megnyílik, itt lesz, csak felnőtteknek.",
+ "I am 18 or over.": "Elmúltam 18 éves.",
+ "Go to the giving page": "Tovább az adományoldalra",
+ "The giving page belongs to another company, with its own rules for your data.": "Az adományoldal egy másik cégé, amelynek saját szabályai vannak az adataidra.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Mindabból, amit adnak, {0}% faültetésre, {1}% az alapítónak jut."
 }

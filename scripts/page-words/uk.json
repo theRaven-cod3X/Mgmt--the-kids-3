@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Якщо є паспорт, цей сайт пам’ятає, у які ігри ти вже грав чи грала, так або ні, і каже про це лише твоєму паспорту. Жоден сервер цього не отримує.",
  "Ask AI about your chart": "Запитай ШІ про свою карту",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Відкриється сторінка для дорослих на gameoflife.digital. Нічого не потрапить до ШІ, доки ти там не погодишся.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Твої дата, час і місце народження ніколи не надсилаються, ніколи не показуються іншим і ніколи не даються ШІ. Твої чотири стовпи потрапляють до нього, лише якщо ти попросиш і погодишся."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Твої дата, час і місце народження ніколи не надсилаються, ніколи не показуються іншим і ніколи не даються ШІ. Твої чотири стовпи потрапляють до нього, лише якщо ти попросиш і погодишся.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Кожна книжка тут безкоштовна. Вибери одну, обери мову й залиш її собі.",
+ "Give something": "Зробити внесок",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Кожна безкоштовна книжка залишиться безкоштовною, даєш ти щось чи ні. Внесок нічого не відкриває.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Внески ще не відкрито. Коли відкриються, вони будуть тут, лише для дорослих.",
+ "I am 18 or over.": "Мені 18 або більше.",
+ "Go to the giving page": "Перейти на сторінку внесків",
+ "The giving page belongs to another company, with its own rules for your data.": "Сторінка внесків належить іншій компанії, яка має власні правила щодо твоїх даних.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "З усього подарованого {0}% іде на висаджування дерев, а {1}% отримує засновник."
 }

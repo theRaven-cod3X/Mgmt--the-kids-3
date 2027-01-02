@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "مع الجواز يتذكر هذا الموقع أي الألعاب لعبتها، بنعم أو لا، ولا يخبر إلا جوازك. لا يصل ذلك إلى أي خادم.",
  "Ask AI about your chart": "اسأل الذكاء الاصطناعي عن خريطتك",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "تُفتح صفحة للكبار على gameoflife.digital. لا يذهب شيء إلى ذكاء اصطناعي قبل أن توافق هناك.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاريخ ميلادك ووقته ومكانه لا تُرسل أبدًا، ولا تُعرض على الآخرين أبدًا، ولا تُعطى لذكاء اصطناعي أبدًا. ولا تذهب أعمدتك الأربعة إليه إلا إذا طلبت ذلك ووافقت."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "تاريخ ميلادك ووقته ومكانه لا تُرسل أبدًا، ولا تُعرض على الآخرين أبدًا، ولا تُعطى لذكاء اصطناعي أبدًا. ولا تذهب أعمدتك الأربعة إليه إلا إذا طلبت ذلك ووافقت.",
+ "Every book here is free. Pick one, choose a language and keep it.": "كل كتاب هنا مجاني. اختر واحدًا، واختر لغة، واحتفظ به.",
+ "Give something": "قدّم شيئًا",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "كل كتاب مجاني يبقى مجانيًا، سواء قدّمت شيئًا أم لا. التقديم لا يفتح أي شيء إضافي.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "التقديم غير متاح بعد. عندما يُفتح سيكون هنا، للبالغين فقط.",
+ "I am 18 or over.": "عمري 18 عامًا أو أكثر.",
+ "Go to the giving page": "اذهب إلى صفحة المساهمة",
+ "The giving page belongs to another company, with its own rules for your data.": "صفحة المساهمة تابعة لشركة أخرى لها قواعدها الخاصة لبياناتك.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "من كل ما يُعطى، {0}% لزراعة الأشجار و{1}% للمؤسس."
 }

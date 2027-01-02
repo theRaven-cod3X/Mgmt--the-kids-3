@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "S pasom si táto stránka pamätá, ktoré hry máš za sebou, áno alebo nie, a povie to len tvojmu pasu. Žiadny server to nedostane.",
  "Ask AI about your chart": "Opýtaj sa AI na svoju mapu",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otvorí sa stránka pre dospelých na gameoflife.digital. Nič nejde do AI, kým tam nesúhlasíš.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoj dátum, čas a miesto narodenia sa nikdy neposielajú, nikdy neukazujú iným a nikdy nedávajú AI. Tvoje štyri piliere k nej idú, len keď o to požiadaš a súhlasíš."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tvoj dátum, čas a miesto narodenia sa nikdy neposielajú, nikdy neukazujú iným a nikdy nedávajú AI. Tvoje štyri piliere k nej idú, len keď o to požiadaš a súhlasíš.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Každá kniha je tu zadarmo. Vyber si ju, zvoľ jazyk a nechaj si ju.",
+ "Give something": "Prispieť",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Každá kniha zadarmo zostane zadarmo, či prispeješ, alebo nie. Príspevok nič neodomyká.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Prispievať sa zatiaľ nedá. Keď to pôjde, bude to tu a len pre dospelých.",
+ "I am 18 or over.": "Mám 18 alebo viac.",
+ "Go to the giving page": "Prejsť na stránku pre príspevky",
+ "The giving page belongs to another company, with its own rules for your data.": "Stránka pre príspevky patrí inej firme, ktorá má vlastné pravidlá pre tvoje údaje.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Zo všetkého, čo ľudia darujú, ide {0} % na sadenie stromov a {1} % zakladateľovi."
 }

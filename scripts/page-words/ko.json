@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "여권이 있으면 이 사이트는 네가 어떤 게임을 했는지 예, 아니요로만 기억하고 네 여권에만 알려 줘. 어떤 서버도 받지 않아.",
  "Ask AI about your chart": "AI에게 내 사주를 물어보기",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "gameoflife.digital에 있는 어른용 페이지가 열려. 거기서 동의하기 전에는 아무것도 AI에게 가지 않아.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "태어난 날짜와 시간, 장소는 절대 보내지 않고, 남에게 보여 주지 않으며, AI에게 주지도 않아. 네 기둥은 네가 부탁하고 동의할 때만 AI에게 가."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "태어난 날짜와 시간, 장소는 절대 보내지 않고, 남에게 보여 주지 않으며, AI에게 주지도 않아. 네 기둥은 네가 부탁하고 동의할 때만 AI에게 가.",
+ "Every book here is free. Pick one, choose a language and keep it.": "여기 있는 책은 모두 무료예요. 한 권을 고르고 언어를 골라 간직하세요.",
+ "Give something": "마음 보태기",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "보태든 보태지 않든 무료 책은 계속 무료입니다. 보탠다고 따로 열리는 것은 없습니다.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "아직 열리지 않았습니다. 열리면 여기에서, 성인만 이용할 수 있습니다.",
+ "I am 18 or over.": "저는 18세 이상입니다.",
+ "Go to the giving page": "후원 페이지로 가기",
+ "The giving page belongs to another company, with its own rules for your data.": "후원 페이지는 다른 회사의 것이며, 데이터에 대한 자체 규칙이 있습니다.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "모든 기부금 중 {0}%는 나무를 심고, {1}%는 창립자에게 갑니다."
 }

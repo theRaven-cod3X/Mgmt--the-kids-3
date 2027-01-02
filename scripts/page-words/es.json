@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Con un pasaporte, este sitio recuerda a qué juegos has jugado, sí o no, y solo se lo dice a tu pasaporte. Ningún servidor lo recibe.",
  "Ask AI about your chart": "Pregunta a la IA por tu carta",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Abre una página para adultos en gameoflife.digital. Nada llega a una IA antes de que aceptes allí.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tu fecha, hora y lugar de nacimiento nunca se envían, nunca se muestran a otros y nunca se dan a una IA. Tus cuatro pilares solo llegan a una si lo pides y lo aceptas."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Tu fecha, hora y lugar de nacimiento nunca se envían, nunca se muestran a otros y nunca se dan a una IA. Tus cuatro pilares solo llegan a una si lo pides y lo aceptas.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Todos los libros de aquí son gratis. Elige uno, elige un idioma y quédatelo.",
+ "Give something": "Dar algo",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Cada libro gratis seguirá siendo gratis, des algo o no. Dar no desbloquea nada.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Aún no se puede dar. Cuando se abra, será aquí y solo para adultos.",
+ "I am 18 or over.": "Tengo 18 años o más.",
+ "Go to the giving page": "Ir a la página de aportaciones",
+ "The giving page belongs to another company, with its own rules for your data.": "La página de aportaciones es de otra empresa, con sus propias reglas para tus datos.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "De todo lo que se da, el {0} % se destina a plantar árboles y el {1} % al fundador."
 }

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Z paszportem ta strona pamięta, w które gry już grasz, tak lub nie, i mówi o tym tylko twojemu paszportowi. Żaden serwer tego nie dostaje.",
  "Ask AI about your chart": "Zapytaj AI o swoją kartę",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Otworzy się strona dla dorosłych na gameoflife.digital. Nic nie trafi do AI, zanim się tam nie zgodzisz.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Twoja data, godzina i miejsce urodzenia nigdy nie są wysyłane, nigdy pokazywane innym i nigdy przekazywane AI. Twoje cztery filary trafiają do niej tylko wtedy, gdy o to poprosisz i się zgodzisz."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Twoja data, godzina i miejsce urodzenia nigdy nie są wysyłane, nigdy pokazywane innym i nigdy przekazywane AI. Twoje cztery filary trafiają do niej tylko wtedy, gdy o to poprosisz i się zgodzisz.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Każda książka jest tu za darmo. Wybierz jedną, wybierz język i zachowaj ją.",
+ "Give something": "Daj coś od siebie",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Każda darmowa książka pozostanie darmowa, niezależnie od tego, czy coś dasz. Wpłata niczego nie odblokowuje.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Wpłaty nie są jeszcze otwarte. Gdy ruszą, będą tutaj, tylko dla dorosłych.",
+ "I am 18 or over.": "Mam 18 lat lub więcej.",
+ "Go to the giving page": "Przejdź do strony wpłat",
+ "The giving page belongs to another company, with its own rules for your data.": "Strona wpłat należy do innej firmy, która ma własne zasady dotyczące twoich danych.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Z wszystkiego, co podarowano, {0}% idzie na sadzenie drzew, a {1}% dla założyciela."
 }

@@ -3101,5 +3101,13 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Med ett pass minns den här webbplatsen vilka spel du har spelat, ja eller nej, och berättar det bara för ditt pass. Ingen server får det.",
  "Ask AI about your chart": "Fråga en AI om din karta",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Det öppnar en sida för vuxna på gameoflife.digital. Inget går till en AI innan du godkänner det där.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ditt födelsedatum, tid och plats skickas aldrig, visas aldrig för andra och ges aldrig till en AI. Dina fyra pelare går till en bara om du ber om det och godkänner."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "Ditt födelsedatum, tid och plats skickas aldrig, visas aldrig för andra och ges aldrig till en AI. Dina fyra pelare går till en bara om du ber om det och godkänner.",
+ "Every book here is free. Pick one, choose a language and keep it.": "Alla böcker här är gratis. Välj en, välj ett språk och behåll den.",
+ "Give something": "Ge något",
+ "Every free book stays free, whether you give or not. Giving unlocks nothing.": "Varje gratis bok förblir gratis, vare sig du ger eller inte. Att ge låser inte upp något.",
+ "Giving is not open yet. When it opens, it will be here, for adults only.": "Det går inte att ge än. När det öppnar blir det här, bara för vuxna.",
+ "I am 18 or over.": "Jag har fyllt 18.",
+ "Go to the giving page": "Gå till bidragssidan",
+ "The giving page belongs to another company, with its own rules for your data.": "Bidragssidan tillhör ett annat företag med egna regler för dina uppgifter.",
+ "Of everything given, {0}% plants trees and {1}% goes to the founder.": "Av allt som ges går {0} % till att plantera träd och {1} % till grundaren."
 }
