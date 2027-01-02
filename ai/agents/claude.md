@@ -549,6 +549,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Built and closed. `BOARD_OPEN` is imported by the server from `crossroads/passport-core.js`; only tests pass `visitorsOpen`. The rule and what is left before opening are in `ai/RULES.md`.
 - `public/visitor-card.js` copies the passport's stamps, star count and username shape, because `public/` cannot import from `crossroads/`; `test/visitors-board.test.js` compares them.
 - `node scripts/check-visitors.cjs` opens the board on this computer only and walks through it in Chromium.
+- 2 Jan 2027: the page, its privacy notice and the passport's corner are ready in every language (`public/visitor-words.js`), and the board is still closed. `untranslated.mjs` reads only `t('…')`; the page says `plain('…')`, so its own test counts the languages.
 - Element and animal together tell a birth year: a made-up name built from both must not reach the board.
 
 ## Welcome back on Mars (30 Dec 2026)
@@ -645,6 +646,11 @@ pages, a press that gives way, cards that rise while scrolling (phones only). `s
 - `docs/DESIGN.md` is the guide for Pip's sites. Rounded corners come from two names in `shell.css`: `--pl-steps: none` and `--pl-round`. The game and the Raven sites do not set them, so they keep their stepped corners from the same `scripts/lands.css`.
 - The map has the menu's shelves. `map-lights.js` lights the stop that is already there (`data-stamp`) and adds only what the island does not list.
 - Open: the same order and look for the adults' game, and real phones.
+
+## Pip's people, the front page of malign.me (2 Jan 2027)
+- malign.me opens `/makers/people.html`: the author as R.P.T.P, the muses, Pip's passport and the pilot's own. `scripts/heroes.mjs` writes it; `people.js` only reads the passport. Look at it with `node scripts/check-people.cjs`.
+- The garden asks malign.me once for old worlds. It now asks with `#garden`, because the bare address is the front page. A kept world still travels to the garden first.
+- Open: the visitors' board stays closed, so no other person's profile is shown anywhere. No native speaker has read the 15 new sentences.
 
 ## The passport as a book (2 Jan 2027)
 - `shut`, `card` and `leaf` in `passport.js` draw the closed passport, the pilot's page and the page of stamps; `turn(page, place)` turns to one of `PAGES`. A check must turn to a page (`.pp-tabs [data-page=…]`) before it presses something there.

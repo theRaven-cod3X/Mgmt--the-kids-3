@@ -268,3 +268,30 @@ body.rv.rv.rv .h-post .h-stop > svg { display: block; width: 100%; min-width: 0;
 .h-play :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .h-pip, .h-mark, .h-light rect { transition: none; } }
 .vn-larger .h-pip { transition: none; }
+/* malign.me's front page (people.html): the author's profile, the muses, and the pilots' passports */
+.h-person, .h-part { margin-top: 24px; padding: 20px; border-radius: var(--vn-radius, 17px); background: var(--pl-raise); box-shadow: inset 0 0 0 1px var(--vn-border); color: var(--pl-word); --pl-btn: var(--pl-well); }
+.h-person { display: grid; justify-items: center; gap: 16px; border-inline-start: 12px solid var(--pl-hue); }
+.h-person > img { width: min(200px, 56vw); height: auto; border-radius: 50%; }
+.h-person > div { min-width: 0; }
+.h-person h2, .h-part h2, .h-board h3 { margin: 0; }
+.h-called { margin: 6px 0 0; font-size: 1.5rem; font-weight: 850; }
+.h-person .h-title { margin: 0; font-size: 1.1rem; color: var(--pl-quiet); }
+.h-person blockquote { margin: 16px 0; max-width: 60ch; font-size: 1.1rem; line-height: 1.5; }
+.h-person dl { display: grid; gap: 10px; margin: 0; }
+.h-person dl > div { padding: 10px 14px; border-radius: var(--vn-button, 12px); background: var(--pl-well); }
+.h-person dt { font-size: .9rem; color: var(--pl-quiet); }
+.h-person dd { margin: 0; font-weight: 850; }
+.h-part > p { max-width: 60ch; line-height: 1.5; }
+.h-go { margin: 16px 0 0; }
+.h-go a { display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; padding: 6px 18px; border-radius: var(--vn-button, 12px); background: var(--pl-well); color: var(--pl-word); font-weight: 850; text-decoration: none; box-shadow: inset 0 0 0 1px var(--vn-border); }
+.h-go a[data-raven-letter] { background: var(--pl-go); color: var(--pl-deep); box-shadow: none; }
+.h-part .pass-pair { justify-content: start; margin-top: 16px; }
+.h-part .pass-booklet { flex: 1 1 260px; width: auto; }
+.h-empty { border-style: dashed; border-inline-start-style: solid; }
+.h-quiet { color: var(--pl-quiet); }
+.h-board { margin-top: 20px; padding: 14px 16px; border-radius: var(--vn-button, 12px); background: var(--pl-well); }
+.h-board p { margin: 6px 0 0; }
+@media (min-width: 640px) {
+  .h-person { grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 24px; }
+  .h-person dl { grid-template-columns: repeat(3, auto); }
+}

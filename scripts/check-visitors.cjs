@@ -61,7 +61,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.equal(await page.locator('.pp-board').count(), 0, 'a child sees no board');
       await passport('adults');
       await page.locator('.pp-tabs [data-page="grown"]').click();
+      await page.locator('.pp-tabs [data-page="grown"]').click();
       await page.locator('.pp-board').first().waitFor();
+      await page.getByText('Nothing is sent, unless a grown-up publishes a card').waitFor({ state: 'attached' });
       assert.equal(await page.locator('.pp-board input[type="text"]').count(), 0, 'no username is typed on malign.io');
       await page.getByRole('checkbox', { name: 'My animal' }).check();
       await page.getByRole('checkbox', { name: 'My stamps' }).check();
@@ -81,8 +83,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.deepEqual(requests, [], 'nothing is asked before the birth year');
       await tellYear(page);
       assert.equal(new URL(page.url()).hash, '');
-      await button('Choose your player').click();
-      await button('Sign in to the game').waitFor();
+      await button('Choose player').click();
+      await button('Sign in').waitFor();
       await page.evaluate(async (sessions) => {
         const { store } = await import('./store.js'), { makePin } = await import('./security.js');
         for (const [i, session] of sessions.entries()) Object.assign(store.create(['Teal', 'Ochre'][i], 'ok', 'human', '25-44'), { session, pin: await makePin('1357') });
@@ -91,7 +93,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       const enter = async (name) => {
         await page.goto(origin + '/visitors.html');
         await tellYear(page);
-        await button('Choose your player').click();
+        await button('Choose player').click();
         await button(name).click();
         await page.getByLabel('PIN').fill('1357');
         await page.getByLabel('I am 18 or older').check();
@@ -121,7 +123,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.locator('#visitors-all').getByRole('button', { name: 'Report ' + label }).click();
       await page.getByLabel('I report this in good faith').check();
       await button('Send the report').click();
-      await page.getByText(/Your receipt is R-/).waitFor();
+      await page.getByText(/Your report R-\w+ has arrived/).waitFor();
 
       // The first one deletes the card, with one question before it goes.
       await enter('Teal');
@@ -129,6 +131,27 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await button('Yes, delete it').click();
       await page.getByText('Your card is deleted.').waitFor();
       await page.locator('#visitors-all').getByText('No cards yet.').waitFor();
+
+      // The page speaks the language chosen in the game, and fits in it.
+      for (const [code, title, dir] of [['de', 'Die Besuchertafel', 'ltr'], ['fi', 'Vierailijoiden taulu', 'ltr'], ['ar', 'لوحة الزوار', 'rtl']]) {
+        await page.evaluate((one) => localStorage.setItem('gol.lang', JSON.stringify(one)), code);
+        await page.goto(origin + '/visitors.html');
+        await tellYear(page);
+        await page.getByRole('heading', { name: title, exact: true }).waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.dir), dir);
+        await page.locator('#visitors-mine button').first().click();
+        await page.locator('#visitors-mine').getByText('Teal', { exact: true }).click();
+        await page.locator('#visitors-mine .pin-input').fill('1357');
+        await page.locator('#visitors-mine input[type="checkbox"]').check();
+        await page.locator('#visitors-mine button[type="submit"]').click();
+        await page.locator('#visitors-mine input[value="named"]').check();
+        await page.locator('#visitors-name').fill('Raven');
+        const english = await page.evaluate(() => (document.querySelector('#visitors')?.textContent ?? '').match(/\b(?:your|card|the board|username|publish)\b/i)?.[0]);
+        assert.equal(english ?? null, null, code + ': still in English');
+        await shot('edit-' + code);
+        await fits();
+      }
+      await page.evaluate(() => localStorage.setItem('gol.lang', '"en"'));
 
       // A young device is sent away, and a young answer at the door opens nothing.
       requests.length = 0;

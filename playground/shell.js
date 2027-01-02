@@ -27,6 +27,7 @@ const PLACES = [
   [FAMILY, '💞', 'Family'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
   [GALLERY, '⭐', SHORT['⭐']], ['https://malign.me/makers/muses.html', '✨', SHORT['✨']],
+  [MAKERS + 'people.html', '👋', 'Pip’s people'],
 ];
 const cls = document.body.classList;
 const page = stopPath(location.pathname);
@@ -63,6 +64,7 @@ function currentStop() {
   if (page === '/classroom.html') return ['Pip in the classroom', 'https://malign.io/classroom.html', '🏫'];
   if (page === '/map.html') return ['Pip’s map', 'https://malign.io/map.html', '🗺️'];
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.me/makers/muses.html', '✨'];
+  if (page === '/people.html') return ['Pip’s people', MAKERS + 'people.html', '👋'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', GALLERY, '⭐'];
   if (page === '/music.html') return ['Heart and Soul', MUSIC, '🎵'];
   if (page === '/artists.html') return ['To the artists', ARTISTS, '🎵'];
@@ -325,7 +327,7 @@ const groups = [
   ['Play', ['Game', 'Pip’s games', 'Leaderboard', 'Garden', 'Workshop', 'Family']],
   ['All of Pip’s games', []],
   ['Discover', ['Mars', 'Map', 'Journey', 'Shop', 'Books']],
-  ['Community', ['Community', 'Talk corner', 'Ask Pip together', 'Forum', 'Wiki', 'Heroes', 'Muses']],
+  ['Community', ['Community', 'Talk corner', 'Ask Pip together', 'Forum', 'Wiki', 'Heroes', 'Muses', 'Pip’s people']],
   ['DAO', ['DAO', 'DAO chamber', 'Senate', 'The patrons', 'Treasury', 'Tokenomics', 'Wallet', 'Pip’s office']],
   ['Music', ['Music', 'Artists']],
   ['Raven', ['Raven map', 'Roadmap', 'Author']],
@@ -566,7 +568,7 @@ const title = (document.querySelector('main h1')?.textContent || '').trim();
 const trail = /\/hero-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['⭐ Unsung Heroes', GALLERY], [title, '']]
   : /\/muse-[\w-]+\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], ['✨ The muses', 'https://malign.me/makers/muses.html'], [title, '']]
   : page === '/artists.html' ? [['🪐 Mars', 'https://malign.io'], ['🎵 Heart and Soul', MUSIC], [title, '']]
-  : !native && /\/(heroes|muses|music|map|roadmap|community)\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], [`${where[2]} ${where[0]}`, '']]
+  : !native && /\/(heroes|muses|people|music|map|roadmap|community)\.html$/.test(page) ? [['🪐 Mars', 'https://malign.io'], [`${where[2]} ${where[0]}`, '']]
   : bookshop ? [['🪐 Mars', 'https://malign.io'], ['📚 Bookshop', '']]
   : native && (cls.contains('shop') || cls.contains('community')) ? [native === 'kids' ? ['🌱 Pip’s garden', 'https://malign.tech/garden/'] : ['🔧 Pip’s workshop', 'https://malign.tech'], [where[0], '']]
   : page === '/pip-books.html' ? [['🌱 Pip’s garden', 'https://malign.tech/garden/'], ['📚 Books', '']]

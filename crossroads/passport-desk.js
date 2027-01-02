@@ -2,7 +2,7 @@
 // stamp, and a grown-up is asked how the passport is to be kept: on this device, partly shared or public. That answer is
 // a wish kept with the passport; nothing is sent, because the visitors' board is not open. Kids and teenagers are told
 // that theirs stays here and see no other way. The same two passports open the making of one (passport-steps.js).
-import { FLAGS, PAINTS, SHARES, isYoung, nameWords } from './passport-core.js';
+import { BOARD_OPEN, FLAGS, PAINTS, SHARES, isYoung, nameWords } from './passport-core.js';
 import { keptPassport, shareKept } from './passport-store.js';
 import { ANIMAL_ART, journeyWay } from './passport-badges.js';
 import { pip } from './film-art.js';
@@ -36,7 +36,7 @@ export function pipPassport() {
 }
 /** The pilot's passport as others may see it: without the element, which with the animal tells the birth year.
  * @param {import('./passport-core.js').Passport} passport */
-function pilotPassport(passport) {
+export function pilotPassport(passport) {
   const called = make('b', '', nameWords(passport.name));
   called.translate = false;
   return booklet(make('span', 'pass-face', passport.animal === null ? '🛸' : ANIMAL_ART[passport.animal]), called, ...(passport.animal === null ? [] : [make('small', '', ANIMAL_NAMES[passport.animal])]));
@@ -94,7 +94,7 @@ export function shareCards(passport) {
     });
     row.append(one);
   }
-  return [row, make('p', 'pass-note', 'Nothing is shared yet: the board is not open. I will ask you again before anything is sent.')];
+  return [row, make('p', 'pass-note', BOARD_OPEN ? 'Choose what your card shows. On our page for grown-ups you sign in, pick a username or stay anonymous, and publish. You can delete your card there at any time.' : 'Nothing is shared yet: the board is not open. I will ask you again before anything is sent.')];
 }
 
 /** The desk itself, without its heading. @param {import('./passport-core.js').Passport} passport @param {boolean} saved
