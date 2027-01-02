@@ -42,7 +42,7 @@ export const SHARES = /** @type {const} */ (['device', 'partly', 'public']);
 /** @typedef {typeof ELEMENTS[number]} Element */
 /** @typedef {typeof STAMPS[number]} Stamp */
 /** @typedef {import('./navigation.js').Name} Name */
-/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], sound: boolean, tune: string, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, rocket: [number, number], share: Share, stamps: Stamp[], away: Away[], worlds: string[] }} Passport */
+/** @typedef {{ v: 1, lang: string, age: AgeGroup, animal: number | null, element: Element | null, name: Name, look: typeof LOOKS[number], cover: typeof COVERS[number], wear: typeof WEARS[number], job: Job, sound: boolean, tune: string, found: typeof HIDDEN[number][], mark: string, met: number[], gifts: number[], knock: number, rocket: [number, number], share: Share, stamps: Stamp[], away: Away[], worlds: string[] }} Passport */
 
 const OLD_WORDS = 16, ELEMENT_WORDS = 8, ANIMAL_WORDS = 3;
 /** Which element and which animal the two words of a name are in the style of. They are drawn from the whole wheel, so
@@ -55,12 +55,33 @@ const isLang = (/** @type {unknown} */ value) => typeof value === 'string' && /^
 /** What the star animal beside Pip wears. A choice for fun; it says nothing about its pilot. */
 export const WEARS = /** @type {const} */ (['none', 'hat', 'crown', 'star', 'heart']);
 const isWear = (/** @type {unknown} */ value) => WEARS.includes(/** @type {typeof WEARS[number]} */ (value));
+/** The job in Pip's crew that a pilot takes, or none. Picked from a list, never worked out from what somebody did: it is
+ * part of the game and says nothing about its pilot. Shown behind the PIN only. */
+export const JOBS = /** @type {const} */ (['none', 'navigator', 'gardener', 'inventor', 'storyteller', 'musician', 'watcher']);
+/** @typedef {typeof JOBS[number]} Job */
+const isJob = (/** @type {unknown} */ value) => JOBS.includes(/** @type {Job} */ (value));
 /** The pages of malign.io that hide one small star each. A found star is kept as the page's name, nothing else. */
 export const HIDDEN = /** @type {const} */ (['index', 'map', 'music', 'roadmap', 'heroes']);
 /** The presents that float on the flight to Earth (meteor-run.js). A caught one is kept as its number, 0 to 6, nothing else. */
 export const GIFTS = 7;
-/** The rocket's paint and flag (rocket-paint.js): the places of both in their lists. */
-const isRocket = (/** @type {unknown} */ value) => Array.isArray(value) && value.length === 2 && Number.isInteger(value[0]) && value[0] >= 0 && value[0] < 5 && Number.isInteger(value[1]) && value[1] >= 0 && value[1] < 6;
+// The rocket's paint and flag (rocket-paint.js). They are here because malign.me draws the rocket too, in the portrait.
+/** Main colour, shade and light. The first is the Nikola Tesla as she was built. */
+export const PAINTS = Object.freeze([
+  { name: 'Red', colours: ['#FD6455', '#CC3F56', '#FFBD89'] }, { name: 'Orange', colours: ['#FF9A3D', '#D9662B', '#FFE0A3'] },
+  { name: 'Green', colours: ['#4CC38A', '#23856A', '#C4F5C9'] }, { name: 'Blue', colours: ['#4C9BF5', '#2C63C7', '#BFE4FF'] },
+  { name: 'Purple', colours: ['#A06BE8', '#6B3FB8', '#E3CCFF'] },
+]);
+/** Seven by five squares each. */
+export const FLAGS = Object.freeze([
+  { name: 'No flag', rows: /** @type {string[]} */ ([]) },
+  { name: 'Star', rows: ['...o...', '.ooooo.', '..ooo..', '..o.o..', '.......'] },
+  { name: 'Heart', rows: ['.oo.oo.', '.ooooo.', '..ooo..', '...o...', '.......'] },
+  { name: 'Crown', rows: ['.o.o.o.', '.ooooo.', '.ooooo.', '.ooooo.', '.......'] },
+  { name: 'Glider', rows: ['.......', '...o...', '....o..', '..ooo..', '.......'] },
+  { name: 'Sun', rows: ['.o.o.o.', '..ooo..', '.ooooo.', '..ooo..', '.o.o.o.'] },
+]);
+/** The places of both in their lists. */
+const isRocket = (/** @type {unknown} */ value) => Array.isArray(value) && value.length === 2 && Number.isInteger(value[0]) && value[0] >= 0 && value[0] < PAINTS.length && Number.isInteger(value[1]) && value[1] >= 0 && value[1] < FLAGS.length;
 /** The secret knock with Pip (knock.js): eight beats, on or off, as a number from 1 to 255; 0 is none yet. It opens nothing. */
 const isKnock = (/** @type {unknown} */ value) => Number.isInteger(value) && Number(value) >= 0 && Number(value) < 256;
 /** A pilot's own melody (knock.js): sixteen beats, each a note from 1 to 5, or 0 for a rest. Drawn on the device and never sent anywhere. */
@@ -144,6 +165,7 @@ export function safePassport(value) {
     name: [one.name[0], one.name[1]], look: isLook(one.look) ? /** @type {typeof LOOKS[number]} */ (one.look) : 'night',
     cover: isCover(one.cover) ? /** @type {typeof COVERS[number]} */ (one.cover) : 'blue',
     wear: isWear(one.wear) ? /** @type {typeof WEARS[number]} */ (one.wear) : 'none',
+    job: isJob(one.job) ? /** @type {Job} */ (one.job) : 'none',
     sound: one.sound === true, // five notes for a new stamp: off until its pilot turns it on
     met: Array.from({ length: 12 }, (_, animal) => animal).filter((animal) => Array.isArray(one.met) && one.met.includes(animal)),
     gifts: Array.from({ length: GIFTS }, (_, gift) => gift).filter((gift) => Array.isArray(one.gifts) && one.gifts.includes(gift)),
@@ -212,6 +234,12 @@ export function withTune(passport, tune) {
 export function withWear(passport, wear) {
   if (!isWear(wear)) throw new RangeError('No such thing to wear.');
   return { ...passport, wear };
+}
+
+/** @param {Passport} passport @param {Job} job @returns {Passport} */
+export function withJob(passport, job) {
+  if (!isJob(job)) throw new RangeError('No such job in the crew.');
+  return { ...passport, job };
 }
 
 /** How the passport is to be kept. Kids and teenagers have the device only. @param {Passport} passport @param {Share} share @returns {Passport} */

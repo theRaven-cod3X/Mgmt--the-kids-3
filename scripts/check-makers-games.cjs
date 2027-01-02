@@ -98,6 +98,7 @@ const PASSPORT = { v: 1, lang: 'en', age: 'kids', animal: 4, element: 'water', n
       const { page, done } = await visit('https://malign.me/makers/passport.html', options, passport);
       await page.locator('input.pin').fill('1234');
       await page.getByRole('button', { name: 'Open my passport' }).click();
+      await page.locator('.pp-tabs [data-page="mine"]').click();
       const board = page.locator('.pp-tune');
       await board.waitFor();
       for (const cell of ['1 · 1', '2 · 3', '3 · 5', '9 · 2']) await board.getByRole('button', { name: cell, exact: true }).click();

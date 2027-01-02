@@ -3101,5 +3101,17 @@
  "With a passport, this site remembers which games you played, yes or no, and tells only your passport. No server receives it.": "Ha van útleveled, ez az oldal megjegyzi, mely játékokkal játszottál, igen vagy nem, és csak az útlevelednek mondja el. Egyetlen szerver sem kapja meg.",
  "Ask AI about your chart": "Kérdezz egy MI-t az ábrádról",
  "It opens a page for grown-ups on gameoflife.digital. Nothing goes to an AI before you agree there.": "Egy felnőtteknek szóló oldal nyílik meg a gameoflife.digital címen. Semmi sem kerül MI-hez, amíg ott bele nem egyezel.",
- "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel."
+ "Your birth date, time and place are never sent, never shown to others and never given to an AI. Your four pillars go to one only if you ask for it and agree.": "A születésed dátumát, idejét és helyét soha nem küldjük el, soha nem mutatjuk meg másoknak, és soha nem adjuk MI-nek. A négy oszlopod csak akkor kerül hozzá, ha kéred és beleegyezel.",
+ "Make it mine": "Legyen az enyém",
+ "Choose a job": "Válassz feladatot",
+ "Your job in Pip’s crew": "A feladatod Pip legénységében",
+ "Pip has six jobs on board. Take the one you like. You can change it at any time.": "Pipnek hat feladata van a fedélzeten. Válaszd, amelyik tetszik. Bármikor cserélhetsz.",
+ "Musician": "Zenész",
+ "Star-watcher": "Csillagfigyelő",
+ "“You find the way, and I fly.”": "„Te megtalálod az utat, én pedig repülök.”",
+ "“With you on board, something green will grow on Mars.”": "„Veled a fedélzeten valami zöld fog nőni a Marson.”",
+ "“When something squeaks, you will have an idea.”": "„Ha valami nyikorog, neked támad egy ötleted.”",
+ "“A long flight feels short when you tell a story.”": "„A hosszú repülés rövidnek tűnik, ha mesélsz.”",
+ "“You play, and the whole rocket hums along.”": "„Te játszol, és az egész rakéta veled dúdol.”",
+ "“You see the smallest lights first.”": "„Te látod meg először a legkisebb fényeket.”"
 }

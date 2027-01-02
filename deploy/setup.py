@@ -232,7 +232,7 @@ def age_subdomains(domains, a):
     the teenagers' (malign.tech); adults: the game's (gameoflife.digital). The crossroads (malign.io) and
     the shop (malign.shop) get kids., teens., adults. and seniors. names that only forward. A forward never sends a
     kid's name to the adults' site. The seniors. names are from before December 2026, when seniors were an age of
-    their own: they still open the adults' site, so no old address is lost."""
+    their own: they still open the adults' site, so no old address is lost. passport. on every site opens Pip's passport."""
     game, kids, teens = first(domains), first(a.kids), first(a.teens)
     cross, shop = first(a.crossroads), first(a.shop)
     out = {'SHOP_KIDS': f'shop.{kids}' if kids else '', 'SHOP_TEENS': f'shop.{teens}' if teens else '', 'SHOP_ADULTS': f'shop.{game}'}
@@ -244,6 +244,10 @@ def age_subdomains(domains, a):
     for base, where in ((cross, targets), (shop, {k: f'https://{v}' if v else '' for k, v in shops.items()})):
         if base:
             links += [f'{age}.{base}>{to}' for age, to in where.items() if to]
+    # Pip's passport has one home, among the makers' pages of the kids' domain. passport.<site> on every site leads there.
+    # A passport made on the crossroads joins it on arrival (from=mars), because a browser keeps each name's storage apart.
+    if kids and cross:
+        links += [f'passport.{base}>https://{kids}/makers/passport.html?from=mars' for base in (cross, kids, teens, shop, game) if base]
     out['AGE_LINKS'] = ' '.join(links)
     return out
 
@@ -261,7 +265,7 @@ def main(argv=None):
     p.add_argument('--wallets', help='the PUBLIC wallet file made offline by tools/wallets/wallets.py')
     p.add_argument('--install-owner-wallets', action='store_true', help=f'install back-office addresses from {OWNER_FILE} (root, 0600)')
     p.add_argument('--age-subdomains', action='store_true',
-                   help='give each age its own subdomains: shop.<kids>, shop.<teens>, shop.<game>, seniors.<game>, and '
+                   help='give each age its own subdomains: shop.<kids>, shop.<teens>, shop.<game>, seniors.<game>, passport.<site>, and '
                         'kids./teens./adults./seniors. on the crossroads and the shop that forward to each age\'s own site')
     p.add_argument('--raven', action='store_true', help="add the six fixed Raven sites from deploy/hosting.json")
     p.add_argument('--dao-alias', action='store_true', help='redirect dao.gameoflife.digital to the adult game’s DAO page')

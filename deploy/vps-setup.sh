@@ -115,6 +115,8 @@ valid_age_link() {
     kids) sites="${KIDS:-}"; shops="${SHOP_KIDS:-}" ;;
     teens) sites="${TEENS:-}"; shops="${SHOP_TEENS:-}" ;;
     adults|seniors) sites="${DOMAINS:-}"; shops="${SHOP_ADULTS:-}" ;;
+    # Pip's passport: one page, on the kids' domain, whichever site's name was typed.
+    passport) [[ " ${KIDS:-} " = *" $host "* && "$target" = "https://$host/makers/passport.html?from=mars" ]]; return ;;
     *) return 0 ;;
   esac
   # Age shortcuts point at a site root. A server set up before December 2026 may still have ?slow=1 on its
@@ -135,7 +137,7 @@ read_age_links() {
   AGE_LINK_NAMES=""
   local link
   for link in $AGE_LINKS; do
-    valid_age_link "$link" || die 'Invalid AGE_LINKS. Use name>https://address. Each age must lead to its configured site or shop.'
+    valid_age_link "$link" || die 'Invalid AGE_LINKS. Use name>https://address. Each age must lead to its configured site or shop, and passport. to the passport page.'
     AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
   done
   AGE_LINK_NAMES="${AGE_LINK_NAMES# }"

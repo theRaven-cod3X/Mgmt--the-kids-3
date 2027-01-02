@@ -5,7 +5,7 @@
 // after a pilot chose a PIN. Nothing here is sent, no date is kept in them, and *Forget me* removes both. A third,
 // `pip.journey`, is there only when a grown-up asked the Journey of Life (bazi.js) to keep theirs. It is locked with a
 // password of their own (bazi-keep.js) and goes with its own button or with the last passport.
-import { AGE_GROUPS, NO_TUNE, addStamp, ageToTrust, isYoung, safePassport, withCover, withFound, withGifts, withKnock, withMark, withMarks, withMet, withRocket, withWorld, withoutWorld, withShare, withSound, withTune, withWear } from './passport-core.js';
+import { AGE_GROUPS, NO_TUNE, addStamp, ageToTrust, isYoung, safePassport, withCover, withJob, withFound, withGifts, withKnock, withMark, withMarks, withMet, withRocket, withWorld, withoutWorld, withShare, withSound, withTune, withWear } from './passport-core.js';
 
 const AGE = 'pip.age', PASSPORT = 'pip.passport', TRIP = 'pip.trip', JOURNEY = 'pip.journey';
 /** @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} Box */
@@ -184,6 +184,12 @@ export function coverKept(cover, box = own()) {
 export function wearKept(wear, box = own()) {
   const kept = keptPassport(box);
   return kept ? keepPassport(withWear(kept.passport, wear), kept, box, { chose: true }) : false;
+}
+
+/** The job in Pip's crew, kept with the passport under the same lock. @param {import('./passport-core.js').Job} job @param {Box | null} [box] @returns {boolean} */
+export function jobKept(job, box = own()) {
+  const kept = keptPassport(box);
+  return kept ? keepPassport(withJob(kept.passport, job), kept, box, { chose: true }) : false;
 }
 
 /** Keep whether a new stamp plays its five notes. @param {boolean} sound @param {Box | null} [box] @returns {boolean} */

@@ -1,21 +1,32 @@
 // Pip's passport page (passport.html): the passport behind its PIN. Making one is the same journey as on Mars
 // (passport-steps.js), and passport control (passport-desk.js) follows at once, because this page has no flight. The
 // rules are in passport-core.js and the keeping in passport-store.js. Nothing on this page is sent.
-import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, NO_MARK, NO_TUNE, WEARS, markCells, markOf, ledgerRecord, nameWords, opens } from './passport-core.js';
-import { MOST_PILOTS, keptJourney, coverKept, markKept, soundKept, tuneKept, worldKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
+import { BOARD_OPEN, boardCard, boardLink, isYoung, AGE_GROUPS, COVERS, HIDDEN, JOBS, NO_MARK, NO_TUNE, WEARS, markCells, markOf, ledgerRecord, lanternsLit, medalFor, nameWords, opens } from './passport-core.js';
+import { MOST_PILOTS, keptJourney, coverKept, jobKept, markKept, soundKept, tuneKept, worldKept, wearKept, lockToYoungest, forget, keepAge, keptAge, keptPassport, keptPilots } from './passport-store.js';
 
 const ANIMALS = [['🐀', 'Rat'], ['🐂', 'Ox'], ['🐅', 'Tiger'], ['🐇', 'Rabbit'], ['🐉', 'Dragon'], ['🐍', 'Snake'], ['🐎', 'Horse'], ['🐐', 'Goat'], ['🐒', 'Monkey'], ['🐓', 'Rooster'], ['🐕', 'Dog'], ['🐖', 'Pig']];
 // The element, not the planet: small letters here, and the page (.pp-element) writes the first one large.
 const ELEMENT = { wood: 'Wood', fire: 'Fire', earth: 'earth', metal: 'Metal', water: 'Water' };
 const COVER = { blue: 'Blue', green: 'Green', purple: 'Purple', red: 'Red', orange: 'Orange' };
 const WEAR = { none: ['', 'Nothing'], hat: ['🎩', 'Hat'], crown: ['👑', 'Crown'], star: ['⭐', 'Star'], heart: ['❤️', 'Heart'] };
+/** The jobs in Pip's crew: the word, and what Pip says to whoever takes it. @type {Record<Exclude<import('./passport-core.js').Job, 'none'>, [string, string]>} */
+const JOB = {
+  navigator: ['Navigator', '“You find the way, and I fly.”'],
+  gardener: ['Gardener', '“With you on board, something green will grow on Mars.”'],
+  inventor: ['Inventor', '“When something squeaks, you will have an idea.”'],
+  storyteller: ['Storyteller', '“A long flight feels short when you tell a story.”'],
+  musician: ['Musician', '“You play, and the whole rocket hums along.”'],
+  watcher: ['Star-watcher', '“You see the smallest lights first.”'],
+};
 const AGE = { kids: ['Kids', 'Under 13'], teens: ['Teenagers', '13 to 17'], youngadults: ['Young adults', '18 to 24'], adults: ['Adults', '25 and over'] };
-import { passportDesk, shareCards } from './passport-desk.js';
+import { passportDesk, portrait, shareCards, tool } from './passport-desk.js';
 import { NOTES, playTune, sing } from './knock.js';
+import { figure } from './star-animal.js';
+import { SCALE, buzz, calm, tone } from './tour-kit.js';
 import { marsPage } from './navigation.js';
-import { passportSteps } from './passport-steps.js';
+import { passportSteps, starsOf } from './passport-steps.js';
 import { tellMars } from './passport-trip.js';
-import { STAMP_ART, badgeSound, lanternBoard, stampBook, treasureMap } from './passport-badges.js';
+import { STAMP_ART, badgeSound, lanternBoard, stampBook, stampsFor, treasureMap } from './passport-badges.js';
 import { pilotPattern } from './passport-pattern.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('passport')), maker = /** @type {HTMLElement} */ (document.getElementById('passport-make'));
@@ -45,22 +56,111 @@ function show(title, ...parts) {
   heading.focus({ preventScroll: true });
 }
 
-/** @param {import('./passport-core.js').Passport} passport */
+/** The tool of a job as a small picture. @param {import('./passport-core.js').Job} job */
+function toolPicture(job) {
+  const one = make('span', '', 'pp-tool-sign');
+  one.setAttribute('aria-hidden', 'true');
+  one.innerHTML = `<svg viewBox="-1 -1 38 34" focusable="false">${tool(job)}</svg>`;
+  return one;
+}
+
+/** The portrait is a toy: a tap makes the animal and its tool hop. @param {import('./passport-core.js').Passport} passport */
+function face(passport) {
+  const one = press('', () => {
+    one.classList.remove('now');
+    void one.offsetWidth;
+    one.classList.add('now');
+    tone(SCALE[step++ % SCALE.length]);
+    buzz(15);
+  }, 'pp-portrait');
+  let step = 0;
+  one.dataset.cover = passport.cover;
+  one.setAttribute('aria-label', 'My animal');
+  one.append(portrait(passport, passport.animal === null ? [] : starsOf(passport.animal)));
+  return one;
+}
+
+/** Both pages of the passport take the element's colour, here behind the PIN only, and the cover's.
+ * @param {HTMLElement} box @param {import('./passport-core.js').Passport} passport */
+function dress(box, passport) {
+  if (passport.element) box.dataset.element = passport.element;
+  box.dataset.cover = passport.cover;
+  const all = stampsFor(passport.age);
+  box.classList.toggle('full', medalFor(all.filter((stamp) => passport.stamps.includes(stamp)).length, all.length) === 'gold');
+  return box;
+}
+
+/** The pilot's own page: the portrait, the made-up name, the job, four small counts that lead to their pages, and the line
+ * of capitals that every passport has at its foot. That line holds the name and nothing else.
+ * @param {import('./passport-core.js').Passport} passport */
 function card(passport) {
-  const box = make('div', '', 'pp-card'), words = make('div'), stamps = make('div', '', 'pp-book');
+  const box = make('div', '', 'pp-card'), words = make('div', '', 'pp-who'), tiles = make('div', '', 'pp-tiles'), foot = make('p', '', 'pp-capitals');
   const [icon, animal] = passport.animal === null ? ['🛸', ''] : ANIMALS[passport.animal];
-  const sign = make('span', icon, 'animal');
+  const sign = make('span', icon, 'animal'), called = make('b', nameWords(passport.name)), line = make('small');
   sign.setAttribute('aria-hidden', 'true');
-  words.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (markPicture(passport.mark))), make('b', nameWords(passport.name)));
-  const line = make('small');
+  called.translate = false;
+  line.append(sign, ' ');
   if (passport.element) line.append(make('span', ELEMENT[passport.element], 'pp-element'), ' ', make('span', animal), ' · ');
   line.append(make('span', AGE[passport.age][0]));
-  words.append(line);
+  words.append(/** @type {HTMLElement} */ (/** @type {unknown} */ (markPicture(passport.mark))), called, line);
+  if (passport.job === 'none') words.append(press('Choose a job', () => turn('mine', '.pp-jobs'), 'pp-job-way'));
+  else {
+    const job = make('p', '', 'pp-job-now');
+    job.append(toolPicture(passport.job), make('span', JOB[passport.job][0]));
+    words.append(job, make('p', JOB[passport.job][1], 'pp-job-said'));
+  }
+  const list = stampsFor(passport.age), met = ANIMALS.filter((_, one) => one === passport.animal || passport.met.includes(one)).length;
+  for (const [art, got, all, name, page, place] of /** @type {const} */ ([['🪪', list.filter((stamp) => passport.stamps.includes(stamp)).length, list.length, 'My stamps', 'stamps', ''],
+    ['🏮', lanternsLit(passport).filter(Boolean).length, 12, 'Pip’s cabin', 'cabin', ''], ['🐾', met, ANIMALS.length, 'Sticker album', 'stamps', '.pp-album'], ['⭐', passport.found.length, HIDDEN.length, 'Hidden stars', 'stamps', '.vn-pp-hidden']])) {
+    const one = press('', () => turn(page, place), 'pp-tile'), picture = make('span', art), count = make('b', `${got} / ${all}`);
+    picture.setAttribute('aria-hidden', 'true');
+    count.translate = false;
+    count.dir = 'ltr';
+    one.append(picture, count, make('span', name));
+    tiles.append(one);
+  }
+  foot.textContent = ('P<PIP<<' + nameWords(passport.name).toUpperCase().replace(/[^A-Z]+/g, '<')).padEnd(30, '<').slice(0, 30);
+  foot.translate = false;
+  foot.dir = 'ltr';
+  foot.setAttribute('aria-hidden', 'true');
+  box.append(face(passport), words, tiles, foot);
+  return dress(box, passport);
+}
+
+/** The page of stamps. @param {import('./passport-core.js').Passport} passport */
+function leaf(passport) {
+  const box = make('div', '', 'pp-leaf'), stamps = make('div', '', 'pp-book');
   stamps.append(...stampBook(passport));
-  if (passport.element) box.dataset.element = passport.element; // the card takes its element's colour; only here, behind the PIN
-  box.dataset.cover = passport.cover;
-  box.append(sign, words, stamps);
-  return box;
+  box.append(stamps);
+  return dress(box, passport);
+}
+
+/** A job in Pip's crew. The pilot picks it and can change it or give it back; no game and no answer decides it.
+ * @param {import('./passport-core.js').Passport} passport @param {boolean} kept @returns {HTMLElement[]} */
+function jobs(passport, kept) {
+  if (!kept) return [];
+  const row = make('div', '', 'pp-jobs'), said = make('p', '', 'pp-job-said');
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Your job in Pip’s crew');
+  said.setAttribute('role', 'status');
+  if (passport.job !== 'none') said.textContent = JOB[passport.job][1];
+  for (const job of JOBS) {
+    if (job === 'none') continue;
+    const one = press('', () => {
+      const now = passport.job === job ? 'none' : job;
+      if (!jobKept(now)) return;
+      passport.job = now;
+      for (const other of row.children) other.setAttribute('aria-pressed', String(other === one && now !== 'none'));
+      said.textContent = now === 'none' ? '' : JOB[now][1];
+      if (now !== 'none') { tone(SCALE[JOBS.indexOf(now)]); buzz(15); }
+      redraw(passport);
+      document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'job' })); // the cabin draws the tool too
+    }, 'pp-job');
+    one.append(toolPicture(job), make('span', JOB[job][0]));
+    one.setAttribute('aria-pressed', String(passport.job === job));
+    row.append(one);
+  }
+  return [make('h3', 'Your job in Pip’s crew', 'pp-cover-title'), make('p', 'Pip has six jobs on board. Take the one you like. You can change it at any time.'), row, said];
 }
 
 /** Five covers to choose from. The choice is kept with the passport on this device.
@@ -75,8 +175,6 @@ function covers(passport, kept) {
       if (!coverKept(cover)) return;
       passport.cover = cover; // "Keep my passport" shows this same passport again
       for (const other of row.children) other.setAttribute('aria-pressed', String(other === one));
-      const shown = /** @type {HTMLElement | null} */ (root.querySelector('.pp-card'));
-      if (shown) shown.dataset.cover = cover;
       redraw(passport);
       document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'cover' }));
     }, 'pp-cover');
@@ -111,7 +209,6 @@ function drawing(passport, kept) {
     const mark = markOf(cells);
     if (!markKept(mark)) return;
     passport.mark = mark;
-    root.querySelector('.pp-card .pp-mark')?.replaceWith(markPicture(mark));
     redraw(passport);
   };
   cells.forEach((on, i) => {
@@ -167,9 +264,14 @@ function melody(passport, kept) {
   return [make('h3', 'Your own melody', 'pp-cover-title'), make('p', 'Tap one square for each beat. Pip plays your melody when you fly and when you say goodbye.'), board, row];
 }
 
-/** The pattern on the page follows every choice at once. @param {import('./passport-core.js').Passport} passport @param {boolean} [grow] */
+/** The pattern, the pilot's page and the portrait follow every choice at once. @param {import('./passport-core.js').Passport} passport @param {boolean} [grow] */
 function redraw(passport, grow = false) {
   root.querySelector('.pp-pattern')?.replaceWith(pilotPattern(passport, { grow }));
+  if (grow) return;
+  root.querySelector('.pp-card')?.replaceWith(card(passport));
+  root.querySelector('.pp-look .pp-portrait')?.replaceWith(face(passport));
+  const stamps = /** @type {HTMLElement | null} */ (root.querySelector('.pp-leaf'));
+  if (stamps) dress(stamps, passport);
 }
 
 /** The pilot's own pattern, drawn from their choices alone (passport-pattern.js). Nothing new is kept for it.
@@ -350,14 +452,67 @@ document.addEventListener('pip-move', (event) => {
   for (const way of document.querySelectorAll('.pp-move-way')) /** @type {HTMLElement} */ (way).hidden = false;
 });
 
-/** @param {import('./passport-core.js').Passport} passport @param {boolean} [kept] */
-function open(passport, kept = true) {
-  show('Your passport', ...cabin(passport, kept), lanternBoard(passport), card(passport),
-    kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.',
-    ...journeyDoor(), ...album(passport), ...story(passport),
-    make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))),
-    ...covers(passport, kept), ...wears(passport, kept), ...drawing(passport, kept), ...pattern(passport), ...melody(passport, kept), ...sounds(passport, kept), press('Print my passport', () => print(), 'plain'), ...(kept ? moveWay('save') : []), ...homeWay(),
-    press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []), ...sharing(passport, kept), ...corner(), ...ledger(passport), ...board(passport));
+/** The pages of an open passport, in the look of the other long pages' views (nav.vn-tabs). @type {readonly (readonly [string, string, string])[]} */
+const PAGES = [['pilot', '🪪', 'Pilot'], ['mine', '🎨', 'Make it mine'], ['stamps', '📖', 'My stamps'], ['cabin', '🏮', 'Pip’s cabin'], ['grown', '🔑', 'For grown-ups']];
+/** Turn to a page of the open passport. @param {string} page @param {string} [place] what to bring into view there */
+function turn(page, place = '') {
+  for (const one of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('.pp-page'))) one.hidden = one.dataset.page !== page;
+  for (const tab of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('.pp-tabs button'))) {
+    if (tab.dataset.page === page) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+  }
+  if (!place && document.activeElement?.closest('.pp-tabs')) return;
+  const to = /** @type {HTMLElement | null} */ ((place && root.querySelector(`.pp-page[data-page="${page}"] ${place}`)) || root.querySelector('.pp-tabs [aria-current]'));
+  if (!to) return;
+  if (place) to.tabIndex = -1;
+  to.focus({ preventScroll: true });
+  to.scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
+/** @param {import('./passport-core.js').Passport} passport @param {boolean} [kept] @param {string} [first] the page it opens at */
+function open(passport, kept = true, first = 'pilot') {
+  const tabs = make('nav', '', 'pp-tabs'), look = make('div', '', 'pp-look');
+  tabs.setAttribute('aria-label', 'On this page');
+  for (const [page, icon, name] of PAGES) {
+    const one = press('', () => turn(page)), sign = make('span', icon);
+    one.dataset.page = page;
+    sign.setAttribute('aria-hidden', 'true');
+    one.append(sign, make('b', name));
+    tabs.append(one);
+  }
+  look.append(face(passport));
+  /** @type {Record<string, HTMLElement[]>} */
+  const inside = {
+    pilot: [card(passport), make('p', kept ? 'It is kept in this browser only.' : 'This browser would not keep it, so it lasts until you close this page.'), ...pattern(passport), ...journeyDoor(), press('Print my passport', () => print(), 'plain'), ...homeWay()],
+    mine: [...(kept ? [look] : []), ...jobs(passport, kept), ...wears(passport, kept), ...covers(passport, kept), ...drawing(passport, kept), ...melody(passport, kept), ...sounds(passport, kept)],
+    stamps: [leaf(passport), make('h3', 'Treasure map', 'pp-cover-title'), /** @type {HTMLElement} */ (/** @type {unknown} */ (treasureMap(passport))), ...album(passport), ...story(passport)],
+    cabin: [...cabin(passport, kept), lanternBoard(passport)],
+    grown: [...sharing(passport, kept), ...corner(), ...(kept ? moveWay('save') : []), ...ledger(passport), ...board(passport)],
+  };
+  for (const [page] of PAGES) if (!inside[page].length) tabs.querySelector(`[data-page="${page}"]`)?.remove();
+  show('Your passport', tabs, ...PAGES.filter(([page]) => inside[page].length).map(([page]) => {
+    const one = make('div', '', 'pp-page');
+    one.dataset.page = page;
+    one.append(...inside[page]);
+    return one;
+  }), press('Lock', () => { lockToYoungest(); document.dispatchEvent(new CustomEvent('pip-passport', { detail: 'locked' })); if (!tellMars()) start(); }), ...(kept ? [press('Forget me', () => sure(passport), 'leave')] : []));
+  for (const one of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('.pp-page'))) one.hidden = one.dataset.page !== first;
+  tabs.querySelector(`[data-page="${first}"]`)?.setAttribute('aria-current', 'page');
+}
+
+/** The closed passport. It is seen without the PIN, so it shows only what the first screen and the passport's menu show
+ * without one: the cover's colour, the animal with what it wears, and the made-up name.
+ * @param {import('./passport-core.js').Passport} passport */
+function shut(passport) {
+  const book = make('div', '', 'pp-shut'), front = make('div', '', 'pp-front'), seal = make('span', '', 'pp-seal'), called = make('b', nameWords(passport.name));
+  book.dataset.cover = passport.cover;
+  called.translate = false;
+  seal.setAttribute('aria-hidden', 'true');
+  seal.innerHTML = '<svg viewBox="-34 -34 68 68" focusable="false"></svg>';
+  if (passport.animal === null) seal.textContent = '🛸';
+  else { const one = figure(passport.animal, passport.wear, '#FFCE63'); one.setAttribute('transform', `translate(-20 ${passport.wear === 'none' ? -16 : -10}) scale(1.12)`); seal.firstElementChild?.append(one); }
+  front.append(seal, called);
+  book.append(front);
+  return book;
 }
 
 /** Where a passport leads: the old calendar and a roadmap for play. Every age may go; only grown-ups are asked for a birth date there. @returns {HTMLElement[]} */
@@ -459,25 +614,28 @@ function hang() {
 
 /** @param {string} [news] what has just happened, said above the PIN */
 function start(news = '') {
-  news ||= hang();
+  const hung = hang();
+  news ||= hung;
   if (location.hash === '#home' && homePrint) { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length > 1) return home(); }
   // Another pilot of the family: the passport button's "Make a passport" comes here to add one beside the others.
   if (location.hash === '#new') { history.replaceState(history.state, '', location.pathname + location.search); if (keptPilots().pilots.length < MOST_PILOTS) return journey(); }
   const kept = keptPassport();
   if (!kept) return hello();
+  const book = shut(kept.passport), first = news && hung ? 'cabin' : 'pilot';
   const row = make('div', '', 'pp-row'), said = make('p', '', 'said'), label = make('label', 'PIN'), input = make('input', '', 'pin');
   said.setAttribute('role', 'alert');
   Object.assign(input, { type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off' });
   label.append(input);
   row.append(label);
-  const greet = make('p', nameWords(kept.passport.name));
-  greet.translate = false;
-  show('Welcome back', ...(news ? [make('p', news, 'note')] : []), greet, row, said,
+  show('Welcome back', ...(news ? [make('p', news, 'note')] : []), book, row, said,
     press('Open my passport', async () => {
+      if (book.classList.contains('open')) return;
       if (!await opens(input.value, kept)) { said.textContent = 'That PIN does not open this passport.'; input.value = ''; input.focus(); return; }
       input.value = '';
       keepAge(kept.passport.age, { unlocked: true });
-      open(kept.passport);
+      book.classList.add('open'); // the cover turns, in a quarter of a second
+      if (!calm.matches && !document.body.classList.contains('vn-larger')) await new Promise((done) => { setTimeout(done, 250); });
+      if (book.isConnected) open(kept.passport, true, first);
     }, 'go'),
     press('I forgot my PIN', () => sure(null), 'plain'), ...moveWay('open'), ...homeWay());
 }

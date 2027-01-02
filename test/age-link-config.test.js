@@ -32,7 +32,9 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
     assert.equal(plan.status, 0, plan.stdout + plan.stderr);
     const settings = Object.fromEntries([...plan.stdout.matchAll(/([A-Z_]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
     const names = settings.AGE_LINKS.split(' ').map(item => item.split('>')[0]);
-    assert.equal(names.length, 9);
+    assert.equal(names.length, 14);
+    for (const site of ['malign.io', 'malign.me', 'malign.tech', 'malign.shop', 'gameoflife.digital'])
+      assert.ok(settings.AGE_LINKS.split(' ').includes(`passport.${site}>https://malign.me/makers/passport.html?from=mars`), site);
     const result = check(settings);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, names.join(' '));
@@ -93,9 +95,10 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
       'seniors.play.example>https://play.example/?slow=1',
       'adults.custom.example>https://shop.play.example',
       'music.custom.example>https://map.example/music.html',
+      'passport.map.example>https://garden.example/makers/passport.html?from=mars',
     ].join(' ') });
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, 'kids.map.example teens.shop.example seniors.play.example adults.custom.example music.custom.example');
+    assert.equal(result.stdout, 'kids.map.example teens.shop.example seniors.play.example adults.custom.example music.custom.example passport.map.example');
   });
 
   test('rejects misdirected age shortcuts before Caddy configuration', () => {
@@ -105,6 +108,7 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
       'kids.shop.example>https://garden.example', 'adults.map.example>https://garden.example',
       'seniors.shop.example>https://garden.example', 'seniors.play.example>https://play.example/?slow=0', 'adults.map.example>https://play.example/?slow=1',
       'kids.map.example>https://garden.example.invalid', 'kids.map.example>https://garden.example/?next=play.example',
+      'passport.map.example>https://play.example/makers/passport.html?from=mars', 'passport.map.example>https://garden.example',
       'teens.map.example>https://workshop.example/community.html', 'kids.map.example>http://garden.example',
     ];
     for (const link of invalid) {

@@ -60,6 +60,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await passport('kids');
       assert.equal(await page.locator('.pp-board').count(), 0, 'a child sees no board');
       await passport('adults');
+      await page.locator('.pp-tabs [data-page="grown"]').click();
       await page.locator('.pp-board').first().waitFor();
       assert.equal(await page.locator('.pp-board input[type="text"]').count(), 0, 'no username is typed on malign.io');
       await page.getByRole('checkbox', { name: 'My animal' }).check();
